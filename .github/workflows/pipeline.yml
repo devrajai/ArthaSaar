@@ -724,6 +724,11 @@ jobs:
       #   * series.json held 9 price series for 2,198 stocks, which looks like a file that
       #     worked
       # Listing empties in health.json was not enough - nobody reads a green run.
+      # Every file that publishes a close must agree with the others. A stale price is
+      # worse than a missing one because it looks like real data.
+      - name: "12z. Price consistency check"
+        run: python scripts/check_price_consistency.py
+
       - name: "13. Site check - fail the run if a published file is empty or missing"
         run: python scripts/check_site.py
 

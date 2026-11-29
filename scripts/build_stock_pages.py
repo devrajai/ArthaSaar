@@ -346,6 +346,52 @@ def main() -> int:
         print(f"  series carried over from the last run: {carried}")
     print(f"  series coverage: {len(series)} of {len(stocks)} stocks")
 
+    # ONE CLOSE PER STOCK, FROM ONE PLACE.
+    #
+    # This script writes both files and they disagreed. A stock built on an earlier day kept
+    # that day's close in stocks.json, while series.json was refilled from the candle archive
+    # and carried a newer one - so the same stock showed two different prices on the same page.
+    # Cochinship read 1,164.70 in stocks.json and 1,139.90 in series.json, and neither matched
+    # the 1,103.00 the stock actually closed at.
+    #
+    # The archive is the fresher source, so its last value wins and stocks.json is corrected to
+    # match. Any stock whose series is empty keeps its own close - a missing series is not
+    # evidence that the close is wrong.
+    fixed = 0
+    worst = []
+    for sym, st in lean.items():
+        ser = series.get(sym)
+        if not ser or len(ser) < 1:
+            continue
+        last = ser[-1]
+        try:
+            last = float(last)
+        except Exception:
+            continue
+        cur = st.get("close")
+        try:
+            cur = float(cur) if cur is not None else None
+        except Exception:
+            cur = None
+        if cur is None:
+            st["close"] = round(last, 4)
+            fixed += 1
+            continue
+        if cur == last:
+            continue
+        diff_pct = abs(cur - last) / last * 100 if last else 0
+        worst.append((round(diff_pct, 2), sym, cur, last))
+        st["close"] = round(last, 4)
+        fixed += 1
+
+    if fixed:
+        worst.sort(reverse=True)
+        print(f"  closes reconciled to the series: {fixed} of {len(lean)} stocks")
+        for d, s, a, b in worst[:5]:
+            print(f"    {s:16s} was {a:>10.2f}  now {b:>10.2f}  ({d:.2f}% off)")
+        if worst and worst[0][0] >= 1.0:
+            print(f"::warning title=Stale closes corrected::"
+                  f"{worst[0][1]} was {worst[0][0]:.2f}% away from its own series")
 
     payload = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

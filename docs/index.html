@@ -49,6 +49,7 @@ button{font-family:inherit}
 
 /* content */
 main{padding:calc(12 * var(--u)) 0 calc(40 * var(--u))}
+body.hide-adv .adv{display:none}
 .card{background:var(--card);border:calc(1 * var(--u)) solid var(--line);border-radius:calc(16 * var(--u));
   padding:calc(15 * var(--u));margin-bottom:calc(11 * var(--u));min-width:0}
 .ch{display:flex;align-items:baseline;gap:calc(8 * var(--u));margin-bottom:calc(10 * var(--u));flex-wrap:wrap}
@@ -228,6 +229,10 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 
 <aside class="drawer" id="drawer">
   <div class="dh"><span class="as">AS</span><b>All sections</b><button id="dclose">×</button></div>
+  <div style="display:flex;align-items:center;gap:8px;padding:0 16px 10px">
+    <span class="sub" style="font-size:11.5px">Detail level</span>
+    <button id="levelBtn" style="cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--accent);padding:5px 12px;border-radius:999px;font:600 11.5px/1 var(--sans)">Beginner</button>
+  </div>
   <div id="drawerItems"></div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -249,6 +254,10 @@ async function J(p){
     // some pipeline files carry NaN / Infinity, which JSON.parse refuses
     d = JSON.parse(txt.replace(/([:\[,]\s*)(-?Infinity|NaN)\b/g, '$1null'));
   }
+  // remember the file's own timestamp so a card can show how old its source is
+  try {
+    if (d && typeof d === 'object' && d.updated) FILE_AGE[p] = d.updated;
+  } catch (_) {}
   cache[p] = d;
   return d;
 }
@@ -360,6 +369,33 @@ function makeTable(records, cols, opt){
     }
   }
   q.oninput = () => { term = q.value.trim().toLowerCase(); limit = opt.limit || 120; draw(); };
+
+  // ---- Download CSV ----
+  // Built in the browser from the rows already on screen, with the current sort and search
+  // applied - so what you download is what you were looking at, not the whole file.
+  if (!opt.noCsv){
+    const dl = document.createElement('button');
+    dl.className = 'more';
+    dl.style.marginLeft = '8px';
+    dl.textContent = 'Download CSV';
+    dl.onclick = () => {
+      const rs = rowsFiltered();
+      const esc2 = v => {
+        const s = (v == null) ? '' : String(v);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      const head = cols.map(c => esc2(c.label)).join(',');
+      const body = rs.map(r => cols.map(c => esc2(r[c.k])).join(',')).join('\n');
+      const blob = new Blob([head + '\n' + body], {type: 'text/csv;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (opt.csvName || 'arthasaar') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.append(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+    };
+    bar.append(dl);
+  }
+
   draw();
   return wrap;
 }
@@ -408,10 +444,53 @@ function cleanNote(note){
   return t.length >= 18 ? t : '';
 }
 
-function card(title, tag, bodyNode, note){
+/* How old is a file, in hours, from its own `updated` field. */
+function fileAgeHours(p){
+  const u = FILE_AGE[p];
+  if (!u) return null;
+  const t = new Date(u);
+  if (isNaN(t)) return null;
+  return (Date.now() - t.getTime()) / 36e5;
+}
+
+/* A small badge naming the age of the data behind a card. Shown only when the caller says which
+   file it came from, so a card that cannot name its source stays silent rather than guessing. */
+function ageBadge(src, expectedHours){
+  if (!src) return '';
+  const hrs = fileAgeHours(src);
+  if (hrs == null) return '';
+  const exp = expectedHours || 30;      // a nightly pipeline, with slack
+  const days = hrs / 24;
+  const label = hrs < 1 ? 'just updated'
+    : hrs < 24 ? Math.round(hrs) + 'h old'
+    : Math.round(days) + 'd old';
+  const stale = hrs > exp;
+  return '<span class="tag" style="margin-left:6px;opacity:' + (stale ? '1' : '.55') + '">'
+    + (stale ? '\u26a0 ' : '') + esc(label) + '</span>';
+}
+
+/* Beginner is the default. Advanced cards still render - they are hidden by a class on the body,
+   so switching is instant and nothing has to be rebuilt. The choice is stored, and every access
+   is wrapped because a browser can refuse localStorage outright. */
+let LEVEL = 'beginner';
+try { LEVEL = localStorage.getItem('arthasaar.level') || 'beginner'; } catch (_) {}
+function applyLevel(){
+  document.body.classList.toggle('hide-adv', LEVEL === 'beginner');
+}
+function setLevel(v){
+  LEVEL = (v === 'advanced') ? 'advanced' : 'beginner';
+  try { localStorage.setItem('arthasaar.level', LEVEL); } catch (_) {}
+  applyLevel();
+  const b = $('#levelBtn');
+  if (b) b.textContent = LEVEL === 'advanced' ? 'Advanced' : 'Beginner';
+}
+
+function card(title, tag, bodyNode, note, src, expectedHours, level){
   const c = document.createElement('section'); c.className = 'card';
+  if (level === 'advanced') c.classList.add('adv');
   const h = document.createElement('div'); h.className = 'ch';
-  h.innerHTML = '<h2>' + esc(title) + '</h2>' + (tag ? '<span class="tag">' + esc(tag) + '</span>' : '');
+  h.innerHTML = '<h2>' + esc(title) + '</h2>' +
+    (tag ? '<span class="tag">' + esc(tag) + '</span>' : '') + ageBadge(src, expectedHours);
   c.append(h);
   if (bodyNode) c.append(bodyNode);
   const n = cleanNote(note);
@@ -769,7 +848,7 @@ async function indexPeriodCard(){
 
   return card('Index performance', 'any two dates', box,
     'Levels are index closes. A date that falls on a weekend or holiday uses the previous '
-    + 'session, so the comparison is always like for like.');
+    + 'session, so the comparison is always like for like.', 'index_periods.json');
 }
 
 /* FII and DII net flows, one row per session, with the running total - the table a newspaper
@@ -783,14 +862,19 @@ async function flowTableCard(){
 
   const rows = hist.map(h => ({ date: h.date, fii: h.fii, dii: h.dii,
     net: (h.fii || 0) + (h.dii || 0) }));
-  const tf = hist.reduce((s, h) => s + (h.fii || 0), 0);
-  const td = hist.reduce((s, h) => s + (h.dii || 0), 0);
+  const sum = (arr, k) => arr.reduce((s, h) => s + (h[k] || 0), 0);
+  const five = hist.slice(0, 5), twenty = hist.slice(0, 20);
+  const tf = sum(hist, 'fii'), td = sum(hist, 'dii');
 
   const box = document.createElement('div');
+  // 5 and 20 session totals, because a single day of flows says very little on its own
   box.append(tiles([
-    ['FII, all sessions', (tf > 0 ? '+' : '') + '\u20b9' + num(tf) + ' cr', hist.length + ' sessions'],
-    ['DII, all sessions', (td > 0 ? '+' : '') + '\u20b9' + num(td) + ' cr', 'domestic'],
-    ['Combined', ((tf + td) > 0 ? '+' : '') + '\u20b9' + num(tf + td) + ' cr', 'net into equities']
+    ['FII, latest', (rows[0].fii > 0 ? '+' : '') + '\u20b9' + num(rows[0].fii) + ' cr', rows[0].date],
+    ['DII, latest', (rows[0].dii > 0 ? '+' : '') + '\u20b9' + num(rows[0].dii) + ' cr', rows[0].date],
+    ['FII, ' + five.length + ' sessions', (sum(five,'fii') > 0 ? '+' : '') + '\u20b9' + num(sum(five,'fii')) + ' cr', 'reported'],
+    ['DII, ' + five.length + ' sessions', (sum(five,'dii') > 0 ? '+' : '') + '\u20b9' + num(sum(five,'dii')) + ' cr', 'reported'],
+    ['FII, ' + twenty.length + ' sessions', (sum(twenty,'fii') > 0 ? '+' : '') + '\u20b9' + num(sum(twenty,'fii')) + ' cr', 'reported'],
+    ['DII, ' + twenty.length + ' sessions', (sum(twenty,'dii') > 0 ? '+' : '') + '\u20b9' + num(sum(twenty,'dii')) + ' cr', 'reported']
   ]));
   box.append(makeTable(rows, [
     {k:'date', label:'Date'},
@@ -808,8 +892,10 @@ async function flowTableCard(){
   box.append(p3);
 
   return card('FII and DII flows', hist.length + ' sessions', box,
-    'Foreign and domestic institutional net buying. A negative FII figure means they sold more '
-    + 'than they bought.');
+    'Foreign and domestic institutional net buying, as reported to the exchange. A negative FII '
+    + 'figure means they sold more than they bought. These are reported flows, not a signal - a '
+    + 'day of selling says nothing about the next day, and the 20-session total is the one worth '
+    + 'reading.', 'fii_dii.json');
 }
 
 async function renderMarket(main){
@@ -1324,6 +1410,98 @@ async function renderSectors(main){
   }
 }
 
+/* =====================================================================================
+   COMPARE - up to three stocks side by side.
+   Route: #/compare?symbols=TCS.NS,INFY.NS,WIPRO.NS
+   Every value comes from stocks.json; a missing one prints a dash rather than a zero, because a
+   zero would be a claim about the company.
+   ===================================================================================== */
+async function renderCompare(main){
+  const qs = (location.hash.split('?')[1] || '');
+  const params = new URLSearchParams(qs);
+  const raw = (params.get('symbols') || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3);
+
+  let db;
+  try { db = await stockDB(); } catch (e) {
+    const p0 = document.createElement('p'); p0.className = 'err';
+    p0.textContent = 'Could not load stocks.json: ' + e.message;
+    main.append(card('Compare', 'unavailable', p0, '')); return;
+  }
+
+  const box = document.createElement('div');
+  box.innerHTML = '<label class="sub" style="display:block;margin:0 0 6px">Symbols, comma separated (up to 3)</label>' +
+    '<input id="cmpIn" value="' + esc(raw.join(',')) + '" placeholder="TCS.NS, INFY.NS, WIPRO.NS" ' +
+    'style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);' +
+    'background:var(--card);color:inherit;font:inherit;font-size:13px">' +
+    '<button id="cmpGo" style="margin-top:10px;padding:10px 16px;border-radius:10px;border:0;' +
+    'background:var(--accent);color:#04121f;font:600 13px/1 var(--sans);cursor:pointer">Compare</button>';
+  main.append(card('Compare stocks', raw.length ? raw.length + ' selected' : 'pick up to three', box,
+    'Side by side on the same fields. A dash means the field is missing for that stock, not that '
+    + 'it is zero.'));
+
+  const host = document.createElement('div');
+  main.append(host);
+
+  const FIELDS = [
+    ['close', 'Close', v => num(v)],
+    // pct() returns an HTML span; this cell is escaped, so build the plain string instead
+    ['chg_pct', 'Change today', v => (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%'],
+    ['sector', 'Sector', v => esc(v)],
+    ['tech.rsi_14', 'RSI 14', v => v.toFixed(1)],
+    ['tech.trend', 'Trend', v => esc(v)],
+    ['tech.sma_50', 'SMA 50', v => num(v)],
+    ['tech.sma_200', 'SMA 200', v => num(v)],
+    ['tech.high_52w', '52w high', v => num(v)],
+    ['tech.low_52w', '52w low', v => num(v)],
+    ['tech.vol_x', 'Volume x', v => v.toFixed(2) + 'x'],
+    ['fund.pe', 'P/E', v => v.toFixed(1)],
+    ['fund.pb', 'P/B', v => v.toFixed(2)],
+    ['fund.eps', 'EPS', v => num(v)],
+    ['fund.roe', 'ROE', v => roePct(v)],
+    ['fund.div_yield', 'Div yield', v => v.toFixed(2) + '%'],
+    ['fund.mcap', 'Market cap', v => mcapText(v, '')]
+  ];
+  const dig = (o, path) => path.split('.').reduce((x, k) => (x == null ? null : x[k]), o);
+
+  const paint = async (syms) => {
+    host.innerHTML = '';
+    if (!syms.length){
+      const e = document.createElement('p'); e.className = 'empty';
+      e.textContent = 'Enter at least one symbol.';
+      host.append(e); return;
+    }
+    const recs = syms.map(s => db.bySym[s] || db.bySym[s + '.NS'] || null);
+    const rows = FIELDS.map(([k, label, fmt]) => {
+      const r = { field: label };
+      recs.forEach((rec, i) => {
+        const v = rec ? dig(rec, k) : null;
+        r['s' + i] = (v == null || (typeof v === 'number' && !isFinite(v))) ? '\u2014' : fmt(v);
+      });
+      return r;
+    });
+    const cols = [{k:'field', label:'Field'}];
+    recs.forEach((rec, i) => cols.push({k: 's' + i, label: rec ? (rec.symbol || syms[i]) : syms[i]}));
+    host.append(makeTable(rows, cols, {limit: 40, noSearch: true, noCsv: false,
+      csvName: 'arthasaar-compare'}));
+
+    const missing = recs.map((r, i) => r ? null : syms[i]).filter(Boolean);
+    if (missing.length){
+      const p1 = document.createElement('p'); p1.className = 'sub'; p1.style.margin = '10px 0 0';
+      p1.textContent = 'Not found in stocks.json: ' + missing.join(', ') + '.';
+      host.append(p1);
+    }
+  };
+
+  main.addEventListener('click', e => {
+    if (!e.target || e.target.id !== 'cmpGo') return;
+    const syms = ($('#cmpIn').value || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3);
+    location.hash = '#/compare?symbols=' + syms.join(',');
+    paint(syms);
+  });
+
+  paint(raw);
+}
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -1397,7 +1575,7 @@ async function pairsCard(){
 
   return card('Pair spreads', (d.updated || '').slice(0, 10), box,
     'Computed from the same closes as the rest of the site. The pair list is from the '
-    + 'pair-trading workbook; this only measures where each spread sits today.');
+    + 'pair-trading workbook; this only measures where each spread sits today.', 'pairs.json', 30, 'advanced');
 }
 
 async function renderFno(main){
@@ -1498,7 +1676,7 @@ async function walkForwardCard(){
 
   return card('Walk-forward accuracy', (models[0].origins || 0) + ' origins per symbol', box,
     'Each model was chosen on the earlier origins and scored on the later ones, so it is not '
-    + 'judged on the numbers it was picked by.');
+    + 'judged on the numbers it was picked by.', 'forecast.json', 30, 'advanced');
 }
 
 async function forecastPathsCard(){
@@ -2640,8 +2818,15 @@ const MAP = {
   history:['history.json'], charges:['charges.json'], learn:['learn.json'], backtest:['backtest.json']
 };
 
+applyLevel();
+document.addEventListener('click', e => {
+  if (!e.target || e.target.id !== 'levelBtn') return;
+  setLevel(LEVEL === 'beginner' ? 'advanced' : 'beginner');
+});
+
 async function route(){
-  const id = (location.hash.replace('#/','') || 'overview');
+  // a route may carry a query - #/compare?symbols=A,B - so the id is everything before the ?
+  const id = ((location.hash.replace('#/','') || 'overview').split('?')[0] || 'overview');
   const main = $('#main');
   main.innerHTML = '<p class="loading">Loading ' + esc(id) + '…</p>';
   main.innerHTML = '';
@@ -2650,6 +2835,7 @@ async function route(){
     else if (id === 'market') await renderMarket(main);
     else if (id === 'sectors') await renderSectors(main);
     else if (id === 'stocks') await renderStocks(main);
+    else if (id === 'compare') await renderCompare(main);
     else if (id === 'fno') await renderFno(main);
     else if (id === 'deals') await renderDeals(main);
     else if (id === 'forecast') await renderForecast(main);

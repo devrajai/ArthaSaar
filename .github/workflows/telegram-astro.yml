@@ -63,7 +63,12 @@ jobs:
           echo "when=$WHEN" >> "$GITHUB_OUTPUT"
           echo "sending the $WHEN message"
 
-      # Refresh the predictions first so a video published overnight is in the file.
+      # Collect first, then score. Scoring alone found 0 predictions because fetch_youtube.py
+      # only runs in the main nightly pipeline, and the channel had been added after that run -
+      # so the first astrology message went out saying there was nothing to score.
+      - name: Collect the channel's latest videos
+        run: python scripts/fetch_youtube.py || true
+
       - name: Score the predictions
         run: python scripts/build_astro_predictions.py || true
 

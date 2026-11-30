@@ -13,6 +13,11 @@ on:
   schedule:
     - cron: '0 3 * * 1-5'    # 08:30 IST, before the open
     - cron: '0 11 * * 1-5'   # 16:30 IST, after the close
+  # A change to this file runs it once. Scheduled crons are never backfilled, so without this the
+  # first message could only be checked by waiting a day - and the last commit proved nothing.
+  push:
+    paths:
+      - '.github/workflows/telegram-astro.yml'
   workflow_dispatch:
     inputs:
       when:
@@ -64,8 +69,8 @@ jobs:
 
       - name: Send it
         env:
-          TG_TOKEN: ${{ secrets.TELEGRAM }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT }}
         run: python scripts/telegram_astro.py --when "${{ steps.pick.outputs.when }}"
 
       - name: Commit the updated scoreboard

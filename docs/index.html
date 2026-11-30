@@ -3,8 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ArthaSaar — market data</title>
+<title>ArthaSaar — Indian market data, plainly explained</title>
+<meta name="description" content="Nifty, sectors, stocks, mutual funds, ETFs and F&amp;O for Indian markets - with the base rates, the caveats and the data's age shown on every card. Free data, no tips, no login.">
 <meta name="theme-color" content="#22252a">
+
+<!-- Share previews. Without these a link pasted into WhatsApp or Telegram shows a bare URL,
+     which is how most people will first meet the site. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ArthaSaar">
+<meta property="og:title" content="ArthaSaar — Indian market data, plainly explained">
+<meta property="og:description" content="Nifty, sectors, stocks, mutual funds, ETFs and F&amp;O - with base rates, caveats and the data's age on every card. Free data, no tips.">
+<meta property="og:url" content="https://arthasaar.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ArthaSaar — Indian market data, plainly explained">
+<meta name="twitter:description" content="Nifty, sectors, stocks, funds and F&amp;O - with base rates, caveats and the data's age on every card.">
+
+<!-- A CSP that GitHub Pages cannot set as a header. 'unsafe-inline' is needed because the page
+     is one file with its styles and script inline; everything else is locked to this origin plus
+     the font host. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -50,6 +67,11 @@ button{font-family:inherit}
 /* content */
 main{padding:calc(12 * var(--u)) 0 calc(40 * var(--u))}
 body.hide-adv .adv{display:none}
+.qm{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;
+  margin-left:4px;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--dim);font:600 10px/1 var(--sans);cursor:pointer;vertical-align:middle}
+.qm:hover,.qm:focus{color:var(--accent);border-color:var(--accent)}
+@media print{.qm{display:none}}
 .card{background:var(--card);border:calc(1 * var(--u)) solid var(--line);border-radius:calc(16 * var(--u));
   padding:calc(15 * var(--u));margin-bottom:calc(11 * var(--u));min-width:0}
 .ch{display:flex;align-items:baseline;gap:calc(8 * var(--u));margin-bottom:calc(10 * var(--u));flex-wrap:wrap}
@@ -558,6 +580,8 @@ const SECTIONS = [
   ['Commodities', 'commodities', 'Funds & the world'],
   ['History', 'history', 'Does any of it work'], ['Charges', 'charges', 'Does any of it work'],
   ['Learn', 'learn', 'Does any of it work'], ['Portfolio', 'portfolio', 'Does any of it work'],
+  ['How it works', 'howitworks', 'Does any of it work'],
+  ['Corrections', 'corrections', 'Does any of it work'],
   ['Backtester', 'backtest', 'Does any of it work']
 ];
 
@@ -1486,6 +1510,102 @@ function pfLoad(){
 function pfSave(list){
   try { localStorage.setItem(PF_KEY, JSON.stringify(list)); return true; }
   catch (_) { return false; }
+}
+
+/* =====================================================================================
+   CORRECTIONS - what was fixed, and when.
+   corrections.json already held twelve entries and the site showed none of them. A site that
+   asks to be trusted on its numbers should be willing to list the ones it got wrong.
+   ===================================================================================== */
+async function renderCorrections(main){
+  let d;
+  try { d = await J('corrections.json'); } catch (e) {
+    const p0 = document.createElement('p'); p0.className = 'err';
+    p0.textContent = 'Could not load corrections.json: ' + e.message;
+    main.append(card('Corrections', 'unavailable', p0, '')); return;
+  }
+  const items = d.corrections || [];
+  if (!items.length){
+    const e = document.createElement('p'); e.className = 'empty';
+    e.textContent = 'No corrections recorded.';
+    main.append(card('Corrections', 'none', e, '')); return;
+  }
+  const box = document.createElement('div');
+  box.append(makeTable(items.map(x => ({
+    date: x.date || '',
+    wrong: x.what_showed || x.what || '',
+    right: x.what_was_right || x.detail || '',
+    fixed: x.fixed || x.what_changed || ''
+  })), [
+    {k:'date', label:'Date'},
+    {k:'wrong', label:'What it showed'},
+    {k:'right', label:'Why it was wrong'},
+    {k:'fixed', label:'What changed'}
+  ], {limit:80, noSearch:true, csvName:'arthasaar-corrections'}));
+  main.append(card('Corrections', items.length + ' entries', box,
+    'Every number on this site can be wrong. This is the list of the ones that were, and what '
+    + 'was done about them.'));
+}
+
+/* HOW THIS SITE WORKS - the pipeline's own health report, for a reader who wants to know where
+   a number came from before believing it. */
+async function renderHowItWorks(main){
+  let hd;
+  try { hd = await J('data_health.json'); } catch (_) { hd = null; }
+  // `files` is a LIST of {file, ok, state, rows, age_h}, not a map keyed by filename - reading
+  // Object.keys off it produced "0, 1, 10, 100" as file names.
+  const raw = (hd && hd.files) || [];
+  const list = Array.isArray(raw) ? raw : Object.keys(raw).map(k => ({file: k, ...raw[k]}));
+  const rows = list.map(f => ({
+    file: f.file || '',
+    rows: f.rows != null ? f.rows : null,
+    age: f.age_h != null ? f.age_h : null,
+    state: f.state || (f.ok ? 'ok' : 'problem')
+  })).sort((a, b) => (a.file < b.file ? -1 : 1));
+
+  const intro = document.createElement('div');
+  intro.innerHTML =
+    '<p style="margin:0 0 10px;line-height:1.65">Every number here is built by a scheduled job '
+    + 'that reads free public sources, writes a JSON file, and publishes it. Nothing is typed in '
+    + 'by hand, and nothing is fetched from a paid feed.</p>'
+    + '<p style="margin:0;line-height:1.65">The trade-off is freshness. Some files update nightly, '
+    + 'some only when their source publishes. Each card shows the age of the file behind it, so '
+    + 'you can tell a number from this morning from one from last week.</p>';
+  main.append(card('How this site works', hd && hd.checked ? 'checked ' + String(hd.checked).slice(0,10) : '', intro, ''));
+
+  if (rows.length){
+    main.append(card('Published files', rows.length + ' files',
+      makeTable(rows, [
+        {k:'file', label:'File'},
+        {k:'rows', label:'Rows', r:1, html:v => v == null ? '\u2014' : num(v)},
+        {k:'age', label:'Age', r:1, html:v => v == null ? '\u2014' : v.toFixed(0) + 'h'},
+        {k:'state', label:'State', html:v => v === 'ok' ? v
+          : '<span class="dn">' + esc(v) + '</span>'}
+      ], {limit:200, placeholder:'Search files\u2026', csvName:'arthasaar-data-health'}),
+      'Straight from the pipeline\'s own health check, not a summary written by hand.'));
+  }
+
+  const fb = document.createElement('div');
+  fb.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">Found a number that looks wrong? '
+    + 'Open an issue and say which card and what you expected. Nothing is sent from this page - '
+    + 'the link opens GitHub and you decide whether to post.</p>';
+  const a = document.createElement('a');
+  a.href = 'https://github.com/devrajai/ArthaSaar/issues/new?labels=data-error&title=' +
+    encodeURIComponent('Data looks wrong: ') +
+    '&body=' + encodeURIComponent('Which card or page:\n\nWhat it shows:\n\nWhat you expected:\n\n');
+  a.target = '_blank'; a.rel = 'noopener';
+  a.textContent = 'Report a wrong number';
+  a.style.cssText = 'display:inline-block;padding:10px 15px;border-radius:10px;border:1px solid var(--line);'
+    + 'color:var(--accent);text-decoration:none;font:600 12.5px/1 var(--sans)';
+  fb.append(a);
+  main.append(card('Report a problem', 'opens GitHub', fb, ''));
+
+  const learn = document.createElement('div');
+  learn.innerHTML = '<p style="margin:0;line-height:1.65">For anything about how markets work, '
+    + 'the regulator\'s own material is free and authoritative: '
+    + '<a href="https://investor.sebi.gov.in/" target="_blank" rel="noopener" '
+    + 'style="color:var(--accent)">SEBI Investor Education</a>.</p>';
+  main.append(card('Learn more', 'official', learn, ''));
 }
 
 async function renderPortfolio(main){
@@ -3052,11 +3172,25 @@ const MAP = {
 
 applyLevel();
 document.addEventListener('click', e => {
+  const qm = e.target && e.target.closest && e.target.closest('.qm');
+  if (qm){
+    const key = qm.getAttribute('data-q');
+    const def = explain(key);
+    if (def){
+      const box = $('#sheet'), body = $('#sheetBody');
+      box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
+      body.innerHTML = '<h3>' + esc(key) + '</h3><p class="sub">Glossary</p>'
+        + '<p style="line-height:1.65;margin:0">' + esc(def) + '</p>';
+      box.scrollTop = 0;
+    }
+    return;
+  }
   if (!e.target || e.target.id !== 'levelBtn') return;
   setLevel(LEVEL === 'beginner' ? 'advanced' : 'beginner');
 });
 
 async function route(){
+  try { await glossary(); } catch (_) {}   // so ? markers resolve on the first paint
   // a route may carry a query - #/compare?symbols=A,B - so the id is everything before the ?
   const id = ((location.hash.replace('#/','') || 'overview').split('?')[0] || 'overview');
   const main = $('#main');
@@ -3069,6 +3203,8 @@ async function route(){
     else if (id === 'stocks') await renderStocks(main);
     else if (id === 'compare') await renderCompare(main);
     else if (id === 'portfolio') await renderPortfolio(main);
+    else if (id === 'corrections') await renderCorrections(main);
+    else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'stock'){
       // #/stock/TCS opens the window straight away, so the link can be shared
       const sym = decodeURIComponent((location.hash.split('/')[2] || '').split('?')[0]);
@@ -3174,8 +3310,10 @@ const fmt = (v, d) => (v == null || v === '' || (typeof v === 'number' && !isFin
   ? '<span class="na">-</span>'
   : (typeof v === 'number' ? v.toFixed(d == null ? 2 : d) : String(v));
 function rowKV(pairs){
+  // a third element names a glossary term, and puts a ? beside the label
   return '<div class="kv">' + pairs.map(p =>
-    '<div><span>' + esc(p[0]) + '</span><span>' + p[1] + '</span></div>').join('') + '</div>';
+    '<div><span>' + esc(p[0]) + (p[2] ? q(p[2]) : '') + '</span><span>' + p[1] + '</span></div>'
+  ).join('') + '</div>';
 }
 /* =====================================================================================
    FULL-SCREEN DETAIL for any row.
@@ -3251,6 +3389,43 @@ function quartersOld(periodIso, today){
   const qd = (t.getFullYear() - d.getFullYear()) * 4 +
              (Math.floor(t.getMonth() / 3) - Math.floor(d.getMonth() / 3));
   return qd;
+}
+
+/* =====================================================================================
+   TAP TO EXPLAIN.
+   learn.json already carries a glossary of 66 terms. This puts a small ? beside the figures a
+   beginner is most likely to stall on and answers it in one line - the definition already
+   written, not a new one.
+   ===================================================================================== */
+let GLOSS = null, GLOSS_BY = {};
+async function glossary(){
+  if (GLOSS !== null) return GLOSS;
+  try {
+    const l = await J('learn.json');
+    GLOSS = l.glossary || [];
+    // the glossary is a list of [term, definition] PAIRS, not objects - reading .term off an
+    // array silently produced an empty map and every marker would have been dropped
+    GLOSS.forEach(g => {
+      let term = '', def = '';
+      if (Array.isArray(g)) { term = g[0]; def = g[1]; }
+      else if (g && typeof g === 'object') { term = g.term || g.t; def = g.def || g.d; }
+      term = String(term || '').toLowerCase().trim();
+      if (term && def) GLOSS_BY[term] = String(def);
+    });
+  } catch (_) { GLOSS = []; }
+  return GLOSS;
+}
+function explain(key){
+  const d = GLOSS_BY[String(key).toLowerCase()];
+  return d ? d : null;
+}
+/* A "?" that opens the definition. Rendered as a button so it is reachable by keyboard, and
+   hidden from print. */
+function q(key){
+  const d = explain(key);
+  if (!d) return '';
+  return '<button class="qm" data-q="' + esc(key) + '" aria-label="What is ' + esc(key)
+    + '?" title="' + esc(d) + '">?</button>';
 }
 
 function roePct(v){
@@ -3954,18 +4129,20 @@ async function openStock(sym){
       + 'stocks.json or fundamentals.json.</p>';
     return;
   }
-  // share and print, next to the price - a page you can send someone or save as a PDF
+  const t = (s && s.tech) || {}, fd = (s && s.fund) || {};
+  const chg = s ? s.chg_pct : null;
+  let out = '<h3>' + esc((s && s.name) || sym) + '</h3>'
+    + '<div class="sub">' + esc(sym) + (s && s.sector ? ' \u00b7 ' + esc(s.sector) : '') + '</div>';
+
+  // share and print, under the name - built AFTER `out` exists. This block used to sit above the
+  // declaration, which threw "Cannot access 'out' before initialization" and left the stock
+  // window stuck on "Loading…" for every symbol.
   out += '<div style="display:flex;gap:8px;margin:10px 0 4px">'
     + '<button id="shShare" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
     + 'background:transparent;color:var(--accent);font:600 12px/1 var(--sans);cursor:pointer">Share</button>'
     + '<button id="shPrint" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
     + 'background:transparent;color:var(--accent);font:600 12px/1 var(--sans);cursor:pointer">Print</button>'
     + '</div>';
-
-  const t = (s && s.tech) || {}, fd = (s && s.fund) || {};
-  const chg = s ? s.chg_pct : null;
-  let out = '<h3>' + esc((s && s.name) || sym) + '</h3>'
-    + '<div class="sub">' + esc(sym) + (s && s.sector ? ' \u00b7 ' + esc(s.sector) : '') + '</div>';
   if (s){
     out += '<div class="px ' + (chg > 0 ? 'up' : chg < 0 ? 'dn' : '') + '">' + fmt(s.close) + '</div>'
       + '<div class="' + (chg > 0 ? 'up' : chg < 0 ? 'dn' : '') + '" style="font-size:13px">'
@@ -4002,9 +4179,9 @@ async function openStock(sym){
   }
   if (Object.keys(fd).length){
     out += '<h5>Fundamentals</h5>' + rowKV([
-      ['P/E', fmt(fd.pe)], ['P/B', fmt(fd.pb)], ['EPS', fmt(fd.eps)],
+      ['P/E', fmt(fd.pe), 'p/e'], ['P/B', fmt(fd.pb), 'p/b'], ['EPS', fmt(fd.eps)],
       ['Div yield', fd.div_yield == null ? '-' : fmt(fd.div_yield) + '%'],
-      ['Beta', fmt(fd.beta)], ['ROE', fd.roe == null ? '-' : roePct(fd.roe)],
+      ['Beta', fmt(fd.beta), 'beta'], ['ROE', fd.roe == null ? '-' : roePct(fd.roe), 'roe'],
       ['Market cap', mcapText(fd.mcap, sym)]
     ]);   // 52-week high and low live in the Technicals block; repeating them here wasted a row
     // where the P/E sits against its own sector

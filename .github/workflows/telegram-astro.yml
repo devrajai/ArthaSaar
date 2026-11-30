@@ -1,0 +1,77 @@
+name: Telegram Astrology Channel
+
+# Two messages a day about one channel's predictions, and the second is the point.
+#
+#   08:30 IST  what the channel claims for today, plus what this weekday has actually done
+#   16:30 IST  what it claimed this morning, what the Nifty did, and the running record
+#
+# The morning message names the channel throughout. Sending "focus this sector" as though it were
+# this site's view would be a tip, and this site does not give tips - so the claim is attributed,
+# the base rate is shown beside it, and the verdict comes only after the market has closed.
+
+on:
+  schedule:
+    - cron: '0 3 * * 1-5'    # 08:30 IST, before the open
+    - cron: '0 11 * * 1-5'   # 16:30 IST, after the close
+  workflow_dispatch:
+    inputs:
+      when:
+        description: 'Which message to send'
+        required: true
+        default: 'morning'
+        type: choice
+        options: [morning, evening]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-astro
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # The evening message needs today's close, which only exists after the pipeline has written
+      # it. Pull first so the score is against fresh numbers rather than yesterday's file.
+      - name: Pull the latest published data
+        run: git pull --rebase --autostash origin main || true
+
+      - name: Decide which message this run is
+        id: pick
+        run: |
+          if [ -n "${{ github.event.inputs.when }}" ]; then
+            WHEN="${{ github.event.inputs.when }}"
+          elif [ "${{ github.event.schedule }}" = "0 3 * * 1-5" ]; then
+            WHEN=morning
+          else
+            WHEN=evening
+          fi
+          echo "when=$WHEN" >> "$GITHUB_OUTPUT"
+          echo "sending the $WHEN message"
+
+      # Refresh the predictions first so a video published overnight is in the file.
+      - name: Score the predictions
+        run: python scripts/build_astro_predictions.py || true
+
+      - name: Send it
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: python scripts/telegram_astro.py --when "${{ steps.pick.outputs.when }}"
+
+      - name: Commit the updated scoreboard
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add docs/astro_predictions.json || true
+          git diff --staged --quiet || git commit -m "Astrology predictions: refresh (${{ steps.pick.outputs.when }})"
+          git push || true

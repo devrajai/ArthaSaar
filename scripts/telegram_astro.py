@@ -49,13 +49,18 @@ def jload(p):
 
 
 def send(text):
-    if DRY or not TOKEN or not CHATS:
+    if DRY:
         print("---- would send ----")
         print(text)
         print("--------------------")
-        if not DRY:
-            print(f"(token {'set' if TOKEN else 'MISSING'}, chats {len(CHATS)})")
         return True
+    if not TOKEN or not CHATS:
+        # This used to print the message and return success. A run that cannot send reported
+        # green, so a missing secret looked exactly like a delivered message - which is how a
+        # first astrology message went nowhere while the workflow said it had succeeded.
+        print(f"CANNOT SEND - token {'set' if TOKEN else 'MISSING'}, "
+              f"{len(CHATS)} chat(s) configured")
+        return False
     ok = True
     for chat in CHATS:
         data = urllib.parse.urlencode({

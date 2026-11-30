@@ -1,7 +1,9 @@
 name: Send sector scorecard now
 on:
   push:
-    paths: ['.github/workflows/send-sector-now.yml']
+    paths:
+      - '.github/workflows/send-sector-now.yml'
+      - 'scripts/send_sector_now.py'
   workflow_dispatch:
 permissions:
   contents: read

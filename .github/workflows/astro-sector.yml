@@ -1,0 +1,60 @@
+name: Astrology sector calls
+
+# Two messages a day about the channel's sector call, and no video link in either.
+#   08:30 IST  what it claims for today
+#   16:30 IST  each sector scored against what actually moved
+
+on:
+  schedule:
+    - cron: '0 3 * * 1-5'
+    - cron: '0 11 * * 1-5'
+  push:
+    paths:
+      - '.github/workflows/astro-sector.yml'
+      - 'scripts/astro_sector_score.py'
+      - 'docs/astro_claims.json'
+  workflow_dispatch:
+    inputs:
+      when:
+        required: true
+        default: morning
+        type: choice
+        options: [morning, evening]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: astro-sector
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pull the latest published data
+        run: git pull --rebase --autostash origin main || true
+
+      - name: Pick the message
+        id: pick
+        run: |
+          if [ -n "${{ github.event.inputs.when }}" ]; then
+            WHEN="${{ github.event.inputs.when }}"
+          elif [ "${{ github.event.schedule }}" = "0 3 * * 1-5" ]; then
+            WHEN=morning
+          else
+            WHEN=evening
+          fi
+          echo "when=$WHEN" >> "$GITHUB_OUTPUT"
+
+      - name: Send
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT }}
+        run: python scripts/astro_sector_score.py --when "${{ steps.pick.outputs.when }}" --send

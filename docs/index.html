@@ -1694,7 +1694,7 @@ async function renderSip(main){
   box.innerHTML =
     '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
     '<label style="flex:1;min-width:96px"><span class="sub" style="display:block;margin-bottom:4px">Monthly</span>' +
-    '<input id="sipAmt" type="number" min="100" step="500" value="5000" style="width:100%;box-sizing:border-box;' +
+    '<input id="sipAmt" type="number" min="10" step="10" value="5000" style="width:100%;box-sizing:border-box;' +
     'padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px"></label>' +
     '<label style="flex:1;min-width:80px"><span class="sub" style="display:block;margin-bottom:4px">Years</span>' +
     '<input id="sipYrs" type="number" min="1" max="40" step="1" value="10" style="width:100%;box-sizing:border-box;' +
@@ -1711,9 +1711,14 @@ async function renderSip(main){
     const amt = Number($('#sipAmt').value) || 0;
     const yrs = Number($('#sipYrs').value) || 0;
     host.innerHTML = '';
-    if (amt <= 0 || yrs <= 0){
+    if (amt < 10){
       const e = document.createElement('p'); e.className = 'empty';
-      e.textContent = 'Enter a monthly amount and a number of years.';
+      e.textContent = 'Enter a monthly amount of at least \u20b910 and a number of years.';
+      host.append(e); return;
+    }
+    if (yrs <= 0){
+      const e = document.createElement('p'); e.className = 'empty';
+      e.textContent = 'Enter a number of years.';
       host.append(e); return;
     }
     // a deliberately wide band - Indian equity funds have done anything from 6% to 16%

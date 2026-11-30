@@ -228,6 +228,9 @@ def main() -> int:
     ap.add_argument("--period", default="2y")
     ap.add_argument("--no-fetch", action="store_true", help="use only local parquet files")
     ap.add_argument("--skip-fundamentals", action="store_true")
+    ap.add_argument("--no-refresh-series", dest="refresh_series", action="store_false",
+                    default=True,
+                    help="keep carried-over series instead of re-reading every stock from the archive")
     ap.add_argument("--report", action="store_true",
                     help="say which universe symbols still have no page, and why")
     args = ap.parse_args()
@@ -340,21 +343,44 @@ def main() -> int:
     # to the file, never shrink it.
     series_path = Path(args.out).parent / "series.json"
     prev_series = (load_json(str(series_path)) or {}).get("series") or {}
+
+    # REFRESH, NOT JUST FILL.
+    #
+    # This used to query the archive only for stocks with NO series, and carry every other one
+    # forward untouched. A stock outside the rotating slice therefore kept its old window
+    # indefinitely: Shalimar Paints had a full 120-point series that ended months back at 86.19
+    # while the stock traded near 113. stocks.json agreed with series.json because both were
+    # stale together, so the consistency check passed them.
+    #
+    # Every stock is now re-read from the archive each run. Stocks the archive does not know are
+    # the only ones carried over, and they are counted and printed so the tail stays visible.
+    refresh = [k for k in stocks if args.refresh_series]
     missing = [k for k in stocks if k not in series]
-    if missing:
+    todo = sorted(set(missing) | set(refresh))
+    if todo:
         arch = next((q for q in ("data/candles/daily_adj.parquet",
                                  "data/candles/daily.parquet",
                                  "data/candles/cm_daily.parquet") if Path(q).exists()), None)
         if arch:
             try:
-                by_sym = series_from_archive(arch, missing)
-                filled = 0
-                for m in missing:
+                by_sym = series_from_archive(arch, todo)
+                filled = refreshed = 0
+                for m in todo:
                     key = m.replace(".NS", "").replace(".BO", "")
-                    if by_sym.get(key):
-                        series[m] = by_sym[key]
+                    fresh = by_sym.get(key)
+                    if not fresh:
+                        continue
+                    had = bool(series.get(m))
+                    # a shorter series is never an improvement on a longer one
+                    if had and len(fresh) < len(series[m]):
+                        continue
+                    if series.get(m) != fresh:
+                        refreshed += 1
+                    series[m] = fresh
+                    if not had:
                         filled += 1
-                print(f"  series filled from the archive: {filled} of {len(missing)} missing")
+                print(f"  series refreshed from the archive: {refreshed} changed, "
+                      f"{filled} newly filled, of {len(todo)} asked")
             except Exception as e:
                 # A silent pass here is what hid the bug for so long: the run stayed green
                 # while the website starved. Say it loudly enough to appear on the run.
@@ -373,6 +399,29 @@ def main() -> int:
     if carried:
         print(f"  series carried over from the last run: {carried}")
     print(f"  series coverage: {len(series)} of {len(stocks)} stocks")
+
+    # How stale is the file? Agreement between two files proves nothing if both stopped updating.
+    # The archive carries dates, so ask it directly how recent the newest close is.
+    arch_now = next((q for q in ("data/candles/daily_adj.parquet",
+                                 "data/candles/daily.parquet",
+                                 "data/candles/cm_daily.parquet") if Path(q).exists()), None)
+    newest = None
+    if arch_now:
+        try:
+            import pandas as _pd
+            d = _pd.read_parquet(arch_now, columns=["date"])
+            newest = str(_pd.to_datetime(d["date"]).max())[:10]
+        except Exception:
+            newest = None
+    if newest:
+        print(f"  newest close in the archive: {newest}")
+        payload_age = (datetime.now(timezone.utc).date() -
+                       datetime.strptime(newest, "%Y-%m-%d").date()).days
+        if payload_age > 4:
+            print(f"::warning title=Series looks stale::newest archive close is "
+                  f"{payload_age} days old ({newest})")
+    else:
+        print("  archive date unknown - cannot say how fresh the series is")
 
     # ONE CLOSE PER STOCK, FROM ONE PLACE.
     #
@@ -425,6 +474,7 @@ def main() -> int:
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "count": len(stocks), "series_len": SERIES_LEN,
         "series_file": "series.json",
+        "series_newest": newest,
         "screener": screener, "stocks": lean,
     }
     dest = Path(args.out)

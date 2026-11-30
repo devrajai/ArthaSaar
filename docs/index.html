@@ -2565,6 +2565,60 @@ async function renderAstro(main){
     }
   }
 
+  // ---- the running scoreboard ----
+  let ap = null;
+  try { ap = await J('astro_predictions.json'); } catch (_) {}
+  if (ap && (ap.predictions || []).length){
+    const items = ap.predictions;
+    const sb = document.createElement('div');
+    sb.append(tiles([
+      ['Predictions', String(ap.count || items.length), 'videos collected'],
+      ['Stated a direction', String(ap.with_direction || 0), 'scored on direction'],
+      ['Right', ap.hit_pct == null ? '\u2014' : ap.hit_pct + '%',
+        (ap.right || 0) + ' of ' + (ap.with_direction || 0)],
+      ['Awaiting date', String(ap.awaiting || 0), 'not checkable yet']
+    ]));
+    main.append(card('The record so far', ap.channel || '', sb,
+      'A hit rate is only counted where the title stated a direction. A title that named only a '
+      + 'date is shown with the market\'s outcome beside it and is not marked right or wrong, '
+      + 'because the direction was never stated in a form this pipeline can read.',
+      'astro_predictions.json'));
+
+    main.append(card('Every prediction', items.length + ' videos',
+      makeTable(items.map(x => ({
+        for_date: x.predicted_for || '\u2014',
+        published: x.published || '\u2014',
+        title: x.title || '',
+        said: x.stated_direction || '\u2014',
+        moved: x.outcome_pct == null ? '\u2014'
+          : (x.outcome_pct > 0 ? '+' : '') + x.outcome_pct.toFixed(2) + '%',
+        verdict: x.correct === true ? 'right' : x.correct === false ? 'wrong'
+          : (x.scored ? 'not stated' : 'pending')
+      })), [
+        {k:'for_date', label:'For'},
+        {k:'title', label:'Video'},
+        {k:'said', label:'Said'},
+        {k:'moved', label:'Nifty moved', r:1, html:v => v === '\u2014' ? v
+          : '<span class="' + (v.indexOf('-') === 0 ? 'dn' : 'up') + '">' + v + '</span>'},
+        {k:'verdict', label:'Scored'}
+      ], {limit:200, placeholder:'Search titles or dates\u2026', csvName:'arthasaar-astro-predictions'}),
+      'Only the title and date are stored. No video is downloaded and no text is reproduced.'));
+
+    const how = document.createElement('div');
+    how.innerHTML = '<p style="margin:0 0 8px;line-height:1.6">The pipeline runs daily. A video '
+      + 'appears here the day it is published, marked pending until the date in its title has '
+      + 'passed, then the Nifty\'s actual move for that date is filled in from this site\'s own '
+      + 'history.</p><p style="margin:0;line-height:1.6">Nothing is ever dropped. A prediction '
+      + 'recorded once stays in the file, so the record can be scored again later without '
+      + 're-collecting anything - that is what makes it a data bank rather than a snapshot.</p>';
+    main.append(card('How the record is built', 'daily', how, ''));
+  } else {
+    const e = document.createElement('p'); e.className = 'empty';
+    e.textContent = 'No predictions collected yet. The channel was added to the pipeline on '
+      + '30 November 2026; the first videos appear after the next collection run.';
+    main.append(card('The record so far', 'collecting', e, ''));
+  }
+
   // ---- what is not covered, said plainly ----
   const gap = document.createElement('div');
   gap.innerHTML =

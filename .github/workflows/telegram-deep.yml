@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'expiry | positioning | weekly | review'
+        description: 'positioning | weekly | scorecard | corrections | metals | review'
         required: true
         default: 'weekly'
       symbol:
@@ -73,7 +73,7 @@ jobs:
             elif [ "$DOW" = "6" ]; then MODE=scorecard
             elif [ "$DOM" = "15" ]; then MODE=corrections
             elif [ "$DOM" = "01" ]; then MODE=positioning
-            else MODE=expiry; fi
+            else MODE=none; fi
           fi
           echo "slot=${SLOT:-}" >> "$GITHUB_OUTPUT"
           echo "slot chosen: ${SLOT:-auto}"
@@ -86,6 +86,10 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT }}
         run: |
           MODE="${{ steps.pick.outputs.mode }}"
+          if [ "$MODE" = "none" ]; then
+            echo "nothing scheduled for this slot - no message sent"
+            exit 0
+          fi
           if [ "$MODE" = "metals" ]; then
             python scripts/telegram_deep.py metals "${{ steps.pick.outputs.slot }}"
           elif [ "$MODE" = "review" ]; then

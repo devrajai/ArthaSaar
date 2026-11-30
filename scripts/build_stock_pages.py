@@ -228,6 +228,8 @@ def main() -> int:
     ap.add_argument("--period", default="2y")
     ap.add_argument("--no-fetch", action="store_true", help="use only local parquet files")
     ap.add_argument("--skip-fundamentals", action="store_true")
+    ap.add_argument("--report", action="store_true",
+                    help="say which universe symbols still have no page, and why")
     args = ap.parse_args()
 
     ydir = Path(args.yahoo_dir)
@@ -235,6 +237,32 @@ def main() -> int:
     prev = load_json(args.out) or {"stocks": {}}
     stocks: dict = dict(prev.get("stocks") or {})
     done = {v.get("symbol") for v in stocks.values()}
+
+    # ---- coverage report: which universe symbols have no page, and why ----
+    if args.report:
+        uni = load_json(args.universe) or {}
+        rows = [r for r in (uni.get("rows") or []) if r.get("symbol")]
+        have = set(done)
+        missing = [r for r in rows if r["symbol"] not in have]
+        why = {"no parquet on disk": [], "too few bars": [], "build error": []}
+        for r in missing:
+            sym = r["symbol"] + ".NS"
+            f = ydir / f"{safe(sym)}.parquet"
+            if not f.exists():
+                why["no parquet on disk"].append(r["symbol"])
+                continue
+            try:
+                df = pd.read_parquet(f)
+                if len(df) < MIN_BARS:
+                    why["too few bars"].append(r["symbol"])
+                else:
+                    why["build error"].append(r["symbol"])
+            except Exception:
+                why["build error"].append(r["symbol"])
+        print(f"universe {len(rows)} | pages {len(have)} | missing {len(missing)}")
+        for k, v in why.items():
+            print(f"  {k:20s} {len(v):5d}" + ("   e.g. " + ", ".join(v[:6]) if v else ""))
+        return 0
 
     # ---- work out which symbols to deepen ----
     if args.symbols:

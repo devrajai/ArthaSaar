@@ -214,6 +214,12 @@ tbody tr:hover td{background:rgba(255,255,255,.03)}
 #sheetBox .na{opacity:.35}
 td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
   text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.3)}
+@media print{
+  header, .drawer, .scrim, #sheet .x, #sheet .tbar, #sheet button, .more, nav{display:none !important}
+  #sheet{position:static;background:#fff}
+  #sheetBox{max-height:none;box-shadow:none;border:0;color:#000;background:#fff}
+  body{background:#fff;color:#000}
+}
 </style>
 </head>
 <body>
@@ -243,6 +249,10 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 const FILES = ["_guard_report.json", "affordable.json", "attention.json", "audit.json", "backtest.json", "behaviour.json", "breadth.json", "breakers.json", "brief.json", "calendar.json", "cases.json", "charges.json", "charts.json", "checklist.json", "circuits.json", "claim_ledger.json", "claim_vs_base.json", "claims.json", "commodities.json", "config.json", "corp_actions.json", "corrections.json", "correlation.json", "crypto.json", "crypto_history.json", "data.json", "data_asof.json", "data_errors.json", "data_gaps.json", "data_health.json", "deals.json", "deals_followup.json", "delivery.json", "earlymove.json", "etf.json", "etf_premium.json", "events.json", "feed_history.json", "fii_dii.json", "fo_ban.json", "forecast.json", "fundamentals.json", "gann_fib.json", "gaps.json", "global.json", "global_market.json", "gti.json", "health.json", "history.json", "home_facts.json", "index_history.json", "indices.json", "insider.json", "ipo.json", "ipo_doc.json", "leadlag.json", "learn.json", "levels.json", "listings.json", "macro.json", "manifest.json", "market_stats.json", "market_status.json", "metals.json", "mf.json", "money_radar.json", "muhurat.json", "news_feed.json", "oi_by_expiry.json", "oi_history.json", "oi_stats.json", "oi_strikes.json", "oi_walls.json", "option_chain.json", "patterns.json", "patterns_reference.json", "pcr_signal.json", "premium_base_rates.json", "premium_movers.json", "presentations.json", "ranges.json", "rank_momentum.json", "rebalance.json", "recap.json", "report_cards.json", "rollover.json", "rs.json", "scenarios.json", "scoreboard.json", "scorecard.json", "screener.json", "search.json", "seasonality.json", "sebi.json", "sector_fund.json", "sector_rotation.json", "sector_trend.json", "sectors.json", "series.json", "setup_history.json", "shareholding.json", "snapshot.json", "stocks.json", "story.json", "strategies.json", "telegram.json", "telegram_accuracy.json", "telegram_pcr.json", "telegram_vs_chain.json", "timemachine.json", "timesfm_score.json", "universe.json", "unusual.json", "version.json", "video_vs_chain.json", "vix.json", "volume_profile.json", "vrp.json", "watchlists.json", "weekday.json", "whatif.json"];
 const $ = s => document.querySelector(s);
 const cache = {};
+// filename -> its own `updated` timestamp, recorded on load so a card can show its data's age.
+// This was referenced in two places and declared nowhere, which broke the whole overview page
+// with "FILE_AGE is not defined" - a single missing declaration took out the home screen.
+const FILE_AGE = {};
 async function J(p){
   if (cache[p]) return cache[p];
   const r = await fetch(p, {cache:'no-store'});
@@ -547,7 +557,8 @@ const SECTIONS = [
   ['Crypto', 'crypto', 'Funds & the world'],
   ['Commodities', 'commodities', 'Funds & the world'],
   ['History', 'history', 'Does any of it work'], ['Charges', 'charges', 'Does any of it work'],
-  ['Learn', 'learn', 'Does any of it work'], ['Backtester', 'backtest', 'Does any of it work']
+  ['Learn', 'learn', 'Does any of it work'], ['Portfolio', 'portfolio', 'Does any of it work'],
+  ['Backtester', 'backtest', 'Does any of it work']
 ];
 
 /* =====================================================================================
@@ -650,6 +661,47 @@ async function todayLineCard(){
     'Describes what moved, not why. Generated from this hub\'s own files.');
 }
 
+/* =====================================================================================
+   WHAT CHANGED TODAY - built from files the repo already holds, so it needs no new source.
+   The point is to say what is different from the last session, not to summarise the market.
+   ===================================================================================== */
+async function whatChangedCard(){
+  const [brief, circ, br, scr] = await Promise.all([
+    J('brief.json').catch(() => null),
+    J('circuits.json').catch(() => null),
+    J('breadth.json').catch(() => null),
+    J('screener.json').catch(() => null)
+  ]);
+  if (!brief && !circ && !scr) return null;
+
+  const lines = [];
+  if (brief && brief.headline) lines.push(brief.headline);
+
+  if (scr && Array.isArray(scr.rows)){
+    const hi = scr.rows.filter(r => r.from_52w_high != null && r.from_52w_high >= -0.5).length;
+    const lo = scr.rows.filter(r => r.above_52w_low != null && r.above_52w_low <= 0.5).length;
+    const spikes = scr.rows.filter(r => r.vol_x != null && r.vol_x >= 3).length;
+    if (hi) lines.push(hi + ' stocks closed at a 52-week high.');
+    if (lo) lines.push(lo + ' closed at a 52-week low.');
+    if (spikes) lines.push(spikes + ' traded at three times their usual volume.');
+  }
+  if (circ){
+    const uc = (circ.uc || []).length, lc = (circ.lc || []).length;
+    if (uc || lc) lines.push(uc + ' locked at the upper circuit and ' + lc + ' at the lower.');
+  }
+  if (br && br.above_50 != null){
+    lines.push(br.above_50 + '% of stocks are above their 50-day average and '
+      + (br.above_200 == null ? '\u2014' : br.above_200 + '%') + ' above their 200-day.');
+  }
+  if (!lines.length) return null;
+
+  const box = document.createElement('div');
+  box.innerHTML = '<ul style="margin:0;padding-left:18px;line-height:1.75">'
+    + lines.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+  return card('What changed today', brief && brief.market_date ? brief.market_date : '',
+    box, 'Counted from this site\'s own files, not from commentary.', 'brief.json');
+}
+
 async function renderOverview(main){
   const [facts, hist, br, idx, circ, scr, secs, vix] = await Promise.all([
     J('home_facts.json').catch(()=>({})), J('history.json').catch(()=>({})),
@@ -663,6 +715,8 @@ async function renderOverview(main){
 
   const tl = await todayLineCard();
   if (tl) main.append(tl);
+  const wc = await whatChangedCard();
+  if (wc) main.append(wc);
 
   // ---- 1. where the index is ----
   const head = document.createElement('div');
@@ -1416,6 +1470,184 @@ async function renderSectors(main){
    Every value comes from stocks.json; a missing one prints a dash rather than a zero, because a
    zero would be a claim about the company.
    ===================================================================================== */
+/* =====================================================================================
+   PORTFOLIO - holdings kept in the browser, valued from the site's own closes.
+   Nothing leaves the device: no login, no server, no advice. It shows what you hold, what it is
+   worth today, how it is spread across sectors, and how concentrated it is.
+   ===================================================================================== */
+const PF_KEY = 'arthasaar.portfolio';
+function pfLoad(){
+  try {
+    const raw = localStorage.getItem(PF_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) { return []; }
+}
+function pfSave(list){
+  try { localStorage.setItem(PF_KEY, JSON.stringify(list)); return true; }
+  catch (_) { return false; }
+}
+
+async function renderPortfolio(main){
+  let db;
+  try { db = await stockDB(); } catch (e) {
+    const p0 = document.createElement('p'); p0.className = 'err';
+    p0.textContent = 'Could not load stocks.json: ' + e.message;
+    main.append(card('Portfolio', 'unavailable', p0, '')); return;
+  }
+
+  const box = document.createElement('div');
+  box.innerHTML =
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    '<input id="pfSym" placeholder="Symbol, e.g. TCS" style="flex:1;min-width:110px;padding:9px;' +
+    'border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px">' +
+    '<input id="pfQty" type="number" step="1" placeholder="Qty" style="width:80px;padding:9px;' +
+    'border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px">' +
+    '<input id="pfAvg" type="number" step="0.01" placeholder="Avg cost" style="width:95px;padding:9px;' +
+    'border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px">' +
+    '<button id="pfAdd" style="padding:9px 14px;border-radius:9px;border:0;background:var(--accent);' +
+    'color:#04121f;font:600 12.5px/1 var(--sans);cursor:pointer">Add</button></div>';
+  main.append(card('Portfolio', 'held in this browser', box,
+    'Held in localStorage on this device only - no account, no server, nothing sent anywhere. '
+    + 'Clear your browser data and it is gone. Values come from the closes this site already '
+    + 'publishes, so they are as fresh as the site is, not live.'));
+
+  const host = document.createElement('div');
+  main.append(host);
+
+  const paint = () => {
+    host.innerHTML = '';
+    const list = pfLoad();
+    if (!list.length){
+      const e = document.createElement('p'); e.className = 'empty';
+      e.textContent = 'No holdings yet. Add a symbol, a quantity and what you paid.';
+      host.append(card('Your holdings', 'empty', e, '')); return;
+    }
+    const rows = list.map(x => {
+      const rec = findStock(db, x.symbol);
+      const px = rec ? rec.close : null;
+      const val = (px != null && x.qty) ? px * x.qty : null;
+      const cost = (x.avg != null && x.qty) ? x.avg * x.qty : null;
+      return { symbol: x.symbol, qty: x.qty, avg: x.avg, px: px, val: val,
+        pnl: (val != null && cost != null) ? val - cost : null,
+        pnl_pct: (val != null && cost) ? (val / cost - 1) * 100 : null,
+        sector: rec ? rec.sector : null };
+    });
+    const total = rows.reduce((s, r) => s + (r.val || 0), 0);
+    const invested = rows.reduce((s, r) => s + ((r.avg || 0) * (r.qty || 0)), 0);
+
+    const tb = document.createElement('div');
+    tb.append(tiles([
+      ['Value now', '\u20b9' + num(Math.round(total)), rows.length + ' holdings'],
+      ['Invested', '\u20b9' + num(Math.round(invested)), 'at your cost'],
+      ['Gain / loss', (total - invested >= 0 ? '+' : '') + '\u20b9' + num(Math.round(total - invested)),
+        invested ? ((total / invested - 1) * 100).toFixed(1) + '%' : '\u2014']
+    ]));
+    host.append(card('Portfolio value', rows.length + ' holdings', tb,
+      'Valued at the closes this site publishes, not live prices.'));
+
+    host.append(card('Holdings', 'tap to open', makeTable(rows.map(r => ({
+      ...r,
+      weight: total ? (r.val || 0) / total * 100 : null
+    })), [
+      {k:'symbol', label:'Symbol'},
+      {k:'qty', label:'Qty', r:1, html:v => num(v)},
+      {k:'avg', label:'Avg', r:1, html:v => v == null ? '\u2014' : num(v)},
+      {k:'px', label:'Now', r:1, html:v => v == null ? '\u2014' : num(v)},
+      {k:'val', label:'Value', r:1, html:v => v == null ? '\u2014' : num(Math.round(v))},
+      {k:'pnl_pct', label:'P/L', r:1, html:v => v == null ? '\u2014'
+        : '<span class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>'},
+      {k:'weight', label:'Weight', r:1, html:v => v == null ? '\u2014' : v.toFixed(1) + '%'}
+    ], {limit:100, noSearch:true, csvName:'arthasaar-portfolio',
+        onRow: r => openStock(r.symbol)})));
+
+    // sector mix
+    const sec = {};
+    rows.forEach(r => { if (r.val) sec[r.sector || 'Unknown'] = (sec[r.sector || 'Unknown'] || 0) + r.val; });
+    const secRows = Object.keys(sec).map(k => ({sector: k, value: sec[k],
+      weight: total ? sec[k] / total * 100 : 0})).sort((a, b) => b.value - a.value);
+    if (secRows.length){
+      host.append(card('Sector mix', secRows.length + ' sectors',
+        makeTable(secRows, [
+          {k:'sector', label:'Sector'},
+          {k:'value', label:'Value', r:1, html:v => num(Math.round(v))},
+          {k:'weight', label:'Weight', r:1, html:v => v.toFixed(1) + '%'}
+        ], {limit:30, noSearch:true})));
+    }
+
+    // concentration - the thing a portfolio view should say out loud
+    const top = rows.slice().sort((a, b) => (b.val || 0) - (a.val || 0))[0];
+    const topW = (top && total) ? (top.val || 0) / total * 100 : 0;
+    const cb = document.createElement('div');
+    let msg = '';
+    if (rows.length === 1) msg = 'Everything is in one stock. That is a single bet, not a portfolio.';
+    else if (topW >= 50) msg = top.symbol + ' is ' + topW.toFixed(0) + '% of the portfolio. One '
+      + 'company decides most of the outcome.';
+    else if (topW >= 35) msg = top.symbol + ' is ' + topW.toFixed(0) + '% of the portfolio - large '
+      + 'enough to dominate a bad year.';
+    else msg = 'The largest holding is ' + topW.toFixed(0) + '% of the portfolio. No single name '
+      + 'dominates.';
+    if (secRows.length && secRows[0].weight >= 50){
+      msg += ' ' + secRows[0].sector + ' is ' + secRows[0].weight.toFixed(0) + '% of the value, so '
+        + 'the sector is doing most of the work.';
+    }
+    cb.innerHTML = '<p style="margin:0;line-height:1.6">' + esc(msg) + '</p>';
+    host.append(card('Concentration', topW.toFixed(0) + '% largest', cb,
+      'A description of the spread, not a recommendation to change it.'));
+
+    const clr = document.createElement('button');
+    clr.textContent = 'Clear all holdings';
+    clr.style.cssText = 'margin-top:6px;padding:9px 14px;border-radius:9px;border:1px solid var(--line);'
+      + 'background:transparent;color:var(--dim);font:600 12px/1 var(--sans);cursor:pointer';
+    clr.onclick = () => {
+      if (!confirm('Remove every holding from this browser?')) return;
+      pfSave([]); paint();
+    };
+    const cw = document.createElement('div'); cw.append(clr);
+    host.append(card('Reset', 'this browser only', cw, ''));
+  };
+
+  main.addEventListener('click', e => {
+    if (!e.target) return;
+    if (e.target.id === 'pfAdd'){
+      const sym = ($('#pfSym').value || '').trim().toUpperCase();
+      const qty = Number($('#pfQty').value);
+      const avg = Number($('#pfAvg').value);
+      if (!sym){ alert('Enter a symbol first.'); return; }
+      if (!qty || qty <= 0){ alert('Enter a quantity.'); return; }
+      const list = pfLoad();
+      list.push({symbol: sym, qty: qty, avg: isFinite(avg) && avg > 0 ? avg : null});
+      if (!pfSave(list)){ alert('This browser refused to store the holding.'); return; }
+      $('#pfSym').value = ''; $('#pfQty').value = ''; $('#pfAvg').value = '';
+      paint();
+    }
+  });
+
+  paint();
+}
+
+/* =====================================================================================
+   SHARE LINKS, PRINT VIEW.
+   A stock window can be bookmarked and shared: #/stock/TCS opens straight to it. Print strips
+   the chrome so a page can be saved as a clean PDF from the browser.
+   ===================================================================================== */
+function stockLink(sym){
+  return location.origin + location.pathname + '#/stock/' + encodeURIComponent(sym);
+}
+async function copyShare(sym){
+  const url = stockLink(sym);
+  try {
+    if (navigator.share){ await navigator.share({title: sym + ' - ArthaSaar', url: url}); return; }
+  } catch (_) {}
+  try {
+    await navigator.clipboard.writeText(url);
+    return 'copied';
+  } catch (_) {
+    prompt('Copy this link:', url);
+    return 'shown';
+  }
+}
+
 async function renderCompare(main){
   const qs = (location.hash.split('?')[1] || '');
   const params = new URLSearchParams(qs);
@@ -2836,6 +3068,13 @@ async function route(){
     else if (id === 'sectors') await renderSectors(main);
     else if (id === 'stocks') await renderStocks(main);
     else if (id === 'compare') await renderCompare(main);
+    else if (id === 'portfolio') await renderPortfolio(main);
+    else if (id === 'stock'){
+      // #/stock/TCS opens the window straight away, so the link can be shared
+      const sym = decodeURIComponent((location.hash.split('/')[2] || '').split('?')[0]);
+      if (sym) setTimeout(() => openStock(sym), 0);
+      await renderOverview(main);
+    }
     else if (id === 'fno') await renderFno(main);
     else if (id === 'deals') await renderDeals(main);
     else if (id === 'forecast') await renderForecast(main);
@@ -3715,6 +3954,14 @@ async function openStock(sym){
       + 'stocks.json or fundamentals.json.</p>';
     return;
   }
+  // share and print, next to the price - a page you can send someone or save as a PDF
+  out += '<div style="display:flex;gap:8px;margin:10px 0 4px">'
+    + '<button id="shShare" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:transparent;color:var(--accent);font:600 12px/1 var(--sans);cursor:pointer">Share</button>'
+    + '<button id="shPrint" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:transparent;color:var(--accent);font:600 12px/1 var(--sans);cursor:pointer">Print</button>'
+    + '</div>';
+
   const t = (s && s.tech) || {}, fd = (s && s.fund) || {};
   const chg = s ? s.chg_pct : null;
   let out = '<h3>' + esc((s && s.name) || sym) + '</h3>'
@@ -3911,6 +4158,12 @@ async function openStock(sym){
     blocks.forEach(b => body.append(card(b[0], b[1] || '', b[2], '')));
   } catch (_) { /* a missing profile must not break the card */ }
 
+  const sb = $('#shShare'), pb = $('#shPrint');
+  if (sb) sb.onclick = async () => {
+    const r = await copyShare(sym);
+    if (r === 'copied'){ sb.textContent = 'Link copied'; setTimeout(() => { sb.textContent = 'Share'; }, 1600); }
+  };
+  if (pb) pb.onclick = () => window.print();
   box.scrollTop = 0;
 }
 function closeSheet(){

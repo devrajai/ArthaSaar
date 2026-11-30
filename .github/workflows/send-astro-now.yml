@@ -1,0 +1,28 @@
+name: Send astrology messages now
+
+# One-off: sends the two astrology messages for the 30 November short on demand.
+# Dispatch it, or push a change to this file to run it once.
+
+on:
+  push:
+    paths:
+      - '.github/workflows/send-astro-now.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Send both messages
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT }}
+        run: python scripts/send_astro_now.py

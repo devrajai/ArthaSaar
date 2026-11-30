@@ -89,12 +89,31 @@ def main() -> int:
         if r:
             cmp(s.get("close"), r.get("close"), sym, "screener.json", args.tolerance)
 
+    # AGREEMENT IS NOT FRESHNESS.
+    # Two files can agree with each other and both be months old. Shalimar Paints read 86.19 in
+    # stocks.json and 86.19 in series.json - perfectly consistent - while the stock traded near
+    # 113. This compares the newest published date against the date the rest of the pipeline is
+    # publishing, so a file that stopped updating shows up even when nothing contradicts it.
+    stale = []
+    try:
+        asof = load("docs/data_asof.json") or {}
+        ref = str(asof.get("date") or asof.get("as_of") or "")[:10]
+        snew = str((st or {}).get("series_newest") or "")[:10]
+        if ref and snew:
+            from datetime import date
+            gap = (date.fromisoformat(ref) - date.fromisoformat(snew)).days
+            if gap > 4:
+                stale.append({"series_newest": snew, "pipeline_date": ref, "days_behind": gap})
+    except Exception:
+        pass
+
     mismatches.sort(key=lambda x: -x["diff_pct"])
     payload = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "tolerance_pct": args.tolerance,
         "comparisons": len(checks),
         "mismatches": len(mismatches),
+        "stale": stale,
         "worst": mismatches[:25],
         "note": ("Every file that publishes a close is compared against the others. A mismatch "
                  "means two pages can show two prices for one stock, which is worse than a "
@@ -111,13 +130,22 @@ def main() -> int:
         print(f"  {m['symbol']:16s} {m['a']:>10.2f} vs {m['b']:>10.2f} "
               f"({m['against']}, {m['diff_pct']:.2f}% off)")
 
+    if stale:
+        st0 = stale[0]
+        print(f"  series is {st0['days_behind']} days behind the pipeline "
+              f"({st0['series_newest']} vs {st0['pipeline_date']})")
+        print(f"::error title=Series is stale::newest close {st0['series_newest']} is "
+              f"{st0['days_behind']} days behind {st0['pipeline_date']}")
+
     if mismatches:
         worst = mismatches[0]
         print(f"::error title=Prices disagree::"
               f"{worst['symbol']} is {worst['diff_pct']:.2f}% apart between "
               f"stocks.json and {worst['against']}")
         return 1
-    print("all published closes agree")
+    if stale:
+        return 1
+    print("all published closes agree and the series is current")
     return 0
 
 

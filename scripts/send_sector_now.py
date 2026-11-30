@@ -22,16 +22,25 @@ CHECK = [
 MOVES = {"^CNXAUTO": 1.92, "^CNXMETAL": 0.95, "^CNXPHARMA": 2.56,
          "^CNXINFRA": 1.57, "^NSEBANK": 2.77}
 
+# The claim is the word the astrologer used; the outcome is a direction. Comparing "positive"
+# with "up" is always false, which marked every sector WRONG - including four that were right.
+TO_DIRECTION = {"positive": "up", "negative": "down"}
+
 rows, right, wrong = [], 0, 0
 for name, sym, idx, claim in CHECK:
     m = MOVES[sym]
     actual = "up" if m > 0 else "down"
-    ok = (claim == actual)
+    ok = (TO_DIRECTION.get(claim) == actual)
     if ok: right += 1
     else: wrong += 1
     rows.append((name, idx, claim, m, "RIGHT" if ok else "WRONG"))
 
-L = ["\U0001F4CA <b>Astrology call, 30 Nov \u2014 sector by sector</b>",
+L = ["\u26A0\uFE0F <b>Correction \u2014 ignore the scorecard sent a few minutes ago</b>",
+     "",
+     "That message compared the word <i>positive</i> against the direction <i>up</i>, so nothing "
+     "matched and every sector was marked WRONG. Four of the five were right. This is the corrected "
+     "version, and the bug is fixed in the script.", "",
+     "\U0001F4CA <b>Astrology call, 30 Nov \u2014 sector by sector</b>",
      "<i>30 Nov 2026 \u00b7 Nifty closed +2.12% at 26,150.55</i>", "",
      "<b>What the short actually said</b>",
      "Positive: " + ", ".join(SAID_POS),

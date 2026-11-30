@@ -1,0 +1,42 @@
+name: Panchak dates monthly
+
+# On the 1st of every month, send the Panchak windows for the months ahead.
+# Panchak is computed from the Moon's sidereal position, so it needs an ephemeris - PyEphem.
+
+on:
+  schedule:
+    - cron: '30 2 1 * *'    # 08:00 IST on the 1st
+  push:
+    paths:
+      - '.github/workflows/panchak-monthly.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the ephemeris
+        run: pip install -q ephem
+
+      - name: Compute and send
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT }}
+        run: python scripts/panchak.py --send
+
+      - name: Commit the dates
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add docs/panchak.json || true
+          git diff --staged --quiet || git commit -m "Panchak dates: monthly refresh"
+          git push || true

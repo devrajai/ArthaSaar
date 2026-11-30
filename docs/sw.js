@@ -27,8 +27,17 @@ const CACHE = 'arthasaar-v1';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {
-  // nothing to precache: the HTML is always fetched, and the data files cache on first use
-  self.skipWaiting();
+  // Precache the shell only. One visit online is then enough for the page to open offline; the
+  // data files still cache on first use and are still fetched from the network whenever there is
+  // one. Caching the shell here is safe because the fetch handler is network-first - this copy is
+  // only ever read when the network is gone.
+  e.waitUntil((async () => {
+    try {
+      const c = await caches.open(CACHE);
+      await c.add(new Request('./index.html', {cache: 'reload'}));
+    } catch (_) { /* a failed precache must not stop the worker installing */ }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {

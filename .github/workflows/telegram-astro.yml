@@ -45,6 +45,15 @@ jobs:
         with:
           python-version: '3.12'
 
+      # fetch_youtube.py needs the same packages the main pipeline installs. Without this it
+      # failed silently - || true swallowed the ImportError, the score came back 0 predictions,
+      # and the message went out saying there was nothing to collect.
+      - name: Install dependencies
+        run: |
+          if [ -f requirements.txt ]; then
+            pip install -q -r requirements.txt || true
+          fi
+
       # The evening message needs today's close, which only exists after the pipeline has written
       # it. Pull first so the score is against fresh numbers rather than yesterday's file.
       - name: Pull the latest published data

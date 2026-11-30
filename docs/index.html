@@ -586,6 +586,7 @@ const SECTIONS = [
   ['Learn', 'learn', 'Does any of it work'], ['Portfolio', 'portfolio', 'Does any of it work'],
   ['How it works', 'howitworks', 'Does any of it work'],
   ['Corrections', 'corrections', 'Does any of it work'],
+  ['Dividends', 'dividends', "Who's moving"],
   ['Backtester', 'backtest', 'Does any of it work']
 ];
 
@@ -2056,17 +2057,216 @@ async function oiHeatmapCard(){
     + 'level: building OI means positions were opened, unwinding means they were closed.');
 }
 
+/* =====================================================================================
+   EXPIRY COUNTDOWN.
+   The nearest expiry is in oi_strikes.json and nothing counted down to it. Lot sizes are NOT
+   here: there is no free official file for them in this repo, and a guessed lot size is a wrong
+   position size, so the card says they are missing rather than inventing them.
+   ===================================================================================== */
+async function expiryCountdownCard(){
+  let d, cal;
+  try { d = await J('oi_strikes.json'); } catch (_) { return null; }
+  try { cal = await J('calendar.json'); } catch (_) { cal = null; }
+  const idx = d.indices || {};
+  const names = Object.keys(idx);
+  if (!names.length) return null;
+
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const rows = names.map(n => {
+    const e = idx[n] || {};
+    const iso = String(e.expiry || '');
+    let days = null, weekday = '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)){
+      const t = new Date(iso + 'T00:00:00');
+      days = Math.round((t - today) / 864e5);
+      weekday = t.toLocaleDateString('en-IN', {weekday: 'long'});
+    }
+    return { index: n, expiry: iso, days: days, weekday: weekday,
+      pcr: e.pcr, call_wall: e.call_wall, put_wall: e.put_wall };
+  }).sort((a, b) => (a.days == null ? 999 : a.days) - (b.days == null ? 999 : b.days));
+
+  const box = document.createElement('div');
+  box.append(tiles(rows.slice(0, 4).map(r => [
+    r.days == null ? '\u2014' : (r.days === 0 ? 'Today' : r.days + ' days'),
+    r.index + ' expiry',
+    r.expiry + (r.weekday ? ' \u00b7 ' + r.weekday : '')
+  ])));
+  box.append(makeTable(rows, [
+    {k:'index', label:'Index'},
+    {k:'expiry', label:'Expiry'},
+    {k:'weekday', label:'Day'},
+    {k:'days', label:'Days away', r:1, html:v => v == null ? '\u2014'
+      : (v < 0 ? 'passed' : v === 0 ? '<b>today</b>' : String(v))},
+    {k:'pcr', label:'PCR', r:1, html:v => v == null ? '\u2014' : Number(v).toFixed(2)}
+  ], {limit:10, noSearch:true}));
+
+  // other events already on the calendar, so the countdown is not only about expiries
+  const days = (cal && cal.days) || [];
+  const soon = [];
+  days.forEach(dd => (dd.events || []).forEach(e => {
+    if (e.date && e.date >= today.toISOString().slice(0, 10)) soon.push(e);
+  }));
+  soon.sort((a, b) => (a.date < b.date ? -1 : 1));
+  if (soon.length){
+    const p1 = document.createElement('p');
+    p1.className = 'sub'; p1.style.margin = '10px 0 0';
+    p1.textContent = 'Next on the calendar: ' + soon.slice(0, 3)
+      .map(e => (e.symbol ? e.symbol + ' ' : '') + (e.type || 'event') + ' on ' + e.date).join(' \u00b7 ');
+    box.append(p1);
+  }
+  const p2 = document.createElement('p');
+  p2.className = 'sub'; p2.style.margin = '8px 0 0';
+  p2.textContent = 'Lot sizes are not shown. There is no free official lot-size file in this '
+    + 'pipeline, and a guessed lot size would give a wrong position size.';
+  box.append(p2);
+
+  return card('Expiry countdown', rows.length + ' indices', box,
+    'Days to the nearest expiry, from the option chain this site already collects.',
+    'oi_strikes.json');
+}
+
+/* =====================================================================================
+   SESSION TIMELINE.
+   The site has no open/high/low for the day - stocks.json carries a close and a change, nothing
+   else. intraday_recent.json does hold 5-minute closes for the most-traded names, so the session
+   is rebuilt from those and labelled as such rather than passed off as true OHLC.
+   ===================================================================================== */
+async function sessionTimeline(sym){
+  let d;
+  try { d = await J('intraday_recent.json'); } catch (_) { return null; }
+  const s = (d.series || {})[sym] || (d.series || {})[sym.replace(/\.NS$/, '')];
+  if (!s || !Array.isArray(s.t) || !s.t.length) return null;
+
+  // group the bars by calendar day, IST
+  const byDay = {};
+  s.t.forEach((ts, i) => {
+    const dt = new Date(ts * 1000);
+    const key = dt.toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
+    (byDay[key] = byDay[key] || []).push({t: dt, c: s.c[i]});
+  });
+  const days = Object.keys(byDay).sort();
+  const last = days[days.length - 1];
+  const bars = byDay[last] || [];
+  if (!bars.length) return null;
+
+  const closes = bars.map(b => b.c);
+  const first = bars[0], final = bars[bars.length - 1];
+  const hi = Math.max.apply(null, closes), lo = Math.min.apply(null, closes);
+  const fmt = dt => dt.toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata'});
+
+  const box = document.createElement('div');
+  box.innerHTML = rowKV([
+    ['Session', last],
+    ['Bars', bars.length + ' five-minute bars'],
+    ['Open (first bar)', num(first.c) + ' at ' + fmt(first.t)],
+    ['High of the bars', num(hi)],
+    ['Low of the bars', num(lo)],
+    ['Last', num(final.c) + ' at ' + fmt(final.t)],
+    ['Range', ((hi - lo) / (lo || 1) * 100).toFixed(2) + '%']
+  ]);
+  const p1 = document.createElement('p');
+  p1.className = 'sub'; p1.style.margin = '10px 0 0';
+  p1.textContent = 'Built from 5-minute closes, not from the exchange\'s own open, high and low. '
+    + 'The high and low here are the extremes of the bar closes, so they understate the true '
+    + 'range by whatever happened inside each bar.';
+  box.append(p1);
+  return box;
+}
+
+/* =====================================================================================
+   DIVIDEND TRACKER.
+   corp_actions.json carries 150 dividends with an ex-date and an amount. Nothing on the site
+   summed them. This groups them by year, and multiplies by your holding when a portfolio exists -
+   the amount declared per share is a fact, what you received depends on what you owned.
+   ===================================================================================== */
+async function renderDividends(main){
+  let d;
+  try { d = await J('corp_actions.json'); } catch (e) {
+    const p0 = document.createElement('p'); p0.className = 'err';
+    p0.textContent = 'Could not load corp_actions.json: ' + e.message;
+    main.append(card('Dividends', 'unavailable', p0, '')); return;
+  }
+  const items = (d.items || []).filter(x => String(x.k || '').toLowerCase().indexOf('div') >= 0);
+  if (!items.length){
+    const e = document.createElement('p'); e.className = 'empty';
+    e.textContent = 'No dividend records.';
+    main.append(card('Dividends', 'none', e, '')); return;
+  }
+
+  const held = {};
+  pfLoad().forEach(x => { if (x.qty) held[String(x.symbol).toUpperCase()] = x.qty; });
+
+  const rows = items.map(x => {
+    const sym = String(x.s || '').toUpperCase();
+    const qty = held[sym];
+    return { date: x.d, symbol: sym, per_share: x.v,
+      qty: qty || null, received: (qty && x.v != null) ? qty * x.v : null,
+      year: String(x.d || '').slice(0, 4) };
+  }).sort((a, b) => (a.date < b.date ? 1 : -1));
+
+  const byYear = {};
+  rows.forEach(r => {
+    if (!byYear[r.year]) byYear[r.year] = { year: r.year, count: 0, per_share: 0, received: 0, any: false };
+    const y = byYear[r.year];
+    y.count += 1;
+    y.per_share += Number(r.per_share || 0);
+    if (r.received != null){ y.received += r.received; y.any = true; }
+  });
+  const years = Object.keys(byYear).sort().reverse();
+
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Dividends', String(rows.length), 'declared'],
+    ['Years', String(years.length), years.length ? years[years.length - 1] + ' to ' + years[0] : ''],
+    ['Held', String(Object.keys(held).length), 'symbols in your portfolio']
+  ]));
+  main.append(card('Dividends', rows.length + ' records', box,
+    'Amounts declared per share, from the corporate-action file. What you actually received '
+    + 'depends on the shares you held on the ex-date.', 'corp_actions.json'));
+
+  main.append(card('By year', years.length + ' years',
+    makeTable(years.map(y => ({ year: y, count: byYear[y].count,
+      per_share: byYear[y].per_share, received: byYear[y].any ? byYear[y].received : null })), [
+      {k:'year', label:'Year', html:v => esc(String(v))},
+      {k:'count', label:'Dividends', r:1},
+      {k:'per_share', label:'Declared / share', r:1, html:v => '\u20b9' + num(v)},
+      {k:'received', label:'On your holdings', r:1, html:v => v == null ? '\u2014' : '\u20b9' + num(Math.round(v))}
+    ], {limit:30, noSearch:true, csvName:'arthasaar-dividends'}),
+    'The last column is blank until a symbol you hold has a dividend on record.'));
+
+  main.append(card('All dividends', rows.length + ' records',
+    makeTable(rows, [
+      {k:'date', label:'Ex-date'},
+      {k:'symbol', label:'Symbol'},
+      {k:'per_share', label:'Per share', r:1, html:v => v == null ? '\u2014' : '\u20b9' + num(v)},
+      {k:'qty', label:'You hold', r:1, html:v => v == null ? '\u2014' : num(v)},
+      {k:'received', label:'Received', r:1, html:v => v == null ? '\u2014' : '\u20b9' + num(Math.round(v))}
+    ], {limit:120, placeholder:'Search symbol or date\u2026', csvName:'arthasaar-dividends',
+        onRow: r => openStock(r.symbol)}),
+    'Ex-date is the day you had to own the shares to receive it.'));
+
+  main.append(card('Not in this file', 'read this', (() => {
+    const e = document.createElement('div');
+    e.innerHTML = '<p style="margin:0;line-height:1.6">Only dividends the corporate-action '
+      + 'feed reported are here. Bonus issues, splits and rights are in the same file but shown '
+      + 'under Corporate. A dividend declared but not yet paid will appear with its ex-date '
+      + 'before the money arrives.</p>';
+    return e;
+  })(), ''));
+}
+
 async function renderFno(main){
   const [exp, walls, roll, stats] = await Promise.all([
     J('oi_by_expiry.json'), J('oi_walls.json'), J('rollover.json'), J('oi_stats.json')]);
   // Awaited, not fire-and-forget: appending inside an async IIFE made the order depend on
   // which file happened to load first, so the radar and the pair spreads drifted below the
   // open-interest tables on some runs.
-  const [radarCard, pCard, heatCard] = await Promise.all([
-    circuitRadarCard(), pairsCard(), oiHeatmapCard()]);
+  const [radarCard, pCard, heatCard, expCard] = await Promise.all([
+    circuitRadarCard(), pairsCard(), oiHeatmapCard(), expiryCountdownCard()]);
   if (radarCard) main.append(radarCard);
   if (pCard) main.append(pCard);
   if (heatCard) main.append(heatCard);
+  if (expCard) main.append(expCard);
 
   const rows = [];
   Object.keys(exp.indices || {}).forEach(k => {
@@ -3332,6 +3532,7 @@ async function route(){
     else if (id === 'compare') await renderCompare(main);
     else if (id === 'portfolio') await renderPortfolio(main);
     else if (id === 'corrections') await renderCorrections(main);
+    else if (id === 'dividends') await renderDividends(main);
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'stock'){
       // #/stock/TCS opens the window straight away, so the link can be shared
@@ -4456,6 +4657,14 @@ async function openStock(sym){
       body.append(card('Last times it looked like this', esc(row.bucket || ''), bb, ''));
     }
   } catch (_) { /* no setup file - skip */ }
+
+  // the session so far, from the 5-minute bars where they exist
+  try {
+    const tl = await sessionTimeline(sym);
+    if (tl) body.append(card('Session timeline', '5-minute bars', tl,
+      'Rebuilt from intraday closes because the site does not carry the exchange\'s own open, '
+      + 'high and low for the day.', 'intraday_recent.json'));
+  } catch (_) {}
 
   // company profile, management and the financial history, each block its own card
   try {

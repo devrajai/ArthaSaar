@@ -67,6 +67,10 @@ button{font-family:inherit}
 /* content */
 main{padding:calc(12 * var(--u)) 0 calc(40 * var(--u))}
 body.hide-adv .adv{display:none}
+table.oih{border-collapse:separate;border-spacing:2px;font-size:10.5px;width:100%}
+table.oih th,table.oih td{padding:5px 4px;border-radius:4px;text-align:center;white-space:nowrap}
+table.oih .oih-l{text-align:left;font-weight:600;color:var(--dim);font-size:10px;min-width:64px}
+table.oih thead th{color:var(--dim);font-weight:600;font-size:10px}
 .qm{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;
   margin-left:4px;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;
   color:var(--dim);font:600 10px/1 var(--sans);cursor:pointer;vertical-align:middle}
@@ -1930,15 +1934,139 @@ async function pairsCard(){
     + 'pair-trading workbook; this only measures where each spread sits today.', 'pairs.json', 30, 'advanced');
 }
 
+/* =====================================================================================
+   OPEN-INTEREST CHANGE BY STRIKE, as a heatmap.
+   oi_strikes.json carries ce_chg and pe_chg for every strike and nothing on the site drew them.
+   A change is more informative than a level: OI building at a strike says positions were opened
+   there today, OI unwinding says they were closed.
+
+   The card names the busiest strike as a fact. It does not call it support, resistance or a
+   level to trade - that is a claim the data cannot support.
+   ===================================================================================== */
+/* Open interest runs into crores. Raw figures like +92,69,195.00 are unreadable at a glance,
+   so they are shown in lakh and crore the way the rest of the site shows money. */
+function oiNum(v){
+  if (v == null || !isFinite(v)) return '\u2014';
+  const a = Math.abs(v);
+  const sign = v < 0 ? '-' : '+';
+  if (a >= 1e7) return sign + (a / 1e7).toFixed(2) + ' Cr';
+  if (a >= 1e5) return sign + (a / 1e5).toFixed(1) + ' L';
+  if (a >= 1e3) return sign + Math.round(a / 1e3) + 'k';
+  return sign + Math.round(a);
+}
+
+function oiHeatRow(label, vals, strikes, maxAbs){
+  const cells = vals.map((v, i) => {
+    if (v == null) return '<td class="oih-c" style="background:transparent">\u2014</td>';
+    const mag = maxAbs ? Math.min(1, Math.abs(v) / maxAbs) : 0;
+    // green for OI added, red for OI unwound - intensity is the size of the move
+    const col = v >= 0 ? '52,199,123' : '232,89,89';
+    const bg = 'rgba(' + col + ',' + (0.08 + mag * 0.62).toFixed(2) + ')';
+    return '<td class="oih-c" style="background:' + bg + '" title="' + esc(strikes[i]) + ': '
+      + oiNum(v) + '">' + oiNum(v) + '</td>';
+  }).join('');
+  return '<tr><th class="oih-l">' + esc(label) + '</th>' + cells + '</tr>';
+}
+
+async function oiHeatmapCard(){
+  let d;
+  try { d = await J('oi_strikes.json'); } catch (_) { return null; }
+  const idx = d.indices || {};
+  const names = Object.keys(idx);
+  if (!names.length) return null;
+
+  const box = document.createElement('div');
+  const pick = document.createElement('select');
+  pick.style.cssText = 'width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:var(--card);color:inherit;font:inherit;font-size:13px;margin-bottom:10px';
+  pick.innerHTML = names.map(n => '<option value="' + esc(n) + '">' + esc(n)
+    + ' \u00b7 ' + esc((idx[n].expiry || '')) + '</option>').join('');
+  box.append(pick);
+  const host = document.createElement('div');
+  box.append(host);
+
+  const paint = (name) => {
+    const v = idx[name] || {};
+    const st = (v.strikes || []).slice().sort((a, b) => a.strike - b.strike);
+    host.innerHTML = '';
+    if (!st.length){
+      const e = document.createElement('p'); e.className = 'empty';
+      e.textContent = 'No strike data for this index.';
+      host.append(e); return;
+    }
+
+    // one scale across both rows, so calls and puts are comparable
+    let maxAbs = 0;
+    st.forEach(x => {
+      maxAbs = Math.max(maxAbs, Math.abs(x.ce_chg || 0), Math.abs(x.pe_chg || 0));
+    });
+
+    const strikes = st.map(x => x.strike);
+    const tbl = document.createElement('table');
+    tbl.className = 'oih';
+    tbl.innerHTML = '<thead><tr><th class="oih-l"></th>'
+      + strikes.map(s => '<th class="oih-c">' + num(s) + '</th>').join('') + '</tr></thead>'
+      + '<tbody>'
+      + oiHeatRow('Call OI chg', st.map(x => x.ce_chg), strikes, maxAbs)
+      + oiHeatRow('Put OI chg', st.map(x => x.pe_chg), strikes, maxAbs)
+      + '</tbody>';
+    const scroller = document.createElement('div');
+    scroller.className = 'tbl';
+    scroller.append(tbl);
+    host.append(scroller);
+
+    // the busiest strike, as a fact
+    let busiest = null, best = -1;
+    st.forEach(x => {
+      const a = Math.abs(x.ce_chg || 0) + Math.abs(x.pe_chg || 0);
+      if (a > best){ best = a; busiest = x; }
+    });
+    const meta = document.createElement('div');
+    const rows = [
+      ['Expiry', esc(v.expiry || '\u2014')],
+      ['Put-call ratio', v.pcr == null ? '\u2014' : v.pcr.toFixed(2)],
+      ['Call OI total', v.total_ce_oi == null ? '\u2014' : num(v.total_ce_oi) + ' contracts'],
+      ['Put OI total', v.total_pe_oi == null ? '\u2014' : num(v.total_pe_oi) + ' contracts']
+    ];
+    if (busiest){
+      rows.push(['Busiest strike', num(busiest.strike)]);
+      rows.push(['Its call change', oiNum(busiest.ce_chg)]);
+      rows.push(['Its put change', oiNum(busiest.pe_chg)]);
+    }
+    meta.innerHTML = rowKV(rows);
+    host.append(meta);
+
+    const p1 = document.createElement('p');
+    p1.className = 'sub'; p1.style.margin = '10px 0 0';
+    p1.textContent = busiest
+      ? 'The most activity today was at ' + num(busiest.strike) + ', where calls changed by '
+        + oiNum(busiest.ce_chg) + ' and puts by ' + oiNum(busiest.pe_chg) + '. Green means open interest '
+        + 'was added, red means it was closed out. A strike with heavy activity is where positions '
+        + 'moved today - it is not a support or resistance level, and this card does not treat it '
+        + 'as one.'
+      : '';
+    host.append(p1);
+  };
+
+  pick.addEventListener('change', () => paint(pick.value));
+  setTimeout(() => paint(names[0]), 0);
+
+  return card('OI change by strike', names.length + ' indices', box,
+    'Open-interest change for the nearest expiry, by strike. Change is more informative than the '
+    + 'level: building OI means positions were opened, unwinding means they were closed.');
+}
+
 async function renderFno(main){
   const [exp, walls, roll, stats] = await Promise.all([
     J('oi_by_expiry.json'), J('oi_walls.json'), J('rollover.json'), J('oi_stats.json')]);
   // Awaited, not fire-and-forget: appending inside an async IIFE made the order depend on
   // which file happened to load first, so the radar and the pair spreads drifted below the
   // open-interest tables on some runs.
-  const [radarCard, pCard] = await Promise.all([circuitRadarCard(), pairsCard()]);
+  const [radarCard, pCard, heatCard] = await Promise.all([
+    circuitRadarCard(), pairsCard(), oiHeatmapCard()]);
   if (radarCard) main.append(radarCard);
   if (pCard) main.append(pCard);
+  if (heatCard) main.append(heatCard);
 
   const rows = [];
   Object.keys(exp.indices || {}).forEach(k => {

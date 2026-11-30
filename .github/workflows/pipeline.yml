@@ -72,6 +72,12 @@ jobs:
       - name: "4. YouTube analysis (the brain)"
         run: python scripts/analyze_youtube.py
 
+      # Score the prediction channel against what the Nifty actually did. Runs after
+      # the YouTube fetch so a video published today is in the file tonight, pending
+      # until the date in its title has passed.
+      - name: "7y. Astrology predictions (score against the market)"
+        run: python scripts/build_astro_predictions.py || true
+
       - name: "5. Candle archive from bhavcopy"
         run: python scripts/candles_from_bhavcopy.py --from-local
 

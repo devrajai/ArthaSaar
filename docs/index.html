@@ -1470,7 +1470,7 @@ async function renderCompare(main){
       e.textContent = 'Enter at least one symbol.';
       host.append(e); return;
     }
-    const recs = syms.map(s => db.bySym[s] || db.bySym[s + '.NS'] || null);
+    const recs = syms.map(s => findStock(db, s));
     const rows = FIELDS.map(([k, label, fmt]) => {
       const r = { field: label };
       recs.forEach((rec, i) => {
@@ -2892,6 +2892,14 @@ function buildDrawer(){
    STOCK SHEET - the drill-down the rewrite dropped.
    ===================================================================================== */
 let SDB = null;
+/* One place that turns a symbol into a record, trying every form the files use. */
+function findStock(db, sym){
+  if (!db || !db.bySym || !sym) return null;
+  const s = String(sym).trim().toUpperCase();
+  const base = s.replace(/\.(NS|BO)$/i, '');
+  return db.bySym[s] || db.bySym[base] || db.bySym[base + '.NS'] || db.bySym[base + '.BO'] || null;
+}
+
 async function stockDB(){
   if (SDB) return SDB;
   const [st, fu, gl] = await Promise.all([
@@ -2899,10 +2907,17 @@ async function stockDB(){
     J('fundamentals.json').catch(() => ({companies:[]})),
     J('global.json').catch(() => ({pages:{}}))
   ]);
+  // Indexed under BOTH the file key and the symbol the row carries. stocks.json keys are
+  // "WIPRO.NS" while the row's own symbol is "WIPRO", so a lookup by one form missed the other
+  // and the compare page showed dashes for a stock that was there all along.
   const bySym = {};
   Object.keys(st.stocks || {}).forEach(k => {
     const r = st.stocks[k];
-    if (r && r.symbol) bySym[r.symbol] = r;
+    if (!r) return;
+    if (r.symbol) bySym[r.symbol] = r;
+    bySym[k] = r;
+    const base = String(r.symbol || k).replace(/\.(NS|BO)$/i, '');
+    bySym[base] = bySym[base] || r;
   });
   // global.json carries the same {tech, fund, series} shape under `pages`, so a US or Korean
   // name opens in exactly the same window as an Indian one. Indian symbols are added first and
@@ -3694,7 +3709,7 @@ async function openStock(sym){
   let db;
   try { db = await stockDB(); }
   catch (e) { body.innerHTML = '<p class="err">Could not load stock data: ' + esc(e.message) + '</p>'; return; }
-  const s = db.bySym[sym], f = db.fund[sym];
+  const s = findStock(db, sym), f = db.fund[sym] || (s && s.fund) || null;
   if (!s && !f){
     body.innerHTML = '<h3>' + esc(sym) + '</h3><p class="sub">No record for this symbol in '
       + 'stocks.json or fundamentals.json.</p>';

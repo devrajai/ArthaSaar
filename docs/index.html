@@ -67,6 +67,17 @@ button{font-family:inherit}
 /* content */
 main{padding:calc(12 * var(--u)) 0 calc(40 * var(--u))}
 body.hide-adv .adv{display:none}
+/* Accessibility: a visible focus ring for keyboard users, a skip link, and larger tap targets.
+   Nothing here changes how the site looks with a mouse. */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#04121f;
+  padding:10px 16px;z-index:300;font:600 13px/1 var(--sans);border-radius:0 0 10px 0}
+.skip:focus{left:0}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+table th[onclick]{cursor:pointer}
+table th[onclick]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 table.oih{border-collapse:separate;border-spacing:2px;font-size:10.5px;width:100%}
 table.oih th,table.oih td{padding:5px 4px;border-radius:4px;text-align:center;white-space:nowrap}
 table.oih .oih-l{text-align:left;font-weight:600;color:var(--dim);font-size:10px;min-width:64px}
@@ -257,10 +268,11 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
   </div>
 </header>
 
-<div class="wrap"><main id="main"></main></div>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap"><main id="main" tabindex="-1"></main></div>
 
 <aside class="drawer" id="drawer">
-  <div class="dh"><span class="as">AS</span><b>All sections</b><button id="dclose">×</button></div>
+  <div class="dh"><span class="as">AS</span><b>All sections</b><button id="dclose" aria-label="Close menu">×</button></div>
   <div style="display:flex;align-items:center;gap:8px;padding:0 16px 10px">
     <span class="sub" style="font-size:11.5px">Detail level</span>
     <button id="levelBtn" style="cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--accent);padding:5px 12px;border-radius:999px;font:600 11.5px/1 var(--sans)">Beginner</button>
@@ -372,6 +384,13 @@ function makeTable(records, cols, opt){
       th.textContent = c.label;
       if (c.r) th.className = 'r';
       th.onclick = () => { if (sortKey === c.k) dir = -dir; else { sortKey = c.k; dir = 1; } draw(); };
+      // keyboard users must be able to sort too
+      th.tabIndex = 0;
+      th.setAttribute('role', 'button');
+      th.setAttribute('aria-label', 'Sort by ' + c.label);
+      th.onkeydown = ev => {
+        if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); th.onclick(); }
+      };
       tr.append(th);
     });
     thead.append(tr); t.append(thead);
@@ -517,6 +536,19 @@ function setLevel(v){
   LEVEL = (v === 'advanced') ? 'advanced' : 'beginner';
   try { localStorage.setItem('arthasaar.level', LEVEL); } catch (_) {}
   applyLevel();
+
+// Offline reading. Registered quietly: if the browser refuses, the site works exactly as before.
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      // ask it to drop anything older than a fortnight, once per session
+      try {
+        if (navigator.serviceWorker.controller)
+          navigator.serviceWorker.controller.postMessage({type: 'prune'});
+      } catch (_) {}
+    }).catch(() => { /* no worker, no offline copy - not an error worth showing */ });
+  });
+}
   const b = $('#levelBtn');
   if (b) b.textContent = LEVEL === 'advanced' ? 'Advanced' : 'Beginner';
 }
@@ -584,7 +616,9 @@ const SECTIONS = [
   ['Commodities', 'commodities', 'Funds & the world'],
   ['History', 'history', 'Does any of it work'], ['Charges', 'charges', 'Does any of it work'],
   ['Learn', 'learn', 'Does any of it work'], ['Portfolio', 'portfolio', 'Does any of it work'],
+  ['SIP planner', 'sip', 'Does any of it work'],
   ['How it works', 'howitworks', 'Does any of it work'],
+  ['Show the tour', 'tour', 'Does any of it work'],
   ['Corrections', 'corrections', 'Does any of it work'],
   ['Dividends', 'dividends', "Who's moving"],
   ['Backtester', 'backtest', 'Does any of it work']
@@ -1613,6 +1647,172 @@ async function renderHowItWorks(main){
   main.append(card('Learn more', 'official', learn, ''));
 }
 
+/* =====================================================================================
+   XIRR - the money-weighted return of dated cash flows.
+   A simple percentage gain cannot describe a portfolio where money went in at different times.
+   XIRR is the single annual rate that makes the discounted flows sum to zero. Solved by
+   bisection rather than Newton: slower, but it cannot diverge, and this runs on a phone.
+   ===================================================================================== */
+function xirr(flows){
+  if (!flows || flows.length < 2) return null;
+  const f = flows.slice().sort((a, b) => (a.d < b.d ? -1 : 1));
+  const d0 = new Date(f[0].d);
+  if (isNaN(d0)) return null;
+  const hasPos = f.some(x => x.cf > 0), hasNeg = f.some(x => x.cf < 0);
+  if (!hasPos || !hasNeg) return null;          // needs both to have a solution
+
+  const npv = r => f.reduce((s, x) => {
+    const days = (new Date(x.d) - d0) / 864e5;
+    return s + x.cf / Math.pow(1 + r, days / 365);
+  }, 0);
+
+  let lo = -0.9999, hi = 10;
+  let flo = npv(lo), fhi = npv(hi);
+  if (!isFinite(flo) || !isFinite(fhi) || flo * fhi > 0) return null;
+  for (let i = 0; i < 200; i++){
+    const mid = (lo + hi) / 2, fm = npv(mid);
+    if (fm === 0) return mid;
+    if (flo * fm <= 0){ hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+  }
+  return (lo + hi) / 2;
+}
+
+/* SIP future value, with the deposit at the start of each month. */
+function sipFV(monthly, years, annualPct){
+  const i = annualPct / 1200, n = Math.round(years * 12);
+  if (!i) return monthly * n;
+  return monthly * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+}
+
+/* =====================================================================================
+   SIP PLANNER - a range, not a number.
+   One assumed return produces one answer that looks like a promise. Three do not: the spread is
+   the point, and the card says so.
+   ===================================================================================== */
+async function renderSip(main){
+  const box = document.createElement('div');
+  box.innerHTML =
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    '<label style="flex:1;min-width:96px"><span class="sub" style="display:block;margin-bottom:4px">Monthly</span>' +
+    '<input id="sipAmt" type="number" min="100" step="500" value="5000" style="width:100%;box-sizing:border-box;' +
+    'padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px"></label>' +
+    '<label style="flex:1;min-width:80px"><span class="sub" style="display:block;margin-bottom:4px">Years</span>' +
+    '<input id="sipYrs" type="number" min="1" max="40" step="1" value="10" style="width:100%;box-sizing:border-box;' +
+    'padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px"></label>' +
+    '</div>';
+  main.append(card('SIP planner', 'illustrative', box,
+    'Arithmetic on an assumed return, not a forecast. Nothing here knows what the market will do, '
+    + 'and a range is shown precisely because one number would look like a promise.'));
+
+  const host = document.createElement('div');
+  main.append(host);
+
+  const paint = () => {
+    const amt = Number($('#sipAmt').value) || 0;
+    const yrs = Number($('#sipYrs').value) || 0;
+    host.innerHTML = '';
+    if (amt <= 0 || yrs <= 0){
+      const e = document.createElement('p'); e.className = 'empty';
+      e.textContent = 'Enter a monthly amount and a number of years.';
+      host.append(e); return;
+    }
+    // a deliberately wide band - Indian equity funds have done anything from 6% to 16%
+    const RATES = [8, 10, 12, 15];
+    const rows = RATES.map(r => {
+      const fv = sipFV(amt, yrs, r);
+      return { rate: r, invested: amt * yrs * 12, value: fv, gain: fv - amt * yrs * 12 };
+    });
+    host.append(makeTable(rows, [
+      {k:'rate', label:'If it returns', r:1, html:v => v + '% a year'},
+      {k:'invested', label:'You put in', r:1, html:v => '\u20b9' + num(Math.round(v))},
+      {k:'value', label:'Would become', r:1, html:v => '\u20b9' + num(Math.round(v))},
+      {k:'gain', label:'Gain', r:1, html:v => '\u20b9' + num(Math.round(v))}
+    ], {limit:10, noSearch:true, csvName:'arthasaar-sip'}));
+
+    const lo = rows[0], hi = rows[rows.length - 1];
+    const sm = document.createElement('div');
+    sm.innerHTML = rowKV([
+      ['Monthly', '\u20b9' + num(amt)],
+      ['Years', String(yrs)],
+      ['Total invested', '\u20b9' + num(Math.round(lo.invested))],
+      ['Range of outcomes', '\u20b9' + num(Math.round(lo.value)) + ' to \u20b9' + num(Math.round(hi.value))]
+    ]);
+    const sp = document.createElement('p');
+    sp.className = 'sub'; sp.style.margin = '8px 0 0';
+    sp.textContent = 'The spread between ' + lo.rate + '% and ' + hi.rate + '% is '
+      + '\u20b9' + num(Math.round(hi.value - lo.value)) + ' on the same monthly amount. That gap '
+      + 'is the honest answer to "what will I get" - the return you assume decides most of it, and '
+      + 'nobody knows it in advance.';
+    sm.append(sp);
+    host.append(card('What it works out to', RATES[0] + '% to ' + RATES[RATES.length-1] + '%', sm,
+      'Illustrative arithmetic, not a forecast and not advice.'));
+  };
+
+  box.addEventListener('input', paint);
+  setTimeout(paint, 0);
+}
+
+/* =====================================================================================
+   GUIDED TOUR - four steps for someone who has never used the site.
+   Shown once, dismissible at any point, and re-openable from the menu. Each step points at one
+   idea rather than describing the whole page.
+   ===================================================================================== */
+const TOUR_STEPS = [
+  {t: 'Start here', b: 'The home page shows what changed today, where the index is, and the breadth '
+    + 'reading - how many stocks are actually rising, not just the index. Everything else is one tap '
+    + 'away in the menu.'},
+  {t: 'Tap any stock', b: 'Every stock has a full page: the price, the technicals, the fundamentals, '
+    + 'who owns it, and its financial history drawn as charts. Rows in any table open the same page.'},
+  {t: 'Read a chart', b: 'The line is the last 120 sessions. The label under it gives the low, the '
+    + 'high and the change over that window. The timeframe buttons redraw it over 5 minutes, a day, '
+    + 'a year or everything the site holds.'},
+  {t: 'Trust the age', b: 'Every card shows how old its data is. A number from this morning and a '
+    + 'number from last week are not the same thing, and the badge is there so you can tell them '
+    + 'apart. Where something is missing, the card says so instead of showing a zero.'}
+];
+function tourDone(){
+  try { return localStorage.getItem('arthasaar.tour') === 'done'; } catch (_) { return true; }
+}
+function tourMark(){
+  try { localStorage.setItem('arthasaar.tour', 'done'); } catch (_) {}
+}
+function showTour(step){
+  let ov = document.getElementById('tourOv');
+  if (!ov){
+    ov = document.createElement('div');
+    ov.id = 'tourOv';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', 'Guided tour');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(6,8,12,.82);'
+      + 'display:flex;align-items:center;justify-content:center;padding:18px';
+    document.body.append(ov);
+  }
+  const i = Math.max(0, Math.min(TOUR_STEPS.length - 1, step));
+  const s = TOUR_STEPS[i];
+  ov.innerHTML = '<div style="max-width:420px;width:100%;background:var(--card);border-radius:16px;'
+    + 'padding:20px;border:1px solid var(--line)">'
+    + '<div class="sub" style="margin-bottom:6px">Step ' + (i + 1) + ' of ' + TOUR_STEPS.length + '</div>'
+    + '<h3 style="margin:0 0 8px;font-size:18px">' + esc(s.t) + '</h3>'
+    + '<p style="margin:0 0 16px;line-height:1.65">' + esc(s.b) + '</p>'
+    + '<div style="display:flex;gap:8px;justify-content:flex-end">'
+    + '<button id="tourSkip" style="padding:9px 14px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:transparent;color:var(--dim);font:600 12.5px/1 var(--sans);cursor:pointer">Skip</button>'
+    + (i > 0 ? '<button id="tourPrev" style="padding:9px 14px;border-radius:9px;border:1px solid var(--line);'
+      + 'background:transparent;color:var(--accent);font:600 12.5px/1 var(--sans);cursor:pointer">Back</button>' : '')
+    + '<button id="tourNext" style="padding:9px 16px;border-radius:9px;border:0;background:var(--accent);'
+    + 'color:#04121f;font:600 12.5px/1 var(--sans);cursor:pointer">'
+    + (i === TOUR_STEPS.length - 1 ? 'Done' : 'Next') + '</button></div></div>';
+  const close = () => { ov.remove(); tourMark(); };
+  const nx = document.getElementById('tourNext');
+  const pv = document.getElementById('tourPrev');
+  const sk = document.getElementById('tourSkip');
+  if (nx) nx.onclick = () => { if (i === TOUR_STEPS.length - 1) close(); else showTour(i + 1); };
+  if (pv) pv.onclick = () => showTour(i - 1);
+  if (sk) sk.onclick = close;
+  if (nx) nx.focus();
+}
+
 async function renderPortfolio(main){
   let db;
   try { db = await stockDB(); } catch (e) {
@@ -1719,6 +1919,95 @@ async function renderPortfolio(main){
     cb.innerHTML = '<p style="margin:0;line-height:1.6">' + esc(msg) + '</p>';
     host.append(card('Concentration', topW.toFixed(0) + '% largest', cb,
       'A description of the spread, not a recommendation to change it.'));
+
+    // ---- XIRR from dated buys and the value today ----
+    const dated = list.filter(x => x.qty && x.avg != null && x.bought);
+    if (dated.length >= 1){
+      const flows = dated.map(x => ({d: x.bought, cf: -(x.avg * x.qty)}));
+      flows.push({d: new Date().toISOString().slice(0, 10), cf: total});
+      const r = xirr(flows);
+      const xb = document.createElement('div');
+      xb.innerHTML = rowKV([
+        ['Money-weighted return', r == null ? '\u2014'
+          : (r > 0 ? '+' : '') + (r * 100).toFixed(2) + '% a year'],
+        ['Cash flows', flows.length + ' dated entries'],
+        ['Invested', '\u20b9' + num(Math.round(invested))],
+        ['Value now', '\u20b9' + num(Math.round(total))]
+      ]);
+      const xp = document.createElement('p');
+      xp.className = 'sub'; xp.style.margin = '8px 0 0';
+      xp.textContent = dated.length < list.length
+        ? 'Only holdings with a purchase date are included - ' + (list.length - dated.length)
+          + ' have none. XIRR needs dates, so those are left out rather than dated today.'
+        : 'XIRR is the one yearly rate that would turn your dated purchases into the value you '
+          + 'hold now. It weights the money you actually had invested, which a simple percentage '
+          + 'gain cannot do.';
+      xb.append(xp);
+      host.append(card('Money-weighted return', 'XIRR', xb,
+        'Solved from your own purchase dates. Add a purchase date to a holding to include it.'));
+    }
+
+    // ---- target allocation drift ----
+    const targetRaw = (() => { try { return localStorage.getItem('arthasaar.targets') || '{}'; } catch (_) { return '{}'; } })();
+    let targets = {};
+    try { targets = JSON.parse(targetRaw) || {}; } catch (_) { targets = {}; }
+    const secNow = {};
+    rows.forEach(r => { if (r.val) secNow[r.sector || 'Unknown'] = (secNow[r.sector || 'Unknown'] || 0) + r.val; });
+
+    const tb2 = document.createElement('div');
+    const tkeys = Object.keys(secNow).sort();
+    tb2.innerHTML = '<p class="sub" style="margin:0 0 8px">Set what share each sector should be. '
+      + 'The site shows the gap; it does not suggest trades.</p>'
+      + tkeys.map(k => '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
+        + '<span style="flex:1;font-size:12.5px">' + esc(k) + '</span>'
+        + '<input class="tgt" data-sec="' + esc(k) + '" type="number" min="0" max="100" step="1" '
+        + 'value="' + (targets[k] != null ? targets[k] : '') + '" placeholder="%" '
+        + 'style="width:64px;padding:6px;border-radius:8px;border:1px solid var(--line);'
+        + 'background:var(--card);color:inherit;font:inherit;font-size:12.5px;text-align:right">'
+        + '</div>').join('');
+    const driftHost = document.createElement('div');
+    driftHost.style.marginTop = '10px';
+    tb2.append(driftHost);
+
+    const paintDrift = () => {
+      driftHost.innerHTML = '';
+      const set = {};
+      [].forEach.call(tb2.querySelectorAll('.tgt'), el => {
+        const v = Number(el.value);
+        if (isFinite(v) && v > 0) set[el.getAttribute('data-sec')] = v;
+      });
+      try { localStorage.setItem('arthasaar.targets', JSON.stringify(set)); } catch (_) {}
+      const keys = Object.keys(set);
+      if (!keys.length){
+        const e = document.createElement('p'); e.className = 'empty';
+        e.textContent = 'No targets set yet.';
+        driftHost.append(e); return;
+      }
+      const sum = keys.reduce((s, k) => s + set[k], 0);
+      const out = keys.map(k => {
+        const nowPct = total ? (secNow[k] || 0) / total * 100 : 0;
+        return { sector: k, now: nowPct, target: set[k], gap: nowPct - set[k] };
+      }).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
+      driftHost.append(makeTable(out, [
+        {k:'sector', label:'Sector'},
+        {k:'now', label:'Now', r:1, html:v => v.toFixed(1) + '%'},
+        {k:'target', label:'Target', r:1, html:v => v.toFixed(0) + '%'},
+        {k:'gap', label:'Gap', r:1, html:v => '<span class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '')
+          + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + 'pp</span>'}
+      ], {limit:30, noSearch:true, csvName:'arthasaar-drift'}));
+      const p = document.createElement('p');
+      p.className = 'sub'; p.style.margin = '8px 0 0';
+      p.textContent = sum === 100
+        ? 'Targets add up to 100%.'
+        : 'Targets add up to ' + sum + '%, not 100%. The gaps are still the distance from your '
+          + 'own numbers, but they will not all close at once.';
+      driftHost.append(p);
+    };
+    tb2.addEventListener('input', paintDrift);
+    setTimeout(paintDrift, 0);
+    host.append(card('Target allocation', 'your targets', tb2,
+      'Your targets are kept in this browser. The gap is arithmetic on what you hold against what '
+      + 'you said you wanted - not a recommendation to buy or sell anything.'));
 
     const clr = document.createElement('button');
     clr.textContent = 'Clear all holdings';
@@ -3499,6 +3788,9 @@ const MAP = {
 };
 
 applyLevel();
+// first visit only - the flag is written when the tour is closed or skipped
+setTimeout(() => { if (!tourDone()) showTour(0); }, 900);
+
 document.addEventListener('click', e => {
   const qm = e.target && e.target.closest && e.target.closest('.qm');
   if (qm){
@@ -3533,6 +3825,8 @@ async function route(){
     else if (id === 'portfolio') await renderPortfolio(main);
     else if (id === 'corrections') await renderCorrections(main);
     else if (id === 'dividends') await renderDividends(main);
+    else if (id === 'sip') await renderSip(main);
+    else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'stock'){
       // #/stock/TCS opens the window straight away, so the link can be shared

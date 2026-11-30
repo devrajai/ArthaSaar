@@ -1,49 +1,87 @@
 /* ---------------------------------------------------------------------------
-   Self-destructing service worker.   [rev 202610251003]
+   ArthaSaar service worker - offline reading without the stale-shell trap.
 
-   WHY THIS FILE EXISTS
-   The previous ArthaSaar site (a different codebase, now gone) registered a
-   service worker at this exact path with scope "/ArthaSaar/". Its fetch handler
-   was cache-first and precached "./" and "./index.html", so the browser kept
-   serving that OLD app shell from cache and never requested the new files.
-   That is why rebuilding the site appeared to change nothing on screen.
+   WHY THIS IS NETWORK-FIRST, NOT CACHE-FIRST
 
-   The old worker's script URL had been 404ing (its repo was deleted), so the
-   browser could never run an update check. Now that a valid script exists here
-   again, the browser will fetch it, notice the bytes changed, and install this
-   one - which tears the old cache down and removes itself.
+   The worker before this one was cache-first and precached the app shell. The browser then served
+   that shell from cache and never asked for the new file, so rebuilding the site changed nothing
+   on screen. The worker after it self-destructed to clear the damage, and the site has been a
+   plain static page since - always current, never available offline.
 
-   After this runs once, the site is a normal static page again: no worker, no
-   cache, always the current file.
+   Both of those are the same mistake seen from opposite ends: treating the HTML and the data the
+   same way. They are not the same.
+     - The HTML must always be the current file. It is small, and a stale shell is what broke the
+       site before. It is fetched from the network every time.
+     - The data files are large, change once a night, and each card already shows its age. Those
+       are worth keeping, but only as a FALLBACK for when the network is gone.
 
-   Browsers revalidate a service worker script on navigation, so this should take
-   effect on the first or second reload. To force it immediately: DevTools ->
-   Application -> Service Workers -> Unregister, and Clear site data.
+   So: network first for everything. The cache is written on every successful fetch and read only
+   when the fetch fails. With a connection the site behaves exactly as it did before this file
+   existed. Without one, it opens and shows the last data it saw, with the age badges telling the
+   reader how old that is.
+
+   Bump CACHE when the shell changes shape; old caches are deleted on activate.
 --------------------------------------------------------------------------- */
 
-self.addEventListener("install", () => {
-  // take over from the old worker immediately, don't wait for tabs to close
+const CACHE = 'arthasaar-v1';
+const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
+
+self.addEventListener('install', (e) => {
+  // nothing to precache: the HTML is always fetched, and the data files cache on first use
   self.skipWaiting();
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil((async () => {
-    // 1. drop every cache the old worker created (arthasaar-shell-v3, etc.)
-    try {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
-    } catch (e) { /* ignore */ }
-
-    // 2. remove ourselves, so nothing intercepts requests again
-    try { await self.registration.unregister(); } catch (e) { /* ignore */ }
-
-    // 3. reload any open tab so the real page is fetched from the network
-    try {
-      const clients = await self.clients.matchAll({ type: "window" });
-      clients.forEach((c) => { try { c.navigate(c.url); } catch (e) {} });
-    } catch (e) { /* ignore */ }
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
   })());
 });
 
-// No fetch handler on purpose: requests fall through to the network untouched,
-// so nothing stale can ever be served from this worker.
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  // only our own files; never intercept the font CDN or anything else
+  if (url.origin !== self.location.origin) return;
+
+  e.respondWith((async () => {
+    try {
+      const res = await fetch(req);
+      if (res && res.ok) {
+        const copy = res.clone();
+        // store data and the shell, but never a partial or an error page
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    } catch (err) {
+      const hit = await caches.match(req);
+      if (hit) return hit;
+      // a navigation with no cache and no network still deserves a page, not a browser error
+      if (req.mode === 'navigate') {
+        const shell = await caches.match('./index.html') || await caches.match('./');
+        if (shell) return shell;
+      }
+      throw err;
+    }
+  })());
+});
+
+// Housekeeping: a cache that only ever grows will eventually hit the browser's quota and then
+// silently stop storing anything.
+self.addEventListener('message', (e) => {
+  if (!e.data || e.data.type !== 'prune') return;
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    const keys = await c.keys();
+    const now = Date.now();
+    for (const k of keys){
+      const r = await c.match(k);
+      if (!r) continue;
+      const when = new Date(r.headers.get('last-modified') || r.headers.get('date') || 0).getTime();
+      if (when && now - when > MAX_AGE_MS) await c.delete(k);
+    }
+  })());
+});

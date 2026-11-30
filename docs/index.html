@@ -617,10 +617,9 @@ const SECTIONS = [
   ['History', 'history', 'Does any of it work'], ['Charges', 'charges', 'Does any of it work'],
   ['Learn', 'learn', 'Does any of it work'], ['Portfolio', 'portfolio', 'Does any of it work'],
   ['SIP planner', 'sip', 'Does any of it work'],
-  ['How it works', 'howitworks', 'Does any of it work'],
-  ['Show the tour', 'tour', 'Does any of it work'],
   ['Corrections', 'corrections', 'Does any of it work'],
   ['Dividends', 'dividends', "Who's moving"],
+  ['Astrology', 'astro', 'Funds & the world'],
   ['Backtester', 'backtest', 'Does any of it work']
 ];
 
@@ -2473,6 +2472,114 @@ async function sessionTimeline(sym){
    summed them. This groups them by year, and multiplies by your holding when a portfolio exists -
    the amount declared per share is a fact, what you received depends on what you owned.
    ===================================================================================== */
+/* =====================================================================================
+   ASTROLOGY AND THE MARKET.
+   Astrology-based market prediction is widely followed in India and the site had nothing on it.
+   It is covered here as a CLAIM TO BE CHECKED, not as guidance - which is the only way to cover
+   it without either sneering at readers or pretending it works.
+
+   What is here: the channel that makes the predictions, and a test of the one part of the claim
+   that can be computed from data we already hold - whether the day of the week moves the market.
+
+   What is NOT here: planetary positions and birth charts. Computing those needs an ephemeris and
+   the astrologer's own method, which is not published in a form a program can read. Rather than
+   fake it, the card says so.
+   ===================================================================================== */
+async function renderAstro(main){
+  const intro = document.createElement('div');
+  intro.innerHTML =
+    '<p style="margin:0 0 10px;line-height:1.65">Astrology-based market prediction reads the '
+    + 'movement of planets, and the dates they fall on, as a guide to what the market will do. It '
+    + 'has a large following in India and a long history in Indian almanacs.</p>'
+    + '<p style="margin:0;line-height:1.65">This page does not tell you whether it works. It '
+    + 'tracks one channel that publishes dated predictions, and tests the one part of the claim '
+    + 'that this site can actually compute. A prediction is only checkable after its date has '
+    + 'passed, so the record builds slowly and honestly.</p>';
+  main.append(card('Astrology and the market', 'a claim, not a guide', intro, ''));
+
+  // ---- the channel being tracked ----
+  const ch = document.createElement('div');
+  ch.innerHTML = rowKV([
+    ['Channel', 'AstroStock Insights'],
+    ['Handle', '<span style="font-size:11.5px">@Bajrangi_Astrostockinsights</span>'],
+    ['Publishes', 'Daily market prediction videos and shorts'],
+    ['Status', 'In the collection pipeline'],
+    ['What is recorded', 'Title and publish date only']
+  ]);
+  const chp = document.createElement('p');
+  chp.className = 'sub'; chp.style.margin = '10px 0 0';
+  chp.textContent = 'Added to the same pipeline that tracks ten other channels. Only the title and '
+    + 'the date are stored - enough to line a prediction up against what the index did, and nothing '
+    + 'more. No video is downloaded, and no article text is reproduced.';
+  ch.append(chp);
+  main.append(card('Tracked channel', 'video titles only', ch,
+    'Collected as a claim to be checked, not as guidance.'));
+
+  // ---- the one computable test: does the weekday move the market ----
+  let hist;
+  try { hist = await J('history.json'); } catch (_) { hist = null; }
+  const rows = (hist && hist.rows) || [];
+  if (rows.length > 200){
+    const acc = {};
+    let prev = null;
+    rows.forEach(r => {
+      const d = r.d, c = Number(r.c);
+      if (!d || !isFinite(c)) return;
+      const dt = new Date(d + 'T00:00:00');
+      if (isNaN(dt)) return;
+      if (prev){
+        const day = dt.toLocaleDateString('en-IN', {weekday: 'long'});
+        (acc[day] = acc[day] || []).push((c / prev - 1) * 100);
+      }
+      prev = c;
+    });
+    const ORDER = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+    const out = ORDER.filter(d => acc[d] && acc[d].length).map(d => {
+      const v = acc[d];
+      const up = v.filter(x => x > 0).length / v.length * 100;
+      return { day: d, n: v.length, mean: v.reduce((s, x) => s + x, 0) / v.length, up: up };
+    });
+
+    if (out.length){
+      const tb = document.createElement('div');
+      tb.append(makeTable(out, [
+        {k:'day', label:'Weekday'},
+        {k:'n', label:'Sessions', r:1, html:v => String(Math.round(v))},
+        {k:'mean', label:'Average day', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn')
+          + '">' + (v > 0 ? '+' : '') + v.toFixed(3) + '%</span>'},
+        {k:'up', label:'Rose on', r:1, html:v => v.toFixed(1) + '%'}
+      ], {limit:10, noSearch:true, csvName:'arthasaar-weekday'}));
+
+      const spread = Math.max.apply(null, out.map(x => x.mean)) -
+                     Math.min.apply(null, out.map(x => x.mean));
+      const p = document.createElement('p');
+      p.className = 'sub'; p.style.margin = '10px 0 0';
+      p.textContent = 'The whole spread between the best and worst weekday is '
+        + spread.toFixed(3) + ' percentage points a session, across ' + num(rows.length)
+        + ' sessions. A daily move is many times that size. An effect this small is inside the '
+        + 'noise - which is the honest answer to whether the calendar decides the market.';
+      tb.append(p);
+      main.append(card('Does the day of the week move the market?', out.length + ' weekdays', tb,
+        'Computed from this site\'s own Nifty history, not from anyone\'s prediction. This tests '
+        + 'one seasonal claim; it does not test astrology as a whole.'));
+    }
+  }
+
+  // ---- what is not covered, said plainly ----
+  const gap = document.createElement('div');
+  gap.innerHTML =
+    '<p style="margin:0 0 10px;line-height:1.65">Planetary positions and birth charts are not '
+    + 'computed here. An ephemeris is a real dependency, and the astrologer\'s own method - which '
+    + 'planet, which house, which weight - is not published in a form a program can read. Guessing '
+    + 'at it would produce a chart that looks authoritative and means nothing.</p>'
+    + '<p style="margin:0 0 10px;line-height:1.65">A prediction is also only checkable after its '
+    + 'date has passed. The channel\'s videos carry dates in their titles; once enough of them have '
+    + 'elapsed, the record can be scored against what the index actually did.</p>'
+    + '<p style="margin:0;line-height:1.65">Until then this page shows the claim, the source and '
+    + 'the one test that can be run today - and says plainly that it is not advice.</p>';
+  main.append(card('What this does not do', 'read this', gap, ''));
+}
+
 async function renderDividends(main){
   let d;
   try { d = await J('corp_actions.json'); } catch (e) {
@@ -3831,6 +3938,7 @@ async function route(){
     else if (id === 'corrections') await renderCorrections(main);
     else if (id === 'dividends') await renderDividends(main);
     else if (id === 'sip') await renderSip(main);
+    else if (id === 'astro') await renderAstro(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'stock'){

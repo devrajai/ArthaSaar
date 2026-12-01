@@ -607,6 +607,7 @@ const SECTIONS = [
   ['Sectors', 'sectors', 'Which stock'], ['Rel. strength', 'rs', 'Which stock'],
   ['Levels', 'levels', 'Which stock'], ['Patterns', 'patterns', 'Which stock'],
   ['Gaps', 'gaps', 'Which stock'], ['Seasonality', 'seasonality', 'Which stock'],
+  ['What survived', 'findings', 'Does any of it work'],
   ['Experiment Lab', 'experiments', 'Does any of it work'],
   ['Rule tests', 'rules', 'Does any of it work'],
   ['Correlation', 'correlation', 'Levels & derivatives'], ['F&O', 'fno', 'Levels & derivatives'],
@@ -3098,6 +3099,85 @@ async function renderBehaviour(main){
   main.append(card('The originals', 'official', l, ''));
 }
 
+/* =====================================================================================
+   WHAT SURVIVED - one page answering the question the rest of the site raises.
+   Every test here was run in the open, including the ones that found nothing. This is the summary
+   a reader would otherwise have to assemble themselves.
+   ===================================================================================== */
+async function renderFindings(main){
+  let d;
+  try { d = await J('findings.json'); } catch (e) {
+    const p0 = document.createElement('p'); p0.className = 'err';
+    p0.textContent = 'Could not load findings.json: ' + e.message;
+    main.append(card('What survived', 'unavailable', p0, '')); return;
+  }
+
+  const intro = document.createElement('div');
+  intro.innerHTML = '<p style="margin:0;line-height:1.7">' + esc(d.headline || '') + '</p>';
+  main.append(card('What survived', 'the short answer', intro, ''));
+
+  (d.survived || []).forEach(x => {
+    const b = document.createElement('div');
+    b.innerHTML = '<p style="margin:0 0 8px;line-height:1.7;font-size:15px"><b>'
+      + esc(x.result) + '</b></p>'
+      + '<p style="margin:0 0 6px;line-height:1.6"><b>Statistic:</b> ' + esc(x.stat) + '</p>'
+      + '<p style="margin:0 0 6px;line-height:1.6"><b>Sample:</b> ' + esc(x.n) + '</p>'
+      + '<p style="margin:0;line-height:1.6;color:var(--dim)"><b>What weakens it:</b> '
+      + esc(x.caveat) + '</p>';
+    main.append(card(x.what, 'held up', b, ''));
+  });
+
+  // the failures, at the same weight
+  if ((d.failed || []).length){
+    main.append(card('What did not survive', d.failed.length + ' families',
+      makeTable(d.failed, [
+        {k:'what', label:'Tested'},
+        {k:'result', label:'Result'},
+        {k:'n', label:'Sample'}
+      ], {limit:20, noSearch:true, csvName:'arthasaar-failed'}),
+      'Shown at the same weight as the successes. A page that only listed what worked would be '
+      + 'advertising.'));
+  }
+
+  // the thin ones
+  if ((d.thin || []).length){
+    const tb = document.createElement('div');
+    tb.append(makeTable(d.thin.map(x => ({
+      what: x.what, result: x.result, stat: x.stat, caveat: x.caveat
+    })), [
+      {k:'what', label:'Tested'},
+      {k:'result', label:'Result'},
+      {k:'stat', label:'Sample'},
+      {k:'caveat', label:'Why not to trust it yet'}
+    ], {limit:20, noSearch:true}));
+    main.append(card('Suggestive, not established', d.thin.length + ' results', tb,
+      'These look interesting and rest on samples too small to mean anything. They are listed '
+      + 'because hiding them would be worse, and acting on them would be worse still.'));
+  }
+
+  // limitations
+  if ((d.limitations || []).length){
+    const lb = document.createElement('div');
+    lb.append(makeTable(d.limitations.map(x => ({
+      what: x.what, effect: x.effect, where: x.where
+    })), [
+      {k:'what', label:'Limitation'},
+      {k:'effect', label:'What it means for a number'},
+      {k:'where', label:'Where it shows'}
+    ], {limit:20, noSearch:true, csvName:'arthasaar-limitations'}));
+    main.append(card('What the data cannot do', d.limitations.length + ' limitations', lb,
+      'Stated once, plainly. A reader who knows the limits can judge the numbers; one who does not '
+      + 'will over-trust them.'));
+  }
+
+  if ((d.not_built || []).length){
+    const nb = document.createElement('div');
+    nb.innerHTML = '<ul style="margin:0;padding-left:18px;line-height:1.85">'
+      + d.not_built.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+    main.append(card('What this site will not add', 'and why', nb, ''));
+  }
+}
+
 async function renderExperiments(main){
   let d;
   try { d = await J('experiments.json'); } catch (e) {
@@ -4908,6 +4988,7 @@ async function route(){
     else if (id === 'astro') await renderAstro(main);
     else if (id === 'seasonality') await renderSeasonality(main);
     else if (id === 'experiments') await renderExperiments(main);
+    else if (id === 'findings') await renderFindings(main);
     else if (id === 'behaviour') await renderBehaviour(main);
     else if (id === 'indicators') await renderIndicators(main);
     else if (id === 'rules') await renderRules(main);

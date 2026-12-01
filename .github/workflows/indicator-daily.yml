@@ -43,6 +43,16 @@ jobs:
             python scripts/indicator_daily.py
           fi
 
+      # A copy in Drive as a backup. The repository stays the source of truth: versioned, public,
+      # readable without a key. If the secret is missing this says so and carries on.
+      - name: Back up to Drive
+        env:
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          ARTHASAAR_DRIVE_FOLDER: ${{ secrets.ARTHASAAR_DRIVE_FOLDER }}
+        run: |
+          pip install -q google-api-python-client google-auth 2>/dev/null || true
+          python scripts/drive_backup.py || echo "::warning title=Drive backup skipped::the repository copy is still current"
+
       - name: Commit
         run: |
           git config user.name  "ArthaSaar bot"

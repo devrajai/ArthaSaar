@@ -1,0 +1,52 @@
+name: Stock history (per-stock daily OHLCV)
+
+# The biggest gap in the repo: series.json holds 120 closes per stock, which is why momentum,
+# low-volatility and 52-week tests could not run. Yahoo serves ten years daily per symbol, so the
+# first run backfills and every later run appends one session.
+
+on:
+  schedule:
+    - cron: '30 12 * * 1-5'   # 18:00 IST, after the close
+  push:
+    paths:
+      - '.github/workflows/stock-history.yml'
+      - 'scripts/collect_stock_history.py'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Only the first N symbols (0 = all)'
+        required: false
+        default: '0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-history
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: pip install -q yfinance pyarrow pandas
+
+      - name: Collect
+        run: |
+          python scripts/collect_stock_history.py \
+            --resume --limit "${{ github.event.inputs.limit || '0' }}"
+
+      - name: Commit
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add data/stock_history docs/stock_history.json || true
+          git diff --staged --quiet || git commit -m "Stock history: daily append"
+          git push || true

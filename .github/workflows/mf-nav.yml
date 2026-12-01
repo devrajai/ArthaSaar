@@ -34,7 +34,7 @@ concurrency:
 jobs:
   backfill:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
@@ -76,6 +76,19 @@ jobs:
 
       # Even if the git push never succeeds, keep the data somewhere durable. 14.9 MB and
       # 20 minutes of collection should not depend on winning a push race.
+      # The parquet stays out of the site: hundreds of thousands of rows is not something to ship
+      # to a phone. This writes a small per-scheme summary with the last 250 NAV points.
+      - name: Publish the summary the site reads
+        run: python scripts/build_mf_nav.py
+
+      - name: Commit the summary
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add docs/mf_nav.json || true
+          git diff --staged --quiet || git commit -m "MF NAV: publish summary"
+          git push || true
+
       - name: Keep a copy as a release asset
         if: always()
         env:

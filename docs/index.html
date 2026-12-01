@@ -2896,6 +2896,57 @@ async function renderRules(main){
     main.append(card('Two different dollars', 'read this', ib, ''));
   }
 
+  // ---- BTST running record ----
+  let bt = null;
+  try { bt = await J('rule_btst.json'); } catch (_) {}
+  if (bt && bt.summary){
+    const s = bt.summary;
+    const bb = document.createElement('div');
+    bb.append(tiles([
+      ['Trades', num(s.trades), 'after costs'],
+      ['Win rate', s.win_rate + '%', 'next-morning open'],
+      ['Average net', (s.avg_net > 0 ? '+' : '') + s.avg_net + '%', 'per trade'],
+      ['Worst gap', s.worst_gap + '%', 'overnight']
+    ]));
+    const bp = document.createElement('p');
+    bp.style.cssText='margin:10px 0 0;line-height:1.65';
+    bp.textContent = 'The overnight gap is the whole trade. No stop helps: one placed below a '
+      + 'gap-down open is not filled at the stop, it is filled at the open, which is worse.';
+    bb.append(bp);
+    main.append(card('btst - the running record', (bt.trades||[]).length + ' trades shown', bb,
+      bt.rule + ' ' + (bt.note||''), 'rule_btst.json'));
+
+    if (bt.gap_distribution){
+      const gb = document.createElement('div');
+      gb.append(makeTable(Object.keys(bt.gap_distribution).map(k => ({
+        bucket: k, n: bt.gap_distribution[k]
+      })), [
+        {k:'bucket', label:'Next-morning gap'},
+        {k:'n', label:'Trades', r:1, html:v => num(v)}
+      ], {limit:10, noSearch:true}));
+      const gp = document.createElement('p');
+      gp.style.cssText='margin:10px 0 0;line-height:1.65';
+      gp.textContent = 'Median gap ' + s.median_gap + '%. The worst single gap of ' + s.worst_gap
+        + '% is almost certainly an unadjusted corporate action rather than a real move - a stock '
+        + 'cannot open 91% lower on normal news - so treat that tail as a data warning, not as risk.';
+      gb.append(gp);
+      main.append(card('Gap distribution', 'the risk that matters', gb, ''));
+    }
+
+    if (bt.by_year && bt.by_year.length){
+      main.append(card('By year', bt.by_year.length + ' years',
+        makeTable(bt.by_year, [
+          {k:'year', label:'Year', html:v => String(v)},
+          {k:'trades', label:'Trades', r:1, html:v => num(v)},
+          {k:'avg_net', label:'Avg net', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
+            + (v > 0 ? '+' : '') + v.toFixed(3) + '%</span>'},
+          {k:'win_rate', label:'Win rate', r:1, html:v => v.toFixed(1) + '%'},
+          {k:'worst', label:'Worst gap', r:1, html:v => v.toFixed(2) + '%'}
+        ], {limit:20, noSearch:true, csvName:'arthasaar-btst-years'}),
+        'One extreme day can carry or sink an overnight rule, so the worst gap sits beside the average.'));
+    }
+  }
+
   const n = document.createElement('div');
   n.innerHTML = '<p style="margin:0;line-height:1.65">This page shows past results only. It does '
     + 'not show a current signal, an entry, or what to do now. A setup whose latest entry happens to '

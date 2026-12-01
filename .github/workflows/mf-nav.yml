@@ -13,6 +13,14 @@ name: MF NAV history (one-off backfill)
 # daily pipeline appends one day at a time from the NAVAll.txt it already fetches.
 
 on:
+  # A push to this file runs it once, so the backfill can be verified rather than waited for.
+  # The weekly schedule matters because the fetch resumes from what is already on disk: each run
+  # advances a few hundred schemes further instead of starting again.
+  push:
+    paths:
+      - '.github/workflows/mf-nav.yml'
+  schedule:
+    - cron: '15 1 * * 0'   # Sundays, 06:45 IST
   workflow_dispatch:
     inputs:
       max_schemes:

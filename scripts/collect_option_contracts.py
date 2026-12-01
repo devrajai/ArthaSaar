@@ -56,11 +56,13 @@ def fetch_bhavcopy(day: str):
     try:
         import pandas as pd
     except ImportError:
+        print("  pandas not installed")
         return None
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     try:
         from nse_source import build_source, download, parse, NotATradingDay
-    except Exception:
+    except Exception as e:
+        print(f"  could not import nse_source: {type(e).__name__}: {e}")
         return None
     d = _date.fromisoformat(day)
     try:
@@ -71,7 +73,7 @@ def fetch_bhavcopy(day: str):
         print(f"  {day}: not a trading day")
         return None
     except Exception as e:
-        print(f"  bhavcopy {day}: unavailable ({type(e).__name__})")
+        print(f"  bhavcopy {day}: {type(e).__name__}: {str(e)[:140]}")
         return None
 
 
@@ -83,6 +85,7 @@ def norm_fo(df, day: str):
     import pandas as pd
     need = {"expiry", "strike", "opt_type"}
     if not need.issubset(df.columns):
+        print(f"  unexpected columns: {list(df.columns)[:12]}")
         return None
     out = pd.DataFrame({
         "symbol": df.get("symbol"),

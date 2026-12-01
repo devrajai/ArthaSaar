@@ -2586,7 +2586,8 @@ async function renderExperiments(main){
     + 'including the ones that found nothing. A page that only showed what worked would be '
     + 'advertising, not research.</p>'
     + '<p style="margin:0;line-height:1.65">' + esc(d.pass_rule) + '</p>';
-  main.append(card('Experiment Lab', (d.experiments || []).length + ' tests', intro, ''));
+  main.append(card('Experiment Lab', (d.experiments || []).length + ' tests', intro,
+    d.honest_summary ? d.honest_summary : ''));
 
   // every experiment, one card each
   (d.experiments || []).forEach(x => {
@@ -2607,6 +2608,18 @@ async function renderExperiments(main){
       + '. A description of the past, not a forecast.</p>';
     main.append(card(x.title, x.verdict, b, '', null));
   });
+
+  // what could not be run, and why - listed rather than estimated
+  if ((d.not_run || []).length){
+    const nr = document.createElement('div');
+    nr.append(makeTable(d.not_run, [
+      {k:'test', label:'Test'},
+      {k:'why', label:'Why it is not here'}
+    ], {limit:20, noSearch:true}));
+    main.append(card('Tests that could not be run', (d.not_run || []).length + ' of them', nr,
+      'Listed rather than estimated. A number invented for these would look like evidence and be '
+      + 'nothing. Each needs data the repository does not currently hold.'));
+  }
 
   // the data, handed over
   const dh = document.createElement('div');

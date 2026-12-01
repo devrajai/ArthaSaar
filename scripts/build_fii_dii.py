@@ -29,6 +29,18 @@ SOURCES = ("data/nse/fii_dii_history.csv", "data/nse/fii_dii.csv")
 def main():
     import pandas as pd
 
+    # ACCUMULATE IN THE PUBLISHED FILE, not only in the source CSV.
+    #
+    # fii_dii_history.csv under data/nse/ is not committed, so it reset to one row on every run and
+    # the site's history stayed at a single date. docs/fii_dii.json IS committed, so the history is
+    # merged into it here: whatever was published before is kept, and today's row is added.
+    prev_hist = []
+    try:
+        prev = json.load(open(OUT))
+        prev_hist = prev.get("history") or []
+    except Exception:
+        prev_hist = []
+
     out = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "count": 0, "latest": [], "history": [], "note": ""}
 
@@ -43,6 +55,17 @@ def main():
 
     df = pd.read_csv(path)
     print("  read %s: %d rows, columns %s" % (path, len(df), list(df.columns)[:6]))
+
+    def merge_history(new_rows):
+        """Keep everything already published, add anything new, one row per date."""
+        by_date = {}
+        for r in prev_hist:
+            if r.get("date"):
+                by_date[r["date"]] = r
+        for r in new_rows:
+            if r.get("date"):
+                by_date[r["date"]] = r
+        return [by_date[k] for k in sorted(by_date)]
 
     if "category" not in df.columns:
         out["note"] = "The file has no 'category' column: %s" % list(df.columns)[:10]
@@ -92,16 +115,20 @@ def main():
             "net": round(float(getattr(r, "netValue")), 2),
         })
 
-    # history: one row per date with FII and DII net, so it can be charted
+    # history: one row per date with FII and DII net, so it can be charted.
+    # Merged with whatever was already published - the source CSV resets every run, the published
+    # file does not.
+    fresh_rows = []
     if df["d"].notna().any():
         piv = df.pivot_table(index="d", columns="who", values="netValue", aggfunc="last")
         piv = piv.sort_index().tail(120)
         for d, row in piv.iterrows():
-            out["history"].append({
+            fresh_rows.append({
                 "date": d,
                 "fii": round(float(row["FII"]), 2) if "FII" in piv.columns and row.get("FII") == row.get("FII") else None,
                 "dii": round(float(row["DII"]), 2) if "DII" in piv.columns and row.get("DII") == row.get("DII") else None,
             })
+    out["history"] = merge_history(fresh_rows)
 
     out["count"] = len(out["history"]) or len(out["latest"])
     out["note"] = ("Net cash-market flows in crore rupees for the latest session, plus whatever "

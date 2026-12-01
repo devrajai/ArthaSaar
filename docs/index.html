@@ -2842,6 +2842,35 @@ async function renderRules(main){
       r220.rule + ' ' + (r220.note||''), 'rule_220.json'));
   }
 
+  // ---- India VIX bands ----
+  let vb = null;
+  try { vb = await J('vix_bands.json'); } catch (_) {}
+  if (vb && vb.bands){
+    const box = document.createElement('div');
+    const base = vb.baseline || {};
+    box.append(makeTable(vb.bands.map(r => ({
+      band: r.band, n: r.n, d5: r.d5, d10: r.d10, d21: r.d21, d63: r.d63
+    })), [
+      {k:'band', label:'VIX band'},
+      {k:'n', label:'Sessions', r:1, html:v => num(v)},
+      {k:'d5', label:'5 days', r:1, html:v => v == null ? '\u2014' : (v>0?'+':'') + v.toFixed(2) + '%'},
+      {k:'d21', label:'21 days', r:1, html:v => v == null ? '\u2014' : (v>0?'+':'') + v.toFixed(2) + '%'},
+      {k:'d63', label:'63 days', r:1, html:v => v == null ? '\u2014' : (v>0?'+':'') + v.toFixed(2) + '%'}
+    ], {limit:10, noSearch:true, csvName:'arthasaar-vix-bands'}));
+    const bp = document.createElement('p');
+    bp.style.cssText='margin:10px 0 0;line-height:1.65';
+    bp.textContent = vb.headline || '';
+    box.append(bp);
+    main.append(card('India VIX bands, forward Nifty return', '2016 to 2026', box,
+      (vb.note||'') + ' All sessions averaged ' + (base.d21>0?'+':'') + (base.d21||0).toFixed(2) + '% over 21 days.',
+      'vix_bands.json'));
+
+    const r2 = document.createElement('div');
+    r2.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">' + esc(vb.reading||'') + '</p>'
+      + '<p style="margin:0;line-height:1.65">' + esc(vb.caution||'') + '</p>';
+    main.append(card('How to read it', 'read this', r2, ''));
+  }
+
   const n = document.createElement('div');
   n.innerHTML = '<p style="margin:0;line-height:1.65">This page shows past results only. It does '
     + 'not show a current signal, an entry, or what to do now. A setup whose latest entry happens to '

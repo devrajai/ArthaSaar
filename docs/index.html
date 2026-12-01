@@ -2485,6 +2485,81 @@ async function sessionTimeline(sym){
    the astrologer's own method, which is not published in a form a program can read. Rather than
    fake it, the card says so.
    ===================================================================================== */
+/* =====================================================================================
+   ONE PREDICTION, OPENED.
+   Clicking a date shows what was claimed for it, what the market actually did, and the sector
+   breakdown where the claim named sectors - so a single row can be read on its own rather than
+   inferred from a table.
+   ===================================================================================== */
+async function openPrediction(rec){
+  const box = $('#sheet'), body = $('#sheetBody');
+  box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
+  body.innerHTML = '<p class="loading">Loading\u2026</p>';
+
+  let claims = null;
+  try { claims = await J('astro_claims.json'); } catch (_) {}
+  const claim = ((claims && claims.claims) || []).find(c => c.for_date === rec.predicted_for);
+
+  let hist = null;
+  try { hist = await J('history.json'); } catch (_) {}
+  const rows = (hist && hist.rows) || [];
+  let prev = null, move = null, close = null, prior = null;
+  rows.forEach(r => {
+    const d = r.d, c = Number(r.c);
+    if (!d || !isFinite(c)) return;
+    if (d === rec.predicted_for && prev){ move = (c / prev - 1) * 100; close = c; prior = prev; }
+    prev = c;
+  });
+
+  const out = [];
+  out.push('<h3>' + esc(rec.predicted_for || 'No date in the title') + '</h3>');
+  out.push('<div class="sub">' + esc(rec.title || '') + '</div>');
+
+  const kv = [['Published', rec.published || '\u2014']];
+  if (rec.stated_direction) kv.push(['Title said', rec.stated_direction.toUpperCase()]);
+  if (move != null){
+    kv.push(['Nifty close', num(close)]);
+    kv.push(['Nifty move', (move > 0 ? '+' : '') + move.toFixed(2) + '%']);
+  }
+  out.push(rowKV(kv));
+
+  if (claim){
+    const pos = (claim.positive || []), neg = (claim.negative || []);
+    out.push('<h4 style="margin:16px 0 6px;font-size:14px">Sectors claimed</h4>');
+    out.push('<p style="margin:0 0 6px;line-height:1.6"><b>Positive:</b> ' + esc(pos.join(', ') || '\u2014') + '</p>');
+    out.push('<p style="margin:0;line-height:1.6"><b>Negative:</b> ' + esc(neg.join(', ') || '\u2014') + '</p>');
+  }
+
+  // the verdict, stated plainly
+  let verdict, why;
+  if (!rec.predicted_for){ verdict = 'Not scored'; why = 'The title names no date, so there is nothing to check it against.'; }
+  else if (move == null){ verdict = 'Awaiting'; why = 'The market has not closed on this date yet, or the close is not in this site\'s history.'; }
+  else if (!rec.stated_direction && !claim){ verdict = 'Not scored'; why = 'The title stated no direction, and no sector claim is on file for this date. The market\'s move is shown above so you can judge it yourself.'; }
+  else if (!rec.stated_direction && claim){ verdict = 'Scored by sector'; why = 'The title stated no overall direction, but it named sectors. Those are scored in the sector scorecard.'; }
+  else {
+    const want = move > 0 ? 'up' : 'down';
+    const ok = rec.stated_direction === want;
+    verdict = ok ? 'Right' : 'Wrong';
+    why = 'The title said ' + rec.stated_direction.toUpperCase() + ' and the Nifty went ' + want.toUpperCase() + '.';
+  }
+
+  out.push('<h4 style="margin:16px 0 6px;font-size:14px">Verdict</h4>');
+  out.push('<p style="margin:0 0 6px;font-size:16px"><b>' + esc(verdict) + '</b></p>');
+  out.push('<p style="margin:0;line-height:1.6;color:var(--dim)">' + esc(why) + '</p>');
+
+  if (rec.url){
+    const a = document.createElement('a');
+    a.href = rec.url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Open the video';
+    a.style.cssText = 'display:inline-block;margin-top:14px;color:var(--accent);font:600 12.5px/1 var(--sans)';
+    body.innerHTML = out.join('');
+    body.append(a);
+  } else {
+    body.innerHTML = out.join('');
+  }
+  box.scrollTop = 0;
+}
+
 async function renderAstro(main){
   const intro = document.createElement('div');
   intro.innerHTML =
@@ -2496,24 +2571,6 @@ async function renderAstro(main){
     + 'that this site can actually compute. A prediction is only checkable after its date has '
     + 'passed, so the record builds slowly and honestly.</p>';
   main.append(card('Astrology and the market', 'a claim, not a guide', intro, ''));
-
-  // ---- the channel being tracked ----
-  const ch = document.createElement('div');
-  ch.innerHTML = rowKV([
-    ['Channel', 'AstroStock Insights'],
-    ['Handle', '<span style="font-size:11.5px">@Bajrangi_Astrostockinsights</span>'],
-    ['Publishes', 'Daily market prediction videos and shorts'],
-    ['Status', 'In the collection pipeline'],
-    ['What is recorded', 'Title and publish date only']
-  ]);
-  const chp = document.createElement('p');
-  chp.className = 'sub'; chp.style.margin = '10px 0 0';
-  chp.textContent = 'Added to the same pipeline that tracks ten other channels. Only the title and '
-    + 'the date are stored - enough to line a prediction up against what the index did, and nothing '
-    + 'more. No video is downloaded, and no article text is reproduced.';
-  ch.append(chp);
-  main.append(card('Tracked channel', 'video titles only', ch,
-    'Collected as a claim to be checked, not as guidance.'));
 
   // ---- the one computable test: does the weekday move the market ----
   let hist;
@@ -2645,8 +2702,9 @@ async function renderAstro(main){
         {k:'moved', label:'Nifty moved', r:1, html:v => v === '\u2014' ? v
           : '<span class="' + (v.indexOf('-') === 0 ? 'dn' : 'up') + '">' + v + '</span>'},
         {k:'verdict', label:'Scored'}
-      ], {limit:200, placeholder:'Search titles or dates\u2026', csvName:'arthasaar-astro-predictions'}),
-      'Only the title and date are stored. No video is downloaded and no text is reproduced.'));
+      ], {limit:200, placeholder:'Search titles or dates\u2026', csvName:'arthasaar-astro-predictions',
+          onRow: r => openPrediction(r)}),
+      'Tap any row to see that day\'s claim, what the market did, and the verdict side by side.'));
 
     const how = document.createElement('div');
     how.innerHTML = '<p style="margin:0 0 8px;line-height:1.6">The pipeline runs daily. A video '

@@ -26,7 +26,13 @@ MSG = """\U0001F52E <b>Astrologer's call \u2014 1 December 2026</b>
 Nifty and gold \u2014 the astrologer says he will start covering them daily only if enough viewers ask in the comments.
 
 \u2014\u2014\u2014
-This is the channel's claim, not this site's view. We do not give calls or targets.
+<b>\u26A0\uFE0F Disclaimer</b>
+
+This is not buy or sell advice, and not a recommendation on any stock, sector or index.
+
+It is the astrologer's claim, reported for education and general analysis \u2014 so you can see what was said and, tonight, whether it held. Nothing here is a call, a target or a level.
+
+Consult a SEBI-registered investment adviser before taking any position.
 
 Tonight each sector gets scored against what actually moved \u2014 by index where one exists, and by representative listed stocks where it does not."""
 

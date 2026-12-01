@@ -6,10 +6,13 @@ name: Option contracts (per-contract history)
 #
 # It carries the expiry, which the current files do not - that is what lets one contract be followed
 # over time, and that is what any premium-behaviour test needs.
+#
+# 19:00 IST, not earlier: NSE publishes the F&O bhavcopy around 18:00, so a run at 16:15 finds
+# nothing for today. The collector also walks back up to a week to the last session that has a file.
 
 on:
   schedule:
-    - cron: '45 10 * * 1-5'   # 16:15 IST, after the close
+    - cron: '30 13 * * 1-5'   # 19:00 IST, after NSE publishes the F&O file
   push:
     paths:
       - '.github/workflows/option-contracts.yml'

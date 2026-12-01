@@ -1,0 +1,35 @@
+{
+"updated":"2026-12-01T00:00:00Z",
+"note":"Why people make the same mistakes in markets, and what the evidence for each looks like. Most of the research behind these is American; the India-specific parts are thinner and marked where they are.",
+"biases":[
+ {"name":"Loss aversion","plain":"A loss hurts about twice as much as an equal gain feels good.","effect":"People hold a losing position far too long, waiting to get back to even, and sell a winner early to lock in the good feeling.","evidence":"Kahneman and Tversky's work on prospect theory is the foundation. Well replicated."},
+ {"name":"Disposition effect","plain":"Selling winners too early and holding losers too long - the same thing seen in actual trade records.","effect":"It shows up directly in brokerage data, not just in experiments.","evidence":"Odean's study of US brokerage accounts found it clearly. One of the better-evidenced biases."},
+ {"name":"Overconfidence","plain":"Heavy traders believe they are better than they are.","effect":"Barber and Odean found that the households trading most earned several percentage points a year less than those trading least. Activity itself was the cost.","evidence":"US brokerage data, large sample. The finding has held up in later work."},
+ {"name":"Herding and FOMO","plain":"Buying what is rising and selling what is falling.","effect":"Makes trends stronger than the news justifies, and makes the reversal sharper when it comes.","evidence":"Observable in flows and in price behaviour. Hard to separate from ordinary momentum."},
+ {"name":"Recency bias","plain":"Last month's return looks like the future.","effect":"Long rises produce complacency; sharp falls produce panic.","evidence":"Widely observed in fund flows, which chase recent performance."},
+ {"name":"Anchoring","plain":"Fixing on a purchase price or a past high, and judging every later price against it.","effect":"\"I'll sell when it gets back to what I paid\" is an anchor, not an analysis.","evidence":"Classic experimental result. Its effect on real trades is harder to measure."},
+ {"name":"Lottery preference","plain":"Options, penny stocks and small IPOs appeal because one big win feels possible.","effect":"The average outcome is usually poor even when the dream is vivid.","evidence":"Well documented in lottery-like stock studies. Relevant to weekly options."},
+ {"name":"House money","plain":"After a win, people take bigger risks with \"the profit\".","effect":"Often gives back the gains, because the profit was never a separate pool of money.","evidence":"Experimental, and visible in trading data around winning streaks."}
+],
+"india_note":"Most of the bias research above is American. The India-specific points are a mix of research and observed patterns, and are marked as such rather than presented with the same confidence.",
+"markets":[
+ {"topic":"Main habit","us":"Long-term index investing through retirement plans; short-term options and meme-stock trading among a minority.","in":"Monthly SIPs into mutual funds, alongside heavy short-term speculation in futures and options."},
+ {"topic":"Derivatives","us":"Weekly options are popular with retail.","in":"Retail F&O is very large. SEBI has published studies on how individual F&O traders have fared - read the original reports rather than a summary, including this one."},
+ {"topic":"Information flow","us":"Finfluencers, social media, brokerage apps.","in":"WhatsApp and Telegram tip groups, YouTube predictions, and family and friends."},
+ {"topic":"Cultural anchors","us":"Stock-market wealth as a norm for the middle class.","in":"Gold and real estate as savings; dividends and muhurat trading; numerology and astrology used in choosing dates and stocks."},
+ {"topic":"Typical traps","us":"Meme-stock squeezes, leverage on options.","in":"Chasing IPO listing gains, small-cap frenzies, and tips with no record behind them."}
+],
+"strongest":"The Indian pattern with the best evidence is domestic SIP flows providing steady buying. The American pattern with the strongest evidence is that frequent retail trading lowers returns.",
+"guardrails":[
+ "Write the plan before the trade, including the reason to exit.",
+ "Set a cooling-off period of a day before any large decision.",
+ "Keep a trade journal and review it monthly, counting losses as well as wins.",
+ "Automate what can be automated, such as SIPs, so emotion has less say.",
+ "Be wary of anyone who sells certainty or pressure - \"last chance\" messages. Pressure is the main tool that exploits these biases."
+],
+"our_rule":"This site does not use countdowns, scarcity or \"last chance\" language to push anything. That would be the same pressure this page warns about.",
+"links":[
+ {"name":"SEBI investor education","url":"https://investor.sebi.gov.in/"},
+ {"name":"SEBI studies and reports","url":"https://www.sebi.gov.in/reports-and-statistics/research.html"}
+]
+}

@@ -2806,6 +2806,42 @@ async function renderRules(main){
       r920.rule + ' ' + (r920.note||''), 'rule_920.json'));
   }
 
+  // ---- the 2.20 running record ----
+  let r220 = null;
+  try { r220 = await J('rule_220.json'); } catch (_) {}
+  if (r220 && r220.tally){
+    const keys = Object.keys(r220.tally);
+    const rows = keys.map(k => r220.tally[k]).sort((a,b) =>
+      a.symbol === b.symbol ? (a.target - b.target || (a.fakeout?1:0)-(b.fakeout?1:0))
+                            : (a.symbol < b.symbol ? -1 : 1));
+    const tb = document.createElement('div');
+    tb.append(makeTable(rows.map(r => ({
+      sym: r.symbol, tgt: r.target, fo: r.fakeout ? 'yes' : 'no',
+      trades: r.trades, wr: r.win_rate, aw: r.avg_win, al: r.avg_loss,
+      pts: r.total_pts, dd: r.max_dd
+    })), [
+      {k:'sym', label:'Index'},
+      {k:'tgt', label:'Target', r:1, html:v => v + ' pts'},
+      {k:'fo', label:'Fake-out'},
+      {k:'trades', label:'Trades', r:1, html:v => String(v)},
+      {k:'wr', label:'Win rate', r:1, html:v => v.toFixed(1) + '%'},
+      {k:'aw', label:'Avg win', r:1, html:v => '+' + v.toFixed(1)},
+      {k:'al', label:'Avg loss', r:1, html:v => v.toFixed(1)},
+      {k:'pts', label:'Total pts', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
+        + (v > 0 ? '+' : '') + v.toFixed(1) + '</span>'},
+      {k:'dd', label:'Max DD', r:1, html:v => v.toFixed(1)}
+    ], {limit:30, noSearch:true, csvName:'arthasaar-220'}));
+    const tp = document.createElement('p');
+    tp.style.cssText='margin:10px 0 0;line-height:1.65';
+    tp.textContent = 'The fake-out filter is what makes this rule work: it turns every variant '
+      + 'positive and cuts the worst fall on the Nifty from 226 to 88 points. 29 to 43 trades is '
+      + 'still a small sample, and a 100% win rate on 29 trades is a warning rather than a triumph - '
+      + 'small samples produce those.';
+    tb.append(tp);
+    main.append(card('2.20 - the running record', (r220.sessions||[]).length + ' records', tb,
+      r220.rule + ' ' + (r220.note||''), 'rule_220.json'));
+  }
+
   const n = document.createElement('div');
   n.innerHTML = '<p style="margin:0;line-height:1.65">This page shows past results only. It does '
     + 'not show a current signal, an entry, or what to do now. A setup whose latest entry happens to '

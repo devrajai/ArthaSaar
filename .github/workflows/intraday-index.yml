@@ -1,0 +1,46 @@
+name: Intraday index bars
+
+# Yahoo serves 5-minute bars for about 60 days and no more. There is no free route to years of
+# intraday history in one request, so this appends every day. Each run pulls the last 60 days and
+# merges by timestamp; duplicates are dropped. The file grows one session at a time, and the
+# Panchak intraday test becomes possible when it covers enough - not before.
+
+on:
+  schedule:
+    - cron: '40 11 * * 1-5'   # 17:10 IST, after the close
+  push:
+    paths:
+      - '.github/workflows/intraday-index.yml'
+      - 'scripts/collect_intraday_index.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: intraday-index
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: pip install -q yfinance pyarrow pandas
+
+      - name: Collect
+        run: python scripts/collect_intraday_index.py
+
+      - name: Commit
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add data/intraday_index docs/intraday_index.json || true
+          git diff --staged --quiet || git commit -m "Intraday index bars: daily append"
+          git push || true

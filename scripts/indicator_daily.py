@@ -192,7 +192,10 @@ def main() -> int:
                  "reading is recorded today and scored later - a scoreboard that updates itself the "
                  "same day is measuring nothing."),
         "latest": dates[-1],
-        "entries": sorted(entries.values(), key=lambda e: e["date"], reverse=True)[:400],
+        # NO CAP. This was [:400] and it silently threw away the backfilled history on the first
+        # daily run - the tally fell from 2,265 sessions to 401 and every hit rate was recomputed on
+        # a fraction of the data. A record that quietly deletes its own past is not a record.
+        "entries": sorted(entries.values(), key=lambda e: e["date"], reverse=True),
         "tally": tally,
     }
     Path(OUT).parent.mkdir(parents=True, exist_ok=True)

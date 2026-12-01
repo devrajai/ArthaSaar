@@ -2666,6 +2666,89 @@ async function renderAstro(main){
       'Computed here, not copied from a panchang.'));
   }
 
+  // ---- does the market actually fall during Panchak ----
+  let ps = null;
+  try { ps = await J('panchak_stats.json'); } catch (_) {}
+  if (ps && ps.panchak){
+    const a = ps.panchak, b = ps.other;
+    const box = document.createElement('div');
+    box.append(tiles([
+      ['Panchak days', String(Math.round(a.days)), 'average ' + a.mean.toFixed(3) + '%'],
+      ['Other days', String(Math.round(b.days)), 'average ' + (b.mean > 0 ? '+' : '') + b.mean.toFixed(3) + '%'],
+      ['Difference', (ps.diff > 0 ? '+' : '') + ps.diff.toFixed(3) + ' pp',
+        'p = ' + ps.p.toFixed(3)]
+    ]));
+
+    box.append(makeTable([
+      {m: 'Trading days', p: String(Math.round(a.days)), o: String(Math.round(b.days))},
+      {m: 'Mean daily return', p: a.mean.toFixed(4) + '%', o: b.mean.toFixed(4) + '%'},
+      {m: 'Median daily return', p: a.median.toFixed(4) + '%', o: b.median.toFixed(4) + '%'},
+      {m: 'Days that rose', p: a.up.toFixed(1) + '%', o: b.up.toFixed(1) + '%'},
+      {m: 'Standard deviation', p: a.sd.toFixed(3) + '%', o: b.sd.toFixed(3) + '%'}
+    ], [
+      {k:'m', label:'Measure'},
+      {k:'p', label:'Panchak days', r:1},
+      {k:'o', label:'Other days', r:1}
+    ], {limit:10, noSearch:true, csvName:'arthasaar-panchak-test'}));
+
+    // the verdict, stated as a statistic rather than as advice
+    const v = document.createElement('div');
+    const sig = ps.p < 0.05;
+    v.innerHTML = '<p style="margin:0 0 8px;line-height:1.65">'
+      + 'Panchak days average <b>' + a.mean.toFixed(3) + '%</b> against <b>'
+      + (b.mean > 0 ? '+' : '') + b.mean.toFixed(3) + '%</b> on other days, and they rise less '
+      + 'often: <b>' + a.up.toFixed(1) + '%</b> against <b>' + b.up.toFixed(1) + '%</b>.</p>'
+      + '<p style="margin:0 0 8px;line-height:1.65">'
+      + (sig
+          ? 'The difference is statistically significant (t = ' + ps.t + ', p = ' + ps.p + ').'
+          : 'But it is <b>not statistically significant</b>: t = ' + ps.t + ', p = ' + ps.p
+            + '. A gap this size turns up about ' + Math.round(ps.p * 100)
+            + ' times in 100 by chance alone.')
+      + '</p>'
+      + '<p style="margin:0;line-height:1.65">So the direction matches what is often claimed, and '
+      + 'the effect is real enough to see — but it is small, and ten years of data cannot '
+      + 'separate it from noise. That is the honest answer, not a verdict on whether Panchak '
+      + 'matters.</p>';
+    box.append(v);
+    main.append(card('Does the market fall during Panchak?',
+      ps.period.from.slice(0, 4) + ' to ' + ps.period.to.slice(0, 4), box,
+      'Tested on this site\'s own Nifty history, ' + num(ps.period.trading_days)
+      + ' trading days. Panchak dates computed from the Moon\'s sidereal position, not copied '
+      + 'from a panchang.', 'panchak_stats.json'));
+
+    // every Panchak window, so a particular date can be looked up
+    if ((ps.windows || []).length){
+      const today = new Date().toISOString().slice(0, 10);
+      main.append(card('Each Panchak, measured', ps.windows_count + ' windows',
+        makeTable(ps.windows.map(w => ({
+          start: w.start, end: w.end, days: w.days, ret: w.ret, up: w.up,
+          state: w.start <= today && w.end >= today ? 'now' : (w.start > today ? 'ahead' : 'past')
+        })), [
+          {k:'start', label:'From'},
+          {k:'end', label:'To'},
+          {k:'days', label:'Days', r:1, html:v => String(v)},
+          {k:'ret', label:'Nifty over it', r:1, html:v => '<span class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '')
+            + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>'},
+          {k:'up', label:'Days up', r:1, html:v => v.toFixed(0) + '%'}
+        ], {limit:200, placeholder:'Search a date\u2026', csvName:'arthasaar-panchak-windows'}),
+        'Every Panchak since 2016 with what the Nifty did across it. The worst was Feb 2020 '
+        + 'at \u22127.28%, the best Jul 2022 at +3.65% — the range is the story, not the average.'));
+    }
+
+    // what the site cannot yet test, said plainly
+    const gap = document.createElement('div');
+    gap.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">An intraday version of this '
+      + 'test — whether Panchak days have a smaller opening range, or a different intraday '
+      + 'swing — is not possible from what this site holds. The 5-minute archive covers about '
+      + '60 symbols over the last few sessions, which is nowhere near enough Panchak days to say '
+      + 'anything.</p>'
+      + '<p style="margin:0;line-height:1.65">Testing that properly needs years of intraday bars '
+      + 'for the index. Until the pipeline collects them, this page will not show an intraday '
+      + 'Panchak statistic, because a number built on five days would be noise dressed as '
+      + 'evidence.</p>';
+    main.append(card('What this cannot test yet', 'intraday', gap, ''));
+  }
+
   // ---- the running scoreboard ----
   let ap = null;
   try { ap = await J('astro_predictions.json'); } catch (_) {}

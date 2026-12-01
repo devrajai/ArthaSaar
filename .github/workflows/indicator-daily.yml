@@ -1,0 +1,52 @@
+name: Indicator daily record
+
+# Records every indicator's reading each session, and scores past readings once their horizon has
+# passed. A reading cannot be scored the day it is made - the forward return does not exist yet.
+
+on:
+  schedule:
+    - cron: '20 12 * * 1-5'   # 17:50 IST, after the close
+  push:
+    paths:
+      - '.github/workflows/indicator-daily.yml'
+      - 'scripts/indicator_daily.py'
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: 'Rebuild the whole history'
+        required: false
+        default: 'no'
+        type: choice
+        options: [no, yes]
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pull the latest data
+        run: git pull --rebase --autostash origin main || true
+
+      - name: Record and score
+        run: |
+          if [ "${{ github.event.inputs.backfill }}" = "yes" ]; then
+            python scripts/indicator_daily.py --backfill
+          else
+            python scripts/indicator_daily.py
+          fi
+
+      - name: Commit
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add docs/indicator_daily.json || true
+          git diff --staged --quiet || git commit -m "Indicator daily record: $(date -u +%Y-%m-%d)"
+          git push || true

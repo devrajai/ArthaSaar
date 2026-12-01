@@ -1,0 +1,38 @@
+name: Rule 2.20 daily record
+
+# The 2.20 rule, recorded once per session and never rewritten. 14:20 window only - the notes give
+# a time for 9:20 but no entry, and the options version needs per-strike intraday premiums the repo
+# does not hold.
+
+on:
+  schedule:
+    - cron: '50 10 * * 1-5'   # 16:20 IST, after the close
+  push:
+    paths:
+      - '.github/workflows/rule-220.yml'
+      - 'scripts/rule_220_daily.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: pip install -q yfinance pandas
+      - name: Record
+        run: python scripts/rule_220_daily.py
+      - name: Commit
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add docs/rule_220.json || true
+          git diff --staged --quiet || git commit -m "Rule 2.20: $(date -u +%Y-%m-%d)"
+          git push || true

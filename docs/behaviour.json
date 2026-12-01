@@ -1,1 +1,35 @@
-{"updated":"2026-12-01T00:04:10Z","missing_best":[{"days":5,"return_pct":-15.8,"vs_hold_pp":-44.6},{"days":10,"return_pct":-38.8,"vs_hold_pp":-67.6},{"days":20,"return_pct":-63.9,"vs_hold_pp":-92.7},{"days":30,"return_pct":-76.4,"vs_hold_pp":-105.2}],"missing_worst":[{"days":5,"return_pct":191.6,"vs_hold_pp":162.8},{"days":10,"return_pct":388.1,"vs_hold_pp":359.3},{"days":20,"return_pct":899.9,"vs_hold_pp":871.1},{"days":30,"return_pct":1588.9,"vs_hold_pp":1560.1}],"drawdown":{"deepest_pct":-60.7,"deepest_date":"2020-03-24","sessions_below_20pct":817,"sessions_below_30pct":425,"pct_sessions_below_20pct":42.0,"pct_sessions_below_30pct":22.0},"clustering":{"median_gap_sessions":16,"best_within_5_sessions":1,"best_within_10_sessions":1,"conclusion":"The best and worst days are NOT adjacent. The usual argument that you cannot dodge the worst without missing the best does not hold on this data. The real problem is that neither is knowable in advance."},"note":"Measured on the median listed stock, equal weight, split-adjusted. This is a record of what happened, not a prediction, and it is not investment advice.","period":{"from":"2019-01-01","to":"2026-10-23","sessions":1928},"buy_and_hold_pct":28.8,"cautions":{"hindsight":"Every 'missing the N best days' figure is calculated with perfect hindsight. Nobody knows on the morning of a day that it will be one of the ten best.","survivorship":"Only stocks listed today are included.","median":"The median listed stock, not the Nifty.","not_advice":"A description of the past. Not a recommendation."}}
+{
+"updated":"2026-12-01T00:00:00Z",
+"note":"Why people make the same mistakes in markets, and what the evidence for each looks like. Most of the research behind these is American; the India-specific parts are thinner and marked where they are.",
+"biases":[
+ {"name":"Loss aversion","plain":"A loss hurts about twice as much as an equal gain feels good.","effect":"People hold a losing position far too long, waiting to get back to even, and sell a winner early to lock in the good feeling.","evidence":"Kahneman and Tversky's work on prospect theory is the foundation. Well replicated."},
+ {"name":"Disposition effect","plain":"Selling winners too early and holding losers too long - the same thing seen in actual trade records.","effect":"It shows up directly in brokerage data, not just in experiments.","evidence":"Odean's study of US brokerage accounts found it clearly. One of the better-evidenced biases."},
+ {"name":"Overconfidence","plain":"Heavy traders believe they are better than they are.","effect":"Barber and Odean found that the households trading most earned several percentage points a year less than those trading least. Activity itself was the cost.","evidence":"US brokerage data, large sample. The finding has held up in later work."},
+ {"name":"Herding and FOMO","plain":"Buying what is rising and selling what is falling.","effect":"Makes trends stronger than the news justifies, and makes the reversal sharper when it comes.","evidence":"Observable in flows and in price behaviour. Hard to separate from ordinary momentum."},
+ {"name":"Recency bias","plain":"Last month's return looks like the future.","effect":"Long rises produce complacency; sharp falls produce panic.","evidence":"Widely observed in fund flows, which chase recent performance."},
+ {"name":"Anchoring","plain":"Fixing on a purchase price or a past high, and judging every later price against it.","effect":"\"I'll sell when it gets back to what I paid\" is an anchor, not an analysis.","evidence":"Classic experimental result. Its effect on real trades is harder to measure."},
+ {"name":"Lottery preference","plain":"Options, penny stocks and small IPOs appeal because one big win feels possible.","effect":"The average outcome is usually poor even when the dream is vivid.","evidence":"Well documented in lottery-like stock studies. Relevant to weekly options."},
+ {"name":"House money","plain":"After a win, people take bigger risks with \"the profit\".","effect":"Often gives back the gains, because the profit was never a separate pool of money.","evidence":"Experimental, and visible in trading data around winning streaks."}
+],
+"india_note":"Most of the bias research above is American. The India-specific points are a mix of research and observed patterns, and are marked as such rather than presented with the same confidence.",
+"markets":[
+ {"topic":"Main habit","us":"Long-term index investing through retirement plans; short-term options and meme-stock trading among a minority.","in":"Monthly SIPs into mutual funds, alongside heavy short-term speculation in futures and options."},
+ {"topic":"Derivatives","us":"Weekly options are popular with retail.","in":"Retail F&O is very large. SEBI has published studies on how individual F&O traders have fared - read the original reports rather than a summary, including this one."},
+ {"topic":"Information flow","us":"Finfluencers, social media, brokerage apps.","in":"WhatsApp and Telegram tip groups, YouTube predictions, and family and friends."},
+ {"topic":"Cultural anchors","us":"Stock-market wealth as a norm for the middle class.","in":"Gold and real estate as savings; dividends and muhurat trading; numerology and astrology used in choosing dates and stocks."},
+ {"topic":"Typical traps","us":"Meme-stock squeezes, leverage on options.","in":"Chasing IPO listing gains, small-cap frenzies, and tips with no record behind them."}
+],
+"strongest":"The Indian pattern with the best evidence is domestic SIP flows providing steady buying. The American pattern with the strongest evidence is that frequent retail trading lowers returns.",
+"guardrails":[
+ "Write the plan before the trade, including the reason to exit.",
+ "Set a cooling-off period of a day before any large decision.",
+ "Keep a trade journal and review it monthly, counting losses as well as wins.",
+ "Automate what can be automated, such as SIPs, so emotion has less say.",
+ "Be wary of anyone who sells certainty or pressure - \"last chance\" messages. Pressure is the main tool that exploits these biases."
+],
+"our_rule":"This site does not use countdowns, scarcity or \"last chance\" language to push anything. That would be the same pressure this page warns about.",
+"links":[
+ {"name":"SEBI investor education","url":"https://investor.sebi.gov.in/"},
+ {"name":"SEBI studies and reports","url":"https://www.sebi.gov.in/reports-and-statistics/research.html"}
+]
+}

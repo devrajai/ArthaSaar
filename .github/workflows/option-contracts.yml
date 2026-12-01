@@ -20,7 +20,7 @@ on:
       backfill:
         description: 'Backfill the last N weekdays (0 = today only)'
         required: false
-        default: '0'
+        default: '250'
 
 permissions:
   contents: write
@@ -45,14 +45,18 @@ jobs:
       - name: Install
         run: pip install -q pandas pyarrow requests
 
-      - name: Collect today
-        if: ${{ github.event.inputs.backfill == '0' || github.event.inputs.backfill == '' }}
-        run: python scripts/collect_option_contracts.py
-
-      - name: Backfill
-        if: ${{ github.event.inputs.backfill != '0' && github.event.inputs.backfill != '' }}
+      # One step, because two conditional steps meant a push ran only "today" and never backfilled.
+      # A push or a dispatch with no input now backfills 250 weekdays - about a year of per-strike
+      # open interest, which is the minimum for any option-chain rule to be testable.
+      #
+      # Commits every 20 sessions. A run that dies at session 180 must not lose the 180 it fetched.
+      - name: Collect
         run: |
-          n=${{ github.event.inputs.backfill }}
+          n="${{ github.event.inputs.backfill }}"
+          if [ -z "$n" ]; then n=250; fi
+          echo "backfilling $n weekdays"
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
           d=$(date -u +%Y-%m-%d)
           i=0
           while [ "$i" -lt "$n" ]; do
@@ -61,6 +65,12 @@ jobs:
             if [ "$dow" -ge 6 ]; then continue; fi
             python scripts/collect_option_contracts.py --date "$d" || true
             i=$((i+1))
+            if [ $((i % 20)) -eq 0 ]; then
+              echo "checkpoint at $i sessions ($d)"
+              git add data/fo/contracts docs/option_contracts.json || true
+              git diff --staged --quiet || git commit -m "Option contracts: backfill checkpoint $i" || true
+              git push || true
+            fi
           done
 
       - name: Commit

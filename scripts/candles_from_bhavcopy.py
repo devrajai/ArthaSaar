@@ -51,12 +51,30 @@ except Exception:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nse_source import NotATradingDay, fetch_day  # noqa: E402
 
-CANDLE_COLS = ["symbol", "date", "open", "high", "low", "close", "volume", "series", "segment"]
-NUM = ["open", "high", "low", "close", "volume"]
+CANDLE_COLS = ["symbol", "date", "open", "high", "low", "close", "volume", "series", "segment",
+               "deliv_qty", "deliv_pct"]
+NUM = ["open", "high", "low", "close", "volume", "deliv_qty", "deliv_pct"]
+
+# NSE's bhavcopy names the delivery columns differently across file versions. Both are read and
+# folded into one name, so the archive does not gain two columns that mean the same thing.
+DELIV_ALIASES = {
+    "deliv_qty": ["deliv_qty", "DELIV_QTY", "Deliverable Qty", "DELIVERY_QTY", "dlv_qty"],
+    "deliv_pct": ["deliv_pct", "DELIV_PER", "Deliverable %", "DELIVERY_PCT", "dlv_per"],
+}
 
 
 def _norm(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
+    # Fold any known delivery column name into the one this archive uses. Delivery percentage
+    # separates real buying from intraday churn - a 10% move on 20% delivery is a different event
+    # from the same move on 80% - and it was being thrown away with the rest of the bhavcopy.
+    for canon, names in DELIV_ALIASES.items():
+        if canon in out.columns:
+            continue
+        for n in names:
+            if n in out.columns:
+                out[canon] = out[n]
+                break
     for c in CANDLE_COLS:
         if c not in out.columns:
             out[c] = pd.NA

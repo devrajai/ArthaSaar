@@ -2671,6 +2671,68 @@ async function renderRules(main){
       'Signal read at the close, trade at the next open, 5 bps a side.'));
   }
 
+  // ---- PCR, 50 EMA, and long-term ----
+  let pe = null;
+  try { pe = await J('pcr_ema.json'); } catch (_) {}
+  if (pe){
+    if (pe.pcr_bands){
+      const b = document.createElement('div');
+      const base = pe.pcr_baseline || {};
+      b.append(makeTable(pe.pcr_bands.map(r => ({
+        band: r.band, n: r.n, d5: r.d5, d10: r.d10, d21: r.d21, d63: r.d63
+      })), [
+        {k:'band', label:'PCR band'},
+        {k:'n', label:'Sessions', r:1, html:v => num(v)},
+        {k:'d5', label:'5 days', r:1, html:v => v == null ? '\u2014' : (v>0?'+':'') + v.toFixed(2) + '%'},
+        {k:'d21', label:'21 days', r:1, html:v => v == null ? '\u2014' : (v>0?'+':'') + v.toFixed(2) + '%'},
+        {k:'d63', label:'63 days', r:1, html:v => v == null ? '\u2014' : (v>0?'+':'') + v.toFixed(2) + '%'}
+      ], {limit:10, noSearch:true, csvName:'arthasaar-pcr-bands'}));
+      const bp = document.createElement('p');
+      bp.style.cssText='margin:10px 0 0;line-height:1.65';
+      bp.textContent = 'Every session averaged ' + (base.d21>0?'+':'') + (base.d21||0).toFixed(2)
+        + '% over 21 days. ' + (pe.pcr_verdict || '');
+      b.append(bp);
+      main.append(card('PCR bands, forward Nifty return', 'since 2019', b,
+        'PCR 1.0-1.7 did lead to better forward returns than 0.7-1.0 at every horizon. As a trading rule it still lost to holding.'));
+    }
+    if (pe.ema50){
+      const e = document.createElement('div');
+      e.append(makeTable(pe.ema50.map(r => ({
+        window: r.window, ret: r.ret, bh: r.bh, dd: r.dd, trades: r.trades,
+        wl: r.wins + '/' + r.losses
+      })), [
+        {k:'window', label:'Period', html:v => v==='full'?'2016-now':v==='dev'?'2016-2021':v==='val'?'2022-2024':'2025-now'},
+        {k:'ret', label:'Return', r:1, html:v => '<span class="'+(v>0?'up':'dn')+'">'+(v>0?'+':'')+v.toFixed(1)+'%</span>'},
+        {k:'bh', label:'Holding', r:1, html:v => '+'+v.toFixed(1)+'%'},
+        {k:'dd', label:'Worst fall', r:1, html:v => v.toFixed(1)+'%'},
+        {k:'trades', label:'Trades', r:1, html:v => String(v)},
+        {k:'wl', label:'Win/loss'}
+      ], {limit:10, noSearch:true, csvName:'arthasaar-ema50'}));
+      const ep = document.createElement('p');
+      ep.style.cssText='margin:10px 0 0;line-height:1.65';
+      ep.textContent = pe.ema_verdict || '';
+      e.append(ep);
+      main.append(card('50-day EMA: buy above, sell below', 'ten years', e, ''));
+    }
+    if (pe.longterm){
+      const lt = document.createElement('div');
+      lt.append(tiles([
+        ['Holding, full period', '+' + (pe.longterm.find(x=>x.window==='full')||{}).cagr + '%', 'a year'],
+        ['Worst fall', (pe.bh_maxdd||0).toFixed(1) + '%', 'buy and hold'],
+        ['SIP 10k a month', '\u20b9' + num((pe.sip||{}).value||0), 'on \u20b9' + num((pe.sip||{}).invested||0) + ' invested']
+      ]));
+      lt.append(makeTable(pe.longterm, [
+        {k:'window', label:'Period', html:v => v==='full'?'2016-now':v==='dev'?'2016-2021':v==='val'?'2022-2024':'2025-now'},
+        {k:'cagr', label:'CAGR', r:1, html:v => v==null?'\u2014':(v>0?'+':'')+v.toFixed(2)+'%'}
+      ], {limit:10, noSearch:true}));
+      const ltp = document.createElement('p');
+      ltp.style.cssText='margin:10px 0 0;line-height:1.65';
+      ltp.textContent = pe.longterm_verdict || '';
+      lt.append(ltp);
+      main.append(card('Long-term investment', 'what holding actually did', lt, ''));
+    }
+  }
+
   const n = document.createElement('div');
   n.innerHTML = '<p style="margin:0;line-height:1.65">This page shows past results only. It does '
     + 'not show a current signal, an entry, or what to do now. A setup whose latest entry happens to '

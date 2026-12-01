@@ -607,6 +607,7 @@ const SECTIONS = [
   ['Sectors', 'sectors', 'Which stock'], ['Rel. strength', 'rs', 'Which stock'],
   ['Levels', 'levels', 'Which stock'], ['Patterns', 'patterns', 'Which stock'],
   ['Gaps', 'gaps', 'Which stock'], ['Seasonality', 'seasonality', 'Which stock'],
+  ['Experiment Lab', 'experiments', 'Does any of it work'],
   ['Correlation', 'correlation', 'Levels & derivatives'], ['F&O', 'fno', 'Levels & derivatives'],
   ['Forecast', 'forecast', 'Levels & derivatives'], ['Deals', 'deals', "Who's moving"],
   ['Promoter', 'insider', "Who's moving"], ['Regulator', 'sebi', "Who's moving"],
@@ -2566,6 +2567,98 @@ async function openPrediction(rec){
    December plan exit" is a widely repeated rule. Each part is tested here against this site's own
    history, and so is the rule taken as a whole.
    ===================================================================================== */
+/* =====================================================================================
+   EXPERIMENT LAB.
+   Every test this site has run, including the ones that found nothing. The point is not to
+   publish "what works" - that would be a recommendation - but to show the method, the sample, the
+   caveats and the losing tests, and to hand the data over so anyone can run their own.
+   ===================================================================================== */
+async function renderExperiments(main){
+  let d;
+  try { d = await J('experiments.json'); } catch (e) {
+    const p0 = document.createElement('p'); p0.className = 'err';
+    p0.textContent = 'Could not load experiments.json: ' + e.message;
+    main.append(card('Experiment Lab', 'unavailable', p0, '')); return;
+  }
+
+  const intro = document.createElement('div');
+  intro.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">Every test this site has run, '
+    + 'including the ones that found nothing. A page that only showed what worked would be '
+    + 'advertising, not research.</p>'
+    + '<p style="margin:0;line-height:1.65">' + esc(d.pass_rule) + '</p>';
+  main.append(card('Experiment Lab', (d.experiments || []).length + ' tests', intro, ''));
+
+  // every experiment, one card each
+  (d.experiments || []).forEach(x => {
+    const b = document.createElement('div');
+    const vcls = x.verdict === 'no edge found' || x.verdict === 'fails as a strategy'
+      ? 'dn' : x.verdict === 'mixed' || x.verdict === 'direction only' ? '' : '';
+    b.innerHTML =
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'
+      + '<span class="sub" style="margin:0">' + esc(x.section) + '</span>'
+      + '<span class="sub" style="margin:0">' + esc(x.period) + '</span>'
+      + '</div>'
+      + '<p style="margin:0 0 8px;line-height:1.6"><b>Sample:</b> ' + esc(x.n) + '</p>'
+      + '<p style="margin:0 0 8px;line-height:1.6"><b>Independent periods:</b> ' + esc(x.independent) + '</p>'
+      + '<p style="margin:0 0 8px;line-height:1.6"><b>Result:</b> ' + esc(x.result) + '</p>'
+      + '<p style="margin:0 0 8px;line-height:1.6"><b>Statistic:</b> ' + esc(x.stat) + '</p>'
+      + '<p style="margin:0 0 8px;line-height:1.6"><b>What could make it wrong:</b> ' + esc(x.weakness) + '</p>'
+      + '<p style="margin:0;font-size:12px;color:var(--dim)">Run ' + esc(x.ran)
+      + '. A description of the past, not a forecast.</p>';
+    main.append(card(x.title, x.verdict, b, '', null));
+  });
+
+  // the data, handed over
+  const dh = document.createElement('div');
+  dh.append(makeTable(d.data_files || [], [
+    {k:'file', label:'File'},
+    {k:'what', label:'What it holds'},
+    {k:'rows', label:'Size'},
+    {k:'use', label:'Useful for'}
+  ], {limit:30, placeholder:'Search files\u2026', csvName:'arthasaar-experiment-data'}));
+  const dp = document.createElement('p');
+  dp.style.cssText = 'margin:10px 0 0;line-height:1.65';
+  dp.textContent = 'Everything under docs/ is plain JSON in a public repository. No key, no API, '
+    + 'no rate limit. Download it and run whatever you like.';
+  dh.append(dp);
+  main.append(card('The data, for anyone to use', (d.data_files || []).length + ' files', dh,
+    'This is the same data the site reads. Nothing is held back.'));
+
+  // how to use it
+  const hu = document.createElement('div');
+  hu.innerHTML = '<ol style="margin:0;padding-left:20px;line-height:1.8">'
+    + (d.how_to_use || []).map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>';
+  main.append(card('How to run your own test', 'five steps', hu,
+    'These are the same rules this site holds itself to.'));
+
+  // contribute
+  const ct = document.createElement('div');
+  ct.innerHTML = '<p style="margin:0 0 12px;line-height:1.65">' + esc(d.contribute) + '</p>';
+  const a = document.createElement('a');
+  a.href = 'https://github.com/devrajai/ArthaSaar/issues/new?labels=experiment&title='
+    + encodeURIComponent('Experiment: ')
+    + '&body=' + encodeURIComponent(
+      'Question:\n\nPeriod and data used:\n\nSample size:\n\n'
+      + 'Effective number of independent periods:\n\nCosts included:\n\n'
+      + 'Result:\n\nWhat could make it wrong:\n\n');
+  a.target = '_blank'; a.rel = 'noopener';
+  a.textContent = 'Propose an experiment';
+  a.style.cssText = 'display:inline-block;padding:10px 15px;border-radius:10px;'
+    + 'border:1px solid var(--line);color:var(--accent);text-decoration:none;'
+    + 'font:600 12.5px/1 var(--sans)';
+  ct.append(a);
+  main.append(card('Add your own', 'opens GitHub', ct,
+    'Nothing is sent from this page. The link opens GitHub and you decide whether to post.'));
+
+  // the honest closing note
+  const n = document.createElement('div');
+  n.innerHTML = '<p style="margin:0;line-height:1.65">A passing backtest is still not a forecast, '
+    + 'and a list of tests that passed is not a recommendation. This page exists so the method and '
+    + 'the failures are as visible as the results - if a test here starts being read as advice, the '
+    + 'page has stopped doing its job.</p>';
+  main.append(card('What this page is not', 'read this', n, ''));
+}
+
 async function renderSeasonality(main){
   let d;
   try { d = await J('seasonality_test.json'); } catch (e) {
@@ -4276,6 +4369,7 @@ async function route(){
     else if (id === 'sip') await renderSip(main);
     else if (id === 'astro') await renderAstro(main);
     else if (id === 'seasonality') await renderSeasonality(main);
+    else if (id === 'experiments') await renderExperiments(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'stock'){

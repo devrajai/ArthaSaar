@@ -42,70 +42,64 @@ HDRS = {"User-Agent": UA, "Accept": "application/json", "Accept-Language": "en-U
         "Referer": "https://www.nseindia.com/option-chain"}
 
 
-BHAV = ("https://nsearchives.nseindia.com/content/fo/"
-        "BhavCopy_NSE_FO_0_0_0_{ymd}_F_bhavcopy.zip")
-
-
 def fetch_bhavcopy(day: str):
-    """The F&O bhavcopy: every contract, with expiry, strike, type and OI.
+    """The F&O bhavcopy, through the repo's own nse_source module.
 
-    NSE's live option-chain endpoint refuses cloud IPs, and it only ever shows today. The bhavcopy
-    is the same data as a file, carries the expiry the live JSON omits, and can be pulled for any
-    past session - so this both works and backfills.
+    That module already knows both the modern and the legacy file names, retries, and raises a
+    distinct error for a non-trading day - which is why this does not hand-roll a URL. NSE's live
+    option-chain endpoint refuses cloud IPs and only ever shows today; the bhavcopy carries the
+    expiry the live JSON omits and can be pulled for any past session, so it both works and
+    backfills.
     """
-    import io
-    import zipfile
+    import sys
+    from datetime import date as _date
     try:
         import pandas as pd
     except ImportError:
         return None
-    ymd = day.replace("-", "")
-    url = BHAV.format(ymd=ymd)
-    for attempt in range(3):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                raw = r.read()
-            with zipfile.ZipFile(io.BytesIO(raw)) as z:
-                name = next((n for n in z.namelist() if n.lower().endswith(".csv")), None)
-                if not name:
-                    return None
-                df = pd.read_csv(z.open(name))
-            return df
-        except Exception as e:
-            if attempt == 2:
-                print(f"  bhavcopy {day}: unavailable ({type(e).__name__})")
-            time.sleep(2)
-    return None
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        from nse_source import build_source, download, parse, NotATradingDay
+    except Exception:
+        return None
+    d = _date.fromisoformat(day)
+    try:
+        src = build_source("fo", d)
+        raw = download(src)
+        return parse(raw, "fo", src, d)
+    except NotATradingDay:
+        print(f"  {day}: not a trading day")
+        return None
+    except Exception as e:
+        print(f"  bhavcopy {day}: unavailable ({type(e).__name__})")
+        return None
 
 
 def norm_fo(df, day: str):
-    """NSE renamed these columns across file versions; fold both sets into one."""
+    """nse_source already returns a canonical schema that includes expiry, strike, opt_type, oi,
+    oi_change, volume, last and lot - so this only renames, it does not re-derive."""
     if df is None or df.empty:
         return None
-    m = {}
-    for canon, cands in {
-        "symbol": ["TckrSymb", "SYMBOL", "symbol"],
-        "expiry": ["XpryDt", "EXPIRY_DT", "expiry"],
-        "strike": ["StrkPric", "STRIKE_PR", "strike"],
-        "type": ["OptnTp", "OPTION_TYP", "type"],
-        "oi": ["OpnIntrst", "OPEN_INT", "oi"],
-        "oi_chg": ["ChngInOpnIntrst", "CHG_IN_OI", "oi_chg"],
-        "volume": ["TtlTradgVol", "CONTRACTS", "volume"],
-        "ltp": ["LastPric", "SETTLE_PR", "ltp"],
-        "close": ["ClsPric", "CLOSE", "close"],
-    }.items():
-        for c in cands:
-            if c in df.columns:
-                m[canon] = c
-                break
-    if "type" not in m or "strike" not in m or "expiry" not in m:
+    import pandas as pd
+    need = {"expiry", "strike", "opt_type"}
+    if not need.issubset(df.columns):
         return None
-    out = pd.DataFrame({k: df[v] for k, v in m.items()})
+    out = pd.DataFrame({
+        "symbol": df.get("symbol"),
+        "expiry": df.get("expiry"),
+        "strike": df.get("strike"),
+        "type": df.get("opt_type"),
+        "oi": df.get("oi"),
+        "oi_chg": df.get("oi_change"),
+        "volume": df.get("volume"),
+        "ltp": df.get("last"),
+        "close": df.get("close"),
+        "lot": df.get("lot"),
+    })
     out = out[out["type"].astype(str).str.upper().isin(["CE", "PE"])]
     out["date"] = day
     out["expiry"] = pd.to_datetime(out["expiry"], errors="coerce").dt.strftime("%Y-%m-%d")
-    for c in ("strike", "oi", "oi_chg", "volume", "ltp", "close"):
+    for c in ("strike", "oi", "oi_chg", "volume", "ltp", "close", "lot"):
         if c in out.columns:
             out[c] = pd.to_numeric(out[c], errors="coerce")
     return out.dropna(subset=["strike", "expiry"])

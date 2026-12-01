@@ -42,30 +42,79 @@ HDRS = {"User-Agent": UA, "Accept": "application/json", "Accept-Language": "en-U
         "Referer": "https://www.nseindia.com/option-chain"}
 
 
-def get_chain(sym: str, tries: int = 3):
-    """NSE needs a session cookie, which comes from the referer page first."""
-    for attempt in range(tries):
+BHAV = ("https://nsearchives.nseindia.com/content/fo/"
+        "BhavCopy_NSE_FO_0_0_0_{ymd}_F_bhavcopy.zip")
+
+
+def fetch_bhavcopy(day: str):
+    """The F&O bhavcopy: every contract, with expiry, strike, type and OI.
+
+    NSE's live option-chain endpoint refuses cloud IPs, and it only ever shows today. The bhavcopy
+    is the same data as a file, carries the expiry the live JSON omits, and can be pulled for any
+    past session - so this both works and backfills.
+    """
+    import io
+    import zipfile
+    try:
+        import pandas as pd
+    except ImportError:
+        return None
+    ymd = day.replace("-", "")
+    url = BHAV.format(ymd=ymd)
+    for attempt in range(3):
         try:
-            req = urllib.request.Request("https://www.nseindia.com/option-chain", headers=HDRS)
-            with urllib.request.urlopen(req, timeout=25) as r:
-                cookie = r.headers.get("Set-Cookie", "")
-            h = dict(HDRS)
-            if cookie:
-                h["Cookie"] = cookie.split(";")[0]
-            req2 = urllib.request.Request(NSE.format(sym=sym), headers=h)
-            with urllib.request.urlopen(req2, timeout=30) as r2:
-                return json.loads(r2.read().decode())
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                raw = r.read()
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                name = next((n for n in z.namelist() if n.lower().endswith(".csv")), None)
+                if not name:
+                    return None
+                df = pd.read_csv(z.open(name))
+            return df
         except Exception as e:
-            if attempt == tries - 1:
-                print(f"  {sym}: chain unavailable ({type(e).__name__})")
+            if attempt == 2:
+                print(f"  bhavcopy {day}: unavailable ({type(e).__name__})")
             time.sleep(2)
     return None
+
+
+def norm_fo(df, day: str):
+    """NSE renamed these columns across file versions; fold both sets into one."""
+    if df is None or df.empty:
+        return None
+    m = {}
+    for canon, cands in {
+        "symbol": ["TckrSymb", "SYMBOL", "symbol"],
+        "expiry": ["XpryDt", "EXPIRY_DT", "expiry"],
+        "strike": ["StrkPric", "STRIKE_PR", "strike"],
+        "type": ["OptnTp", "OPTION_TYP", "type"],
+        "oi": ["OpnIntrst", "OPEN_INT", "oi"],
+        "oi_chg": ["ChngInOpnIntrst", "CHG_IN_OI", "oi_chg"],
+        "volume": ["TtlTradgVol", "CONTRACTS", "volume"],
+        "ltp": ["LastPric", "SETTLE_PR", "ltp"],
+        "close": ["ClsPric", "CLOSE", "close"],
+    }.items():
+        for c in cands:
+            if c in df.columns:
+                m[canon] = c
+                break
+    if "type" not in m or "strike" not in m or "expiry" not in m:
+        return None
+    out = pd.DataFrame({k: df[v] for k, v in m.items()})
+    out = out[out["type"].astype(str).str.upper().isin(["CE", "PE"])]
+    out["date"] = day
+    out["expiry"] = pd.to_datetime(out["expiry"], errors="coerce").dt.strftime("%Y-%m-%d")
+    for c in ("strike", "oi", "oi_chg", "volume", "ltp", "close"):
+        if c in out.columns:
+            out[c] = pd.to_numeric(out[c], errors="coerce")
+    return out.dropna(subset=["strike", "expiry"])
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--symbols", nargs="*", default=["NIFTY", "BANKNIFTY"])
-    ap.add_argument("--expiries", type=int, default=2, help="how many nearest expiries to store")
+    ap.add_argument("--date", default="")
     ap.add_argument("--outdir", default=str(OUT_DIR))
     args = ap.parse_args()
 
@@ -77,78 +126,29 @@ def main() -> int:
 
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    rows_total = 0
-    kept = []
+    day = args.date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    for sym in args.symbols:
-        d = get_chain(sym)
-        if not d:
-            continue
-        recs = (d.get("records") or {})
-        exps = (recs.get("expiryDates") or [])[:args.expiries]
-        spot = recs.get("underlyingValue")
-        data = recs.get("data") or []
-        kept_exp = []
-        for r in data:
-            exp = r.get("expiryDate")
-            if exp not in exps:
-                continue
-            kept_exp.append(exp)
-            strike = r.get("strikePrice")
-            for side in ("CE", "PE"):
-                v = r.get(side)
-                if not v:
-                    continue
-                try:
-                    rows_total += 1
-                except Exception:
-                    pass
-        print(f"  {sym}: {len(exps)} expiries, {len(data)} strikes, spot {spot}")
-
-    # write one parquet per day, one row per contract
-    frame_rows = []
-    for sym in args.symbols:
-        d = get_chain(sym)
-        if not d:
-            continue
-        recs = d.get("records") or {}
-        exps = (recs.get("expiryDates") or [])[:args.expiries]
-        spot = recs.get("underlyingValue")
-        for r in recs.get("data") or []:
-            exp = r.get("expiryDate")
-            if exp not in exps:
-                continue
-            for side in ("CE", "PE"):
-                v = r.get(side)
-                if not v:
-                    continue
-                frame_rows.append({
-                    "date": today, "underlying": sym, "spot": spot,
-                    "expiry": exp, "strike": r.get("strikePrice"), "type": side,
-                    "oi": v.get("openInterest"), "oi_chg": v.get("changeinOpenInterest"),
-                    "volume": v.get("totalTradedVolume"), "iv": v.get("impliedVolatility"),
-                    "ltp": v.get("lastPrice"), "close": v.get("close"),
-                    "bid": v.get("bidprice"), "ask": v.get("askPrice"),
-                })
-        kept.append({"symbol": sym, "expiries": exps, "spot": spot})
-
-    if not frame_rows:
-        print("no contracts returned - nothing written")
+    df = norm_fo(fetch_bhavcopy(day), day)
+    if df is None or df.empty:
+        print(f"no contracts for {day} - nothing written")
         return 0
 
-    df = pd.DataFrame(frame_rows)
-    day_path = outdir / f"{today}.parquet"
+    want = set(s.upper() for s in args.symbols)
+    df = df[df["symbol"].astype(str).str.upper().isin(want)]
+    if df.empty:
+        print(f"no rows for {sorted(want)} on {day}")
+        return 0
+
+    day_path = outdir / f"{day}.parquet"
     if day_path.exists():
         try:
             old = pd.read_parquet(day_path)
             df = pd.concat([old, df], ignore_index=True)
         except Exception:
             pass
-    df = df.drop_duplicates(subset=["date", "underlying", "expiry", "strike", "type"], keep="last")
+    df = df.drop_duplicates(subset=["date", "symbol", "expiry", "strike", "type"], keep="last")
     df.to_parquet(day_path, index=False)
 
-    # a small summary the site can read without loading parquet
     files = sorted(outdir.glob("*.parquet"))
     total = 0
     for f in files:
@@ -158,16 +158,16 @@ def main() -> int:
             continue
     payload = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "days": len(files), "contracts": total, "today": today,
-        "note": ("Per-contract option history, one row per contract per day, stored separately from "
-                 "the files the F&O pages read. It carries the expiry, which those files do not - "
-                 "that is what lets a single contract be followed over time. Collected, not "
-                 "interpreted: no signal, no suggestion."),
-        "latest": kept,
+        "days": len(files), "contracts": total, "latest_date": day,
+        "note": ("Per-contract option history from NSE's F&O bhavcopy, one row per contract per day, "
+                 "stored separately from the files the F&O pages read. It carries the expiry, which "
+                 "those files do not - that is what lets a single contract be followed over time. "
+                 "Collected, not interpreted: no signal, no suggestion."),
+        "by_symbol": df.groupby("symbol").size().to_dict(),
     }
     Path(SUMMARY).parent.mkdir(parents=True, exist_ok=True)
     Path(SUMMARY).write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False))
-    print(f"-> {day_path} | {len(df)} contracts today | {len(files)} day(s) on disk, {total} total")
+    print(f"-> {day_path} | {len(df)} contracts | {len(files)} day(s), {total} total")
     return 0
 
 

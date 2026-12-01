@@ -2733,6 +2733,50 @@ async function renderRules(main){
     }
   }
 
+  // ---- gap-down intraday rule ----
+  let gd = null;
+  try { gd = await J('gapdown.json'); } catch (_) {}
+  if (gd && gd.results){
+    const gb = document.createElement('div');
+    gb.append(tiles([
+      ['Sessions', String((gd.period||{}).sessions||60), '5-minute bars'],
+      ['Rule', 'Gap down', 'first green candle'],
+      ['Target', '100 pts', 'or 15:15 exit']
+    ]));
+    const gp = document.createElement('p');
+    gp.style.cssText='margin:10px 0 0;line-height:1.65';
+    gp.textContent = gd.headline || '';
+    gb.append(gp);
+    main.append(card('Gap-down intraday rule', '60 sessions', gb,
+      gd.rule + ' ' + (gd.note||''), 'gapdown.json'));
+
+    Object.keys(gd.results).forEach(k => {
+      const rows = gd.results[k] || [];
+      if (!rows.length) return;
+      const tb = document.createElement('div');
+      tb.append(makeTable(rows.map(r => ({
+        variant: r.variant, trades: r.trades, win: r.win_rate,
+        aw: r.avg_win, al: r.avg_loss, pts: r.total_pts, dd: r.max_dd, streak: r.max_loss_streak
+      })), [
+        {k:'variant', label:'Variant'},
+        {k:'trades', label:'Trades', r:1, html:v => String(v)},
+        {k:'win', label:'Win rate', r:1, html:v => v.toFixed(1) + '%'},
+        {k:'aw', label:'Avg win', r:1, html:v => '+' + v.toFixed(1)},
+        {k:'al', label:'Avg loss', r:1, html:v => v.toFixed(1)},
+        {k:'pts', label:'Total pts', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
+          + (v > 0 ? '+' : '') + v.toFixed(1) + '</span>'},
+        {k:'dd', label:'Max DD', r:1, html:v => v.toFixed(1)}
+      ], {limit:20, noSearch:true, csvName:'arthasaar-gapdown-' + k.toLowerCase()}));
+      main.append(card(k, rows.length + ' variants', tb, ''));
+    });
+
+    const kp = document.createElement('p');
+    kp.style.cssText='margin:0;line-height:1.65';
+    kp.textContent = gd.key_finding + ' ' + gd.verdict;
+    const kw = document.createElement('div'); kw.append(kp);
+    main.append(card('What the numbers say', 'read this', kw, ''));
+  }
+
   const n = document.createElement('div');
   n.innerHTML = '<p style="margin:0;line-height:1.65">This page shows past results only. It does '
     + 'not show a current signal, an entry, or what to do now. A setup whose latest entry happens to '

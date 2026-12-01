@@ -1,7 +1,9 @@
 name: Send today's astrology call
 on:
   push:
-    paths: ['.github/workflows/send-todays-call.yml']
+    paths:
+      - '.github/workflows/send-todays-call.yml'
+      - 'scripts/send_todays_call.py'
   workflow_dispatch:
 permissions:
   contents: read

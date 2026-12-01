@@ -2560,6 +2560,103 @@ async function openPrediction(rec){
   box.scrollTop = 0;
 }
 
+/* =====================================================================================
+   SEASONALITY - the calendar claim, measured.
+   "In January cash in, February keep cash, March reinvest, April to September SIP, November and
+   December plan exit" is a widely repeated rule. Each part is tested here against this site's own
+   history, and so is the rule taken as a whole.
+   ===================================================================================== */
+async function renderSeasonality(main){
+  let d;
+  try { d = await J('seasonality_test.json'); } catch (e) {
+    const p0 = document.createElement('p'); p0.className = 'err';
+    p0.textContent = 'Could not load seasonality_test.json: ' + e.message;
+    main.append(card('Seasonality', 'unavailable', p0, '')); return;
+  }
+
+  // the month table
+  const mt = document.createElement('div');
+  mt.append(makeTable(d.months, [
+    {k:'name', label:'Month'},
+    {k:'n', label:'Years', r:1, html:v => String(v)},
+    {k:'mean', label:'Mean', r:1, html:v => '<span class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '')
+      + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>'},
+    {k:'median', label:'Median', r:1, html:v => (v > 0 ? '+' : '') + v.toFixed(2) + '%'},
+    {k:'up', label:'Rose in', r:1, html:v => v.toFixed(0) + '% of years'},
+    {k:'best', label:'Best', r:1, html:v => '+' + v.toFixed(2) + '%'},
+    {k:'worst', label:'Worst', r:1, html:v => v.toFixed(2) + '%'}
+  ], {limit:20, noSearch:true, csvName:'arthasaar-seasonality'}));
+  main.append(card('Month by month', d.period.from.slice(0,4) + ' to ' + d.period.to.slice(0,4), mt,
+    'Monthly Nifty returns from this site\'s own history. Price only - dividends, costs and taxes '
+    + 'are not in these figures.', 'seasonality_test.json'));
+
+  // the rule, part by part
+  const rt = document.createElement('div');
+  const rows = (d.rules || []).map(r => ({
+    rule: r.rule, verdict: r.verdict,
+    mean: r.stats.mean, up: r.stats.up, n: r.stats.n, why: r.why
+  }));
+  rt.append(makeTable(rows, [
+    {k:'rule', label:'The rule'},
+    {k:'mean', label:'Average', r:1, html:v => '<span class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '')
+      + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>'},
+    {k:'up', label:'Rose in', r:1, html:v => v.toFixed(0) + '%'},
+    {k:'verdict', label:'Verdict', html:v => v === 'holds' ? '<b class="up">holds</b>'
+      : v === 'backwards' ? '<b class="dn">backwards</b>'
+      : '<b style="color:var(--dim)">roughly</b>'}
+  ], {limit:20, noSearch:true}));
+
+  // each reason, in full - a verdict word on its own would be too glib
+  const why = document.createElement('div');
+  why.innerHTML = rows.map(r => '<p style="margin:0 0 10px;line-height:1.65">'
+    + '<b>' + esc(r.rule) + '</b> \u2014 ' + esc(r.why) + '</p>').join('');
+  rt.append(why);
+  main.append(card('The rule, part by part', rows.length + ' rules', rt,
+    'Two of the five hold, one is roughly right, and two are backwards.'));
+
+  // the whole rule against buy and hold
+  const st = d.strategy;
+  const sb = document.createElement('div');
+  sb.append(tiles([
+    ['The rule', '+' + st.claim_total.toFixed(1) + '%', st.claim_cagr.toFixed(1) + '% a year'],
+    ['Buy and hold', '+' + st.hold_total.toFixed(1) + '%', st.hold_cagr.toFixed(1) + '% a year'],
+    ['Cost of following it', (st.claim_total - st.hold_total).toFixed(1) + ' pp', 'over the period']
+  ]));
+  const sp = document.createElement('p');
+  sp.style.cssText = 'margin:10px 0 0;line-height:1.65';
+  sp.textContent = 'Following the rule literally - invested in January, out in February, invested '
+    + 'March to September, out from October - returned ' + st.claim_total.toFixed(1) + '% against '
+    + st.hold_total.toFixed(1) + '% for simply holding. Not because the weak months are wrong: '
+    + 'February really is weak. It sits out November and December, which have been two of the '
+    + 'better months.';
+  sb.append(sp);
+  main.append(card('The rule as a strategy', 'ten years', sb,
+    'Price only, before costs and taxes. A strategy that trades in and out would pay more in both.'));
+
+  // year by year
+  const yb = document.createElement('div');
+  yb.append(makeTable(d.yearly, [
+    {k:'y', label:'Year', html:v => String(v)},
+    {k:'claim', label:'The rule', r:1, html:v => '<span class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '')
+      + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>'},
+    {k:'hold', label:'Buy and hold', r:1, html:v => '<span class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '')
+      + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>'}
+  ], {limit:20, noSearch:true, csvName:'arthasaar-seasonality-years'}));
+  main.append(card('Year by year', d.yearly.length + ' years', yb, ''));
+
+  // the caveats, in full
+  const cav = document.createElement('div');
+  cav.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">Ten years is <b>ten observations '
+    + 'per month</b>. That is a small sample: one crash moves a mean on its own, which is exactly '
+    + 'what March 2020 does to March.</p>'
+    + '<p style="margin:0 0 10px;line-height:1.65">The figures are <b>price only</b>. Dividends '
+    + 'are excluded, and so are the costs and taxes a strategy that moves in and out would pay - '
+    + 'which would make the rule look worse, not better.</p>'
+    + '<p style="margin:0;line-height:1.65">Past seasonality describes what happened. It is not a '
+    + 'forecast, and nothing here is advice to buy, sell or time anything.</p>';
+  main.append(card('What could make this wrong', 'read this', cav, ''));
+}
+
 async function renderAstro(main){
   const intro = document.createElement('div');
   intro.innerHTML =
@@ -4178,6 +4275,7 @@ async function route(){
     else if (id === 'dividends') await renderDividends(main);
     else if (id === 'sip') await renderSip(main);
     else if (id === 'astro') await renderAstro(main);
+    else if (id === 'seasonality') await renderSeasonality(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'stock'){

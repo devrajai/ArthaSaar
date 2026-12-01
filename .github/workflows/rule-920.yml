@@ -1,0 +1,41 @@
+name: Rule 9.20 daily record
+
+# The 9.20 rule, recorded once per session and never rewritten. A backtest over 60 sessions is an
+# anecdote; a record that grows one session at a time is evidence, and it is the only honest way to
+# test an intraday rule when free data only reaches back 60 days.
+
+on:
+  schedule:
+    - cron: '45 10 * * 1-5'   # 16:15 IST, after the close
+  push:
+    paths:
+      - '.github/workflows/rule-920.yml'
+      - 'scripts/rule_920_daily.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: pip install -q yfinance pandas
+
+      - name: Record
+        run: python scripts/rule_920_daily.py
+
+      - name: Commit
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add docs/rule_920.json || true
+          git diff --staged --quiet || git commit -m "Rule 9.20: $(date -u +%Y-%m-%d)"
+          git push || true

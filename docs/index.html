@@ -2777,6 +2777,35 @@ async function renderRules(main){
     main.append(card('What the numbers say', 'read this', kw, ''));
   }
 
+  // ---- the 9.20 running record ----
+  let r920 = null;
+  try { r920 = await J('rule_920.json'); } catch (_) {}
+  if (r920 && r920.tally){
+    const t = r920.tally;
+    const rb = document.createElement('div');
+    const keys = Object.keys(t).filter(k => t[k].trades);
+    rb.append(makeTable(keys.map(k => ({
+      sym: k, trades: t[k].trades, wr: t[k].win_rate, aw: t[k].avg_win,
+      al: t[k].avg_loss, pts: t[k].total_pts, n: t[k].sessions_recorded
+    })), [
+      {k:'sym', label:'Index'},
+      {k:'n', label:'Sessions', r:1, html:v => num(v)},
+      {k:'trades', label:'Trades', r:1, html:v => String(v)},
+      {k:'wr', label:'Win rate', r:1, html:v => v.toFixed(1) + '%'},
+      {k:'aw', label:'Avg win', r:1, html:v => '+' + v.toFixed(1)},
+      {k:'al', label:'Avg loss', r:1, html:v => v.toFixed(1)},
+      {k:'pts', label:'Total pts', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
+        + (v > 0 ? '+' : '') + v.toFixed(1) + '</span>'}
+    ], {limit:10, noSearch:true, csvName:'arthasaar-920'}));
+    const rp = document.createElement('p');
+    rp.style.cssText='margin:10px 0 0;line-height:1.65';
+    rp.textContent = 'Recorded once per session and never rewritten. The record grows as the '
+      + 'intraday archive grows, so the sample improves without anything being re-run.';
+    rb.append(rp);
+    main.append(card('9.20 - the running record', (r920.sessions||[]).length + ' sessions', rb,
+      r920.rule + ' ' + (r920.note||''), 'rule_920.json'));
+  }
+
   const n = document.createElement('div');
   n.innerHTML = '<p style="margin:0;line-height:1.65">This page shows past results only. It does '
     + 'not show a current signal, an entry, or what to do now. A setup whose latest entry happens to '

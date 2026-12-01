@@ -619,6 +619,7 @@ const SECTIONS = [
   ['Commodities', 'commodities', 'Funds & the world'],
   ['History', 'history', 'Does any of it work'], ['Charges', 'charges', 'Does any of it work'],
   ['Learn', 'learn', 'Does any of it work'], ['Portfolio', 'portfolio', 'Does any of it work'],
+  ['Investment planner', 'planner', 'Which stock'],
   ['SIP planner', 'sip', 'Does any of it work'],
   ['Corrections', 'corrections', 'Does any of it work'],
   ['Dividends', 'dividends', "Who's moving"],
@@ -1691,6 +1692,160 @@ function sipFV(monthly, years, annualPct){
    One assumed return produces one answer that looks like a promise. Three do not: the spread is
    the point, and the card says so.
    ===================================================================================== */
+/* =====================================================================================
+   INVESTMENT PLANNER - an educational tool, not an adviser.
+   It takes what you are saving for and how long you have, and shows what the historical record
+   says about each asset class, what a SIP would have produced at your own numbers, and what
+   diversification actually did in the last ten years.
+
+   It does not recommend an allocation, a fund or a product. Every number here is arithmetic on
+   past prices, and the page says so at every step. A tool that told you what to buy would be a
+   recommendation, and this site does not make those.
+   ===================================================================================== */
+async function renderPlanner(main){
+  let d;
+  try { d = await J('planner.json'); } catch (e) {
+    const p0 = document.createElement('p'); p0.className = 'err';
+    p0.textContent = 'Could not load planner.json: ' + e.message;
+    main.append(card('Investment planner', 'unavailable', p0, '')); return;
+  }
+
+  // ---- inputs ----
+  const form = document.createElement('div');
+  form.innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">Saving for</span>'
+    + '<select id="plGoal" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:var(--card);color:inherit;font:inherit;font-size:13px">'
+    + '<option>Retirement</option><option>Child education</option><option>House</option>'
+    + '<option>Wealth</option><option>Emergency fund</option></select></label>'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">Years</span>'
+    + '<input id="plYears" type="number" min="1" max="40" value="10" style="width:100%;box-sizing:border-box;'
+    + 'padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px"></label>'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">Amount</span>'
+    + '<input id="plAmt" type="number" min="10" step="10" value="1000" style="width:100%;box-sizing:border-box;'
+    + 'padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px"></label>'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">How often</span>'
+    + '<select id="plFreq" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:var(--card);color:inherit;font:inherit;font-size:13px">'
+    + '<option value="1">Daily</option><option value="7">Weekly</option>'
+    + '<option value="30" selected>Monthly</option><option value="365">Yearly</option></select></label>'
+    + '</div>'
+    + '<p class="sub" style="margin:10px 0 0">Any amount from \u20b910 upward, at any frequency. '
+    + 'Nothing is charged and nothing is stored.</p>';
+  main.append(card('Your numbers', 'start here', form, ''));
+
+  const out = document.createElement('div');
+  main.append(out);
+
+  const paint = () => {
+    const years = Math.max(1, Number($('#plYears').value) || 1);
+    const amt = Math.max(10, Number($('#plAmt').value) || 10);
+    const days = Number($('#plFreq').value) || 30;
+    const perYear = Math.round(365 / days);
+    const total = amt * perYear * years;
+
+    out.innerHTML = '';
+    const rows = [8, 10, 12, 15].map(r => {
+      const i = r / 100 / perYear;
+      const n = perYear * years;
+      const fv = i ? amt * ((Math.pow(1 + i, n) - 1) / i) * (1 + i) : amt * n;
+      return { rate: r, invested: total, value: Math.round(fv), gain: Math.round(fv - total) };
+    });
+    const tb = document.createElement('div');
+    tb.append(makeTable(rows, [
+      {k:'rate', label:'If it returns', r:1, html:v => v + '% a year'},
+      {k:'invested', label:'You put in', r:1, html:v => '\u20b9' + num(v)},
+      {k:'value', label:'Would become', r:1, html:v => '\u20b9' + num(v)},
+      {k:'gain', label:'Gain', r:1, html:v => '\u20b9' + num(v)}
+    ], {limit:10, noSearch:true, csvName:'arthasaar-planner'}));
+    const lo = rows[0], hi = rows[rows.length - 1];
+    const sp = document.createElement('p');
+    sp.style.cssText = 'margin:10px 0 0;line-height:1.65';
+    sp.textContent = 'The spread between ' + lo.rate + '% and ' + hi.rate + '% is \u20b9'
+      + num(hi.value - lo.value) + ' on the same contributions. That gap is the honest answer to '
+      + '"what will I get" - the return you assume decides most of it, and nobody knows it in advance.';
+    tb.append(sp);
+    out.append(card('What it works out to', amt + ' every ' + (days===1?'day':days===7?'week':days===30?'month':'year'),
+      tb, 'Arithmetic on an assumed return. Illustrative, not a forecast.'));
+  };
+  form.addEventListener('input', paint);
+  setTimeout(paint, 0);
+
+  // ---- asset class record ----
+  if (d.assets){
+    const ab = document.createElement('div');
+    ab.append(makeTable(d.assets, [
+      {k:'asset', label:'Asset'},
+      {k:'cagr', label:'10-year CAGR', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
+        + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>'},
+      {k:'vol', label:'Volatility', r:1, html:v => v.toFixed(1) + '%'},
+      {k:'mdd', label:'Worst fall', r:1, html:v => v.toFixed(1) + '%'},
+      {k:'worst', label:'Worst month', r:1, html:v => v.toFixed(1) + '%'}
+    ], {limit:20, noSearch:true, csvName:'arthasaar-assets'}));
+    const ap = document.createElement('p');
+    ap.style.cssText = 'margin:10px 0 0;line-height:1.65';
+    ap.textContent = 'Gold compounded faster than the Nifty over this decade with less than half '
+      + 'the fall. Silver matched the Nifty on return and carried twice the volatility. That is the '
+      + 'record, not a forecast - the next decade can order them differently.';
+    ab.append(ap);
+    main.append(card('What each asset did', 'ten years, monthly', ab, d.note || ''));
+  }
+
+  // ---- diversification ----
+  if (d.correlations){
+    const db = document.createElement('div');
+    db.append(makeTable(d.correlations, [
+      {k:'asset', label:'Against the Nifty'},
+      {k:'corr', label:'Correlation', r:1, html:v => '<span class="' + (Math.abs(v) < 0.3 ? 'up' : 'dn')
+        + '">' + (v > 0 ? '+' : '') + v.toFixed(3) + '</span>'}
+    ], {limit:10, noSearch:true}));
+    const dp = document.createElement('p');
+    dp.style.cssText = 'margin:10px 0 0;line-height:1.65';
+    dp.textContent = 'A correlation near zero means the two move independently - that is what '
+      + 'diversification actually buys. Gold at +0.107 and silver at -0.005 barely move with the '
+      + 'Nifty, so a fall in one is not automatically a fall in the other. Sensex at +0.996 is the '
+      + 'same asset in a different wrapper and diversifies nothing.';
+    db.append(dp);
+    main.append(card('Diversification, measured', 'monthly, ten years', db,
+      'When equity falls, an asset with a low correlation is the one that can hold up. That is the '
+      + 'arithmetic behind "equity down, commodity up" - it is a property of correlation, not a rule.'));
+  }
+
+  // ---- what happened after a fall ----
+  if (d.crash){
+    const c = d.crash;
+    const cb = document.createElement('div');
+    cb.append(tiles([
+      ['Episodes', String(c.episodes), '10%+ falls from a peak'],
+      ['Median next 12 months', '+' + c.median_12m + '%', 'after the fall'],
+      ['Recovered', c.positive + ' of ' + c.episodes, 'positive a year later']
+    ]));
+    const cp = document.createElement('p');
+    cp.style.cssText = 'margin:10px 0 0;line-height:1.65';
+    cp.textContent = 'Every one of the four times the Nifty was more than 10% below its peak, it was '
+      + 'higher twelve months later - median +21.6%. That is what selling half in a crash would have '
+      + 'cost: half of the recovery. It is also only four episodes, which is why the page states the '
+      + 'count rather than presenting it as a rule.';
+    cb.append(cp);
+    main.append(card('What happened after a fall', 'the 50/50 question', cb,
+      'A note on the arithmetic: holding through a fall was rewarded in every episode here. That is '
+      + 'four observations, not a law, and a fall that does not recover would look nothing like it.'));
+  }
+
+  // ---- what is not measured ----
+  const gap = document.createElement('div');
+  gap.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">Equity, gold and silver are measured '
+    + 'here because free monthly series exist for them. <b>Indian debt, government bonds, NPS and APY '
+    + 'are not</b> - no free series covers them, so they are described rather than tested.</p>'
+    + '<p style="margin:0 0 10px;line-height:1.65">Sector rotation is measured separately and rests '
+    + 'on 24 monthly observations, which is not enough to conclude anything.</p>'
+    + '<p style="margin:0;line-height:1.65">This page does not recommend an allocation, a fund or a '
+    + 'product. It is arithmetic on past prices, written to help you think - not advice, and not a '
+    + 'substitute for a SEBI-registered adviser who knows your circumstances.</p>';
+  main.append(card('What this does not cover', 'read this', gap, ''));
+}
+
 async function renderSip(main){
   const box = document.createElement('div');
   box.innerHTML =
@@ -5015,6 +5170,7 @@ async function route(){
     else if (id === 'corrections') await renderCorrections(main);
     else if (id === 'dividends') await renderDividends(main);
     else if (id === 'sip') await renderSip(main);
+    else if (id === 'planner') await renderPlanner(main);
     else if (id === 'astro') await renderAstro(main);
     else if (id === 'seasonality') await renderSeasonality(main);
     else if (id === 'experiments') await renderExperiments(main);

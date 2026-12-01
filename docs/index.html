@@ -2948,6 +2948,36 @@ async function renderRules(main){
     }
   }
 
+  // ---- support/resistance touch grid ----
+  let og = null;
+  try { og = await J('oi_grid.json'); } catch (_) {}
+  if (og && og.cells){
+    const ob = document.createElement('div');
+    ob.append(makeTable(og.cells, [
+      {k:'cell', label:'Touch and OI change'},
+      {k:'n', label:'Events', r:1, html:v => String(v)},
+      {k:'fwd5', label:'Next 5 days', r:1, html:v => v == null ? '\u2014'
+        : '<span class="' + (v > 0 ? 'up' : 'dn') + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>'},
+      {k:'fwd20', label:'Next 20 days', r:1, html:v => v == null ? '\u2014'
+        : (v > 0 ? '+' : '') + v.toFixed(2) + '%'},
+      {k:'up5', label:'Rose', r:1, html:v => v.toFixed(1) + '%'}
+    ], {limit:20, noSearch:true, csvName:'arthasaar-oi-grid'}));
+    const op = document.createElement('p');
+    op.style.cssText='margin:10px 0 0;line-height:1.65';
+    op.textContent = og.verdict || '';
+    ob.append(op);
+    main.append(card('Support and resistance touches', (og.sessions||0) + ' sessions', ob,
+      og.note || '', 'oi_grid.json'));
+
+    const cb = document.createElement('div');
+    cb.innerHTML = '<p style="margin:0 0 10px;line-height:1.65"><b>'
+      + esc(og.contradiction||'') + '</b></p>'
+      + '<p style="margin:0;line-height:1.65">' + esc(og.what_it_needs||'') + '</p>'
+      + '<p style="margin:0;margin-top:10px;line-height:1.65;color:var(--dim)">'
+      + esc(og.caveat||'') + '</p>';
+    main.append(card('What it says', 'read this', cb, ''));
+  }
+
   const n = document.createElement('div');
   n.innerHTML = '<p style="margin:0;line-height:1.65">This page shows past results only. It does '
     + 'not show a current signal, an entry, or what to do now. A setup whose latest entry happens to '

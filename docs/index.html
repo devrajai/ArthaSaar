@@ -2871,6 +2871,31 @@ async function renderRules(main){
     main.append(card('How to read it', 'read this', r2, ''));
   }
 
+  // ---- dollar, silver, Nifty ----
+  let dl = null;
+  try { dl = await J('dollar_links.json'); } catch (_) {}
+  if (dl && dl.corr){
+    const cb = document.createElement('div');
+    cb.append(makeTable(dl.corr, [
+      {k:'pair', label:'Pair'},
+      {k:'corr', label:'Daily correlation', r:1, html:v => '<span class="' + (v < 0 ? 'dn' : 'up')
+        + '">' + (v > 0 ? '+' : '') + v.toFixed(3) + '</span>'},
+      {k:'n', label:'Sessions', r:1, html:v => num(v)}
+    ], {limit:10, noSearch:true, csvName:'arthasaar-dollar-corr'}));
+    const cp = document.createElement('p');
+    cp.style.cssText='margin:10px 0 0;line-height:1.65';
+    cp.textContent = dl.headline || '';
+    cb.append(cp);
+    main.append(card('Dollar, silver and Nifty', '2016 to 2026', cb, dl.note || '',
+      'dollar_links.json'));
+
+    const ib = document.createElement('div');
+    ib.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">' + esc(dl.india_note||'') + '</p>'
+      + '<p style="margin:0 0 10px;line-height:1.65">' + esc(dl.nifty_verdict||'') + '</p>'
+      + '<p style="margin:0;line-height:1.65">' + esc(dl.read||'') + '</p>';
+    main.append(card('Two different dollars', 'read this', ib, ''));
+  }
+
   const n = document.createElement('div');
   n.innerHTML = '<p style="margin:0;line-height:1.65">This page shows past results only. It does '
     + 'not show a current signal, an entry, or what to do now. A setup whose latest entry happens to '

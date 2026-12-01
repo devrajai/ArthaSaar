@@ -1,23 +1,26 @@
 name: Option contracts (per-contract history)
 
 # Writes beside the existing F&O files, never into them. Every F&O page reads those; adding an
-# expiry column to them would risk taking all of them down at once. This writes data/fo/contracts/
-# instead, so a failure here is invisible to the site.
+# expiry column to them would risk taking all of them down at once.
 #
 # It carries the expiry, which the current files do not - that is what lets one contract be followed
-# over time, and that is what any premium-behaviour test needs.
+# over time, and what any per-strike open-interest test needs.
 #
-# 19:00 IST, not earlier: NSE publishes the F&O bhavcopy around 18:00, so a run at 16:15 finds
-# nothing for today. The collector also walks back up to a week to the last session that has a file.
+# 19:00 IST, not earlier: NSE publishes the F&O bhavcopy around 18:00.
 
 on:
   schedule:
-    - cron: '30 13 * * 1-5'   # 19:00 IST, after NSE publishes the F&O file
+    - cron: '30 13 * * 1-5'   # 19:00 IST
   push:
     paths:
       - '.github/workflows/option-contracts.yml'
       - 'scripts/collect_option_contracts.py'
   workflow_dispatch:
+    inputs:
+      backfill:
+        description: 'Backfill the last N weekdays (0 = today only)'
+        required: false
+        default: '0'
 
 permissions:
   contents: write
@@ -29,18 +32,36 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
+      # requests is not optional: nse_source imports it. Without it the collector returned nothing
+      # for four attempts and printed nothing, because every failure path ended in a silent
+      # return None. The moment the excepts started printing, it was one missing line.
       - name: Install
-        run: pip install -q pandas pyarrow
+        run: pip install -q pandas pyarrow requests
 
-      - name: Collect
+      - name: Collect today
+        if: ${{ github.event.inputs.backfill == '0' || github.event.inputs.backfill == '' }}
         run: python scripts/collect_option_contracts.py
+
+      - name: Backfill
+        if: ${{ github.event.inputs.backfill != '0' && github.event.inputs.backfill != '' }}
+        run: |
+          n=${{ github.event.inputs.backfill }}
+          d=$(date -u +%Y-%m-%d)
+          i=0
+          while [ "$i" -lt "$n" ]; do
+            d=$(date -u -d "$d -1 day" +%Y-%m-%d)
+            dow=$(date -u -d "$d" +%u)
+            if [ "$dow" -ge 6 ]; then continue; fi
+            python scripts/collect_option_contracts.py --date "$d" || true
+            i=$((i+1))
+          done
 
       - name: Commit
         run: |

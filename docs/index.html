@@ -2600,62 +2600,56 @@ async function renderRules(main){
   }
 
   const full = d.full || [];
+  const made = full.filter(r => r.ret > 0).length;
   const beat = full.filter(r => r.ret > r.bh).length;
-  const positive = full.filter(r => r.ret > 0).length;
 
-  const box = document.createElement('div');
-  box.append(tiles([
-    ['Rules tested', String(full.length), 'fixed on ' + d.rules_fixed],
-    ['Made money', String(positive), 'over ten years'],
-    ['Beat buy and hold', String(beat), 'of ' + full.length],
-    ['Cost per side', d.cost_bps_per_side + ' bps', 'charged on every switch']
-  ]));
-  const p1 = document.createElement('p');
-  p1.style.cssText = 'margin:10px 0 0;line-height:1.65';
-  p1.textContent = 'Every rule lost money while buy and hold made '
-    + (full[0] ? '+' + full[0].bh.toFixed(1) + '%' : '') + ' over the same period. Not one beat it in '
-    + 'any window. That is the result, and it is published as it came out.';
-  box.append(p1);
-  main.append(card('Eight fixed rules, tested', 'ten years', box, d.note, 'rule_tests.json'));
+  const intro = document.createElement('div');
+  intro.innerHTML = '<p style="margin:0 0 8px;line-height:1.65">Eight setups, written down before '
+    + 'the test and not changed after. Each one bought at the next open when its signal fired, sold '
+    + 'when it stopped, and paid ' + d.cost_bps_per_side + ' bps a side in costs.</p>'
+    + '<p style="margin:0;line-height:1.65"><b>None of the eight made money. None beat simply '
+    + 'holding the Nifty, which returned +' + (full[0] ? full[0].bh.toFixed(1) : '') + '% over the '
+    + 'same period.</b></p>';
+  main.append(card('Eight setups, tested on ten years', '2016 to now', intro, ''));
 
-  // full period
-  main.append(card('Full period', '2016 to now',
-    makeTable(full.map(r => ({
-      name: r.name, ret: r.ret, bh: r.bh, dd: r.dd, trades: r.trades, sharpe: r.sharpe
-    })), [
-      {k:'name', label:'Rule'},
-      {k:'ret', label:'Return', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
-        + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>'},
-      {k:'bh', label:'Buy & hold', r:1, html:v => '+' + v.toFixed(1) + '%'},
-      {k:'dd', label:'Max drawdown', r:1, html:v => v.toFixed(1) + '%'},
-      {k:'trades', label:'Trades', r:1, html:v => String(v)},
-      {k:'sharpe', label:'Sharpe', r:1, html:v => v == null ? '\u2014' : v.toFixed(2)}
-    ], {limit:20, noSearch:true, csvName:'arthasaar-rules-full'}),
-    'Return is after costs, charged both ways on every switch.'));
+  // one clean table
+  const tb = document.createElement('div');
+  tb.append(makeTable(full.map(r => ({
+    name: r.name, ret: r.ret, bh: r.bh, dd: r.dd, trades: r.trades,
+    out: r.ret > r.bh ? 'beat' : 'lost'
+  })), [
+    {k:'name', label:'Setup'},
+    {k:'ret', label:'Return', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
+      + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>'},
+    {k:'bh', label:'Holding', r:1, html:v => '+' + v.toFixed(1) + '%'},
+    {k:'dd', label:'Worst fall', r:1, html:v => v.toFixed(1) + '%'},
+    {k:'trades', label:'Trades', r:1, html:v => String(v)},
+    {k:'out', label:'Result', html:v => '<span class="dn">lost</span>'}
+  ], {limit:20, noSearch:true, csvName:'arthasaar-rules'}));
+  main.append(card('Past results', full.length + ' setups', tb, ''));
 
-  // by window - the split that shows a regime bet from an edge
+  // by window, compact
   const wins = d.windows || [];
   if (wins.length){
-    main.append(card('By window', 'dev / validation / hold-out',
+    main.append(card('Split into three periods', 'dev / validation / hold-out',
       makeTable(wins.map(r => ({
-        name: r.name, window: r.window, ret: r.ret, bh: r.bh, dd: r.dd, trades: r.trades
+        name: r.name, window: r.window, ret: r.ret, bh: r.bh
       })), [
-        {k:'name', label:'Rule'},
-        {k:'window', label:'Window', html:v => v === 'dev' ? '2016-2021'
+        {k:'name', label:'Setup'},
+        {k:'window', label:'Period', html:v => v === 'dev' ? '2016-2021'
           : v === 'val' ? '2022-2024' : '2025-now'},
         {k:'ret', label:'Return', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
           + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>'},
-        {k:'bh', label:'Buy & hold', r:1, html:v => '+' + v.toFixed(1) + '%'},
-        {k:'trades', label:'Trades', r:1, html:v => String(v)}
+        {k:'bh', label:'Holding', r:1, html:v => '+' + v.toFixed(1) + '%'}
       ], {limit:40, noSearch:true, csvName:'arthasaar-rules-windows'}),
-      d.trap));
+      'A setup that works in only one period is a bet on that period, not an edge.'));
   }
 
-  const t = document.createElement('div');
-  t.innerHTML = '<p style="margin:0;line-height:1.65">These are backtest results of fixed rules, '
-    + 'not recommendations. No current signal, entry or level is shown anywhere on this page, '
-    + 'because a rule whose latest entry is open today is a sign of nothing.</p>';
-  main.append(card('What this is not', 'read this', t, ''));
+  const n = document.createElement('div');
+  n.innerHTML = '<p style="margin:0;line-height:1.65">This page shows past results only. It does '
+    + 'not show a current signal, an entry, or what to do now. A setup whose latest entry happens to '
+    + 'be open today means nothing, and showing it would turn research into a recommendation.</p>';
+  main.append(card('What is not here', 'read this', n, ''));
 }
 
 async function renderIndicators(main){

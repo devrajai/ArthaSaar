@@ -54,24 +54,56 @@ DIRECTION = [
 ]
 
 # 30.11.2026, 30-11-2026, 30/11/2026, 2026-11-30
+# Titles come in two shapes: "30.11.2026" and "1 December 2026". Only the first was handled, so
+# every title in the second shape showed a blank date in the "For" column - 15 videos with no
+# date, which is the one field that makes a prediction checkable at all.
 DATE_PATS = [
-    re.compile(r"\b(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})\b"),
-    re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"),
+    ("dmy_dots", re.compile(r"\b(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})\b")),
+    ("iso", re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")),
+    ("d_month_y", re.compile(
+        r"\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|"
+        r"October|November|December)\s+(\d{4})\b", re.I)),
+    # most titles give the day and month only - "30 November Share Market Prediction"
+    ("d_month", re.compile(
+        r"\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|"
+        r"October|November|December)\b", re.I)),
 ]
 
+MONTHS = {m.lower(): i for i, m in enumerate(
+    ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+     "October", "November", "December"], start=1)}
 
-def parse_pred_date(title: str):
-    """The date a video is predicting about, if it names one."""
+
+def parse_pred_date(title: str, published: str = ""):
+    """The date a video is predicting about, if it names one.
+
+    Most titles carry a day and month but no year - "30 November Share Market Prediction". The
+    year is taken from the publish date, because a video published in late November predicting
+    "30 November" means this year, not some other one. That inference is stated rather than hidden:
+    a title with no year and no usable publish date gets no date at all.
+    """
     t = str(title or "")
-    for i, pat in enumerate(DATE_PATS):
+    fallback_year = None
+    try:
+        fallback_year = int(str(published)[:4])
+    except Exception:
+        pass
+    for kind, pat in DATE_PATS:
         m = pat.search(t)
         if not m:
             continue
         try:
-            if i == 0:
+            if kind == "dmy_dots":
                 d, mo, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
-            else:
+            elif kind == "iso":
                 y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+            elif kind == "d_month_y":
+                d, mo, y = int(m.group(1)), MONTHS[m.group(2).lower()], int(m.group(3))
+            else:
+                d, mo = int(m.group(1)), MONTHS[m.group(2).lower()]
+                if not fallback_year:
+                    continue
+                y = fallback_year
             return datetime(y, mo, d).date().isoformat()
         except Exception:
             continue
@@ -123,10 +155,86 @@ def read_channel_rows(channel: str):
     return rows
 
 
+def write_excel(items, path):
+    """A workbook of the daily record: one row per prediction, claimed beside actual.
+
+    Kept as .xlsx as well as .json because this is a record someone will want to read, sort and
+    filter by hand - and a JSON file is not that.
+    """
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment
+    from openpyxl.utils import get_column_letter
+
+    claims = {}
+    try:
+        bank = json.loads(Path("docs/astro_claims.json").read_text())
+        for c in bank.get("claims") or []:
+            claims[c.get("for_date")] = c
+    except Exception:
+        pass
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Daily record"
+    head = ["Date predicted", "Video title", "Published", "Title said", "Nifty close",
+            "Nifty move %", "Verdict", "Sectors positive", "Sectors negative"]
+    ws.append(head)
+    for i in range(1, len(head) + 1):
+        cell = ws.cell(row=1, column=i)
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = PatternFill("solid", fgColor="1F4E79")
+        cell.alignment = Alignment(vertical="center", wrap_text=True)
+
+    hist = {}
+    try:
+        h = json.loads(Path(HIST).read_text())
+        prev = None
+        for r in h.get("rows") or []:
+            try:
+                d, c = str(r["d"])[:10], float(r["c"])
+            except Exception:
+                continue
+            if prev is not None and prev:
+                hist[d] = (round((c / prev - 1) * 100, 2), round(c, 2))
+            prev = c
+    except Exception:
+        pass
+
+    for x in sorted(items, key=lambda y: (y.get("predicted_for") or ""), reverse=True):
+        d = x.get("predicted_for")
+        mv = hist.get(d) if d else None
+        claim = claims.get(d) or {}
+        said = (x.get("stated_direction") or "").upper()
+        if not d:
+            verdict = "no date in title"
+        elif mv is None:
+            verdict = "awaiting close"
+        elif said:
+            verdict = "RIGHT" if (said == ("up" if mv[0] > 0 else "down")) else "WRONG"
+        elif claim:
+            verdict = "scored by sector"
+        else:
+            verdict = "not scored - no direction"
+        ws.append([d or "", x.get("title") or "", x.get("published") or "", said,
+                   mv[1] if mv else "", mv[0] if mv else "", verdict,
+                   ", ".join(claim.get("positive") or []),
+                   ", ".join(claim.get("negative") or [])])
+
+    widths = [14, 52, 12, 11, 12, 12, 22, 40, 40]
+    for i, w in enumerate(widths, start=1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = ws.dimensions
+
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    wb.save(path)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--channel", default="AstroStock")
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--xlsx", default="docs/astro_database.xlsx")
     args = ap.parse_args()
 
     prev = {}
@@ -146,7 +254,7 @@ def main() -> int:
         if not vid or vid in bank:
             continue
         title = r.get("title") or ""
-        pred_date = parse_pred_date(title)
+        pred_date = parse_pred_date(title, r.get("published") or "")
         bank[vid] = {
             "video_id": vid,
             "title": title,
@@ -199,6 +307,13 @@ def main() -> int:
                  "pipeline can read."),
         "predictions": items,
     }, separators=(",", ":"), ensure_ascii=False))
+
+    # ---- the Excel data bank: what was said and what actually happened, one row per day ----
+    try:
+        write_excel(items, args.xlsx)
+        print(f"-> {args.xlsx} | {len(items)} rows")
+    except Exception as e:
+        print(f"   excel not written: {type(e).__name__}: {e}")
 
     print(f"-> {args.out} | {len(items)} predictions, {added} new")
     print(f"   stated a direction: {len(with_dir)} | right: {right}"

@@ -610,6 +610,7 @@ const SECTIONS = [
   ['Experiment Lab', 'experiments', 'Does any of it work'],
   ['Behaviour', 'behaviour', 'Does any of it work'],
   ['Indicators', 'indicators', 'Does any of it work'],
+  ['Rule tests', 'rules', 'Does any of it work'],
   ['Correlation', 'correlation', 'Levels & derivatives'], ['F&O', 'fno', 'Levels & derivatives'],
   ['Forecast', 'forecast', 'Levels & derivatives'], ['Deals', 'deals', "Who's moving"],
   ['Promoter', 'insider', "Who's moving"], ['Regulator', 'sebi', "Who's moving"],
@@ -2585,6 +2586,78 @@ async function openPrediction(rec){
    The baseline is not zero, it is the unconditional forward return. A signal is only worth
    anything if it beats simply being in the market over the same horizon.
    ===================================================================================== */
+/* =====================================================================================
+   RULE TESTS - eight fixed rules, written down before the test, run with costs and a split.
+   No current signal, no entry, no "buy now". A rule whose latest entry is open today is a sign of
+   nothing, and showing it that way would be a recommendation.
+   ===================================================================================== */
+async function renderRules(main){
+  let d;
+  try { d = await J('rule_tests.json'); } catch (e) {
+    const p0 = document.createElement('p'); p0.className = 'err';
+    p0.textContent = 'Could not load rule_tests.json: ' + e.message;
+    main.append(card('Rule tests', 'unavailable', p0, '')); return;
+  }
+
+  const full = d.full || [];
+  const beat = full.filter(r => r.ret > r.bh).length;
+  const positive = full.filter(r => r.ret > 0).length;
+
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Rules tested', String(full.length), 'fixed on ' + d.rules_fixed],
+    ['Made money', String(positive), 'over ten years'],
+    ['Beat buy and hold', String(beat), 'of ' + full.length],
+    ['Cost per side', d.cost_bps_per_side + ' bps', 'charged on every switch']
+  ]));
+  const p1 = document.createElement('p');
+  p1.style.cssText = 'margin:10px 0 0;line-height:1.65';
+  p1.textContent = 'Every rule lost money while buy and hold made '
+    + (full[0] ? '+' + full[0].bh.toFixed(1) + '%' : '') + ' over the same period. Not one beat it in '
+    + 'any window. That is the result, and it is published as it came out.';
+  box.append(p1);
+  main.append(card('Eight fixed rules, tested', 'ten years', box, d.note, 'rule_tests.json'));
+
+  // full period
+  main.append(card('Full period', '2016 to now',
+    makeTable(full.map(r => ({
+      name: r.name, ret: r.ret, bh: r.bh, dd: r.dd, trades: r.trades, sharpe: r.sharpe
+    })), [
+      {k:'name', label:'Rule'},
+      {k:'ret', label:'Return', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
+        + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>'},
+      {k:'bh', label:'Buy & hold', r:1, html:v => '+' + v.toFixed(1) + '%'},
+      {k:'dd', label:'Max drawdown', r:1, html:v => v.toFixed(1) + '%'},
+      {k:'trades', label:'Trades', r:1, html:v => String(v)},
+      {k:'sharpe', label:'Sharpe', r:1, html:v => v == null ? '\u2014' : v.toFixed(2)}
+    ], {limit:20, noSearch:true, csvName:'arthasaar-rules-full'}),
+    'Return is after costs, charged both ways on every switch.'));
+
+  // by window - the split that shows a regime bet from an edge
+  const wins = d.windows || [];
+  if (wins.length){
+    main.append(card('By window', 'dev / validation / hold-out',
+      makeTable(wins.map(r => ({
+        name: r.name, window: r.window, ret: r.ret, bh: r.bh, dd: r.dd, trades: r.trades
+      })), [
+        {k:'name', label:'Rule'},
+        {k:'window', label:'Window', html:v => v === 'dev' ? '2016-2021'
+          : v === 'val' ? '2022-2024' : '2025-now'},
+        {k:'ret', label:'Return', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
+          + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>'},
+        {k:'bh', label:'Buy & hold', r:1, html:v => '+' + v.toFixed(1) + '%'},
+        {k:'trades', label:'Trades', r:1, html:v => String(v)}
+      ], {limit:40, noSearch:true, csvName:'arthasaar-rules-windows'}),
+      d.trap));
+  }
+
+  const t = document.createElement('div');
+  t.innerHTML = '<p style="margin:0;line-height:1.65">These are backtest results of fixed rules, '
+    + 'not recommendations. No current signal, entry or level is shown anywhere on this page, '
+    + 'because a rule whose latest entry is open today is a sign of nothing.</p>';
+  main.append(card('What this is not', 'read this', t, ''));
+}
+
 async function renderIndicators(main){
   let d;
   try { d = await J('indicators.json'); } catch (e) {
@@ -4541,6 +4614,7 @@ async function route(){
     else if (id === 'experiments') await renderExperiments(main);
     else if (id === 'behaviour') await renderBehaviour(main);
     else if (id === 'indicators') await renderIndicators(main);
+    else if (id === 'rules') await renderRules(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'stock'){

@@ -2565,6 +2565,50 @@ async function renderAstro(main){
     }
   }
 
+  // ---- Panchak dates ----
+  let pk = null;
+  try { pk = await J('panchak.json'); } catch (_) {}
+  if (pk && (pk.windows || []).length){
+    const today = new Date().toISOString().slice(0, 10);
+    const all = pk.windows;
+    const upcoming = all.filter(w => w.end >= today);
+    const rows = all.map(w => ({
+      start_ist: w.start_ist, end_ist: w.end_ist, days: w.days,
+      state: w.start <= today && w.end >= today ? 'now'
+        : w.start > today ? 'ahead' : 'past'
+    }));
+
+    const box = document.createElement('div');
+    const next = upcoming[0];
+    box.append(tiles([
+      ['Windows', String(all.length), 'Dec 2026 to 2027'],
+      ['Next', next ? next.start_ist : '\u2014', next ? next.days + ' days' : ''],
+      ['Right now', rows.some(r => r.state === 'now') ? 'Yes' : 'No',
+        rows.some(r => r.state === 'now') ? 'Panchak is running' : 'outside Panchak']
+    ]));
+    box.append(makeTable(rows, [
+      {k:'start_ist', label:'Starts'},
+      {k:'end_ist', label:'Ends'},
+      {k:'days', label:'Days', r:1, html:v => v.toFixed(1)},
+      {k:'state', label:'', html:v => v === 'now' ? '<b>now</b>'
+        : v === 'past' ? '<span style="opacity:.45">past</span>' : ''}
+    ], {limit:40, noSearch:true, csvName:'arthasaar-panchak'}));
+
+    const p1 = document.createElement('p');
+    p1.className = 'sub'; p1.style.margin = '10px 0 0';
+    p1.textContent = 'Panchak is the period when the Moon is in the last two padas of Dhanishta '
+      + 'through Revati. It comes round about once a month and lasts around five days.';
+    box.append(p1);
+    const p2 = document.createElement('p');
+    p2.className = 'sub'; p2.style.margin = '6px 0 0';
+    p2.textContent = 'Dates computed from the Moon\'s sidereal position with the Lahiri ayanamsa. '
+      + 'Edge times can be an hour out; the dates are reliable. Listed as information, not as '
+      + 'guidance.';
+    box.append(p2);
+    main.append(card('Panchak dates', 'Dec 2026 \u2013 2027', box,
+      'Computed here, not copied from a panchang.'));
+  }
+
   // ---- the running scoreboard ----
   let ap = null;
   try { ap = await J('astro_predictions.json'); } catch (_) {}

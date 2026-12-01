@@ -48,14 +48,23 @@ def jload(p, default=None):
 
 def vix_cutoff():
     """Top 20% of the past year - the level above which the rule stands aside."""
+    # docs/vix.json uses `series` as [[date, value], ...], not `rows` with a "c" field.
+    # Reading the wrong key returned an empty list, so the cutoff came back None and the filter
+    # silently never applied - all 32,448 trades ran unfiltered while the output said nothing.
     d = jload(VIX) or {}
-    rows = d.get("rows") or []
-    vals = sorted(r["c"] for r in rows[-252:] if r.get("c"))
+    pairs = d.get("series") or []
+    vals = sorted(p[1] for p in pairs[-252:] if isinstance(p, (list, tuple)) and len(p) > 1)
     if len(vals) < 50:
+        print(f"  VIX unusable: {len(vals)} values found in {VIX}")
         return None, None
     cut = vals[int(len(vals) * 0.8)]
-    latest = rows[-1]["c"] if rows else None
+    latest = pairs[-1][1] if pairs else None
     return round(cut, 2), latest
+
+
+def vix_series():
+    d = jload(VIX) or {}
+    return {p[0]: p[1] for p in (d.get("series") or []) if isinstance(p, (list, tuple)) and len(p) > 1}
 
 
 def main() -> int:
@@ -74,6 +83,10 @@ def main() -> int:
         return 0
 
     cut, latest_vix = vix_cutoff()
+    vmap = vix_series()
+
+    def vix_on_day(day):
+        return vmap.get(day)
     files = sorted(HIST_DIR.glob("*.parquet"))[:args.max_symbols]
     print(f"scanning {len(files)} symbols | VIX cutoff {cut} | latest VIX {latest_vix}")
 
@@ -97,6 +110,11 @@ def main() -> int:
             if not (c[i] > s50[i] > s200[i]):
                 continue
             if not (v20[i] and v[i] > VOL_MULT * v20[i]):
+                continue
+            # stand aside when volatility is in the top fifth of the past year
+            if cut is not None and vix_on_day(str(d["date"].iloc[i])) is not None \
+                    and vix_on_day(str(d["date"].iloc[i])) > cut:
+                skipped_vix += 1
                 continue
             entry = float(c[i])
             exit_px = float(o[i + 1])
@@ -150,7 +168,7 @@ def main() -> int:
                  "afternoon candle patterns are not tested - the repo holds daily bars only - so entry "
                  "is the close rather than the 3:15 price, and that difference is not corrected for. "
                  "A record of what happened, not an instruction."),
-        "vix_cutoff": cut, "vix_latest": latest_vix,
+        "vix_cutoff": cut, "vix_latest": latest_vix, "skipped_by_vix": skipped_vix,
         "summary": {
             "trades": len(trades),
             "win_rate": round(len(wins) / len(trades) * 100, 1),

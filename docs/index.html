@@ -608,6 +608,7 @@ const SECTIONS = [
   ['Levels', 'levels', 'Which stock'], ['Patterns', 'patterns', 'Which stock'],
   ['Gaps', 'gaps', 'Which stock'], ['Seasonality', 'seasonality', 'Which stock'],
   ['Experiment Lab', 'experiments', 'Does any of it work'],
+  ['Behaviour', 'behaviour', 'Does any of it work'],
   ['Correlation', 'correlation', 'Levels & derivatives'], ['F&O', 'fno', 'Levels & derivatives'],
   ['Forecast', 'forecast', 'Levels & derivatives'], ['Deals', 'deals', "Who's moving"],
   ['Promoter', 'insider', "Who's moving"], ['Regulator', 'sebi', "Who's moving"],
@@ -2573,6 +2574,78 @@ async function openPrediction(rec){
    publish "what works" - that would be a recommendation - but to show the method, the sample, the
    caveats and the losing tests, and to hand the data over so anyone can run their own.
    ===================================================================================== */
+/* =====================================================================================
+   BEHAVIOUR - why people make the same mistakes, and what the evidence looks like.
+   Education, not a pitch. The page ends by naming the techniques it refuses to use on the reader,
+   because a site warning about pressure that then applies pressure is worse than no page at all.
+   ===================================================================================== */
+async function renderBehaviour(main){
+  let d;
+  try { d = await J('behaviour.json'); } catch (e) {
+    const p0 = document.createElement('p'); p0.className = 'err';
+    p0.textContent = 'Could not load behaviour.json: ' + e.message;
+    main.append(card('Behaviour', 'unavailable', p0, '')); return;
+  }
+
+  const intro = document.createElement('div');
+  intro.innerHTML = '<p style="margin:0;line-height:1.65">' + esc(d.note) + '</p>';
+  main.append(card('Why people make the same mistakes', (d.biases || []).length + ' biases', intro, ''));
+
+  (d.biases || []).forEach(b => {
+    const box = document.createElement('div');
+    box.innerHTML = '<p style="margin:0 0 8px;line-height:1.65"><b>' + esc(b.plain) + '</b></p>'
+      + '<p style="margin:0 0 8px;line-height:1.65"><b>What it does:</b> ' + esc(b.effect) + '</p>'
+      + '<p style="margin:0;line-height:1.6;color:var(--dim);font-size:12.5px"><b>Evidence:</b> '
+      + esc(b.evidence) + '</p>';
+    main.append(card(b.name, '', box, ''));
+  });
+
+  // the India caveat, given its own card rather than a footnote
+  const inNote = document.createElement('div');
+  inNote.innerHTML = '<p style="margin:0;line-height:1.65">' + esc(d.india_note) + '</p>';
+  main.append(card('A caveat on the evidence', 'read this', inNote, ''));
+
+  // the two markets
+  if ((d.markets || []).length){
+    main.append(card('The two markets', d.markets.length + ' comparisons',
+      makeTable(d.markets, [
+        {k:'topic', label:''},
+        {k:'us', label:'US retail'},
+        {k:'in', label:'Indian retail'}
+      ], {limit:20, noSearch:true, csvName:'arthasaar-behaviour'}),
+      d.strongest || ''));
+  }
+
+  // guardrails
+  const g = document.createElement('div');
+  g.innerHTML = '<ol style="margin:0;padding-left:20px;line-height:1.85">'
+    + (d.guardrails || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
+  main.append(card('Practical guardrails', 'five of them', g,
+    'None of these need a subscription, an app or a signal.'));
+
+  // the rule this site holds itself to
+  const r = document.createElement('div');
+  r.innerHTML = '<p style="margin:0;line-height:1.65">' + esc(d.our_rule) + '</p>';
+  main.append(card('What this site will not do', 'read this', r, ''));
+
+  // links to the originals
+  const l = document.createElement('div');
+  (d.links || []).forEach(x => {
+    const a = document.createElement('a');
+    a.href = x.url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = x.name;
+    a.style.cssText = 'display:inline-block;margin:0 12px 8px 0;color:var(--accent);'
+      + 'font:600 12.5px/1.4 var(--sans)';
+    l.append(a);
+  });
+  const lp = document.createElement('p');
+  lp.className = 'sub'; lp.style.margin = '6px 0 0';
+  lp.textContent = 'Where a number matters, read the original report rather than a summary - '
+    + 'including any summary on this page.';
+  l.append(lp);
+  main.append(card('The originals', 'official', l, ''));
+}
+
 async function renderExperiments(main){
   let d;
   try { d = await J('experiments.json'); } catch (e) {
@@ -4383,6 +4456,7 @@ async function route(){
     else if (id === 'astro') await renderAstro(main);
     else if (id === 'seasonality') await renderSeasonality(main);
     else if (id === 'experiments') await renderExperiments(main);
+    else if (id === 'behaviour') await renderBehaviour(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'stock'){

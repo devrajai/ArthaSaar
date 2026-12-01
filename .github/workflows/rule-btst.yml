@@ -1,0 +1,37 @@
+name: Rule BTST daily record
+
+# Buy at the close on an uptrend with strong volume, sell at the next open. The overnight gap is the
+# whole trade, so the record stores the gap distribution rather than just a win rate.
+
+on:
+  schedule:
+    - cron: '15 13 * * 1-5'   # 18:45 IST, after the close
+  push:
+    paths:
+      - '.github/workflows/rule-btst.yml'
+      - 'scripts/rule_btst_daily.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: pip install -q pandas pyarrow
+      - name: Record
+        run: python scripts/rule_btst_daily.py
+      - name: Commit
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add docs/rule_btst.json || true
+          git diff --staged --quiet || git commit -m "Rule BTST: $(date -u +%Y-%m-%d)"
+          git push || true

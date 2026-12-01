@@ -120,11 +120,25 @@ def main() -> int:
 
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
-    day = args.date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    # NSE publishes the F&O bhavcopy after the close, usually around 18:00 IST. A run earlier than
+    # that finds nothing for today, so it walks back to the last session that has a file rather than
+    # reporting an empty day as if the market had not traded.
+    from datetime import timedelta
+    if args.date:
+        days = [args.date]
+    else:
+        base = datetime.now(timezone.utc).date()
+        days = [(base - timedelta(days=k)).isoformat() for k in range(0, 7)]
 
-    df = norm_fo(fetch_bhavcopy(day), day)
+    df = None
+    day = None
+    for cand in days:
+        got = norm_fo(fetch_bhavcopy(cand), cand)
+        if got is not None and not got.empty:
+            df, day = got, cand
+            break
     if df is None or df.empty:
-        print(f"no contracts for {day} - nothing written")
+        print(f"no contracts in the last {len(days)} day(s) - nothing written")
         return 0
 
     want = set(s.upper() for s in args.symbols)

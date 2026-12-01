@@ -608,8 +608,6 @@ const SECTIONS = [
   ['Levels', 'levels', 'Which stock'], ['Patterns', 'patterns', 'Which stock'],
   ['Gaps', 'gaps', 'Which stock'], ['Seasonality', 'seasonality', 'Which stock'],
   ['Experiment Lab', 'experiments', 'Does any of it work'],
-  ['Behaviour', 'behaviour', 'Does any of it work'],
-  ['Indicators', 'indicators', 'Does any of it work'],
   ['Rule tests', 'rules', 'Does any of it work'],
   ['Correlation', 'correlation', 'Levels & derivatives'], ['F&O', 'fno', 'Levels & derivatives'],
   ['Forecast', 'forecast', 'Levels & derivatives'], ['Deals', 'deals', "Who's moving"],
@@ -2645,6 +2643,34 @@ async function renderRules(main){
       'A setup that works in only one period is a bet on that period, not an edge.'));
   }
 
+  // ---- RSI at two threshold pairs ----
+  let rsi = null;
+  try { rsi = await J('rsi_backtest.json'); } catch (_) {}
+  if (rsi && (rsi.setups || []).length){
+    const full = rsi.setups.filter(x => x.window === 'full');
+    const rb = document.createElement('div');
+    rb.append(makeTable(full.map(x => ({
+      name: x.name, ret: x.ret, bh: x.bh, dd: x.dd, trades: x.trades, sharpe: x.sharpe
+    })), [
+      {k:'name', label:'RSI setup'},
+      {k:'ret', label:'Return', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
+        + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>'},
+      {k:'bh', label:'Holding', r:1, html:v => '+' + v.toFixed(1) + '%'},
+      {k:'dd', label:'Worst fall', r:1, html:v => v.toFixed(1) + '%'},
+      {k:'trades', label:'Trades', r:1, html:v => String(v)},
+      {k:'sharpe', label:'Sharpe', r:1, html:v => v == null ? '\u2014' : v.toFixed(2)}
+    ], {limit:20, noSearch:true, csvName:'arthasaar-rsi'}));
+    const rp = document.createElement('p');
+    rp.style.cssText = 'margin:10px 0 0;line-height:1.65';
+    rp.textContent = 'Both threshold pairs were tested both ways round: buying oversold and '
+      + 'selling overbought, and the reverse. Every one lost money. The tight bands (40/60) trade '
+      + 'about four times as often and lose more, because more trading means more cost and more '
+      + 'whipsaw.';
+    rb.append(rp);
+    main.append(card('RSI backtest, 30/70 and 40/60', 'ten years', rb,
+      'Signal read at the close, trade at the next open, 5 bps a side.'));
+  }
+
   const n = document.createElement('div');
   n.innerHTML = '<p style="margin:0;line-height:1.65">This page shows past results only. It does '
     + 'not show a current signal, an entry, or what to do now. A setup whose latest entry happens to '
@@ -2731,7 +2757,7 @@ async function renderIndicators(main){
 
 async function renderBehaviour(main){
   let d;
-  try { d = await J('behaviour.json'); } catch (e) {
+  try { d = await J('behaviour_biases.json'); } catch (e) {
     const p0 = document.createElement('p'); p0.className = 'err';
     p0.textContent = 'Could not load behaviour.json: ' + e.message;
     main.append(card('Behaviour', 'unavailable', p0, '')); return;

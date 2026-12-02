@@ -1950,6 +1950,89 @@ async function renderPlanner(main){
     main.append(card('How to read the list', 'read this', gb, ''));
   }
 
+  // ---- pick your own and compare two or three ----
+  let cp = null;
+  try { cp = await J('compare_pool.json'); } catch (_) {}
+  if (cp && cp.rows){
+    const cb = document.createElement('div');
+    const kinds = cp.kinds || [];
+    cb.innerHTML =
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="cmpKinds">'
+      + '<button class="chip on" data-k="">All ' + cp.rows.length + '</button>'
+      + kinds.map(k => '<button class="chip" data-k="' + esc(k) + '">' + esc(k) + '</button>').join('')
+      + '</div>'
+      + '<div style="display:grid;gap:8px">'
+      + [1,2,3].map(i =>
+          '<label><span class="sub" style="display:block;margin-bottom:4px">Instrument ' + i
+          + (i === 1 ? '' : ' (optional)') + '</span>'
+          + '<input id="cmp' + i + '" list="cmpList' + i + '" placeholder="Type to search" '
+          + 'style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;'
+          + 'border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px">'
+          + '<datalist id="cmpList' + i + '"></datalist></label>').join('')
+      + '</div>';
+    main.append(card('Pick your own and compare', 'up to three side by side', cb,
+      (cp.note || '') + ' ' + (cp.gaps || ''), 'compare_pool.json'));
+
+    const cres = document.createElement('div');
+    main.append(cres);
+
+    const fillLists = (kind) => {
+      const pool = cp.rows.filter(r => !kind || r.kind === kind);
+      for (let i = 1; i <= 3; i++){
+        const dl = cb.querySelector('#cmpList' + i);
+        if (dl) dl.innerHTML = pool.slice(0, 400).map(r =>
+          '<option value="' + esc(r.name) + '">').join('');
+      }
+    };
+    fillLists('');
+
+    cb.querySelectorAll('#cmpKinds .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cb.querySelectorAll('#cmpKinds .chip').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        fillLists(btn.dataset.k || '');
+        paintCmp();
+      });
+    });
+
+    const paintCmp = () => {
+      const picks = [1,2,3].map(i => (cb.querySelector('#cmp' + i).value || '').trim())
+        .filter(Boolean)
+        .map(v => cp.rows.find(r => r.name === v) || cp.rows.find(r => r.name.toUpperCase().includes(v.toUpperCase())))
+        .filter(Boolean);
+      cres.innerHTML = '';
+      if (!picks.length) return;
+      const tb = document.createElement('div');
+      tb.append(makeTable(picks.map(r => ({
+        name: r.name, kind: r.kind,
+        r3: r.r3, r5: r.r5, mdd: r.mdd, vol: r.vol,
+        sip: r.sip_mult, worst: r.worst_vs_inv
+      })), [
+        {k:'name', label:'Instrument'},
+        {k:'kind', label:'Type'},
+        {k:'r3', label:'3-yr', r:1, html:v => v == null ? '\u2014' : (v>0?'+':'') + v.toFixed(1) + '%'},
+        {k:'r5', label:'5-yr', r:1, html:v => v == null ? '\u2014' : (v>0?'+':'') + v.toFixed(1) + '%'},
+        {k:'mdd', label:'Worst fall', r:1, html:v => v == null ? '\u2014' : v.toFixed(0) + '%'},
+        {k:'vol', label:'Vol', r:1, html:v => v == null ? '\u2014' : v.toFixed(1)},
+        {k:'sip', label:'SIP \u20b91 x', r:1, html:v => v == null ? '\u2014' : '\u20b9' + v.toFixed(2)}
+      ], {limit:10, noSearch:true, csvName:'vidhi-compare'}));
+      const rp = document.createElement('p');
+      rp.style.cssText = 'margin:10px 0 0;line-height:1.65';
+      const withSip = picks.filter(r => r.sip_mult != null).length;
+      rp.textContent = withSip === picks.length
+        ? 'SIP multiplier is what \u20b91 invested monthly would have become - multiply by your own '
+          + 'amount. A higher number is not automatically better: check the worst fall beside it.'
+        : (withSip ? 'Some of these have a SIP multiplier and some do not - funds carry published '
+            + 'returns but no NAV series is on the site, so their SIP figure is blank rather than '
+            + 'estimated.' : 'These are funds, so the comparison uses their published 3 and 5-year '
+            + 'returns rather than a SIP multiplier.');
+      tb.append(rp);
+      cres.append(card('Side by side', picks.length + ' instrument' + (picks.length===1?'':'s'), tb, ''));
+    };
+    cb.addEventListener('input', paintCmp);
+    cb.addEventListener('change', paintCmp);
+  }
+
   // ---- SIP into one chosen instrument ----
   let se = null;
   try { se = await J('sip_engine.json'); } catch (_) {}
@@ -5390,13 +5473,46 @@ applyLevel();
   const b = document.createElement('button');
   b.id = 'vidhiFab';
   b.type = 'button';
-  b.setAttribute('aria-label', 'Vidhi AI - jump to your SIP result');
+  b.setAttribute('aria-label', 'Open Vidhi AI in a window');
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
     + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     + '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'
     + '<path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'
     + '</svg>';
-  b.addEventListener('click', () => { location.hash = '#/planner'; });
+  // A full-screen window rather than a hash jump: the reader keeps their place on the page behind,
+  // and closing it puts them back where they were.
+  const openSheet = () => {
+    let sh = document.getElementById('vidhiSheet');
+    if (!sh){
+      sh = document.createElement('div');
+      sh.id = 'vidhiSheet';
+      sh.style.cssText = 'position:fixed;inset:0;z-index:120;background:var(--bg);'
+        + 'overflow-y:auto;-webkit-overflow-scrolling:touch;display:none';
+      sh.innerHTML = '<div style="position:sticky;top:0;z-index:2;display:flex;align-items:center;'
+        + 'justify-content:space-between;padding:14px 16px;'
+        + 'background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(12px);'
+        + 'border-bottom:1px solid var(--line)">'
+        + '<b style="font-size:15px">Vidhi AI</b>'
+        + '<button id="vidhiClose" aria-label="Close" style="width:34px;height:34px;border-radius:50%;'
+        + 'border:1px solid var(--line);background:var(--card);color:inherit;font-size:18px;'
+        + 'line-height:1;cursor:pointer">&times;</button></div>'
+        + '<div id="vidhiBody" style="padding:14px 16px 90px"></div>';
+      document.body.appendChild(sh);
+      sh.querySelector('#vidhiClose').addEventListener('click', () => {
+        sh.style.display = 'none';
+        document.body.style.overflow = '';
+      });
+    }
+    const body = sh.querySelector('#vidhiBody');
+    body.innerHTML = '';
+    sh.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    // build the planner into the sheet
+    renderPlanner(body).catch(() => {
+      body.innerHTML = '<p class="err">Could not open the planner.</p>';
+    });
+  };
+  b.addEventListener('click', openSheet);
   document.body.appendChild(b);
 
   // It belongs to the planner only. Showing it on every page turned a shortcut into furniture,

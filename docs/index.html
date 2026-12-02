@@ -1730,6 +1730,12 @@ async function renderPlanner(main){
     + 'background:var(--card);color:inherit;font:inherit;font-size:13px">'
     + '<option value="1">Daily</option><option value="7">Weekly</option>'
     + '<option value="30" selected>Monthly</option><option value="365">Yearly</option></select></label>'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">Risk you can take</span>'
+    + '<select id="plRisk" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:var(--card);color:inherit;font:inherit;font-size:13px">'
+    + '<option value="low">Low - I cannot watch it fall</option>'
+    + '<option value="medium" selected>Medium - I can sit through a fall</option>'
+    + '<option value="high">High - I want the most growth</option></select></label>'
     + '</div>'
     + '<p class="sub" style="margin:10px 0 0">Any amount from \u20b910 upward, at any frequency. '
     + 'Nothing is charged and nothing is stored.</p>';
@@ -1878,6 +1884,47 @@ async function renderPlanner(main){
     form.addEventListener('input', paintVerdict);
     main.append(card('What the record suggests for your horizon', 'driven by your years', box,
       (hz.note || '') + ' ' + (hz.reading || ''), 'horizons.json'));
+  }
+
+  // ---- the options that match ----
+  let vd = null;
+  try { vd = await J('vidhi.json'); } catch (_) {}
+  if (vd && vd.shortlists){
+    const host = document.createElement('div');
+    main.append(host);
+    const paintOpts = () => {
+      const yrs = Math.max(1, Number($('#plYears').value) || 10);
+      const risk = $('#plRisk').value || 'medium';
+      const bucket = yrs <= 3 ? '1-3' : yrs <= 5 ? '3-5' : '5+';
+      const list = vd.shortlists[bucket + '|' + risk] || [];
+      host.innerHTML = '';
+      if (!list.length) return;
+      const ob = document.createElement('div');
+      ob.append(makeTable(list, [
+        {k:'name', label:'Fund'},
+        {k:'category', label:'Category'},
+        {k:'r3y', label:'3-yr', r:1, html:v => v == null ? '\u2014' : (v>0?'+':'') + v.toFixed(1) + '%'},
+        {k:'r5y', label:'5-yr', r:1, html:v => v == null ? '\u2014' : (v>0?'+':'') + v.toFixed(1) + '%'},
+        {k:'max_dd', label:'Worst fall', r:1, html:v => v == null ? '\u2014' : v.toFixed(0) + '%'},
+        {k:'vol', label:'Volatility', r:1, html:v => v == null ? '\u2014' : v.toFixed(1)}
+      ], {limit:12, noSearch:true, csvName:'vidhi-options'}));
+      const op = document.createElement('p');
+      op.style.cssText='margin:10px 0 0;line-height:1.65';
+      op.textContent = 'Eight funds whose own record matches a ' + bucket + '-year horizon at ' + risk
+        + ' risk. The filter is hard: at low risk nothing with a fall worse than 40% or volatility '
+        + 'above 18 appears at all.';
+      ob.append(op);
+      host.append(card('Options that match your inputs', bucket + ' years, ' + risk + ' risk', ob,
+        (vd.method||''), 'vidhi.json'));
+    };
+    paintOpts();
+    form.addEventListener('input', paintOpts);
+
+    const gb = document.createElement('div');
+    gb.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">' + esc(vd.note||'') + '</p>'
+      + '<p style="margin:0 0 10px;line-height:1.65">' + esc(vd.gaps||'') + '</p>'
+      + '<p style="margin:0;line-height:1.65">' + esc(vd.caution||'') + '</p>';
+    main.append(card('How to read the list', 'read this', gb, ''));
   }
 
   // ---- asset class record ----

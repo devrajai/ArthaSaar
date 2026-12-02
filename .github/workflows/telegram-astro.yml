@@ -1,5 +1,11 @@
 name: Telegram Astrology Channel
 
+# DISABLED BY HAND. Every schedule and push trigger is removed; this workflow only runs
+# when a person starts it from the Actions tab. Reason: it published market-direction calls
+# transcribed from another creator to Telegram subscribers on a timer, which is a regulatory
+# problem for the sender and an attribution problem for the source. The data collection stays;
+# the scheduled publishing does not.
+
 # Two messages a day about one channel's predictions, and the second is the point.
 #
 #   08:30 IST  what the channel claims for today, plus what this weekday has actually done
@@ -10,19 +16,8 @@ name: Telegram Astrology Channel
 # the base rate is shown beside it, and the verdict comes only after the market has closed.
 
 on:
-  schedule:
-    # 00:30 IST - collect only. The channel posts in the evening for the next session, so this picks
-    # it up overnight and the morning message reads a file that is already refreshed.
-    - cron: '0 19 * * 0-4'
-    # 07:00 IST - send the morning claim, before the open
-    - cron: '30 1 * * 1-5'
-    # 16:30 IST - send the evening verdict, after the close
-    - cron: '0 11 * * 1-5'
   # A change to this file runs it once. Scheduled crons are never backfilled, so without this the
   # first message could only be checked by waiting a day - and the last commit proved nothing.
-  push:
-    paths:
-      - '.github/workflows/telegram-astro.yml'
   workflow_dispatch:
     inputs:
       when:

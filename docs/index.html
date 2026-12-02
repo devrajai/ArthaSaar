@@ -632,6 +632,7 @@ const SECTIONS = [
   ['Levels', 'levels', 'Which stock'], ['Patterns', 'patterns', 'Which stock'],
   ['Gaps', 'gaps', 'Which stock'], ['Seasonality', 'seasonality', 'Which stock'],
   ['What survived', 'findings', 'Does any of it work'],
+  ['Cross-sectional', 'xsec', 'Does any of it work'],
   ['Experiment Lab', 'experiments', 'Does any of it work'],
   ['Rule tests', 'rules', 'Does any of it work'],
   ['Correlation', 'correlation', 'Levels & derivatives'], ['F&O', 'fno', 'Levels & derivatives'],
@@ -3625,6 +3626,40 @@ async function renderRules(main){
   main.append(card('What is not here', 'read this', n, ''));
 }
 
+/* =====================================================================================
+   CROSS-SECTIONAL TESTS - rank every stock, hold a slice, repeat. These could not run before the
+   per-stock archive existed, because series.json held 120 closes per stock and no cross-section
+   was possible.
+   ===================================================================================== */
+async function renderXsec(main){
+  let d;
+  try { d = await J('xsec.json'); } catch (e) {
+    const p0 = document.createElement('p'); p0.className='err';
+    p0.textContent='Could not load xsec.json: '+e.message;
+    main.append(card('Cross-sectional tests','unavailable',p0,'')); return;
+  }
+  const rows = Object.keys(d.results||{}).map(k => ({ name:k, ...d.results[k] }));
+  const tb = document.createElement('div');
+  tb.append(makeTable(rows, [
+    {k:'name', label:'Test'},
+    {k:'months', label:'Months', r:1, html:v => String(v)},
+    {k:'ret', label:'Total', r:1, html:v => '<span class="'+(v>0?'up':'dn')+'">'
+      + (v>0?'+':'') + v.toFixed(1) + '%</span>'},
+    {k:'cagr', label:'CAGR', r:1, html:v => v==null?'\u2014':(v>0?'+':'')+v.toFixed(1)+'%'}
+  ], {limit:10, noSearch:true, csvName:'arthasaar-xsec'}));
+  const vp = document.createElement('p');
+  vp.style.cssText='margin:10px 0 0;line-height:1.65';
+  vp.textContent = d.verdict || '';
+  tb.append(vp);
+  main.append(card('Rank every stock, hold a slice', (d.universe||0)+' stocks, '+(d.months||0)+' months',
+    tb, d.note || '', 'xsec.json'));
+
+  const cb = document.createElement('div');
+  cb.innerHTML = '<p style="margin:0 0 10px;line-height:1.65"><b>'+esc(d.caveat||'')+'</b></p>'
+    + '<p style="margin:0;line-height:1.65">'+esc(d.reading||'')+'</p>';
+  main.append(card('What flatters this', 'read this', cb, ''));
+}
+
 async function renderIndicators(main){
   let d;
   try { d = await J('indicators.json'); } catch (e) {
@@ -5741,6 +5776,7 @@ async function route(){
     else if (id === 'seasonality') await renderSeasonality(main);
     else if (id === 'experiments') await renderExperiments(main);
     else if (id === 'findings') await renderFindings(main);
+    else if (id === 'xsec') await renderXsec(main);
     else if (id === 'behaviour') await renderBehaviour(main);
     else if (id === 'indicators') await renderIndicators(main);
     else if (id === 'rules') await renderRules(main);

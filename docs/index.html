@@ -1131,10 +1131,48 @@ async function renderMarket(main){
   main.append(card('Index closes', 'data.json',
     makeTable(m, [{k:'symbol',label:'Symbol'},{k:'close',label:'Close',r:1,html:v=>num(v)},
       {k:'change',label:'Change',r:1,html:v=>pct(v)},{k:'date',label:'Date'}], {limit:10})));
-  main.append(card('India VIX', vix.latest ? num(vix.latest) : '', 
-    makeTable(vix.series.slice(-30).reverse().map(s => ({date: s[0], vix: s[1]})),
-      [{k:'date',label:'Date'},{k:'vix',label:'VIX',r:1,html:v=>num(v)}], {limit:30}),
-    'vix.json · ' + vix.count + ' sessions since ' + vix.series[0][0] + '.'));
+  // Compact: the old 30-row table scrolled a screen and a half for one number a day.
+  // vix.json carries close only, so this shows the session move and the 2-year position
+  // rather than pretending to have an open.
+  (function(){
+    const vs = vix.series || [];
+    if (!vs.length) return;
+    const last = vs[vs.length-1], prev = vs[vs.length-2];
+    const chg = prev ? (last[1] - prev[1]) : 0;
+    const pct = prev && prev[1] ? (chg / prev[1] * 100) : 0;
+    const up = chg >= 0;
+    const col = up ? '#e05252' : '#2e9e5b';
+    const lo = vix.low_2y, hi = vix.high_2y, pctl = vix.percentile_2y;
+    const pos = (lo != null && hi != null && hi > lo) ? Math.max(0, Math.min(100, (last[1]-lo)/(hi-lo)*100)) : 50;
+    const box = document.createElement('div');
+    box.innerHTML =
+      '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">' +
+        '<div><span class="sub" style="font-size:11px;display:block">Previous close</span>' +
+          '<b style="font-size:17px">' + num(prev ? prev[1] : last[1]) + '</b></div>' +
+        '<div><span class="sub" style="font-size:11px;display:block">Latest close</span>' +
+          '<b style="font-size:22px">' + num(last[1]) + '</b></div>' +
+        '<div><span class="sub" style="font-size:11px;display:block">Change</span>' +
+          '<b style="font-size:17px;color:' + col + '">' + (up ? '&#9650; +' : '&#9660; ') +
+          num(chg) + ' (' + (up ? '+' : '') + num(pct) + '%)</b></div>' +
+      '</div>' +
+      (lo != null && hi != null ?
+        '<div style="margin-top:12px">' +
+          '<div style="display:flex;justify-content:space-between;font-size:11px" class="sub">' +
+            '<span>2-year low ' + num(lo) + '</span><span>2-year high ' + num(hi) + '</span></div>' +
+          '<div style="position:relative;height:7px;border-radius:4px;margin-top:5px;' +
+            'background:linear-gradient(90deg,#2e9e5b,#c9a227,#e05252)">' +
+            '<span style="position:absolute;left:' + pos.toFixed(1) + '%;top:-3px;width:3px;height:13px;' +
+              'background:currentColor;border-radius:2px;transform:translateX(-50%)"></span></div>' +
+          (pctl != null ? '<div class="sub" style="font-size:11px;margin-top:5px">Higher than ' +
+            num(pctl) + '% of the last two years of sessions.</div>' : '') +
+        '</div>' : '') +
+      '<div class="sub" style="font-size:11px;margin-top:10px">Last 5 sessions: ' +
+        vs.slice(-5).reverse().map(r => esc(r[0].slice(8,10) + '/' + r[0].slice(5,7)) + ' ' + num(r[1])).join(' \u00b7 ') +
+      '</div>';
+    main.append(card('India VIX', 'fear gauge', box,
+      'Close only \u2014 vix.json has no open, high or low. ' + vix.count + ' sessions since ' +
+      vix.series[0][0] + '.'));
+  })();
 }
 
 async function renderLearn(main){

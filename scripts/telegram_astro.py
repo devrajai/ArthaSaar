@@ -115,6 +115,15 @@ def weekday_stats(day):
     return {"day": want, "n": len(vals), "up": up, "mean": sum(vals) / len(vals)}
 
 
+def clean_title(t):
+    """Drop the hashtag tail. "#stockmarket #stocks #drvinaybajrnagi" is a discovery tag, not part
+    of what the channel said, and it was making every message read like an advert."""
+    import re
+    t = re.sub(r"\s*#\w+", "", str(t or "")).strip()
+    t = re.sub(r"\s{2,}", " ", t)
+    return t[:90]
+
+
 def morning(today):
     d = jload(PRED)
     lines = ["\U0001F52E *Astrology channel \u2014 today's claim*", f"_{today}_", ""]
@@ -130,7 +139,7 @@ def morning(today):
                   "It usually posts in the evening for the next session."]
     else:
         for x in todays[:3]:
-            lines.append(f"*{x['title'][:90]}*")
+            lines.append(f"*{clean_title(x['title'])}*")
             said = x.get("stated_direction")
             lines.append("Said: " + (said.upper() if said else "no direction in the title"))
             if x.get("url"):
@@ -164,7 +173,7 @@ def evening(today):
     else:
         for x in todays[:3]:
             said = x.get("stated_direction")
-            lines.append(f"*{x['title'][:90]}*")
+            lines.append(f"*{clean_title(x['title'])}*")
             lines.append("Said: " + (said.upper() if said else "no direction in the title"))
             if moved is not None:
                 lines.append(f"Nifty moved: {moved:+.2f}%")

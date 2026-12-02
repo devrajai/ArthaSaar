@@ -1,18 +1,16 @@
 name: Astrology sector calls
 
+# DISABLED BY HAND. Every schedule and push trigger is removed; this workflow only runs
+# when a person starts it from the Actions tab. Reason: it published market-direction calls
+# transcribed from another creator to Telegram subscribers on a timer, which is a regulatory
+# problem for the sender and an attribution problem for the source. The data collection stays;
+# the scheduled publishing does not.
+
 # Two messages a day about the channel's sector call, and no video link in either.
 #   08:30 IST  what it claims for today
 #   16:30 IST  each sector scored against what actually moved
 
 on:
-  schedule:
-    - cron: '0 3 * * 1-5'
-    - cron: '0 11 * * 1-5'
-  push:
-    paths:
-      - '.github/workflows/astro-sector.yml'
-      - 'scripts/astro_sector_score.py'
-      - 'docs/astro_claims.json'
   workflow_dispatch:
     inputs:
       when:

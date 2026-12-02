@@ -695,8 +695,10 @@ const SECTIONS = [
   ['Learn', 'learn', 'Help and trust'], ['Charges', 'charges', 'Help and trust'],
   ['Corrections', 'corrections', 'Help and trust'],
 
-  // SEPARATE - astrology is not market data and does not sit beside it
-  ['Astrology', 'astro', 'Separate']
+  // Astrology sits at the end of More, not beside market data. It is someone's claim about the
+  // future, logged and scored; putting it among the indices would read as though it shared their
+  // basis, which it does not.
+  ['Astrology', 'astro', 'Help and trust']
 ];
 
 /* =====================================================================================

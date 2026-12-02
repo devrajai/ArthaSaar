@@ -1,0 +1,50 @@
+name: Vidhi AI rebuild
+
+# Re-derives every number on the planner from whatever the archive now holds, so the site gets more
+# accurate as data accumulates without anyone editing a figure by hand.
+#
+# This is the honest form of "grows by itself": the inputs improve, so the outputs improve. The
+# logic does not rewrite itself - a system that changes its own rules without review cannot be told
+# apart from one that has quietly broken.
+
+on:
+  schedule:
+    - cron: '15 14 * * 1-5'   # 19:45 IST, after the close and after the data jobs
+  push:
+    paths:
+      - '.github/workflows/vidhi-rebuild.yml'
+      - 'scripts/vidhi_rebuild.py'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Comma-separated steps (blank = all)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vidhi-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: pip install -q pandas pyarrow yfinance requests
+      - name: Rebuild
+        run: python scripts/vidhi_rebuild.py --only "${{ github.event.inputs.only || '' }}"
+      - name: Commit
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add docs data || true
+          git diff --staged --quiet || git commit -m "Vidhi rebuild: $(date -u +%Y-%m-%d)"
+          git push || true

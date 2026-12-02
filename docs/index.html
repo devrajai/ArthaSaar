@@ -349,9 +349,17 @@ const cache = {};
 // This was referenced in two places and declared nowhere, which broke the whole overview page
 // with "FILE_AGE is not defined" - a single missing declaration took out the home screen.
 const FILE_AGE = {};
+// Requests already in flight. Two cards on one tab often ask for the same file; without this
+// both fired, and a 3 MB file was downloaded twice.
+const inflight = {};
 async function J(p){
   if (cache[p]) return cache[p];
-  const r = await fetch(p, {cache:'no-store'});
+  if (inflight[p]) return inflight[p];
+  return (inflight[p] = (async () => {
+  // Was cache:'no-store', which forced a full re-download on every tab visit - indicator_daily
+  // alone is 3.2 MB. 'default' lets the browser revalidate instead (a 304 is a few hundred
+  // bytes), so a revisit costs almost nothing. Vercel sends max-age on /data/*.json.
+  const r = await fetch(p, {cache:'default'});
   if (!r.ok) throw new Error(p + ' → HTTP ' + r.status);
   const txt = await r.text();
   let d;
@@ -365,7 +373,9 @@ async function J(p){
     if (d && typeof d === 'object' && d.updated) FILE_AGE[p] = d.updated;
   } catch (_) {}
   cache[p] = d;
+  delete inflight[p];
   return d;
+  })().catch(e => { delete inflight[p]; throw e; });
 }
 const unesc = s => String(s).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
 const dshort = iso => { const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const p=String(iso).split('-'); return p.length===3 ? (parseInt(p[2],10)+' '+M[parseInt(p[1],10)-1]+' '+p[0].slice(2)) : iso; };
@@ -5647,17 +5657,10 @@ applyLevel();
   const WARM = ['data.json','indices.json','breadth.json','news_feed.json','planner.json',
                 'findings.json','vix_bands.json'];
   const go = () => {
-    let i = 0;
-    const next = () => {
-      if (i >= WARM.length) return;
-      const f = WARM[i++];
-      if (cache[f]) { next(); return; }
-      fetch(f).then(r => r.ok ? r.json() : null)
-        .then(j => { if (j) cache[f] = j; })
-        .catch(() => {})
-        .finally(() => setTimeout(next, 60));
-    };
-    next();
+    // Was one file every 60ms, so seven files took at least 420ms of dead time before the
+    // last one even started. They are independent, so they go out together and warm the cache
+    // through the same J() the cards use.
+    WARM.forEach(f => { if (!cache[f]) J(f).catch(() => {}); });
   };
   if ('requestIdleCallback' in window) requestIdleCallback(go, {timeout: 2500});
   else setTimeout(go, 1500);

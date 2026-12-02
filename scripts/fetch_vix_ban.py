@@ -50,15 +50,29 @@ def vix():
     try:
         res = json.loads(body)["chart"]["result"][0]
         ts = res.get("timestamp") or []
-        cl = res["indicators"]["quote"][0].get("close") or []
+        q = res["indicators"]["quote"][0]
+        cl = q.get("close") or []
+        op = q.get("open") or []
+        hi = q.get("high") or []
+        lo = q.get("low") or []
     except Exception as e:
         out["note"] = "India VIX payload did not parse (%s)." % type(e).__name__
         return out
-    for t, c in zip(ts, cl):
+
+    def at(arr, i):
+        """Yahoo aligns the four arrays, but a holiday row can be short."""
+        if i < len(arr) and arr[i] is not None:
+            return round(float(arr[i]), 2)
+        return None
+
+    for i, (t, c) in enumerate(zip(ts, cl)):
         if c is None:
             continue
+        # Row is [date, close, open, high, low]. Close stays at index 1 so every existing
+        # reader (build_history, build_home_facts, the VIX card) keeps working unchanged.
         out["series"].append([datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d"),
-                              round(float(c), 2)])
+                              round(float(c), 2),
+                              at(op, i), at(hi, i), at(lo, i)])
     out["count"] = len(out["series"])
     if out["series"]:
         out["latest"] = out["series"][-1][1]
@@ -77,7 +91,7 @@ def vix():
         out["high_all"] = max(allv)
         out["note"] = ("India VIX is the NSE's 30-day implied volatility index. The percentile "
                        "is against a trailing two years (about 504 sessions), not the full file. "
-                       "Computed from "
+                       "OHLC from Yahoo Finance. Computed from "
                        "Nifty option prices. High means options are expensive and the market "
                        "expects big moves; low means it is complacent.")
     return out

@@ -1146,15 +1146,20 @@ async function renderMarket(main){
     const pos = (lo != null && hi != null && hi > lo) ? Math.max(0, Math.min(100, (last[1]-lo)/(hi-lo)*100)) : 50;
     const box = document.createElement('div');
     box.innerHTML =
-      '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">' +
-        '<div><span class="sub" style="font-size:11px;display:block">Previous close</span>' +
-          '<b style="font-size:17px">' + num(prev ? prev[1] : last[1]) + '</b></div>' +
-        '<div><span class="sub" style="font-size:11px;display:block">Latest close</span>' +
-          '<b style="font-size:22px">' + num(last[1]) + '</b></div>' +
-        '<div><span class="sub" style="font-size:11px;display:block">Change</span>' +
-          '<b style="font-size:17px;color:' + col + '">' + (up ? '&#9650; +' : '&#9660; ') +
-          num(chg) + ' (' + (up ? '+' : '') + num(pct) + '%)</b></div>' +
-      '</div>' +
+      // OHLC where the row carries it (fetched after the fetcher started storing it);
+      // falls back to close-only for the older rows still in the file.
+      (function(){
+        const o = last[2], h = last[3], l = last[4];
+        const cell = (lab, val) =>
+          '<div><span class="sub" style="font-size:11px;display:block">' + lab + '</span>' +
+          '<b style="font-size:15px">' + (val != null ? num(val) : '\u2014') + '</b></div>';
+        return '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">' +
+          cell('Open', o) + cell('High', h) + cell('Low', l) + cell('Close', last[1]) +
+          '<div><span class="sub" style="font-size:11px;display:block">Change</span>' +
+            '<b style="font-size:15px;color:' + col + '">' + (up ? '&#9650; +' : '&#9660; ') +
+            num(chg) + ' (' + (up ? '+' : '') + num(pct) + '%)</b></div>' +
+        '</div>';
+      })() +
       (lo != null && hi != null ?
         '<div style="margin-top:12px">' +
           '<div style="display:flex;justify-content:space-between;font-size:11px" class="sub">' +
@@ -1170,7 +1175,7 @@ async function renderMarket(main){
         vs.slice(-5).reverse().map(r => esc(r[0].slice(8,10) + '/' + r[0].slice(5,7)) + ' ' + num(r[1])).join(' \u00b7 ') +
       '</div>';
     main.append(card('India VIX', 'fear gauge', box,
-      'Close only \u2014 vix.json has no open, high or low. ' + vix.count + ' sessions since ' +
+      ((vix.series[vix.series.length-1]||[])[2] != null ? 'Open, high, low and close from Yahoo Finance. ' : 'Close only \u2014 older rows carry no open, high or low. ') +  + vix.count + ' sessions since ' +
       vix.series[0][0] + '.'));
   })();
 }

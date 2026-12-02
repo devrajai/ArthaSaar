@@ -23,7 +23,7 @@
    Bump CACHE when the shell changes shape; old caches are deleted on activate.
 --------------------------------------------------------------------------- */
 
-const CACHE = 'arthasaar-v1';
+const CACHE = 'arthasaar-v2';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {
@@ -53,22 +53,48 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // only our own files; never intercept the font CDN or anything else
   if (url.origin !== self.location.origin) return;
 
+  const isData = url.pathname.endsWith('.json');
+
+  // DATA: serve from cache at once, refresh in the background.
+  //
+  // These files change once a day at most, so waiting on the network to read them is what made tab
+  // switching feel slow - every switch paid a round trip for a file that had not changed. The cached
+  // copy is returned immediately and the fresh one replaces it for next time, so the page is instant
+  // and never more than one visit behind.
+  if (isData){
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(req);
+      const net = fetch(req).then(res => {
+        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+        return res;
+      }).catch(() => null);
+      if (hit){
+        e.waitUntil(net);          // refresh happens after the response is delivered
+        return hit;
+      }
+      const fresh = await net;
+      if (fresh) return fresh;
+      throw new Error('offline and uncached');
+    })());
+    return;
+  }
+
+  // THE SHELL AND EVERYTHING ELSE: network first, so a rebuild is never masked by a stale copy.
+  // That was the bug the old worker existed to fix, and it stays fixed.
   e.respondWith((async () => {
     try {
       const res = await fetch(req);
       if (res && res.ok) {
         const copy = res.clone();
-        // store data and the shell, but never a partial or an error page
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
       }
       return res;
     } catch (err) {
       const hit = await caches.match(req);
       if (hit) return hit;
-      // a navigation with no cache and no network still deserves a page, not a browser error
       if (req.mode === 'navigate') {
         const shell = await caches.match('./index.html') || await caches.match('./');
         if (shell) return shell;

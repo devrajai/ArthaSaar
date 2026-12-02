@@ -1772,6 +1772,47 @@ async function renderPlanner(main){
   form.addEventListener('input', paint);
   setTimeout(paint, 0);
 
+  // ---- what the record suggests for YOUR horizon ----
+  let hz = null;
+  try { hz = await J('horizons.json'); } catch (_) {}
+  if (hz && hz.byAsset){
+    const box = document.createElement('div');
+    const paintHz = () => {
+      const yrs = Math.max(1, Number($('#plYears').value) || 10);
+      // the closest window the data supports
+      const pick = yrs <= 1 ? 1 : yrs <= 2 ? 2 : yrs <= 3 ? 3 : 5;
+      const rows = Object.keys(hz.byAsset).map(k => {
+        const w = (hz.byAsset[k] || []).find(x => x.years === pick);
+        return w ? {asset: k, worst: w.worst, median: w.median, best: w.best,
+                    positive: w.positive, windows: w.windows} : null;
+      }).filter(Boolean).sort((a, b) => b.worst - a.worst);
+      box.innerHTML = '';
+      box.append(makeTable(rows, [
+        {k:'asset', label:'Asset'},
+        {k:'worst', label:'Worst ' + pick + '-yr', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn')
+          + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>'},
+        {k:'median', label:'Median', r:1, html:v => '+' + v.toFixed(1) + '%'},
+        {k:'best', label:'Best', r:1, html:v => '+' + v.toFixed(1) + '%'},
+        {k:'positive', label:'Windows positive', r:1, html:v => v.toFixed(0) + '%'}
+      ], {limit:20, noSearch:true, csvName:'arthasaar-horizon-' + pick}));
+      const p1 = document.createElement('p');
+      p1.style.cssText = 'margin:10px 0 0;line-height:1.65';
+      const best = rows[0], worst = rows[rows.length - 1];
+      p1.textContent = 'Over ' + pick + '-year windows, ' + best.asset + ' had the smallest worst '
+        + 'case at ' + (best.worst > 0 ? '+' : '') + best.worst.toFixed(1) + '%, and '
+        + worst.asset + ' the largest at ' + worst.worst.toFixed(1) + '%.'
+        + (pick <= 2
+            ? ' At this horizon every asset had losing windows, which is the thing to know before '
+              + 'committing money you will need soon.'
+            : ' At this horizon most windows were positive, which is what time buys you.');
+      box.append(p1);
+    };
+    paintHz();
+    form.addEventListener('input', paintHz);
+    main.append(card('What the record suggests for your horizon', 'driven by your years', box,
+      (hz.note || '') + ' ' + (hz.reading || ''), 'horizons.json'));
+  }
+
   // ---- asset class record ----
   if (d.assets){
     const ab = document.createElement('div');

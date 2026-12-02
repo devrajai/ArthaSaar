@@ -11,6 +11,10 @@ def main():
         except Exception: continue
         if len(d)<500: continue
         d=d.dropna().sort_values("date").reset_index(drop=True)
+        # the date column arrives as string, datetime or object depending on how the parquet was
+        # written; normalise before slicing, which is what broke the first run
+        d["date"]=pd.to_datetime(d["date"], errors="coerce").dt.strftime("%Y-%m-%d")
+        d=d.dropna(subset=["date"]).reset_index(drop=True)
         c=d["close"].astype(float).tolist(); ds=d["date"].tolist()
         peak=0.0; mdd=0.0; pk_i=0; tr_i=0; cur=0
         for i,x in enumerate(c):
@@ -20,7 +24,8 @@ def main():
         rec=None
         for j in range(tr_i,len(c)):
             if c[j]>=c[pk_i]: rec=j; break
-        yr=sorted([(c[i+252]/c[i]-1)*100 for i in range(0,len(c)-252,21)])
+        w=252
+        yr=sorted([(c[i+w]/c[i]-1)*100 for i in range(0,max(1,len(c)-w),21)]) if len(c)>w+21 else []
         beh[f.split("/")[-1].replace(".parquet","")]={
             "from":ds[0],"to":ds[-1],"bars":len(c),"mdd":round(mdd*100,1),
             "mdd_recover_days":(rec-tr_i) if rec else None,
@@ -29,7 +34,7 @@ def main():
             "yr_median":round(yr[len(yr)//2],1) if yr else None,
             "yr_positive":round(sum(1 for x in yr if x>0)/len(yr)*100,1) if yr else None,
             "total":round((c[-1]/c[0]-1)*100,1)}
-    out={"updated":pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),"count":len(beh),
+    out={"updated":__import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),"count":len(beh),
          "note":("Per-stock behaviour from the ten-year daily archive: worst fall, sessions to "
                  "recover, and the range of one-year outcomes. Only stocks with 500+ sessions appear, "
                  "so delisted names are absent and the worst cases are understated."),

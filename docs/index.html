@@ -624,47 +624,45 @@ function autoCols(records, max){
 
 /* ---------- sections ---------- */
 const SECTIONS = [
-  // TODAY - what a reader opens every morning. These come first because they answer "what is
-  // happening now", and everything below answers "what should I know" or "does any of it work".
-  ['Overview', 'overview', 'Today'], ['Market', 'market', 'Today'],
-  ['F&O', 'fno', 'Today'], ['News', 'news', 'Today'],
-  ['Screener', 'stocks', 'Today'], ['SIP planner', 'planner', 'Today'],
+  // TODAY - what you open in the morning
+  ['Overview', 'overview', 'Today'], ['News', 'news', 'Today'],
+  ['Economy', 'economy', 'Today'], ['Data health', 'howitworks', 'Today'],
+  ['Market', 'market', 'Today'], ['Screener', 'stocks', 'Today'], ['F&O', 'fno', 'Today'],
 
-  // WHAT CHANGED - the story behind today's numbers
+  // WHAT CHANGED
   ['Indices', 'indices', 'What changed'], ['Breadth', 'breadth', 'What changed'],
   ['Sectors', 'sectors', 'What changed'], ['Rel. strength', 'rs', 'What changed'],
   ['Correlation', 'correlation', 'What changed'],
 
-  // LEVELS AND PATTERNS - used when setting something up, not daily
+  // LEVELS AND PATTERNS
   ['Levels', 'levels', 'Levels & patterns'], ['Patterns', 'patterns', 'Levels & patterns'],
   ['Gaps', 'gaps', 'Levels & patterns'], ['Seasonality', 'seasonality', 'Levels & patterns'],
-  ['Forecast', 'forecast', 'Levels & patterns'],
 
-  // MONEY AND HOLDINGS
-  ['Portfolio', 'portfolio', 'Money'], ['Mutual Funds', 'mf', 'Money'],
-  ['ETFs', 'etf', 'Money'], ['Dividends', 'dividends', 'Money'],
-  ['Commodities', 'commodities', 'Money'],
+  // THE WORLD
+  ['Global', 'global', 'The world'], ['Crypto', 'crypto', 'The world'],
 
-  // THE WIDER WORLD
-  ['Global', 'global', 'The world'], ['Economy', 'economy', 'The world'],
-  ['Crypto', 'crypto', 'The world'], ['Astrology', 'astro', 'The world'],
+  // MONEY
+  ['Portfolio', 'portfolio', 'Tools and holdings'],
+  ['SIP planner', 'planner', 'Tools and holdings'],
+  ['Mutual funds', 'mf', 'Funds and products'], ['ETFs', 'etf', 'Funds and products'],
+  ['Dividends', 'dividends', 'Funds and products'],
+  ['Commodities', 'commodities', 'Funds and products'],
 
-  // WHO IS MOVING
+  // RESEARCH - the losing tests stay visible under a name that does not claim a result
+  ['What survived', 'findings', 'Tests'], ['Cross-sectional', 'xsec', 'Tests'],
+  ['Experiment Lab', 'experiments', 'Tests'], ['Rule tests', 'rules', 'Tests'],
+  ['Backtester', 'backtest', 'Tests'], ['History', 'history', 'Tests'],
+  ['Forecast', 'forecast', 'Outlook'],
+
+  // MORE
   ['Deals', 'deals', "Who's moving"], ['Promoter', 'insider', "Who's moving"],
   ['Regulator', 'sebi', "Who's moving"], ['IPOs', 'ipo', "Who's moving"],
   ['Surveillance', 'watchlists', "Who's moving"],
+  ['Learn', 'learn', 'Help and trust'], ['Charges', 'charges', 'Help and trust'],
+  ['Corrections', 'corrections', 'Help and trust'],
 
-  // DOES ANY OF IT WORK - the research section, deliberately last
-  ['What survived', 'findings', 'Does any of it work'],
-  ['Cross-sectional', 'xsec', 'Does any of it work'],
-  ['Experiment Lab', 'experiments', 'Does any of it work'],
-  ['Rule tests', 'rules', 'Does any of it work'],
-  ['History', 'history', 'Does any of it work'],
-  ['Backtester', 'backtest', 'Does any of it work'],
-
-  // REFERENCE - read once, not often
-  ['Learn', 'learn', 'Reference'], ['Charges', 'charges', 'Reference'],
-  ['Corrections', 'corrections', 'Reference']
+  // SEPARATE - astrology is not market data and does not sit beside it
+  ['Astrology', 'astro', 'Separate']
 ];
 
 /* =====================================================================================

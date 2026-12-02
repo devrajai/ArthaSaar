@@ -14,6 +14,14 @@ on:
     paths:
       - '.github/workflows/vidhi-rebuild.yml'
       - 'scripts/vidhi_rebuild.py'
+      # the builders themselves. A change to one of these has to trigger a rebuild, or fixing a
+      # builder never runs it - which is exactly how this workflow first shipped with three steps
+      # that were "not present".
+      - 'scripts/build_behaviour.py'
+      - 'scripts/build_xsec.py'
+      - 'scripts/build_vidhi.py'
+      - 'scripts/build_planner.py'
+      - 'scripts/sip_engine.py'
   workflow_dispatch:
     inputs:
       only:

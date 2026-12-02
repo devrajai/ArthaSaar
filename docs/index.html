@@ -5351,15 +5351,29 @@ async function renderFunds(main, file, title, opts){
 }
 
 async function renderIpo(main){
-  // Straight there. The hand-off card was one tap of friction for a page that only exists to
-  // send you somewhere else - you land on the IPO tab and expect IPOs, not an announcement
-  // that IPOs live elsewhere.
-  location.replace('https://ipobodh.vercel.app');
+  // IPOs live on their own site. This used location.replace(), which overwrites the history
+  // entry - so pressing Back from ipobodh went nowhere, because ArthaSaar had been erased from
+  // the stack. It now assigns, which keeps this page in history, and a one-shot flag stops the
+  // redirect firing again when you come back (otherwise Back would bounce you straight out).
+  const TARGET = 'https://ipobodh.vercel.app';
+  let already = false;
+  try { already = sessionStorage.getItem('ipoLeft') === '1'; } catch(e){}
+
   const c = document.createElement('div');
-  c.innerHTML = '<p class="big">Opening ipobodh.vercel.app\u2026</p>' +
-    '<p><a class="newsbtn" href="https://ipobodh.vercel.app" style="display:inline-block;' +
-    'padding:11px 16px;text-decoration:none">Open it now</a></p>';
-  main.append(card('IPOs', 'handed off', c, 'If nothing happens, tap the button.'));
+  c.innerHTML =
+    '<p style="font-size:13px;margin-bottom:10px">' +
+      (already ? 'You came back from the IPO site.' : 'IPOs live on their own site.') + '</p>' +
+    '<a class="newsbtn" href="' + TARGET + '" style="display:inline-block;padding:11px 16px;' +
+      'text-decoration:none;font-weight:600">Open IPOs \u2197</a>' +
+    '<p class="sub" style="font-size:11.5px;margin-top:10px">Your browser\u2019s Back button ' +
+      'returns here.</p>';
+  main.append(card('IPOs', 'on ipobodh', c,
+    'Separate site, separate data. Nothing here is copied from it.'));
+
+  if (!already) {
+    try { sessionStorage.setItem('ipoLeft', '1'); } catch(e){}
+    setTimeout(function(){ location.href = TARGET; }, 120);
+  }
 }
 
 async function renderNews(main){

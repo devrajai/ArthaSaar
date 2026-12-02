@@ -43,7 +43,7 @@ def main():
         return cov/(sx*sy) if sx and sy else None
     cors=[{"asset":k,"corr":round(c,3)} for k in R if k!="Nifty 50"
           and (c:=corr(R["Nifty 50"],R[k])) is not None]
-    payload={"updated":pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+    payload={"updated":__import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
              "assets":assets,"correlations":cors,
              "note":("Ten years of monthly returns from free Yahoo series. Equity, gold and silver only "
                      "- no Indian debt, NPS or APY series is available free.")}

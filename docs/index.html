@@ -1663,8 +1663,7 @@ async function renderCorrections(main){
     {k:'fixed', label:'What changed'}
   ], {limit:80, noSearch:true, csvName:'arthasaar-corrections'}));
   main.append(card('Corrections', items.length + ' entries', box,
-    'Every number on this site can be wrong. This is the list of the ones that were, and what '
-    + 'was done about them.'));
+    '<b>Numbers here can be wrong. This is every mistake we found, and what we fixed.</b>'));
 }
 
 /* HOW THIS SITE WORKS - the pipeline's own health report, for a reader who wants to know where
@@ -2122,8 +2121,7 @@ async function renderPlanner(main){
     + 'style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid var(--line);'
     + 'background:var(--card);color:inherit;font:inherit;font-size:13px"></label></div>';
   main.append(card('How long will it last?', 'the withdrawal question', wb,
-    'The same arithmetic running the other way. Taking money out during a fall hurts more than the '
-    + 'same fall while contributing, because the units you sell never come back.'));
+    '<b>Taking money out during a fall hurts more than staying in. The units you sell never come back.</b>'));
 
   const wres = document.createElement('div');
   main.append(wres);
@@ -4106,7 +4104,7 @@ async function renderAstro(main){
       + 'guidance.';
     box.append(p2);
     main.append(card('Panchak dates', 'Dec 2026 \u2013 2027', box,
-      'Computed here, not copied from a panchang.'));
+      '<b>Calculated on this site, not copied from a panchang.</b>'));
   }
 
   // ---- does the market actually fall during Panchak ----

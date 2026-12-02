@@ -619,7 +619,7 @@ const SECTIONS = [
   ['Commodities', 'commodities', 'Funds & the world'],
   ['History', 'history', 'Does any of it work'], ['Charges', 'charges', 'Does any of it work'],
   ['Learn', 'learn', 'Does any of it work'], ['Portfolio', 'portfolio', 'Does any of it work'],
-  ['Investment planner', 'planner', 'Which stock'],
+  ['Vidhi AI', 'planner', 'Which stock'],
   ['SIP planner', 'sip', 'Does any of it work'],
   ['Corrections', 'corrections', 'Does any of it work'],
   ['Dividends', 'dividends', "Who's moving"],
@@ -1707,7 +1707,7 @@ async function renderPlanner(main){
   try { d = await J('planner.json'); } catch (e) {
     const p0 = document.createElement('p'); p0.className = 'err';
     p0.textContent = 'Could not load planner.json: ' + e.message;
-    main.append(card('Investment planner', 'unavailable', p0, '')); return;
+    main.append(card('Vidhi AI', 'unavailable', p0, '')); return;
   }
 
   // ---- inputs ----
@@ -1734,6 +1734,10 @@ async function renderPlanner(main){
     + '<p class="sub" style="margin:10px 0 0">Any amount from \u20b910 upward, at any frequency. '
     + 'Nothing is charged and nothing is stored.</p>';
   main.append(card('Your numbers', 'start here', form, ''));
+
+  // ---- the synthesis: what the data implies for these exact inputs ----
+  const verdictHost = document.createElement('div');
+  main.append(verdictHost);
 
   const out = document.createElement('div');
   main.append(out);
@@ -1809,6 +1813,69 @@ async function renderPlanner(main){
     };
     paintHz();
     form.addEventListener('input', paintHz);
+
+    // the synthesis, rebuilt whenever an input changes
+    const paintVerdict = () => {
+      const yrs = Math.max(1, Number($('#plYears').value) || 10);
+      const goal = $('#plGoal').value || 'Wealth';
+      const pick = yrs <= 1 ? 1 : yrs <= 2 ? 2 : yrs <= 3 ? 3 : 5;
+      const rows = Object.keys(hz.byAsset).map(k => {
+        const w = (hz.byAsset[k] || []).find(x => x.years === pick);
+        return w ? {asset: k, worst: w.worst, median: w.median, positive: w.positive} : null;
+      }).filter(Boolean).sort((a, b) => b.worst - a.worst);
+
+      verdictHost.innerHTML = '';
+      if (!rows.length) return;
+
+      const safest = rows[0], riskiest = rows[rows.length - 1];
+      const allPositive = rows.every(r => r.worst > 0);
+      const anyNegative = rows.some(r => r.worst < 0);
+
+      const lines = [];
+      lines.push('For a <b>' + esc(goal.toLowerCase()) + '</b> goal over <b>' + yrs
+        + ' year' + (yrs === 1 ? '' : 's') + '</b>, the record at the nearest matching horizon ('
+        + pick + ' years) says:');
+      if (anyNegative){
+        lines.push('<b>' + esc(riskiest.asset) + '</b> had the deepest worst case at <b>'
+          + riskiest.worst.toFixed(1) + '%</b>, and <b>' + esc(safest.asset)
+          + '</b> the shallowest at <b>' + (safest.worst > 0 ? '+' : '') + safest.worst.toFixed(1)
+          + '%</b>.');
+      }
+      lines.push(allPositive
+        ? 'Every asset here was positive in its worst ' + pick + '-year window, which is what a '
+          + 'longer horizon buys.'
+        : 'At least one asset had a losing ' + pick + '-year window, so at this length the choice of '
+          + 'asset still matters.');
+      // speak about the user's actual horizon, not the window the data happened to support
+      if (yrs <= 2){
+        lines.push('At ' + yrs + ' year' + (yrs === 1 ? '' : 's') + ', a fall early on leaves little '
+          + 'time to recover. That is a fact about time, not about which fund you pick.');
+      } else if (yrs <= 5){
+        lines.push('At ' + yrs + ' years the historical windows were mostly positive, so the risk is '
+          + 'less about the endpoint and more about whether you keep contributing through a fall.');
+      } else {
+        lines.push('At ' + yrs + ' years the horizon is long enough that the record is reassuring - '
+          + 'but ten years of data only holds a handful of independent ' + yrs + '-year periods, so '
+          + 'the last row is a description of one decade, not a guarantee about yours.');
+      }
+      if (yrs > pick){
+        lines.push('Note: the longest window this data can test is ' + pick + ' years, so that is the '
+          + 'closest evidence available for a ' + yrs + '-year goal.');
+      }
+
+      const vb = document.createElement('div');
+      vb.innerHTML = '<p style="margin:0 0 10px;line-height:1.7">'
+        + lines.map(l => l).join('</p><p style="margin:0 0 10px;line-height:1.7">') + '</p>';
+      const foot = document.createElement('p');
+      foot.style.cssText = 'margin:10px 0 0;line-height:1.65;color:var(--dim);font-size:12.5px';
+      foot.textContent = 'This is what the numbers show, not an instruction. Vidhi reads the same '
+        + 'public data you can, and knows nothing about your income, tax position or existing '
+        + 'holdings - all of which change what suits you.';
+      vb.append(foot);
+      verdictHost.append(card('What this suggests', 'for your inputs', vb, ''));
+    };
+    paintVerdict();
+    form.addEventListener('input', paintVerdict);
     main.append(card('What the record suggests for your horizon', 'driven by your years', box,
       (hz.note || '') + ' ' + (hz.reading || ''), 'horizons.json'));
   }

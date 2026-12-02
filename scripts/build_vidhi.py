@@ -38,7 +38,7 @@ def main():
                 "beats_nifty_5y":bool(f.get("beats_nifty_5y")),
                 "beats_nifty_10y":bool(f.get("beats_nifty_10y")),"years":f.get("years")}
                 for _,f in scored[:8]]
-    payload={"updated":pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),"shortlists":out,
+    payload={"updated":__import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),"shortlists":out,
       "note":("Options that match your horizon and risk, ranked on their own past record. Nothing here "
               "is a recommendation to buy or sell."),
       "method":("Ranked on 3 or 5-year return by horizon, with a bonus for beating the Nifty over 5 "

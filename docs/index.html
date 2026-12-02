@@ -643,8 +643,7 @@ const SECTIONS = [
   ['Commodities', 'commodities', 'Funds & the world'],
   ['History', 'history', 'Does any of it work'], ['Charges', 'charges', 'Does any of it work'],
   ['Learn', 'learn', 'Does any of it work'], ['Portfolio', 'portfolio', 'Does any of it work'],
-  ['Vidhi AI', 'planner', 'Which stock'],
-  ['SIP planner', 'sip', 'Does any of it work'],
+  ['SIP planner', 'planner', 'Which stock'],
   ['Corrections', 'corrections', 'Does any of it work'],
   ['Dividends', 'dividends', "Who's moving"],
   ['Astrology', 'astro', 'Funds & the world'],
@@ -5391,7 +5390,7 @@ applyLevel();
   const b = document.createElement('button');
   b.id = 'vidhiFab';
   b.type = 'button';
-  b.setAttribute('aria-label', 'Open Vidhi AI, the investment planner');
+  b.setAttribute('aria-label', 'Vidhi AI - jump to your SIP result');
   b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
     + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     + '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'
@@ -5399,6 +5398,15 @@ applyLevel();
     + '</svg>';
   b.addEventListener('click', () => { location.hash = '#/planner'; });
   document.body.appendChild(b);
+
+  // It belongs to the planner only. Showing it on every page turned a shortcut into furniture,
+  // and a button that is always there stops meaning anything.
+  const syncFab = () => {
+    const onPlanner = /^#\/(planner|sip)\b/.test(location.hash || '');
+    b.style.display = onPlanner ? 'flex' : 'none';
+  };
+  window.addEventListener('hashchange', syncFab);
+  syncFab();
 })();
 // first visit only - the flag is written when the tour is closed or skipped
 setTimeout(() => { if (!tourDone()) showTour(0); }, 900);

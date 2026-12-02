@@ -1753,6 +1753,16 @@ async function renderPlanner(main){
     + 'background:var(--card);color:inherit;font:inherit;font-size:13px">'
     + '<option value="1">Daily</option><option value="7">Weekly</option>'
     + '<option value="30" selected>Monthly</option><option value="365">Yearly</option></select></label>'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">I know</span>'
+    + '<select id="plMode" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px">'
+    + '<option value="amount" selected>My amount - what will I get?</option>'
+    + '<option value="goal">My goal - what should I save?</option></select></label>'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">Target amount</span>'
+    + '<input id="plGoalAmt" type="number" min="1000" step="10000" value="1000000" style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px"></label>'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">Step up each year</span>'
+    + '<select id="plStep" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px">'
+    + '<option value="0" selected>No step-up</option><option value="5">5% a year</option>'
+    + '<option value="10">10% a year</option><option value="15">15% a year</option></select></label>'
     + '<label><span class="sub" style="display:block;margin-bottom:4px">Risk you can take</span>'
     + '<select id="plRisk" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);'
     + 'background:var(--card);color:inherit;font:inherit;font-size:13px">'
@@ -1777,31 +1787,81 @@ async function renderPlanner(main){
     const days = Number($('#plFreq').value) || 30;
     const perYear = Math.round(365 / days);
     const total = amt * perYear * years;
+    const mode = ($('#plMode') && $('#plMode').value) || 'amount';
+    const stepUp = Number(($('#plStep') && $('#plStep').value) || 0) / 100;
+    const infl = 0.05, taxRate = 0.125;
+
+    const fvAt = (rate, contribution) => {
+      const i = rate / 100 / perYear, n = perYear * years;
+      if (!i) return contribution * n;
+      if (!stepUp) return contribution * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+      let v = 0, a = contribution, m = Math.pow(1 + i, perYear);
+      for (let y = 0; y < years; y++){ v = v * m + a * ((m - 1) / i) * (1 + i); a *= (1 + stepUp); }
+      return v;
+    };
 
     out.innerHTML = '';
+
+    if (mode === 'goal'){
+      const gEl = $('#plGoalAmt');
+      const goal = Math.max(1000, Number(gEl && gEl.value) || 1000000);
+      const need = [8, 10, 12, 15].map(r => {
+        let lo = 1, hi = 1e8;
+        for (let k = 0; k < 60; k++){
+          const mid = (lo + hi) / 2;
+          if (fvAt(r, mid) < goal) lo = mid; else hi = mid;
+        }
+        return { rate: r, need: Math.ceil(lo / 10) * 10 };
+      });
+      const gb = document.createElement('div');
+      gb.append(makeTable(need, [
+        {k:'rate', label:'If it returns', r:1, html:v => v + '% a year'},
+        {k:'need', label:'Save each time', r:1, html:v => '\u20b9' + num(v)}
+      ], {limit:10, noSearch:true}));
+      const gp = document.createElement('p');
+      gp.style.cssText='margin:10px 0 0;line-height:1.65';
+      gp.textContent = 'To reach \u20b9' + num(goal) + ' in ' + years + ' years you need \u20b9'
+        + num(need[0].need) + ' at ' + need[0].rate + '% or \u20b9' + num(need[3].need)
+        + ' at ' + need[3].rate + ' - a ' + Math.round(need[0].need / need[3].need * 100 - 100)
+        + '% difference on the same goal.';
+      gb.append(gp);
+      out.append(card('What you need to save', 'working backwards from your goal', gb,
+        'Arithmetic on an assumed return. Illustrative, not a forecast.'));
+      return;
+    }
+
     const rows = [8, 10, 12, 15].map(r => {
-      const i = r / 100 / perYear;
-      const n = perYear * years;
-      const fv = i ? amt * ((Math.pow(1 + i, n) - 1) / i) * (1 + i) : amt * n;
-      return { rate: r, invested: total, value: Math.round(fv), gain: Math.round(fv - total) };
+      const v = fvAt(r, amt);
+      return { rate: r, invested: total, value: Math.round(v),
+               real: Math.round(v / Math.pow(1 + infl, years)),
+               afterTax: Math.round(v - Math.max(0, (v - total) * taxRate)) };
     });
     const tb = document.createElement('div');
     tb.append(makeTable(rows, [
       {k:'rate', label:'If it returns', r:1, html:v => v + '% a year'},
       {k:'invested', label:'You put in', r:1, html:v => '\u20b9' + num(v)},
       {k:'value', label:'Would become', r:1, html:v => '\u20b9' + num(v)},
-      {k:'gain', label:'Gain', r:1, html:v => '\u20b9' + num(v)}
+      {k:'real', label:"In today's money", r:1, html:v => '\u20b9' + num(v)},
+      {k:'afterTax', label:'After tax', r:1, html:v => '\u20b9' + num(v)}
     ], {limit:10, noSearch:true, csvName:'arthasaar-planner'}));
-    const lo = rows[0], hi = rows[rows.length - 1];
     const sp = document.createElement('p');
-    sp.style.cssText = 'margin:10px 0 0;line-height:1.65';
-    sp.textContent = 'The spread between ' + lo.rate + '% and ' + hi.rate + '% is \u20b9'
-      + num(hi.value - lo.value) + ' on the same contributions. That gap is the honest answer to '
-      + '"what will I get" - the return you assume decides most of it, and nobody knows it in advance.';
+    sp.style.cssText='margin:10px 0 0;line-height:1.65';
+    sp.textContent = 'The spread between 8% and 15% is \u20b9' + num(rows[3].value - rows[0].value)
+      + ' on the same contributions. "Today\u2019s money" discounts at 5% inflation; "after tax" '
+      + 'applies 12.5% long-term capital gains on the gain only.';
     tb.append(sp);
-    out.append(card('What it works out to', amt + ' every ' + (days===1?'day':days===7?'week':days===30?'month':'year'),
+    if (stepUp){
+      const s2 = document.createElement('p');
+      s2.style.cssText='margin:8px 0 0;line-height:1.65';
+      s2.textContent = 'With a ' + (stepUp*100).toFixed(0) + '% step-up the contributions rise each '
+        + 'year, which is how most real SIPs run as income grows.';
+      tb.append(s2);
+    }
+    out.append(card('What it works out to',
+      amt + ' every ' + (days===1?'day':days===7?'week':days===30?'month':'year'),
       tb, 'Arithmetic on an assumed return. Illustrative, not a forecast.'));
   };
+
   form.addEventListener('input', paint);
   setTimeout(paint, 0);
 

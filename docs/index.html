@@ -5676,6 +5676,96 @@ applyLevel();
   else setTimeout(go, 1500);
 })();
 
+// ---- Vidhi assistant: grounded answers, spoken aloud if the browser allows ----
+(function(){
+  const fab = document.createElement('button');
+  fab.id = 'askFab'; fab.type = 'button';
+  fab.setAttribute('aria-label', 'Ask Vidhi a question');
+  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
+    + 'stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 01-9 8.4 9 9 0 01-3.8-.8L3 21l1.9-5.2A8.4 8.4 0 0112 3a8.4 8.4 0 019 8.5z"/></svg>';
+  document.body.appendChild(fab);
+
+  const sh = document.createElement('div');
+  sh.id = 'askSheet';
+  sh.innerHTML = '<div id="askHead"><b style="font-size:15px">Ask Vidhi</b>'
+    + '<button id="askClose" aria-label="Close" style="width:34px;height:34px;border-radius:50%;'
+    + 'border:1px solid var(--line);background:var(--card);color:inherit;font-size:18px;cursor:pointer">'
+    + '&times;</button></div><div id="askLog"></div>'
+    + '<div id="askFoot"><input id="askIn" placeholder="Ask about the data, e.g. how did gold do?" '
+    + 'autocomplete="off"><button id="askMic" aria-label="Speak">&#127908;</button>'
+    + '<button id="askSend" aria-label="Send">&#10148;</button></div>';
+  document.body.appendChild(sh);
+
+  const log = sh.querySelector('#askLog');
+  const inp = sh.querySelector('#askIn');
+  const say = (txt, who, src) => {
+    const d = document.createElement('div');
+    d.className = who === 'q' ? 'askQ' : 'askA';
+    d.textContent = txt;
+    if (src && src.length){
+      const s = document.createElement('div'); s.className = 'askSrc';
+      s.textContent = 'from ' + src.slice(0, 4).join(', ');
+      d.appendChild(s);
+    }
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
+    return d;
+  };
+  const speak = (t) => {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      const u = new SpeechSynthesisUtterance(t.slice(0, 400));
+      u.lang = document.documentElement.lang || 'en-IN'; u.rate = 0.98;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (_) {}
+  };
+  const ask = async () => {
+    const q = inp.value.trim(); if (!q) return;
+    inp.value = ''; say(q, 'q');
+    const wait = say('\u2026', 'a');
+    try {
+      const r = await fetch('/api/ask', { method:'POST', headers:{'content-type':'application/json'},
+        body: JSON.stringify({ q }) });
+      const j = await r.json(); wait.remove();
+      if (j.answer){ say(j.answer, 'a', j.sources); speak(j.answer); }
+      else say(j.message || 'The assistant is not available right now.', 'a');
+    } catch (e) {
+      wait.remove(); say('Could not reach the assistant. The rest of the site still works.', 'a');
+    }
+  };
+  sh.querySelector('#askSend').addEventListener('click', ask);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+
+  const mic = sh.querySelector('#askMic');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  if (!SR) mic.style.display = 'none';
+  else mic.addEventListener('click', () => {
+    if (rec){ rec.stop(); return; }
+    rec = new SR(); rec.lang = document.documentElement.lang || 'en-IN';
+    rec.interimResults = false;
+    rec.onresult = e => { inp.value = e.results[0][0].transcript; rec = null; mic.classList.remove('live'); ask(); };
+    rec.onerror = () => { rec = null; mic.classList.remove('live'); };
+    rec.onend = () => mic.classList.remove('live');
+    mic.classList.add('live');
+    try { rec.start(); } catch (_) { rec = null; mic.classList.remove('live'); }
+  });
+
+  fab.addEventListener('click', () => {
+    sh.style.display = 'flex'; document.body.style.overflow = 'hidden';
+    setTimeout(() => inp.focus(), 60);
+  });
+  sh.querySelector('#askClose').addEventListener('click', () => {
+    sh.style.display = 'none'; document.body.style.overflow = '';
+    try { speechSynthesis.cancel(); } catch (_) {}
+  });
+
+  const sync = () => {
+    const on = /^#\/(planner|sip)\b/.test(location.hash || '');
+    fab.style.display = on ? 'flex' : 'none';
+  };
+  window.addEventListener('hashchange', sync); sync();
+})();
+
 // Floating way into the planner from any page.
 (function(){
   if (document.getElementById('vidhiFab')) return;

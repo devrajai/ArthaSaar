@@ -10,7 +10,10 @@ def main():
         try: d=pd.read_parquet(f, columns=["date","close"])
         except Exception: continue
         if len(d)<500: continue
-        d=d.dropna().sort_values("date"); d["m"]=d["date"].str[:7]
+        d=d.dropna().sort_values("date")
+        d["date"]=pd.to_datetime(d["date"], errors="coerce").dt.strftime("%Y-%m-%d")
+        d=d.dropna(subset=["date"])
+        d["m"]=d["date"].str[:7]
         last=d.groupby("m").tail(1)
         me[f.split("/")[-1].replace(".parquet","")]={r.m:float(r.close) for r in last.itertuples()}
     months=sorted({m for v in me.values() for m in v})
@@ -49,7 +52,7 @@ def main():
             yrs=run/12
             res[f"low volatility, bottom {tn}"]={"months":run,"ret":round((eq-1)*100,1),
               "cagr":round((eq**(1/yr))-1,1)*100 if False else round((eq**(1/yrs)-1)*100,1) if eq>0 else None}
-    out={"updated":pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),"results":res,
+    out={"updated":__import__("datetime").datetime.now(__import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),"results":res,
          "universe":len(me),"months":len(months),"from":months[0],"to":months[-1],
          "note":("Cross-sectional tests on the per-stock daily archive: rank every stock each month, "
                  "hold the top or bottom slice for one month, repeat."),

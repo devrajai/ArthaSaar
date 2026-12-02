@@ -624,31 +624,47 @@ function autoCols(records, max){
 
 /* ---------- sections ---------- */
 const SECTIONS = [
-  ['Overview', 'overview', 'What happened'], ['Market', 'market', 'What happened'],
-  ['Indices', 'indices', 'What happened'], ['Breadth', 'breadth', 'What happened'],
-  ['IPOs', 'ipo', "What's coming"],
-  ['Surveillance', 'watchlists', "What's coming"], ['Screener', 'stocks', 'Which stock'],
-  ['Sectors', 'sectors', 'Which stock'], ['Rel. strength', 'rs', 'Which stock'],
-  ['Levels', 'levels', 'Which stock'], ['Patterns', 'patterns', 'Which stock'],
-  ['Gaps', 'gaps', 'Which stock'], ['Seasonality', 'seasonality', 'Which stock'],
+  // TODAY - what a reader opens every morning. These come first because they answer "what is
+  // happening now", and everything below answers "what should I know" or "does any of it work".
+  ['Overview', 'overview', 'Today'], ['Market', 'market', 'Today'],
+  ['F&O', 'fno', 'Today'], ['News', 'news', 'Today'],
+  ['Screener', 'stocks', 'Today'], ['SIP planner', 'planner', 'Today'],
+
+  // WHAT CHANGED - the story behind today's numbers
+  ['Indices', 'indices', 'What changed'], ['Breadth', 'breadth', 'What changed'],
+  ['Sectors', 'sectors', 'What changed'], ['Rel. strength', 'rs', 'What changed'],
+  ['Correlation', 'correlation', 'What changed'],
+
+  // LEVELS AND PATTERNS - used when setting something up, not daily
+  ['Levels', 'levels', 'Levels & patterns'], ['Patterns', 'patterns', 'Levels & patterns'],
+  ['Gaps', 'gaps', 'Levels & patterns'], ['Seasonality', 'seasonality', 'Levels & patterns'],
+  ['Forecast', 'forecast', 'Levels & patterns'],
+
+  // MONEY AND HOLDINGS
+  ['Portfolio', 'portfolio', 'Money'], ['Mutual Funds', 'mf', 'Money'],
+  ['ETFs', 'etf', 'Money'], ['Dividends', 'dividends', 'Money'],
+  ['Commodities', 'commodities', 'Money'],
+
+  // THE WIDER WORLD
+  ['Global', 'global', 'The world'], ['Economy', 'economy', 'The world'],
+  ['Crypto', 'crypto', 'The world'], ['Astrology', 'astro', 'The world'],
+
+  // WHO IS MOVING
+  ['Deals', 'deals', "Who's moving"], ['Promoter', 'insider', "Who's moving"],
+  ['Regulator', 'sebi', "Who's moving"], ['IPOs', 'ipo', "Who's moving"],
+  ['Surveillance', 'watchlists', "Who's moving"],
+
+  // DOES ANY OF IT WORK - the research section, deliberately last
   ['What survived', 'findings', 'Does any of it work'],
   ['Cross-sectional', 'xsec', 'Does any of it work'],
   ['Experiment Lab', 'experiments', 'Does any of it work'],
   ['Rule tests', 'rules', 'Does any of it work'],
-  ['Correlation', 'correlation', 'Levels & derivatives'], ['F&O', 'fno', 'Levels & derivatives'],
-  ['Forecast', 'forecast', 'Levels & derivatives'], ['Deals', 'deals', "Who's moving"],
-  ['Promoter', 'insider', "Who's moving"], ['Regulator', 'sebi', "Who's moving"],
-  ['Mutual Funds', 'mf', 'Funds & the world'], ['ETFs', 'etf', 'Funds & the world'],
-  ['Global', 'global', 'Funds & the world'], ['Economy', 'economy', 'Funds & the world'],
-  ['Crypto', 'crypto', 'Funds & the world'],
-  ['Commodities', 'commodities', 'Funds & the world'],
-  ['History', 'history', 'Does any of it work'], ['Charges', 'charges', 'Does any of it work'],
-  ['Learn', 'learn', 'Does any of it work'], ['Portfolio', 'portfolio', 'Does any of it work'],
-  ['SIP planner', 'planner', 'Which stock'],
-  ['Corrections', 'corrections', 'Does any of it work'],
-  ['Dividends', 'dividends', "Who's moving"],
-  ['Astrology', 'astro', 'Funds & the world'],
-  ['Backtester', 'backtest', 'Does any of it work']
+  ['History', 'history', 'Does any of it work'],
+  ['Backtester', 'backtest', 'Does any of it work'],
+
+  // REFERENCE - read once, not often
+  ['Learn', 'learn', 'Reference'], ['Charges', 'charges', 'Reference'],
+  ['Corrections', 'corrections', 'Reference']
 ];
 
 /* =====================================================================================
@@ -5656,9 +5672,11 @@ applyLevel();
 // Warm the files the first screen and the most-used tabs need, once the browser is idle. A tab
 // switch then reads from memory instead of waiting on a round trip. Nothing here blocks paint.
 (function(){
-  const WARM = ['data.json','indices.json','breadth.json','history.json','screener.json',
-                'planner.json','horizons.json','vidhi.json','compare_pool.json','sip_engine.json',
-                'news_feed.json','findings.json','rule_920.json','rule_220.json','vix_bands.json'];
+  // Only the small files the first screen and the daily tabs need. The heavy ones - rule_220 at
+  // 154KB, compare_pool at 113KB, sip_engine at 79KB - used to be in this list and competed with
+  // the first paint for bandwidth. They load when their tab is opened instead.
+  const WARM = ['data.json','indices.json','breadth.json','news_feed.json','planner.json',
+                'findings.json','vix_bands.json'];
   const go = () => {
     let i = 0;
     const next = () => {

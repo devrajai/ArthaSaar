@@ -24,7 +24,9 @@
  */
 
 const FILES = [
-  'planner.json', 'horizons.json', 'vidhi.json', 'xsec.json', 'findings.json',
+  // vidhi.json is deliberately absent: it holds fund shortlists matched to a horizon and a risk
+  // level, and a shortlist matched to a person is a product recommendation however it is labelled.
+  'planner.json', 'horizons.json', 'xsec.json', 'findings.json',
   'vix_bands.json', 'pcr_ema.json', 'rsi_backtest.json', 'rule_920.json',
   'rule_220.json', 'rule_btst.json', 'dollar_links.json', 'seasonality_test.json',
 ];

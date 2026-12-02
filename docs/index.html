@@ -658,9 +658,10 @@ function autoCols(records, max){
 
 /* ---------- sections ---------- */
 const SECTIONS = [
-  // TODAY - what you open in the morning
-  ['Overview', 'overview', 'Today'], ['News', 'news', 'Today'],
-  ['Economy', 'economy', 'Today'], ['Data health', 'howitworks', 'Today'],
+  // TODAY - what you open in the morning. News and Data health removed: news is a feed
+  // you check elsewhere, and data health is housekeeping that belongs on the About screen,
+  // not in the menu you scan every day.
+  ['Overview', 'overview', 'Today'],
   ['Market', 'market', 'Today'], ['Screener', 'stocks', 'Today'], ['F&O', 'fno', 'Today'],
 
   // WHAT CHANGED
@@ -673,6 +674,7 @@ const SECTIONS = [
   ['Gaps', 'gaps', 'Levels & patterns'], ['Seasonality', 'seasonality', 'Levels & patterns'],
 
   // THE WORLD
+  ['Economy', 'economy', 'The world'],
   ['Global', 'global', 'The world'], ['Crypto', 'crypto', 'The world'],
 
   // MONEY

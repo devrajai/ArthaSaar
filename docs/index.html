@@ -1763,6 +1763,14 @@ async function renderPlanner(main){
     + '<select id="plStep" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px">'
     + '<option value="0" selected>No step-up</option><option value="5">5% a year</option>'
     + '<option value="10">10% a year</option><option value="15">15% a year</option></select></label>'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">Expenses</span>'
+    + '<select id="plExp" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px">'
+    + '<option value="0" selected>Direct plan (0.3% a year)</option>'
+    + '<option value="1">Regular plan (+1% a year)</option></select></label>'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">Target is in</span>'
+    + '<select id="plGoalBasis" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px">'
+    + '<option value="today" selected>Today\u2019s money</option>'
+    + '<option value="future">Future rupees</option></select></label>'
     + '<label><span class="sub" style="display:block;margin-bottom:4px">Risk you can take</span>'
     + '<select id="plRisk" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);'
     + 'background:var(--card);color:inherit;font:inherit;font-size:13px">'
@@ -1789,10 +1797,13 @@ async function renderPlanner(main){
     const total = amt * perYear * years;
     const mode = ($('#plMode') && $('#plMode').value) || 'amount';
     const stepUp = Number(($('#plStep') && $('#plStep').value) || 0) / 100;
+    const expense = Number(($('#plExp') && $('#plExp').value) || 0) / 100;
+    const basis = ($('#plGoalBasis') && $('#plGoalBasis').value) || 'today';
     const infl = 0.05, taxRate = 0.125;
 
     const fvAt = (rate, contribution) => {
-      const i = rate / 100 / perYear, n = perYear * years;
+      const net = rate - expense;
+      const i = net / 100 / perYear, n = perYear * years;
       if (!i) return contribution * n;
       if (!stepUp) return contribution * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
       let v = 0, a = contribution, m = Math.pow(1 + i, perYear);
@@ -1804,10 +1815,11 @@ async function renderPlanner(main){
 
     if (mode === 'goal'){
       const gEl = $('#plGoalAmt');
-      const goal = Math.max(1000, Number(gEl && gEl.value) || 1000000);
+      let goal = Math.max(1000, Number(gEl && gEl.value) || 1000000);
+      if (basis === 'today') goal = goal * Math.pow(1 + infl, years);
       const need = [8, 10, 12, 15].map(r => {
-        let lo = 1, hi = 1e8;
-        for (let k = 0; k < 60; k++){
+        let lo = 1, hi = 1e9;
+        for (let k = 0; k < 70; k++){
           const mid = (lo + hi) / 2;
           if (fvAt(r, mid) < goal) lo = mid; else hi = mid;
         }
@@ -1820,10 +1832,14 @@ async function renderPlanner(main){
       ], {limit:10, noSearch:true}));
       const gp = document.createElement('p');
       gp.style.cssText='margin:10px 0 0;line-height:1.65';
-      gp.textContent = 'To reach \u20b9' + num(goal) + ' in ' + years + ' years you need \u20b9'
-        + num(need[0].need) + ' at ' + need[0].rate + '% or \u20b9' + num(need[3].need)
-        + ' at ' + need[3].rate + ' - a ' + Math.round(need[0].need / need[3].need * 100 - 100)
-        + '% difference on the same goal.';
+      gp.textContent = (basis === 'today'
+          ? 'Your target in today\u2019s money is \u20b9' + num(Math.round(goal))
+            + ' in ' + years + ' years, after 5% inflation. '
+          : 'Target \u20b9' + num(Math.round(goal)) + '. ')
+        + 'You need \u20b9' + num(need[0].need) + ' at ' + need[0].rate + '% or \u20b9'
+        + num(need[3].need) + ' at ' + need[3].rate + ' - a '
+        + Math.round(need[0].need / need[3].need * 100 - 100) + '% difference on the same goal.'
+        + (expense ? ' Expenses of ' + (expense*100).toFixed(1) + '% a year are already deducted.' : '');
       gb.append(gp);
       out.append(card('What you need to save', 'working backwards from your goal', gb,
         'Arithmetic on an assumed return. Illustrative, not a forecast.'));
@@ -1848,15 +1864,10 @@ async function renderPlanner(main){
     sp.style.cssText='margin:10px 0 0;line-height:1.65';
     sp.textContent = 'The spread between 8% and 15% is \u20b9' + num(rows[3].value - rows[0].value)
       + ' on the same contributions. "Today\u2019s money" discounts at 5% inflation; "after tax" '
-      + 'applies 12.5% long-term capital gains on the gain only.';
+      + 'applies 12.5% long-term capital gains on the gain only.'
+      + (expense ? ' Expenses of ' + (expense*100).toFixed(1) + '% a year are deducted before the '
+        + 'return is applied - that is roughly what a regular plan costs against a direct one.' : '');
     tb.append(sp);
-    if (stepUp){
-      const s2 = document.createElement('p');
-      s2.style.cssText='margin:8px 0 0;line-height:1.65';
-      s2.textContent = 'With a ' + (stepUp*100).toFixed(0) + '% step-up the contributions rise each '
-        + 'year, which is how most real SIPs run as income grows.';
-      tb.append(s2);
-    }
     out.append(card('What it works out to',
       amt + ' every ' + (days===1?'day':days===7?'week':days===30?'month':'year'),
       tb, 'Arithmetic on an assumed return. Illustrative, not a forecast.'));
@@ -2166,6 +2177,85 @@ async function renderPlanner(main){
     sh.addEventListener('input', paintSip);
     sh.addEventListener('change', paintSip);
   }
+
+  // ---- withdrawal: the mirror question ----
+  const wb = document.createElement('div');
+  wb.innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">Corpus</span>'
+    + '<input id="swCorpus" type="number" min="100000" step="100000" value="10000000" '
+    + 'style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:var(--card);color:inherit;font:inherit;font-size:13px"></label>'
+    + '<label><span class="sub" style="display:block;margin-bottom:4px">Take out monthly</span>'
+    + '<input id="swTake" type="number" min="1000" step="1000" value="50000" '
+    + 'style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:var(--card);color:inherit;font:inherit;font-size:13px"></label></div>';
+  main.append(card('How long will it last?', 'the withdrawal question', wb,
+    'The same arithmetic running the other way. Taking money out during a fall hurts more than the '
+    + 'same fall while contributing, because the units you sell never come back.'));
+
+  const wres = document.createElement('div');
+  main.append(wres);
+  const paintSw = () => {
+    const corpus = Math.max(100000, Number(($('#swCorpus')||{}).value) || 10000000);
+    const take = Math.max(1000, Number(($('#swTake')||{}).value) || 50000);
+    const rows = [6, 7, 8, 10].map(r => {
+      let bal = corpus, m = 0;
+      const i = r / 100 / 12;
+      while (bal > 0 && m < 720){ bal = bal * (1 + i) - take; m++; }
+      return { rate: r, years: Math.floor(m / 12), months: m % 12, left: Math.max(0, Math.round(bal)) };
+    });
+    wres.innerHTML = '';
+    const t = document.createElement('div');
+    t.append(makeTable(rows, [
+      {k:'rate', label:'If it earns', r:1, html:v => v + '% a year'},
+      {k:'years', label:'Lasts', r:1, html:v => v + ' yr'},
+      {k:'months', label:'and', r:1, html:v => v + ' mo'},
+      {k:'left', label:'Left after 60 years', r:1, html:v => '\u20b9' + num(v)}
+    ], {limit:10, noSearch:true, csvName:'arthasaar-swp'}));
+    const note = document.createElement('p');
+    note.style.cssText='margin:10px 0 0;line-height:1.65';
+    note.textContent = 'Withdrawing \u20b9' + num(take) + ' a month from \u20b9' + num(corpus)
+      + ' is ' + (take * 12 / corpus * 100).toFixed(1) + '% a year. At 8% it lasts '
+      + rows[2].years + ' years; at 6% it lasts ' + rows[0].years
+      + '. That gap is the whole retirement problem - a 2% difference in return changes how long the '
+      + 'money lives by years.';
+    t.append(note);
+    wres.append(card('How long the money lasts', 'at four assumed returns', t,
+      'Inflation is not deducted, so these are nominal years. A real-terms version would be shorter.'));
+  };
+  wb.addEventListener('input', paintSw);
+  setTimeout(paintSw, 0);
+
+  // ---- what the extra tests found ----
+  try {
+    J('vidhi_extra.json').then(x => {
+      if (!x) return;
+      const eb = document.createElement('div');
+      const parts = [];
+      if (x.success_5y_50){
+        const s5 = x.success_5y_50;
+        parts.push('<p style="margin:0 0 10px;line-height:1.65"><b>' + s5.hit + ' of ' + s5.starts
+          + ' five-year windows</b> gained 50% or more (' + s5.rate + '%). The worst still ended at '
+          + '+' + s5.worst_shortfall + '% - so even the weakest start made money over five years.</p>');
+      }
+      if (x.rebalance){
+        const r = x.rebalance;
+        parts.push('<p style="margin:0 0 10px;line-height:1.65">A 50/50 equity and gold mix, '
+          + 'rebalanced once a year, returned <b>' + r.rebalanced + '%</b> against <b>' + r.drifted
+          + '%</b> left to drift. Equity alone made ' + r.equity_only + '%, gold alone '
+          + r.gold_only + '%.</p>');
+        parts.push('<p style="margin:0 0 10px;line-height:1.65">Rebalancing added '
+          + (r.rebalanced - r.drifted).toFixed(1) + ' points, because it sells what has run and buys '
+          + 'what has lagged - the opposite of what feels natural.</p>');
+      }
+      if (x.sip_day && x.sip_day.note){
+        parts.push('<p style="margin:0;line-height:1.65;color:var(--dim)">' + x.sip_day.note + '</p>');
+      }
+      eb.innerHTML = parts.join('');
+      main.append(card('Two things the data says', 'measured, not asserted', eb, ''));
+    }).catch(() => {});
+  } catch (_) {}
 
   // ---- asset class record ----
   if (d.assets){

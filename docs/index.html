@@ -1927,6 +1927,80 @@ async function renderPlanner(main){
     main.append(card('How to read the list', 'read this', gb, ''));
   }
 
+  // ---- SIP into one chosen instrument ----
+  let se = null;
+  try { se = await J('sip_engine.json'); } catch (_) {}
+  if (se && se.rows){
+    const sh = document.createElement('div');
+    const names = se.rows.map(r => r.symbol).sort();
+    sh.innerHTML =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+      + '<label style="grid-column:1/-1"><span class="sub" style="display:block;margin-bottom:4px">'
+      + 'Pick one instrument</span>'
+      + '<input id="siPick" list="siList" placeholder="Type a name, e.g. RELIANCE, Gold" '
+      + 'style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid var(--line);'
+      + 'background:var(--card);color:inherit;font:inherit;font-size:13px">'
+      + '<datalist id="siList">' + names.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist>'
+      + '</label>'
+      + '<label><span class="sub" style="display:block;margin-bottom:4px">Amount each time</span>'
+      + '<input id="siAmt" type="number" min="10" step="10" value="1000" style="width:100%;box-sizing:border-box;'
+      + 'padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;'
+      + 'font:inherit;font-size:13px"></label>'
+      + '<label><span class="sub" style="display:block;margin-bottom:4px">How often</span>'
+      + '<select id="siFreq" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);'
+      + 'background:var(--card);color:inherit;font:inherit;font-size:13px">'
+      + '<option value="daily">Daily</option><option value="weekly">Weekly</option>'
+      + '<option value="monthly" selected>Monthly</option><option value="yearly">Yearly</option>'
+      + '</select></label></div>'
+      + '<p class="sub" style="margin:10px 0 0">Any amount from \u20b910 upward. '
+      + names.length + ' instruments, each with up to ten years of history.</p>';
+    main.append(card('What would my SIP have become?', 'one instrument at a time', sh, ''));
+
+    const res = document.createElement('div');
+    main.append(res);
+
+    const paintSip = () => {
+      const want = ($('#siPick').value || '').trim().toUpperCase();
+      const amt = Math.max(10, Number($('#siAmt').value) || 10);
+      const freq = $('#siFreq').value || 'monthly';
+      res.innerHTML = '';
+      if (!want) return;
+      const hit = se.rows.find(r => r.symbol.toUpperCase() === want)
+        || se.rows.find(r => r.symbol.toUpperCase().includes(want));
+      if (!hit){
+        const p0 = document.createElement('p'); p0.className = 'sub';
+        p0.textContent = 'No instrument called "' + want + '" in the ' + se.rows.length
+          + ' this site holds history for.';
+        res.append(card('Not found', 'try another name', p0, '')); return;
+      }
+      const m = (hit.mult || {})[freq];
+      if (!m) return;
+      const value = Math.round(amt * m.mult);
+      const invested = amt * m.periods;
+      const gain = value - invested;
+      const rb = document.createElement('div');
+      rb.append(tiles([
+        [freq.charAt(0).toUpperCase() + freq.slice(1) + ' \u20b9' + num(amt),
+         '\u20b9' + num(value), 'worth today'],
+        ['You put in', '\u20b9' + num(invested), m.periods + ' contributions'],
+        ['Gain', '\u20b9' + num(gain), (gain >= 0 ? '+' : '') + Math.round(gain / invested * 100) + '%'],
+        ['Worst it fell below', m.worst_vs_invested + '%', 'vs money invested']
+      ]));
+      const rp = document.createElement('p');
+      rp.style.cssText = 'margin:10px 0 0;line-height:1.65';
+      rp.textContent = hit.symbol + ' from ' + hit.from + ' to ' + hit.to + ' (' + hit.points
+        + ' points). Buy-and-hold over the same span returned ' + (hit.total_return ?? 0)
+        + '%. A SIP and a lump sum are different questions, and the SIP usually wins in a market that '
+        + 'fell early and rose later.';
+      rb.append(rp);
+      res.append(card(hit.symbol + ' \u2014 what your SIP would be worth', freq + ', ten years',
+        rb, 'Past performance, not a forecast. The multiplier is computed from actual prices; '
+        + (se.caveat || ''), 'sip_engine.json'));
+    };
+    sh.addEventListener('input', paintSip);
+    sh.addEventListener('change', paintSip);
+  }
+
   // ---- asset class record ----
   if (d.assets){
     const ab = document.createElement('div');

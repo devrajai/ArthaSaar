@@ -63,12 +63,38 @@ def token() -> str | None:
     return None
 
 
+# Variables GitHub sets on every run. Everything else in the environment came from a secret or a
+# variable the repository defines, so anything outside this list is worth naming.
+GITHUB_BUILTIN = {
+    "CI", "HOME", "PATH", "SHELL", "USER", "LANG", "TERM", "PWD", "HOSTNAME", "SHLVL", "OLDPWD",
+    "GITHUB_ACTIONS", "GITHUB_WORKSPACE", "GITHUB_REPOSITORY", "GITHUB_SHA", "GITHUB_REF",
+    "GITHUB_HEAD_REF", "GITHUB_BASE_REF", "GITHUB_EVENT_NAME", "GITHUB_EVENT_PATH",
+    "GITHUB_ACTOR", "GITHUB_JOB", "GITHUB_RUN_ID", "GITHUB_RUN_NUMBER", "GITHUB_RUN_ATTEMPT",
+    "GITHUB_WORKFLOW", "GITHUB_API_URL", "GITHUB_GRAPHQL_URL", "GITHUB_SERVER_URL",
+    "GITHUB_OUTPUT", "GITHUB_ENV", "GITHUB_PATH", "GITHUB_STEP_SUMMARY", "GITHUB_TOKEN",
+    "GITHUB_STATE", "GITHUB_ACTION", "GITHUB_ACTOR_ID", "GITHUB_REPOSITORY_ID",
+    "GITHUB_REPOSITORY_OWNER", "GITHUB_REPOSITORY_OWNER_ID", "GITHUB_RETENTION_DAYS",
+    "RUNNER_OS", "RUNNER_ARCH", "RUNNER_NAME", "RUNNER_TEMP", "RUNNER_TOOL_CACHE",
+    "RUNNER_WORKSPACE", "RUNNER_ENVIRONMENT", "RUNNER_TRACKING_ID", "RUNNER_PERFLOG",
+    "RUNNER_DEBUG", "ACTIONS_RUNNER_ACTION_ARCHIVE_CACHE", "ACTIONS_CACHE_URL",
+    "ACTIONS_RUNTIME_URL", "ACTIONS_RUNTIME_TOKEN", "ACTIONS_RESULTS_URL", "ACTIONS_ID_TOKEN_REQUEST_URL",
+    "ACTIONS_ID_TOKEN_REQUEST_TOKEN", "ACTIONS_STEP_DEBUG", "ImageOS", "ImageVersion",
+}
+
+
 def present_names() -> list[str]:
-    """Which secret-like variables exist at all. Names only - never a value."""
+    """Every variable that is not one GitHub sets itself. Names only - never a value.
+
+    Dumping the names is safe and it is the only way to answer 'did the secret arrive at all'
+    when the workflow has no permission to list repository secrets.
+    """
     out = []
-    for k in os.environ:
-        if ("HF" in k.upper() or "HUGGING" in k.upper()) and os.environ.get(k, "").strip():
-            out.append(k)
+    for k, v in os.environ.items():
+        if k in GITHUB_BUILTIN:
+            continue
+        if not str(v).strip():
+            continue
+        out.append(k)
     return sorted(out)
 
 
@@ -84,7 +110,7 @@ def main() -> int:
         print("No Hugging Face token found under any of these names:")
         print("  " + ", ".join(NAMES))
         if found:
-            print("Variables that do exist and look related (names only): " + ", ".join(found))
+            print("Variables that do exist (names only, no values): " + ", ".join(found))
             print("Rename one of those to HF_TOKEN, or add the token as a repository secret "
                   "named HF_TOKEN.")
         else:

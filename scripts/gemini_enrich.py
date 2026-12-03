@@ -305,6 +305,10 @@ def main() -> int:
             continue
         txt = call(prompt, key, candidates=models)
         if not txt:
+            # say so. Silence here looked like "nothing to do" when it was actually every call
+            # failing, which is the same trap that hid the missing requests module earlier.
+            print(f"  [{i}] {ident}: no answer from any model")
+            time.sleep(3)
             continue
         if txt.strip() == "TOO_THIN":
             print(f"  [{i}] {ident}: model declined, too thin")
@@ -320,7 +324,7 @@ def main() -> int:
         done[ident] = txt
         made += 1
         print(f"  [{i}] {ident}: ok")
-        time.sleep(1.2)
+        time.sleep(4.5)   # free tier is roughly 15 requests a minute
 
     if args.dry_run:
         print("\ndry run - nothing written")

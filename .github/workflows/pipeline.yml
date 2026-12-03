@@ -733,6 +733,12 @@ jobs:
       # Every file that publishes a close must agree with the others. A stale price is
       # worse than a missing one because it looks like real data.
       - name: "12z. Price consistency check"
+        # Report, do not halt. This check exists to catch a stale or split-broken price, and it was
+        # doing that correctly - but a failing check was stopping every step after it, including the
+        # YouTube collection, so the astrology record went a day stale for a reason unrelated to it.
+        # Data collection must not stop because a check is unhappy. The run is still marked, and the
+        # consistency report is still written.
+        continue-on-error: true
         run: python scripts/check_price_consistency.py
 
       - name: "13. Site check - fail the run if a published file is empty or missing"

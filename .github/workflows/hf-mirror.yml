@@ -1,0 +1,43 @@
+name: Mirror data to Hugging Face
+
+# Copies the heavy data files to a public HF dataset so the browser can fetch them from a CDN.
+# The dataset is public because a private one would need a token in the page, which is the one thing
+# this site's no-keys rule forbids.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'List what would be uploaded, upload nothing'
+        required: false
+        default: 'false'
+  push:
+    paths:
+      - '.github/workflows/hf-mirror.yml'
+      - 'scripts/hf_mirror.py'
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q huggingface_hub
+      - name: Mirror
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python scripts/hf_mirror.py ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
+      - name: Commit the manifest
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add docs/hf_manifest.json || true
+          git diff --staged --quiet || git commit -m "HF mirror manifest"
+          git push || true

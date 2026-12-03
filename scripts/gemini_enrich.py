@@ -45,6 +45,31 @@ from pathlib import Path
 OUT = "docs/explanations.json"
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={k}"
+LIST = "https://generativelanguage.googleapis.com/v1beta/models?key={k}"
+
+
+def discover(key: str) -> list[str]:
+    """Ask the API which models this key can actually call.
+
+    Hard-coding a model name is how the first run failed with a 404: the name I used does not exist
+    for this key. The list endpoint answers the question directly, and it also survives Google
+    renaming or retiring a model, which they do.
+    """
+    try:
+        with urllib.request.urlopen(LIST.format(k=key), timeout=30) as r:
+            j = json.loads(r.read())
+    except Exception as e:
+        print(f"  could not list models: {type(e).__name__} {getattr(e, 'code', '')}")
+        return []
+    names = []
+    for m in j.get("models") or []:
+        methods = m.get("supportedGenerationMethods") or []
+        if "generateContent" not in methods:
+            continue
+        names.append(m.get("name", "").replace("models/", ""))
+    # prefer flash: cheapest and fastest, which matters when the free tier has a daily cap
+    names.sort(key=lambda n: (0 if "flash" in n else 1 if "pro" in n else 2, len(n)))
+    return names
 
 SYSTEM = """You write short explanations for a free Indian market research site.
 
@@ -109,6 +134,18 @@ def main() -> int:
     if not key:
         print("GEMINI_API_KEY is not set. Add it as a repository secret, or export it locally.")
         return 1
+
+    models = discover(key)
+    if models:
+        print(f"models available to this key: {', '.join(models[:5])}")
+        chosen = models[0]
+        if MODEL not in models:
+            print(f"  {MODEL} is not in the list, using {chosen}")
+            globals()["MODEL"] = chosen
+        else:
+            print(f"  using {MODEL}")
+    else:
+        print(f"  no model list, falling back to {MODEL}")
 
     # collect the things worth explaining, with their real figures
     items = []

@@ -67,8 +67,14 @@ def discover(key: str) -> list[str]:
         if "generateContent" not in methods:
             continue
         names.append(m.get("name", "").replace("models/", ""))
-    # prefer flash: cheapest and fastest, which matters when the free tier has a daily cap
-    names.sort(key=lambda n: (0 if "flash" in n else 1 if "pro" in n else 2, len(n)))
+    # Prefer the NEWEST model. Google retires old ones for new users - gemini-2.5-flash answered 404
+    # saying it is no longer available - so picking the shortest name or the oldest version is a
+    # trap. Version number first, then flash over pro because flash is cheaper against a daily cap.
+    def key(n):
+        m = re.search(r"(\d+)\.(\d+)", n)
+        ver = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+        return (-ver[0], -ver[1], 0 if "flash" in n else 1, len(n))
+    names.sort(key=key)
     return names
 
 SYSTEM = """You write short explanations for a free Indian market research site.
@@ -89,13 +95,29 @@ def numbers_in(text: str) -> set[str]:
     return set(re.findall(r"-?\d+(?:\.\d+)?", text))
 
 
-def call(prompt: str, key: str, retries: int = 2) -> str | None:
+WORKING = None  # set once a model answers, so the rest of the run reuses it
+
+
+def call(prompt: str, key: str, retries: int = 2, candidates: list[str] | None = None) -> str | None:
+    global WORKING
+    order = [WORKING] if WORKING else (candidates or [MODEL])
+    for m in order:
+        r = _call_model(prompt, key, m, retries)
+        if r is not None:
+            WORKING = m
+            return r
+        if r is None and m == (order[0] if order else None):
+            continue
+    return None
+
+
+def _call_model(prompt: str, key: str, model: str, retries: int = 2) -> str | None:
     body = json.dumps({
         "systemInstruction": {"parts": [{"text": SYSTEM}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.2, "maxOutputTokens": 300},
     }).encode()
-    url = ENDPOINT.format(m=MODEL, k=key)
+    url = ENDPOINT.format(m=model, k=key)
     for attempt in range(retries + 1):
         try:
             req = urllib.request.Request(url, data=body,
@@ -117,8 +139,7 @@ def call(prompt: str, key: str, retries: int = 2) -> str | None:
                     detail = ""
             code = getattr(e, "code", None)
             if attempt == retries:
-                print(f"    model error: {type(e).__name__} {code or ''} url={url.split('key=')[0]}")
-                print(f"    body: {detail}")
+                print(f"    {model}: {code or ''} {detail[:160]}")
                 return None
             print(f"    retry after {type(e).__name__} {code or ''}")
             time.sleep(2 * (attempt + 1))
@@ -197,7 +218,7 @@ def main() -> int:
         if args.dry_run:
             print(f"  [{i}] would ask: {ident}")
             continue
-        txt = call(prompt, key)
+        txt = call(prompt, key, candidates=models)
         if not txt:
             continue
         if txt.strip() == "TOO_THIN":

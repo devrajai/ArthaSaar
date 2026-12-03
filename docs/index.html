@@ -5859,8 +5859,32 @@ applyLevel();
         return { ...e, s };
       }).filter(e => e.s > 0).sort((a, b) => b.s - a.s).slice(0, 3);
       if (!hits.length){
-        say('Nothing in the archive matches that. This searches the published files and repeats what '
-          + 'it finds \u2014 it cannot answer from outside them.', 'a');
+        // Nothing in the archive. Try the model endpoint, and LABEL it, because an answer written by
+        // a model is not the same kind of thing as a line quoted from a file. Without the label a
+        // reader cannot tell a figure taken from the archive from one the model remembered - and on
+        // a site built on checked numbers, that distinction is the whole point.
+        try {
+          const r = await fetch('/api/ask', {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ q }),
+          });
+          if (r.ok){
+            const j = await r.json();
+            if (j && j.answer){
+              say(j.answer, 'a', null);
+              const lab = document.createElement('div');
+              lab.className = 'askSrc';
+              lab.textContent = 'Written by a model, not taken from the archive. Check any figure '
+                + 'against its page before relying on it.';
+              log.appendChild(lab);
+              log.scrollTop = log.scrollHeight;
+              return;
+            }
+          }
+        } catch (_) { /* no endpoint, or no key - fall through to the honest gap */ }
+        say('Nothing in the archive matches that, and the model fallback is not available. This '
+          + 'searches the published files and repeats what it finds \u2014 it cannot answer from '
+          + 'outside them.', 'a');
         return;
       }
       say(hits.map(h => h.t).join('\n\n'), 'a', [...new Set(hits.map(h => h.f))]);

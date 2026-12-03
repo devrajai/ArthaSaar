@@ -3717,6 +3717,23 @@ async function renderRules(main){
    per-stock archive existed, because series.json held 120 closes per stock and no cross-section
    was possible.
    ===================================================================================== */
+// Explanations written at build time by a model, each checked against its input so it cannot contain
+// a figure that was not already there. Looked up by the same id the page uses.
+let EXPL = null;
+async function explanations(){
+  if (EXPL) return EXPL;
+  try { EXPL = (await J('explanations.json')).explanations || {}; }
+  catch (_) { EXPL = {}; }
+  return EXPL;
+}
+function explainBlock(host, key, text){
+  if (!text) return;
+  const p = document.createElement('p');
+  p.style.cssText = 'margin:10px 0 0;line-height:1.7;color:var(--dim);font-size:13.5px';
+  p.textContent = text;
+  host.append(p);
+}
+
 async function renderXsec(main){
   let d;
   try { d = await J('xsec.json'); } catch (e) {
@@ -3737,6 +3754,10 @@ async function renderXsec(main){
   vp.style.cssText='margin:10px 0 0;line-height:1.65';
   vp.textContent = d.verdict || '';
   tb.append(vp);
+  try {
+    const ex = await explanations();
+    Object.keys(d.results || {}).forEach(k => explainBlock(tb, 'xsec:' + k, ex['xsec:' + k]));
+  } catch (_) {}
   main.append(card('Rank every stock, hold a slice', (d.universe||0)+' stocks, '+(d.months||0)+' months',
     tb, d.note || '', 'xsec.json'));
 

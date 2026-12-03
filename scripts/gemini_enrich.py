@@ -131,9 +131,9 @@ def _call_model(prompt: str, key: str, model: str, retries: int = 2) -> str | No
                 # a sentence cut mid-word is worse than no explanation at all
                 print(f"    {model}: truncated, discarding")
                 return None
-            if txt and not txt.rstrip().endswith((".", "!", "?", '"')):
-                print(f"    {model}: does not end cleanly, discarding")
-                return None
+            # Only the explicit MAX_TOKENS signal is a truncation. A punctuation heuristic was
+            # rejecting every glossary definition, because "The highest price in 52 weeks" has no
+            # full stop - a rule meant to catch a cut-off sentence was throwing away complete ones.
             return txt or None
         except Exception as e:
             # Speak. A bare "HTTPError" cost four failed runs earlier in this project, because the

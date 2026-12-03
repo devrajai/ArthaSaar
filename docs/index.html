@@ -1721,6 +1721,83 @@ async function renderCorrections(main){
 
 /* HOW THIS SITE WORKS - the pipeline's own health report, for a reader who wants to know where
    a number came from before believing it. */
+/* =====================================================================================
+   DATA HEALTH - what the site holds, how fresh it is, and how many observations sit behind each
+   figure. The home page promises this, and a figure without its sample size is a claim without
+   its evidence.
+   ===================================================================================== */
+async function renderDataHealth(main){
+  let dh = null, claims = null;
+  try { dh = await J('data_health.json'); } catch (_) {}
+  try { claims = await J('astro_claims.json'); } catch (_) {}
+
+  if (dh && dh.files){
+    const ok = dh.files.filter(f => f.ok).length;
+    const bad = dh.files.filter(f => !f.ok);
+    const hb = document.createElement('div');
+    hb.append(tiles([
+      ['Files checked', String(dh.checked ?? dh.files.length), 'in the last run'],
+      ['Fresh', String(ok), 'within their staleness limit'],
+      ['Stale or failing', String(bad.length), 'listed below'],
+      ['Checked at', (dh.updated || '').slice(0, 10), 'UTC']
+    ]));
+    main.append(card('Data health', 'measured, not asserted', hb,
+      'A file past its staleness limit is listed rather than quietly served. The number beside each '
+      + 'figure is the count of observations behind it.'));
+
+    if (bad.length){
+      const bb = document.createElement('div');
+      bb.append(makeTable(bad.slice(0, 40).map(f => ({
+        file: f.file, state: f.state, rows: f.rows, age: f.age_h
+      })), [
+        {k:'file', label:'File'},
+        {k:'state', label:'State'},
+        {k:'rows', label:'Rows', r:1, html:v => String(v ?? '\u2014')},
+        {k:'age', label:'Age (hours)', r:1, html:v => v == null ? '\u2014' : v.toFixed(0)}
+      ], {limit:40, noSearch:true, csvName:'arthasaar-data-health'}));
+      main.append(card('Past their limit', bad.length + ' files', bb,
+        'These are served, but labelled. A stale figure shown without its age is the failure this '
+        + 'page exists to prevent.'));
+    }
+  }
+
+  if (claims && claims.claims){
+    const rows = claims.claims.map(c => ({
+      date: c.for_date,
+      pos: (c.positive || []).length,
+      neg: (c.negative || []).length,
+      source: c.source || 'transcript',
+      note: c.note || ''
+    })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const cb = document.createElement('div');
+    cb.append(makeTable(rows, [
+      {k:'date', label:'For date'},
+      {k:'pos', label:'Positive', r:1, html:v => String(v)},
+      {k:'neg', label:'Negative', r:1, html:v => String(v)},
+      {k:'source', label:'Captured from'}
+    ], {limit:60, noSearch:true, csvName:'arthasaar-claim-ledger'}));
+    const tot = rows.reduce((s, r) => s + r.pos + r.neg, 0);
+    const cp = document.createElement('p');
+    cp.style.cssText = 'margin:10px 0 0;line-height:1.65';
+    cp.textContent = rows.length + ' claims on file, ' + tot + ' sector statements in total. '
+      + 'The sample size sits beside each figure because a record built on four days is four days '
+      + 'of evidence, however it is presented.';
+    cb.append(cp);
+    main.append(card('Claim ledger', rows.length + ' claims', cb,
+      'Sector lists exist only in the video\u2019s speech, not its title, so these are transcribed by '
+      + 'hand. The pipeline collects titles automatically; it cannot hear the video.'));
+  }
+
+  const nb = document.createElement('div');
+  nb.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">Every figure on this site is '
+    + 'arithmetic on prices the pipeline collected, or a count of what happened. Nothing is '
+    + 'forecast, and nothing is a recommendation.</p>'
+    + '<p style="margin:0;line-height:1.65">Where a series does not exist - Indian debt, ETFs, '
+    + 'government bonds - the page says so rather than showing an estimate beside measured numbers, '
+    + 'which would make the two look equally solid.</p>';
+  main.append(card('What this means', 'read this', nb, ''));
+}
+
 async function renderHowItWorks(main){
   let hd;
   try { hd = await J('data_health.json'); } catch (_) { hd = null; }
@@ -5885,6 +5962,7 @@ async function route(){
     else if (id === 'rules') await renderRules(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
+    else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'stock'){
       // #/stock/TCS opens the window straight away, so the link can be shared
       const sym = decodeURIComponent((location.hash.split('/')[2] || '').split('?')[0]);

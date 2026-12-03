@@ -47,12 +47,29 @@ FILES = [
 ]
 
 
+# Every name this token is commonly stored under. A workflow cannot list repository secrets, so the
+# only way to find it is to look for all the plausible spellings rather than the one I guessed.
+NAMES = ("HF_TOKEN", "HUGGINGFACE_TOKEN", "HUGGING_FACE_TOKEN", "HF_HUB_TOKEN",
+         "HF_API_TOKEN", "HUGGINGFACEHUB_API_TOKEN", "HF_ACCESS_TOKEN",
+         "HUGGINGFACE_ACCESS_TOKEN", "HF_WRITE_TOKEN", "HUGGINGFACE_HUB_TOKEN")
+
+
 def token() -> str | None:
-    for name in ("HF_TOKEN", "HUGGINGFACE_TOKEN", "HUGGING_FACE_TOKEN", "HF_HUB_TOKEN"):
+    for name in NAMES:
         v = os.environ.get(name)
         if v and v.strip():
+            print(f"using token from {name}")
             return v.strip()
     return None
+
+
+def present_names() -> list[str]:
+    """Which secret-like variables exist at all. Names only - never a value."""
+    out = []
+    for k in os.environ:
+        if ("HF" in k.upper() or "HUGGING" in k.upper()) and os.environ.get(k, "").strip():
+            out.append(k)
+    return sorted(out)
 
 
 def main() -> int:
@@ -63,8 +80,17 @@ def main() -> int:
 
     tok = token()
     if not tok:
-        print("No Hugging Face token found. Set HF_TOKEN in the environment, or add it as a "
-              "repository secret so the workflow can read it.")
+        found = present_names()
+        print("No Hugging Face token found under any of these names:")
+        print("  " + ", ".join(NAMES))
+        if found:
+            print("Variables that do exist and look related (names only): " + ", ".join(found))
+            print("Rename one of those to HF_TOKEN, or add the token as a repository secret "
+                  "named HF_TOKEN.")
+        else:
+            print("Nothing Hugging Face related is visible to this job at all. If you added the "
+                  "secret, check it is a repository secret under Settings, Secrets and variables, "
+                  "Actions - an environment secret is invisible to a job with no environment set.")
         return 1
 
     try:

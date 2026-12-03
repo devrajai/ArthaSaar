@@ -6969,6 +6969,28 @@ async function openStock(sym){
   // share and print, under the name - built AFTER `out` exists. This block used to sit above the
   // declaration, which threw "Cannot access 'out' before initialization" and left the stock
   // window stuck on "Loading…" for every symbol.
+  // What owning this has actually felt like. behaviour.json is computed nightly from the ten-year
+  // daily archive and was published but never shown - the worst fall, how long it took to recover,
+  // and the range of one-year outcomes. A stock page that shows today's price but not this is
+  // describing a company without describing the experience of holding it.
+  try {
+    const bh = await J('behaviour.json');
+    const key = String(sym).replace(/\.NS$/, '');
+    const r = (bh.rows || {})[key];
+    if (r && r.mdd != null){
+      const rec = r.mdd_recover_days;
+      out += '<div style="margin:12px 0 4px;padding:11px 13px;border-radius:11px;'
+        + 'border:1px solid var(--line);background:var(--card)">'
+        + '<div style="font-size:12px;opacity:.75;margin-bottom:5px">What holding it has been like</div>'
+        + '<div style="line-height:1.7;font-size:13.5px">Fell <b>' + r.mdd.toFixed(0) + '%</b> from a peak'
+        + (rec ? ' and took <b>' + rec + ' sessions</b> to recover' : '')
+        + (r.mdd_peak && r.mdd_trough ? ' (' + esc(r.mdd_peak) + ' to ' + esc(r.mdd_trough) + ')' : '')
+        + '.<br>One-year outcomes ranged from <b>' + r.yr_worst.toFixed(0) + '%</b> to <b>'
+        + r.yr_best.toFixed(0) + '%</b>, rising in <b>' + r.yr_positive.toFixed(0) + '%</b> of them.'
+        + '</div></div>';
+    }
+  } catch (_) { /* no behaviour file is not an error - the rest of the page still works */ }
+
   out += '<div style="display:flex;gap:8px;margin:10px 0 4px">'
     + '<button id="shShare" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
     + 'background:transparent;color:var(--accent);font:600 12px/1 var(--sans);cursor:pointer">Share</button>'

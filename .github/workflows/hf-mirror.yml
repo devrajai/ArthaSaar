@@ -23,6 +23,9 @@ jobs:
   mirror:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Named so an environment-scoped secret is visible. A job with no environment cannot read one,
+    # and the symptom is identical to the secret not existing.
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,6 +52,13 @@ jobs:
           HUGGINGFACEHUB_TOKEN: ${{ secrets.HUGGINGFACEHUB_TOKEN }}
           HUGGINGFACE_API_TOKEN: ${{ secrets.HUGGINGFACE_API_TOKEN }}
           HF_TOKEN_WRITE: ${{ secrets.HF_TOKEN_WRITE }}
+          # Variables live in a different place from secrets (Variables tab, not Secrets tab) and
+          # resolve through vars.* rather than secrets.*. Somebody who adds a token there and sees
+          # it "saved" will still get an empty secrets.* reference, so both are read.
+          V_HF_TOKEN: ${{ vars.HF_TOKEN }}
+          V_HUGGINGFACE_TOKEN: ${{ vars.HUGGINGFACE_TOKEN }}
+          V_HF_API_TOKEN: ${{ vars.HF_API_TOKEN }}
+          V_HUGGINGFACE_HUB_TOKEN: ${{ vars.HUGGINGFACE_HUB_TOKEN }}
         run: |
           python scripts/hf_mirror.py ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
       - name: Commit the manifest

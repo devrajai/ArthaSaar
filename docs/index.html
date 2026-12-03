@@ -352,29 +352,43 @@ const FILE_AGE = {};
 // Requests already in flight. Two cards on one tab often ask for the same file; without this
 // both fired, and a 3 MB file was downloaded twice.
 const inflight = {};
+// Files too large to carry in the repository. They are mirrored to a public Hugging Face dataset
+// and fetched from its CDN. Public matters: a public dataset reads with no token, so this adds a
+// host without adding a key.
+const HF_BASE = 'https://huggingface.co/datasets/1dev3/arthasaar-data/resolve/main/';
+const HF_FILES = new Set(['stocks.json','indicator_daily.json','behaviour.json','indices.json',
+                          'series.json','stock_history.json','option_contracts.json','mf.json']);
+
+async function fetchJson(p, url){
+  const r = await fetch(url, {cache:'default'});
+  if (!r.ok) throw new Error(p + ' \u2192 HTTP ' + r.status);
+  const txt = await r.text();
+  try { return JSON.parse(txt); }
+  catch (_) {
+    // some pipeline files carry NaN / Infinity, which JSON.parse refuses
+    return JSON.parse(txt.replace(/([:\[,]\s*)(-?Infinity|NaN)\b/g, '$1null'));
+  }
+}
+
 async function J(p){
   if (cache[p]) return cache[p];
   if (inflight[p]) return inflight[p];
   return (inflight[p] = (async () => {
-  // Was cache:'no-store', which forced a full re-download on every tab visit - indicator_daily
-  // alone is 3.2 MB. 'default' lets the browser revalidate instead (a 304 is a few hundred
-  // bytes), so a revisit costs almost nothing. Vercel sends max-age on /data/*.json.
-  const r = await fetch(p, {cache:'default'});
-  if (!r.ok) throw new Error(p + ' → HTTP ' + r.status);
-  const txt = await r.text();
-  let d;
-  try { d = JSON.parse(txt); }
-  catch (_) {
-    // some pipeline files carry NaN / Infinity, which JSON.parse refuses
-    d = JSON.parse(txt.replace(/([:\[,]\s*)(-?Infinity|NaN)\b/g, '$1null'));
-  }
-  // remember the file's own timestamp so a card can show how old its source is
-  try {
-    if (d && typeof d === 'object' && d.updated) FILE_AGE[p] = d.updated;
-  } catch (_) {}
-  cache[p] = d;
-  delete inflight[p];
-  return d;
+    let d = null;
+    if (HF_FILES.has(p)){
+      // Try the CDN first. If it is unreachable, or the dataset has been renamed, fall through to
+      // the repository copy rather than showing an empty page - the repository is still the
+      // authority and still complete.
+      try { d = await fetchJson(p, HF_BASE + p); }
+      catch (_) { d = null; }
+    }
+    if (d === null) d = await fetchJson(p, p);
+    try {
+      if (d && typeof d === 'object' && d.updated) FILE_AGE[p] = d.updated;
+    } catch (_) {}
+    cache[p] = d;
+    delete inflight[p];
+    return d;
   })().catch(e => { delete inflight[p]; throw e; });
 }
 const unesc = s => String(s).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");

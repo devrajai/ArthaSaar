@@ -1,40 +1,44 @@
 /**
- * api/ask.js - the grounded assistant behind Vidhi.
+ * api/ask.js - the model fallback behind Ask Vidhi.
  *
- * WHY A SERVER FUNCTION AND NOT A KEY IN THE PAGE
- * A key in the browser is scraped from the bundle within hours. This runs on Vercel, holds the key
- * in an environment variable, and never sends it to the client.
+ * Retrieval answers first, in the browser, from the site's own files. This endpoint is only reached
+ * when nothing in the archive matches. It is the last resort, not the front door.
  *
- * WHY IT IS GROUNDED AND NOT A CHATBOT
- * A general model asked "what did Reliance return in 2023" invents a plausible number. On a site
- * whose whole value is that its figures are checked, one confident wrong answer destroys the point.
- * So this fetches the site's own JSON, hands it to the model as the only permitted source, and
- * requires every answer to name the file it came from. If the data does not cover the question, the
- * model is told to say so rather than guess.
- *
- * WHY IT REFUSES ADVICE
- * "Should I buy X" is investment advice and needs a SEBI research-analyst registration. The system
- * prompt refuses that shape of question and redirects to what the data shows. This is a legal
- * boundary, not a stylistic one.
+ * HARDENED AFTER REVIEW. The first version allowed any origin, had no rate limit and no number
+ * check, which meant anyone could spend the free quota and any answer could contain a figure that
+ * was not in the data. Both are closed here.
  *
  * SETUP
- *   vercel env add GEMINI_API_KEY      (free tier at aistudio.google.com)
+ *   vercel env add GEMINI_API_KEY     (Vercel, not GitHub Actions - this runs on Vercel)
  * Optional:
- *   ASSISTANT_MODEL   default gemini-2.0-flash
+ *   ASSISTANT_MODEL   leave unset and the model is discovered
+ *   ALLOWED_ORIGINS   comma-separated, defaults to the two site hosts
  */
 
 const FILES = [
-  // vidhi.json is deliberately absent: it holds fund shortlists matched to a horizon and a risk
-  // level, and a shortlist matched to a person is a product recommendation however it is labelled.
   'planner.json', 'horizons.json', 'xsec.json', 'findings.json',
   'vix_bands.json', 'pcr_ema.json', 'rsi_backtest.json', 'rule_920.json',
   'rule_220.json', 'rule_btst.json', 'dollar_links.json', 'seasonality_test.json',
 ];
+// vidhi.json is deliberately absent. It held fund shortlists matched to a horizon and a risk level,
+// and a shortlist matched to a person is a product recommendation however it is labelled.
 
 const MAX_CHARS = 14000;
+const DAILY_CAP = 200;          // per instance; resets on cold start, which is fine for a cap
+const ADVICE = /\b(buy|sell|should i|should you|target price|recommend|best fund|which fund|multibagger)\b/i;
+
+let used = 0, day = '';
+
+function allowed(req) {
+  const list = (process.env.ALLOWED_ORIGINS
+    || 'https://arthasaar.vercel.app,https://devrajai.github.io').split(',').map(s => s.trim());
+  const o = req.headers.origin || '';
+  return list.includes(o) || list.some(a => o.startsWith(a));
+}
+
+function numbersIn(t) { return new Set(String(t).match(/-?\d+(?:\.\d+)?/g) || []); }
 
 function trim(obj) {
-  // Send shape, not bulk: numbers and short labels only, so the prompt stays inside the free tier.
   const drop = new Set(['sessions', 'series', 'rows', 'trades', 'trades_list', 'entries', 'detail']);
   return JSON.parse(JSON.stringify(obj, (k, v) => (drop.has(k) && Array.isArray(v) ? v.slice(0, 3) : v)));
 }
@@ -52,72 +56,127 @@ async function loadData(origin) {
       if (s.length > budget) continue;
       budget -= s.length;
       out[f] = j;
-    } catch (_) { /* a missing file is not an error - the answer just has less to stand on */ }
+    } catch (_) {}
   }
   return out;
 }
 
-const SYSTEM = `You are Vidhi, an assistant on ArthaSaar, an Indian market research site.
+async function pickModel(key) {
+  if (process.env.ASSISTANT_MODEL) return process.env.ASSISTANT_MODEL;
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models`, {
+      headers: { 'x-goog-api-key': key },
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const names = (j.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => String(m.name || '').replace('models/', ''));
+    // newest first: Google retires old names, and gemini-2.5-flash already 404s for new users
+    names.sort((a, b) => {
+      const v = n => { const m = n.match(/(\d+)\.(\d+)/); return m ? +m[1] * 100 + +m[2] : 0; };
+      return v(b) - v(a);
+    });
+    return names[0] || null;
+  } catch (_) { return null; }
+}
+
+const SYSTEM = `You are Vidhi on ArthaSaar, a free Indian market research site.
 
 RULES, in order:
-1. Answer ONLY from the DATA block below. It is the site's own published figures.
-2. Every factual sentence must name the file it came from, like (planner.json).
-3. If the data does not answer the question, say plainly: "This site does not hold that." Do not estimate, infer or use outside knowledge for any number.
-4. Never give investment advice. No "you should buy", no target prices, no "good time to invest". If asked, say that is advice this site does not give, and offer what the data shows instead.
-5. Never forecast. If asked what will happen, say the site does not forecast and show what happened historically.
-6. Be brief - three or four sentences unless the question needs a table.
-7. Indian numbering: lakh and crore. Rupees as the symbol.
+1. Answer ONLY from the DATA block. It is the site's own published figures.
+2. Never state a number that is not in DATA. Never round, estimate or add a supporting statistic.
+3. Never give investment advice and never name a product. No buy, sell, should, target or recommend.
+4. Never forecast. Say what happened, not what will.
+5. If DATA does not answer it, reply exactly: NOT_IN_DATA
+6. Three sentences at most. Indian numbering: lakh and crore.
 
 DATA:
 `;
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = req.headers.origin || '';
+  res.setHeader('Access-Control-Allow-Origin', allowed(req) ? origin : 'null');
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Headers', 'content-type');
-  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  if (!allowed(req)) return res.status(403).json({ error: 'origin', message: 'Not available from this site.' });
 
   const key = process.env.GEMINI_API_KEY;
-  if (!key) {
-    return res.status(503).json({
-      error: 'no_key',
-      message: 'The assistant is not switched on yet. GEMINI_API_KEY is not set on this deployment.',
-    });
+  if (!key) return res.status(503).json({ error: 'no_key', message: 'The assistant is not switched on.' });
+
+  // a daily cap, so one visitor cannot spend the whole free quota
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== day) { day = today; used = 0; }
+  if (used >= DAILY_CAP) {
+    return res.status(429).json({ error: 'cap', message: 'The assistant has reached its daily limit. The archive search still works.' });
   }
 
   let q = '';
   try {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    q = String(body.q || '').slice(0, 500).trim();
-  } catch (_) { /* fall through to the empty check */ }
+    const b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    q = String(b.q || '').slice(0, 400).trim();
+  } catch (_) {}
   if (!q) return res.status(400).json({ error: 'empty', message: 'Ask something.' });
 
-  const origin = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
-  let data = {};
-  try { data = await loadData(origin); } catch (_) {}
+  // refuse product questions before spending quota - cheap, and the answer is the same either way
+  if (ADVICE.test(q)) {
+    return res.status(200).json({
+      answer: 'That is a recommendation, and this site does not give them. It can show what a fund or '
+        + 'stock has actually done, and you decide.',
+      sources: [],
+    });
+  }
 
-  const model = process.env.ASSISTANT_MODEL || 'gemini-2.0-flash';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+  const model = await pickModel(key);
+  if (!model) return res.status(503).json({ error: 'model', message: 'No model is available to this key.' });
+
+  const host = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+  let data = {};
+  try { data = await loadData(host); } catch (_) {}
 
   try {
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM + JSON.stringify(data) }] },
-        contents: [{ role: 'user', parts: [{ text: q }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 500 },
-      }),
-    });
-    if (!r.ok) {
-      const t = await r.text();
-      return res.status(502).json({ error: 'model', message: 'The model refused the request.', detail: t.slice(0, 200) });
+    used++;
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: 'POST',
+        // the key goes in a header, not the URL, so it never lands in a request log
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM + JSON.stringify(data) }] },
+          contents: [{ role: 'user', parts: [{ text: q }] }],
+          generationConfig: { temperature: 0.2, maxOutputTokens: 400 },
+        }),
+      });
+
+    if (r.status === 429) {
+      return res.status(429).json({ error: 'quota', message: 'The assistant is busy. The archive search still works.' });
     }
+    if (!r.ok) return res.status(502).json({ error: 'model', message: 'The model did not answer.' });
+
     const j = await r.json();
-    const text = (j.candidates && j.candidates[0] && j.candidates[0].content
-      && j.candidates[0].content.parts || []).map(p => p.text || '').join('').trim();
-    return res.status(200).json({ answer: text || 'No answer came back.', sources: Object.keys(data) });
+    const cand = (j.candidates || [{}])[0];
+    const txt = (cand.content?.parts || []).map(p => p.text || '').join('').trim();
+
+    if (!txt || txt === 'NOT_IN_DATA') {
+      return res.status(200).json({ answer: 'This site does not hold that.', sources: [] });
+    }
+    if (ADVICE.test(txt)) {
+      return res.status(200).json({ answer: 'That would be a recommendation, and this site does not give them.', sources: [] });
+    }
+    // the same number check the build pipeline uses: nothing may appear that was not in the data
+    const allowedNums = numbersIn(JSON.stringify(data));
+    const extra = [...numbersIn(txt)].filter(n => !allowedNums.has(n));
+    if (extra.length) {
+      return res.status(200).json({
+        answer: 'The model produced a figure that is not in the archive, so the answer was withheld.',
+        sources: [], rejected: extra.slice(0, 4),
+      });
+    }
+    return res.status(200).json({ answer: txt, sources: Object.keys(data) });
   } catch (e) {
-    return res.status(500).json({ error: 'fetch', message: String(e).slice(0, 160) });
+    return res.status(500).json({ error: 'fetch', message: String(e).slice(0, 120) });
   }
 }

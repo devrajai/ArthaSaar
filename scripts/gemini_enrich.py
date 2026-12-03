@@ -127,7 +127,11 @@ def _call_model(prompt: str, key: str, model: str, retries: int = 2) -> str | No
             cand = (j.get("candidates") or [{}])[0]
             parts = cand.get("content", {}).get("parts") or []
             txt = "".join(p.get("text", "") for p in parts).strip()
-            if cand.get("finishReason") == "MAX_TOKENS":
+            fr = cand.get("finishReason")
+            if fr and fr not in ("STOP", "MAX_TOKENS"):
+                print(f"    {model}: blocked, finishReason={fr}")
+                return None
+            if fr == "MAX_TOKENS":
                 # a sentence cut mid-word is worse than no explanation at all
                 print(f"    {model}: truncated, discarding")
                 return None

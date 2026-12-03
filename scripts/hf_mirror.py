@@ -237,3 +237,5 @@ Published as-is for research and education. Not investment advice.
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# Triggered again now that HF_TOKEN is present in the repository secrets.

@@ -380,7 +380,7 @@ async function J(p){
     cache[p] = d;
     delete inflight[p];
     return d;
-  })().catch(e => { delete inflight[p]; throw e; });
+  })().catch(e => { delete inflight[p]; throw e; }));
 }
 const unesc = s => String(s).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
 const dshort = iso => { const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const p=String(iso).split('-'); return p.length===3 ? (parseInt(p[2],10)+' '+M[parseInt(p[1],10)-1]+' '+p[0].slice(2)) : iso; };

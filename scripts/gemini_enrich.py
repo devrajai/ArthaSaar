@@ -271,9 +271,9 @@ def main() -> int:
         except Exception:
             pass
 
-    items = items[: args.limit]
-    print(f"{len(items)} items to explain")
-
+    # Load what exists first, drop what is already written, THEN apply the limit. Applying the limit
+    # first meant every run re-examined the same first forty items, found them done, and generated
+    # nothing - the corpus could never grow past whatever the first run produced.
     out = {}
     if Path(OUT).exists():
         try:
@@ -281,6 +281,17 @@ def main() -> int:
         except Exception:
             out = {}
     done = out.setdefault("explanations", {})
+
+    seen = set()
+    fresh = []
+    for ident, payload in items:
+        if ident in done or ident in seen:
+            continue
+        seen.add(ident)
+        fresh.append((ident, payload))
+
+    print(f"{len(items)} candidate items, {len(done)} already written, {len(fresh)} to do")
+    items = fresh[: args.limit]
 
     made = rejected = skipped = 0
     for i, (ident, payload) in enumerate(items, 1):

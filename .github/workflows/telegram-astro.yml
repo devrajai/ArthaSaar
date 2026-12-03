@@ -39,6 +39,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+
+      - name: Kill switch
+        # One setting stops every send. Defaults to off, so a missing or misspelt
+        # variable blocks the message rather than allowing it - a message not sent is an
+        # inconvenience, a message sent by accident cannot be taken back.
+        run: python scripts/tg_gate.py
+        env:
+          TELEGRAM_ENABLED: ${{ vars.TELEGRAM_ENABLED }}
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5

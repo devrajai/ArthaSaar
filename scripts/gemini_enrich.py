@@ -43,7 +43,7 @@ import urllib.request
 from pathlib import Path
 
 OUT = "docs/explanations.json"
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+MODEL = (os.environ.get("GEMINI_MODEL") or "").strip() or "gemini-2.5-flash"
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={k}"
 LIST = "https://generativelanguage.googleapis.com/v1beta/models?key={k}"
 
@@ -117,7 +117,8 @@ def call(prompt: str, key: str, retries: int = 2) -> str | None:
                     detail = ""
             code = getattr(e, "code", None)
             if attempt == retries:
-                print(f"    model error: {type(e).__name__} {code or ''} {detail}".strip())
+                print(f"    model error: {type(e).__name__} {code or ''} url={url.split('key=')[0]}")
+                print(f"    body: {detail}")
                 return None
             print(f"    retry after {type(e).__name__} {code or ''}")
             time.sleep(2 * (attempt + 1))

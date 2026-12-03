@@ -51,7 +51,9 @@ FILES = [
 # only way to find it is to look for all the plausible spellings rather than the one I guessed.
 NAMES = ("HF_TOKEN", "HUGGINGFACE_TOKEN", "HUGGING_FACE_TOKEN", "HF_HUB_TOKEN",
          "HF_API_TOKEN", "HUGGINGFACEHUB_API_TOKEN", "HF_ACCESS_TOKEN",
-         "HUGGINGFACE_ACCESS_TOKEN", "HF_WRITE_TOKEN", "HUGGINGFACE_HUB_TOKEN")
+         "HUGGINGFACE_ACCESS_TOKEN", "HF_WRITE_TOKEN", "HUGGINGFACE_HUB_TOKEN",
+         "HF_HUB_ACCESS_TOKEN", "HUGGINGFACEHUB_TOKEN", "HUGGINGFACE_API_TOKEN",
+         "HF_TOKEN_WRITE")
 
 
 def token() -> str | None:

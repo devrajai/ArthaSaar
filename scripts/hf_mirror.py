@@ -238,4 +238,4 @@ Published as-is for research and education. Not investment advice.
 if __name__ == "__main__":
     sys.exit(main())
 
-# Re-run after the token was replaced with one that has write scope.
+# Re-run with the Full Access token.

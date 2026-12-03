@@ -1,0 +1,15 @@
+{
+ "repo": "1dev3/arthasaar-data",
+ "base": "https://huggingface.co/datasets/1dev3/arthasaar-data/resolve/main/",
+ "files": [
+  "stocks.json",
+  "indicator_daily.json",
+  "behaviour.json",
+  "indices.json",
+  "series.json",
+  "stock_history.json",
+  "option_contracts.json",
+  "mf.json"
+ ],
+ "note": "Public dataset, readable with no token. Fetched by the site for files too large to carry in the repository."
+}

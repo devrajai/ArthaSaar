@@ -30,8 +30,25 @@ jobs:
           python-version: '3.12'
       - run: pip install -q huggingface_hub
       - name: Mirror
+        # Every plausible secret name is passed in, not just the one I guessed. A workflow cannot
+        # list repository secrets, and a reference to a secret that does not exist resolves to an
+        # empty string with no error - so passing one name means a differently-named secret looks
+        # exactly like no secret at all.
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HUGGINGFACE_TOKEN: ${{ secrets.HUGGINGFACE_TOKEN }}
+          HUGGING_FACE_TOKEN: ${{ secrets.HUGGING_FACE_TOKEN }}
+          HF_HUB_TOKEN: ${{ secrets.HF_HUB_TOKEN }}
+          HF_API_TOKEN: ${{ secrets.HF_API_TOKEN }}
+          HUGGINGFACEHUB_API_TOKEN: ${{ secrets.HUGGINGFACEHUB_API_TOKEN }}
+          HF_ACCESS_TOKEN: ${{ secrets.HF_ACCESS_TOKEN }}
+          HUGGINGFACE_ACCESS_TOKEN: ${{ secrets.HUGGINGFACE_ACCESS_TOKEN }}
+          HF_WRITE_TOKEN: ${{ secrets.HF_WRITE_TOKEN }}
+          HUGGINGFACE_HUB_TOKEN: ${{ secrets.HUGGINGFACE_HUB_TOKEN }}
+          HF_HUB_ACCESS_TOKEN: ${{ secrets.HF_HUB_ACCESS_TOKEN }}
+          HUGGINGFACEHUB_TOKEN: ${{ secrets.HUGGINGFACEHUB_TOKEN }}
+          HUGGINGFACE_API_TOKEN: ${{ secrets.HUGGINGFACE_API_TOKEN }}
+          HF_TOKEN_WRITE: ${{ secrets.HF_TOKEN_WRITE }}
         run: |
           python scripts/hf_mirror.py ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
       - name: Commit the manifest

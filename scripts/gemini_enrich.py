@@ -115,7 +115,7 @@ def _call_model(prompt: str, key: str, model: str, retries: int = 2) -> str | No
     body = json.dumps({
         "systemInstruction": {"parts": [{"text": SYSTEM}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 300},
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 800},
     }).encode()
     url = ENDPOINT.format(m=model, k=key)
     for attempt in range(retries + 1):
@@ -124,8 +124,16 @@ def _call_model(prompt: str, key: str, model: str, retries: int = 2) -> str | No
                                          headers={"content-type": "application/json"})
             with urllib.request.urlopen(req, timeout=45) as r:
                 j = json.loads(r.read())
-            parts = (j.get("candidates") or [{}])[0].get("content", {}).get("parts") or []
+            cand = (j.get("candidates") or [{}])[0]
+            parts = cand.get("content", {}).get("parts") or []
             txt = "".join(p.get("text", "") for p in parts).strip()
+            if cand.get("finishReason") == "MAX_TOKENS":
+                # a sentence cut mid-word is worse than no explanation at all
+                print(f"    {model}: truncated, discarding")
+                return None
+            if txt and not txt.rstrip().endswith((".", "!", "?", '"')):
+                print(f"    {model}: does not end cleanly, discarding")
+                return None
             return txt or None
         except Exception as e:
             # Speak. A bare "HTTPError" cost four failed runs earlier in this project, because the

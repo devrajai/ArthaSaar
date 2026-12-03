@@ -205,6 +205,39 @@ def main() -> int:
     except Exception:
         pass
 
+    # The glossary: 75 terms, each a short definition a beginner needs. Cheap per call and the most
+    # reused text on the site, so it is worth generating while the key is free.
+    try:
+        g = json.loads(Path("docs/learn.json").read_text())
+        for row in (g.get("glossary") or [])[:80]:
+            if isinstance(row, (list, tuple)) and len(row) >= 2:
+                items.append(("glossary:" + str(row[0]), {"term": row[0], "definition": row[1]}))
+            elif isinstance(row, dict) and row.get("term"):
+                items.append(("glossary:" + str(row["term"]), row))
+    except Exception:
+        pass
+
+    # The indicator register: 195 signals, of which three survived. Each gets a plain explanation of
+    # what it measures, using its own measured figures.
+    try:
+        ind = json.loads(Path("docs/indicators.json").read_text())
+        rows = ind.get("tests") or ind.get("rows") or []
+        for row in rows[:120]:
+            if isinstance(row, dict) and row.get("name"):
+                items.append(("indicator:" + str(row["name"]), row))
+    except Exception:
+        pass
+
+    # VIX bands and the dollar links, both small and heavily read.
+    for fname, prefix in (("vix_bands.json", "vix:"), ("dollar_links.json", "dollar:")):
+        try:
+            d = json.loads(Path("docs", fname).read_text())
+            for k, v in (d.get("bands") or d.get("links") or d.get("rows") or {}).items() \
+                    if isinstance(d.get("bands") or d.get("links") or d.get("rows"), dict) else []:
+                items.append((prefix + str(k), {"name": k, **v} if isinstance(v, dict) else {"name": k}))
+        except Exception:
+            pass
+
     items = items[: args.limit]
     print(f"{len(items)} items to explain")
 

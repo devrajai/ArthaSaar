@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""
+gemini_enrich.py - use Gemini to write the plain-language layer, once, at build time.
+
+THE DESIGN DECISION THAT MATTERS
+
+Gemini never invents a number here. Every prompt carries the real figures computed from the archive,
+and the model is asked only to explain them. The output is then checked: if the text contains a
+number that was not in the input, the passage is rejected and the original is kept.
+
+That guard is the whole reason this is safe. A model asked "explain this finding" will sometimes
+round, embellish or invent a supporting statistic, and on a site whose value is that every figure is
+checkable, one invented number is worse than no explanation at all.
+
+WHY BUILD TIME
+
+The key lives in GitHub Actions and is used once to produce a JSON file that gets committed. The site
+serves that file as static content, so:
+
+  - no key in the read path, which keeps the free-only rule intact
+  - no per-visit cost
+  - the text survives the API becoming paid, because it is already written
+
+What it generates: short explanations for the published findings, rules and indicators, keyed by the
+same ids the pages use. Nothing else. It does not write analysis, does not predict, and does not
+recommend.
+
+Usage
+-----
+  GEMINI_API_KEY=... python scripts/gemini_enrich.py
+  GEMINI_API_KEY=... python scripts/gemini_enrich.py --limit 5 --dry-run
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+OUT = "docs/explanations.json"
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={k}"
+
+SYSTEM = """You write short explanations for a free Indian market research site.
+
+Rules, without exception:
+1. You are given a set of REAL figures. Explain what they mean. Never state a number that is not in
+   the input. Never round, never estimate, never add a supporting statistic.
+2. Two to three sentences. Plain English. No jargon without explaining it.
+3. Never give investment advice. No "you should", no "good time to", no recommendation.
+4. Never forecast. If the figures imply a risk, say what happened historically, not what will happen.
+5. If the figures are too thin to support an explanation, reply exactly: TOO_THIN
+
+Return only the explanation text, nothing else."""
+
+
+def numbers_in(text: str) -> set[str]:
+    """Every number-like token, normalised, so a new one can be spotted."""
+    return set(re.findall(r"-?\d+(?:\.\d+)?", text))
+
+
+def call(prompt: str, key: str, retries: int = 2) -> str | None:
+    body = json.dumps({
+        "systemInstruction": {"parts": [{"text": SYSTEM}]},
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 300},
+    }).encode()
+    url = ENDPOINT.format(m=MODEL, k=key)
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, data=body,
+                                         headers={"content-type": "application/json"})
+            with urllib.request.urlopen(req, timeout=45) as r:
+                j = json.loads(r.read())
+            parts = (j.get("candidates") or [{}])[0].get("content", {}).get("parts") or []
+            txt = "".join(p.get("text", "") for p in parts).strip()
+            return txt or None
+        except Exception as e:
+            if attempt == retries:
+                print(f"    model error: {type(e).__name__}")
+                return None
+            time.sleep(2 * (attempt + 1))
+    return None
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=40)
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        print("GEMINI_API_KEY is not set. Add it as a repository secret, or export it locally.")
+        return 1
+
+    # collect the things worth explaining, with their real figures
+    items = []
+    try:
+        f = json.loads(Path("docs/findings.json").read_text())
+        for k, v in (f.get("survivors") or {}).items() if isinstance(f.get("survivors"), dict) else []:
+            items.append(("finding:" + k, {"name": k, **v}))
+        for row in (f.get("failures") or [])[:20]:
+            if isinstance(row, dict):
+                items.append(("failure:" + str(row.get("name", "")), row))
+    except Exception:
+        pass
+
+    for name, fname in (("rule", "rule_920.json"), ("rule", "rule_220.json"), ("rule", "rule_btst.json")):
+        try:
+            d = json.loads(Path("docs", fname).read_text())
+            for variant, v in list((d.get("variants") or {}).items())[:4]:
+                items.append((f"{name}:{fname}:{variant}", {"rule": fname, "variant": variant, **v}
+                              if isinstance(v, dict) else {"rule": fname, "variant": variant}))
+        except Exception:
+            pass
+
+    try:
+        x = json.loads(Path("docs/xsec.json").read_text())
+        for k, v in (x.get("results") or {}).items():
+            items.append(("xsec:" + k, {"test": k, **v}))
+    except Exception:
+        pass
+
+    items = items[: args.limit]
+    print(f"{len(items)} items to explain")
+
+    out = {}
+    if Path(OUT).exists():
+        try:
+            out = json.loads(Path(OUT).read_text())
+        except Exception:
+            out = {}
+    done = out.setdefault("explanations", {})
+
+    made = rejected = skipped = 0
+    for i, (ident, payload) in enumerate(items, 1):
+        if ident in done:
+            skipped += 1
+            continue
+        prompt = ("Explain these figures to a reader who is new to markets:\n\n"
+                  + json.dumps(payload, ensure_ascii=False)[:1200])
+        if args.dry_run:
+            print(f"  [{i}] would ask: {ident}")
+            continue
+        txt = call(prompt, key)
+        if not txt:
+            continue
+        if txt.strip() == "TOO_THIN":
+            print(f"  [{i}] {ident}: model declined, too thin")
+            continue
+        # THE GUARD: no number may appear that was not in the input
+        allowed = numbers_in(json.dumps(payload))
+        used = numbers_in(txt)
+        extra = used - allowed
+        if extra:
+            rejected += 1
+            print(f"  [{i}] {ident}: REJECTED, invented {sorted(extra)[:4]}")
+            continue
+        done[ident] = txt
+        made += 1
+        print(f"  [{i}] {ident}: ok")
+        time.sleep(1.2)
+
+    if args.dry_run:
+        print("\ndry run - nothing written")
+        return 0
+
+    out["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    out["model"] = MODEL
+    out["note"] = ("Plain-language explanations written at build time. Every prompt carried the real "
+                   "figures and the model was allowed to explain only those; any passage containing a "
+                   "number that was not in its input was rejected and discarded.")
+    out["count"] = len(done)
+    Path(OUT).write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print(f"\n-> {OUT} | {made} written, {rejected} rejected for invented numbers, "
+          f"{skipped} already present, {len(done)} total")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

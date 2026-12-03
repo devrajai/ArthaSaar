@@ -1,0 +1,52 @@
+name: Write the explanation layer
+
+# Runs once, by hand or when its own script changes. Gemini writes plain-language explanations for
+# the published findings, rules and indicators; the output is committed as static JSON, so the site
+# serves it with no key and keeps working if the API ever becomes paid.
+#
+# Gemini never invents a figure: every prompt carries the real numbers, and any passage containing a
+# number that was not in its input is rejected before it reaches the file.
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'How many items to explain this run'
+        required: false
+        default: '40'
+      dry_run:
+        description: 'List what would be asked, write nothing'
+        required: false
+        default: 'false'
+  push:
+    paths:
+      - '.github/workflows/gemini-enrich.yml'
+      - 'scripts/gemini_enrich.py'
+
+permissions:
+  contents: write
+
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: |
+          python scripts/gemini_enrich.py \
+            --limit "${{ github.event.inputs.limit || '40' }}" \
+            ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
+      - name: Commit
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add docs/explanations.json || true
+          git diff --staged --quiet || git commit -m "Explanations: $(date -u +%Y-%m-%d)"
+          git push || true

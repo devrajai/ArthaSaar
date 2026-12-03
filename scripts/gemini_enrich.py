@@ -81,9 +81,20 @@ def call(prompt: str, key: str, retries: int = 2) -> str | None:
             txt = "".join(p.get("text", "") for p in parts).strip()
             return txt or None
         except Exception as e:
+            # Speak. A bare "HTTPError" cost four failed runs earlier in this project, because the
+            # failure path swallowed the one line that named the cause.
+            detail = ""
+            body_txt = getattr(e, "read", None)
+            if callable(body_txt):
+                try:
+                    detail = body_txt().decode()[:300]
+                except Exception:
+                    detail = ""
+            code = getattr(e, "code", None)
             if attempt == retries:
-                print(f"    model error: {type(e).__name__}")
+                print(f"    model error: {type(e).__name__} {code or ''} {detail}".strip())
                 return None
+            print(f"    retry after {type(e).__name__} {code or ''}")
             time.sleep(2 * (attempt + 1))
     return None
 

@@ -19,7 +19,6 @@ WHAT REBUILDS, AND WHY IN THIS ORDER
   horizons        rolling windows by holding period
   behaviour       per-stock drawdown and recovery
   xsec            cross-sectional momentum and low volatility
-  vidhi           the fund shortlists per horizon and risk
   planner         the asset records and correlations
 
 Anything that fails is reported and skipped; the rest still rebuild. A partial refresh beats a run
@@ -45,7 +44,6 @@ STEPS = [
     ("sip_engine", ["scripts/sip_engine.py"]),
     ("behaviour", ["scripts/build_behaviour.py"]),
     ("xsec", ["scripts/build_xsec.py"]),
-    ("vidhi", ["scripts/build_vidhi.py"]),
     ("planner", ["scripts/build_planner.py"]),
 ]
 

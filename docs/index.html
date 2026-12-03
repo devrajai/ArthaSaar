@@ -712,7 +712,8 @@ const SECTIONS = [
   // Astrology sits at the end of More, not beside market data. It is someone's claim about the
   // future, logged and scored; putting it among the indices would read as though it shared their
   // basis, which it does not.
-  ['Astrology', 'astro', 'Help and trust']
+  ['Astrology', 'astro', 'Help and trust'],
+  ['About', 'about', 'Help and trust']
 ];
 
 /* =====================================================================================
@@ -1721,16 +1722,10 @@ async function renderCorrections(main){
 
 /* HOW THIS SITE WORKS - the pipeline's own health report, for a reader who wants to know where
    a number came from before believing it. */
-/* =====================================================================================
-   DATA HEALTH - what the site holds, how fresh it is, and how many observations sit behind each
-   figure. The home page promises this, and a figure without its sample size is a claim without
-   its evidence.
-   ===================================================================================== */
 async function renderDataHealth(main){
   let dh = null, claims = null;
   try { dh = await J('data_health.json'); } catch (_) {}
   try { claims = await J('astro_claims.json'); } catch (_) {}
-
   if (dh && dh.files){
     const ok = dh.files.filter(f => f.ok).length;
     const bad = dh.files.filter(f => !f.ok);
@@ -1742,33 +1737,23 @@ async function renderDataHealth(main){
       ['Checked at', (dh.updated || '').slice(0, 10), 'UTC']
     ]));
     main.append(card('Data health', 'measured, not asserted', hb,
-      'A file past its staleness limit is listed rather than quietly served. The number beside each '
-      + 'figure is the count of observations behind it.'));
-
+      'A file past its staleness limit is listed rather than quietly served.'));
     if (bad.length){
       const bb = document.createElement('div');
-      bb.append(makeTable(bad.slice(0, 40).map(f => ({
-        file: f.file, state: f.state, rows: f.rows, age: f.age_h
-      })), [
+      bb.append(makeTable(bad.slice(0, 40).map(f => ({ file: f.file, state: f.state, rows: f.rows, age: f.age_h })), [
         {k:'file', label:'File'},
         {k:'state', label:'State'},
         {k:'rows', label:'Rows', r:1, html:v => String(v ?? '\u2014')},
         {k:'age', label:'Age (hours)', r:1, html:v => v == null ? '\u2014' : v.toFixed(0)}
       ], {limit:40, noSearch:true, csvName:'arthasaar-data-health'}));
       main.append(card('Past their limit', bad.length + ' files', bb,
-        'These are served, but labelled. A stale figure shown without its age is the failure this '
-        + 'page exists to prevent.'));
+        'These are served, but labelled. A stale figure shown without its age is the failure this page exists to prevent.'));
     }
   }
-
   if (claims && claims.claims){
-    const rows = claims.claims.map(c => ({
-      date: c.for_date,
-      pos: (c.positive || []).length,
-      neg: (c.negative || []).length,
-      source: c.source || 'transcript',
-      note: c.note || ''
-    })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const rows = claims.claims.map(c => ({ date: c.for_date, pos: (c.positive || []).length,
+      neg: (c.negative || []).length, source: c.source || 'transcript' }))
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     const cb = document.createElement('div');
     cb.append(makeTable(rows, [
       {k:'date', label:'For date'},
@@ -1779,23 +1764,62 @@ async function renderDataHealth(main){
     const tot = rows.reduce((s, r) => s + r.pos + r.neg, 0);
     const cp = document.createElement('p');
     cp.style.cssText = 'margin:10px 0 0;line-height:1.65';
-    cp.textContent = rows.length + ' claims on file, ' + tot + ' sector statements in total. '
-      + 'The sample size sits beside each figure because a record built on four days is four days '
-      + 'of evidence, however it is presented.';
+    cp.textContent = rows.length + ' claims on file, ' + tot + ' sector statements in total. The sample size sits beside each figure because a record built on four days is four days of evidence, however it is presented.';
     cb.append(cp);
     main.append(card('Claim ledger', rows.length + ' claims', cb,
-      'Sector lists exist only in the video\u2019s speech, not its title, so these are transcribed by '
-      + 'hand. The pipeline collects titles automatically; it cannot hear the video.'));
+      'Sector lists exist only in the video\u2019s speech, not its title, so these are transcribed by hand.'));
   }
-
   const nb = document.createElement('div');
-  nb.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">Every figure on this site is '
-    + 'arithmetic on prices the pipeline collected, or a count of what happened. Nothing is '
-    + 'forecast, and nothing is a recommendation.</p>'
-    + '<p style="margin:0;line-height:1.65">Where a series does not exist - Indian debt, ETFs, '
-    + 'government bonds - the page says so rather than showing an estimate beside measured numbers, '
-    + 'which would make the two look equally solid.</p>';
+  nb.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">Every figure on this site is arithmetic on prices the pipeline collected, or a count of what happened. Nothing is forecast, and nothing is a recommendation.</p>'
+    + '<p style="margin:0;line-height:1.65">Where a series does not exist - Indian debt, ETFs, government bonds - the page says so rather than showing an estimate beside measured numbers, which would make the two look equally solid.</p>';
   main.append(card('What this means', 'read this', nb, ''));
+}
+
+async function renderAbout(main){
+  const intro = document.createElement('div');
+  intro.innerHTML = '<p style="margin:0 0 12px;line-height:1.75;font-size:15px">ArthaSaar is a free research and comparison platform for Indian markets. It exists to answer a narrower question than most finance sites: <b>what has actually happened, and how often</b>.</p>'
+    + '<p style="margin:0 0 12px;line-height:1.75">Almost every number here is arithmetic on prices the pipeline collected, or a count of how many times something occurred. Where a test loses money, it is published beside the ones that made some. Where a series does not exist, the page says so instead of estimating.</p>'
+    + '<p style="margin:0;line-height:1.75">It does not forecast. It does not recommend. It cannot tell you what to buy, because it does not know your income, your tax position, your existing holdings or what you can afford to lose.</p>';
+  main.append(card('Why this site exists', 'read first', intro, ''));
+
+  const held = document.createElement('div');
+  held.append(tiles([
+    ['Stocks', '2,200+', 'with ten years of daily prices'],
+    ['Option contracts', '665,848', 'across 235 sessions'],
+    ['Mutual funds', '400', 'with 1, 3, 5 and 10-year records'],
+    ['Signals tested', '195', 'of which three survived']
+  ]));
+  const hp = document.createElement('p');
+  hp.style.cssText='margin:12px 0 0;line-height:1.7';
+  hp.textContent = 'Every figure traces to a file in the public repository. Nothing is licensed, nothing is behind a login, and no data here is bought.';
+  held.append(hp);
+  main.append(card('What it holds', 'the archive', held, ''));
+
+  const feat = document.createElement('div');
+  feat.innerHTML = '<p style="margin:0 0 10px;line-height:1.7"><b>Daily</b> - market close, breadth, sector moves, F&amp;O open interest, and what changed since yesterday.</p>'
+    + '<p style="margin:0 0 10px;line-height:1.7"><b>Research</b> - a test register of 195 signals, rule backtests on the index, cross-sectional tests on stocks, and a page naming what survived and what failed.</p>'
+    + '<p style="margin:0 0 10px;line-height:1.7"><b>Planning</b> - a SIP calculator that runs on real price history for 221 instruments, a goal calculator that works backwards, and a comparison where you choose the instruments yourself.</p>'
+    + '<p style="margin:0;line-height:1.7"><b>Reference</b> - a glossary, broker charges, a corrections page, and data health showing how fresh every file is.</p>';
+  main.append(card('What it provides', 'the features', feat, ''));
+
+  const why = document.createElement('div');
+  why.innerHTML = '<p style="margin:0 0 10px;line-height:1.7">The research section is the part that matters most, and it is the part that reports failure. Of 195 tested signals, <b>three</b> survived a correction for multiple comparisons. Eight fixed trading rules all lost money against simply holding. A 200-day trend filter looked spectacular until the entry was lagged by one session, at which point most of the advantage vanished.</p>'
+    + '<p style="margin:0 0 10px;line-height:1.7">That is published because a site that only shows what worked is selling something. Showing what did not work is the only way a reader can judge whether the rest is worth trusting.</p>'
+    + '<p style="margin:0;line-height:1.7">Where a claim comes from someone else - an astrologer\u2019s daily sector call, for instance - it is logged as <i>their</i> claim, scored against what happened, and never presented as this site\u2019s view.</p>';
+  main.append(card('Why it reports failure', 'the part most sites skip', why, ''));
+
+  const dis = document.createElement('div');
+  dis.innerHTML = '<p style="margin:0 0 12px;line-height:1.75"><b>This is not investment advice.</b> Nothing here is a tip, a buy or sell recommendation, a target price, or a call on any stock, sector or index.</p>'
+    + '<p style="margin:0 0 12px;line-height:1.75">ArthaSaar is an education, analysis and comparison platform. It is free, it holds no client money, it manages no portfolio, and it earns nothing from any instrument it shows.</p>'
+    + '<p style="margin:0 0 12px;line-height:1.75">Past performance does not predict future returns. Every backtest here is arithmetic on history and none of it is a forecast. Data can be delayed, wrong or missing - the Data health page shows which files are stale.</p>'
+    + '<p style="margin:0;line-height:1.75"><b>Consult a SEBI-registered investment adviser before taking any position.</b> If you need personal advice, this site cannot give it and is not trying to.</p>';
+  main.append(card('Disclaimer', 'not advice', dis, ''));
+
+  const fb = document.createElement('div');
+  fb.innerHTML = '<p style="margin:0 0 12px;line-height:1.75">Corrections, data errors, feature requests and disagreements are all welcome. If a number here is wrong, that matters more than anything else on the site - say so and it will be fixed and logged on the Corrections page.</p>'
+    + '<p style="margin:0 0 12px;line-height:1.75;font-size:16px"><a href="mailto:devraj.resume@gmail.com" style="color:var(--accent);font-weight:600">devraj.resume@gmail.com</a></p>'
+    + '<p style="margin:0;line-height:1.75;color:var(--dim)">Built and maintained by one person. Everything is open - the code, the data files and the tests are in the public repository, so any figure can be checked rather than taken on trust.</p>';
+  main.append(card('Feedback', 'tell me what is wrong', fb, ''));
 }
 
 async function renderHowItWorks(main){
@@ -5963,6 +5987,7 @@ async function route(){
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
+    else if (id === 'about') await renderAbout(main);
     else if (id === 'stock'){
       // #/stock/TCS opens the window straight away, so the link can be shared
       const sym = decodeURIComponent((location.hash.split('/')[2] || '').split('?')[0]);

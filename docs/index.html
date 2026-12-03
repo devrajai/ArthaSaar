@@ -288,7 +288,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
   display:flex;align-items:center;justify-content:space-between;padding:14px 16px;
   border-bottom:1px solid var(--line);background:var(--bg);flex:none;
 }
-#askLog{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+#askLog{min-height:120px;flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 #askFoot{
   display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
   border-top:1px solid var(--line);background:var(--bg);flex:none;
@@ -5669,6 +5669,113 @@ applyLevel();
 // ---- Vidhi assistant removed: its endpoint was unreachable, so the button only ever
 // returned "Could not reach the assistant". A control that cannot work is worse than none.
 
+
+// ---- Ask Vidhi: retrieval over the site's own files. No server, no key, no model. ----
+//
+// It searches the published JSON and repeats the matching lines with the file they came from.
+// Nothing it says can be absent from the archive, so it cannot drift into advice or invent a number.
+// What it cannot do: understand a badly worded question, or write a sentence it did not find. It
+// says so rather than filling the gap.
+(function(){
+  const fab = document.createElement('button');
+  fab.id = 'askFab'; fab.type = 'button';
+  fab.setAttribute('aria-label', 'Search the data');
+  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+    + 'stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+  document.body.appendChild(fab);
+
+  const sh = document.createElement('div');
+  sh.id = 'askSheet';
+  sh.innerHTML = '<div id="askHead"><b style="font-size:15px">Search the data</b>'
+    + '<button id="askClose" aria-label="Close" style="width:34px;height:34px;border-radius:50%;'
+    + 'border:1px solid var(--line);background:var(--card);color:inherit;font-size:18px;cursor:pointer">'
+    + '&times;</button></div><div id="askLog"></div>'
+    + '<div id="askFoot"><input id="askIn" placeholder="e.g. gold, momentum, vix" autocomplete="off">'
+    + '<button id="askSend" aria-label="Search">&#10148;</button></div>';
+  document.body.appendChild(sh);
+
+  const log = sh.querySelector('#askLog');
+  const inp = sh.querySelector('#askIn');
+  const FILES = ['planner.json','horizons.json','xsec.json','findings.json','vix_bands.json',
+                 'pcr_ema.json','rsi_backtest.json','rule_920.json','rule_220.json','rule_btst.json',
+                 'dollar_links.json','seasonality_test.json','indices.json','breadth.json',
+                 'sip_engine.json','learn.json','behaviour.json'];
+  const STOP = new Set(('the a an is are was were of to in on for and or what how did do does me my i '
+    + 'it that this with be can you about show tell give').split(' '));
+
+  const say = (txt, who, src) => {
+    const d = document.createElement('div');
+    d.className = who === 'q' ? 'askQ' : 'askA';
+    d.textContent = txt;
+    if (src && src.length){
+      const s = document.createElement('div'); s.className = 'askSrc';
+      s.textContent = 'from ' + src.join(', ');
+      d.appendChild(s);
+    }
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
+    return d;
+  };
+
+  let CORPUS = null;
+  const flatten = (o, f, out) => {
+    if (out.length > 800) return;
+    if (Array.isArray(o)) o.slice(0, 30).forEach(v => flatten(v, f, out));
+    else if (o && typeof o === 'object'){
+      const ks = Object.keys(o).slice(0, 26);
+      const nums = ks.filter(k => typeof o[k] === 'number');
+      if (nums.length >= 2) out.push({ f, t: ks.map(k => k + ' ' + o[k]).join(', ').slice(0, 260) });
+      ks.forEach(k => flatten(o[k], f, out));
+    } else if (typeof o === 'string' && o.length > 25 && o.length < 320) out.push({ f, t: o });
+  };
+  const build = async () => {
+    if (CORPUS) return CORPUS;
+    const out = [];
+    await Promise.all(FILES.map(async f => {
+      try { flatten(await J(f), f, out); } catch (_) {}
+    }));
+    CORPUS = out; return out;
+  };
+
+  const ask = async () => {
+    const q = inp.value.trim(); if (!q) return;
+    inp.value = ''; say(q, 'q');
+    const w = say('\u2026', 'a');
+    try {
+      const words = q.toLowerCase().replace(/[^a-z0-9\s%.-]/g, ' ').split(/\s+/)
+        .filter(x => x.length > 2 && !STOP.has(x));
+      const corpus = await build();
+      w.remove();
+      if (!words.length){ say('Try a word or two, like "gold" or "vix".', 'a'); return; }
+      const hits = corpus.map(e => {
+        const t = e.t.toLowerCase(); let s = 0;
+        for (const x of words) if (t.includes(x)) s++;
+        return { ...e, s };
+      }).filter(e => e.s > 0).sort((a, b) => b.s - a.s).slice(0, 3);
+      if (!hits.length){
+        say('Nothing in the archive matches that. This searches the published files and repeats what '
+          + 'it finds \u2014 it cannot answer from outside them.', 'a');
+        return;
+      }
+      say(hits.map(h => h.t).join('\n\n'), 'a', [...new Set(hits.map(h => h.f))]);
+    } catch (e) {
+      w.remove(); say('Could not search the data just now.', 'a');
+    }
+  };
+
+  sh.querySelector('#askSend').addEventListener('click', ask);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+  fab.addEventListener('click', () => {
+    sh.style.display = 'flex'; document.body.style.overflow = 'hidden';
+    setTimeout(() => inp.focus(), 60);
+  });
+  sh.querySelector('#askClose').addEventListener('click', () => {
+    sh.style.display = 'none'; document.body.style.overflow = '';
+  });
+  const sync = () => {
+    fab.style.display = /^#\/(planner|sip)\b/.test(location.hash || '') ? 'flex' : 'none';
+  };
+  window.addEventListener('hashchange', sync); sync();
+})();
 
 // Floating way into the planner from any page.
 (function(){

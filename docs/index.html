@@ -370,11 +370,12 @@ async function J(p){
   if (cache[p]) return cache[p];
   if (inflight[p]) return inflight[p];
   return (inflight[p] = (async () => {
-    let d = null;
-    if (HF_FILES.has(p)){
-      try { d = await fetchJson(p, HF_BASE + p); } catch (_) { d = null; }
-    }
-    if (d === null) d = await fetchJson(p, p);
+    // REVERTED to the repository only. Routing the large files through the Hugging Face CDN left the
+    // page shell rendering with an empty body: the CDN fetch either 404s for a file that was never
+    // uploaded or hangs before the fallback runs, and either way the first render waits on it.
+    // The repository is fast enough and always complete. A CDN is an optimisation; it must never be
+    // in the path that decides whether the page shows anything at all.
+    const d = await fetchJson(p, p);
     try { if (d && typeof d === 'object' && d.updated) FILE_AGE[p] = d.updated; } catch (_) {}
     cache[p] = d;
     delete inflight[p];

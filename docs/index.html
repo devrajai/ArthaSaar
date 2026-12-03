@@ -5654,8 +5654,10 @@ applyLevel();
   // Only the small files the first screen and the daily tabs need. The heavy ones - rule_220 at
   // 154KB, compare_pool at 113KB, sip_engine at 79KB - used to be in this list and competed with
   // the first paint for bandwidth. They load when their tab is opened instead.
-  const WARM = ['data.json','indices.json','breadth.json','news_feed.json','planner.json',
-                'findings.json','vix_bands.json'];
+  // Measured, not guessed: this list plus the 363KB shell came to 831KB on first load, and
+  // indices.json alone was 327KB of it - a file only the Indices page reads. Dropped. The rest is
+  // small enough to warm without competing with the paint.
+  const WARM = ['data.json','news_feed.json','planner.json','findings.json','vix_bands.json'];
   const go = () => {
     // Was one file every 60ms, so seven files took at least 420ms of dead time before the
     // last one even started. They are independent, so they go out together and warm the cache

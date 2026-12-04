@@ -109,10 +109,61 @@
      ]
     }
    ]
+  },
+  {
+   "at": "2026-12-04T22:00:44Z",
+   "ok": 5,
+   "total": 5,
+   "steps": [
+    {
+     "step": "stock_history",
+     "status": "ok",
+     "seconds": 4.5,
+     "tail": [
+      "collecting 0 symbols",
+      "-> docs/stock_history.json | 2641 symbols, 2640 stale, latest 2026-12-02",
+      "wrote 0 symbol files"
+     ]
+    },
+    {
+     "step": "sip_engine",
+     "status": "ok",
+     "seconds": 0.4,
+     "tail": [
+      "   AARTISURF      monthly x0.8447 worst -50.1%",
+      "   ABSLAMC        monthly x1.7297 worst -29.8%",
+      "   ADANIENT       monthly x10.5695 worst 0.0%"
+     ]
+    },
+    {
+     "step": "behaviour",
+     "status": "ok",
+     "seconds": 10.5,
+     "tail": [
+      "-> docs/behaviour.json | 2059 stocks"
+     ]
+    },
+    {
+     "step": "xsec",
+     "status": "ok",
+     "seconds": 2.7,
+     "tail": [
+      "-> docs/xsec.json | 5 tests, 308 stocks"
+     ]
+    },
+    {
+     "step": "planner",
+     "status": "ok",
+     "seconds": 1.5,
+     "tail": [
+      "-> docs/planner.json | 6 assets"
+     ]
+    }
+   ]
   }
  ],
  "last": {
-  "at": "2026-12-03T16:34:31Z",
+  "at": "2026-12-04T22:00:44Z",
   "ok": 5,
   "total": 5
  }

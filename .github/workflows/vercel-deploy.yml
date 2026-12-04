@@ -36,6 +36,12 @@ jobs:
         with:
           node-version: "20"
 
+      # A page that does not parse renders a header and nothing else, and every other check
+      # passes - the HTML is valid, the deploy succeeds, the file exists. Only a parser sees it.
+      # This runs BEFORE the deploy hook, so a broken page cannot reach anyone.
+      - name: Refuse to deploy a page that cannot run
+        run: python scripts/check_html_js.py
+
       # DEPLOY HOOK PATH - no token, no scopes, no project lookup.
       # A Vercel deploy hook is a URL you create once in the project settings. Hitting it
       # starts a production deploy of that project. It carries the project id inside the URL,

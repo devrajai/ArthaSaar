@@ -1,45 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>
-// On-page diagnostics. The page has been rendering an empty body and the console is not reachable
-// from a phone, so any error now writes itself into the page where it can be seen and screenshotted.
-(function(){
-  function show(kind, msg, extra){
-    try {
-      var b = document.getElementById("__diag");
-      if (!b){
-        b = document.createElement("div");
-        b.id = "__diag";
-        b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;max-height:45vh;overflow:auto;"
-          + "background:#3a1216;color:#ffd9dd;font:12px/1.5 monospace;padding:10px 12px;"
-          + "border-top:2px solid #ff5566;white-space:pre-wrap";
-        document.body ? document.body.appendChild(b) : document.addEventListener("DOMContentLoaded", function(){ document.body.appendChild(b); });
-      }
-      b.textContent += kind + ": " + msg + (extra ? " | " + extra : "") + " || ";
-    } catch(_) {}
-  }
-  window.addEventListener("error", function(e){
-    show("ERROR", e.message, (e.filename||"") + ":" + (e.lineno||""));
-  });
-  window.addEventListener("unhandledrejection", function(e){
-    var r = e.reason; show("PROMISE", (r && (r.message || r)) + "", r && r.stack ? String(r.stack).split("\n")[1] : "");
-  });
-  // also report a data fetch that fails, since a missing file leaves a card empty with no message
-  var of = window.fetch;
-  window.fetch = function(u, o){
-    return of(u, o).then(function(r){
-      if (!r.ok) show("HTTP " + r.status, String(u).slice(-60));
-      return r;
-    });
-  };
-  // and say so if nothing rendered at all after ten seconds
-  setTimeout(function(){
-    var n = document.querySelectorAll(".card").length;
-    if (n === 0) show("EMPTY", "no cards rendered after 10s");
-  }, 10000);
-})();
-</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ArthaSaar — Indian market data, plainly explained</title>

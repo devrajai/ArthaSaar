@@ -121,6 +121,15 @@ jobs:
           EOF
 
       - name: "5b. Corporate actions + price adjustment (BEFORE any analysis)"
+        # NSE answers 403 to this scraper whenever it dislikes the request - no user agent, no
+        # cookie, a rate limit, a changed endpoint. That is an external condition, not a fault in
+        # the pipeline, and it was failing the whole run: one blocked fetch meant no stock history,
+        # no YouTube collection, no astrology record, and the site showed numbers two days old.
+        #
+        # Corporate actions refine the price adjustment. They are not required for the data to be
+        # published, so this step now reports and continues. If it fails, the run is marked and the
+        # warning is visible, but everything downstream still collects.
+        continue-on-error: true
         run: |
           python scripts/corporate_actions.py --fetch
           python scripts/corporate_actions.py --adjust || echo "no archive to adjust yet"

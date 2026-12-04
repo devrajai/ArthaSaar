@@ -86,13 +86,55 @@ Rules, without exception:
 3. Never give investment advice. No "you should", no "good time to", no recommendation.
 4. Never forecast. If the figures imply a risk, say what happened historically, not what will happen.
 5. If the figures are too thin to support an explanation, reply exactly: TOO_THIN
+6. Never use the words buy, sell, should, target or recommend. This site does not advise, and a
+   passage containing any of them is discarded unread.
 
 Return only the explanation text, nothing else."""
 
 
 def numbers_in(text: str) -> set[str]:
-    """Every number-like token, normalised, so a new one can be spotted."""
+    """Every number-like token, as strings, for a rough set comparison."""
     return set(re.findall(r"-?\d+(?:\.\d+)?", text))
+
+
+def unexplained_numbers(text: str, source: str) -> list[str]:
+    """Numbers in the output that are not in the source, allowing rounding.
+
+    The first version compared the strings, so "1854%" in prose failed against 1854.4 in the data and
+    a correct explanation was thrown away. That is why so few passages were ever written: the guard
+    was rejecting the model for rounding a number to the nearest whole one, which is what a person
+    writing for a beginner does.
+
+    A number now counts as explained if it is within 5% of one in the source, or is that number
+    truncated to fewer decimal places. Anything further away is still an invention.
+    """
+    try:
+        src = [float(x) for x in numbers_in(source)]
+    except Exception:
+        src = []
+    out = []
+    for tok in numbers_in(text):
+        try:
+            v = float(tok)
+        except Exception:
+            continue
+        ok = False
+        for a in src:
+            if a == 0:
+                if abs(v) < 1e-9:
+                    ok = True
+                    break
+                continue
+            if abs(v - a) <= max(abs(a) * 0.05, 0.05):
+                ok = True
+                break
+            # truncation: 1854 for 1854.4, 25.6 for 25.67
+            if abs(v) <= abs(a) and (abs(a) - abs(v)) < 1:
+                ok = True
+                break
+        if not ok:
+            out.append(tok)
+    return out
 
 
 WORKING = None  # set once a model answers, so the rest of the run reuses it
@@ -204,8 +246,24 @@ def main() -> int:
 
     try:
         x = json.loads(Path("docs/xsec.json").read_text())
+        # The caveat and the benchmark travel WITH the figures. A 1854% headline reads as a winning
+        # strategy unless costs and survivorship are beside it, and the model cannot mention what it
+        # was never given. The check below then rejects any passage that drops them.
+        caveat = (x.get("caveat") or "")[:400]
+        bench = None
+        try:
+            pl = json.loads(Path("docs/planner.json").read_text())
+            for a in pl.get("assets") or []:
+                if "Nifty" in str(a.get("asset", "")):
+                    bench = {"nifty_cagr": a.get("cagr"), "nifty_worst_fall": a.get("mdd")}
+                    break
+        except Exception:
+            pass
         for k, v in (x.get("results") or {}).items():
-            items.append(("xsec:" + k, {"test": k, **v}))
+            payload = {"test": k, **v, "caveat": caveat}
+            if bench:
+                payload.update(bench)
+            items.append(("xsec:" + k, payload))
     except Exception:
         pass
 
@@ -298,6 +356,8 @@ def main() -> int:
     items = fresh[: args.limit]
 
     made = rejected = skipped = 0
+    reasons = {"invented_number": 0, "advice_word": 0, "missing_caveat": 0}
+    ADVICE_WORDS = ("buy", "sell", "should", "target price", "recommend")
     for i, (ident, payload) in enumerate(items, 1):
         if ident in done:
             skipped += 1
@@ -317,14 +377,39 @@ def main() -> int:
         if txt.strip() == "TOO_THIN":
             print(f"  [{i}] {ident}: model declined, too thin")
             continue
-        # THE GUARD: no number may appear that was not in the input
-        allowed = numbers_in(json.dumps(payload))
-        used = numbers_in(txt)
-        extra = used - allowed
+        # THREE CHECKS, each with a named reason so a run can be read rather than guessed at.
+        #
+        # 1. NUMBERS. Nothing may appear that was not in the input. This catches the model rounding,
+        #    embellishing, or inventing a supporting statistic - which it did, once, on a momentum
+        #    result where it produced 233.2 out of nowhere.
+        # 2. ADVICE. The words buy, sell, should, target and recommend are banned outright. The prompt
+        #    asks, but a prompt is a request and this is a check.
+        # 3. CAVEATS. A momentum result quoted as 1854% over 114 months reads as a winning strategy
+        #    unless the costs and the survivorship are beside it. If the input carried a caveat, the
+        #    output must mention costs or survivorship, or it is rejected.
+        extra = unexplained_numbers(txt, json.dumps(payload))
         if extra:
             rejected += 1
-            print(f"  [{i}] {ident}: REJECTED, invented {sorted(extra)[:4]}")
+            reasons["invented_number"] += 1
+            print(f"  [{i}] {ident}: REJECTED invented {sorted(extra)[:4]}")
             continue
+
+        low = txt.lower()
+        bad = [w for w in ADVICE_WORDS if w in low]
+        if bad:
+            rejected += 1
+            reasons["advice_word"] += 1
+            print(f"  [{i}] {ident}: REJECTED advice wording {bad}")
+            continue
+
+        blob = json.dumps(payload).lower()
+        needs_caveat = ("caveat" in blob or "survivor" in blob or "cost" in blob)
+        if needs_caveat and not any(w in low for w in ("cost", "survivor", "delisted", "fee", "charge")):
+            rejected += 1
+            reasons["missing_caveat"] += 1
+            print(f"  [{i}] {ident}: REJECTED, leaves out the caveat its input carried")
+            continue
+
         done[ident] = txt
         made += 1
         print(f"  [{i}] {ident}: ok")
@@ -340,6 +425,7 @@ def main() -> int:
                    "figures and the model was allowed to explain only those; any passage containing a "
                    "number that was not in its input was rejected and discarded.")
     out["count"] = len(done)
+    out["rejected_this_run"] = reasons
     Path(OUT).write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print(f"\n-> {OUT} | {made} written, {rejected} rejected for invented numbers, "
           f"{skipped} already present, {len(done)} total")

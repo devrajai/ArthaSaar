@@ -3737,10 +3737,20 @@ async function explanations(){
 }
 function explainBlock(host, key, text){
   if (!text) return;
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'margin:10px 0 0';
   const p = document.createElement('p');
-  p.style.cssText = 'margin:10px 0 0;line-height:1.7;color:var(--dim);font-size:13.5px';
+  p.style.cssText = 'margin:0;line-height:1.7;color:var(--dim);font-size:13.5px';
   p.textContent = text;
-  host.append(p);
+  // The reader must be able to tell a sentence written by a model from a figure taken from a file.
+  // This text was checked against its input - no number appears in it that was not already in the
+  // table above - but it is still prose written by a model, and saying so is the whole point.
+  const lab = document.createElement('div');
+  lab.style.cssText = 'margin-top:5px;font-size:11px;opacity:.6';
+  lab.textContent = 'Plain-language summary written by an AI from the figures above. Checked for '
+    + 'numbers that are not in the data.';
+  wrap.append(p, lab);
+  host.append(wrap);
 }
 
 async function renderXsec(main){

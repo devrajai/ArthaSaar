@@ -306,11 +306,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 .askQ{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
 .askA{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
 .askSrc{font-size:11px;opacity:.65;margin-top:7px;font-family:var(--mono,monospace)}
-#askChips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px;flex:none}
-#askChips button{
-  padding:9px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);
-  color:inherit;font:500 12.5px/1 var(--sans);cursor:pointer;
-}
+
 #askFoot{
   display:flex;gap:9px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
   border-top:1px solid var(--line);background:var(--bg);flex:none;
@@ -5939,7 +5935,6 @@ applyLevel();
     + '<span>Vidhi AI</span></div>'
     + '<button id="askClose" aria-label="Close">Close</button></div>'
     + '<div id="askLog"></div>'
-    + '<div id="askChips"></div>'
     + '<div id="askFoot"><input id="askIn" placeholder="Ask about gold, VIX, momentum, a rule…" '
     + 'autocomplete="off"><button id="askSend">Send</button></div>';
   document.body.appendChild(sh);
@@ -5964,21 +5959,8 @@ applyLevel();
       + 'the file named \u2014 so nothing I say is invented. Ask about a stock, a fund, an ETF, a '
       + 'commodity, the glossary, the tested rules, or the repo rate.', 'a');
   };
-  const CHIPS = [
-    'Gold returns', 'Silver', 'Nifty', 'VIX bands', 'Momentum test',
-    'What survived', 'Repo rate', 'Breadth', 'F&O open interest', 'Option contracts',
-    'Mutual funds', 'ETFs', 'Dividends', 'Commodities', 'Crypto',
-    'Global markets', 'Sectors', 'Patterns', 'Gaps', 'Seasonality',
-    'Charges', 'Glossary', 'Corrections', 'Forecast', 'Astrology record',
-    'Panchak', 'IPO', 'Deals', 'Promoter', 'Circuit breakers'
-  ];
-  const chips = sh.querySelector('#askChips');
-  CHIPS.forEach(c => {
-    const b = document.createElement('button');
-    b.textContent = c;
-    b.addEventListener('click', () => { inp.value = c; ask(); });
-    chips.appendChild(b);
-  });
+  // Starting chips removed: they filled the screen and the reader can type.
+
   const FILES = ['planner.json','horizons.json','xsec.json','findings.json','vix_bands.json',
                  'pcr_ema.json','rsi_backtest.json','rule_920.json','rule_220.json','rule_btst.json',
                  'dollar_links.json','seasonality_test.json','indices.json','breadth.json',
@@ -6051,6 +6033,17 @@ applyLevel();
     const q = inp.value.trim(); if (!q) return;
     inp.value = ''; say(q, 'q');
     const w = say('\u2026', 'a');
+    // A greeting is not a search. Answering "hi" with "try a word or two" is the reply a form gives,
+    // not the reply a person gives.
+    const greetOnly = /^(hi|hii|hey|hello|helo|namaste|namaskar|good (morning|afternoon|evening)|hola|yo|sup)\b[\s!.,]*$/i;
+    if (greetOnly.test(q)){
+      w.remove();
+      say('Namaste. Ask me anything about the data on this site \u2014 a stock, a fund, an ETF, a '
+        + 'commodity, the glossary, the tested rules, or the repo rate. I answer from the archive and '
+        + 'name the file, so nothing I say is invented.', 'a');
+      return;
+    }
+
     await presets();
     const pm = matchPreset(q);
     if (pm){

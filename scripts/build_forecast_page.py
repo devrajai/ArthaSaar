@@ -257,13 +257,22 @@ def main():
                         block["delisted"] = True
                     out["symbols"][sym] = block
         except Exception as e:
-            print("  forecasts.parquet unreadable (%s)" % type(e).__name__)
+            # Say what is missing. "0 rows" with no reason is what made this look like a build
+            # problem for a week when it was a missing input: the pipeline was dying at step 5b
+            # and forecast.py never ran, so forecasts.parquet was never written.
+            print("  forecasts.parquet unreadable (%s: %s)" % (type(e).__name__, str(e)[:120]))
 
     out["count"] = len(out["symbols"])
     out["horizon"] = 21
     out["note"] = ("21-session ahead forecasts, and the median error each model has actually "
                    "achieved at that horizon under walk-forward validation. A low MAPE does not "
                    "mean the direction is right - check the hit rate before trusting a path.")
+    if out["count"] == 0:
+        out["note"] = ("No forecast paths were produced. The accuracy table above is real, but the "
+                       "per-symbol paths need data/forecast/forecasts.parquet, which forecast.py "
+                       "writes - if that file is missing, step 7c did not run or failed.")
+        print("  no symbols: data/forecast/forecasts.parquet is missing or empty")
+
     out["cautions"] = {
         "not_a_prediction": ("A 21-day forecast is a projection of recent behaviour, not a "
                              "forecast of news, results or policy."),

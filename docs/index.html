@@ -286,27 +286,43 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 #askFab svg{width:25px;height:25px}
 #askSheet{position:fixed;inset:0;z-index:130;background:var(--bg);display:none;flex-direction:column}
 #askHead{
-  display:flex;align-items:center;justify-content:space-between;padding:14px 16px;
-  border-bottom:1px solid var(--line);background:var(--bg);flex:none;
+  display:flex;align-items:center;justify-content:space-between;padding:16px 18px;flex:none;
+  border-bottom:1px solid var(--line);background:var(--bg);
 }
-#askLog{min-height:120px;flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+#askHead .t{display:flex;align-items:center;gap:9px;font:600 17px/1 var(--sans)}
+#askHead .t svg{width:20px;height:20px;color:var(--accent)}
+#askClose{
+  padding:9px 16px;border-radius:11px;border:1px solid var(--line);background:var(--card);
+  color:inherit;font:600 13px/1 var(--sans);cursor:pointer;
+}
+#askLog{
+  flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:12px;
+  -webkit-overflow-scrolling:touch;
+}
+.askQ,.askA{
+  max-width:84%;padding:13px 16px;border-radius:16px;line-height:1.65;font-size:14.5px;
+  white-space:pre-wrap;word-break:break-word;
+}
+.askQ{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:5px}
+.askA{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+.askSrc{font-size:11px;opacity:.65;margin-top:7px;font-family:var(--mono,monospace)}
+#askChips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px;flex:none}
+#askChips button{
+  padding:9px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);
+  color:inherit;font:500 12.5px/1 var(--sans);cursor:pointer;
+}
 #askFoot{
-  display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  display:flex;gap:9px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
   border-top:1px solid var(--line);background:var(--bg);flex:none;
 }
 #askIn{
-  flex:1;min-width:0;padding:11px 13px;border-radius:11px;border:1px solid var(--line);
-  background:var(--card);color:inherit;font:inherit;font-size:14px;box-sizing:border-box;
+  flex:1;min-width:0;padding:13px 15px;border-radius:13px;border:1px solid var(--line);
+  background:var(--card);color:inherit;font:inherit;font-size:14.5px;box-sizing:border-box;
 }
-#askMic,#askSend{
-  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
-  background:var(--card);color:inherit;cursor:pointer;flex:none;font-size:16px;
+#askSend{
+  padding:0 20px;border-radius:13px;border:0;background:var(--accent);color:#fff;
+  font:600 14px/1 var(--sans);cursor:pointer;flex:none;
 }
-#askMic.live{background:#c0392b;color:#fff;border-color:#c0392b}
-.askQ,.askA{max-width:86%;padding:10px 13px;border-radius:13px;line-height:1.6;font-size:14px}
-.askQ{align-self:flex-end;background:var(--card);border:1px solid var(--line)}
-.askA{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
-.askSrc{font-size:11px;opacity:.7;margin-top:6px}
 
 #vidhiFab::after{
   content:'Vidhi AI';position:absolute;right:62px;top:50%;transform:translateY(-50%);
@@ -5917,16 +5933,37 @@ applyLevel();
 
   const sh = document.createElement('div');
   sh.id = 'askSheet';
-  sh.innerHTML = '<div id="askHead"><b style="font-size:15px">Search the data</b>'
-    + '<button id="askClose" aria-label="Close" style="width:34px;height:34px;border-radius:50%;'
-    + 'border:1px solid var(--line);background:var(--card);color:inherit;font-size:18px;cursor:pointer">'
-    + '&times;</button></div><div id="askLog"></div>'
-    + '<div id="askFoot"><input id="askIn" placeholder="e.g. gold, momentum, vix" autocomplete="off">'
-    + '<button id="askSend" aria-label="Search">&#10148;</button></div>';
+  sh.innerHTML = '<div id="askHead"><div class="t">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" '
+    + 'stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'
+    + '<path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>'
+    + '<span>Vidhi AI</span></div>'
+    + '<button id="askClose" aria-label="Close">Close</button></div>'
+    + '<div id="askLog"></div>'
+    + '<div id="askChips"></div>'
+    + '<div id="askFoot"><input id="askIn" placeholder="Ask about gold, VIX, momentum, a rule…" '
+    + 'autocomplete="off"><button id="askSend">Send</button></div>';
   document.body.appendChild(sh);
 
   const log = sh.querySelector('#askLog');
   const inp = sh.querySelector('#askIn');
+
+  // A first message and a few starting points. An empty chat box asks the reader to invent a
+  // question; these show what the archive can actually answer.
+  const greet = () => {
+    if (log.childElementCount) return;
+    say('Namaste. I am Vidhi AI. I search this site\u2019s own data and repeat what it finds, with '
+      + 'the file named. Ask about gold, VIX, momentum, the tested rules \u2014 or type a stock symbol.',
+      'a');
+  };
+  const CHIPS = ['Gold returns', 'VIX bands', 'Momentum test', 'What survived', 'Repo rate'];
+  const chips = sh.querySelector('#askChips');
+  CHIPS.forEach(c => {
+    const b = document.createElement('button');
+    b.textContent = c;
+    b.addEventListener('click', () => { inp.value = c; ask(); });
+    chips.appendChild(b);
+  });
   const FILES = ['planner.json','horizons.json','xsec.json','findings.json','vix_bands.json',
                  'pcr_ema.json','rsi_backtest.json','rule_920.json','rule_220.json','rule_btst.json',
                  'dollar_links.json','seasonality_test.json','indices.json','breadth.json',
@@ -6022,6 +6059,7 @@ applyLevel();
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
   fab.addEventListener('click', () => {
     sh.style.display = 'flex'; document.body.style.overflow = 'hidden';
+    greet();
     setTimeout(() => inp.focus(), 60);
   });
   sh.querySelector('#askClose').addEventListener('click', () => {
@@ -6067,63 +6105,7 @@ applyLevel();
   }, 6000);
 })();
 
-// Floating way into the planner from any page.
-(function(){
-  if (document.getElementById('vidhiFab')) return;
-  const b = document.createElement('button');
-  b.id = 'vidhiFab';
-  b.type = 'button';
-  b.setAttribute('aria-label', 'Open Vidhi AI in a window');
-  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" '
-    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    + '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'
-    + '<path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'
-    + '</svg>';
-  // A full-screen window rather than a hash jump: the reader keeps their place on the page behind,
-  // and closing it puts them back where they were.
-  const openSheet = () => {
-    let sh = document.getElementById('vidhiSheet');
-    if (!sh){
-      sh = document.createElement('div');
-      sh.id = 'vidhiSheet';
-      sh.style.cssText = 'position:fixed;inset:0;z-index:120;background:var(--bg);'
-        + 'overflow-y:auto;-webkit-overflow-scrolling:touch;display:none';
-      sh.innerHTML = '<div style="position:sticky;top:0;z-index:2;display:flex;align-items:center;'
-        + 'justify-content:space-between;padding:14px 16px;'
-        + 'background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(12px);'
-        + 'border-bottom:1px solid var(--line)">'
-        + '<b style="font-size:15px">Vidhi AI</b>'
-        + '<button id="vidhiClose" aria-label="Close" style="width:34px;height:34px;border-radius:50%;'
-        + 'border:1px solid var(--line);background:var(--card);color:inherit;font-size:18px;'
-        + 'line-height:1;cursor:pointer">&times;</button></div>'
-        + '<div id="vidhiBody" style="padding:14px 16px 90px"></div>';
-      document.body.appendChild(sh);
-      sh.querySelector('#vidhiClose').addEventListener('click', () => {
-        sh.style.display = 'none';
-        document.body.style.overflow = '';
-      });
-    }
-    const body = sh.querySelector('#vidhiBody');
-    body.innerHTML = '';
-    sh.style.display = 'block';
-    document.body.style.overflow = 'hidden';
-    // build the planner into the sheet
-    renderPlanner(body).catch(() => {
-      body.innerHTML = '<p class="err">Could not open the planner.</p>';
-    });
-  };
-  b.addEventListener('click', openSheet);
-  document.body.appendChild(b);
-
-  // It belongs to the planner only. Showing it on every page turned a shortcut into furniture,
-  // and a button that is always there stops meaning anything.
-  const syncFab = () => {
-    const onPlanner = /^#\/(planner|sip)\b/.test(location.hash || '');
-    b.style.display = onPlanner ? 'flex' : 'none';
-  };
-  window.addEventListener('hashchange', syncFab);
-  syncFab();
-})();
+// The planner has its own row in the menu; one floating button is enough.
 // first visit only - the flag is written when the tour is closed or skipped
 // The tour no longer opens by itself - it is a menu item, not a gate.
 

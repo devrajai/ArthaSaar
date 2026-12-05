@@ -275,7 +275,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 #vidhiFab:hover{box-shadow:0 10px 28px rgba(30,80,180,.5), inset 0 1px 0 rgba(255,255,255,.4)}
 #vidhiFab svg{width:26px;height:26px;display:block}
 #askFab{
-  position:fixed;right:16px;bottom:calc(148px + env(safe-area-inset-bottom));
+  position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));
   width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
   background:linear-gradient(145deg, rgba(120,200,255,.92), rgba(40,130,220,.92));
   color:#fff;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:70;
@@ -5927,8 +5927,7 @@ applyLevel();
   const fab = document.createElement('button');
   fab.id = 'askFab'; fab.type = 'button';
   fab.setAttribute('aria-label', 'Search the data');
-  fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
-    + 'stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+  fab.innerHTML = '<span style="font-size:24px;line-height:1">\u2728</span>';
   document.body.appendChild(fab);
 
   const sh = document.createElement('div');
@@ -5952,11 +5951,27 @@ applyLevel();
   // question; these show what the archive can actually answer.
   const greet = () => {
     if (log.childElementCount) return;
-    say('Namaste. I am Vidhi AI. I search this site\u2019s own data and repeat what it finds, with '
-      + 'the file named. Ask about gold, VIX, momentum, the tested rules \u2014 or type a stock symbol.',
-      'a');
+    // Greet by the hour in India. The reader is in IST, so the clock should be too, whatever the
+    // device is set to.
+    let hour = new Date().getHours();
+    try {
+      hour = Number(new Intl.DateTimeFormat('en-GB', {hour:'numeric', hour12:false,
+        timeZone:'Asia/Kolkata'}).format(new Date()));
+    } catch (_) {}
+    const part = hour < 5 ? 'Namaste, up late' : hour < 12 ? 'Good morning'
+      : hour < 17 ? 'Good afternoon' : hour < 21 ? 'Good evening' : 'Namaste, good night';
+    say(part + '. I am Vidhi AI.\n\nI search this site\u2019s own data and repeat what I find, with '
+      + 'the file named \u2014 so nothing I say is invented. Ask about a stock, a fund, an ETF, a '
+      + 'commodity, the glossary, the tested rules, or the repo rate.', 'a');
   };
-  const CHIPS = ['Gold returns', 'VIX bands', 'Momentum test', 'What survived', 'Repo rate'];
+  const CHIPS = [
+    'Gold returns', 'Silver', 'Nifty', 'VIX bands', 'Momentum test',
+    'What survived', 'Repo rate', 'Breadth', 'F&O open interest', 'Option contracts',
+    'Mutual funds', 'ETFs', 'Dividends', 'Commodities', 'Crypto',
+    'Global markets', 'Sectors', 'Patterns', 'Gaps', 'Seasonality',
+    'Charges', 'Glossary', 'Corrections', 'Forecast', 'Astrology record',
+    'Panchak', 'IPO', 'Deals', 'Promoter', 'Circuit breakers'
+  ];
   const chips = sh.querySelector('#askChips');
   CHIPS.forEach(c => {
     const b = document.createElement('button');

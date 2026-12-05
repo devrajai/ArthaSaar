@@ -6019,10 +6019,49 @@ applyLevel();
     CORPUS = out; return out;
   };
 
+  // Pre-written answers for the questions people ask most. They explain concepts, not numbers, so
+  // they do not go stale. A question that is not covered here falls through to the data search.
+  let PRESETS = null;
+  const presets = async () => {
+    if (PRESETS) return PRESETS;
+    try { PRESETS = (await J('vidhi_presets.json')).pairs || []; }
+    catch (_) { PRESETS = []; }
+    return PRESETS;
+  };
+  const STOPW = new Set(('the a an is are was were of to in on for and or what how did do does me my '
+    + 'i it that this with be can you about explain').split(' '));
+  const matchPreset = (q) => {
+    if (!PRESETS || !PRESETS.length) return null;
+    const words = new Set(q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
+      .filter(w => w.length > 2 && !STOPW.has(w)));
+    if (!words.size) return null;
+    let best = null, bestScore = 0;
+    for (const p of PRESETS){
+      let s = 0;
+      for (const k of p.keys) if (words.has(k)) s++;
+      // a share, not a count: a long question should not win just by having more words
+      const score = s / Math.min(p.keys.length, words.size);
+      if (score > bestScore){ bestScore = score; best = p; }
+    }
+    // below about a third of the meaningful words in common, the question is a different one
+    return bestScore >= 0.34 ? best : null;
+  };
+
   const ask = async () => {
     const q = inp.value.trim(); if (!q) return;
     inp.value = ''; say(q, 'q');
     const w = say('\u2026', 'a');
+    await presets();
+    const pm = matchPreset(q);
+    if (pm){
+      w.remove();
+      say(pm.a, 'a', null);
+      const lab = document.createElement('div');
+      lab.className = 'askSrc';
+      lab.textContent = 'Prepared answer from the ArthaSaar knowledge bank.';
+      log.appendChild(lab); log.scrollTop = log.scrollHeight;
+      return;
+    }
     try {
       const words = q.toLowerCase().replace(/[^a-z0-9\s%.-]/g, ' ').split(/\s+/)
         .filter(x => x.length > 2 && !STOP.has(x));

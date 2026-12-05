@@ -1735,6 +1735,90 @@ async function renderCorrections(main){
 
 /* HOW THIS SITE WORKS - the pipeline's own health report, for a reader who wants to know where
    a number came from before believing it. */
+/* =====================================================================================
+   REPO RATE - what it is, what it has been, and what the market actually did afterwards.
+   ===================================================================================== */
+async function renderRepo(main){
+  let d = null;
+  try { d = await J('repo.json'); } catch (e) {
+    const p0=document.createElement('p'); p0.className='err';
+    p0.textContent='Could not load repo.json: '+e.message;
+    main.append(card('Repo rate','unavailable',p0,'')); return;
+  }
+
+  const def = document.createElement('div');
+  def.innerHTML =
+    '<p style="margin:0 0 12px;line-height:1.75"><b>The repo rate is the interest rate at which the '
+    + 'Reserve Bank of India lends short-term money to banks, against government securities.</b> '
+    + 'Banks borrow at this rate and lend to you at a higher one, so it sets the floor under every '
+    + 'loan and deposit in the country.</p>'
+    + '<p style="margin:0 0 12px;line-height:1.75">The Monetary Policy Committee sets it six times a '
+    + 'year. Raise it and borrowing costs rise across the economy: home loans, car loans, corporate '
+    + 'debt. Cut it and money gets cheaper. That is the whole mechanism - it works by making credit '
+    + 'expensive or cheap, and it takes months to show up.</p>'
+    + '<p style="margin:0;line-height:1.75">A <b>basis point</b> is one hundredth of a percentage '
+    + 'point, so a 25 bps cut takes 6.50% to 6.25%.</p>';
+  main.append(card('What the repo rate is', 'the definition', def, ''));
+
+  const cur = document.createElement('div');
+  cur.append(tiles([
+    ['Repo rate now', (d.current != null ? d.current.toFixed(2) + '%' : '\u2014'), 'RBI policy rate'],
+    ['Changes on file', String((d.rows||[]).length), 'since January 2015'],
+    ['Cuts', String(d.summary?.cuts?.n ?? 0), 'followed by'],
+    ['Hikes', String(d.summary?.hikes?.n ?? 0), 'followed by']
+  ]));
+  main.append(card('Where it stands', 'the level', cur, d.source || ''));
+
+  const rows = (d.rows || []).slice().reverse().map(r => ({
+    date: r.date, rate: r.rate, change: r.change_bp,
+    m1: r.m1, m3: r.m3, m6: r.m6, m12: r.m12
+  }));
+  const tb = document.createElement('div');
+  tb.append(makeTable(rows, [
+    {k:'date', label:'Effective'},
+    {k:'rate', label:'Repo rate', r:1, html:v => v.toFixed(2) + '%'},
+    {k:'change', label:'Change', r:1, html:v => '<span class="' + (v > 0 ? 'dn' : 'up') + '">'
+      + (v > 0 ? '+' : '') + v + ' bps</span>'},
+    {k:'m1', label:'Nifty +1m', r:1, html:v => v == null ? '\u2014'
+      : '<span class="' + (v > 0 ? 'up' : 'dn') + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>'},
+    {k:'m3', label:'+3m', r:1, html:v => v == null ? '\u2014'
+      : '<span class="' + (v > 0 ? 'up' : 'dn') + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>'},
+    {k:'m12', label:'+12m', r:1, html:v => v == null ? '\u2014'
+      : '<span class="' + (v > 0 ? 'up' : 'dn') + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>'}
+  ], {limit:60, noSearch:true, csvName:'arthasaar-repo-rate'}));
+  main.append(card('Every change, and what followed', 'computed from our own Nifty history', tb,
+    d.note || ''));
+
+  // the finding
+  const c = d.summary || {};
+  const cb = document.createElement('div');
+  const cuts = c.cuts || {}, hikes = c.hikes || {};
+  cb.append(tiles([
+    ['After a cut', (cuts.median_3m > 0 ? '+' : '') + (cuts.median_3m ?? '\u2014') + '%',
+      'median Nifty, 3 months'],
+    ['After a hike', (hikes.median_3m > 0 ? '+' : '') + (hikes.median_3m ?? '\u2014') + '%',
+      'median Nifty, 3 months'],
+    ['Cuts that rose', (cuts.up ?? 0) + ' of ' + (cuts.n ?? 0), 'three months later'],
+    ['Hikes that rose', (hikes.up ?? 0) + ' of ' + (hikes.n ?? 0), 'three months later']
+  ]));
+  const cp = document.createElement('p');
+  cp.style.cssText='margin:12px 0 0;line-height:1.7';
+  cp.textContent = 'The common belief is that rate cuts lift the market and hikes hurt it. On this '
+    + 'sample it is the other way round: hikes were followed by a higher median three-month return '
+    + 'than cuts, and rose more often. The likely reason is that the RBI hikes when the economy is '
+    + 'strong, and the market was reacting to the strength rather than the rate.';
+  cb.append(cp);
+  const cw = document.createElement('p');
+  cw.style.cssText='margin:10px 0 0;line-height:1.7;color:var(--dim)';
+  cw.textContent = 'This is ' + (hikes.n ?? 0) + ' hikes and ' + (cuts.n ?? 0)
+    + ' cuts, which is not enough to call a rule - and the hikes cluster in one period. Read it as '
+    + '"the folk wisdom is not obvious in the data", not as "buy when the RBI hikes".';
+  cb.append(cw);
+  main.append(card('Cuts versus hikes', 'the surprising part', cb,
+    'A rate change is not a signal. It is one input among many, and the market has usually priced it '
+    + 'before it happens.'));
+}
+
 async function renderDataHealth(main){
   let dh = null, claims = null;
   try { dh = await J('data_health.json'); } catch (_) {}
@@ -6090,6 +6174,7 @@ async function route(){
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
+    else if (id === 'repo') await renderRepo(main);
     else if (id === 'about') await renderAbout(main);
     else if (id === 'stock'){
       // #/stock/TCS opens the window straight away, so the link can be shared

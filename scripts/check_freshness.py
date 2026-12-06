@@ -1,134 +1,142 @@
 #!/usr/bin/env python3
 """
-check_freshness.py - the watchdog. Fails loudly when the data goes stale.
+check_freshness.py - fail loudly when the price archive is stale.
 
-The point: a daily job that breaks goes silent, not red. Scheduled workflows on a
-public repo are disabled after 60 days with no activity, and a quiet gap looks
-identical to a healthy hub. This checks that each feed has produced something recent
-and exits non-zero if not, so a workflow can open an issue and tell you.
+WHY THIS EXISTS
+The pipeline logged "Wrote data/candles/daily.parquet | 3,510 symbols, 3,502,926 rows,
+2019-01-01 -> 2026-10-23" on 5 December. It reported success. The archive was six weeks old.
 
-Signals checked (whatever exists):
-  data/manifest.csv            bhavcopy archive - newest date
-  data/youtube/videos.csv      YouTube poll    - newest published
-  data/candles/cm_daily.parquet NSE candle archive - newest date
+Nothing caught it, because every check looked at whether the file was WRITTEN, not at what date the
+data inside it reached. A writer that re-saves a cached file passes every test you can write about
+its exit code.
+
+This reads the newest date in the archive and refuses to let a build pass if it is behind. The
+distinction that matters: indices.json and the news feed were fresh, so the site looked current while
+every chart and technical was computed on October prices.
 
 Usage
 -----
-  python scripts/check_freshness.py                 # default: warn after 4 days
-  python scripts/check_freshness.py --max-age 7
-  python scripts/check_freshness.py --bhavcopy-max-age 5 --youtube-max-age 10
-Exit codes: 0 = all fresh, 1 = something stale or missing.
+  python scripts/check_freshness.py                  # exits 1 if stale
+  python scripts/check_freshness.py --max-lag 4      # override the tolerance
+  python scripts/check_freshness.py --json           # machine-readable
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import json
 import sys
-from datetime import date, datetime, timezone
 from pathlib import Path
 
-import pandas as pd
+ARCHIVES = [
+    "data/candles/daily.parquet",
+    "data/candles/daily_adj.parquet",
+    "data/candles/cm_daily.parquet",
+]
+
+OUT = Path("docs/archive_health.json")
+
+# Four calendar days covers a normal weekend plus one holiday. NSE closes for roughly 15 days a
+# year; anything longer than this and the archive is genuinely behind, not merely between sessions.
+DEFAULT_MAX_LAG = 4
 
 
-def _age_days(datestr: str) -> int | None:
+def newest_date(path: Path):
+    """The latest session in an archive, however the date column happens to be typed."""
     try:
-        d = pd.to_datetime(datestr, utc=True).date()
-    except Exception:  # noqa: BLE001
-        return None
-    return (date.today() - d).days
+        import pandas as pd
+    except ImportError:
+        return None, "pandas not installed"
 
+    if not path.exists():
+        return None, "file missing"
 
-def check_bhavcopy(root: Path) -> tuple[str, int | None, str]:
-    p = root / "data" / "manifest.csv"
-    if not p.exists():
-        return ("bhavcopy", None, "manifest.csv missing")
     try:
-        df = pd.read_csv(p, dtype=str)
-        if df.empty or "date" not in df.columns:
-            return ("bhavcopy", None, "manifest.csv empty")
-        latest = df["date"].max()
-        return ("bhavcopy", _age_days(latest), f"newest {latest}")
-    except Exception as e:  # noqa: BLE001
-        return ("bhavcopy", None, f"unreadable: {e}")
+        d = pd.read_parquet(path, columns=["date"])
+    except Exception as e:
+        return None, f"unreadable ({type(e).__name__}: {str(e)[:60]})"
 
+    if len(d) == 0:
+        return None, "empty"
 
-def check_youtube(root: Path) -> tuple[str, int | None, str]:
-    p = root / "data" / "youtube" / "videos.csv"
-    if not p.exists():
-        return ("youtube", None, "videos.csv missing")
+    # Mixed dtypes are one of the ways this fails silently: rows appended as strings or as
+    # timezone-aware stamps get dropped by a coerce that the caller never checks.
     try:
-        df = pd.read_csv(p, dtype=str)
-        if df.empty or "published" not in df.columns:
-            return ("youtube", None, "videos.csv empty")
-        latest = df["published"].max()[:10]
-        return ("youtube", _age_days(latest), f"newest {latest}")
-    except Exception as e:  # noqa: BLE001
-        return ("youtube", None, f"unreadable: {e}")
+        s = pd.to_datetime(d["date"], errors="coerce", utc=True)
+    except Exception as e:
+        return None, f"date column unusable ({type(e).__name__})"
 
+    dropped = int(s.isna().sum())
+    if dropped and dropped == len(s):
+        return None, "every date failed to parse"
 
-def check_candles(root: Path) -> tuple[str, int | None, str]:
-    p = root / "data" / "candles" / "cm_daily.parquet"
-    if not p.exists():
-        return ("candles", None, "cm_daily.parquet missing (optional)")
-    try:
-        df = pd.read_parquet(p, columns=["date"])
-        latest = df["date"].max()
-        return ("candles", _age_days(latest), f"newest {latest}")
-    except Exception as e:  # noqa: BLE001
-        return ("candles", None, f"unreadable: {e}")
+    return s.max().date(), (f"{dropped:,} unparseable dates" if dropped else None)
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Fail if the data has gone stale.")
-    ap.add_argument("--max-age", type=int, default=4, help="default staleness threshold (days)")
-    ap.add_argument("--bhavcopy-max-age", type=int, default=None)
-    ap.add_argument("--youtube-max-age", type=int, default=None)
-    ap.add_argument("--candles-max-age", type=int, default=None)
-    ap.add_argument("--root", default=".")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--max-lag", type=int, default=DEFAULT_MAX_LAG)
+    ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
-    root = Path(args.root)
-    limits = {
-        "bhavcopy": args.bhavcopy_max_age if args.bhavcopy_max_age is not None else args.max_age,
-        "youtube": args.youtube_max_age if args.youtube_max_age is not None else args.max_age,
-        "candles": args.candles_max_age if args.candles_max_age is not None else args.max_age,
-    }
-
-    results = [check_bhavcopy(root), check_youtube(root), check_candles(root)]
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    print(f"freshness check @ {now}\n")
-
+    today = dt.date.today()
+    report = {"checked_at": str(today), "max_lag_days": args.max_lag, "archives": []}
+    worst = 0
     stale = []
-    for name, age, note in results:
-        limit = limits[name]
-        if age is None:
-            if name == "candles":  # optional feed, never fails the run
-                print(f"  [skip]  {name:9s} {note}")
-                continue
-            print(f"  [STALE] {name:9s} {note} (missing)")
-            stale.append(f"{name}: {note}")
-            continue
-        flag = "STALE" if age > limit else "ok"
-        print(f"  [{flag:5s}] {name:9s} {note}  ({age}d old, limit {limit}d)")
-        if age > limit:
-            stale.append(f"{name}: {note}, {age} days old (limit {limit})")
+
+    for rel in ARCHIVES:
+        p = Path(rel)
+        latest, note = newest_date(p)
+        row = {"path": rel, "newest": str(latest) if latest else None,
+               "note": note, "lag_days": None, "stale": True}
+        if latest:
+            lag = (today - latest).days
+            row["lag_days"] = lag
+            row["stale"] = lag > args.max_lag
+            worst = max(worst, lag)
+            if row["stale"]:
+                stale.append(row)
+        else:
+            stale.append(row)
+        report["archives"].append(row)
+
+    report["stale"] = bool(stale)
+    report["worst_lag_days"] = worst
+
+    # Written even when healthy, so the site can show it and a reader can see the date the prices
+    # actually reach - not the date the file was written.
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(report, indent=1), encoding="utf-8")
+
+    if args.json:
+        print(json.dumps(report, indent=1))
+    else:
+        for r in report["archives"]:
+            if r["newest"]:
+                flag = "STALE" if r["stale"] else "ok"
+                print(f"  {flag:5}  {r['path']:<34} newest {r['newest']}  "
+                      f"({r['lag_days']} days)" + (f"  [{r['note']}]" if r["note"] else ""))
+            else:
+                print(f"  MISS   {r['path']:<34} {r['note']}")
 
     if stale:
-        print("\nFAIL - stale or missing feeds:")
-        for s in stale:
-            print("  -", s)
+        missing = [r for r in stale if not r["newest"]]
+        if missing:
+            print(f"\nFATAL: {len(missing)} archive(s) could not be read at all, so freshness "
+                  f"cannot be established.")
+            print("A missing archive is not the same as a stale one - treat it as worse.")
+        else:
+            print(f"\nFATAL: the price archive is behind. Worst lag {worst} days, tolerance "
+                  f"{args.max_lag}.")
+        print("Every chart, technical and backtest is computed on those older prices, even though")
+        print("indices.json and the news feed look current. Fix the ingestion before shipping.")
         return 1
-    print("\nOK - all feeds fresh.")
+
+    print(f"\nArchive fresh: newest session {today - dt.timedelta(days=worst)}, "
+          f"{worst} days behind today, within the {args.max_lag} day tolerance.")
     return 0
 
 
 if __name__ == "__main__":
-    _rc = main()
-    # pyarrow's thread pool aborts during interpreter teardown on the CI runner:
-    #   terminate called without an active exception -> SIGABRT -> exit code 134
-    # It fires AFTER main() has finished, so the work is already done - but because it
-    # was the last step before the commit, it turned the whole pipeline red and the
-    # data was never published. Flush and hard-exit instead of unwinding the runtime.
-    import os as _os, sys as _sys
-    _sys.stdout.flush(); _sys.stderr.flush()
-    _os._exit(_rc)
+    sys.exit(main())

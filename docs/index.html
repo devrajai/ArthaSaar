@@ -5185,8 +5185,48 @@ async function renderForecast(main){
       + '63 sessions, so the first scores appear about three months after the first run. Until then '
       + 'this is a path, not a result - and the page will not pretend otherwise.';
     tb.append(tw);
-    main.append(card('Experimental: TimesFM', 'generated nightly, not yet judged', tb,
-      'A separate workflow, because loading the checkpoint needs several gigabytes of memory.'));
+    main.append(card('Experimental: TimesFM 2.5', 'generated weekly, not yet judged', tb,
+      'A separate workflow, because loading the checkpoint needs several gigabytes of memory. '
+      + '2.5 is used rather than 3.0 because its weights are Apache-2.0 and therefore safe for a '
+      + 'public site; 3.0 is non-commercial.'));
+
+    // THE CONES. Nine indices only - not because stocks are harder, but because forecasting an
+    // individual stock's price on a public Indian site runs into SEBI's stock-specific price rules.
+    // An index is a market statistic; a stock forecast is closer to a call.
+    let fc = null;
+    try { fc = await J('forecast_timesfm.json'); } catch (_) {}
+    if (fc && fc.forecasts && fc.forecasts.length){
+      const cb = document.createElement('div');
+      const rows = [];
+      fc.forecasts.slice(0, 12).forEach(f => {
+        const hs = f.horizons || {};
+        const h63 = hs['63d'] || hs['21d'] || hs['5d'] || {};
+        rows.push({
+          sym: f.symbol, spot: f.spot,
+          lo: h63.p10_floor, mid: h63.p50_median, hi: h63.p90_ceiling,
+          vol: (f.realized_vol_5d_ahead_ann_pct || {}).p50
+        });
+      });
+      cb.append(makeTable(rows, [
+        {k:'sym', label:'Index'},
+        {k:'spot', label:'Spot', r:1, html:v => v == null ? '\u2014' : num(v, 2)},
+        {k:'lo', label:'P10 floor', r:1, html:v => v == null ? '\u2014'
+          : '<span class="dn">' + num(v, 0) + '</span>'},
+        {k:'mid', label:'P50 median', r:1, html:v => v == null ? '\u2014' : num(v, 0)},
+        {k:'hi', label:'P90 ceiling', r:1, html:v => v == null ? '\u2014'
+          : '<span class="up">' + num(v, 0) + '</span>'},
+        {k:'vol', label:'Vol %', r:1, html:v => v == null ? '\u2014' : num(v, 1)}
+      ], {limit:15, noSearch:true, csvName:'arthasaar-timesfm-cones'}));
+      const cp = document.createElement('p');
+      cp.style.cssText = 'margin:10px 0 0;line-height:1.7;color:var(--dim)';
+      cp.textContent = '63-session probabilistic range. P10 is the downside floor, P90 the ceiling: '
+        + 'the model expects the index to finish inside this band eight times in ten. It is a range, '
+        + 'not a target, and the bands were calibrated against actual misses rather than assumed.';
+      cb.append(cp);
+      main.append(card('Index ranges, 63 sessions', 'experimental, unscored', cb,
+        'Data as at ' + (fc.data_as_of || '\u2014') + '. Nine indices only: a stock price forecast on '
+        + 'a public site runs into SEBI stock-specific rules, an index does not.'));
+    }
   } catch (_) {}
 
   const wf = await walkForwardCard();

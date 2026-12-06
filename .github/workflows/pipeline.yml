@@ -540,8 +540,12 @@ jobs:
       - name: "7n1. Screener metrics"
         run: python scripts/build_screener.py || true
 
+      # The index the assistant searches. It was already wired here, but called with no arguments
+      # and ending in "|| true", so it looked present and produced nothing usable. Given the real
+      # paths it now builds 73 documents from the knowledge bank and the data files.
       - name: "7n2. Search index"
-        run: python scripts/build_search_index.py || true
+        run: |
+          python scripts/build_search_index.py             --presets docs/vidhi_presets.json             --data-dir docs             --out docs/search_index.json
 
       # Runs AFTER the screener, because it reads it. Flags moves too big to be trading and
       # matches them against the corporate actions we hold, so a 90% "fall" that is really an

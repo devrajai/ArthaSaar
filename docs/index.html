@@ -6301,6 +6301,123 @@ applyLevel();
     return bestScore >= 0.34 ? best : null;
   };
 
+  // ---------------------------------------------------------------------------------------------
+  // THE CALCULATORS. Arithmetic belongs in code, not in a language model.
+  //
+  // A model asked "how many shares at 1% risk" produces a confident wrong number. /api/calc computes
+  // it and returns the working, so the reader can check it by hand. Sixteen formulas, tested against
+  // their printed examples (22 of 22 pass in scripts/quant_math.py).
+  //
+  // This runs BEFORE the knowledge bank and before any search, because a question with numbers in it
+  // is usually a sum, not a lookup.
+  // ---------------------------------------------------------------------------------------------
+  const nums = (q) => (q.match(/-?\d[\d,]*(?:\.\d+)?/g) || []).map(x => +x.replace(/,/g, ''));
+
+  function calcIntent(q) {
+    const t = q.toLowerCase();
+    const v = nums(q);
+
+    // position size: needs capital, risk, entry and stop
+    if (/(position siz|how many shares|lot siz)/.test(t) && v.length >= 4) {
+      return { kind: 'position', args: { capital: v[0], risk_pct: v[1], entry: v[2], stop: v[3] } };
+    }
+    if (/(kelly)/.test(t) && v.length >= 2) {
+      return { kind: 'kelly', args: { win_rate: v[0], payoff: v[1] } };
+    }
+    if (/(expectancy)/.test(t) && v.length >= 3) {
+      return { kind: 'expectancy', args: { win_rate: v[0], avg_win: v[1], avg_loss: v[2] } };
+    }
+    if (/(sharpe|sortino)/.test(t) && v.length >= 2) {
+      return { kind: 'sharpe', args: { return: v[0], vol: v[1], downside: v[2] } };
+    }
+    if (/(calmar|profit factor)/.test(t) && v.length >= 2) {
+      return { kind: 'calmar', args: { cagr: v[0], max_dd: v[1] } };
+    }
+    if (/(drawdown|recover)/.test(t) && v.length >= 1 && /%/.test(t)) {
+      return { kind: 'recovery', args: { drawdown: v[0] } };
+    }
+    if (/(expected move|vix move|how much will .* move)/.test(t) && v.length >= 2) {
+      return { kind: 'expected_move', args: { spot: v[0], vix: v[1], sessions: v[2] || 1 } };
+    }
+    if (/(straddle)/.test(t) && v.length >= 2) {
+      return { kind: 'straddle', args: { call: v[0], put: v[1] } };
+    }
+    if (/(basis|cost of carry)/.test(t) && v.length >= 3) {
+      return { kind: 'basis', args: { fut: v[0], spot: v[1], days: v[2] } };
+    }
+    if (/(atr)/.test(t) && v.length >= 2) {
+      return { kind: 'atr_stop', args: { entry: v[0], atr: v[1], k: v[2] || 2 } };
+    }
+    if (/(earnings yield|g-?sec spread)/.test(t) && v.length >= 1) {
+      return { kind: 'ey_spread', args: { pe: v[0], gsec: v[1] } };
+    }
+    if (/(cagr|annualised return|annualized return)/.test(t) && v.length >= 3) {
+      return { kind: 'cagr', args: { start: v[0], end: v[1], years: v[2] } };
+    }
+    if (/(sip|corpus|future value)/.test(t) && v.length >= 3) {
+      return { kind: 'sip', args: { monthly: v[0], annual: v[1], years: v[2] } };
+    }
+    if (/(delivery)/.test(t) && v.length >= 2) {
+      return { kind: 'delivery', args: { today: v[0], avg20: v[1] } };
+    }
+    return null;
+  }
+
+  // turn the endpoint's answer into a sentence a person can read
+  function calcWords(kind, r) {
+    const f = (x, d) => (x == null ? '\u2014' : Number(x).toLocaleString('en-IN',
+      { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }));
+    const lines = [];
+    if (kind === 'position' && r.shares != null) {
+      lines.push('Buy *' + f(r.shares, 0) + ' shares*.');
+      lines.push('That risks \u20b9' + f(r.risk_amount, 0) + ' at \u20b9' + f(r.per_share)
+        + ' per share between entry and stop.');
+    } else if (kind === 'kelly') {
+      lines.push('Full Kelly: *' + f(r.full_pct) + '%*. Half-Kelly: *' + f(r.half_pct) + '%.');
+      if (r.caution) lines.push(r.caution);
+    } else if (kind === 'expectancy') {
+      lines.push('Expectancy: *\u20b9' + f(r.per_trade, 0) + ' per trade*.');
+      lines.push('A negative number means the strategy loses money on average, however often it wins.');
+    } else if (kind === 'sharpe') {
+      lines.push('Sharpe *' + f(r.sharpe) + '*'
+        + (r.sortino != null ? ', Sortino *' + f(r.sortino) + '*' : '') + '.');
+      if (r.note) lines.push(r.note);
+    } else if (kind === 'calmar') {
+      lines.push('Calmar *' + f(r.calmar) + '*'
+        + (r.profit_factor != null ? ', profit factor *' + f(r.profit_factor) + '*' : '') + '.');
+      lines.push('Above 1.0 on Calmar is solid; above 1.5 on profit factor is healthy.');
+    } else if (kind === 'recovery') {
+      lines.push('You need *+' + f(r.gain_needed_pct) + '%* to get back to where you were.');
+      lines.push('That is the asymmetry: a fall and the gain that undoes it are never the same size.');
+    } else if (kind === 'expected_move') {
+      lines.push('One standard deviation: *\u00b1' + f(r.pct) + '%*, about *\u00b1' + f(r.points, 0)
+        + ' points*.');
+      lines.push('That is the 68% range, not a limit - prices go further one time in three.');
+    } else if (kind === 'straddle') {
+      lines.push('The option market is pricing *\u00b1' + f(r.points, 0) + ' points* by expiry.');
+    } else if (kind === 'basis') {
+      lines.push('Annualised basis: *' + f(r.pct) + '%*.');
+      lines.push('Compare it with the 6.11% T-bill. Much above that means crowded longs.');
+    } else if (kind === 'atr_stop') {
+      lines.push('Volatility-adjusted stop: *\u20b9' + f(r.stop) + '*.'); 
+      lines.push('An ATR stop widens for jumpy stocks and tightens for calm ones, unlike a fixed 5%.');
+    } else if (kind === 'ey_spread') {
+      lines.push('Earnings yield *' + f(r.earnings_yield) + '%*, spread over the G-Sec *'
+        + f(r.spread) + '%*.');
+      if (r.note) lines.push(r.note);
+    } else if (kind === 'cagr') {
+      lines.push('CAGR: *' + f(r.pct) + '%* a year.');
+    } else if (kind === 'sip') {
+      lines.push('Final corpus: *\u20b9' + f(r.value, 0) + '*.');
+      lines.push('You put in \u20b9' + f(r.invested, 0) + '; the rest is compounding.');
+    } else if (kind === 'delivery') {
+      lines.push('Delivery is *' + f(r.multiple) + 'x* its 20-day average.');
+      if (r.note) lines.push(r.note);
+    }
+    if (r.working) lines.push('\n' + r.working);
+    return lines.join('\n');
+  }
+
   const ask = async () => {
     const q = inp.value.trim(); if (!q) return;
     inp.value = ''; say(q, 'q');
@@ -6314,6 +6431,28 @@ applyLevel();
         + 'commodity, the glossary, the tested rules, or the repo rate. I answer from the archive and '
         + 'name the file, so nothing I say is invented.', 'a');
       return;
+    }
+
+    // A question carrying numbers is usually a sum. Compute it before anything else runs, so the
+    // model never gets a chance to guess at arithmetic.
+    const ci = calcIntent(q);
+    if (ci){
+      try {
+        const r = await fetch('/api/calc', {
+          method: 'POST', headers: {'content-type': 'application/json'},
+          body: JSON.stringify({ kind: ci.kind, ...ci.args })
+        }).then(x => x.json());
+        if (r && !r.error){
+          w.remove();
+          say(calcWords(ci.kind, r), 'a');
+          const lab = document.createElement('div');
+          lab.className = 'askSrc';
+          lab.textContent = 'Computed by ArthaSaar, not written by a model. The working is shown so '
+            + 'you can check it.';
+          log.appendChild(lab); log.scrollTop = log.scrollHeight;
+          return;
+        }
+      } catch (_) { /* fall through to the knowledge bank */ }
     }
 
     await presets();

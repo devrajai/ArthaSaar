@@ -148,6 +148,18 @@ jobs:
       # budget stops cleanly before the 90-minute job limit instead of being killed halfway
       # through writing the file. Most-traded symbols are forecast first, so a short run
       # still covers the names people look at.
+      # The self-healing pass. It checks the archive, backfills anything missing, then forecasts and
+      # scores in one go - so a stale tail cannot silently corrupt the most recent context patch.
+      - name: Self-heal the archive, then forecast and score
+        continue-on-error: true
+        env:
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          ARTHASAAR_DRIVE_FOLDER: ${{ secrets.ARTHASAAR_DRIVE_FOLDER }}
+        run: |
+          python scripts/timesfm25_self_heal.py \
+            --parquet data/candles/daily.parquet \
+            --out-dir docs || echo "self-heal failed - falling back to the steps below"
+
       - name: Run TimesFM forecasts
         env:
           OMP_NUM_THREADS: '2'
@@ -155,6 +167,16 @@ jobs:
 
       - name: Score the forecasts against what actually happened
         run: python scripts/timesfm_score.py || echo 'scorer failed - the forecast file is still valid'
+
+      # 31 runs produced 0 scores because a forecast cannot be scored until its horizon passes.
+      # This walks historical windows and scores them now, so the scoreboard has evidence rather
+      # than a three-month wait.
+      - name: Backfill historical scores
+        continue-on-error: true
+        run: |
+          python scripts/timesfm25_self_heal.py \
+            --parquet data/candles/daily.parquet \
+            --out-dir docs --backfill-score || echo "backfill skipped"
 
       - name: Save the model cache and forecasts to Google Drive
         if: env.HAS_DRIVE == 'true'

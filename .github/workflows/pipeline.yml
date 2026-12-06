@@ -134,6 +134,12 @@ jobs:
           python scripts/corporate_actions.py --fetch
           python scripts/corporate_actions.py --adjust || echo "no archive to adjust yet"
 
+      # THE GATE. Step 12 already checks freshness, but by then the technicals, the forecasts and the
+      # backtests have all been computed on whatever the archive holds. This runs immediately after
+      # corporate actions, before anything consumes it.
+      - name: "5c. Refuse to continue on a stale price archive"
+        run: python scripts/check_freshness.py --max-lag 4
+
       - name: "6. Analytics (futures, breadth)"
         run: python scripts/build_analytics.py
 

@@ -103,6 +103,32 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   if (!allowed(req)) return res.status(403).json({ error: 'origin', message: 'Not available from this site.' });
 
+  // THE KILL SWITCH. One environment variable, three modes, no redeploy needed.
+  //
+  //   HYBRID_LIVE            the default - retrieval, then the model as a last resort
+  //   OFFLINE_VERIFIED_ONLY  no model call at all; the archive search still answers. This is also
+  //                          the zero-cost mode if the API is ever paid or withdrawn.
+  //   MAINTENANCE            the assistant says it is paused. For a bad data run or an incident.
+  //
+  // SEBI's late-2026 AI governance guidance asks for human-in-the-loop control and a switch that can
+  // stop generative output. This is that switch: it changes behaviour on the next request, and it
+  // cannot be bypassed by anything a visitor sends.
+  const mode = (process.env.AI_ENGINE_MODE || 'HYBRID_LIVE').toUpperCase().trim();
+  if (mode === 'MAINTENANCE'){
+    return res.status(200).json({
+      answer: 'The assistant is paused while the data is being checked. The rest of the site still '
+        + 'works, and the archive search on the page is unaffected.',
+      sources: [], mode,
+    });
+  }
+  if (mode === 'OFFLINE_VERIFIED_ONLY'){
+    return res.status(200).json({
+      answer: 'Only verified answers are available right now. This question is not one of them - '
+        + 'search the site\u2019s own pages instead, where every figure names its file.',
+      sources: [], mode,
+    });
+  }
+
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(503).json({ error: 'no_key', message: 'The assistant is not switched on.' });
 

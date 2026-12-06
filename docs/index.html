@@ -695,6 +695,7 @@ function autoCols(records, max){
 const SECTIONS = [
   // TODAY - what you open in the morning
   ['Overview', 'overview', 'Today'],
+  ['Channel claims', 'chclaims', 'Today'],
   ['Market', 'market', 'Today'], ['Screener', 'stocks', 'Today'], ['F&O', 'fno', 'Today'],
   ['IPOs', 'ipo', 'Today'],
   ['Repo rate', 'repo', 'Today'],
@@ -2019,6 +2020,99 @@ async function renderFundData(main){
       + esc(l) + '</p>').join('')
       + '<p style="margin:0;line-height:1.7">' + esc(d.reading || '') + '</p>';
     main.append(card('What the numbers say', 'read this', lb, ''));
+  }
+}
+
+/* =====================================================================================
+   WHAT A CHANNEL SAID - claims recorded so they can be scored, not repeated.
+   Route id 'chclaims'. The value here is the scoreboard, not the prediction.
+   ===================================================================================== */
+async function renderChannelClaims(main){
+  let d=null;
+  try { d = await J('channel_claims.json'); }
+  catch (e){
+    const p0=document.createElement('p'); p0.className='err';
+    p0.textContent='Could not load channel_claims.json: '+e.message;
+    main.append(card('Channel claims','unavailable',p0,'')); return;
+  }
+  const s = d.source || {};
+
+  const hb=document.createElement('div');
+  hb.append(tiles([
+    ['Channel', s.channel || '\u2014', s.language || ''],
+    ['Facts checkable', String((d.checkable_data||[]).length), 'from the video'],
+    ['Predictions open', String((d.predictions_to_score||[]).filter(x=>x.status==='open').length),
+      'awaiting the date'],
+    ['Captured', s.captured || '\u2014', 'transcribed']
+  ]));
+  const hp=document.createElement('p');
+  hp.style.cssText='margin:12px 0 0;line-height:1.7';
+  hp.textContent = s.note || '';
+  hb.append(hp);
+  main.append(card(s.title || 'Channel claims', 'recorded, not endorsed', hb, ''));
+
+  // the checkable facts
+  if (d.checkable_data){
+    const fb=document.createElement('div');
+    d.checkable_data.forEach(f => {
+      const row=document.createElement('div');
+      row.style.cssText='margin:0 0 14px;line-height:1.7';
+      const badge = f.verifiable ? '\u2713 checkable' : 'not checkable';
+      row.innerHTML = '<div style="font-weight:600">' + esc(f.claim) + '</div>'
+        + '<div style="font-size:12px;opacity:.7;margin-top:3px">' + esc(badge)
+        + (f.status ? ' \u00b7 ' + esc(f.status) : '') + '</div>'
+        + (f.why_it_matters ? '<div style="margin-top:6px;color:var(--dim)">'
+           + esc(f.why_it_matters) + '</div>' : '');
+      fb.appendChild(row);
+    });
+    main.append(card('What is checkable', 'facts, separated from opinion', fb, ''));
+  }
+
+  // predictions
+  if (d.predictions_to_score){
+    const pb=document.createElement('div');
+    pb.append(makeTable(d.predictions_to_score.map(x=>({
+      pred:x.prediction, when:(x.applies_to||[]).join(', ') || '\u2014', status:x.status
+    })), [
+      {k:'pred', label:'What was said'},
+      {k:'when', label:'Applies to'},
+      {k:'status', label:'Status'}
+    ], {limit:10, noSearch:true}));
+    main.append(card('Predictions, to be scored', 'specific enough to judge', pb,
+      'A prediction with a date and a level can be scored. One without either cannot, which is why '
+      + 'most of them are never checked.'));
+  }
+
+  // the logic, and why it cannot be tested yet
+  const L = d.the_logic || {};
+  if (L.statement){
+    const lb=document.createElement('div');
+    lb.innerHTML = '<p style="margin:0 0 12px;line-height:1.75"><b>The logic:</b> '
+      + esc(L.statement) + '</p>'
+      + '<p style="margin:0 0 12px;line-height:1.75"><b>Why it is plausible:</b> '
+      + esc(L.why_it_is_plausible||'') + '</p>'
+      + '<p style="margin:0;line-height:1.75;color:var(--dim)"><b>Why this site cannot test it:</b> '
+      + esc(L.why_it_cannot_be_tested_here||'') + '</p>';
+    main.append(card('The logic, and its limit', 'a real mechanism, unmeasured here', lb, ''));
+  }
+
+  if (L.what_would_make_it_testable){
+    const wb=document.createElement('div');
+    wb.innerHTML = '<p style="margin:0 0 10px;line-height:1.7">To test that claim rather than repeat '
+      + 'it, the site would need:</p><ul style="margin:0;padding-left:20px;line-height:1.85">'
+      + L.what_would_make_it_testable.map(x=>'<li>'+esc(x)+'</li>').join('') + '</ul>';
+    main.append(card('What would make it testable', 'the data gap', wb,
+      'The channel is describing a mechanism a serious site should be able to measure. This one '
+      + 'currently cannot, because the FII file is overwritten each night instead of appended to.'));
+  }
+
+  if (d.what_this_video_exposes){
+    const eb=document.createElement('div');
+    eb.innerHTML='<p style="margin:0 0 12px;line-height:1.75">'
+      + esc(d.what_this_video_exposes) + '</p>'
+      + '<p style="margin:0;line-height:1.75;color:var(--dim)">'
+      + esc(d.honest_note||'') + '</p>';
+    main.append(card('What this exposes', 'the useful part', eb, ''));
   }
 }
 
@@ -6615,6 +6709,7 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
+    else if (id === 'chclaims') await renderChannelClaims(main);
     else if (id === 'fnoloss') await renderFnoLoss(main);
     else if (id === 'funddata') await renderFundData(main);
     else if (id === 'about') await renderAbout(main);

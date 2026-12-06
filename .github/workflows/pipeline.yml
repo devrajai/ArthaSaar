@@ -137,6 +137,16 @@ jobs:
       # THE GATE. Step 12 already checks freshness, but by then the technicals, the forecasts and the
       # backtests have all been computed on whatever the archive holds. This runs immediately after
       # corporate actions, before anything consumes it.
+      # HEAL BEFORE CHECKING. The self-healing backfill lives in the daily pipeline now, not in the
+      # weekly TimesFM job - a data-freshness task does not belong inside a machine-learning run.
+      # It costs about thirty seconds and no model is loaded.
+      - name: "5b2. Heal the price archive if it is behind"
+        continue-on-error: true
+        run: |
+          python scripts/timesfm25_self_heal.py \
+            --parquet data/candles/daily.parquet \
+            --out-dir docs --heal-only || echo "heal could not reach current sessions"
+
       - name: "5c. Refuse to continue on a stale price archive"
         run: python scripts/check_freshness.py --max-lag 4
 

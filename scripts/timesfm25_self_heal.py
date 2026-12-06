@@ -158,10 +158,14 @@ def audit_and_heal_parquet(
     # Actions cache, the heal would see those dates as already present and only fetch what came
     # after - leaving the nulls in place and failing the quality check for a second time. Dropping
     # them here means the next fetch replaces them with full OHLCV, whatever 5a restored.
-    if "open" in df.columns:
-        thin = int(df["open"].isna().sum())
+    ohlc = [c for c in ("open", "high", "low", "close") if c in df.columns]
+    if len(ohlc) >= 2:
+        # Any of the four missing, not just open. A partial Yahoo row can return open and still lack
+        # high or low, and checking one column would let those through to fail the quality check.
+        thin_mask = df[ohlc].isna().any(axis=1)
+        thin = int(thin_mask.sum())
         if thin:
-            df = df.dropna(subset=["open", "high", "low", "close"])
+            df = df[~thin_mask]
             heal_actions.append(f"Dropped {thin:,} rows with incomplete OHLC so they can be re-fetched")
 
     df = df.dropna(subset=["date", "symbol", "close"])

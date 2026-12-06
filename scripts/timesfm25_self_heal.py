@@ -594,13 +594,18 @@ def make_synthetic_stale_parquet(path: str) -> None:
     atomic_write_parquet(path, pd.DataFrame(rows))
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(description="ArthaSaar Self-Healing TimesFM 2.5 (200M) Pipeline")
     parser.add_argument("--parquet", type=str, default="data/candles/daily.parquet")
     parser.add_argument("--out-dir", type=str, default="public/data")
     parser.add_argument("--ledger", type=str, default="data/timesfm_ledger.parquet")
     parser.add_argument("--backfill-score", action="store_true", help="Run walk-forward backfill to score 50+ windows now")
     parser.add_argument("--self-test", action="store_true", help="Simulate stale Oct-23 parquet -> self-heal -> score")
+    # HEAL ONLY. The daily pipeline needs the archive checked and backfilled every night; it does not
+    # need the model. Running the whole script daily would pay the PyTorch cost seven times a week
+    # for one weekly forecast, which is the mistake this flag exists to undo.
+    parser.add_argument("--heal-only", action="store_true",
+                        help="Check and heal the archive, write the health file, then exit. No model.")
     args = parser.parse_args()
 
     if args.self_test:
@@ -618,6 +623,16 @@ def main() -> None:
         today=dt.date(2026, 12, 6) if args.self_test else dt.date.today(),
         self_test=args.self_test,
     )
+
+    if args.heal_only:
+        newest = pd.to_datetime(df["date"], errors="coerce").max()
+        print("[HEAL] archive newest session: %s | stale: %s"
+              % (str(newest)[:10], health.get("is_stale")))
+        for a in (health.get("heal_actions") or []):
+            print("[HEAL] %s" % a)
+        # exit 1 when the archive is still behind, so the daily pipeline stops before it computes
+        # technicals and forecasts on old prices
+        return 1 if health.get("is_stale") else 0
 
     # Select core benchmarks present in daily.parquet (keeps runtime < 5 min on CPU!)
     available = set(df["symbol"].unique())
@@ -681,4 +696,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() or 0)

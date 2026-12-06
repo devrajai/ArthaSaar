@@ -12,12 +12,20 @@ name: TimesFM 2.5 (200M) forecasts
 # the run says so out loud instead of failing quietly.
 
 on:
+  # CHAINED TO THE PIPELINE, not on its own clock.
+  #
+  # On 6 December the pipeline healed the archive at 14:57 while TimesFM stayed idle until
+  # Saturday - so the model would have read whatever the archive held when IT last ran, not what
+  # the pipeline just produced. Two independent clocks cannot be kept in step by hand.
+  #
+  # Now TimesFM starts when the pipeline finishes, and only if the pipeline succeeded. The weekly
+  # cron stays as a backstop for the case where the pipeline fails for several days.
+  workflow_run:
+    workflows: ["pipeline"]
+    types: [completed]
   schedule:
-    # daily 20:35 IST (15:05 UTC) - after the EOD data is in
-    # WEEKLY, not nightly, until the scoreboard has something on it. The horizon is 63 sessions,
-    # so a daily run re-forecasts the same period seven times for no extra information - about
-    # seven and a half hours of compute a week spent producing forecasts nobody can yet score.
-    # Saturday 20:35 IST. Change back to '5 15 * * *' once scoring matures.
+    # Saturday 20:35 IST. The horizon is 63 sessions, so a daily run re-forecasts the same period
+    # seven times for no extra information. Change to '5 15 * * *' once scoring matures.
     - cron: '5 15 * * 6'
   workflow_dispatch:
 
@@ -30,6 +38,11 @@ concurrency:
 
 jobs:
   forecast:
+    # A failed pipeline leaves the archive unhealed, so a forecast would read stale prices. Skip
+    # rather than produce a number that looks current and is not.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:

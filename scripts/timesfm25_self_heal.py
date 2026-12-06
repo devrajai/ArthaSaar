@@ -208,12 +208,38 @@ def audit_and_heal_parquet(
                     )
                     if raw.empty:
                         continue
-                    closes = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw[["Close"]].rename(columns={"Close": yf_syms[0]})
-                    closes.index = pd.to_datetime(closes.index).tz_localize(None)
-                    melted = closes.reset_index().melt(id_vars=closes.index.name or "Date", var_name="yf_sym", value_name="close").dropna()
-                    melted = melted.rename(columns={melted.columns[0]: "date"})
+                    # FULL OHLCV, not just close. Taking close alone left 109,482 rows with null
+                    # open, high and low after corporate actions carried them through, and the data
+                    # quality check failed the run on them. Yahoo returns all five fields - there was
+                    # never a reason to discard four.
+                    if isinstance(raw.columns, pd.MultiIndex):
+                        parts = []
+                        for field, col in (("open", "Open"), ("high", "High"), ("low", "Low"),
+                                           ("close", "Close"), ("volume", "Volume")):
+                            if col not in raw.columns.get_level_values(0):
+                                continue
+                            f = raw[col]
+                            f.index = pd.to_datetime(f.index).tz_localize(None)
+                            m = f.reset_index().melt(id_vars=f.index.name or "Date",
+                                                     var_name="yf_sym", value_name=field).dropna()
+                            m = m.rename(columns={m.columns[0]: "date"})
+                            parts.append(m)
+                        if parts:
+                            melted = parts[0]
+                            for m in parts[1:]:
+                                melted = melted.merge(m, on=["date", "yf_sym"], how="outer")
+                        else:
+                            continue
+                    else:
+                        f = raw[["Close"]].rename(columns={"Close": yf_syms[0]})
+                        f.index = pd.to_datetime(f.index).tz_localize(None)
+                        melted = f.reset_index().melt(id_vars=f.index.name or "Date",
+                                                      var_name="yf_sym", value_name="close").dropna()
+                        melted = melted.rename(columns={melted.columns[0]: "date"})
                     melted["symbol"] = melted["yf_sym"].map(inv_map)
-                    appended_frames.append(melted[["symbol", "date", "close"]])
+                    keep = ["symbol", "date"] + [c for c in ("open", "high", "low", "close", "volume")
+                                                 if c in melted.columns]
+                    appended_frames.append(melted[keep])
 
                 if appended_frames:
                     add_df = pd.concat(appended_frames, ignore_index=True)

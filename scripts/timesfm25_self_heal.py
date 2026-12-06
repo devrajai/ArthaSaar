@@ -152,6 +152,18 @@ def audit_and_heal_parquet(
     df = read_table(parquet_path)
     df["date"] = pd.to_datetime(df["date"], errors="coerce").dt.tz_localize(None)
     before_rows = len(df)
+    # DROP THIN ROWS FIRST, so they are re-fetched rather than inherited.
+    #
+    # The previous heal wrote close-only rows. If any of those survived in the release asset or the
+    # Actions cache, the heal would see those dates as already present and only fetch what came
+    # after - leaving the nulls in place and failing the quality check for a second time. Dropping
+    # them here means the next fetch replaces them with full OHLCV, whatever 5a restored.
+    if "open" in df.columns:
+        thin = int(df["open"].isna().sum())
+        if thin:
+            df = df.dropna(subset=["open", "high", "low", "close"])
+            heal_actions.append(f"Dropped {thin:,} rows with incomplete OHLC so they can be re-fetched")
+
     df = df.dropna(subset=["date", "symbol", "close"])
     df = df[df["close"] > 0].drop_duplicates(subset=["symbol", "date"], keep="last").sort_values(["symbol", "date"])
     if len(df) != before_rows:

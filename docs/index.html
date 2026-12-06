@@ -1929,6 +1929,90 @@ async function renderFundData(main){
       + 'them against each other is the most common mistake in reading a statement.'));
   }
 
+  // planning horizons
+  if (d.planning_horizons){
+    const pb = document.createElement('div');
+    pb.append(makeTable(d.planning_horizons.map(x => ({cat:x.category, h:x.horizon, why:x.why})), [
+      {k:'cat', label:'Category'},
+      {k:'h', label:'Planning horizon'},
+      {k:'why', label:'Why it needs that much time'}
+    ], {limit:10, noSearch:true}));
+    const pp = document.createElement('p');
+    pp.style.cssText='margin:10px 0 0;line-height:1.7';
+    pp.textContent = d.horizon_note || '';
+    pb.append(pp);
+    main.append(card('How long to hold, by category', 'planning horizons, not promises', pb, ''));
+  }
+
+  // the bull market illusion
+  if (d.bull_market_illusion){
+    const bi = d.bull_market_illusion;
+    const bb = document.createElement('div');
+    bb.append(tiles([
+      ['Schemes examined', String(bi.schemes_examined), 'equity funds'],
+      ['Double-digit returns', String(bi.with_double_digit), 'over three years'],
+      ['That is', Math.round(bi.with_double_digit / bi.schemes_examined * 100) + '%', 'of them']
+    ]));
+    const bp = document.createElement('p');
+    bp.style.cssText='margin:12px 0 0;line-height:1.7';
+    bp.textContent = bi.note + ' ' + (d.bull_market_reading || '');
+    bb.append(bp);
+    main.append(card('Almost everything worked, for a while', 'to August 2025', bb,
+      'A three-year record in a rising market measures which years you held, not how good the '
+      + 'manager is.'));
+  }
+
+  // the month that makes the point
+  if (d.sept_2026){
+    const s = d.sept_2026;
+    const sb = document.createElement('div');
+    sb.append(tiles([
+      ['Nifty 50', s.nifty_drop + '%', s.nifty_note],
+      ['Mid-caps', s.midcap_drop + '%', 'that month'],
+      ['Small-caps', s.smallcap_drop + '%', 'that month'],
+      ['FII outflow', '$' + s.fii_outflow_usd_bn + ' bn', 'from Indian equities']
+    ]));
+    const sp = document.createElement('p');
+    sp.style.cssText='margin:12px 0 0;line-height:1.7';
+    sp.textContent = d.sept_2026_reading || '';
+    sb.append(sp);
+    main.append(card('September 2026', 'when the labels did not help', sb, ''));
+  }
+
+  // SEBI categories
+  if (d.sebi_categories){
+    const c = d.sebi_categories;
+    const cb = document.createElement('div');
+    cb.innerHTML = '<p style="margin:0 0 10px;line-height:1.75"><b>Large-cap</b> - '
+      + esc(c.large_cap) + '<br><b>Mid-cap</b> - ' + esc(c.mid_cap)
+      + '<br><b>Small-cap</b> - ' + esc(c.small_cap) + '</p>'
+      + '<p style="margin:0 0 10px;line-height:1.75">' + esc(c.flexi_cap) + '. '
+      + esc(c.regulations_2026) + '.</p>'
+      + '<p style="margin:0;line-height:1.75;color:var(--dim)">' + esc(c.why_it_matters) + '</p>';
+    main.append(card('What the category labels mean', 'SEBI, since October 2017', cb, ''));
+  }
+
+  // industry growth
+  if (d.industry_growth){
+    const gb = document.createElement('div');
+    gb.append(makeTable(d.industry_growth.map(g => ({
+      when:g.when, aum:g.aum_lakh_cr, gdp:g.pct_gdp
+    })), [
+      {k:'when', label:'As at'},
+      {k:'aum', label:'Assets ₹ lakh crore', r:1, html:v => v.toFixed(2)},
+      {k:'gdp', label:'Share of GDP', r:1, html:v => v == null ? '—' : v + '%'}
+    ], {limit:5, noSearch:true}));
+    if (d.inflows){
+      const gp = document.createElement('p');
+      gp.style.cssText='margin:10px 0 0;line-height:1.7';
+      gp.textContent = 'Equity schemes took in ₹' + num(d.inflows.equity_net_crore, 0)
+        + ' crore net in ' + d.inflows.month + '. ' + (d.inflows.note || '');
+      gb.append(gp);
+    }
+    main.append(card('The industry', 'assets and flows', gb,
+      'Source: AMFI-CRISIL Factbook, as reported in the same issue.'));
+  }
+
   if (d.lessons){
     const lb = document.createElement('div');
     lb.innerHTML = (d.lessons||[]).map(l => '<p style="margin:0 0 10px;line-height:1.7">'

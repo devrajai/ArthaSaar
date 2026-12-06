@@ -76,7 +76,9 @@ def newest_date(path: Path):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--max-lag", type=int, default=DEFAULT_MAX_LAG)
+    # --max-age is accepted as an alias: the pipeline's step 12 already calls the script that way,
+    # and a mismatch between a flag name and its caller is a silent break waiting to happen.
+    ap.add_argument("--max-lag", "--max-age", dest="max_lag", type=int, default=DEFAULT_MAX_LAG)
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 

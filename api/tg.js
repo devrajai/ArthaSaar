@@ -138,6 +138,71 @@ async function reply(token, chatId, text) {
 }
 
 export default async function handler(req, res) {
+  // ---------------------------------------------------------------------------------------------
+  // SELF-SETUP. Visit /api/tg?setup=1 in a browser and the server registers its own webhook.
+  //
+  // This exists because copying a 46-character token into a phone browser did not work, twice.
+  // The token is already in Vercel, so there is no reason for a person to handle it at all - the
+  // function can read it and tell Telegram where to send messages. One link, one tap.
+  //
+  // It can only point the webhook at this deployment's own /api/tg, so the worst a stranger can do
+  // is re-register the same URL.
+  // ---------------------------------------------------------------------------------------------
+  if (req.method === 'GET' && req.query && req.query.setup != null) {
+    const token = process.env.TG_TOKEN || process.env.TELEGRAM;
+    if (!token) {
+      return res.status(200).json({
+        ok: false,
+        step: 'token missing',
+        fix: 'Add TG_TOKEN in Vercel (Settings, Environment Variables, Production only), then '
+           + 'redeploy. Environment variables only apply to a new deployment.',
+      });
+    }
+
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'arthasaar.vercel.app';
+    const url = 'https://' + host + '/api/tg';
+    const secret = process.env.TG_WEBHOOK_SECRET;
+
+    // first prove the token works, so a failure below is not ambiguous
+    let me;
+    try {
+      me = await fetch('https://api.telegram.org/bot' + token + '/getMe').then(r => r.json());
+    } catch (e) {
+      return res.status(200).json({ ok: false, step: 'getMe', error: String(e).slice(0, 120) });
+    }
+    if (!me.ok) {
+      return res.status(200).json({
+        ok: false,
+        step: 'token rejected by Telegram',
+        telegram: me,
+        fix: 'The TG_TOKEN in Vercel is not a valid bot token. Open BotFather, /mybots, pick the bot, '
+           + 'API Token, and paste the whole thing into Vercel again, then redeploy.',
+      });
+    }
+
+    const qs = '?url=' + encodeURIComponent(url)
+      + (secret ? '&secret_token=' + encodeURIComponent(secret) : '');
+    let set;
+    try {
+      set = await fetch('https://api.telegram.org/bot' + token + '/setWebhook' + qs)
+        .then(r => r.json());
+    } catch (e) {
+      return res.status(200).json({ ok: false, step: 'setWebhook', error: String(e).slice(0, 120) });
+    }
+
+    return res.status(200).json({
+      ok: !!set.ok,
+      bot: me.result ? me.result.username : null,
+      webhook_url: url,
+      secret_used: !!secret,
+      telegram: set,
+      next: set.ok
+        ? 'Open Telegram, go to @' + (me.result ? me.result.username : 'your bot')
+          + ', and send /help'
+        : 'Telegram refused the webhook. The description above says why.',
+    });
+  }
+
   if (req.method !== 'POST') return res.status(200).json({ ok: true, note: 'POST only' });
 
   const token = process.env.TG_TOKEN || process.env.TELEGRAM;

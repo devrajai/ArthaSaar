@@ -362,12 +362,13 @@ class TimesFM25Engine:
 # ==============================================================================
 # 5. WALK-FORWARD BACKFILL SCORER + CONFORMAL CALIBRATION
 # ==============================================================================
-def run_walkforward_backtest(
+def run_walkforward_backtest(  # noqa: C901
     df: pd.DataFrame,
     engine: TimesFM25Engine,
     symbols: List[str],
     context_len: int = 256,
     step: int = 21,
+    strict: bool = False,
 ) -> Tuple[Dict[str, Any], Dict[int, float]]:
     """
     Scores TimesFM 2.5 vs Classical Drift across historical non-overlapping windows
@@ -453,6 +454,22 @@ def run_walkforward_backtest(
             "always_up_baseline_pct": round(dir_hit_up_base, 1),
             "verdict": "beats_classical_pinball" if fm_pinball < cl_pinball else "matches_or_trails_baseline",
         }
+
+        # SKILL SCORE. Positive means TimesFM adds something over doing nothing. This is the single
+        # number the keep/pivot/kill decision rests on, so it is computed rather than eyeballed.
+        if cl_pinball > 0:
+            scorecard[f"{h}d"]["skill_score_vs_classical_pct"] = round(
+                (1 - fm_pinball / cl_pinball) * 100, 2)
+
+    # A benchmark where both sides score identically is not a tie - it is a fallback. Catch it.
+    if strict and scorecard:
+        identical = [k for k, v in scorecard.items()
+                     if abs(v["fm_mean_pinball_loss"] - v["classical_mean_pinball_loss"]) < 1e-7]
+        if identical and len(identical) == len(scorecard):
+            raise RuntimeError(
+                "STRICT MODE ABORT: TimesFM and classical pinball losses are identical at every "
+                "horizon (%s). The model did not run - this measures the fallback against itself."
+                % ", ".join(identical))
 
     return scorecard, qhats
 
@@ -604,6 +621,14 @@ def main() -> int:
     # HEAL ONLY. The daily pipeline needs the archive checked and backfilled every night; it does not
     # need the model. Running the whole script daily would pay the PyTorch cost seven times a week
     # for one weekly forecast, which is the mistake this flag exists to undo.
+    # STRICT MODE. Without this a failed model load degrades quietly to the classical baseline, and
+    # the benchmark prints identical losses for both - which looks like "no difference" when the
+    # truth is "the model never ran". A benchmark that can silently measure nothing is worse than
+    # no benchmark.
+    parser.add_argument("--strict-model", action="store_true",
+                        help="Abort unless the real TimesFM 2.5 model loaded and produced distinct scores")
+    parser.add_argument("--core-only", action="store_true", default=True,
+                        help="Forecast core benchmarks and sector indices only (default on)")
     parser.add_argument("--heal-only", action="store_true",
                         help="Check and heal the archive, write the health file, then exit. No model.")
     args = parser.parse_args()
@@ -643,12 +668,18 @@ def main() -> int:
     engine = TimesFM25Engine(max_context=512, max_horizon=64, batch_size=8, mock=args.self_test)
     engine.load()
 
+    if args.strict_model and not args.self_test and engine.mode != "timesfm_2p5_200m_torch":
+        raise RuntimeError(
+            "STRICT MODE ABORT: expected timesfm_2p5_200m_torch, got '%s'. The model did not load, "
+            "so any comparison below would measure the classical fallback against itself." % engine.mode)
+
     score_path = os.path.join(args.out_dir, "timesfm_score.json")
     wf_scores: Dict[str, Any] = {}
     qhats: Dict[int, float] = {5: 0.0, 21: 0.0, 63: 0.0}
 
     if args.backfill_score or not os.path.exists(score_path):
-        wf_scores, qhats = run_walkforward_backtest(df, engine, target_syms, context_len=256, step=21)
+        wf_scores, qhats = run_walkforward_backtest(df, engine, target_syms, context_len=256, step=21,
+                                                    strict=args.strict_model)
     else:
         with open(score_path, "r", encoding="utf-8") as f:
             prev = json.load(f)

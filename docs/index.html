@@ -5162,6 +5162,33 @@ async function forecastPathsCard(){
 }
 
 async function renderForecast(main){
+  // TIMESFM (FM3). It has run nightly since November and produced 480 KB of forecasts that no
+  // reader could see. This shows them with the honest state attached: nothing is scored yet, and
+  // the page says so rather than presenting an unscored path as a forecast.
+  try {
+    const tf = await J('timesfm_score.json');
+    const tb = document.createElement('div');
+    tb.append(tiles([
+      ['Model', 'TimesFM 2.5', '200M, zero-shot'],
+      ['Runs logged', String(tf.runs_logged ?? 0), 'since November'],
+      ['Scored', String(tf.scored ?? 0), 'settled forecasts'],
+      ['Status', tf.status === 'too_early' ? 'Too early' : String(tf.status || '\u2014'),
+        'no hit rate yet']
+    ]));
+    const tp = document.createElement('p');
+    tp.style.cssText = 'margin:12px 0 0;line-height:1.7';
+    tp.textContent = (tf.note || '') + ' ' + (tf.status_reason || '');
+    tb.append(tp);
+    const tw = document.createElement('p');
+    tw.style.cssText = 'margin:10px 0 0;line-height:1.7;color:var(--dim)';
+    tw.textContent = 'A forecast cannot be scored until its horizon has passed. The horizon here is '
+      + '63 sessions, so the first scores appear about three months after the first run. Until then '
+      + 'this is a path, not a result - and the page will not pretend otherwise.';
+    tb.append(tw);
+    main.append(card('Experimental: TimesFM', 'generated nightly, not yet judged', tb,
+      'A separate workflow, because loading the checkpoint needs several gigabytes of memory.'));
+  } catch (_) {}
+
   const wf = await walkForwardCard();
   if (wf) main.append(wf);
   const fp = await forecastPathsCard();

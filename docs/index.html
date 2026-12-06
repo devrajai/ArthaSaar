@@ -697,6 +697,8 @@ const SECTIONS = [
   ['Overview', 'overview', 'Today'],
   ['Market', 'market', 'Today'], ['Screener', 'stocks', 'Today'], ['F&O', 'fno', 'Today'],
   ['IPOs', 'ipo', 'Today'],
+  ['Repo rate', 'repo', 'Today'],
+  ['F&O losses', 'fnoloss', 'Today'],
 
   // WHAT CHANGED
   ['Indices', 'indices', 'What changed'], ['Breadth', 'breadth', 'What changed'],
@@ -721,7 +723,8 @@ const SECTIONS = [
   ['Forecast', 'forecast', 'Tools and holdings'],
 
   // FUNDS AND PRODUCTS
-  ['Mutual funds', 'mf', 'Funds and products'], ['ETFs', 'etf', 'Funds and products'],
+  ['Mutual funds', 'mf', 'Funds and products'],
+  ['Fund and SIP data', 'funddata', 'Funds and products'], ['ETFs', 'etf', 'Funds and products'],
   ['Dividends', 'dividends', 'Funds and products'],
   ['Commodities', 'commodities', 'Funds and products'],
 
@@ -1752,8 +1755,9 @@ async function renderCorrections(main){
    ===================================================================================== */
 /* =====================================================================================
    WHAT SEBI FOUND - the number that matters more than any strategy on this site.
+   Route id is 'fnoloss', not 'sebi': 'sebi' already belongs to the Regulator page.
    ===================================================================================== */
-async function renderSebi(main){
+async function renderFnoLoss(main){
   let d=null;
   try { d = await J('sebi_fno.json'); }
   catch (e){
@@ -1761,16 +1765,15 @@ async function renderSebi(main){
     p0.textContent='Could not load sebi_fno.json: '+e.message;
     main.append(card('Individual F&O traders','unavailable',p0,'')); return;
   }
-
   const t = d.traders || {};
   const hb = document.createElement('div');
   hb.append(tiles([
-    ['Lost money', (d.loss?.share_losing ?? '—') + '%', 'of individual F&O traders'],
-    ['Average loss', '\u20b9' + (d.loss?.average_loss_lakh ?? '—') + ' lakh', 'in 2022'],
-    ['Made money', (d.profit?.share_winning ?? '—') + '%', 'average \u20b9'
-      + (d.profit?.average_profit_lakh ?? '—') + ' lakh'],
-    ['Traders in 2022', (t.count_2022_lakh ?? '—') + ' lakh', 'up from '
-      + (t.count_2019_lakh ?? '—') + ' lakh in 2019']
+    ['Lost money', (d.loss?.share_losing ?? '\u2014') + '%', 'of individual F&O traders'],
+    ['Average loss', '\u20b9' + (d.loss?.average_loss_lakh ?? '\u2014') + ' lakh', 'in 2022'],
+    ['Made money', (d.profit?.share_winning ?? '\u2014') + '%', 'average \u20b9'
+      + (d.profit?.average_profit_lakh ?? '\u2014') + ' lakh'],
+    ['Traders 2022', (t.count_2022_lakh ?? '\u2014') + ' lakh', 'up from '
+      + (t.count_2019_lakh ?? '\u2014') + ' lakh in 2019']
   ]));
   const hp = document.createElement('p');
   hp.style.cssText='margin:12px 0 0;line-height:1.7';
@@ -1781,12 +1784,10 @@ async function renderSebi(main){
     d.source || ''));
 
   const rd = document.createElement('div');
-  rd.innerHTML = '<p style="margin:0 0 12px;line-height:1.75">'
-    + esc(d.reading || '') + '</p>'
-    + '<p style="margin:0;line-height:1.75;color:var(--dim)">The two averages are the point. '
-    + '89% lose about \u20b91.1 lakh each; 11% make about \u20b91.5 lakh. A market where most '
-    + 'participants pay so that a few are paid is not one where an edge is easy to find - and the '
-    + 'research section on this site says the same thing from a different direction.</p>';
+  rd.innerHTML = '<p style="margin:0 0 12px;line-height:1.75">' + esc(d.reading || '') + '</p>'
+    + '<p style="margin:0;line-height:1.75;color:var(--dim)">89% lose about \u20b91.1 lakh each; '
+    + '11% make about \u20b91.5 lakh. A market where most participants pay so that a few are paid is '
+    + 'not one where an edge is easy to find.</p>';
   main.append(card('How to read it', 'the two averages together', rd, ''));
 
   if (d.who){
@@ -1797,8 +1798,121 @@ async function renderSebi(main){
       {k:'note', label:'Note'}
     ], {limit:10, noSearch:true}));
     main.append(card('Who is trading', 'age mix', wb,
-      'The 20-30 group went from 11% to 36% in three years. The people most exposed are the ones '
-      + 'with the least capital to lose.'));
+      'The 20-30 group went from 11% to 36% in three years. The people most exposed are the ones with '
+      + 'the least capital to lose.'));
+  }
+}
+
+/* =====================================================================================
+   FUND AND SIP DATA - what funds actually returned, and how many beat their benchmark.
+   Figures from Dalal Street Investment Journal, 19 Oct to 1 Nov 2026, which credits SPIVA India
+   Mid-Year 2026, AMFI and Advisorkhoj.
+   ===================================================================================== */
+async function renderFundData(main){
+  let d=null;
+  try { d = await J('mf_data.json'); }
+  catch (e){
+    const p0=document.createElement('p'); p0.className='err';
+    p0.textContent='Could not load mf_data.json: '+e.message;
+    main.append(card('Fund and SIP data','unavailable',p0,'')); return;
+  }
+
+  const ind = d.industry || {};
+  const ib = document.createElement('div');
+  ib.append(tiles([
+    ['SIP every month', '\u20b9' + num((ind.monthly_sip_crore||0)/1000, 1) + 'k cr', ind.as_of],
+    ['SIP accounts', num(ind.outstanding_accounts_crore, 2) + ' crore', 'outstanding'],
+    ['SIP assets', '\u20b9' + num(ind.sip_aum_lakh_crore, 2) + ' lakh cr', 'under management'],
+    ['Contributing', num(ind.contributing_accounts_crore, 1) + ' crore', 'accounts active']
+  ]));
+  main.append(card('The SIP industry', 'where the money is', ib, d.source || ''));
+
+  const rb = document.createElement('div');
+  rb.append(makeTable((d.sip_returns_3y||[]).map(r => ({
+    cat:r.category, fund:r.fund, bench:r.bench, gap: +(r.fund - r.bench).toFixed(2)
+  })), [
+    {k:'cat', label:'Category'},
+    {k:'fund', label:'Fund average', r:1, html:v => '<span class="'+(v>=0?'up':'dn')+'">'
+      + (v>0?'+':'') + v.toFixed(2) + '%</span>'},
+    {k:'bench', label:'Benchmark', r:1, html:v => '<span class="'+(v>=0?'up':'dn')+'">'
+      + (v>0?'+':'') + v.toFixed(2) + '%</span>'},
+    {k:'gap', label:'Gap', r:1, html:v => (v>0?'+':'') + v.toFixed(2) + ' pp'}
+  ], {limit:10, noSearch:true, csvName:'arthasaar-sip-returns'}));
+  const rp = document.createElement('p');
+  rp.style.cssText='margin:10px 0 0;line-height:1.7';
+  rp.textContent = 'Three years to 2026. Large-cap funds returned 0.09% while their benchmark fell '
+    + '0.80% - the index went nowhere and the funds matched it. Small-cap did best at 9.71%.';
+  rb.append(rp);
+  main.append(card('What SIPs returned over three years', 'fund average against benchmark', rb, ''));
+
+  const hb = document.createElement('div');
+  hb.append(makeTable(d.holding_periods||[], [
+    {k:'category', label:'Category'},
+    {k:'y3', label:'3 years', r:1, html:v => v.toFixed(1) + '%'},
+    {k:'y5', label:'5 years', r:1, html:v => v.toFixed(1) + '%'},
+    {k:'y10', label:'10 years', r:1, html:v => v.toFixed(1) + '%'}
+  ], {limit:10, noSearch:true, csvName:'arthasaar-holding-periods'}));
+  const hpn = document.createElement('p');
+  hpn.style.cssText='margin:10px 0 0;line-height:1.7';
+  hpn.textContent = 'Annualised returns by how long you held. Mid and small-cap beat large-cap at every '
+    + 'horizon, and the gap narrows as the period lengthens - what you would expect if the short-run '
+    + 'advantage is volatility rather than skill.';
+  hb.append(hpn);
+  main.append(card('Returns by holding period', 'category, annualised', hb, ''));
+
+  const u = d.underperformance || {};
+  const ub = document.createElement('div');
+  const lc = u.large_cap||{}, ms = u.mid_small_cap||{};
+  ub.append(makeTable([
+    {kind:'Active large-cap', h1:lc.h1_2026, y1:lc.y1, y3:lc.y3, y10:lc.y10},
+    {kind:'Active mid/small-cap', h1:ms.h1_2026, y1:ms.y1, y3:ms.y3, y10:ms.y10}
+  ], [
+    {k:'kind', label:'Fund type'},
+    {k:'h1', label:'H1 2026', r:1, html:v => v + '%'},
+    {k:'y1', label:'1 year', r:1, html:v => v + '%'},
+    {k:'y3', label:'3 years', r:1, html:v => v + '%'},
+    {k:'y10', label:'10 years', r:1, html:v => v + '%'}
+  ], {limit:5, noSearch:true}));
+  const up = document.createElement('p');
+  up.style.cssText='margin:10px 0 0;line-height:1.7';
+  up.textContent = 'Share of active funds that did WORSE than their benchmark. ' + (u.h1_2026_detail||'')
+    + ' ' + (u.june_2022||'');
+  ub.append(up);
+  main.append(card('How often active funds lose to the index', 'SPIVA India, mid-2026', ub, ''));
+
+  if (d.sip_decision){
+    const db = document.createElement('div');
+    db.append(makeTable(d.sip_decision.map(x => ({situation:x.situation, action:x.action})), [
+      {k:'situation', label:'Your situation'},
+      {k:'action', label:'Possible action'}
+    ], {limit:10, noSearch:true}));
+    const dp = document.createElement('p');
+    dp.style.cssText='margin:10px 0 0;line-height:1.7;color:var(--dim)';
+    dp.textContent = 'A guide to thinking about it, not advice on what to do. The last row is the one '
+      + 'people miss: as the goal approaches, the right response is usually to hold less equity, not '
+      + 'to hold the same amount more nervously.';
+    db.append(dp);
+    main.append(card('Should you stop a losing SIP?', 'a decision guide', db, ''));
+  }
+
+  if (d.returns_explained){
+    const eb = document.createElement('div');
+    eb.append(makeTable(d.returns_explained.map(x => ({m:x.measure, w:x.what, e:x.example})), [
+      {k:'m', label:'Measure'},
+      {k:'w', label:'What it measures'},
+      {k:'e', label:'Example'}
+    ], {limit:10, noSearch:true}));
+    main.append(card('Five return numbers, and what each means', 'the glossary of returns', eb,
+      'Fund return, CAGR and your SIP XIRR are three different numbers about the same fund. Comparing '
+      + 'them against each other is the most common mistake in reading a statement.'));
+  }
+
+  if (d.lessons){
+    const lb = document.createElement('div');
+    lb.innerHTML = (d.lessons||[]).map(l => '<p style="margin:0 0 10px;line-height:1.7">'
+      + esc(l) + '</p>').join('')
+      + '<p style="margin:0;line-height:1.7">' + esc(d.reading || '') + '</p>';
+    main.append(card('What the numbers say', 'read this', lb, ''));
   }
 }
 
@@ -6256,7 +6370,8 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
-    else if (id === 'sebi') await renderSebi(main);
+    else if (id === 'fnoloss') await renderFnoLoss(main);
+    else if (id === 'funddata') await renderFundData(main);
     else if (id === 'about') await renderAbout(main);
     else if (id === 'stock'){
       // #/stock/TCS opens the window straight away, so the link can be shared

@@ -1750,6 +1750,58 @@ async function renderCorrections(main){
 /* =====================================================================================
    REPO RATE - what it is, what it has been, and what the market actually did afterwards.
    ===================================================================================== */
+/* =====================================================================================
+   WHAT SEBI FOUND - the number that matters more than any strategy on this site.
+   ===================================================================================== */
+async function renderSebi(main){
+  let d=null;
+  try { d = await J('sebi_fno.json'); }
+  catch (e){
+    const p0=document.createElement('p'); p0.className='err';
+    p0.textContent='Could not load sebi_fno.json: '+e.message;
+    main.append(card('Individual F&O traders','unavailable',p0,'')); return;
+  }
+
+  const t = d.traders || {};
+  const hb = document.createElement('div');
+  hb.append(tiles([
+    ['Lost money', (d.loss?.share_losing ?? '—') + '%', 'of individual F&O traders'],
+    ['Average loss', '\u20b9' + (d.loss?.average_loss_lakh ?? '—') + ' lakh', 'in 2022'],
+    ['Made money', (d.profit?.share_winning ?? '—') + '%', 'average \u20b9'
+      + (d.profit?.average_profit_lakh ?? '—') + ' lakh'],
+    ['Traders in 2022', (t.count_2022_lakh ?? '—') + ' lakh', 'up from '
+      + (t.count_2019_lakh ?? '—') + ' lakh in 2019']
+  ]));
+  const hp = document.createElement('p');
+  hp.style.cssText='margin:12px 0 0;line-height:1.7';
+  hp.textContent = 'Unique individual traders in equity F&O rose from 7.1 lakh in 2019 to 45.2 lakh in '
+    + '2022 - about six and a half times as many people. Nine in ten of them lost money.';
+  hb.append(hp);
+  main.append(card('What SEBI found about individual F&O traders', 'the number that matters most', hb,
+    d.source || ''));
+
+  const rd = document.createElement('div');
+  rd.innerHTML = '<p style="margin:0 0 12px;line-height:1.75">'
+    + esc(d.reading || '') + '</p>'
+    + '<p style="margin:0;line-height:1.75;color:var(--dim)">The two averages are the point. '
+    + '89% lose about \u20b91.1 lakh each; 11% make about \u20b91.5 lakh. A market where most '
+    + 'participants pay so that a few are paid is not one where an edge is easy to find - and the '
+    + 'research section on this site says the same thing from a different direction.</p>';
+  main.append(card('How to read it', 'the two averages together', rd, ''));
+
+  if (d.who){
+    const wb = document.createElement('div');
+    wb.append(makeTable(d.who.map(w => ({group:w.group, share:w.share, note:w.note})), [
+      {k:'group', label:'Age group'},
+      {k:'share', label:'Share in 2022', r:1, html:v => v + '%'},
+      {k:'note', label:'Note'}
+    ], {limit:10, noSearch:true}));
+    main.append(card('Who is trading', 'age mix', wb,
+      'The 20-30 group went from 11% to 36% in three years. The people most exposed are the ones '
+      + 'with the least capital to lose.'));
+  }
+}
+
 async function renderRepo(main){
   let d = null;
   try { d = await J('repo.json'); } catch (e) {
@@ -6204,6 +6256,7 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
+    else if (id === 'sebi') await renderSebi(main);
     else if (id === 'about') await renderAbout(main);
     else if (id === 'stock'){
       // #/stock/TCS opens the window straight away, so the link can be shared

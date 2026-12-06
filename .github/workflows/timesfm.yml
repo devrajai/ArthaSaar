@@ -14,7 +14,11 @@ name: TimesFM forecasts (FM3)
 on:
   schedule:
     # daily 20:35 IST (15:05 UTC) - after the EOD data is in
-    - cron: '5 15 * * *'
+    # WEEKLY, not nightly, until the scoreboard has something on it. The horizon is 63 sessions,
+    # so a daily run re-forecasts the same period seven times for no extra information - about
+    # seven and a half hours of compute a week spent producing forecasts nobody can yet score.
+    # Saturday 20:35 IST. Change back to '5 15 * * *' once scoring matures.
+    - cron: '5 15 * * 6'
   workflow_dispatch:
 
 permissions:

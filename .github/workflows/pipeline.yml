@@ -615,6 +615,11 @@ jobs:
           ARTHASAAR_TOKEN: ${{ secrets.ARTHASAAR_TOKEN }}
         run: python scripts/fetch_arthasaar_data.py
 
+      # Two published files disagreeing is a different fault from one stale file, and the freshness
+      # check cannot see it: both were written recently, one just carried older data.
+      - name: "11c. Price files must agree with each other"
+        run: python scripts/check_consistency.py --tolerance 0.5
+
       - name: "12. Freshness check"
         run: python scripts/check_freshness.py --max-age 4
 

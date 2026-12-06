@@ -270,6 +270,7 @@ def main() -> int:
     print(f"forecast from {src} | horizon={args.horizon} | models={','.join(wanted)}")
 
     acc_rows, fc_rows = [], []
+    failed = 0
     symbols = args.symbols or sorted(df["symbol"].unique())
     for sym in symbols:
         g = df[df["symbol"] == sym].sort_values(sortcol)
@@ -325,8 +326,14 @@ def main() -> int:
                                     "yhat": float(val),
                                     "lo80": float(val - half_band),
                                     "hi80": float(val + half_band)})
-            except Exception:
-                pass
+            except Exception as e:
+                # Do not swallow this. A bare pass here is why the forecast file froze at 27 November
+                # while every log line said the step ran: one failing model per symbol, silently, for
+                # every symbol, and nothing anywhere said so.
+                failed += 1
+                if failed <= 5:
+                    print(f"  ! {sym} / {name}: {type(e).__name__}: {str(e)[:90]}")
+                continue
 
     # naive is the baseline every other model has to beat
     naive_by_sym = {}
@@ -340,9 +347,13 @@ def main() -> int:
     if not acc_rows:
         print("no model produced a forecast - see the errors above "
               "(either not enough history, or the model deps failed to load)")
-        return 0
+        print(f"  {failed} model/symbol combinations failed")
+        # EXIT NON-ZERO. Returning 0 here is what let the pipeline report success while
+        # forecasts.parquet was never written and forecast.json stayed frozen for nine days.
+        return 1
 
     acc = pd.DataFrame(acc_rows)
+    assert len(acc) > 0, "forecast.py produced 0 rows - refusing to write"
     try:
         acc.to_csv(out / "accuracy.csv", index=False)
         if fc_rows:

@@ -6512,6 +6512,82 @@ applyLevel();
     return lines.join('\n');
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // THE PREBUILT INDEX. One file instead of 121.
+  //
+  // Before this, every question scanned up to 121 JSON files: fetch, parse, match. The index is
+  // built at pipeline time with weighted BM25 already computed, so a question is one fetch and an
+  // in-memory lookup. Same ranking, a fraction of the work.
+  //
+  // It also means the assistant answers without Gemini for most questions - which is what makes the
+  // OFFLINE_VERIFIED_ONLY mode and the zero-cost fallback real rather than aspirational.
+  // ---------------------------------------------------------------------------------------------
+  let IDX = null;
+  let IDX_LOADING = null;
+
+  const SYN = {
+    'dk':'decay theta','decay':'theta decay','gama':'gamma','reporate':'repo rate','divided':'dividend',
+    'divident':'dividend','gol':'gold','roteion':'rotation','resetion':'recession',
+    'calander':'calendar','qutarly':'quarterly','fainace':'finance','alotmnt':'allotment',
+    'pe':'pe ratio','sl':'stop loss','vix':'india vix','pcr':'put call ratio pcr'
+  };
+  const ISTOP = new Set(('the is in at of to for and or a an on with what how why when where who my '
+    + 'me i we you your can do does did are was were be been this that it from by as about kya hai '
+    + 'hain ka ki ke ko mein se par aur ya batao bataye please explain tell').split(' '));
+
+  const itoken = (t) => {
+    let low = String(t).toLowerCase().replace(/[^a-z0-9/._\s-]/g, ' ').split(/\s+/);
+    const out = [];
+    for (const w of low) {
+      if (!w || w.length < 2 || ISTOP.has(w)) continue;
+      if (SYN[w]) out.push(...SYN[w].split(' '));
+      else out.push(w);
+    }
+    return out;
+  };
+
+  const loadIndex = () => {
+    if (IDX) return Promise.resolve(IDX);
+    if (IDX_LOADING) return IDX_LOADING;
+    IDX_LOADING = J('search_index.json')
+      .then(d => { IDX = d; return d; })
+      .catch(() => { IDX = null; IDX_LOADING = null; return null; });
+    return IDX_LOADING;
+  };
+
+  // Returns the best passages, highest score first. Pure in-memory arithmetic - no network.
+  function indexSearch(q, topK) {
+    if (!IDX || !IDX.inv || !IDX.docs) return [];
+    const toks = itoken(q);
+    if (!toks.length) return [];
+    const scores = new Map();
+    for (const t of toks) {
+      const post = IDX.inv[t];
+      if (!post) continue;
+      for (const pair of post) {
+        const di = pair[0], w = pair[1];
+        scores.set(di, (scores.get(di) || 0) + w);
+      }
+    }
+    // A title that contains the query terms is a stronger signal than a body that repeats one of
+    // them. Without this, "theta decay" went to the call-buying answer because that text says
+    // "theta" five times, while the entry actually about theta said it once.
+    for (const [di, s] of scores) {
+      const d = IDX.docs[di] || {};
+      const title = String(d.t || '').toLowerCase();
+      let hits = 0;
+      for (const t of toks) if (title.includes(t)) hits++;
+      if (hits) scores.set(di, s + hits * 3.5);
+    }
+    const ranked = [...scores.entries()].sort((a, b) => b[1] - a[1]).slice(0, topK || 3);
+    // the builder writes short keys to keep the file small: t=title, x=text, s=source, c=category
+    return ranked.map(([di, s]) => {
+      const d = IDX.docs[di] || {};
+      return { title: d.t || '', text: d.x || '', src: d.s || '', cat: d.c || '',
+               date: d.d || '', score: s };
+    });
+  }
+
   const ask = async () => {
     const q = inp.value.trim(); if (!q) return;
     inp.value = ''; say(q, 'q');
@@ -6548,6 +6624,26 @@ applyLevel();
         }
       } catch (_) { /* fall through to the knowledge bank */ }
     }
+
+    // THE INDEX, before the file scan. One fetch of a prebuilt BM25 index answers most questions
+    // without touching the 121 data files and without calling a model.
+    try {
+      await loadIndex();
+      const hits = indexSearch(q, 3);
+      if (hits.length && hits[0].score >= 6.0){
+        w.remove();
+        const top = hits[0];
+        let body = top.text || '';
+        if (body.length > 1100) body = body.slice(0, 1100).replace(/\s+\S*$/, '') + '\u2026';
+        say(body, 'a');
+        const lab = document.createElement('div');
+        lab.className = 'askSrc';
+        lab.textContent = 'From ' + (top.src || 'the archive')
+          + (top.title ? ' \u2014 ' + top.title : '') + '. Quoted, not generated.';
+        log.appendChild(lab); log.scrollTop = log.scrollHeight;
+        return;
+      }
+    } catch (_) { /* no index yet - fall through to the file scan */ }
 
     await presets();
     const pm = matchPreset(q);

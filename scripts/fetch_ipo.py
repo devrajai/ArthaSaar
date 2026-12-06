@@ -176,7 +176,23 @@ def main():
     elif not out["count"]:
         out["note"] = "NSE's IPO endpoints responded but carried no issues."
 
+    # THE GUARD. A run where NSE returns nothing used to write an empty file straight over a good
+    # one, and the IPO tab went blank until the next successful fetch. A failed collection is not
+    # new information - it is a failed collection, and the previous data is still the best we have.
     os.makedirs("docs", exist_ok=True)
+    if out["count"] == 0:
+        try:
+            with open(OUT, encoding="utf-8") as fh:
+                prev = json.load(fh)
+            prev_n = int(prev.get("count") or 0)
+        except Exception:
+            prev_n = 0
+        if prev_n > 0:
+            print("ipo: this run found 0 rows against %d already published - keeping the previous "
+                  "file rather than replacing good data with an empty one" % prev_n)
+            return 0
+        print("ipo: 0 rows and nothing published before - writing an empty file with a note")
+
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False)
     print("ipo: %d rows -> %s" % (out["count"], OUT))

@@ -724,6 +724,7 @@ const SECTIONS = [
 
   // FUNDS AND PRODUCTS
   ['Mutual funds', 'mf', 'Funds and products'],
+  ['Databank', 'databank', 'Funds and products'],
   ['Fund and SIP data', 'funddata', 'Funds and products'], ['ETFs', 'etf', 'Funds and products'],
   ['Dividends', 'dividends', 'Funds and products'],
   ['Commodities', 'commodities', 'Funds and products'],
@@ -1916,6 +1917,50 @@ async function renderFundData(main){
   }
 }
 
+/* =====================================================================================
+   DATABANK - sector groupings and printed figures, read from the magazine pages.
+   Route id 'databank' - distinct from 'sectors', which is the live sector performance page.
+   ===================================================================================== */
+async function renderDatabank(main){
+  let d=null;
+  try { d = await J('databank.json'); }
+  catch (e){
+    const p0=document.createElement('p'); p0.className='err';
+    p0.textContent='Could not load databank.json: '+e.message;
+    main.append(card('Databank','unavailable',p0,'')); return;
+  }
+
+  const all=[];
+  (d.sectors||[]).forEach(s => (s.companies||[]).forEach(c => all.push({
+    sector:s.name, name:c.n, sales:c.sales, np:c.np, eps:c.eps, pe:c.pe, prom:c.prom
+  })));
+
+  const ib=document.createElement('div');
+  ib.append(tiles([
+    ['Sectors', String((d.sectors||[]).length), 'transcribed'],
+    ['Companies', String(all.length), 'with printed figures'],
+    ['Updated', '12 Oct 2026', 'as printed'],
+    ['Source', 'Databank', 'DSIJ']
+  ]));
+  main.append(card('Databank', 'sector groupings and printed figures', ib, d.source || ''));
+
+  const tb=document.createElement('div');
+  tb.append(makeTable(all, [
+    {k:'sector', label:'Sector'},
+    {k:'name', label:'Company'},
+    {k:'sales', label:'Sales \u20b9cr', r:1, html:v => v==null?'\u2014':num(v,0)},
+    {k:'np', label:'Net profit \u20b9cr', r:1, html:v => v==null?'\u2014'
+      : '<span class="'+(v>=0?'up':'dn')+'">'+num(v,0)+'</span>'},
+    {k:'eps', label:'EPS \u20b9', r:1, html:v => v==null?'\u2014':num(v,1)},
+    {k:'prom', label:'Promoter %', r:1, html:v => v==null?'\u2014':num(v,1)}
+  ], {limit:60, csvName:'arthasaar-databank'}));
+  main.append(card('Companies by sector', all.length + ' rows', tb, d.note || ''));
+
+  const rb=document.createElement('div');
+  rb.innerHTML='<p style="margin:0 0 12px;line-height:1.75">'+esc(d.reading||'')+'</p>'
+    + '<p style="margin:0;line-height:1.75;color:var(--dim)">'+esc(d.caveat||'')+'</p>';
+  main.append(card('What it shows', 'read this', rb, ''));
+}
 async function renderRepo(main){
   let d = null;
   try { d = await J('repo.json'); } catch (e) {
@@ -6370,6 +6415,7 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
+    else if (id === 'databank') await renderDatabank(main);
     else if (id === 'fnoloss') await renderFnoLoss(main);
     else if (id === 'funddata') await renderFundData(main);
     else if (id === 'about') await renderAbout(main);

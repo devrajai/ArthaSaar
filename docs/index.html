@@ -6380,13 +6380,17 @@ applyLevel();
     + 'i it that this with be can you about explain').split(' '));
   const matchPreset = (q) => {
     if (!PRESETS || !PRESETS.length) return null;
+    const stem = (w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss')) ? w.slice(0, -1) : w;
     const words = new Set(q.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
-      .filter(w => w.length > 2 && !STOPW.has(w)));
+      .filter(w => w.length > 2 && !STOPW.has(w)).map(stem));
     if (!words.size) return null;
     let best = null, bestScore = 0;
     for (const p of PRESETS){
       let s = 0;
-      for (const k of p.keys) if (words.has(k)) s++;
+      for (const k of p.keys) if (words.has(stem(k))) s++;
+      // A single shared word is a coincidence, not a match. With 276 entries, "london tube close"
+      // hit the trading-hours answer on "close" alone.
+      if (s < Math.min(2, words.size)) continue;
       // a share, not a count: a long question should not win just by having more words
       const score = s / Math.min(p.keys.length, words.size);
       if (score > bestScore){ bestScore = score; best = p; }

@@ -37,10 +37,12 @@ jobs:
               "github-pages": "https://devrajai.github.io/ArthaSaar/data.json",
               "vercel": "https://arthasaar.vercel.app/data.json",
           }
-          # GitHub Pages is the canonical host and the only one that must be fresh.
-          # Vercel has posted no status on any commit since 23 Nov, so it is reported
-          # but never fails this check until it is reconnected and proven again.
-          REQUIRED = {"github-pages"}
+          # VERCEL is the canonical host now - the site was consolidated to arthasaar.vercel.app
+          # and GitHub Pages is the old mirror. This check still required github-pages, so it failed
+          # every day while the data was fresh and the live site was fine: the alert said "a host
+          # could not be read" and the host it could not read was one nobody uses any more.
+          # Both are still reported; only the live one can fail the check.
+          REQUIRED = {"vercel"}
 
           failed = False
           for name, url in HOSTS.items():
@@ -56,6 +58,8 @@ jobs:
                   status = f"unreachable or unreadable: {e}"
                   bad = True
               print(f"{name}: {status}")
+              if bad and name in REQUIRED:
+                  print(f"::error title=Stale or unreadable::{name} - {status}")
               if bad and name in REQUIRED:
                   failed = True
 

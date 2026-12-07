@@ -1,0 +1,91 @@
+{
+ "checked_at": "2026-12-07",
+ "tolerance_pct": 0.5,
+ "sources": {
+  "stocks.json": {
+   "status": "ok",
+   "symbols": 2250
+  },
+  "universe.json": {
+   "status": "ok",
+   "symbols": 2650
+  },
+  "screener.json": {
+   "status": "ok",
+   "symbols": 2225
+  }
+ },
+ "conflicts": [
+  {
+   "pair": "stocks.json vs universe.json",
+   "compared": 2242,
+   "differing": 1224,
+   "share_pct": 54.6,
+   "worst": [
+    {
+     "symbol": "MELSTAR",
+     "a": 4.25,
+     "b": 400.0,
+     "pct": 9311.76
+    },
+    {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 326.7,
+     "pct": 4903.06
+    },
+    {
+     "symbol": "SUPREMEENG",
+     "a": 1.05,
+     "b": 7.78,
+     "pct": 640.95
+    },
+    {
+     "symbol": "KAPSTON",
+     "a": 101.62,
+     "b": 696.55,
+     "pct": 585.45
+    },
+    {
+     "symbol": "SPAL",
+     "a": 165.37,
+     "b": 996.2,
+     "pct": 502.41
+    },
+    {
+     "symbol": "RAJRILTD",
+     "a": 4.25,
+     "b": 20.96,
+     "pct": 393.18
+    },
+    {
+     "symbol": "VIJIFIN",
+     "a": 3.18,
+     "b": 12.06,
+     "pct": 279.25
+    },
+    {
+     "symbol": "ONELIFECAP",
+     "a": 23.91,
+     "b": 63.02,
+     "pct": 163.57
+    }
+   ]
+  },
+  {
+   "pair": "stocks.json vs screener.json",
+   "compared": 2225,
+   "differing": 1,
+   "share_pct": 0.0,
+   "worst": [
+    {
+     "symbol": "COUNT",
+     "a": 2248.0,
+     "b": 2224.0,
+     "pct": 1.07
+    }
+   ]
+  }
+ ],
+ "status": "disagree"
+}

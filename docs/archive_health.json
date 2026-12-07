@@ -1,0 +1,29 @@
+{
+ "checked_at": "2026-12-07",
+ "max_lag_days": 4,
+ "archives": [
+  {
+   "path": "data/candles/daily.parquet",
+   "newest": "2026-12-07",
+   "note": null,
+   "lag_days": 0,
+   "stale": false
+  },
+  {
+   "path": "data/candles/daily_adj.parquet",
+   "newest": "2026-12-07",
+   "note": null,
+   "lag_days": 0,
+   "stale": false
+  },
+  {
+   "path": "data/candles/cm_daily.parquet",
+   "newest": "2026-12-07",
+   "note": null,
+   "lag_days": 0,
+   "stale": false
+  }
+ ],
+ "stale": false,
+ "worst_lag_days": 0
+}

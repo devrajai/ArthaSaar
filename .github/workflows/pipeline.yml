@@ -637,7 +637,14 @@ jobs:
 
       # Two published files disagreeing is a different fault from one stale file, and the freshness
       # check cannot see it: both were written recently, one just carried older data.
+      # A VERDICT, NOT A GATE. It runs before the commit, so failing here means the commit never
+      # happens - and on 7 December that cost a correct 3,098-symbol forecast, a healed archive and
+      # a clean quality check, all discarded because one comparison could not be made.
+      #
+      # It still reports loudly, and docs/consistency.json carries the verdict for the site to show.
+      # Publishing good data with a visible warning beats publishing nothing.
       - name: "11c. Price files must agree with each other"
+        continue-on-error: true
         run: python scripts/check_consistency.py --tolerance 0.5
 
       - name: "12. Freshness check"

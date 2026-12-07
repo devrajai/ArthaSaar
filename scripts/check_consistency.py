@@ -33,6 +33,7 @@ OUT = DOCS / "consistency.json"
 SOURCES = ["stocks.json", "universe.json", "screener.json"]
 
 DEFAULT_TOLERANCE = 0.5   # per cent
+MIN_SAMPLE = 50           # below this, a comparison proves nothing
 
 
 def load(name):
@@ -59,7 +60,16 @@ def extract_prices(obj):
         except (TypeError, ValueError):
             return
         if v > 0:
-            out[str(sym).upper()] = v
+            # Normalise the symbol. One file may key on TCS and another on TCS.NS, and comparing the
+            # raw strings gives an intersection of almost nothing - which is how this check reported
+            # "1 of 1 differ, 100%" and looked like a catastrophic price conflict when it was really
+            # comparing a single accidental match.
+            key = str(sym).upper().strip()
+            for suffix in (".NS", ".BO", "-EQ"):
+                if key.endswith(suffix):
+                    key = key[: -len(suffix)]
+                    break
+            out[key] = v
 
     def walk(d, depth=0):
         """Descend into wrapper keys. stocks.json nests its prices under "stocks", so a flat loop
@@ -145,6 +155,15 @@ def main() -> int:
                              "pct": round(pct, 2)})
         diff.sort(key=lambda x: -x["pct"])
         share = (len(diff) / len(common) * 100) if common else 0.0
+        # A comparison over a handful of symbols proves nothing either way. Demanding a real sample
+        # stops a key mismatch from being reported as a price conflict.
+        if len(common) < MIN_SAMPLE:
+            report["conflicts"].append({
+                "pair": f"{base} vs {other}", "compared": len(common), "differing": len(diff),
+                "share_pct": round(share, 1), "worst": diff[:8],
+                "insufficient_sample": True,
+            })
+            continue
         report["conflicts"].append({
             "pair": f"{base} vs {other}",
             "compared": len(common),
@@ -155,7 +174,8 @@ def main() -> int:
 
     # More than a tenth of symbols disagreeing means the two files are built from different data,
     # not that a handful of prices moved between writes.
-    bad = [c for c in report["conflicts"] if c["share_pct"] > 10]
+    bad = [c for c in report["conflicts"]
+           if c["share_pct"] > 10 and not c.get("insufficient_sample")]
     report["status"] = "disagree" if bad else "ok"
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -165,6 +185,10 @@ def main() -> int:
         print(json.dumps(report, indent=1))
     else:
         for c in report["conflicts"]:
+            if c.get("insufficient_sample"):
+                print(f"  {'NO JUDGE':9} {c['pair']:<38} only {c['compared']} symbols in common - "
+                      f"too few to compare")
+                continue
             flag = "CONFLICT" if c["share_pct"] > 10 else "ok"
             print(f"  {flag:9} {c['pair']:<38} {c['differing']:,} of {c['compared']:,} differ "
                   f"({c['share_pct']}%)")

@@ -8,7 +8,7 @@
   },
   "universe.json": {
    "status": "ok",
-   "symbols": 2640
+   "symbols": 2638
   },
   "screener.json": {
    "status": "ok",
@@ -18,57 +18,57 @@
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
-   "compared": 2232,
-   "differing": 1811,
-   "share_pct": 81.1,
+   "compared": 2231,
+   "differing": 931,
+   "share_pct": 41.7,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
-     "b": 400.0,
-     "pct": 9311.76
-    },
-    {
-     "symbol": "MBECL",
-     "a": 6.53,
-     "b": 326.7,
-     "pct": 4903.06
+     "b": 380.0,
+     "pct": 8841.18
     },
     {
      "symbol": "SUPREMEENG",
      "a": 1.05,
-     "b": 7.78,
-     "pct": 640.95
-    },
-    {
-     "symbol": "KAPSTON",
-     "a": 101.62,
-     "b": 696.55,
-     "pct": 585.45
+     "b": 7.93,
+     "pct": 655.24
     },
     {
      "symbol": "SPAL",
      "a": 165.37,
-     "b": 996.2,
-     "pct": 502.41
+     "b": 996.95,
+     "pct": 502.86
+    },
+    {
+     "symbol": "KAPSTON",
+     "a": 134.16,
+     "b": 670.8,
+     "pct": 400.0
     },
     {
      "symbol": "RAJRILTD",
      "a": 4.25,
-     "b": 20.96,
-     "pct": 393.18
+     "b": 20.64,
+     "pct": 385.65
     },
     {
      "symbol": "VIJIFIN",
      "a": 3.18,
-     "b": 12.06,
-     "pct": 279.25
+     "b": 11.7,
+     "pct": 267.92
     },
     {
      "symbol": "ONELIFECAP",
      "a": 23.91,
-     "b": 63.02,
-     "pct": 163.57
+     "b": 64.44,
+     "pct": 169.51
+    },
+    {
+     "symbol": "QUINTEGRA",
+     "a": 1.94,
+     "b": 5.12,
+     "pct": 163.92
     }
    ]
   },

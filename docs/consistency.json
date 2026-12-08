@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-07",
+ "checked_at": "2026-12-08",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -8,19 +8,19 @@
   },
   "universe.json": {
    "status": "ok",
-   "symbols": 2650
+   "symbols": 2640
   },
   "screener.json": {
    "status": "ok",
-   "symbols": 2225
+   "symbols": 2226
   }
  },
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
-   "compared": 2242,
-   "differing": 1224,
-   "share_pct": 54.6,
+   "compared": 2232,
+   "differing": 1701,
+   "share_pct": 76.2,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,28 +29,22 @@
      "pct": 9311.76
     },
     {
-     "symbol": "MBECL",
-     "a": 6.53,
-     "b": 326.7,
-     "pct": 4903.06
-    },
-    {
      "symbol": "SUPREMEENG",
      "a": 1.05,
      "b": 7.78,
      "pct": 640.95
     },
     {
-     "symbol": "KAPSTON",
-     "a": 101.62,
-     "b": 696.55,
-     "pct": 585.45
-    },
-    {
      "symbol": "SPAL",
      "a": 165.37,
      "b": 996.2,
      "pct": 502.41
+    },
+    {
+     "symbol": "KAPSTON",
+     "a": 138.7,
+     "b": 696.55,
+     "pct": 402.2
     },
     {
      "symbol": "RAJRILTD",
@@ -69,20 +63,26 @@
      "a": 23.91,
      "b": 63.02,
      "pct": 163.57
+    },
+    {
+     "symbol": "ROLLT",
+     "a": 2.1,
+     "b": 5.48,
+     "pct": 160.95
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
-   "compared": 2225,
+   "compared": 2226,
    "differing": 1,
    "share_pct": 0.0,
    "worst": [
     {
      "symbol": "COUNT",
      "a": 2248.0,
-     "b": 2224.0,
-     "pct": 1.07
+     "b": 2225.0,
+     "pct": 1.02
     }
    ]
   }

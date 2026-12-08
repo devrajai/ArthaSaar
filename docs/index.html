@@ -6445,6 +6445,53 @@ applyLevel();
   };
   const STOPW = new Set(('the a an is are was were of to in on for and or what how did do does me my '
     + 'i it that this with be can you about explain').split(' '));
+  // THE DEEP BANK. Five thousand answers in twenty shards, reached through a 41 KB question index.
+  // Shipping them inline would have pushed a first load past 2 MB on a phone.
+  let QA_INDEX = null, SHARDS = {};
+
+  const stemW = (w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss')) ? w.slice(0, -1) : w;
+  const qWords = (q) => new Set(String(q || '').toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
+    .filter(w => w.length > 2 && !STOPW.has(w)).map(stemW));
+
+  const loadQaIndex = async () => {
+    if (QA_INDEX) return QA_INDEX;
+    QA_INDEX = await J('qa_index.json');
+    return QA_INDEX;
+  };
+
+  // Score every question in the index by shared words. The index is a flat list of [question,
+  // section], so this is one pass over five thousand short strings - a few milliseconds.
+  const deepMatch = async (q) => {
+    let idx;
+    try { idx = await loadQaIndex(); } catch (_) { return null; }
+    if (!idx || !idx.length) return null;
+    const t = qWords(q);
+    if (!t.size) return null;
+    let best = null, bestScore = 0;
+    for (const [question, section] of idx) {
+      const k = qWords(question);
+      let hit = 0;
+      for (const w of t) if (k.has(w)) hit++;
+      if (hit < Math.min(2, t.size)) continue;
+      const score = hit / Math.min(k.size || 1, t.size || 1);
+      if (score > bestScore) { bestScore = score; best = [question, section]; }
+    }
+    if (!best || bestScore < 0.5) return null;
+    return { question: best[0], section: best[1], score: bestScore };
+  };
+
+  // Fetch one shard, find the answer by its question text, cache the shard.
+  const deepAnswer = async (hit) => {
+    if (!hit) return null;
+    const sec = String(hit.section).padStart(2, '0');
+    try {
+      if (!SHARDS[sec]) SHARDS[sec] = await J('vidhi_bank/s' + sec + '.json');
+      const found = (SHARDS[sec].pairs || []).find(p => p.q === hit.question);
+      return found ? found.a : null;
+    } catch (_) { return null; }
+  };
+
   const matchPreset = (q) => {
     if (!PRESETS || !PRESETS.length) return null;
     const stem = (w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss')) ? w.slice(0, -1) : w;
@@ -6673,6 +6720,25 @@ applyLevel();
         + 'name the file, so nothing I say is invented.', 'a');
       return;
     }
+
+    // The deep bank, before the file scan: five thousand answers, one shard fetched.
+    try {
+      const hit = await deepMatch(q);
+      const deep = hit ? await deepAnswer(hit) : null;
+      if (deep) {
+        w.innerHTML = '';
+        const d = document.createElement('div');
+        d.style.cssText = 'line-height:1.75;white-space:pre-wrap';
+        d.textContent = deep;
+        w.append(d);
+        const src = document.createElement('div');
+        src.style.cssText = 'margin-top:10px;font-size:11.5px;color:var(--dim)';
+        src.textContent = 'Answer from the ArthaSaar knowledge bank, domain ' + hit.section
+          + '. Educational explanation, not a recommendation.';
+        w.append(src);
+        return;
+      }
+    } catch (_) {}
 
     // A question carrying numbers is usually a sum. Compute it before anything else runs, so the
     // model never gets a chance to guess at arithmetic.

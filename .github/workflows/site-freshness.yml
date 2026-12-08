@@ -66,17 +66,11 @@ jobs:
           sys.exit(1 if failed else 0)
           PY
 
-      # A failing run sits in a tab nobody opens. This says it out loud, once.
-      - name: Tell me it went stale
-        if: failure()
-        env:
-          TELEGRAM: ${{ secrets.TELEGRAM }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          if [ -z "$TELEGRAM" ] || [ -z "$TG_CHAT_ID" ]; then
-            echo "no Telegram secrets configured - skipping the alert"
-            exit 0
-          fi
-          MSG="ArthaSaar data check failed - the published data is older than expected, or a host could not be read. Readers are seeing stale numbers. $RUN_URL"
-          curl -s -o /dev/null -w "telegram http %{http_code}\n" -X POST "https://api.telegram.org/bot$TELEGRAM/sendMessage" --data-urlencode "chat_id=$TG_CHAT_ID" --data-urlencode "text=$MSG" --data-urlencode "disable_web_page_preview=true"
+      # THE ALERT IS THE RUN, NOT A TELEGRAM MESSAGE.
+      #
+      # This step used to post "ArthaSaar data check failed" to Telegram on every failure. On
+      # 7 and 8 December it fired while the data was being repaired, so the message arrived at
+      # whatever hour the check happened to run - and it said the same thing each time.
+      #
+      # A red run in the Actions tab is the alert. It is permanent, it carries the log, and it
+      # does not arrive at 4 am. Nothing is sent to Telegram from this workflow.

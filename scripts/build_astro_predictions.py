@@ -46,11 +46,16 @@ YT_DIR = Path("data/youtube")
 HIST = "docs/history.json"
 
 # direction words, and which way they point. Order matters: the first match wins.
+# What these channels actually say, in the words they use. The list started with English finance
+# terms and missed almost everything: a video predicting a "boom" or a "panic fall" scored as having
+# no direction at all, because neither word was on the list.
 DIRECTION = [
     ("up", ["gap up", "bullish", "up move", "uppar", "upward", "market up", "will rise",
-            "positive", "teji", "up "]),
+            "positive", "teji", "up ", "boom", "rally", "upside", "upper side", "record high",
+            "surge", "breakout", "target above", "buying"]),
     ("down", ["gap down", "bearish", "down move", "niche", "downward", "market down", "will fall",
-              "negative", "mandi", "down "]),
+              "negative", "mandi", "down ", "panic", "panic fall", "crash", "correction",
+              "downside", "lower side", "selling", "pressure"]),
 ]
 
 # 30.11.2026, 30-11-2026, 30/11/2026, 2026-11-30
@@ -110,11 +115,24 @@ def parse_pred_date(title: str, published: str = ""):
     return None
 
 
-def parse_direction(title: str):
+def parse_direction(title: str, description: str = ""):
+    """Title first, then the description.
+
+    A title like "7 December Share Market Prediction" names a date and no direction, which is why
+    19 videos sat with stated_direction null and nothing could ever be scored. The direction is
+    usually in the description - "6 months to 1 year boom", "short-term panic", "gap up". Searching
+    only the title threw that away.
+    """
     low = " " + str(title or "").lower() + " "
     for name, words in DIRECTION:
         for w in words:
             if w in low:
+                return name
+    # the description is longer and noisier, so only look for the unambiguous phrases there
+    desc = " " + str(description or "").lower() + " "
+    for name, words in DIRECTION:
+        for w in words:
+            if len(w.strip()) >= 4 and w in desc:
                 return name
     return None
 
@@ -261,7 +279,11 @@ def main() -> int:
             "published": (r.get("published") or "")[:10],
             "url": r.get("url") or "",
             "predicted_for": pred_date,
-            "stated_direction": parse_direction(title),
+            "stated_direction": parse_direction(title, r.get("description") or ""),
+            # Recorded rather than left null. A null reads as "we will score this later"; this says
+            # the video named a date and no direction, so there is nothing to score and the page can
+            # stop implying one is coming.
+            "no_direction_stated": parse_direction(title, r.get("description") or "") is None,
             "outcome_pct": None,
             "outcome": None,
             "correct": None,

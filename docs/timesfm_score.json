@@ -1,1 +1,55 @@
-{"updated":"2026-12-05T22:21:20Z","runs_logged":31,"scored":0,"by_run":[],"overall":{"n":0},"recent":[],"note":"Nothing has settled yet - every logged forecast still has its horizon in the future. The first scores appear one horizon after the first logged run.","status":"too_early","status_reason":"only 0 settled forecasts; 100 are needed before this can be judged"}
+{
+  "updated_at": "2026-12-08",
+  "model": "TimesFM 2.5 (200M, Apache-2.0)",
+  "engine_mode": "timesfm_2p5_200m_torch",
+  "walkforward_backtest": {
+    "5d": {
+      "scored_windows": 429,
+      "fm_mean_pinball_loss": 0.01547,
+      "classical_mean_pinball_loss": 0.01659,
+      "ensemble_mean_pinball_loss": 0.01536,
+      "ensemble_fm_weight": 0.517,
+      "raw_80pct_coverage_pct": 79.5,
+      "conformal_oos_coverage_pct": 86.6,
+      "conformal_qhat_log": 0.00915,
+      "fm_direction_hit_pct": 53.8,
+      "always_up_baseline_pct": 47.3,
+      "verdict": "beats_classical_pinball",
+      "skill_score_vs_classical_pct": 6.74
+    },
+    "21d": {
+      "scored_windows": 429,
+      "fm_mean_pinball_loss": 0.04074,
+      "classical_mean_pinball_loss": 0.04614,
+      "ensemble_mean_pinball_loss": 0.03962,
+      "ensemble_fm_weight": 0.531,
+      "raw_80pct_coverage_pct": 74.6,
+      "conformal_oos_coverage_pct": 81.4,
+      "conformal_qhat_log": 0.02725,
+      "fm_direction_hit_pct": 52.4,
+      "always_up_baseline_pct": 47.6,
+      "verdict": "beats_classical_pinball",
+      "skill_score_vs_classical_pct": 11.7
+    },
+    "63d": {
+      "scored_windows": 429,
+      "fm_mean_pinball_loss": 0.07146,
+      "classical_mean_pinball_loss": 0.09686,
+      "ensemble_mean_pinball_loss": 0.06898,
+      "ensemble_fm_weight": 0.575,
+      "raw_80pct_coverage_pct": 70.6,
+      "conformal_oos_coverage_pct": 84.3,
+      "conformal_qhat_log": 0.07824,
+      "fm_direction_hit_pct": 53.8,
+      "always_up_baseline_pct": 52.4,
+      "verdict": "beats_classical_pinball",
+      "skill_score_vs_classical_pct": 26.22
+    }
+  },
+  "live_ledger": {
+    "total_logged_runs": 27,
+    "live_scored_runs": 0,
+    "newly_scored_this_run": 0,
+    "live_80pct_coverage_pct": null
+  }
+}

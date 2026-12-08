@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2232,
-   "differing": 1701,
-   "share_pct": 76.2,
+   "differing": 1811,
+   "share_pct": 81.1,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,22 +29,28 @@
      "pct": 9311.76
     },
     {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 326.7,
+     "pct": 4903.06
+    },
+    {
      "symbol": "SUPREMEENG",
      "a": 1.05,
      "b": 7.78,
      "pct": 640.95
     },
     {
+     "symbol": "KAPSTON",
+     "a": 101.62,
+     "b": 696.55,
+     "pct": 585.45
+    },
+    {
      "symbol": "SPAL",
      "a": 165.37,
      "b": 996.2,
      "pct": 502.41
-    },
-    {
-     "symbol": "KAPSTON",
-     "a": 138.7,
-     "b": 696.55,
-     "pct": 402.2
     },
     {
      "symbol": "RAJRILTD",
@@ -63,12 +69,6 @@
      "a": 23.91,
      "b": 63.02,
      "pct": 163.57
-    },
-    {
-     "symbol": "ROLLT",
-     "a": 2.1,
-     "b": 5.48,
-     "pct": 160.95
     }
    ]
   },

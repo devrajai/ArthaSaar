@@ -1,49 +1,49 @@
 {
-  "updated_at": "2026-12-08",
+  "updated_at": "2026-12-09",
   "model": "TimesFM 2.5 (200M, Apache-2.0)",
   "engine_mode": "timesfm_2p5_200m_torch",
   "walkforward_backtest": {
     "5d": {
-      "scored_windows": 429,
-      "fm_mean_pinball_loss": 0.01547,
-      "classical_mean_pinball_loss": 0.01659,
-      "ensemble_mean_pinball_loss": 0.01536,
+      "scored_windows": 430,
+      "fm_mean_pinball_loss": 0.01545,
+      "classical_mean_pinball_loss": 0.01656,
+      "ensemble_mean_pinball_loss": 0.01534,
       "ensemble_fm_weight": 0.517,
       "raw_80pct_coverage_pct": 79.5,
       "conformal_oos_coverage_pct": 86.6,
       "conformal_qhat_log": 0.00915,
-      "fm_direction_hit_pct": 53.8,
-      "always_up_baseline_pct": 47.3,
+      "fm_direction_hit_pct": 54.0,
+      "always_up_baseline_pct": 47.4,
       "verdict": "beats_classical_pinball",
-      "skill_score_vs_classical_pct": 6.74
+      "skill_score_vs_classical_pct": 6.72
     },
     "21d": {
-      "scored_windows": 429,
-      "fm_mean_pinball_loss": 0.04074,
-      "classical_mean_pinball_loss": 0.04614,
-      "ensemble_mean_pinball_loss": 0.03962,
+      "scored_windows": 430,
+      "fm_mean_pinball_loss": 0.0407,
+      "classical_mean_pinball_loss": 0.04608,
+      "ensemble_mean_pinball_loss": 0.03958,
       "ensemble_fm_weight": 0.531,
-      "raw_80pct_coverage_pct": 74.6,
+      "raw_80pct_coverage_pct": 74.4,
       "conformal_oos_coverage_pct": 81.4,
       "conformal_qhat_log": 0.02725,
-      "fm_direction_hit_pct": 52.4,
-      "always_up_baseline_pct": 47.6,
+      "fm_direction_hit_pct": 52.3,
+      "always_up_baseline_pct": 47.4,
       "verdict": "beats_classical_pinball",
-      "skill_score_vs_classical_pct": 11.7
+      "skill_score_vs_classical_pct": 11.67
     },
     "63d": {
-      "scored_windows": 429,
-      "fm_mean_pinball_loss": 0.07146,
-      "classical_mean_pinball_loss": 0.09686,
-      "ensemble_mean_pinball_loss": 0.06898,
+      "scored_windows": 430,
+      "fm_mean_pinball_loss": 0.07144,
+      "classical_mean_pinball_loss": 0.09678,
+      "ensemble_mean_pinball_loss": 0.06894,
       "ensemble_fm_weight": 0.575,
-      "raw_80pct_coverage_pct": 70.6,
+      "raw_80pct_coverage_pct": 70.5,
       "conformal_oos_coverage_pct": 84.3,
       "conformal_qhat_log": 0.07824,
-      "fm_direction_hit_pct": 53.8,
-      "always_up_baseline_pct": 52.4,
+      "fm_direction_hit_pct": 53.7,
+      "always_up_baseline_pct": 52.3,
       "verdict": "beats_classical_pinball",
-      "skill_score_vs_classical_pct": 26.22
+      "skill_score_vs_classical_pct": 26.18
     }
   },
   "live_ledger": {

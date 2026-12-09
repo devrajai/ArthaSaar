@@ -643,6 +643,13 @@ jobs:
       #
       # It still reports loudly, and docs/consistency.json carries the verdict for the site to show.
       # Publishing good data with a visible warning beats publishing nothing.
+      # THE SELF-AUDIT. Names what the assistant cannot answer well, so the next knowledge pack is
+      # written against evidence instead of a guess. It found 3,984 shadowed questions on its first
+      # run - a quarter of the bank that could never be reached.
+      - name: "11d. Audit the knowledge bank for gaps"
+        continue-on-error: true
+        run: python scripts/find_gaps.py --index docs/qa_index.json --out docs/coverage_report.json
+
       - name: "11c. Price files must agree with each other"
         continue-on-error: true
         run: python scripts/check_consistency.py --tolerance 0.5

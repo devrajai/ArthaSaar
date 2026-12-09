@@ -1,29 +1,29 @@
 {
- "checked_at": "2026-12-08",
+ "checked_at": "2026-12-09",
  "max_lag_days": 4,
  "archives": [
   {
    "path": "data/candles/daily.parquet",
    "newest": "2026-12-08",
    "note": null,
-   "lag_days": 0,
+   "lag_days": 1,
    "stale": false
   },
   {
    "path": "data/candles/daily_adj.parquet",
    "newest": "2026-12-08",
    "note": null,
-   "lag_days": 0,
+   "lag_days": 1,
    "stale": false
   },
   {
    "path": "data/candles/cm_daily.parquet",
    "newest": "2026-12-08",
    "note": null,
-   "lag_days": 0,
+   "lag_days": 1,
    "stale": false
   }
  ],
  "stale": false,
- "worst_lag_days": 0
+ "worst_lag_days": 1
 }

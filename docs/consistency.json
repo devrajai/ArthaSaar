@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-08",
+ "checked_at": "2026-12-09",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2231,
-   "differing": 931,
-   "share_pct": 41.7,
+   "differing": 1892,
+   "share_pct": 84.8,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,22 +29,28 @@
      "pct": 8841.18
     },
     {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 333.2,
+     "pct": 5002.6
+    },
+    {
      "symbol": "SUPREMEENG",
      "a": 1.05,
      "b": 7.93,
      "pct": 655.24
     },
     {
+     "symbol": "KAPSTON",
+     "a": 101.62,
+     "b": 670.8,
+     "pct": 560.11
+    },
+    {
      "symbol": "SPAL",
      "a": 165.37,
      "b": 996.95,
      "pct": 502.86
-    },
-    {
-     "symbol": "KAPSTON",
-     "a": 134.16,
-     "b": 670.8,
-     "pct": 400.0
     },
     {
      "symbol": "RAJRILTD",
@@ -63,12 +69,6 @@
      "a": 23.91,
      "b": 64.44,
      "pct": 169.51
-    },
-    {
-     "symbol": "QUINTEGRA",
-     "a": 1.94,
-     "b": 5.12,
-     "pct": 163.92
     }
    ]
   },

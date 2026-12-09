@@ -1,16 +1,16 @@
 # YouTube Brain - market-channel digest
 
-Generated 2026-12-08T15:06:38Z  |  11 channels, 781 videos, window 2026-05-15 to 2026-12-08.
+Generated 2026-12-09T01:33:44Z  |  11 channels, 782 videos, window 2026-05-15 to 2026-12-08.
 
-**Total views across the window:** 15,563,072  |  **net bull-bear keyword score:** 407
+**Total views across the window:** 15,582,543  |  **net bull-bear keyword score:** 408
 
 ## Most-talked-about symbols
 
 | Symbol | Mentions | Channels |
 |---|---|---|
-| NIFTY50 | 157 | 5 |
+| NIFTY50 | 158 | 5 |
 | SENSEX | 67 | 5 |
-| BANKNIFTY | 65 | 5 |
+| BANKNIFTY | 66 | 5 |
 | RELIANCE | 30 | 8 |
 | ADANIENT | 21 | 4 |
 | TCS | 9 | 5 |
@@ -37,7 +37,7 @@ Generated 2026-12-08T15:06:38Z  |  11 channels, 781 videos, window 2026-05-15 to
 | POWER OF STOCKS | 28 | 130,381 | 2026-12-06 |
 | Abhishek Kar | 55 | 71,852 | 2026-12-08 |
 | Moneytalks by Groww | 35 | 37,278 | 2026-12-08 |
-| WAY2LAABH | 34 | 27,737 | 2026-12-05 |
+| WAY2LAABH | 35 | 27,501 | 2026-12-08 |
 | Ghanshyam Tech | 47 | 23,400 | 2026-12-08 |
 | Groww Edge | 108 | 17,237 | 2026-12-08 |
 | Groww | 87 | 11,503 | 2026-12-08 |

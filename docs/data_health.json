@@ -1,11 +1,11 @@
 {
   "checked_at": "2026-12-09",
   "initial_max_date": "2026-10-23",
-  "final_max_date": "2026-12-08",
-  "calendar_lag_days": 1,
+  "final_max_date": "2026-12-09",
+  "calendar_lag_days": 0,
   "is_stale": false,
   "symbols_count": 3510,
-  "rows_count": 3540260,
+  "rows_count": 3548431,
   "unadjusted_split_suspects": [
     "360ONE",
     "3PLAND",
@@ -35,6 +35,6 @@
   ],
   "heal_actions": [
     "STALE_DETECTED: archive ended 2026-10-23 (47d behind 2026-12-09)",
-    "SELF_HEALED (yfinance): appended 37334 rows -> new max date 2026-12-08"
+    "SELF_HEALED (yfinance): appended 45505 rows -> new max date 2026-12-09"
   ]
 }

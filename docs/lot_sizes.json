@@ -1,0 +1,46 @@
+{
+  "as_of": "2026-12-10",
+  "source": "NSE / BSE Circulars (Active Dec 2026 & Scheduled Jan 2027 Revisions)",
+  "indices": {
+    "NIFTY": {
+      "lot_size": 65,
+      "strike_step": 50,
+      "expiry_day": "Tuesday",
+      "frequency": "Weekly & Monthly"
+    },
+    "BANKNIFTY": {
+      "lot_size": 30,
+      "strike_step": 100,
+      "expiry_day": "Last Tuesday",
+      "frequency": "Monthly Only"
+    },
+    "FINNIFTY": {
+      "lot_size": 60,
+      "strike_step": 50,
+      "expiry_day": "Last Tuesday",
+      "frequency": "Monthly Only"
+    },
+    "MIDCPNIFTY": {
+      "lot_size": 120,
+      "strike_step": 25,
+      "expiry_day": "Last Tuesday",
+      "frequency": "Monthly Only"
+    },
+    "SENSEX": {
+      "lot_size": 20,
+      "scheduled_revision": {
+        "effective_from": "2027-01-01",
+        "new_lot_size": 25
+      },
+      "strike_step": 100,
+      "expiry_day": "Thursday",
+      "frequency": "Weekly & Monthly"
+    },
+    "BANKEX": {
+      "lot_size": 30,
+      "strike_step": 100,
+      "expiry_day": "Last Thursday",
+      "frequency": "Monthly Only"
+    }
+  }
+}

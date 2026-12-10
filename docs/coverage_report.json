@@ -1,8 +1,16 @@
 {
-  "audited": 35183,
-  "sections": 91,
-  "exact_duplicate_questions": 118,
+  "audited": 92203,
+  "sections": 207,
+  "exact_duplicate_questions": 154,
   "exact_duplicates_sample": [
+    [
+      "Overconfidence Bias After a Winning Streak kya hota hai aur trading/investing me isse kaise bachein?",
+      "Overconfidence Bias After a Winning Streak kya hota hai aur trading aur investing me isse kaise bachein?"
+    ],
+    [
+      "Status Quo Bias & Portfolio Inertia kya hota hai aur trading/investing me isse kaise bachein?",
+      "Status Quo Bias & Portfolio Inertia kya hota hai aur trading aur investing me isse kaise bachein?"
+    ],
     [
       "How does Nifty Bank Derivatives Lot Size (30 Units) & Monthly Expiry Rule (2026) affect Fin Nifty's blend of banks, NBFCs, insurers, and exchanges?",
       "How does Fin Nifty Derivatives Lot Size (60 Units) & Monthly Expiry Rule (2026) affect Fin Nifty's blend of banks, NBFCs, insurers, and exchanges?"
@@ -34,17 +42,9 @@
     [
       "What would a monthly SIP of 500 rupees grow to in 5 years at a hypothetical 0% a year?",
       "What would a monthly SIP of 500 rupees grow to in 10 years at a hypothetical 8% a year?"
-    ],
-    [
-      "What would a monthly SIP of 500 rupees grow to in 5 years at a hypothetical 0% a year?",
-      "What would a monthly SIP of 500 rupees grow to in 10 years at a hypothetical 12% a year?"
-    ],
-    [
-      "What would a monthly SIP of 500 rupees grow to in 5 years at a hypothetical 0% a year?",
-      "What would a monthly SIP of 500 rupees grow to in 15 years at a hypothetical 0% a year?"
     ]
   ],
-  "shadowed": 2370,
+  "shadowed": 6830,
   "shadowed_sample": [
     {
       "question": "Walk through a step-by-step numerical or real-world execution example of NSE vs BSE on NSE/BSE.",
@@ -59,22 +59,22 @@
     {
       "question": "Explain the exact mechanism and rules of Limit Order vs Market Order in Indian stock markets.",
       "shadowed_by": "Explain the exact mechanism and rules of Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M) in Indian stock markets.",
-      "score": 0.893
+      "score": 0.894
     },
     {
       "question": "Walk through a step-by-step numerical or real-world execution example of Limit Order vs Market Order on NSE/BSE.",
       "shadowed_by": "Walk through a step-by-step numerical or real-world execution example of Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M) on NSE/BSE.",
-      "score": 0.941
+      "score": 0.938
     },
     {
       "question": "What are the most common mistakes retail traders make with Limit Order vs Market Order, and how do you avoid them?",
       "shadowed_by": "What are the most common mistakes retail traders make with Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M), and how do you avoid them?",
-      "score": 0.926
+      "score": 0.927
     },
     {
       "question": "How does Limit Order vs Market Order affect bid-ask spreads, execution price, and hidden trading slippage?",
       "shadowed_by": "How does Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M) affect bid-ask spreads, execution price, and hidden trading slippage?",
-      "score": 0.938
+      "score": 0.934
     },
     {
       "question": "What specific SEBI or NSE/BSE regulatory safeguards govern Limit Order vs Market Order in India?",
@@ -84,77 +84,76 @@
     {
       "question": "How does Limit Order vs Market Order behave differently for intraday traders versus long-term delivery investors?",
       "shadowed_by": "How does Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M) behave differently for intraday traders versus long-term delivery investors?",
-      "score": 0.925
+      "score": 0.921
     },
     {
       "question": "What pre-trade risk check should you verify before dealing with Limit Order vs Market Order?",
       "shadowed_by": "What pre-trade risk check should you verify before dealing with Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M)?",
-      "score": 0.931
+      "score": 0.924
     },
     {
       "question": "How do institutional desks handle Limit Order vs Market Order differently from retail brokerage apps?",
       "shadowed_by": "How do institutional desks handle Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M) differently from retail brokerage apps?",
-      "score": 0.919
+      "score": 0.92
     },
     {
       "question": "How does Limit Order vs Market Order interact with T+1 settlement, Demat holdings, and contract-note accounting?",
       "shadowed_by": "How does Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M) interact with T+1 settlement, Demat holdings, and contract-note accounting?",
-      "score": 0.928
+      "score": 0.926
     },
     {
       "question": "Limit Order vs Market Order kya hota hai aur Indian share market me iska practical use kaise karein?",
       "shadowed_by": "Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M) kya hota hai aur Indian share market me iska practical use kaise karein?",
-      "score": 0.908
+      "score": 0.903
     },
     {
       "question": "Walk through a step-by-step numerical or real-world execution example of Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M) on NSE/BSE.",
       "shadowed_by": "Walk through a step-by-step numerical or real-world execution example of Limit Order vs Market Order on NSE/BSE.",
-      "score": 0.86
+      "score": 0.875
+    },
+    {
+      "question": "What are the most common mistakes retail traders make with Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M), and how do you avoid them?",
+      "shadowed_by": "What are the most common mistakes retail traders make with Limit Order vs Market Order, and how do you avoid them?",
+      "score": 0.856
     },
     {
       "question": "How does Stop-Loss Limit (SL-L) vs Stop-Loss Market (SL-M) affect bid-ask spreads, execution price, and hidden trading slippage?",
       "shadowed_by": "How does Limit Order vs Market Order affect bid-ask spreads, execution price, and hidden trading slippage?",
-      "score": 0.853
-    },
-    {
-      "question": "Walk through a step-by-step numerical or real-world execution example of Iceberg Orders on NSE/BSE.",
-      "shadowed_by": "Walk through a step-by-step numerical or real-world execution example of Limit Order vs Market Order on NSE/BSE.",
-      "score": 0.855
+      "score": 0.868
     }
   ],
-  "thin_questions": 5,
+  "thin_questions": 51,
   "thin_sample": [
     "What is a SIP?",
     "What is an STP?",
     "What is an SWP?",
     "What is CAGR?",
-    "What is the rule of 72?"
+    "What is the rule of 72?",
+    "What is F&O?",
+    "What is a lot in F&O?",
+    "What is margin in F&O?",
+    "What is expiry in F&O?",
+    "What is settlement in F&O?",
+    "What is BTST?",
+    "What is STBT?",
+    "What is scalping?",
+    "What is hedging?",
+    "What is MCX?"
   ],
-  "uncovered_terms": 25,
+  "uncovered_terms": 14,
   "uncovered_sample": [
-    "aluminium",
     "be",
     "bo",
-    "candle",
-    "dcf",
-    "dii",
     "dp",
-    "eps",
     "ev",
     "ex",
     "for",
     "id",
     "in",
-    "kostak",
-    "lower",
-    "payable",
     "pb",
     "pe",
-    "qib",
     "remat",
     "restated",
-    "sauda",
-    "subject",
     "to",
     "up"
   ]

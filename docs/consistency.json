@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-09",
+ "checked_at": "2026-12-10",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -12,15 +12,15 @@
   },
   "screener.json": {
    "status": "ok",
-   "symbols": 2227
+   "symbols": 2226
   }
  },
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2234,
-   "differing": 1098,
-   "share_pct": 49.1,
+   "differing": 1846,
+   "share_pct": 82.6,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -74,15 +74,15 @@
   },
   {
    "pair": "stocks.json vs screener.json",
-   "compared": 2227,
+   "compared": 2226,
    "differing": 1,
    "share_pct": 0.0,
    "worst": [
     {
      "symbol": "COUNT",
      "a": 2251.0,
-     "b": 2226.0,
-     "pct": 1.11
+     "b": 2225.0,
+     "pct": 1.16
     }
    ]
   }

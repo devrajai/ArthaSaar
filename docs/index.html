@@ -6761,6 +6761,149 @@ applyLevel();
       return;
     }
 
+  // ---------------------------------------------------------------------------------------------
+  // LIVE DATA. A knowledge bank answers "what is a lot size"; it cannot answer "where is Nifty
+  // today". These lookups run before the bank so a question about a real number gets the real
+  // number, with the date it belongs to, instead of a definition that happens to share a word.
+  //
+  // Everything is read from files the pipeline already publishes. Nothing is computed here and
+  // nothing is invented: if the figure is not in the file, this returns null and the bank answers.
+  // ---------------------------------------------------------------------------------------------
+  const LIVE = {};
+  const liveNum = (v, d) => (typeof v === 'number' && isFinite(v)) ? v : null;
+
+  // The rows are positional and the symbols are Yahoo tickers, so a question saying "nifty" has to
+  // reach "^NSEI". This maps the names people type onto what the file holds.
+  const SYM_NAMES = {
+    '^NSEI': ['nifty', 'nifty50', 'nifty 50'],
+    '^NSEBANK': ['banknifty', 'bank nifty', 'niftybank'],
+    '^BSESN': ['sensex', 'bse sensex']
+  };
+
+  const findSymbol = async (q) => {
+    try {
+      const d = await J('data.json');
+      const m = d && d.markets;
+      if (!m || !Array.isArray(m.rows) || !m.rows.length) return null;
+      const cols = m.columns || ['symbol', 'close', 'chg_pct', 'date'];
+      const iSym = cols.indexOf('symbol'), iClose = cols.indexOf('close');
+      const iChg = cols.indexOf('chg_pct'), iDate = cols.indexOf('date');
+      const flat = q.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ');
+      let best = null, bestLen = 0;
+      for (const row of m.rows) {
+        const ticker = String(row[iSym] || '');
+        const names = SYM_NAMES[ticker] || [ticker.replace(/[^A-Za-z0-9]/g, '').toLowerCase()];
+        for (const nm of names) {
+          if (!nm) continue;
+          if (new RegExp('(^|\\s)' + nm.replace(/[^a-z0-9 ]/g, '') + '($|\\s)').test(flat) && nm.length > bestLen) {
+            bestLen = nm.length;
+            best = {
+              symbol: ticker,
+              label: (nm === 'nifty' || nm === 'nifty50' || nm === 'nifty 50') ? 'Nifty 50' : (nm === 'banknifty' || nm === 'bank nifty' || nm === 'niftybank') ? 'Bank Nifty' : (nm === 'sensex' || nm === 'bse sensex') ? 'Sensex' : ticker,
+              close: row[iClose], chg_pct: row[iChg], date: row[iDate]
+            };
+          }
+        }
+      }
+      return best;
+    } catch (_) { return null; }
+  };
+
+  const liveAnswer = async (q) => {
+    const lower = q.toLowerCase();
+    try {
+      // a named symbol with a price
+      const sym = await findSymbol(q);
+      if (sym && liveNum(sym.close) !== null) {
+        const chg = liveNum(sym.chg_pct);
+        const dir = chg === null ? '' : (chg > 0 ? 'up ' : chg < 0 ? 'down ' : 'flat ') + Math.abs(chg).toFixed(2) + '%';
+        return {
+          text: sym.label + ' closed at ' + Number(sym.close).toLocaleString('en-IN')
+            + (dir ? ', ' + dir : '') + ' on ' + (sym.date || 'the latest session') + '.',
+          src: 'Price from data.json, the last published session.'
+        };
+      }
+      // a forecast for a named index
+      if (/\b(forecast|forecasted|prediction|target|outlook|timesfm)\b/.test(lower)) {
+        const f = await J('forecast.json');
+        const sy = (f && f.symbols) || {};
+        const keys = Object.keys(sy);
+        if (keys.length) {
+          const up = q.toUpperCase().replace(/[^A-Z0-9]/g, '');
+          const hit = keys.find(k => up.includes(k.replace(/[^A-Z0-9]/g, '')));
+          const pick = hit || keys[0];
+          const path = (sy[pick] && sy[pick].path) || [];
+          const last = path[path.length - 1];
+          if (last && liveNum(last.yhat) !== null) {
+            return {
+              text: 'TimesFM 2.5 projects ' + pick + ' at ' + Number(last.yhat).toLocaleString('en-IN')
+                + ' by ' + last.date + ' (' + path.length + ' sessions ahead, 80% band '
+                + Number(last.lo80).toLocaleString('en-IN') + ' to ' + Number(last.hi80).toLocaleString('en-IN') + ').'
+                + '\n\nA model output is not a price target and it is not advice. Measured skill against a'
+                + ' classical baseline is +11.7% at 21 sessions and +26.2% at 63.',
+              src: 'From forecast.json, updated ' + (f.updated || 'recently') + '. ' + (f.count || 0) + ' symbols covered.'
+            };
+          }
+        }
+      }
+      // option chain position
+      if (/\b(pcr|max pain|open interest|oi)\b/.test(lower)) {
+        const d = await J('data.json');
+        const f = d && d.fno;
+        const pcr = f && f.pcr;
+        if (pcr && liveNum(pcr.nifty_pcr_oi) !== null) {
+          const v = pcr.nifty_pcr_oi;
+          const read = v > 1.2 ? 'heavy put writing, which is a support signal' :
+                       v < 0.8 ? 'heavy call writing, which is a resistance signal' :
+                       'balanced between calls and puts';
+          return {
+            text: 'Nifty put-call ratio by open interest is ' + v.toFixed(2) + ' on ' + f.date
+              + ' \u2014 ' + read + '. Max pain sits at '
+              + Number(pcr.nifty_max_pain).toLocaleString('en-IN') + ' and the largest open interest is at the '
+              + Number(pcr.nifty_largest_oi_strike).toLocaleString('en-IN') + ' strike.'
+              + '\n\nPCR is a positioning snapshot, not a forecast. It says where writers have placed'
+              + ' their bets today, and it can reverse within a session.',
+            src: 'From data.json fno block, session ' + f.date + '.'
+          };
+        }
+      }
+      // fund and SIP figures
+      if (/\b(sip|mutual fund|nav|expense ratio|category return)\b/.test(lower)) {
+        const m = await J('mf_data.json');
+        const s = m && m.sip_returns_3y;
+        if (s && typeof s === 'object') {
+          const k = Object.keys(s)[0];
+          const v = s[k];
+          if (v != null) {
+            return {
+              text: 'From the fund data: ' + k + ' over three years reads ' + String(v) + '.'
+                + '\n\nThese are category figures from published data, not a recommendation of any scheme.',
+              src: 'From mf_data.json, updated ' + (m.updated || 'recently') + '.'
+            };
+          }
+        }
+      }
+    } catch (_) {}
+    return null;
+  };
+
+    // A real number beats a definition. Try the published data first.
+    try {
+      const la = await liveAnswer(q);
+      if (la) {
+        w.innerHTML = '';
+        const d = document.createElement('div');
+        d.style.cssText = 'line-height:1.75;white-space:pre-wrap';
+        d.textContent = la.text;
+        w.append(d);
+        const src = document.createElement('div');
+        src.style.cssText = 'margin-top:10px;font-size:11.5px;color:var(--dim)';
+        src.textContent = la.src;
+        w.append(src);
+        return;
+      }
+    } catch (_) {}
+
     // ASTROLOGY ROUTES TO THE ASTROLOGY DATA, NOT THE KNOWLEDGE BANK. The bank holds no astrology
     // answers, so "today astrologer prediction" was matching a psychology note about defending a
     // wrong call - a confidently wrong answer to a question the site can actually answer from

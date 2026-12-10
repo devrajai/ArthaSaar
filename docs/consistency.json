@@ -12,77 +12,77 @@
   },
   "screener.json": {
    "status": "ok",
-   "symbols": 2226
+   "symbols": 2227
   }
  },
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
-   "compared": 2234,
-   "differing": 1728,
-   "share_pct": 77.4,
+   "compared": 2235,
+   "differing": 1817,
+   "share_pct": 81.3,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
-     "b": 361.0,
-     "pct": 8394.12
-    },
-    {
-     "symbol": "SUPREMEENG",
-     "a": 1.05,
-     "b": 8.08,
-     "pct": 669.52
+     "b": 342.95,
+     "pct": 7969.41
     },
     {
      "symbol": "RAJRILTD",
      "a": 4.25,
-     "b": 20.33,
-     "pct": 378.35
-    },
-    {
-     "symbol": "KAPSTON",
-     "a": 151.85,
-     "b": 691.9,
-     "pct": 355.65
-    },
-    {
-     "symbol": "SPAL",
-     "a": 222.05,
-     "b": 984.0,
-     "pct": 343.14
-    },
-    {
-     "symbol": "VIJIFIN",
-     "a": 3.18,
-     "b": 11.12,
-     "pct": 249.69
+     "b": 20.48,
+     "pct": 381.88
     },
     {
      "symbol": "QUINTEGRA",
      "a": 1.94,
-     "b": 5.22,
-     "pct": 169.07
+     "b": 5.32,
+     "pct": 174.23
     },
     {
      "symbol": "ROLLT",
      "a": 2.1,
-     "b": 5.54,
-     "pct": 163.81
+     "b": 5.65,
+     "pct": 169.05
+    },
+    {
+     "symbol": "ONELIFECAP",
+     "a": 23.91,
+     "b": 63.61,
+     "pct": 166.04
+    },
+    {
+     "symbol": "PANACHE",
+     "a": 439.4,
+     "b": 885.55,
+     "pct": 101.54
+    },
+    {
+     "symbol": "SANWARIA",
+     "a": 1.95,
+     "b": 0.18,
+     "pct": 90.77
+    },
+    {
+     "symbol": "SETUINFRA",
+     "a": 2.2,
+     "b": 0.36,
+     "pct": 83.64
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
-   "compared": 2226,
+   "compared": 2227,
    "differing": 1,
    "share_pct": 0.0,
    "worst": [
     {
      "symbol": "COUNT",
      "a": 2251.0,
-     "b": 2225.0,
-     "pct": 1.16
+     "b": 2226.0,
+     "pct": 1.11
     }
    ]
   }

@@ -133,16 +133,38 @@ def morning(today):
                   "the next collection run."]
         return "\n".join(lines)
 
-    todays = [x for x in d["predictions"] if x.get("predicted_for") == today]
+    # Only a video whose title carries a date is a prediction. The channel also posts explainers
+    # like "Stock Market Me Paisa Kamane Ka Secret", and counting those as predictions made the
+    # record read twenty-three when eighteen were dated and none of them stated a direction.
+    dated = [x for x in d["predictions"] if x.get("predicted_for")]
+    todays = [x for x in dated if x.get("predicted_for") == today]
+
     if not todays:
-        lines += [f"The channel has not published a prediction for {today} yet.",
-                  "It usually posts in the evening for the next session."]
+        lines += [f"No dated prediction for {today} yet.",
+                  "The channel usually posts in the evening for the next session."]
     else:
-        for x in todays[:3]:
+        for x in todays[:2]:
             lines.append(f"*{clean_title(x['title'])}*")
             said = x.get("stated_direction")
-            lines.append("Said: " + (said.upper() if said else "no direction in the title"))
+            if said:
+                lines.append("It says: *" + said.upper() + "*")
+            else:
+                lines.append("It gives no direction in the title or description.")
+                lines.append("_The call is spoken in the video, and this pipeline cannot read audio - "
+                             "so there is nothing here to score._")
             lines.append("")
+
+    # the record, so the message always says where the channel stands
+    scored = [x for x in dated if x.get("correct") is not None]
+    right = sum(1 for x in scored if x["correct"])
+    lines.append("*The record so far*")
+    if scored:
+        lines.append(f"{len(dated)} dated predictions \u00b7 {len(scored)} scored \u00b7 "
+                     f"{right} right ({right/len(scored)*100:.0f}%)")
+    else:
+        lines.append(f"{len(dated)} dated predictions collected, none scored yet.")
+        lines.append("Scoring needs a stated direction, and this channel does not state one in text.")
+    lines.append("")
 
     st = weekday_stats(today)
     if st:

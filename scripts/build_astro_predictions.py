@@ -52,10 +52,23 @@ HIST = "docs/history.json"
 DIRECTION = [
     ("up", ["gap up", "bullish", "up move", "uppar", "upward", "market up", "will rise",
             "positive", "teji", "up ", "boom", "rally", "upside", "upper side", "record high",
-            "surge", "breakout", "target above", "buying"]),
+            "surge", "breakout", "target above", "buying",
+            # what a spoken call actually sounds like. The 7 December transcript says "a day to
+            # buy, and that too going long... you should buy today for the long term" - none of
+            # which matched, because the list held "buying" and not "buy".
+            "day to buy", "going long", "long positions", "go long", "buy today",
+            "should buy", "buy the dip", "accumulate"]),
     ("down", ["gap down", "bearish", "down move", "niche", "downward", "market down", "will fall",
               "negative", "mandi", "down ", "panic", "panic fall", "crash", "correction",
               "downside", "lower side", "selling", "pressure"]),
+    # FLAT IS A CALL AND IT WAS BEING LOST. The 11 December transcript says the market "will stay
+    # around the same as it was on the 10th... there isn't much difference between the 10th and the
+    # 11th". That is a prediction - a sideways one - and with no flat bucket it parsed as nothing,
+    # so a stated call looked like silence.
+    ("flat", ["stay around the same", "remain the same", "stay the same", "same as it was",
+              "not much difference", "isn't much difference", "no big move", "no major move",
+              "sideways", "range bound", "range-bound", "consolidat", "flat market",
+              "market flat", "no movement"]),
 ]
 
 # 30.11.2026, 30-11-2026, 30/11/2026, 2026-11-30
@@ -113,6 +126,32 @@ def parse_pred_date(title: str, published: str = ""):
         except Exception:
             continue
     return None
+
+
+TRANSCRIPT_DIR = Path("data/transcripts")
+
+
+def read_transcript(video_id: str) -> str:
+    """The spoken words of a video, if one has been saved.
+
+    THIS IS THE ONLY PLACE THE CALL ACTUALLY EXISTS. The channel's titles carry a date and nothing
+    else, and its descriptions are empty. The 7 December video says "a day to buy, going long" and
+    the 11 December one says the market "will stay around the same" - neither appears anywhere but
+    in the audio.
+
+    Captions cannot be fetched from a datacenter IP, so a transcript is saved by hand when someone
+    can get one - tactiq.io exports a plain text file. If the file is absent this returns empty and
+    the parser falls back to title and description as before.
+    """
+    if not video_id:
+        return ""
+    try:
+        p = TRANSCRIPT_DIR / f"{video_id}.txt"
+        if p.exists():
+            return p.read_text(encoding="utf-8", errors="replace")[:20000]
+    except Exception:
+        pass
+    return ""
 
 
 def parse_direction(title: str, description: str = ""):
@@ -279,11 +318,13 @@ def main() -> int:
             "published": (r.get("published") or "")[:10],
             "url": r.get("url") or "",
             "predicted_for": pred_date,
-            "stated_direction": parse_direction(title, r.get("description") or ""),
+            "stated_direction": parse_direction(
+                title, read_transcript(r.get("video_id") or "") or (r.get("description") or "")),
             # Recorded rather than left null. A null reads as "we will score this later"; this says
             # the video named a date and no direction, so there is nothing to score and the page can
             # stop implying one is coming.
-            "no_direction_stated": parse_direction(title, r.get("description") or "") is None,
+            "no_direction_stated": parse_direction(
+                title, read_transcript(r.get("video_id") or "") or (r.get("description") or "")) is None,
             "outcome_pct": None,
             "outcome": None,
             "correct": None,

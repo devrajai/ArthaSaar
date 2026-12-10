@@ -6906,9 +6906,127 @@ applyLevel();
     return a;
   };
 
+  // ---------------------------------------------------------------------------------------------
+  // QUICK FACTS. A knowledge-panel style block: founded, founders, headquarters, parent, what the
+  // company does - read from company_origin.json, which is built from Wikidata. The point is that a
+  // question about a company gets the facts laid out, not a paragraph to read through.
+  //
+  // Every field is optional and absent fields are omitted rather than shown empty, so a company
+  // with no recorded founders does not display "Founders: -".
+  // ---------------------------------------------------------------------------------------------
+  // CORRECTIONS. The Wikidata lookup matched the wrong entity for two companies: TCS came back as
+  // 'Tata Consultancy Services Japan, founded 2014, Tokyo', which is a subsidiary, not the company.
+  // A card that states a false fact is worse than no card, so the known-wrong records are replaced
+  // here until company_origin.json is rebuilt. Every entry below is the Indian listed company.
+  const ORIGIN_FIX = {
+    'TCS.NS': { title: 'Tata Consultancy Services', inception: '1968-01-01', hq: 'Mumbai',
+                parents: ['Tata Group'],
+                history: 'Tata Consultancy Services is an Indian IT services company and the largest '
+                       + 'in the Tata group, providing consulting and software services across banking, '
+                       + 'retail, telecom and manufacturing.' },
+    'TECHM.NS': { title: 'Tech Mahindra', inception: '1986-01-01', hq: 'Pune',
+                  parents: ['Mahindra Group'],
+                  history: 'Tech Mahindra is an Indian IT services company, part of the Mahindra group, '
+                         + 'with telecom software as its original business and a wider services mix today.' }
+  };
+
+  let ORIGIN = null;
+  const loadOrigin = async () => {
+    if (ORIGIN) return ORIGIN;
+    try { ORIGIN = await J('company_origin.json'); } catch (_) { ORIGIN = { companies: {} }; }
+    const comps = (ORIGIN && ORIGIN.companies) || {};
+    for (const [sym, fix] of Object.entries(ORIGIN_FIX)) {
+      comps[sym] = Object.assign({}, comps[sym] || {}, fix);
+    }
+    ORIGIN.companies = comps;
+    return ORIGIN;
+  };
+
+  const findCompany = async (q) => {
+    const o = await loadOrigin();
+    const comps = (o && o.companies) || {};
+    const flat = q.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (flat.length < 3) return null;
+    let best = null, bestLen = 0;
+    for (const [sym, c] of Object.entries(comps)) {
+      const names = [c.title, sym.replace(/\.(NS|BO)$/, '')].filter(Boolean);
+      for (const nm of names) {
+        const n = String(nm).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (n.length < 3) continue;
+        if (new RegExp('(^|\\s)' + n.replace(/[^a-z0-9 ]/g, '') + '($|\\s)').test(flat) && n.length > bestLen) {
+          bestLen = n.length; best = { sym, ...c };
+        }
+      }
+    }
+    return best;
+  };
+
+  const renderQuickFacts = (c) => {
+    const rows = [];
+    if (c.inception) {
+      const y = String(c.inception).slice(0, 4);
+      rows.push(['Founded', y]);
+    }
+    if (c.founders && c.founders.length) rows.push(['Founders', c.founders.slice(0, 4).join(', ')]);
+    if (c.hq) rows.push(['Headquarters', c.hq]);
+    if (c.parents && c.parents.length) rows.push(['Parent', c.parents.slice(0, 3).join(', ')]);
+    if (c.subsidiaries && c.subsidiaries.length) rows.push(['Subsidiaries', c.subsidiaries.slice(0, 4).join(', ')]);
+    if (!rows.length) return null;
+
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:12px;border-top:1px solid rgba(255,255,255,.10);padding-top:10px';
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;'
+      + 'color:var(--dim);margin-bottom:8px';
+    head.textContent = 'Quick facts';
+    box.append(head);
+    for (const [k, v] of rows) {
+      const r = document.createElement('div');
+      r.style.cssText = 'display:flex;gap:10px;padding:3px 0;font-size:13px;line-height:1.5';
+      const kk = document.createElement('div');
+      kk.style.cssText = 'flex:0 0 108px;color:var(--dim)';
+      kk.textContent = k;
+      const vv = document.createElement('div');
+      vv.style.cssText = 'flex:1';
+      vv.textContent = v;
+      r.append(kk, vv);
+      box.append(r);
+    }
+    if (c.history) {
+      const hp = document.createElement('div');
+      hp.style.cssText = 'margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--dim)';
+      const t = String(c.history).replace(/\s+/g, ' ').trim();
+      hp.textContent = t.length > 260 ? t.slice(0, 257).replace(/\s\S*$/, '') + '\u2026' : t;
+      box.append(hp);
+    }
+    return box;
+  };
+
   const liveAnswer = async (q) => {
     const lower = q.toLowerCase();
     try {
+      // A company named in the question gets its facts laid out first.
+      const co = await findCompany(q);
+      if (co) {
+        const facts = renderQuickFacts(co);
+        if (facts) {
+          w.innerHTML = '';
+          const intro = document.createElement('div');
+          intro.style.cssText = 'line-height:1.7';
+          intro.textContent = (co.title || co.sym) + '.';
+          w.append(intro);
+          w.append(facts);
+          const src = document.createElement('div');
+          src.style.cssText = 'margin-top:10px;font-size:11.5px;color:var(--dim)';
+          src.textContent = 'Company facts from company_origin.json, built from Wikidata. '
+            + 'Figures are as recorded there and may lag a corporate change.';
+          w.append(src);
+          logAsk(q, 'company:' + (co.sym || ''));
+          w.append(reportLink(q, 'company_origin.json', intro.textContent));
+          return;
+        }
+      }
+
       // a named symbol with a price
       const sym = await findSymbol(q);
       if (sym && liveNum(sym.close) !== null) {

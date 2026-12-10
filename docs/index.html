@@ -7033,6 +7033,36 @@ applyLevel();
     return best;
   };
 
+  // THE LEAN. A score from five published measures, and the wording says what the figures do rather
+  // than what a person should do. "The data leans positive" is a statement about a calculation;
+  // "BUY" is advice, and a disclaimer under it does not change that.
+  const leanOf = (r) => {
+    let score = 0; const why = [];
+    const pe = liveNum(r.pe), rsi = liveNum(r.rsi_14), dy = liveNum(r.div_yield);
+    const trend = String(r.trend || '').toLowerCase();
+
+    if (trend === 'up') { score += 2; why.push('trend up (+2)'); }
+    else if (trend === 'down') { score -= 2; why.push('trend down (-2)'); }
+
+    if (rsi !== null) {
+      if (rsi >= 70) { score -= 1; why.push('RSI ' + rsi.toFixed(0) + ' stretched (-1)'); }
+      else if (rsi <= 30) { score += 1; why.push('RSI ' + rsi.toFixed(0) + ' washed out (+1)'); }
+    }
+    if (pe !== null && pe > 0) {
+      if (pe > 60) { score -= 1; why.push('P/E ' + pe.toFixed(0) + ' rich (-1)'); }
+      else if (pe < 15) { score += 1; why.push('P/E ' + pe.toFixed(0) + ' low (+1)'); }
+    }
+    if (dy !== null && dy >= 2) { score += 1; why.push('dividend ' + dy.toFixed(1) + '% (+1)'); }
+
+    let label, word;
+    if (score >= 3) { label = 'leans clearly positive'; word = 'positive'; }
+    else if (score >= 1) { label = 'leans mildly positive'; word = 'mildly positive'; }
+    else if (score <= -3) { label = 'leans clearly negative'; word = 'negative'; }
+    else if (score <= -1) { label = 'leans mildly negative'; word = 'mildly negative'; }
+    else { label = 'is mixed'; word = 'mixed'; }
+    return { score, label, word, why };
+  };
+
   const twoSides = (r) => {
     const forIt = [], against = [], unknown = [];
     const pe = liveNum(r.pe), rsi = liveNum(r.rsi_14), dy = liveNum(r.div_yield), chg = liveNum(r.chg_pct);
@@ -7082,13 +7112,34 @@ applyLevel();
         box.append(li);
       }
     };
+    const ln = leanOf(r);
+    const bar = document.createElement('div');
+    bar.style.cssText = 'margin:8px 0 4px;padding:8px 10px;border-radius:8px;'
+      + 'background:rgba(120,160,255,.10);font-size:13px;line-height:1.6';
+    bar.textContent = 'Reading the five published measures, this stock ' + ln.label
+      + ' (score ' + (ln.score > 0 ? '+' : '') + ln.score + ' on a -5 to +5 scale): ' + ln.why.join(', ') + '.';
+    box.append(bar);
+
     col('What supports it', s.forIt);
     col('What argues against it', s.against);
     col('What is unresolved', s.unknown);
+    const chg = document.createElement('div');
+    chg.style.cssText = 'margin-top:9px;font-size:12.5px;line-height:1.6';
+    const flips = [];
+    if (String(r.trend || '').toLowerCase() !== 'up') flips.push('the trend turning up');
+    if (liveNum(r.rsi_14) !== null && liveNum(r.rsi_14) >= 70) flips.push('RSI cooling below 70');
+    if (liveNum(r.pe) !== null && liveNum(r.pe) > 30) flips.push('the P/E coming down or earnings catching up');
+    if (!flips.length) flips.push('a change in trend, RSI or valuation');
+    chg.textContent = 'What would change this reading: ' + flips.slice(0, 3).join(', ') + '.';
+    box.append(chg);
+
     const foot = document.createElement('div');
-    foot.style.cssText = 'margin-top:10px;font-size:12px;line-height:1.6;color:var(--dim)';
-    foot.textContent = 'Both readings come from the same figures. Nothing here ranks them, and no '
-      + 'verdict is given.';
+    foot.style.cssText = 'margin-top:10px;font-size:12px;line-height:1.7;color:var(--dim);'
+      + 'border-top:1px solid rgba(255,255,255,.08);padding-top:8px';
+    foot.textContent = 'This is a computed reading of published figures, not a recommendation. '
+      + 'It does not tell you to buy, sell or hold, and it is not a target. A score of +2 means two '
+      + 'of five measures read positive \u2014 it says nothing about what the price will do. '
+      + 'For advice, consult a SEBI-registered investment adviser.';
     box.append(foot);
     return box;
   };

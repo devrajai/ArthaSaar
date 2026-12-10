@@ -1,10 +1,22 @@
 name: Telegram Astrology Channel
 
-# DISABLED BY HAND. Every schedule and push trigger is removed; this workflow only runs
-# when a person starts it from the Actions tab. Reason: it published market-direction calls
-# transcribed from another creator to Telegram subscribers on a timer, which is a regulatory
-# problem for the sender and an attribution problem for the source. The data collection stays;
-# the scheduled publishing does not.
+# WHAT THIS SENDS AND WHAT IT DOES NOT.
+#
+# Two messages a day on weekdays, both about ONE named public channel's astrology videos:
+#   07:00 IST  what the channel claims for today, beside what this weekday has historically done
+#   16:30 IST  what it claimed this morning, what the Nifty actually did, and the running record
+#
+# IT MAKES NO CALLS OF ITS OWN. Every message names the channel, prints its claim as a claim, and
+# carries a footer saying the record is educational and not advice. The evening message scores the
+# claim only after the market has closed, so nothing here can be read as a tip before the event.
+#
+# The video link was removed: a message that points subscribers at another creator's channel is a
+# different act from one that reports what that channel said.
+#
+# HISTORY WORTH KNOWING. This workflow was once disabled by hand because it published another
+# creator's directional calls on a timer with no attribution and no disclaimer. It was restored
+# with the attribution, the base rate and the disclaimer above. The header used to still claim it
+# was disabled while the crons ran, which is why it now describes what it actually does.
 
 # Two messages a day about one channel's predictions, and the second is the point.
 #
@@ -44,6 +56,10 @@ concurrency:
 
 jobs:
   send:
+    # THE GATE, AT THE JOB LEVEL. tg_gate.py stays as the code-level guard, but a scheduled run with
+    # the switch off should not start a runner at all. This is a minute-cost guard, not a security
+    # one - a manual run always proceeds so a person can see the gate's own message.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.TELEGRAM_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

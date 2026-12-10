@@ -142,8 +142,6 @@ def morning(today):
             lines.append(f"*{clean_title(x['title'])}*")
             said = x.get("stated_direction")
             lines.append("Said: " + (said.upper() if said else "no direction in the title"))
-            if x.get("url"):
-                lines.append(x["url"])
             lines.append("")
 
     st = weekday_stats(today)
@@ -205,6 +203,18 @@ def evening(today):
     return "\n".join(lines)
 
 
+# THE DISCLAIMER IS ONE STRING AND EVERY MESSAGE CARRIES IT. A message that reports another
+# creator's directional call needs to say what it is in the same breath, and a footer that lives in
+# two places drifts. This is appended by main() rather than by morning() and evening(), so a third
+# message added later cannot forget it.
+DISCLAIMER = (
+    "\n\u2014\n"
+    "Educational record only. This reports what a public channel claimed and what the market "
+    "actually did. It is not investment advice, not a recommendation, and not a call. "
+    "Consult a SEBI-registered investment adviser before acting."
+)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--when", choices=["morning", "evening"], required=True)
@@ -212,7 +222,7 @@ def main() -> int:
     args = ap.parse_args()
 
     today = args.date or datetime.now(IST).date().isoformat()
-    text = morning(today) if args.when == "morning" else evening(today)
+    text = (morning(today) if args.when == "morning" else evening(today)) + DISCLAIMER
     ok = send(text)
     return 0 if ok else 1
 

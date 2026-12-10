@@ -2027,6 +2027,48 @@ async function renderFundData(main){
    WHAT A CHANNEL SAID - claims recorded so they can be scored, not repeated.
    Route id 'chclaims'. The value here is the scoreboard, not the prediction.
    ===================================================================================== */
+  // ---------------------------------------------------------------------------------------------
+  // WHAT THE MARKET CHANNELS ARE SAYING. Eleven channels are collected every night - Upstox, Groww
+  // and Groww Edge, Moneytalks, both Zerodha feeds, and others - and the analysis of them was
+  // written to the gitignored data folder, so none of it ever reached this page.
+  //
+  // This shows the counts and the most-mentioned symbols, which is what the file holds. It does not
+  // repeat what a channel recommended, because that would be passing on a call.
+  // ---------------------------------------------------------------------------------------------
+  async function renderYouTubeBrain(main){
+    let b = null;
+    try { b = await J('youtube_brain/brain_summary.json'); } catch (_) { return; }
+    if (!b || !b.videos) return;
+    const tb = document.createElement('div');
+    tb.append(tiles([
+      ['Channels read', String(b.channels || 0), 'collected nightly'],
+      ['Videos', String(b.videos || 0), (b.window_start || '') + ' to ' + (b.window_end || '')],
+      ['Views', Number(b.total_views || 0).toLocaleString('en-IN'), 'across the window'],
+      ['Tone score', (b.net_sentiment > 0 ? '+' : '') + String(b.net_sentiment || 0), 'bull minus bear words']
+    ]));
+    const p1 = document.createElement('p');
+    p1.style.cssText = 'margin:12px 0 0;line-height:1.7;font-size:13px;color:var(--dim)';
+    p1.textContent = 'What the channels talk about, not what they recommend. A symbol being mentioned '
+      + 'often is a measure of attention, not a view on it.';
+    tb.append(p1);
+    const syms = (b.top_symbols || []).slice(0, 8);
+    if (syms.length) {
+      const list = document.createElement('div');
+      list.style.cssText = 'margin-top:10px;display:flex;flex-wrap:wrap;gap:6px';
+      for (const s of syms) {
+        const chip = document.createElement('span');
+        chip.style.cssText = 'font-size:12px;padding:3px 9px;border-radius:999px;'
+          + 'background:rgba(120,160,255,.14);color:var(--fg)';
+        chip.textContent = s.symbol + ' \u00b7 ' + s.mentions;
+        list.append(chip);
+      }
+      tb.append(list);
+    }
+    main.append(card('Market channels: what is being covered', 'nightly collection', tb,
+      'Eleven channels including Upstox, Groww and both Zerodha feeds. Mentions are attention, '
+      + 'not endorsement.'));
+  }
+
 async function renderChannelClaims(main){
   let d=null;
   try { d = await J('channel_claims.json'); }
@@ -7224,7 +7266,7 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
-    else if (id === 'chclaims') await renderChannelClaims(main);
+    else if (id === 'chclaims') { await renderYouTubeBrain(main); await renderChannelClaims(main); }
     else if (id === 'fnoloss') await renderFnoLoss(main);
     else if (id === 'funddata') await renderFundData(main);
     else if (id === 'about') await renderAbout(main);

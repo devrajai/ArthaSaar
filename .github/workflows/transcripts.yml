@@ -1,0 +1,69 @@
+name: YouTube transcripts
+
+# WHAT THIS IS FOR
+# The astrology channel's call is spoken, not written - titles carry a date and descriptions are
+# empty. This saves the spoken words so build_astro_predictions.py can read a direction out of them.
+#
+# IT MAY FAIL, AND THAT IS INFORMATIVE. youtube_transcript_api was already refused with
+# YouTubeRequestFailed from a development sandbox, and the caption URL returns an empty body from a
+# datacenter address. A GitHub runner is also a datacenter address, so the first real run is the
+# test. The script exits red only when every video failed, which means the runner is being refused -
+# a different thing from a channel that publishes no captions.
+#
+# The manual route always works: tactiq.io exports plain text, saved as data/transcripts/<id>.txt.
+
+on:
+  schedule:
+    - cron: "0 22 * * *"   # 03:30 IST - after the evening uploads, before the morning message
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'How many videos to try (blank = all)'
+        required: false
+        default: '5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: transcripts
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the transcript library
+        run: pip install -q "youtube-transcript-api>=1.0,<2" || echo "::warning title=Install failed::falling back to the caption URL and manual routes"
+
+      - name: Fetch transcripts
+        id: fetch
+        continue-on-error: true
+        run: |
+          LIMIT="${{ github.event.inputs.limit }}"
+          ARGS=""
+          if [ -n "$LIMIT" ]; then ARGS="--limit $LIMIT"; fi
+          python scripts/fetch_transcripts.py --from-predictions docs/astro_predictions.json $ARGS
+
+      # A transcript saved by hand is a source file, not generated data, so only the fetched ones are
+      # committed and only when something was actually saved.
+      - name: Commit new transcripts
+        if: always()
+        run: |
+          git config user.name  "ArthaSaar bot"
+          git config user.email "bot@arthasaar.local"
+          git add data/transcripts || true
+          git diff --staged --quiet || git commit -m "Transcripts: refresh"
+          git push || true
+
+      - name: Say plainly what happened
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "::warning title=No transcripts fetched::every request was refused. YouTube is blocking this runner's address. The manual route still works - save the transcript as data/transcripts/<video_id>.txt from a tactiq.io export."

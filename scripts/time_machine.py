@@ -81,18 +81,52 @@ def build_pool(bars: list[dict]) -> list[tuple]:
     return pool
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """A 95 per cent interval for a proportion, good at small counts.
+
+    A point estimate from ten thousand replays looks precise and is not: the replays resample only
+    the bars the stock actually has, so the uncertainty is in the pool, not in the replay count.
+    Wilson rather than the normal approximation because at 9 per cent the normal interval runs below
+    zero and reads as a negative probability.
+    """
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    d = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / d
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return (max(0.0, centre - half) * 100, min(1.0, centre + half) * 100)
+
+
+def block_pool(pool, block: int = 3):
+    """Consecutive runs of bars, so a replay keeps short-term momentum and follow-through.
+
+    Single-bar resampling destroys the relationship between one day and the next: it can produce a
+    +6 per cent day followed by a -6 per cent day as easily as two +6 per cent days, which real
+    markets do not do at equal rates. Resampling runs of three keeps some of that structure.
+    """
+    if block <= 1 or len(pool) < block:
+        return [(b,) for b in pool]
+    return [tuple(pool[i:i + block]) for i in range(len(pool) - block + 1)]
+
+
 def replay(pool, entry, stop, target, days, rng):
     """One path. Returns (outcome, r_multiple)."""
     price = entry
     risk = entry - stop
     if risk <= 0:
         return "bad", 0.0
-    for _ in range(days):
-        o_r, h_r, l_r, c_r = pool[rng.randrange(len(pool))]
-        o = price * o_r
-        hi = price * h_r
-        lo = price * l_r
-        close = price * c_r
+    steps = 0
+    while steps < days:
+        chunk = pool[rng.randrange(len(pool))]
+        for (o_r, h_r, l_r, c_r) in chunk:
+            if steps >= days:
+                break
+            steps += 1
+            o = price * o_r
+            hi = price * h_r
+            lo = price * l_r
+            close = price * c_r
         # stop before target, and the open is checked first because a gap through the stop is a
         # worse fill than an intraday touch
         if o <= stop:
@@ -116,6 +150,8 @@ def main() -> int:
     ap.add_argument("--days", type=int, default=10, help="How many sessions the trade may run (default 10)")
     ap.add_argument("--replays", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=19)
+    ap.add_argument("--block", type=int, default=3, help="Bars per resampled block (1 = independent)")
+    ap.add_argument("--pool", default="", help="Path to a bars folder, if not the default")
     ap.add_argument("--data", default=str(DATA))
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
@@ -128,9 +164,10 @@ def main() -> int:
         raise SystemExit("target must be above entry for a long trade")
 
     bars = load_bars(args.symbol, data_dir)
-    pool = build_pool(bars)
-    if len(pool) < 60:
-        raise SystemExit(f"only {len(pool)} usable bars for {args.symbol} - too few to replay")
+    single = build_pool(bars)
+    if len(single) < 60:
+        raise SystemExit(f"only {len(single)} usable bars for {args.symbol} - too few to replay")
+    pool = block_pool(single, args.block)
 
     rng = random.Random(args.seed)
     outs, rs = [], []
@@ -164,6 +201,9 @@ def main() -> int:
         "entry": args.entry, "stop": args.stop, "target": args.target,
         "days": args.days, "replays": args.replays,
         "target_pct": round(tgt, 2), "stop_pct": round(stp, 2), "neither_pct": round(nei, 2),
+        "target_ci95": [round(x, 1) for x in wilson(outs.count("target"), n)],
+        "stop_ci95": [round(x, 1) for x in wilson(outs.count("stop"), n)],
+        "block": args.block, "bars_resampled": len(single),
         "r_multiple_at_target": round(r_mult, 2),
         "breakeven_needed_pct": round(breakeven, 2),
         "edge_pct": round(edge, 2),
@@ -178,10 +218,12 @@ def main() -> int:
           f"({result['bars_in_pool']:,} bars in the pool)")
     print(f"plan: entry {args.entry:,.2f}  stop {args.stop:,.2f}  target {args.target:,.2f}  "
           f"risk 1R = {risk:,.2f}  reward = {r_mult:.2f}R  horizon {args.days} sessions")
-    print(f"{args.replays:,} replays")
+    print(f"{args.replays:,} replays, resampling blocks of {args.block} from {len(single):,} bars")
     print()
-    print(f"  target hit first   {tgt:5.1f}%")
-    print(f"  stop hit first     {stp:5.1f}%")
+    tl, th = wilson(outs.count("target"), n)
+    sl, sh = wilson(outs.count("stop"), n)
+    print(f"  target hit first   {tgt:5.1f}%   (95% CI {tl:.1f} to {th:.1f})")
+    print(f"  stop hit first     {stp:5.1f}%   (95% CI {sl:.1f} to {sh:.1f})")
     print(f"  neither            {nei:5.1f}%   (still open at the horizon)")
     print()
     print(f"  at {r_mult:.2f}R you need {breakeven:.1f}% of decided trades just to break even.")

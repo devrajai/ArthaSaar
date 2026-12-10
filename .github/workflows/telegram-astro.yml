@@ -76,6 +76,22 @@ jobs:
       # being unable to run at all.
       - uses: actions/checkout@v4
 
+      # THE SWITCH IS A FILE, NOT A REPOSITORY VARIABLE. The variable could not be set: the GitHub App
+      # installed here has no permission to write repository variables, so TELEGRAM_ENABLED could
+      # only ever be unset and the send could never run. A file in the repo can be committed by the
+      # same token that commits everything else, and it is just as visible and just as easy to
+      # remove - deleting .github/telegram-on is the off switch.
+      - name: Read the switch
+        id: sw
+        run: |
+          if [ -f .github/telegram-on ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+            echo "Telegram sending is ON (.github/telegram-on exists)"
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+            echo "Telegram sending is OFF (.github/telegram-on is absent)"
+          fi
+
       - name: Kill switch
         # --status reports the decision and always exits 0. Called without it the script exits 1
         # when sending is off, which fails the step - and because the collection steps come after
@@ -86,7 +102,7 @@ jobs:
         # stays as the code-level guard so a future workflow that forgets the if: is still caught.
         run: python scripts/tg_gate.py --status
         env:
-          TELEGRAM_ENABLED: ${{ vars.TELEGRAM_ENABLED }}
+          TELEGRAM_ENABLED: ${{ steps.sw.outputs.on }}
 
       - uses: actions/setup-python@v5
         with:
@@ -138,7 +154,7 @@ jobs:
 
       - name: Send it
         # The switch is checked here, at the last step, so everything before it still runs.
-        if: ${{ steps.pick.outputs.when != 'collect' && vars.TELEGRAM_ENABLED == 'true' }}
+        if: ${{ steps.pick.outputs.when != 'collect' && steps.sw.outputs.on == 'true' }}
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT }}

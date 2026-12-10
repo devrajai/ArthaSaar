@@ -48,6 +48,13 @@ jobs:
     timeout-minutes: 10
     steps:
 
+      # CHECKOUT FIRST. The kill switch calls scripts/tg_gate.py, and with no checkout that file
+      # does not exist - python exits non-zero, the step fails, and every run dies before it can
+      # even decide whether sending is allowed. Three runs in a row failed this way and the log
+      # said only "Kill switch: failure", which reads like the gate working rather than the gate
+      # being unable to run at all.
+      - uses: actions/checkout@v4
+
       - name: Kill switch
         # One setting stops every send. Defaults to off, so a missing or misspelt
         # variable blocks the message rather than allowing it - a message not sent is an
@@ -55,7 +62,6 @@ jobs:
         run: python scripts/tg_gate.py
         env:
           TELEGRAM_ENABLED: ${{ vars.TELEGRAM_ENABLED }}
-      - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:

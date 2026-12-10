@@ -119,6 +119,10 @@ def replay(pool, entry, stop, target, days, rng):
     steps = 0
     while steps < days:
         chunk = pool[rng.randrange(len(pool))]
+        # a plain pool is a list of bars; block_pool wraps each bar in a one-tuple. Accept both so a
+        # caller that forgets to block still works rather than failing on an unpack.
+        if chunk and isinstance(chunk[0], (int, float)):
+            chunk = (chunk,)
         for (o_r, h_r, l_r, c_r) in chunk:
             if steps >= days:
                 break

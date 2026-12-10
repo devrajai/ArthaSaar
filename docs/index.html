@@ -5234,9 +5234,13 @@ async function renderForecast(main){
   const fp = await forecastPathsCard();
   if (fp) main.append(fp);
 
+  // The forecast block is optional. data.json may carry no fm3 at all, or an fm3 with no nifty, and
+  // reading through it threw "Cannot read properties of null" and blanked the whole page rather than
+  // leaving one card out.
   const d = await J('data.json');
-  const f = d.fm3;
-  const n = f.nifty;
+  const f = d && d.fm3;
+  const n = f && f.nifty;
+  if (!n || typeof n.median_chg_pct !== 'number') return;
   const body = tiles([
     ['Median', '<span class="' + (n.median_chg_pct>=0?'up':'down') + '">' + (n.median_chg_pct>=0?'+':'−') + Math.abs(n.median_chg_pct).toFixed(2) + '%</span>', '21 sessions'],
     ['10th pct', pct(n.low10_chg_pct), 'band low'],
@@ -6755,6 +6759,44 @@ applyLevel();
         + 'commodity, the glossary, the tested rules, or the repo rate. I answer from the archive and '
         + 'name the file, so nothing I say is invented.', 'a');
       return;
+    }
+
+    // ASTROLOGY ROUTES TO THE ASTROLOGY DATA, NOT THE KNOWLEDGE BANK. The bank holds no astrology
+    // answers, so "today astrologer prediction" was matching a psychology note about defending a
+    // wrong call - a confidently wrong answer to a question the site can actually answer from
+    // astro_predictions.json.
+    if (/\b(astrolog|astrology|astrologer|rashifal|rashi|bajrangi|jyotish|panchang)\b/i.test(q)
+        || (/\b(prediction|bhavishya)\b/i.test(q) && /\b(today|tomorrow|kal|aaj)\b/i.test(q))) {
+      try {
+        const ap = await J('astro_predictions.json');
+        const rows = (ap && ap.predictions) || [];
+        if (rows.length) {
+          const today = new Date().toISOString().slice(0, 10);
+          const near = rows.filter(r => r.predicted_for).sort((a, b) =>
+            Math.abs(new Date(a.predicted_for) - new Date(today)) - Math.abs(new Date(b.predicted_for) - new Date(today)))[0];
+          w.innerHTML = '';
+          const box = document.createElement('div');
+          box.style.cssText = 'line-height:1.75';
+          let msg = 'The astrology tracker holds ' + rows.length + ' dated predictions from the channel.';
+          if (near) {
+            msg += '\n\n' + near.predicted_for + ': ' + (near.title || 'no title');
+            if (near.stated_direction) msg += '\nStated direction: ' + near.stated_direction;
+            else msg += '\nNo direction is stated in the title or description - the call is spoken in the video, and this pipeline cannot read audio.';
+            if (near.outcome) msg += '\nNifty actually closed ' + near.outcome + (near.outcome_pct != null ? ' (' + (near.outcome_pct >= 0 ? '+' : '') + near.outcome_pct.toFixed(2) + '%)' : '') + '.';
+          }
+          msg += '\n\nNo prediction on this site is a recommendation, and none of it is advice.';
+          const t = document.createElement('div');
+          t.style.cssText = 'white-space:pre-wrap';
+          t.textContent = msg;
+          box.append(t);
+          w.append(box);
+          const src = document.createElement('div');
+          src.style.cssText = 'margin-top:10px;font-size:11.5px;color:var(--dim)';
+          src.textContent = 'From astro_predictions.json. Educational record, not a recommendation.';
+          w.append(src);
+          return;
+        }
+      } catch (_) {}
     }
 
     // The deep bank, before the file scan: five thousand answers, one shard fetched.

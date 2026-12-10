@@ -70,7 +70,13 @@ jobs:
         run: python scripts/fetch_youtube.py
 
       - name: "4. YouTube analysis (the brain)"
-        run: python scripts/analyze_youtube.py
+        # --outdir docs/youtube_brain, not the default data/analysis. The default is inside the
+        # gitignored data folder, so the analysis ran every night and its output was never
+        # published - eleven channels including Upstox, Groww and both Zerodha feeds were being
+        # read and nothing reached the site.
+        run: |
+          python scripts/analyze_youtube.py --outdir docs/youtube_brain || echo "::warning title=YouTube brain failed::collection succeeded, analysis did not"
+          test -f docs/youtube_brain/brain_summary.json && echo "brain_summary published" || echo "::warning title=No brain summary::the analysis produced no summary file"
 
       # Score the prediction channel against what the Nifty actually did. Runs after
       # the YouTube fetch so a video published today is in the file tonight, pending

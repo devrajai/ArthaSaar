@@ -6818,6 +6818,52 @@ applyLevel();
     } catch (_) { return null; }
   };
 
+  // ---------------------------------------------------------------------------------------------
+  // WHAT PEOPLE ACTUALLY ASK. Nothing in this project has ever recorded a real question, so every
+  // knowledge pack was written blind. This keeps the last two hundred questions with which layer
+  // answered them, on the device, and offers a one-click way to report a wrong answer.
+  //
+  // It stays on the device. Nothing is uploaded, because there is no backend and a silent upload
+  // from a finance page is not something to add without asking.
+  // ---------------------------------------------------------------------------------------------
+  const QLOG_KEY = 'arthasaar.asklog';
+  // Typing arthaLog() in the browser console prints what this device has asked and how each was
+  // answered. arthaLog(true) clears it. It is the only record that exists, so it should be readable.
+  window.arthaLog = (clear) => {
+    try {
+      const log = JSON.parse(localStorage.getItem(QLOG_KEY) || '[]');
+      if (clear) { localStorage.removeItem(QLOG_KEY); return 'cleared'; }
+      console.table(log);
+      const by = {};
+      for (const r of log) by[r.how] = (by[r.how] || 0) + 1;
+      return { total: log.length, bySource: by };
+    } catch (e) { return String(e); }
+  };
+  const logAsk = (q, how) => {
+    try {
+      const log = JSON.parse(localStorage.getItem(QLOG_KEY) || '[]');
+      log.push({ q: String(q).slice(0, 300), how, t: new Date().toISOString() });
+      localStorage.setItem(QLOG_KEY, JSON.stringify(log.slice(-200)));
+    } catch (_) {}
+  };
+
+  // A report link rather than a form. It opens a GitHub issue with the question and the answer
+  // already in it, so a wrong answer costs one click and the record lands somewhere readable.
+  const reportLink = (q, how, text) => {
+    const a = document.createElement('a');
+    a.href = 'https://github.com/devrajai/ArthaSaar/issues/new?'
+      + 'title=' + encodeURIComponent('Vidhi answer wrong: ' + String(q).slice(0, 60))
+      + '&body=' + encodeURIComponent(
+          'Question asked:\n' + q + '\n\nAnswered by: ' + how + '\n\nAnswer shown:\n'
+          + String(text || '').slice(0, 600) + '\n\nWhat is wrong with it?\n');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = 'Wrong answer? Report it';
+    a.style.cssText = 'display:inline-block;margin-top:8px;font-size:11.5px;color:var(--dim);'
+      + 'text-decoration:underline';
+    return a;
+  };
+
   const liveAnswer = async (q) => {
     const lower = q.toLowerCase();
     try {
@@ -6909,6 +6955,8 @@ applyLevel();
         src.style.cssText = 'margin-top:10px;font-size:11.5px;color:var(--dim)';
         src.textContent = la.src;
         w.append(src);
+        logAsk(q, 'live:' + (la.src || '').slice(0, 40));
+        w.append(reportLink(q, 'live data', la.text));
         return;
       }
     } catch (_) {}
@@ -6946,6 +6994,8 @@ applyLevel();
           src.style.cssText = 'margin-top:10px;font-size:11.5px;color:var(--dim)';
           src.textContent = 'From astro_predictions.json. Educational record, not a recommendation.';
           w.append(src);
+          logAsk(q, 'astrology');
+          w.append(reportLink(q, 'astro_predictions.json', msg));
           return;
         }
       } catch (_) {}
@@ -6966,6 +7016,8 @@ applyLevel();
         src.textContent = 'Answer from the ArthaSaar knowledge bank, domain ' + hit.section
           + '. Educational explanation, not a recommendation.';
         w.append(src);
+        logAsk(q, 'bank:' + hit.section);
+        w.append(reportLink(q, 'knowledge bank ' + hit.section, deep));
         return;
       }
     } catch (_) {}

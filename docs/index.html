@@ -2045,10 +2045,19 @@ async function renderChannelClaims(main){
       'awaiting the date'],
     ['Captured', s.captured || '\u2014', 'transcribed']
   ]));
+  // SAY WHAT THIS IS. The file is a one-off capture of a single video, and the card showed its
+  // capture date beside a page of daily predictions without explaining the difference - so it read
+  // as a feed that had stopped updating rather than a snapshot that was never meant to.
   const hp=document.createElement('p');
   hp.style.cssText='margin:12px 0 0;line-height:1.7';
   hp.textContent = s.note || '';
+  const snap=document.createElement('p');
+  snap.style.cssText='margin:8px 0 0;font-size:12px;color:var(--dim);line-height:1.6';
+  snap.textContent = 'This is a capture of one video taken on ' + (s.captured || 'an earlier date')
+    + ', not a daily feed - it does not change unless someone re-reads that video. For the daily '
+    + 'record of what the channel claimed and what the market did, open the astrology page.';
   hb.append(hp);
+  hb.append(snap);
   main.append(card(s.title || 'Channel claims', 'recorded, not endorsed', hb, ''));
 
   // the checkable facts

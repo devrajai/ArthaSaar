@@ -1,27 +1,33 @@
 #!/usr/bin/env python3
 """
-fetch_transcripts.py - get what a video actually SAID, not just what its title says.
+fetch_transcripts.py - save what a video actually SAID.
 
-THE PROBLEM THIS SOLVES
+WHY THIS EXISTS
 The astrology channel titles every video "7 December 2026 Share Market Prediction" - a date and no
-direction. Nineteen videos were collected, zero directions extracted, zero ever scored, because the
-prediction is spoken, not written. yt-dlp and the transcript libraries are both refused by YouTube
-from a datacenter IP ("Sign in to confirm you're not a bot").
+direction. Nineteen videos sat with no direction and nothing could be scored. The call is spoken:
 
-THE ROUTE THAT WORKS
-The caption track URL is embedded in the watch page HTML. Fetch the page with an ordinary browser
-user-agent, pull the timedtext URL out of it, and download the VTT directly. No key, no cookies, no
-third-party library.
+  7 December   "a day to buy, and that too, going long... you should buy today for the long term."
+  11 December  "the market will stay around the same as it was on the 10th... not much difference."
 
-VERIFIED ON 7 DECEMBER
-The 7 December short's transcript reads: "today is a day for long positions, meaning it's a day to
-buy... you should buy today for the long term." That is a direction, and the title gave none of it.
-The Nifty rose 0.86 per cent that day.
+Neither appears in the title or the description. This script gets the spoken words.
+
+THREE ROUTES, TRIED IN ORDER, BECAUSE THE FIRST TWO HAVE ALREADY FAILED FROM A DATACENTER IP
+  1. youtube_transcript_api   - refused with YouTubeRequestFailed when tested from this sandbox
+  2. the caption URL in the watch page - returns an empty body from a datacenter IP
+  3. a transcript saved by hand at data/transcripts/<id>.txt - always works, needs a person
+
+GitHub Actions runners are also datacenter IPs, so route 1 and 2 may fail there too. That is why the
+script reports per-video status and exits non-zero only when EVERY attempt failed: a red run tells
+you YouTube is blocking the runner, which is a different problem from a channel with no captions.
+
+The manual route stays: tactiq.io exports a plain text transcript, and build_astro_predictions.py
+reads data/transcripts/<video_id>.txt when it exists.
 
 Usage
 -----
-  python scripts/fetch_transcripts.py --ids nQ3ADdbE41c --out data/transcripts
-  python scripts/fetch_transcripts.py --from-predictions docs/astro_predictions.json
+  python scripts/fetch_transcripts.py --ids nQ3ADdbE41c x29C3t21PM0
+  python scripts/fetch_transcripts.py --from-predictions docs/astro_predictions.json --limit 5
+  python scripts/fetch_transcripts.py --config config/channels.json --max-new 10
 """
 
 from __future__ import annotations
@@ -31,52 +37,53 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
-WATCH = "https://www.youtube.com/watch?v={vid}"
-SHORTS = "https://www.youtube.com/shorts/{vid}"
+OUT = Path("data/transcripts")
 
 
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+# ---------------------------------------------------------------------------------------------
+# Route 1: the library
+# ---------------------------------------------------------------------------------------------
+def via_api(video_id: str) -> dict:
+    try:
+        from youtube_transcript_api import YouTubeTranscriptApi
+    except Exception:
+        return {"ok": False, "how": "api", "reason": "youtube_transcript_api not installed"}
+    try:
+        api = YouTubeTranscriptApi()
+        for langs in (["hi"], ["en"], None):
+            try:
+                t = api.fetch(video_id, **({"languages": langs} if langs else {}))
+                text = " ".join(s.text for s in t)
+                if len(text) >= 40:
+                    return {"ok": True, "how": "api", "text": text, "chars": len(text)}
+            except Exception:
+                continue
+        return {"ok": False, "how": "api", "reason": "no usable caption track"}
+    except Exception as e:
+        return {"ok": False, "how": "api", "reason": f"{type(e).__name__}: {str(e)[:80]}"}
+
+
+# ---------------------------------------------------------------------------------------------
+# Route 2: the caption URL embedded in the watch page
+# ---------------------------------------------------------------------------------------------
 def _get(url: str, timeout: int = 25) -> str:
-    req = urllib.request.Request(url, headers={
-        "User-Agent": UA,
-        "Accept-Language": "en-US,en;q=0.9,hi;q=0.8",
-    })
+    req = urllib.request.Request(url, headers={"User-Agent": UA,
+                                               "Accept-Language": "en-US,en;q=0.9,hi;q=0.8"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", "replace")
 
 
-def caption_url(video_id: str) -> str | None:
-    """The timedtext URL for the best available caption track, or None.
-
-    The page carries several: manual and auto-generated, in every language YouTube detected. Auto
-    captions are labelled kind=asr and are the ones these Hindi shorts have. A manual track is
-    preferred when present because it is punctuated and therefore easier to read a direction from.
-    """
-    for page in (SHORTS.format(vid=video_id), WATCH.format(vid=video_id)):
-        try:
-            html = _get(page)
-        except Exception:
-            continue
-        urls = re.findall(r'"baseUrl":"(https://www\.youtube\.com/api/timedtext[^"]+)"', html)
-        if not urls:
-            continue
-        clean = [u.replace("\\u0026", "&").replace("\\/", "/") for u in urls]
-        manual = [u for u in clean if "kind=asr" not in u]
-        hindi = [u for u in (manual or clean) if "lang=hi" in u]
-        return (hindi or manual or clean)[0]
-    return None
-
-
 def vtt_to_text(vtt: str) -> str:
-    """Strip the timestamps and the rolling duplicates YouTube emits.
-
-    Auto captions repeat each line two or three times as the cue scrolls. Left in, the same sentence
-    appears three times and skews any word count used to read a direction.
-    """
     out, seen = [], set()
     for line in vtt.splitlines():
         s = line.strip()
@@ -84,7 +91,7 @@ def vtt_to_text(vtt: str) -> str:
             continue
         if "-->" in s or re.fullmatch(r"\d+", s):
             continue
-        s = re.sub(r"<[^>]+>", "", s)          # inline karaoke tags
+        s = re.sub(r"<[^>]+>", "", s)
         s = re.sub(r"\s+", " ", s).strip()
         if not s or s in seen:
             continue
@@ -93,26 +100,60 @@ def vtt_to_text(vtt: str) -> str:
     return " ".join(out).strip()
 
 
-def fetch_one(video_id: str) -> dict:
-    url = caption_url(video_id)
-    if not url:
-        return {"video_id": video_id, "ok": False, "reason": "no caption track found"}
-    try:
-        vtt = _get(url)
-    except Exception as e:
-        return {"video_id": video_id, "ok": False, "reason": f"{type(e).__name__}: {str(e)[:80]}"}
-    text = vtt_to_text(vtt)
-    if len(text) < 40:
-        return {"video_id": video_id, "ok": False, "reason": f"caption text too short ({len(text)} chars)"}
-    return {"video_id": video_id, "ok": True, "chars": len(text), "text": text}
+def via_caption_url(video_id: str) -> dict:
+    for page in (f"https://www.youtube.com/shorts/{video_id}",
+                 f"https://www.youtube.com/watch?v={video_id}"):
+        try:
+            html = _get(page)
+        except Exception:
+            continue
+        urls = re.findall(r'"baseUrl":"(https://www\.youtube\.com/api/timedtext[^"]+)"', html)
+        if not urls:
+            continue
+        u = urls[0].replace("\\u0026", "&").replace("\\/", "/")
+        try:
+            vtt = _get(u)
+        except Exception as e:
+            return {"ok": False, "how": "caption_url", "reason": f"{type(e).__name__}: {str(e)[:60]}"}
+        text = vtt_to_text(vtt)
+        if len(text) >= 40:
+            return {"ok": True, "how": "caption_url", "text": text, "chars": len(text)}
+        return {"ok": False, "how": "caption_url", "reason": f"caption body empty ({len(vtt)} bytes)"}
+    return {"ok": False, "how": "caption_url", "reason": "no caption url in the page"}
+
+
+# ---------------------------------------------------------------------------------------------
+# Route 3: a transcript a person saved
+# ---------------------------------------------------------------------------------------------
+def via_manual(video_id: str) -> dict:
+    p = OUT / f"{video_id}.txt"
+    if p.exists():
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if len(text) >= 40:
+            return {"ok": True, "how": "manual", "text": text, "chars": len(text)}
+    return {"ok": False, "how": "manual", "reason": "no saved transcript"}
+
+
+def fetch_one(video_id: str, pause: float = 0.0) -> dict:
+    if pause:
+        time.sleep(pause)
+    attempts = []
+    for fn in (via_api, via_caption_url, via_manual):
+        r = fn(video_id)
+        attempts.append(r)
+        if r.get("ok"):
+            return {"video_id": video_id, **r, "attempts": attempts}
+    return {"video_id": video_id, "ok": False, "reason": attempts[-1].get("reason", "all routes failed"),
+            "attempts": attempts}
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Fetch YouTube transcripts from the caption track.")
-    ap.add_argument("--ids", nargs="*", default=[], help="Video ids to fetch")
-    ap.add_argument("--from-predictions", default="", help="Read ids from a predictions JSON")
-    ap.add_argument("--out", default="data/transcripts")
+    ap = argparse.ArgumentParser(description="Save YouTube transcripts.")
+    ap.add_argument("--ids", nargs="*", default=[])
+    ap.add_argument("--from-predictions", default="")
+    ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--pause", type=float, default=1.5)
     args = ap.parse_args()
 
     ids = list(args.ids)
@@ -123,27 +164,38 @@ def main() -> int:
     if args.limit:
         ids = ids[: args.limit]
     if not ids:
-        print("no video ids given")
+        log("no video ids given")
         return 2
 
-    out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
-    got = failed = 0
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    saved = failed = 0
+    manifest = []
     for vid in ids:
-        dest = out / f"{vid}.json"
-        if dest.exists():
-            got += 1
-            continue
-        r = fetch_one(vid)
-        if r["ok"]:
-            dest.write_text(json.dumps(r, ensure_ascii=False))
-            got += 1
-            print(f"  ok    {vid}  {r['chars']} chars")
+        r = fetch_one(vid, pause=args.pause)
+        if r.get("ok"):
+            (out / f"{vid}.json").write_text(json.dumps(
+                {"video_id": vid, "how": r["how"], "chars": r["chars"], "text": r["text"]},
+                ensure_ascii=False), encoding="utf-8")
+            saved += 1
+            log(f"  saved {vid}  {r['chars']} chars via {r['how']}")
         else:
             failed += 1
-            print(f"  miss  {vid}  {r['reason']}")
-    print(f"\ntranscripts: {got} fetched, {failed} unavailable, saved to {out}")
-    # A miss is not a failure of the run. Some videos genuinely have no captions, and stopping the
-    # pipeline over one would cost the whole night's collection.
+            log(f"  miss  {vid}  {r.get('reason')}")
+        manifest.append({"video_id": vid, "ok": bool(r.get("ok")), "how": r.get("how"),
+                         "reason": r.get("reason", "")})
+
+    (out / "manifest.json").write_text(json.dumps(
+        {"when": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+         "asked": len(ids), "saved": saved, "failed": failed, "items": manifest}, indent=2))
+
+    log(f"\ntranscripts: {saved} saved, {failed} unavailable")
+    # Red only when nothing at all worked. One channel with no captions is normal; every request
+    # failing means the runner is being refused, and that should not pass quietly.
+    if saved == 0 and failed > 0:
+        log("EVERY attempt failed. If this repeats, YouTube is refusing the runner's address - "
+            "the manual route still works: save the transcript as data/transcripts/<id>.txt")
+        return 1
     return 0
 
 

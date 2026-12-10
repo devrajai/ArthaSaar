@@ -7002,9 +7002,118 @@ applyLevel();
     return box;
   };
 
+  // TWO READINGS, NO VERDICT. A question about a listed stock gets what the data says for it and
+  // what it says against, side by side, from stocks.json. Nothing ranks the two or picks one.
+  //
+  // This is the answer to a decision engine without being one. A reader who sees both sides and what
+  // is unresolved is doing research; a reader told "buy" is being advised, and this site does not
+  // advise.
+  let SCREENER = null;
+  const loadScreener = async () => {
+    if (SCREENER) return SCREENER;
+    try { const d = await J('stocks.json'); SCREENER = (d && d.screener) || []; }
+    catch (_) { SCREENER = []; }
+    return SCREENER;
+  };
+
+  const findStock = async (q) => {
+    const rows = await loadScreener();
+    if (!rows.length) return null;
+    const flat = q.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    let best = null, bestLen = 0;
+    for (const r of rows) {
+      for (const nm of [r.symbol, r.name].filter(Boolean)) {
+        const n = String(nm).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (n.length < 3) continue;
+        if (new RegExp('(^|\\s)' + n.replace(/[^a-z0-9 ]/g, '') + '($|\\s)').test(flat) && n.length > bestLen) {
+          bestLen = n.length; best = r;
+        }
+      }
+    }
+    return best;
+  };
+
+  const twoSides = (r) => {
+    const forIt = [], against = [], unknown = [];
+    const pe = liveNum(r.pe), rsi = liveNum(r.rsi_14), dy = liveNum(r.div_yield), chg = liveNum(r.chg_pct);
+    const trend = String(r.trend || '').toLowerCase();
+    if (trend === 'up') forIt.push('Trend reads up on its own moving averages.');
+    else if (trend === 'down') against.push('Trend reads down on its own moving averages.');
+    else if (trend) unknown.push('Trend is mixed - the averages disagree with each other.');
+    if (rsi !== null) {
+      if (rsi >= 70) against.push('RSI ' + rsi.toFixed(1) + ' is stretched; buyers have been in control for a while.');
+      else if (rsi <= 30) against.push('RSI ' + rsi.toFixed(1) + ' is washed out; sellers have been in control for a while.');
+      else forIt.push('RSI ' + rsi.toFixed(1) + ', neither stretched nor washed out.');
+    }
+    if (pe !== null) {
+      if (pe <= 0) against.push('P/E is negative - the company is not currently profitable.');
+      else if (pe > 60) against.push('P/E ' + pe.toFixed(1) + ' - the price already assumes a lot of future growth.');
+      else if (pe > 30) against.push('P/E ' + pe.toFixed(1) + ' is above the market average.');
+      else if (pe < 15) forIt.push('P/E ' + pe.toFixed(1) + ' is low against the market average.');
+      else forIt.push('P/E ' + pe.toFixed(1) + ' is around the market average.');
+    }
+    if (dy !== null && dy > 0) forIt.push('Pays a dividend of ' + dy.toFixed(2) + '%.');
+    if (chg !== null && Math.abs(chg) >= 5) {
+      (chg > 0 ? forIt : against).push('Moved ' + (chg > 0 ? '+' : '') + chg.toFixed(1) + '% in the last session.');
+    }
+    return { forIt, against, unknown };
+  };
+
+  const renderTwoSides = (r) => {
+    const s = twoSides(r);
+    if (!s.forIt.length && !s.against.length) return null;
+    const box = document.createElement('div');
+    box.style.cssText = 'border-top:1px solid rgba(255,255,255,.10);padding-top:10px';
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;line-height:1.7;margin-bottom:6px';
+    head.textContent = (r.name || r.symbol) + (r.sector ? '  \u00b7  ' + r.sector : '')
+      + (liveNum(r.close) !== null ? '  \u00b7  ' + Number(r.close).toLocaleString('en-IN') : '');
+    box.append(head);
+    const col = (title, items) => {
+      if (!items.length) return;
+      const t = document.createElement('div');
+      t.style.cssText = 'font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin:9px 0 3px';
+      t.textContent = title;
+      box.append(t);
+      for (const it of items) {
+        const li = document.createElement('div');
+        li.style.cssText = 'font-size:13px;line-height:1.6;padding-left:11px';
+        li.textContent = '\u00b7 ' + it;
+        box.append(li);
+      }
+    };
+    col('What supports it', s.forIt);
+    col('What argues against it', s.against);
+    col('What is unresolved', s.unknown);
+    const foot = document.createElement('div');
+    foot.style.cssText = 'margin-top:10px;font-size:12px;line-height:1.6;color:var(--dim)';
+    foot.textContent = 'Both readings come from the same figures. Nothing here ranks them, and no '
+      + 'verdict is given.';
+    box.append(foot);
+    return box;
+  };
+
   const liveAnswer = async (q) => {
     const lower = q.toLowerCase();
     try {
+      // A listed stock named in the question gets both readings first.
+      const stk = await findStock(q);
+      if (stk) {
+        const sides = renderTwoSides(stk);
+        if (sides) {
+          w.innerHTML = '';
+          w.append(sides);
+          const src = document.createElement('div');
+          src.style.cssText = 'margin-top:8px;font-size:11.5px;color:var(--dim)';
+          src.textContent = 'Figures from stocks.json, last published session. Two readings of the '
+            + 'same data, not a recommendation.';
+          w.append(src);
+          logAsk(q, 'twosides:' + stk.symbol);
+          w.append(reportLink(q, 'stocks.json', (stk.name || stk.symbol)));
+          return;
+        }
+      }
+
       // A company named in the question gets its facts laid out first.
       const co = await findCompany(q);
       if (co) {

@@ -95,8 +95,18 @@ def main() -> int:
         pct = gap / spot * 100
         if abs(pct) < args.min_pct:
             continue
+        days = s.get("days_to_expiry")
+        # THE ANNUALISED FIGURE ONLY EXISTS WHEN THE DAYS DO. A gap of 11 rupees on a 1,340 share is
+        # 0.82 per cent - meaningless until you know it is over 46 days, at which point it is 6.6 a
+        # year and comparable with an FD. Without the expiry date the honest output is the per cent
+        # alone, so that is what is written.
+        ann = None
+        if isinstance(days, (int, float)) and days and days > 0:
+            ann = round(pct * 365.0 / float(days), 2)
         rows.append({"symbol": sym, "spot": round(spot, 2), "fut": round(fut, 2),
-                     "gap": round(gap, 2), "gap_pct": round(pct, 3), "as_of": asof})
+                     "gap": round(gap, 2), "gap_pct": round(pct, 3),
+                     "days_to_expiry": days if isinstance(days, (int, float)) else None,
+                     "annual_pct": ann, "as_of": asof})
 
     rows.sort(key=lambda r: -r["gap_pct"])
     if not rows:
@@ -106,10 +116,16 @@ def main() -> int:
     # the annualised figure needs days to expiry, which the file does not carry; report the raw gap
     # and its per-cent size, and say plainly that the annualisation is not available yet
     out = Path(args.out)
+    anns = [r["annual_pct"] for r in rows if r["annual_pct"] is not None]
     hist = {"updated": d.get("date"), "rows": rows,
-            "note": "Days to expiry are not in the source file, so the gap is published as a per "
-                    "cent rather than annualised. A true cash-and-carry return needs the expiry "
-                    "date; without it any annual figure would be invented."}
+            "median_annual_pct": round(statistics.median(anns), 2) if anns else None,
+            "note": ("Annualised against days to expiry from the same bhavcopy. A gap of 0.8 per "
+                     "cent over 46 days is 6.6 per cent a year, which is the point of the "
+                     "measurement: cash-and-carry should return the risk-free rate and nothing more."
+                     if anns else
+                     "Days to expiry were not in the source file for these rows, so the gap is "
+                     "published as a per cent rather than annualised. Any annual figure without the "
+                     "expiry date would be invented.")}
     out.parent.mkdir(parents=True, exist_ok=True)
     prev = []
     if out.exists():
@@ -120,6 +136,7 @@ def main() -> int:
     prev = [h for h in prev if h.get("date") != d.get("date")]
     prev.append({"date": d.get("date"), "count": len(rows),
                  "median_gap_pct": round(statistics.median([r["gap_pct"] for r in rows]), 3),
+                 "median_annual_pct": round(statistics.median(anns), 2) if anns else None,
                  "max_gap_pct": rows[0]["gap_pct"], "min_gap_pct": rows[-1]["gap_pct"]})
     hist["history"] = sorted(prev, key=lambda h: str(h.get("date")))
     out.write_text(json.dumps(hist, ensure_ascii=False, indent=1))
@@ -130,10 +147,16 @@ def main() -> int:
     if args.report:
         print(f"\n{'symbol':<14}{'cash':>10}{'future':>10}{'gap':>9}{'gap %':>8}")
         for r in rows[:12]:
+            a = f"{r['annual_pct']:>+8.1f}%" if r["annual_pct"] is not None else f"{'-':>9}"
             print(f"  {r['symbol']:<12}{r['spot']:>10,.2f}{r['fut']:>10,.2f}"
-                  f"{r['gap']:>9,.2f}{r['gap_pct']:>+8.3f}")
-        print("\nThe gap should sit at the risk-free rate over the days to expiry. Days to expiry")
-        print("are not in the source file, so no annual figure is shown - one would be invented.")
+                  f"{r['gap']:>9,.2f}{r['gap_pct']:>+8.3f}{a}")
+        if anns:
+            print(f"\nmedian annualised {statistics.median(anns):+.2f}% against a risk-free rate of "
+                  f"about {RISK_FREE}%")
+            print("Cash-and-carry should return the risk-free rate. Well above it is either a real "
+                  "gap or a stale cash close; well below it means costs eat the trade.")
+        else:
+            print("\nDays to expiry were not available, so no annual figure is shown.")
     return 0
 
 

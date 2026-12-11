@@ -2069,6 +2069,63 @@ async function renderFundData(main){
       + 'not endorsement.'));
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // WHO HAS BEEN BUYING. Bulk and block deals grouped by client, from money_flow.json. The US
+  // equivalent is a 13F filing, which is three months old by the time it is public; a deal is
+  // published the day it happens.
+  //
+  // A big buyer is not a reason to buy, and the card says so. A fund can be wrong, can be hedging,
+  // or can be an index fund rebalancing with no view at all.
+  // ---------------------------------------------------------------------------------------------
+  async function renderMoneyFlow(main){
+    let d = null;
+    try { d = await J('money_flow.json'); } catch (_) { return; }
+    if (!d || (!d.buyers && !d.sellers)) return;
+
+    const row = (x, sign) => {
+      const r = document.createElement('div');
+      r.style.cssText = 'display:flex;gap:10px;align-items:baseline;padding:4px 0;font-size:13px';
+      const n = document.createElement('div');
+      n.style.cssText = 'flex:1;line-height:1.4';
+      n.textContent = x.client + (x.both_sides ? ' \u00b7 both sides' : '');
+      const s = document.createElement('div');
+      s.style.cssText = 'font-size:12px;color:var(--dim)';
+      s.textContent = (x.stocks || []).slice(0, 3).join(', ');
+      const v = document.createElement('div');
+      v.style.cssText = 'flex:0 0 auto;font-variant-numeric:tabular-nums;font-weight:600;color:'
+        + (sign > 0 ? '#3ddc84' : '#ff6b6b');
+      v.textContent = (x.net_cr > 0 ? '+' : '') + Number(x.net_cr).toLocaleString('en-IN') + ' cr';
+      const left = document.createElement('div');
+      left.style.cssText = 'flex:1;min-width:0';
+      left.append(n, s);
+      r.append(left, v);
+      return r;
+    };
+
+    const box = document.createElement('div');
+    const bt = document.createElement('div');
+    bt.style.cssText = 'font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin:0 0 4px';
+    bt.textContent = 'Net buyers';
+    box.append(bt);
+    (d.buyers || []).slice(0, 8).forEach(x => box.append(row(x, 1)));
+    const st = document.createElement('div');
+    st.style.cssText = 'font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin:14px 0 4px';
+    st.textContent = 'Net sellers';
+    box.append(st);
+    (d.sellers || []).slice(0, 8).forEach(x => box.append(row(x, -1)));
+
+    const foot = document.createElement('div');
+    foot.style.cssText = 'margin-top:12px;font-size:12px;line-height:1.65;color:var(--dim)';
+    foot.textContent = 'Bulk and block deals grouped by client, published the day they happen. '
+      + 'A big buyer is not a reason to buy: a fund can be wrong, can be hedging, or can be an index '
+      + 'fund rebalancing with no view at all. Nothing here recommends a stock.';
+    box.append(foot);
+
+    main.append(card('Who has been buying', (d.deals || 0) + ' deals', box,
+      'From the exchange deal files. "Both sides" marks a client that appears as buyer and seller, '
+      + 'which is usually a desk churning rather than an investor accumulating.'));
+  }
+
 async function renderChannelClaims(main){
   let d=null;
   try { d = await J('channel_claims.json'); }
@@ -7580,7 +7637,7 @@ async function route(){
       await renderOverview(main);
     }
     else if (id === 'fno') await renderFno(main);
-    else if (id === 'deals') await renderDeals(main);
+    else if (id === 'deals') { await renderMoneyFlow(main); await renderDeals(main); }
     else if (id === 'forecast') await renderForecast(main);
     else if (id === 'news') await renderNews(main);
     // Events and Corporate moved inside News. Old links still land somewhere useful.

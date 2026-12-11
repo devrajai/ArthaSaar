@@ -139,6 +139,25 @@ def main() -> int:
                  "median_annual_pct": round(statistics.median(anns), 2) if anns else None,
                  "max_gap_pct": rows[0]["gap_pct"], "min_gap_pct": rows[-1]["gap_pct"]})
     hist["history"] = sorted(prev, key=lambda h: str(h.get("date")))
+    # PROGRESS, SO "TWENTY SESSIONS" IS A NUMBER A READER CAN WATCH. A file that silently fills is
+    # indistinguishable from one that stopped writing, which is exactly how a stale page looks live.
+    need = 20
+    got = len(hist["history"])
+    ann_series = [h["median_annual_pct"] for h in hist["history"]
+                  if h.get("median_annual_pct") is not None]
+    hist["progress"] = {
+        "sessions": got,
+        "needed": need,
+        "ready": got >= need,
+        "mean_annual_pct": round(statistics.mean(ann_series), 2) if ann_series else None,
+        "median_annual_pct": round(statistics.median(ann_series), 2) if ann_series else None,
+        "risk_free_pct": RISK_FREE,
+        "gap_from_risk_free": (round(statistics.mean(ann_series) - RISK_FREE, 2)
+                               if ann_series else None),
+        "reading": ("collecting - a test needs at least twenty sessions"
+                    if got < need else
+                    "enough sessions to compare the basis against the risk-free rate"),
+    }
     out.write_text(json.dumps(hist, ensure_ascii=False, indent=1))
     print(f"wrote {out}: {len(rows)} pairs, median gap "
           f"{statistics.median([r['gap_pct'] for r in rows]):+.3f}%, "

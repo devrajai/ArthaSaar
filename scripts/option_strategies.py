@@ -167,6 +167,129 @@ def payoff(strategy: str, px: dict, spot: float, end: float):
     return prem + pay
 
 
+# WHAT EACH STRUCTURE IS AND HOW IT IS BUILT.
+# A table of median points and win rates is not teachable on its own - a reader sees "short strangle
+# +251 points, 89 per cent" and has no idea what they would be selling, or what happens when it goes
+# wrong. Each entry carries the legs, the risk shape, and the condition it needs. The numbers on the
+# card are meaningless without this.
+STRATEGY_DOCS = {
+    "short_straddle": {
+        "what": "Sell one call and one put at the same strike, usually at the money.",
+        "setup": ["SELL 1 call at the at-the-money strike", "SELL 1 put at the same strike"],
+        "risk": "Gain limited to the premium collected. Loss is unlimited on the call side and large "
+                "on the put side.",
+        "needs": "A quiet market. Works while the index stays near the strike; a single large move "
+                 "erases many weeks of premium.",
+    },
+    "short_strangle": {
+        "what": "Sell an out-of-the-money call and an out-of-the-money put, leaving a gap in between.",
+        "setup": ["SELL 1 call about 2 per cent above spot", "SELL 1 put about 2 per cent below spot"],
+        "risk": "Gain limited to the premium. Loss unlimited above the call, large below the put.",
+        "needs": "A range-bound market. The wider the strikes, the more often it wins and the less "
+                 "each win pays.",
+    },
+    "iron_condor": {
+        "what": "A short strangle with wings bought further out, so the risk is defined.",
+        "setup": ["SELL 1 call about 2 per cent above", "BUY 1 call 300 points higher",
+                  "SELL 1 put about 2 per cent below", "BUY 1 put 300 points lower"],
+        "risk": "Gain limited to the net premium. Loss capped at the wing width minus that premium.",
+        "needs": "A range-bound market, and enough premium to cover four legs of cost. The wings are "
+                 "what stop one bad week from erasing a year.",
+    },
+    "iron_butterfly": {
+        "what": "Sell a straddle at the money and buy wings either side, so the risk is defined.",
+        "setup": ["SELL 1 call at the money", "SELL 1 put at the money",
+                  "BUY 1 call 300 points up", "BUY 1 put 300 points down"],
+        "risk": "Gain limited to the net premium, and it is largest only if the index settles exactly "
+                "at the strike. Loss capped at the wing width minus premium.",
+        "needs": "A market that pins near the strike into expiry. It is the structure with the "
+                 "narrowest winning window on this list, and the only one negative on the median here.",
+    },
+    "bull_put_spread": {
+        "what": "Sell a put and buy a lower put. A credit trade that profits if the index holds up.",
+        "setup": ["SELL 1 put about 2 per cent below spot", "BUY 1 put 300 points lower"],
+        "risk": "Gain limited to the net premium. Loss capped at the strike gap minus premium.",
+        "needs": "A flat to rising market. The view is 'it will not fall below the short strike'.",
+    },
+    "bear_call_spread": {
+        "what": "Sell a call and buy a higher call. A credit trade that profits if the index stalls.",
+        "setup": ["SELL 1 call about 2 per cent above spot", "BUY 1 call 300 points higher"],
+        "risk": "Gain limited to the net premium. Loss capped at the strike gap minus premium.",
+        "needs": "A flat to falling market. The mirror of the bull put spread.",
+    },
+    "covered_call": {
+        "what": "Hold the index and sell a call against it, collecting premium for capping the upside.",
+        "setup": ["HOLD the underlying", "SELL 1 call about 2 per cent above spot"],
+        "risk": "Upside capped at the strike plus premium. Downside is the full fall in the index, "
+                "reduced only by the premium received.",
+        "needs": "A flat to mildly rising market. It does not protect against a fall - that is the "
+                 "common misunderstanding.",
+    },
+    "cash_secured_put": {
+        "what": "Sell a put with the cash set aside to buy the index if it falls to the strike.",
+        "setup": ["SELL 1 put about 2 per cent below spot", "Hold enough cash to take delivery"],
+        "risk": "Gain limited to the premium. Loss is the fall below the strike, less premium.",
+        "needs": "A market you would be content to own at the strike. The trade is a willingness to "
+                 "buy, paid for in advance.",
+    },
+    "naked_put": {
+        "what": "Sell a put with nothing set aside and no lower put bought as protection.",
+        "setup": ["SELL 1 put at or near the money"],
+        "risk": "Gain limited to the premium. Loss is large and unbounded in principle.",
+        "needs": "Nothing sensible. It is on this list because it is commonly taught and because the "
+                 "worst outcome here is minus 669 points against a median gain of 156.",
+    },
+    "naked_call": {
+        "what": "Sell a call with no underlying held and no higher call bought.",
+        "setup": ["SELL 1 call at or near the money"],
+        "risk": "Gain limited to the premium. Loss is unlimited - a gap up has no ceiling.",
+        "needs": "Nothing sensible. It shows an 78 per cent win rate here and a worst case of minus "
+                 "727 points, which is the shape that ends accounts.",
+    },
+    "ratio_spread": {
+        "what": "Sell more calls than you buy, usually two against one, taking in credit.",
+        "setup": ["SELL 2 calls about 2 per cent above", "BUY 1 call 300 points higher"],
+        "risk": "Gain limited to the net premium if it settles between the strikes. Above the long "
+                "call the loss grows one-for-one with the index, and is unbounded.",
+        "needs": "A market that stalls just above the short strike. It is a narrow target with a "
+                 "tail on the upside.",
+    },
+    "broken_wing_butterfly": {
+        "what": "A call butterfly with one wing wider than the other, which turns a small debit or "
+                "credit into a position with a directional lean.",
+        "setup": ["BUY 1 call at the money", "SELL 2 calls 300 points up",
+                  "BUY 1 call 600 points up"],
+        "risk": "Gain capped near the middle strike. Loss is capped but larger on the wide-wing side.",
+        "needs": "A specific view that the index drifts up to the middle strike and no further. The "
+                 "worst single outcome on this list, at minus 1,957 points, comes from this one.",
+    },
+    "jade_lizard": {
+        "what": "Sell a call and a put, then buy a further call so the upside is capped.",
+        "setup": ["SELL 1 call about 2 per cent above", "SELL 1 put about 2 per cent below",
+                  "BUY 1 call further out as protection"],
+        "risk": "Gain limited to the net premium if it settles between the strikes. Loss capped above, "
+                "large below the put.",
+        "needs": "A flat to slightly rising market. It keeps the put risk and removes the call tail.",
+    },
+    "calendar_spread": {
+        "what": "Sell a near expiry and buy a far expiry at the same strike, trading time decay "
+                "against time decay.",
+        "setup": ["SELL 1 option at the near expiry", "BUY 1 option at the same strike, far expiry"],
+        "risk": "Loss capped at the debit paid. Gain depends on the near option expiring worthless "
+                "while the far one keeps its value.",
+        "needs": "Two expiries quoted on the same day, which this repo's chain file does not hold. "
+                 "Listed so the gap is visible rather than hidden.",
+    },
+    "diagonal_spread": {
+        "what": "A calendar spread with the strikes also different - two expiries and two strikes.",
+        "setup": ["SELL 1 option at the near expiry", "BUY 1 option at a different strike, far expiry"],
+        "risk": "Loss capped at the debit paid. Gain depends on both time and the index level.",
+        "needs": "The same two-expiry data as a calendar, plus a view on direction. Not priceable "
+                 "from this repo's chains.",
+    },
+}
+
+
 STRATEGIES = [
     ("short_straddle", "Short straddle", "Sell the at-the-money call and put"),
     ("short_strangle", "Short strangle", "Sell a call and put about 2 per cent either side"),
@@ -271,6 +394,7 @@ def main() -> int:
         v = results[name]
         if not v:
             rows.append({"key": name, "name": label, "description": desc,
+                         "doc": STRATEGY_DOCS.get(name, {}),
                          "expiries": 0, "median_points": None, "win_pct": None,
                          "note": "cannot be priced from one expiry per day"})
             continue
@@ -285,8 +409,9 @@ def main() -> int:
         cost_pts = (legs * 20.0 * 4) / args.lot      # about Rs 20 a leg round trip, in points
         net = [x - cost_pts for x in v]
         wins = sum(1 for x in net if x > 0)
+        doc = STRATEGY_DOCS.get(name, {})
         rows.append({
-            "key": name, "name": label, "description": desc,
+            "key": name, "name": label, "description": desc, "doc": doc,
             "expiries": len(v), "cost_points": round(cost_pts, 1),
             "median_points_net": round(statistics.median(net), 1),
             "median_points": round(statistics.median(v), 1),

@@ -179,4 +179,69 @@ L.append('')
 L.append('Rule of the day:')
 L.append('pehle zone, phir trade - zone ke bina trade = lottery.')
 
+# ---------------------------------------------------------------------------------------------
+# WHAT THE ENGINE SAYS, AND WHAT IT IS WORTH.
+# Four files, each with the number and the thing that number has to beat. The point is not to give
+# a view; it is that a reader can see which of these has a record and which does not.
+# ---------------------------------------------------------------------------------------------
+def _j(name):
+    try:
+        return json.loads((Path('docs') / name).read_text())
+    except Exception:
+        return None
+
+vix = _j('vix_range.json')
+if vix and vix.get('daily'):
+    d = vix['daily']; w = vix['weekly']
+    L.append('')
+    L.append('\U0001F4CA <b>VIX range</b> (not a direction)')
+    L.append('Tomorrow: %s to %s  (\u00b1%s%%)' % (
+        '{:,.0f}'.format(d['low']), '{:,.0f}'.format(d['high']), d['pct']))
+    L.append('This week: %s to %s  (\u00b1%s%%)' % (
+        '{:,.0f}'.format(w['low']), '{:,.0f}'.format(w['high']), w['pct']))
+    if d.get('hit_pct') is not None:
+        L.append('Held %s%% of %s sessions' % (d['hit_pct'], '{:,}'.format(d['sessions_tested'])))
+    if d.get('random_band_hit_pct') is not None:
+        L.append('A random band this wide held %s%%' % d['random_band_hit_pct'])
+
+astro = _j('astro_predictions.json')
+if astro and astro.get('count'):
+    L.append('')
+    L.append('\U0001F52E <b>Astrologer record</b>')
+    wd = astro.get('with_direction') or 0
+    if astro.get('right') and wd:
+        L.append('%s of %s dated calls right (%.0f%%)' % (
+            astro['right'], wd, astro.get('hit_pct') or 0))
+        L.append('Too few to be a track record - read it as a record, not a rate.')
+    else:
+        # A ZERO IS PUBLISHED, NOT HIDDEN. Most of this channel's videos list sectors and say
+        # nothing about the index, so no direction can be read from them. Saying so is more honest
+        # than omitting the section and letting a reader assume it was never measured.
+        L.append('%s predictions collected, none with a stated market direction yet' % astro['count'])
+        L.append('Most videos list sectors only - that is not an index call.')
+
+lab = _j('strategy_lab.json')
+if lab and lab.get('summary'):
+    sm = lab['summary']
+    L.append('')
+    L.append('\U0001F9EA <b>Strategy lab</b>')
+    L.append('%s claims tested, %s held up' % (sm.get('tested', '-'), sm.get('held_up', '-')))
+    for t in (lab.get('tests') or []):
+        if t.get('verdict') == 'holds up':
+            L.append('\u2705 ' + t['claim'][:60])
+
+pb = _j('pair_backtest.json')
+if pb:
+    L.append('')
+    L.append('\U0001F517 <b>Pairs, ten years</b>')
+    L.append('%s%% win over %s crossings' % (pb['win_pct'], '{:,}'.format(pb['crossings'])))
+    L.append('Median %+.2f%% - a coin flip' % pb['median_pnl_pct'])
+    w = (pb.get('why') or {}).get('the mean moved to the ratio')
+    if w:
+        L.append('The mean moved instead of the spread in %s%%' % w['pct'])
+
+L.append('')
+L.append('\u26A0\uFE0F Research and analysis only. No buy or sell call, no target. '
+         'Not investment advice.')
+
 send('\n'.join(L))

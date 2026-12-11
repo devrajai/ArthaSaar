@@ -746,6 +746,9 @@ jobs:
 
       # Record today's signals and score any that have matured. Both are || true: a ledger that
       # cannot be written must never stop the pairs themselves from publishing.
+      - name: "7aa3. Time Machine grid"
+        run: python scripts/build_time_machine.py --candles data/stock_history --out docs/time_machine.json || true
+
       - name: "7aa2. Pair ledger (record and score)"
         run: |
           python scripts/pair_ledger.py --append --pairs docs/pairs.json --series docs/series.json || true

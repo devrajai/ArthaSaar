@@ -2230,6 +2230,50 @@ async function renderFundData(main){
       + 'same width, or the costs of trading it.'));
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // CASH-FUTURES BASIS. The gap between a share and its future, annualised against days to expiry.
+  // Cash-and-carry should return the risk-free rate and nothing more, so the interesting number is
+  // the distance from 6.5 per cent, not the gap itself.
+  //
+  // THE PROGRESS LINE MATTERS. A file that fills silently is indistinguishable from one that stopped
+  // writing, and a stale page looks live. So the card says how many sessions are in and how many a
+  // test needs.
+  // ---------------------------------------------------------------------------------------------
+  async function renderBasis(main){
+    let d = null;
+    try { d = await J('basis_history.json'); } catch (_) { return; }
+    if (!d || !d.progress) return;
+    const g = d.progress;
+    const box = document.createElement('div');
+    box.append(tiles([
+      ['Sessions', String(g.sessions) + ' of ' + g.needed, g.ready ? 'ready' : 'collecting'],
+      ['Median annual', g.median_annual_pct != null ? g.median_annual_pct + '%' : '-',
+        'risk-free ' + g.risk_free_pct + '%'],
+      ['Gap from risk-free', g.gap_from_risk_free != null
+        ? (g.gap_from_risk_free > 0 ? '+' : '') + g.gap_from_risk_free + '%' : '-',
+        'above means a wider basis']
+    ]));
+    const bar = document.createElement('div');
+    bar.style.cssText = 'margin-top:10px;height:5px;border-radius:3px;background:rgba(255,255,255,.10);overflow:hidden';
+    const fill = document.createElement('div');
+    const pct = Math.min(100, g.sessions / Math.max(1, g.needed) * 100);
+    fill.style.cssText = 'height:100%;width:' + pct + '%;background:#7aa2ff;border-radius:3px';
+    bar.append(fill);
+    box.append(bar);
+    const note = document.createElement('div');
+    note.style.cssText = 'margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--dim)';
+    note.textContent = g.reading + '.';
+    box.append(note);
+    const foot = document.createElement('div');
+    foot.style.cssText = 'margin-top:10px;font-size:12px;line-height:1.65;color:var(--dim)';
+    foot.textContent = 'Cash-and-carry should return the risk-free rate: buy the share, sell the '
+      + 'future, hold to expiry, and the gap is the interest. A figure well above it is either a real '
+      + 'gap or a stale cash close. Not a recommendation.';
+    box.append(foot);
+    main.append(card('Cash-futures basis', 'the arbitrage claim', box,
+      'The gap between a share and its future, annualised against days to expiry from the same file.'));
+  }
+
 async function renderChannelClaims(main){
   let d=null;
   try { d = await J('channel_claims.json'); }
@@ -7741,7 +7785,7 @@ async function route(){
       await renderOverview(main);
     }
     else if (id === 'fno') await renderFno(main);
-    else if (id === 'deals') { await renderMoneyFlow(main); await renderDeals(main); }
+    else if (id === 'deals') { await renderMoneyFlow(main); await renderBasis(main); await renderDeals(main); }
     else if (id === 'forecast') await renderForecast(main);
     else if (id === 'news') await renderNews(main);
     // Events and Corporate moved inside News. Old links still land somewhere useful.

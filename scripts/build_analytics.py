@@ -72,6 +72,23 @@ def build_futures(fo: pd.DataFrame) -> dict:
     fo["instrm_type"] = fo["instrm_type"].astype(str).str.upper()
     fo["symbol"] = fo["symbol"].astype(str).str.upper()
 
+    # DAYS TO EXPIRY, WHICH THE CASH-FUTURES GAP NEEDS TO BECOME A RETURN.
+    # A gap of 11 rupees on a 1,340 share is 0.82 per cent - meaningless until you know it is over
+    # 46 days, at which point it is 6.6 per cent a year and comparable to anything else. NSE has
+    # renamed this column more than once, so every known spelling is tried rather than one.
+    expiry_col = next((c for c in ("expiry_dt", "XpryDt", "EXPIRY_DT", "expiry_date", "Expiry")
+                       if c in fo.columns), None)
+    if expiry_col:
+        exp = pd.to_datetime(fo[expiry_col], errors="coerce", dayfirst=True)
+        sess = pd.to_datetime(fo["date"], errors="coerce") if "date" in fo.columns else None
+        if sess is not None:
+            fo["_days_to_expiry"] = (exp - sess).dt.days.clip(lower=0)
+        else:
+            today = pd.Timestamp.utcnow().tz_localize(None).normalize()
+            fo["_days_to_expiry"] = (exp - today).dt.days.clip(lower=0)
+    else:
+        fo["_days_to_expiry"] = pd.NA
+
     stocks = []
     fut = fo[fo["instrm_type"].isin(FUT_STOCK)]
     for sym, g in fut.groupby("symbol"):
@@ -105,17 +122,22 @@ def build_futures(fo: pd.DataFrame) -> dict:
         # basis cannot be computed, so cash-and-carry arbitrage cannot be tested: a gap needs both
         # prices. It is one field already in the bhavcopy.
         fpx = float(c) if pd.notna(c) else None
+        dtE = g["_days_to_expiry"].dropna() if "_days_to_expiry" in g.columns else []
+        days = int(dtE.iloc[0]) if len(dtE) else None
         stocks.append({"symbol": sym, "oi": None if pd.isna(oi) else int(oi),
                        "oi_chg": None if pd.isna(oic) else int(oic), "change_pct": chg,
-                       "oi_pct": oi_pct, "buildup": buildup, "fut_close": fpx})
+                       "oi_pct": oi_pct, "buildup": buildup, "fut_close": fpx,
+                       "days_to_expiry": days})
     stocks.sort(key=lambda s: -(s["oi"] or 0))
 
     index_futures = []
     for sym, g in fo[fo["instrm_type"].isin(FUT_INDEX)].groupby("symbol"):
         oi = g["oi"].sum()
         c = g["close"].iloc[-1] if "close" in g.columns else None
+        dtE = g["_days_to_expiry"].dropna() if "_days_to_expiry" in g.columns else []
         index_futures.append({"symbol": sym, "oi": None if pd.isna(oi) else int(oi),
-                              "fut_close": float(c) if c is not None and pd.notna(c) else None})
+                              "fut_close": float(c) if c is not None and pd.notna(c) else None,
+                              "days_to_expiry": int(dtE.iloc[0]) if len(dtE) else None})
 
     pcr = {}
     opt = fo[fo["instrm_type"].isin(OPT_INDEX) & fo["symbol"].eq(INDEX_FOR_PCR)]

@@ -93,7 +93,57 @@ def signal(df, rule: str):
         return (rsi < 40).fillna(False)
     if rule == "momentum":
         return (c / c.shift(60) - 1 > 0).fillna(False)
+    if rule == "pcr_low":
+        p = pcr_percentile(pcr_series(df))
+        return pd.Series([x is not None and x <= 0.20 for x in p])
+    if rule == "pcr_high":
+        p = pcr_percentile(pcr_series(df))
+        return pd.Series([x is not None and x >= 0.80 for x in p])
     raise SystemExit(f"unknown rule {rule!r}: ma_cross, breakout, rsi or momentum")
+
+
+OI_FILE = Path("docs/oi_history.json")
+
+
+def pcr_series(df, index: str = "N"):
+    """PCR by date for one index, aligned to the bars in df.
+
+    oi_history.json carries the put-call ratio and the spot per session, not raw open interest, so a
+    true long-buildup quadrant cannot be rebuilt from it. What it carries is enough for the two
+    questions a quadrant is used to answer: is positioning stretched, and is it moving with price.
+
+    A day with no PCR gets None, and a rule built on it treats that as no signal rather than carrying
+    the last value forward - carrying it forward would invent positioning on a day nobody measured.
+    """
+    try:
+        d = json.loads(OI_FILE.read_text())
+    except Exception:
+        raise SystemExit(f"{OI_FILE} not found - the PCR rules need it")
+    by_date = {}
+    for r in d.get("series", []):
+        if r.get("i") != index:
+            continue
+        v = r.get("p")
+        if v is None:
+            continue
+        by_date[str(r.get("d"))[:10]] = float(v)
+    return [by_date.get(str(row["date"])[:10]) for _, row in df.iterrows()]
+
+
+def pcr_percentile(vals, window: int = 250):
+    """Where today's PCR sits in its own recent range, 0 to 1. None until the window fills."""
+    out, hist = [], []
+    for v in vals:
+        if v is None:
+            out.append(None)
+            continue
+        hist.append(v)
+        if len(hist) < 60:
+            out.append(None)
+            continue
+        w = hist[-window:]
+        out.append(sum(1 for x in w if x < v) / len(w))
+    return out
 
 
 def run(df, sig, risk_pct: float, atr_mult: float, cost_bps: float):
@@ -170,7 +220,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Backtest a rule with an out-of-sample split and a null test.")
     ap.add_argument("--symbol", required=True)
     ap.add_argument("--rule", default="ma_cross",
-                    choices=["ma_cross", "breakout", "rsi", "momentum"])
+                    choices=["ma_cross", "breakout", "rsi", "momentum", "pcr_low", "pcr_high"])
     ap.add_argument("--risk-pct", type=float, default=1.0)
     ap.add_argument("--atr-mult", type=float, default=2.0)
     ap.add_argument("--cost-bps", type=float, default=10.0)
@@ -221,12 +271,20 @@ def main() -> int:
         print()
         print(f"  null test: {n['runs']} shifted copies, {n['shifted_did_as_well_pct']}% did at least "
               f"as well as the real rule.")
+        # A RULE CAN BEAT ITS SHUFFLED COPIES AND STILL LOSE MONEY. The null test asks whether the
+        # timing carries information; it does not ask whether the result is worth having. Saying
+        # "some edge" about a rule that lost money in both halves is the sort of half-truth that
+        # makes a backtest dangerous, so the return is stated first and the null second.
+        lost = out["out_sample"]["return_pct"] < 0
         if n["shifted_did_as_well_pct"] >= 50:
             print("  The rule did no better than its own shuffled self. No timing edge.")
         elif n["shifted_did_as_well_pct"] >= 20:
-            print("  Some edge, but a fifth of shuffled copies still matched it. Weak.")
+            print("  Beats most of its shuffled copies, but a fifth or more still matched it. Weak.")
         else:
             print("  Fewer than a fifth of shifted copies matched it. Encouraging, not proof.")
+        if lost:
+            print("  AND IT LOST MONEY OUT OF SAMPLE ANYWAY. Beating a shuffled copy of a losing rule")
+            print("  is not an edge worth trading - both facts have to hold for the rule to matter.")
     print()
     print("Past data only. Costs are an assumption, taxes and lots are not modelled, and nothing")
     print("here recommends a stock or a strategy.")

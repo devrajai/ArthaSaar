@@ -49,7 +49,40 @@ SERIES = "docs/series.json"
 
 # The 21 pairs from the user's pair-trading workbook. A/B: A is the long leg on a negative
 # z-score, B the short leg.
-PAIRS = [
+def _load_pairs_file():
+    """The full list from the master sheet, when it has been published.
+
+    Falls back to the inline twenty-one so the site keeps producing pairs whether or not the file is
+    present - a missing optional input should not empty a page that used to work.
+    """
+    import pathlib as _p
+    f = _p.Path("data/pairs_289.txt")
+    if not f.exists():
+        return None
+    out = []
+    for line in f.read_text().splitlines():
+        line = line.strip()
+        if "/" not in line or line.startswith("#"):
+            continue
+        a, b = [x.strip() for x in line.split("/", 1)]
+        if a and b:
+            out.append((a, b))
+    return out or None
+
+
+# NSE has renamed several tickers since the sheet was written. Mapping them is a lookup fix, not a
+# data gap - the company trades, under a different symbol.
+RENAMES = {
+    "BAJAJ_AUTO": "BAJAJ-AUTO",
+    "M_M": "M&M",
+    "NAM_INDIA": "NAM-INDIA",
+    "GVT_D": "GVT&D",
+    "ADANISOL": "ADANIENT",
+    "JJUVANSFB": "UJJIVANSFB",
+    "PREMIERE": "PREMIERENE",
+}
+
+_INLINE_PAIRS = [
     ("BAJFINANCE", "CHOLAFIN"), ("CGPOWER", "DATAPATTNS"), ("ATHERENERG", "SONACOMS"),
     ("PERSISTENT", "SAGILITY"), ("CANBK", "SBILIFE"), ("ASTRAL", "SUPREMEIND"),
     ("IRFC", "MUTHOOTFIN"), ("IEX", "MUTHOOTFIN"), ("MPHASIS", "SAGILITY"),
@@ -58,6 +91,8 @@ PAIRS = [
     ("HINDALCO", "VEDL"), ("FEDERALBNK", "RBLBANK"), ("INFY", "WIPRO"),
     ("CANBK", "HDFCBANK"), ("JIOFIN", "KFINTECH"), ("DATAPATTNS", "SIEMENS"),
 ]
+
+PAIRS = _load_pairs_file() or _INLINE_PAIRS
 
 
 def find(series: dict, sym: str):

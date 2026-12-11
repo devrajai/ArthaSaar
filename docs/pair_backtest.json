@@ -1,0 +1,182 @@
+{
+ "pairs_in_list": 289,
+ "pairs_tested": 284,
+ "skipped": {
+  "index": 5,
+  "no_data": 0,
+  "too_short": 0
+ },
+ "crossings": 81760,
+ "wins": 42400,
+ "win_pct": 51.9,
+ "median_pnl_pct": 0.44,
+ "mean_pnl_pct": -0.05,
+ "why": {
+  "spread reverted": {
+   "count": 25484,
+   "pct": 31.2
+  },
+  "neither - the gap widened": {
+   "count": 21286,
+   "pct": 26.0
+  },
+  "the mean moved to the ratio": {
+   "count": 34990,
+   "pct": 42.8
+  }
+ },
+ "first_signal": "2017-02-26",
+ "last_signal": "2026-11-01",
+ "window": 60,
+ "horizon": 20,
+ "entry": 2.0,
+ "best": [
+  {
+   "pair": "ENRIN/PREMIERE",
+   "win_pct": 96.2,
+   "n": 26,
+   "median": 12.15
+  },
+  {
+   "pair": "HYUNDAI/UNOMINDA",
+   "win_pct": 95.3,
+   "n": 43,
+   "median": 7.03
+  },
+  {
+   "pair": "CGPOWER/ENRIN",
+   "win_pct": 83.9,
+   "n": 31,
+   "median": 5.43
+  },
+  {
+   "pair": "HCLTECH/SAGILITY",
+   "win_pct": 78.0,
+   "n": 59,
+   "median": 4.7
+  },
+  {
+   "pair": "HEROMOTOCO/HYUNDAI",
+   "win_pct": 73.8,
+   "n": 61,
+   "median": 2.15
+  },
+  {
+   "pair": "MANKIND/ZYDUSLIFE",
+   "win_pct": 72.9,
+   "n": 96,
+   "median": 5.16
+  },
+  {
+   "pair": "SAGILITY/TCS",
+   "win_pct": 72.9,
+   "n": 59,
+   "median": 4.35
+  },
+  {
+   "pair": "AXISBANK/SBIN",
+   "win_pct": 72.3,
+   "n": 328,
+   "median": 3.63
+  },
+  {
+   "pair": "IEX/IREDA",
+   "win_pct": 72.1,
+   "n": 86,
+   "median": 8.21
+  },
+  {
+   "pair": "ENRIN/POLYCAB",
+   "win_pct": 71.8,
+   "n": 39,
+   "median": 3.54
+  },
+  {
+   "pair": "DABUR/HINDUNILVR",
+   "win_pct": 70.7,
+   "n": 382,
+   "median": 1.65
+  },
+  {
+   "pair": "ICICIGI/SBILIFE",
+   "win_pct": 69.0,
+   "n": 316,
+   "median": 2.8
+  }
+ ],
+ "worst": [
+  {
+   "pair": "IEX/SBICARD",
+   "win_pct": 38.1,
+   "n": 260,
+   "median": -2.2
+  },
+  {
+   "pair": "ADANIGREEN/ADANIPOWER",
+   "win_pct": 37.8,
+   "n": 336,
+   "median": -5.85
+  },
+  {
+   "pair": "ATHERENERG/BOSCHLTD",
+   "win_pct": 37.7,
+   "n": 69,
+   "median": -3.41
+  },
+  {
+   "pair": "LICI/MCX",
+   "win_pct": 36.5,
+   "n": 148,
+   "median": -4.81
+  },
+  {
+   "pair": "HDFCBANK/JIOFIN",
+   "win_pct": 35.9,
+   "n": 131,
+   "median": -2.68
+  },
+  {
+   "pair": "ANANDRATHI/FEDERALBNK",
+   "win_pct": 33.2,
+   "n": 190,
+   "median": -5.63
+  },
+  {
+   "pair": "ATHERENERG/SONACOMS",
+   "win_pct": 32.8,
+   "n": 67,
+   "median": -4.31
+  },
+  {
+   "pair": "ATHERENERG/BAJAJ_AUTO",
+   "win_pct": 32.3,
+   "n": 99,
+   "median": -9.08
+  },
+  {
+   "pair": "MCX/SBICARD",
+   "win_pct": 28.4,
+   "n": 310,
+   "median": -5.92
+  },
+  {
+   "pair": "CUMMINSIND/ENRIN",
+   "win_pct": 28.2,
+   "n": 39,
+   "median": -2.57
+  },
+  {
+   "pair": "JIOFIN/SBILIFE",
+   "win_pct": 25.7,
+   "n": 136,
+   "median": -4.16
+  },
+  {
+   "pair": "ATHERENERG/MOTHERSON",
+   "win_pct": 22.1,
+   "n": 68,
+   "median": -7.86
+  }
+ ],
+ "note": "Every z-crossing at |z| >= 2 over the history held, scored 20 sessions later. A crossing whose gap closed because the mean moved is counted as a loss, because the trade lost. Overlapping signals on one pair are not independent observations."
+}

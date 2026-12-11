@@ -7198,6 +7198,31 @@ applyLevel();
           src: 'Price from data.json, the last published session.'
         };
       }
+      // a forecast for a NAMED STOCK, from the compact all-symbol file
+      if (/\b(forecast|forecasted|prediction|target|outlook|projected)\b/.test(lower)) {
+        try {
+          const fa = await J('forecast_all.json');
+          const sy = (fa && fa.symbols) || {};
+          const up = q.toUpperCase().replace(/[^A-Z0-9]/g, '');
+          const key = Object.keys(sy).find(k => k.length > 2 && up.includes(k.replace(/[^A-Z0-9]/g, '')));
+          if (key && sy[key] && liveNum(sy[key].y) !== null) {
+            const v = sy[key];
+            return {
+              text: 'The 21-session forecast for ' + key + ' projects '
+                + Number(v.y).toLocaleString('en-IN')
+                + (v.lo !== null && v.hi !== null
+                    ? ', with an 80% band of ' + Number(v.lo).toLocaleString('en-IN') + ' to '
+                      + Number(v.hi).toLocaleString('en-IN') : '')
+                + ', at step ' + (v.d || 21) + '.'
+                + '\n\nA model output is not a price target and it is not advice. The published'
+                + ' skill against a classical baseline is +11.7% at 21 sessions.',
+              src: 'From forecast_all.json, ' + (fa.count || 0) + ' symbols, updated '
+                + String(fa.updated || 'recently').slice(0, 10) + '.'
+            };
+          }
+        } catch (_) {}
+      }
+
       // a forecast for a named index
       if (/\b(forecast|forecasted|prediction|target|outlook|timesfm)\b/.test(lower)) {
         const f = await J('forecast.json');

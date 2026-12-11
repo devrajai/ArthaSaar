@@ -31,7 +31,13 @@ FC = "data/forecast/forecasts.parquet"
 MS = "docs/market_status.json"
 LISTINGS = "docs/listings.json"
 DATA_ASOF = "docs/data_asof.json"
-TOP = 40          # symbols whose forward path is published
+# THE FULL PATH IS PUBLISHED FOR MANY; A COMPACT SUMMARY FOR ALL.
+# At 1.7 KB per path, 40 symbols made a 77 KB file and every symbol would make 4.9 MB - too heavy
+# for a phone. So the page keeps full paths with bands for the busiest symbols, and every listed
+# company gets a compact summary (last projected level, band, direction) in a second file that a
+# search can read. A stock nobody has looked at still answers "where is this projected to go".
+TOP = 400         # symbols whose FULL forward path is published (bands and every step)
+ALL_FILE = "docs/forecast_all.json"   # every symbol, compact
 
 
 def _load(path):
@@ -286,6 +292,32 @@ def main():
     }
     json.dump(out, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
     print("-> %s  %.0f KB" % (OUT, os.path.getsize(OUT) / 1024))
+
+    # EVERY LISTED COMPANY, COMPACT. One entry per symbol with the last projected level, the 80 per
+    # cent band and the direction, so a search for a stock outside the published set still answers
+    # where it is projected to go. Roughly 60 bytes a symbol instead of 1,700.
+    try:
+        every = {}
+        for sym, grp in fc.groupby(scol):
+            rows = grp
+            if "model" in rows.columns and sym in out.get("symbols", {}):
+                rows = rows[rows["model"] == out["symbols"][sym].get("model", rows["model"].iloc[0])]
+            rows = rows.sort_values("step") if "step" in rows.columns else rows
+            last = rows.iloc[-1]
+            yhat = last.get("yhat")
+            if pd.isna(yhat):
+                continue
+            every[str(sym)] = {
+                "y": round(float(yhat), 2),
+                "lo": round(float(last.get("lo80")), 2) if not pd.isna(last.get("lo80")) else None,
+                "hi": round(float(last.get("hi80")), 2) if not pd.isna(last.get("hi80")) else None,
+                "d": int(last.get("step")) if not pd.isna(last.get("step")) else None,
+            }
+        json.dump({"updated": out.get("updated"), "count": len(every), "symbols": every},
+                  open(ALL_FILE, "w"), ensure_ascii=False, separators=(",", ":"))
+        print("-> %s  %.0f KB  (%d symbols)" % (ALL_FILE, os.path.getsize(ALL_FILE) / 1024, len(every)))
+    except Exception as e:
+        print("all-symbol forecast skipped: %s" % e)
     print("   median MAPE at 21 sessions:")
     for m in models:
         extra = ""

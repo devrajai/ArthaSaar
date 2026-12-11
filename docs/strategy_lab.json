@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T16:27:10Z",
+ "updated": "2026-12-11T17:25:50Z",
  "history_from": "2016-12-09",
  "history_to": "2026-12-09",
  "tests": [
@@ -49,6 +49,24 @@
    "detail": "These figures are impossible, and that is the finding. A box needs four prices from the same moment; this repo stores one last-traded price per contract per day, and deep strikes trade under a rupee. The video's own first step is 'take the bid and ask', which is exactly what is missing."
   },
   {
+   "claim": "When implied volatility sits above realised, the next week calms down",
+   "needs": "daily VIX and index closes",
+   "testable": true,
+   "result": "after implied sat well above realised, the next five sessions ran at 13.0% annualised; after it sat below, 17.7%",
+   "comparison": "a difference of -4.7 points, on 1,173 and 139 sessions",
+   "verdict": "holds up",
+   "detail": "This is the variance risk premium. If implied running high reliably preceded calmer weeks, selling volatility would carry a measurable edge before costs. The figures above are the whole test - the direction and the size of the gap."
+  },
+  {
+   "claim": "Buy at the close, sell at the next open",
+   "needs": "daily open and close",
+   "testable": true,
+   "result": "131,818 nights, 62.2% gapped up, median +0.214%, mean +0.397%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.044% on the median",
+   "verdict": "the costs take the edge",
+   "detail": "The mean is 1.85 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
+  },
+  {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",
    "needs": "trade-by-trade data with the aggressor side marked",
    "testable": false,
@@ -59,9 +77,9 @@
   }
  ],
  "summary": {
-  "total": 6,
-  "tested": 5,
-  "held_up": 1,
+  "total": 8,
+  "tested": 7,
+  "held_up": 2,
   "failed": 2
  },
  "note": "Each claim is tested with the data this repo holds, and published as untestable when it cannot be. A claim that was not tested is not a claim that passed."

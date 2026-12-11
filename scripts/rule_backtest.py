@@ -216,9 +216,91 @@ def shifted(sig, k: int):
     return vals[-k:] + vals[:-k] if k else vals
 
 
+def run_universe(rule: str, data_dir: Path, limit: int, risk_pct: float, atr_mult: float,
+                 cost_bps: float, null: int, seed: int):
+    """Run one rule across every symbol and report the distribution, not one stock's story.
+
+    ONE STOCK PROVES NOTHING. A rule that returns +16 per cent on RELIANCE tells you about RELIANCE
+    that year, not about the rule. Running the same rule across hundreds of symbols answers the
+    question that matters: does it work on average, and how often does it beat its own shuffled self
+    when the shuffling is done per symbol.
+
+    Reported per symbol: out-of-sample return after costs, and the share of that symbol's shifted
+    copies that did at least as well. A rule with a real edge should beat most shifted copies on most
+    symbols - not on one.
+    """
+    files = sorted(data_dir.glob("*_NS.parquet"))
+    if not files:
+        raise SystemExit(f"no parquet files in {data_dir}")
+    if limit:
+        rng0 = random.Random(seed)
+        files = rng0.sample(files, min(limit, len(files)))
+
+    rows = []
+    for i, f in enumerate(files, 1):
+        sym = f.name.replace("_NS.parquet", "")
+        try:
+            df = load(sym, data_dir)
+        except SystemExit:
+            continue
+        except Exception:
+            continue
+        try:
+            sig = signal(df, rule)
+        except SystemExit:
+            raise
+        except Exception:
+            continue
+        half = len(df) // 2
+        sub = df.iloc[half:].reset_index(drop=True)
+        ss = sig.iloc[half:].reset_index(drop=True)
+        if len(sub) < 60:
+            continue
+        r = run(sub, ss, risk_pct, atr_mult, cost_bps)
+        beat = None
+        if null:
+            base = run(df, sig, risk_pct, atr_mult, cost_bps)["return_pct"]
+            rng = random.Random(seed + i)
+            worse = 0
+            for _ in range(null):
+                k = rng.randrange(30, len(df) - 30)
+                sh = shifted(sig, k)
+                pd = _pd()
+                rr = run(df, pd.Series(sh), risk_pct, atr_mult, cost_bps)
+                if rr["return_pct"] < base:
+                    worse += 1
+            beat = worse / null * 100      # share of shifted copies the real rule beat
+        rows.append({"symbol": sym, "return_pct": r["return_pct"], "trades": r["trades"],
+                     "win_pct": r["win_pct"], "max_dd_pct": r["max_dd_pct"], "beat_pct": beat})
+        if i % 25 == 0:
+            print(f"  ... {i}/{len(files)}", flush=True)
+
+    if not rows:
+        raise SystemExit("no symbol produced a usable result")
+    rets = sorted(x["return_pct"] for x in rows)
+    n = len(rets)
+    med = statistics.median(rets)
+    beats = [x["beat_pct"] for x in rows if x["beat_pct"] is not None]
+    return {
+        "rule": rule, "symbols": n, "null_runs": null,
+        "median_return_pct": round(med, 2),
+        "mean_return_pct": round(statistics.mean(rets), 2),
+        "p25_return_pct": round(rets[int(0.25 * n)], 2),
+        "p75_return_pct": round(rets[int(0.75 * n)], 2),
+        "share_profitable_pct": round(sum(1 for r in rets if r > 0) / n * 100, 1),
+        "median_trades": int(statistics.median([x["trades"] for x in rows])),
+        "median_win_pct": round(statistics.median([x["win_pct"] for x in rows]), 1),
+        "median_beat_shuffled_pct": round(statistics.median(beats), 1) if beats else None,
+        "share_beating_half_shuffled_pct":
+            round(sum(1 for b in beats if b > 50) / len(beats) * 100, 1) if beats else None,
+        "best": max(rows, key=lambda x: x["return_pct"]),
+        "worst": min(rows, key=lambda x: x["return_pct"]),
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Backtest a rule with an out-of-sample split and a null test.")
-    ap.add_argument("--symbol", required=True)
+    ap.add_argument("--symbol", default="")
     ap.add_argument("--rule", default="ma_cross",
                     choices=["ma_cross", "breakout", "rsi", "momentum", "pcr_low", "pcr_high"])
     ap.add_argument("--risk-pct", type=float, default=1.0)
@@ -227,8 +309,56 @@ def main() -> int:
     ap.add_argument("--null", type=int, default=0, help="How many shifted copies to run (0 = skip)")
     ap.add_argument("--data", default=str(DATA))
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--universe", action="store_true",
+                    help="Run the rule across many symbols and report the distribution")
+    ap.add_argument("--limit", type=int, default=200,
+                    help="How many symbols to sample in universe mode (0 = all)")
+    ap.add_argument("--seed", type=int, default=19)
     args = ap.parse_args()
 
+    if args.universe:
+        u = run_universe(args.rule, Path(args.data), args.limit, args.risk_pct,
+                         args.atr_mult, args.cost_bps, args.null, args.seed)
+        if args.json:
+            print(json.dumps(u, indent=2))
+            return 0
+        print(f"universe: {u['symbols']} symbols, rule {u['rule']}, out-of-sample only")
+        print()
+        print(f"  median return   {u['median_return_pct']:>+8.1f}%")
+        print(f"  mean return     {u['mean_return_pct']:>+8.1f}%")
+        print(f"  quartiles       {u['p25_return_pct']:>+8.1f}%  to  {u['p75_return_pct']:>+7.1f}%")
+        print(f"  profitable on   {u['share_profitable_pct']:>8.1f}% of symbols")
+        print(f"  median trades   {u['median_trades']:>8}")
+        print(f"  median win rate {u['median_win_pct']:>8.1f}%")
+        if u["median_beat_shuffled_pct"] is not None:
+            print()
+            print(f"  beat its own shuffled self by a median of {u['median_beat_shuffled_pct']:.0f}%")
+            print(f"  and beat more than half its shuffled copies on "
+                  f"{u['share_beating_half_shuffled_pct']:.0f}% of symbols")
+            if u["share_beating_half_shuffled_pct"] < 60:
+                print("  That is not an edge. A rule with one would clear half on most symbols,")
+                print("  not on a minority of them.")
+        # BEATING A SHUFFLED COPY IS NOT THE SAME AS MAKING MONEY. The null test asks whether the
+        # timing carries information; it says nothing about whether the information is worth the
+        # costs. A rule can beat 83 per cent of its shuffled copies and still return 1.4 per cent at
+        # the median while being profitable on barely half the symbols - which is a coin flip with
+        # extra steps. Both have to be said.
+        if u["share_profitable_pct"] < 55 or abs(u["median_return_pct"]) < 3:
+            print()
+            print(f"  AND THE MONEY IS NOT THERE. Profitable on {u['share_profitable_pct']:.0f}% of "
+                  f"symbols at a median of {u['median_return_pct']:+.1f}%.")
+            print("  Information in the timing does not make the rule worth running: after costs it")
+            print("  is a coin flip. Both facts have to hold for a rule to matter.")
+        print()
+        print(f"  best   {u['best']['symbol']:<12} {u['best']['return_pct']:>+8.1f}%")
+        print(f"  worst  {u['worst']['symbol']:<12} {u['worst']['return_pct']:>+8.1f}%")
+        print()
+        print("One stock proves nothing. This is the same rule on every symbol in the sample,")
+        print("out of sample, after costs. Past data only; nothing here recommends a stock.")
+        return 0
+
+    if not args.symbol:
+        raise SystemExit("--symbol is required unless --universe is given")
     df = load(args.symbol, Path(args.data))
     sig = signal(df, args.rule)
     half = len(df) // 2

@@ -56,12 +56,18 @@ MARKET_LEVEL = [
     ("down", ["everything looks red", "everything is red", "all red", "everything red",
               "strong possibility of losses", "possibility of losses", "market will fall",
               "market will crash", "market is going to fall", "avoid the market",
-              "trade very carefully", "market looks weak", "full red"]),
+              "trade very carefully", "invest very cautiously", "market looks weak", "full red",
+              "it's a bloodbath", "its a bloodbath", "is a bloodbath", "bloodbath",
+              "this day is quite sluggish", "day is sluggish", "quite sluggish"]),
     ("flat", ["stay around the same", "remain the same", "stay the same", "same as it was",
               "not much difference", "isn't much difference", "isnt much difference",
               "no big move", "no major move", "sideways", "range bound", "consolidat"]),
     ("up", ["going to have a blast", "market will rise", "market is going to rise",
-            "market will go up", "market is bullish", "strong bull", "market will boom"]),
+            "market will go up", "market is bullish", "strong bull", "market will boom",
+            "your day is good", "many segments will be in the green", "segments will be in the green",
+            "day is good", "isn't as bad as", "isnt as bad as",
+            "day to buy", "day for long positions", "going long", "should buy today",
+            "buy today for the long term"]),
 ]
 
 DIRECTION = [
@@ -182,13 +188,7 @@ def parse_direction(title: str, description: str = ""):
     # positive". Reading the sector word first scored that a bullish call. What the video says about
     # the whole market outranks anything it says about one sector.
     text = " " + str(title or "").lower() + " " + str(description or "").lower() + " "
-    for name, phrases in MARKET_LEVEL:
-        for ph in phrases:
-            if ph in text:
-                return name
 
-    # NEGATION. "Don't buy today, but keep it on hold" is not a buy call, and a plain substring match
-    # scored it as one. A direction word preceded by a negation within a few words is dropped.
     def negated(word: str) -> bool:
         i = text.find(word)
         while i >= 0:
@@ -198,16 +198,28 @@ def parse_direction(title: str, description: str = ""):
             i = text.find(word, i + 1)
         return True
 
+    for name, phrases in MARKET_LEVEL:
+        for ph in phrases:
+            if ph in text and not negated(ph):
+                return name
+
+    # NEGATION. "Don't buy today, but keep it on hold" is not a buy call, and a plain substring
+    # match scored it as one. The guard above applies to market phrases and to the sector list below.
+
     low = " " + str(title or "").lower() + " "
     for name, words in DIRECTION:
         for w in words:
             if w in low:
                 return name
     # the description is longer and noisier, so only look for the unambiguous phrases there
-    for name, words in DIRECTION:
-        for w in words:
-            if len(w.strip()) >= 4 and w in text and not negated(w):
-                return name
+    # A SECTOR WORD IS NOT A MARKET CALL. Most of this channel's videos list sectors and say nothing
+    # about the index. Reading "metals are positive" as a bullish market call is how a sector
+    # rotation video became a directional prediction, and it is the confidently-wrong failure: the
+    # label looked like a call, so nothing on the page suggested anything was off.
+    #
+    # Only a phrase about the whole market sets a direction. A sector list returns None, and the
+    # caller records that it was sector-level, so the record says "no market call" rather than
+    # inventing one.
     return None
 
 

@@ -2335,6 +2335,122 @@ async function renderFundData(main){
       + 'precise and are not - the uncertainty lives in the bars, not the replay count.'));
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // STRATEGY TESTER. Pick a strategy, pick a symbol, see what it actually returned - out of sample,
+  // after costs, beside whether it beat a time-shuffled copy of itself.
+  //
+  // THE GRID IS PRECOMPUTED because the history lives on the server and a browser cannot replay it.
+  // What the grid deliberately does NOT do is fill in the strategies whose data is not held: option
+  // and intraday strategies are listed with a reason instead of a number.
+  // ---------------------------------------------------------------------------------------------
+  let TESTER = null;
+  async function renderStrategyTester(main){
+    if (!TESTER) {
+      try { TESTER = await J('strategy_tester.json'); } catch (_) { return; }
+    }
+    const d = TESTER;
+    if (!d || !d.strategies) return;
+
+    const box = document.createElement('div');
+
+    // summary per strategy
+    const hdr = document.createElement('div');
+    hdr.style.cssText = 'font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;'
+      + 'color:var(--dim);margin-bottom:5px';
+    hdr.textContent = 'Across ' + d.symbol_count + ' symbols';
+    box.append(hdr);
+
+    for (const [rule, s] of Object.entries(d.strategies)) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:grid;grid-template-columns:1.6fr .8fr .8fr;gap:8px;'
+        + 'padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.06)';
+      const a = document.createElement('div');
+      a.textContent = s.label;
+      a.style.cssText = 'line-height:1.4';
+      const b = document.createElement('div');
+      b.textContent = (s.median_return_pct > 0 ? '+' : '') + s.median_return_pct + '%';
+      b.style.cssText = 'font-variant-numeric:tabular-nums;color:'
+        + (s.median_return_pct > 0 ? '#3ddc84' : '#ff6b6b');
+      const c = document.createElement('div');
+      c.textContent = s.share_profitable_pct + '% up';
+      c.style.cssText = 'font-variant-numeric:tabular-nums;color:var(--dim)';
+      row.append(a, b, c);
+      box.append(row);
+    }
+
+    // per-symbol lookup
+    const form = document.createElement('div');
+    form.style.cssText = 'display:flex;gap:8px;margin-top:12px';
+    const inp = document.createElement('input');
+    inp.placeholder = 'Type a symbol, e.g. RELIANCE';
+    inp.style.cssText = 'flex:1;padding:7px 10px;border-radius:8px;font-size:13px;'
+      + 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:inherit';
+    form.append(inp);
+    box.append(form);
+
+    const out = document.createElement('div');
+    out.style.cssText = 'margin-top:9px;font-size:13px;line-height:1.7';
+    box.append(out);
+
+    const show = () => {
+      const q = inp.value.trim().toUpperCase();
+      out.innerHTML = '';
+      if (!q) return;
+      const hit = Object.keys(d.symbols || {}).find(k => k === q)
+        || Object.keys(d.symbols || {}).find(k => k.startsWith(q));
+      if (!hit) {
+        out.textContent = 'That symbol is not in the tested set. The grid covers '
+          + d.symbol_count + ' symbols; a name outside it has no measured result here.';
+        out.style.color = 'var(--dim)';
+        return;
+      }
+      out.style.color = '';
+      const head = document.createElement('div');
+      head.style.cssText = 'font-weight:600;margin-bottom:4px';
+      head.textContent = hit + ' - out of sample, after costs';
+      out.append(head);
+      for (const [rule, r] of Object.entries(d.symbols[hit])) {
+        const line = document.createElement('div');
+        const label = (d.strategies[rule] || {}).label || rule;
+        line.textContent = label + ': ' + (r.return_pct > 0 ? '+' : '') + r.return_pct + '% over '
+          + r.trades + ' trades, ' + r.win_pct + '% won'
+          + (r.beat_shuffled_pct != null ? ', beat ' + r.beat_shuffled_pct + '% of shuffled copies' : '');
+        out.append(line);
+      }
+    };
+    inp.addEventListener('input', show);
+
+    // what cannot be tested, and why
+    if (d.unsupported && d.unsupported.length) {
+      const u = document.createElement('div');
+      u.style.cssText = 'margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)';
+      const t = document.createElement('div');
+      t.style.cssText = 'font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;'
+        + 'color:var(--dim);margin-bottom:4px';
+      t.textContent = 'Listed but not scored';
+      u.append(t);
+      for (const x of d.unsupported) {
+        const li = document.createElement('div');
+        li.style.cssText = 'font-size:12.5px;line-height:1.6;color:var(--dim)';
+        li.textContent = x.name + ' - ' + x.why;
+        u.append(li);
+      }
+      box.append(u);
+    }
+
+    const foot = document.createElement('div');
+    foot.style.cssText = 'margin-top:10px;font-size:12px;line-height:1.65;color:var(--dim)';
+    foot.textContent = 'Every number is out of sample, after costs, and carries whether it beat a '
+      + 'time-shuffled copy of itself. A strategy that cannot clear 50 on that last figure has no '
+      + 'timing edge, whatever its return says. Nothing here recommends a strategy.';
+    box.append(foot);
+
+    main.append(card('Strategy tester', d.symbol_count + ' symbols x '
+      + Object.keys(d.strategies).length + ' strategies', box,
+      'Pick a strategy and a symbol to see what it returned. Option and intraday strategies are '
+      + 'listed with the reason they cannot be scored rather than with an invented number.'));
+  }
+
 async function renderChannelClaims(main){
   let d=null;
   try { d = await J('channel_claims.json'); }
@@ -7896,7 +8012,7 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
-    else if (id === 'chclaims') { await renderStrategyLab(main); await renderTimeMachine(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
+    else if (id === 'chclaims') { await renderStrategyLab(main); await renderStrategyTester(main); await renderTimeMachine(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
     else if (id === 'fnoloss') await renderFnoLoss(main);
     else if (id === 'funddata') await renderFundData(main);
     else if (id === 'about') await renderAbout(main);

@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-10",
+ "checked_at": "2026-12-11",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -8,7 +8,7 @@
   },
   "universe.json": {
    "status": "ok",
-   "symbols": 2638
+   "symbols": 2636
   },
   "screener.json": {
    "status": "ok",
@@ -18,9 +18,9 @@
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
-   "compared": 2235,
-   "differing": 1817,
-   "share_pct": 81.3,
+   "compared": 2234,
+   "differing": 1922,
+   "share_pct": 86.0,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,10 +29,28 @@
      "pct": 7969.41
     },
     {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 346.6,
+     "pct": 5207.81
+    },
+    {
+     "symbol": "SUPREMEENG",
+     "a": 1.05,
+     "b": 8.23,
+     "pct": 683.81
+    },
+    {
      "symbol": "RAJRILTD",
      "a": 4.25,
      "b": 20.48,
      "pct": 381.88
+    },
+    {
+     "symbol": "VIJIFIN",
+     "a": 3.18,
+     "b": 11.01,
+     "pct": 246.23
     },
     {
      "symbol": "QUINTEGRA",
@@ -51,24 +69,6 @@
      "a": 23.91,
      "b": 63.61,
      "pct": 166.04
-    },
-    {
-     "symbol": "PANACHE",
-     "a": 439.4,
-     "b": 885.55,
-     "pct": 101.54
-    },
-    {
-     "symbol": "SANWARIA",
-     "a": 1.95,
-     "b": 0.18,
-     "pct": 90.77
-    },
-    {
-     "symbol": "SETUINFRA",
-     "a": 2.2,
-     "b": 0.36,
-     "pct": 83.64
     }
    ]
   },

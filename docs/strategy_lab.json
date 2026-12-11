@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T16:18:00Z",
+ "updated": "2026-12-11T16:27:10Z",
  "history_from": "2016-12-09",
  "history_to": "2026-12-09",
  "tests": [
@@ -17,7 +17,7 @@
    "needs": "daily VIX and index closes",
    "testable": true,
    "result": "tomorrow's band held on 1929/2443 sessions (79%), the week's on 368/488 weeks (75%)",
-   "comparison": "a random band of the same width held 1%",
+   "comparison": "a random band of the same width held 48%",
    "verdict": "holds up",
    "detail": "VIX is the market's own forecast of the range, so the band is close to a definition rather than a pattern found in past prices. That is why it clears the comparison the other claims fail."
   },
@@ -31,22 +31,22 @@
    "detail": "The walls are a median 5.4% of spot wide while the median move is 1.05%. A band that wide contains almost anything, so the percentage measures the width, not the forecast."
   },
   {
-   "claim": "Buy the break of the first 9:15-9:30 candle, stop the other side, exit at 15:15",
-   "needs": "intraday bars at minute resolution, plus per-trade costs",
-   "testable": false,
-   "result": "not tested here",
-   "comparison": "the video itself reports 245 trades, 46% win, +1,246 points gross, and minus Rs 1,07,000 after about Rs 771 of charges per trade",
-   "verdict": "cannot test - and the video's own arithmetic already kills it",
-   "detail": "Gross was 5.1 points a trade against 11.9 points of cost. Break-even needed 2,908 points; it made 1,246. This repo holds daily bars, so the claim cannot be reproduced, but the published numbers are enough to see it lose."
+   "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
+   "needs": "intraday bars at minute or five-minute resolution",
+   "testable": true,
+   "result": "66 trades over 66 sessions, 59% win, +2464 points gross",
+   "comparison": "11.9 points of cost per trade takes it to +1679 points net",
+   "verdict": "disagrees with the video - sample too small to settle it",
+   "detail": "Only 66 sessions of intraday bars are held and this run makes 37.3 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 66 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it."
   },
   {
    "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
-   "needs": "live bid and ask on four legs of the same strike pair, captured at one instant",
-   "testable": false,
-   "result": "not tested here",
-   "comparison": "computed from end-of-day last-traded prices it returned absurd figures - a median of 317% annualised and a best case of 162,898%",
-   "verdict": "cannot test - the data cannot support it",
-   "detail": "A box needs four prices from the same moment. This repo stores one last-traded price per contract per day, and deep strikes trade at under a rupee, so a box built from them prices nothing. The video's own first step is 'take the bid and ask', which is exactly what is missing."
+   "needs": "live bid and ask on four legs of one strike pair, captured at one instant",
+   "testable": true,
+   "result": "13 strike pairs priced; median return 38% for the holding period, best 1,752%",
+   "comparison": "the repo rate is about 6.5% a year; a real box sits near it",
+   "verdict": "the data cannot price it",
+   "detail": "These figures are impossible, and that is the finding. A box needs four prices from the same moment; this repo stores one last-traded price per contract per day, and deep strikes trade under a rupee. The video's own first step is 'take the bid and ask', which is exactly what is missing."
   },
   {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",
@@ -60,7 +60,7 @@
  ],
  "summary": {
   "total": 6,
-  "tested": 3,
+  "tested": 5,
   "held_up": 1,
   "failed": 2
  },

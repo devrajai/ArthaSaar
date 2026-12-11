@@ -159,6 +159,11 @@ jobs:
       - name: "6. Analytics (futures, breadth)"
         run: python scripts/build_analytics.py
 
+      # The cash-futures gap, appended one session at a time. futures.json holds a single date, so
+      # this builds the history a test of the cash-and-carry claim would need.
+      - name: "6b. Cash-futures basis"
+        run: python scripts/cash_futures_basis.py --out docs/basis_history.json || true
+
       - name: "7. Feature table"
         run: |
           if [ -f data/candles/cm_daily.parquet ] || [ -f data/candles/daily.parquet ]; then

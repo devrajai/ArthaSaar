@@ -2645,10 +2645,15 @@ async function renderFundData(main){
     hdr.style.cssText = 'font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin-bottom:5px';
     hdr.textContent = d.expiries + ' expiries, entered about a week before each, held to settlement';
     box.append(hdr);
+
     for (const s of priced) {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'border-bottom:1px solid rgba(255,255,255,.06)';
+
+      // the summary line, tappable to open the setup
       const row = document.createElement('div');
       row.style.cssText = 'display:grid;grid-template-columns:1.7fr .8fr .7fr;gap:8px;'
-        + 'padding:5px 0;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.06)';
+        + 'padding:7px 0;font-size:12.5px;cursor:pointer';
       const a = document.createElement('div'); a.textContent = s.name;
       const b = document.createElement('div');
       b.textContent = (s.median_points_net > 0 ? '+' : '') + s.median_points_net + ' pts';
@@ -2658,15 +2663,53 @@ async function renderFundData(main){
       c.textContent = s.win_pct + '%';
       c.style.cssText = 'font-variant-numeric:tabular-nums;color:var(--dim)';
       row.append(a, b, c);
-      box.append(row);
+
+      const detail = document.createElement('div');
+      detail.style.cssText = 'display:none;padding:2px 0 12px;font-size:12.5px;line-height:1.65';
+      const doc = s.doc || {};
+      const add = (label, text) => {
+        if (!text) return;
+        const el = document.createElement('div');
+        el.style.cssText = 'margin-bottom:6px';
+        const l = document.createElement('span');
+        l.textContent = label + ' ';
+        l.style.cssText = 'color:var(--dim)';
+        el.append(l, document.createTextNode(text));
+        detail.append(el);
+      };
+      add('What it is:', doc.what);
+      if (doc.setup && doc.setup.length) {
+        const l = document.createElement('div');
+        l.textContent = 'How to set it up:';
+        l.style.cssText = 'color:var(--dim);margin-bottom:2px';
+        detail.append(l);
+        for (const leg of doc.setup) {
+          const li = document.createElement('div');
+          li.textContent = '\u00b7 ' + leg;
+          li.style.cssText = 'padding-left:10px';
+          detail.append(li);
+        }
+        const sp = document.createElement('div');
+        sp.style.height = '6px';
+        detail.append(sp);
+      }
+      add('Risk:', doc.risk);
+      add('Needs:', doc.needs);
+
+      row.addEventListener('click', () => {
+        detail.style.display = detail.style.display === 'none' ? 'block' : 'none';
+      });
+      wrap.append(row, detail);
+      box.append(wrap);
     }
+
     const note = document.createElement('div');
     note.style.cssText = 'margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--dim)';
-    note.textContent = 'Every structure here wins most of the time and loses several times the median '
-      + 'gain when it loses - the short-volatility profile. Thirty-six weekly expiries inside about '
-      + 'nine months is one calm regime, and a median from it describes that stretch rather than option '
-      + 'selling as a strategy.';
+    note.textContent = 'Tap a name to see how it is built. Every structure here wins most of the time '
+      + 'and loses several times the median gain when it loses - the short-volatility profile. Thirty-six '
+      + 'weekly expiries inside about nine months is one calm regime.';
     box.append(note);
+
     const un = d.strategies.filter(s => !s.expiries);
     if (un.length) {
       const u = document.createElement('div');
@@ -2675,9 +2718,10 @@ async function renderFundData(main){
         + ' - both need two expiries quoted on the same day.';
       box.append(u);
     }
+
     main.append(card('Option structures', '13 priced, 36 expiries', box,
-      'Strikes and premiums that actually traded, settled against the index that actually printed, '
-      + 'net of an estimated cost per leg.'));
+      'Strikes and premiums that actually traded, settled against the index that actually printed. '
+      + 'Tap any row for what it is and how to build it.'));
   }
 
 async function renderChannelClaims(main){

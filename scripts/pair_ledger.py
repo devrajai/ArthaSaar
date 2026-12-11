@@ -51,27 +51,62 @@ def load(path: Path, what: str):
     return json.loads(path.read_text())
 
 
-def series_for(series: dict, sym: str):
-    """Closes for one symbol, oldest first.
+MISSING = {}          # symbol -> why it could not be read, filled as lookups fail
 
-    series.json keys its entries with a .NS suffix while pairs.json uses bare symbols, and the whole
-    map sits under a "series" key. Both are tried here rather than assumed, because a missing lookup
-    returns an empty list and an empty list silently scores nothing.
+
+def series_for(series: dict, sym: str):
+    """Closes for one symbol, oldest first, or None when the symbol cannot be read.
+
+    THE ORIGINAL BUG WAS NOT THE KEY FORMAT, IT WAS THE SILENCE. series.json keys its entries with a
+    .NS suffix while pairs.json uses bare symbols, and the whole map sits under a "series" key. The
+    lookup missed, returned an empty list, and every downstream check - "not enough closes" - quietly
+    skipped the pair. A run that scored nothing looked exactly like a run with nothing to score.
+
+    So a miss now returns None rather than an empty list, and the reason is recorded. The caller
+    decides whether that is fatal; what it can no longer do is pass unnoticed. Several key spellings
+    are still tried, because a working alias is better than a loud failure - but a total miss is loud.
     """
     if "series" in series and isinstance(series["series"], dict):
         series = series["series"]
-    s = series.get(sym)
+    if not isinstance(series, dict):
+        MISSING[sym] = "the series file has no map at its top level"
+        return None
+
+    tried = [sym, f"{sym}.NS", f"{sym}.ns", sym.replace(".NS", "")]
+    s = None
+    for cand in tried:
+        if cand in series:
+            s = series[cand]
+            break
     if s is None:
-        for cand in (f"{sym}.NS", f"{sym}.ns", sym.replace(".NS", "")):
-            if cand in series:
-                s = series[cand]
-                break
+        MISSING[sym] = f"no entry under any of {', '.join(dict.fromkeys(tried))}"
+        return None
+
     if isinstance(s, list):
-        return [float(x) for x in s if isinstance(x, (int, float))]
-    if isinstance(s, dict):
+        out = [float(x) for x in s if isinstance(x, (int, float))]
+    elif isinstance(s, dict):
         vals = s.get("c") or s.get("close") or s.get("values") or []
-        return [float(x) for x in vals if isinstance(x, (int, float))]
-    return []
+        out = [float(x) for x in vals if isinstance(x, (int, float))]
+    else:
+        MISSING[sym] = f"entry is a {type(s).__name__}, not a list of closes"
+        return None
+
+    if not out:
+        MISSING[sym] = "entry exists but holds no numeric closes"
+        return None
+    return out
+
+
+def report_missing(label: str) -> int:
+    """Print whatever could not be read, so a run that scored nothing says why."""
+    if not MISSING:
+        return 0
+    print(f"  {len(MISSING)} symbol(s) could not be read in the {label} pass:")
+    for sym, why in sorted(MISSING.items())[:15]:
+        print(f"    {sym:<14} {why}")
+    if len(MISSING) > 15:
+        print(f"    ... and {len(MISSING) - 15} more")
+    return len(MISSING)
 
 
 def zscore_now(a_closes, b_closes, window: int):
@@ -120,6 +155,8 @@ def cmd_append(args):
             continue
         a, b = p.get("a"), p.get("b")
         ac, bc = series_for(series, a), series_for(series, b)
+        if ac is None or bc is None:
+            continue
         snap = zscore_now(ac, bc, window)
         led["signals"].append({
             "date": asof, "pair": p.get("pair"), "a": a, "b": b,
@@ -135,6 +172,7 @@ def cmd_append(args):
     led["window_sessions"] = args.window
     LEDGER.write_text(json.dumps(led, ensure_ascii=False, indent=1))
     print(f"ledger: {added} new signals on {asof}, {len(led['signals'])} recorded in total")
+    report_missing("append")
     return 0
 
 
@@ -149,6 +187,8 @@ def cmd_score(args):
         if s.get("scored"):
             continue
         ac, bc = series_for(series, s["a"]), series_for(series, s["b"])
+        if ac is None or bc is None:
+            continue
         n = min(len(ac), len(bc))
         if n < window + n_sessions + 1:
             continue
@@ -195,6 +235,7 @@ def cmd_score(args):
 
     LEDGER.write_text(json.dumps(led, ensure_ascii=False, indent=1))
     print(f"scored {scored_now} signals")
+    report_missing("score")
     return 0
 
 
@@ -219,6 +260,8 @@ def cmd_backfill(args):
     for p in pairs_doc.get("pairs") or []:
         a, b = p.get("a"), p.get("b")
         ac, bc = series_for(series, a), series_for(series, b)
+        if ac is None or bc is None:
+            continue
         n = min(len(ac), len(bc))
         if n < window + n_sess + 2:
             continue
@@ -253,7 +296,11 @@ def cmd_backfill(args):
                          "why": why, "outcome": "win" if pnl > 0 else "loss"})
 
     if not rows:
-        print("no z-crossings found in the history held - the series is too short for this window")
+        report_missing("backfill")
+        if MISSING:
+            print("no z-crossings found, and the symbols above could not be read - that is why.")
+        else:
+            print("no z-crossings found in the history held - the series is too short for this window")
         return 0
 
     wins = sum(1 for r in rows if r["outcome"] == "win")
@@ -280,6 +327,7 @@ def cmd_backfill(args):
         print(f"  {pair:<26}{w}/{len(rs)} won  median {statistics.median([r['pnl_pct'] for r in rs]):+.2f}%")
     print("\nOverlapping signals on one pair are not independent. This describes the history held,")
     print("it does not predict the next crossing.")
+    report_missing("backfill")
     return 0
 
 

@@ -8,7 +8,7 @@
   },
   "universe.json": {
    "status": "ok",
-   "symbols": 2636
+   "symbols": 2641
   },
   "screener.json": {
    "status": "ok",
@@ -19,14 +19,26 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2234,
-   "differing": 1922,
-   "share_pct": 86.0,
+   "differing": 1169,
+   "share_pct": 52.3,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
-     "b": 342.95,
-     "pct": 7969.41
+     "b": 349.95,
+     "pct": 8134.12
+    },
+    {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 353.5,
+     "pct": 5313.48
+    },
+    {
+     "symbol": "SUPREMEENG",
+     "a": 1.05,
+     "b": 8.39,
+     "pct": 699.05
     },
     {
      "symbol": "MBECL",
@@ -43,8 +55,14 @@
     {
      "symbol": "RAJRILTD",
      "a": 4.25,
-     "b": 20.48,
-     "pct": 381.88
+     "b": 20.27,
+     "pct": 376.94
+    },
+    {
+     "symbol": "VIJIFIN",
+     "a": 3.18,
+     "b": 10.49,
+     "pct": 229.87
     },
     {
      "symbol": "VIJIFIN",
@@ -55,20 +73,20 @@
     {
      "symbol": "QUINTEGRA",
      "a": 1.94,
-     "b": 5.32,
-     "pct": 174.23
+     "b": 5.42,
+     "pct": 179.38
+    },
+    {
+     "symbol": "NRL",
+     "a": 76.61,
+     "b": 211.36,
+     "pct": 175.89
     },
     {
      "symbol": "ROLLT",
      "a": 2.1,
-     "b": 5.65,
-     "pct": 169.05
-    },
-    {
-     "symbol": "ONELIFECAP",
-     "a": 23.91,
-     "b": 63.61,
-     "pct": 166.04
+     "b": 5.76,
+     "pct": 174.29
     }
    ]
   },

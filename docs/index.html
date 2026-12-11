@@ -2274,6 +2274,67 @@ async function renderFundData(main){
       'The gap between a share and its future, annualised against days to expiry from the same file.'));
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // THE TIME MACHINE. Given a plan - a target, a stop, a horizon - how often would it have reached
+  // one level first, the other, or neither? Replayed on the symbol's own history in blocks of three
+  // bars, so runs of good and bad days stay together rather than being shuffled apart.
+  //
+  // "NEITHER" IS THE LARGEST COLUMN FOR MOST PLANS, and that is the finding worth publishing. A tool
+  // that showed only target and stop would make every plan look decisive.
+  // ---------------------------------------------------------------------------------------------
+  async function renderTimeMachine(main){
+    let d = null;
+    try { d = await J('time_machine.json'); } catch (_) { return; }
+    if (!d || !d.plans) return;
+
+    const tbl = document.createElement('div');
+    const hdr = document.createElement('div');
+    hdr.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;'
+      + 'font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);'
+      + 'padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.10)';
+    ['plan','target','stop','neither'].forEach(t => {
+      const c = document.createElement('div'); c.textContent = t; hdr.append(c);
+    });
+    tbl.append(hdr);
+
+    for (const r of d.plans) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;'
+        + 'padding:6px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.06)';
+      const cell = (txt, colour, weight) => {
+        const c = document.createElement('div');
+        c.textContent = txt;
+        c.style.cssText = 'font-variant-numeric:tabular-nums'
+          + (colour ? ';color:' + colour : '') + (weight ? ';font-weight:' + weight : '');
+        return c;
+      };
+      row.append(cell(r.plan),
+                 cell(r.target_pct_hit + '%', '#3ddc84'),
+                 cell(r.stop_pct_hit + '%', '#ff6b6b'),
+                 cell(r.neither_pct + '%', 'var(--dim)'));
+      tbl.append(row);
+    }
+
+    const note = document.createElement('div');
+    note.style.cssText = 'margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--dim)';
+    note.textContent = 'A bar touching both levels counts as the stop, because assuming the target is '
+      + 'how a backtest lies. Notice how "neither" grows as the target widens: inside ten sessions '
+      + 'most plans never resolve at all.';
+    tbl.append(note);
+
+    const foot = document.createElement('div');
+    foot.style.cssText = 'margin-top:8px;font-size:11.5px;line-height:1.6;color:var(--dim)';
+    foot.textContent = d.symbols + ' symbols, ' + Number(d.plans[0].replays).toLocaleString('en-IN')
+      + ' replays per plan, blocks of ' + d.block + ' bars. Past data only, and nothing here '
+      + 'recommends a plan.';
+    tbl.append(foot);
+
+    main.append(card('The Time Machine', 'how often a plan resolved', tbl,
+      'Each row replays a plan against the symbol\u2019s own history and reports which level came '
+      + 'first. The interval on the target is a Wilson 95 per cent band, because 6,000 replays look '
+      + 'precise and are not - the uncertainty lives in the bars, not the replay count.'));
+  }
+
 async function renderChannelClaims(main){
   let d=null;
   try { d = await J('channel_claims.json'); }
@@ -7835,7 +7896,7 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
-    else if (id === 'chclaims') { await renderStrategyLab(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
+    else if (id === 'chclaims') { await renderStrategyLab(main); await renderTimeMachine(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
     else if (id === 'fnoloss') await renderFnoLoss(main);
     else if (id === 'funddata') await renderFundData(main);
     else if (id === 'about') await renderAbout(main);

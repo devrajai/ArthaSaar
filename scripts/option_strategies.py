@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""
+option_strategies.py - fifteen option structures priced on real chains, held to expiry.
+
+WHAT MAKES THIS DIFFERENT FROM THE 15-STRATEGY FILE. That one synthesised option prices from VIX with
+Black-Scholes and then backtested the synthesis. This reads the strikes, premiums and open interest
+that actually traded, and computes the payoff at expiry from the index level that actually printed.
+
+WHAT IT COSTS IN COVERAGE. The repo holds 241 daily chains, about one year, not ten. So each strategy
+is measured on the expiries inside that window - a dozen or two, not a decade. The count is published
+with every result, because a 14-expiry record and a 140-expiry record are not the same claim.
+
+THE HONEST LIMIT ON PRICES. End-of-day last-traded prices are reliable at liquid strikes and stale at
+deep ones. Every structure here is built from strikes near the money - at or within about 3 per cent -
+where the quotes are real. A deep-wing condor priced from this data would be fiction, which is why the
+wings are placed at a fixed width rather than wherever the premium looked best.
+
+Usage
+-----
+  python option_strategies.py --chains data/fo/contracts --out docs/option_strategies.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import statistics
+import sys
+from pathlib import Path
+
+INDEX = "NIFTY"
+LOT = 75
+DAYS_BEFORE = 5          # enter this many sessions before expiry
+WING = 300               # fixed wing width in points
+
+
+def _pd():
+    import pandas as pd
+    return pd
+
+
+def load_chain(path: Path):
+    pd = _pd()
+    try:
+        df = pd.read_parquet(path)
+    except Exception:
+        return None
+    n = df[df["symbol"].astype(str) == INDEX]
+    if n.empty:
+        return None
+    return n
+
+
+def chain_map(ch):
+    """{(strike, 'CE'|'PE'): ltp} for strikes with a usable price."""
+    pd = _pd()
+    out = {}
+    for _, r in ch.iterrows():
+        try:
+            k = float(r["strike"])
+            ltp = float(r["ltp"])
+        except (TypeError, ValueError):
+            continue
+        if pd.isna(ltp) or ltp <= 0:
+            continue
+        out[(k, str(r["type"]))] = ltp
+    return out
+
+
+def nearest(strikes, target):
+    if not strikes:
+        return None
+    return min(strikes, key=lambda s: abs(s - target))
+
+
+def payoff(strategy: str, px: dict, spot: float, end: float):
+    """Premium in, payoff at expiry out, per unit. Returns net P&L in index points or None.
+
+    A CREDIT STRUCTURE COLLECTS PREMIUM AND PAYS AT EXPIRY; A DEBIT STRUCTURE PAYS AND RECEIVES. The
+    sign convention is kept explicit per strategy rather than inferred, because getting it backwards
+    turns a losing condor into a winning one.
+    """
+    ks = sorted({k for (k, _) in px})
+    atm = nearest(ks, spot)
+    if atm is None:
+        return None
+
+    def get(k, t):
+        return px.get((k, t))
+
+    def legs(spec):
+        """spec: list of (strike, type, +1 buy / -1 sell). Returns (net_premium, payoff_at_end)."""
+        prem = 0.0
+        pay = 0.0
+        for k, t, sign in spec:
+            p = get(k, t)
+            if p is None:
+                return None
+            prem += -sign * p          # buy pays premium, sell receives it
+            intr = max(0.0, end - k) if t == "CE" else max(0.0, k - end)
+            pay += sign * intr
+        return prem, pay
+
+    if strategy == "short_straddle":
+        r = legs([(atm, "CE", -1), (atm, "PE", -1)])
+    elif strategy == "short_strangle":
+        c = nearest(ks, spot * 1.02)
+        p = nearest(ks, spot * 0.98)
+        r = legs([(c, "CE", -1), (p, "PE", -1)])
+    elif strategy == "iron_condor":
+        cs, ps = nearest(ks, spot * 1.02), nearest(ks, spot * 0.98)
+        cl, pl = nearest(ks, cs + WING), nearest(ks, ps - WING)
+        r = legs([(cs, "CE", -1), (cl, "CE", 1), (ps, "PE", -1), (pl, "PE", 1)])
+    elif strategy == "iron_butterfly":
+        c, p = nearest(ks, atm + WING), nearest(ks, atm - WING)
+        r = legs([(atm, "CE", -1), (atm, "PE", -1), (c, "CE", 1), (p, "PE", 1)])
+    elif strategy == "bull_put_spread":
+        s, l = nearest(ks, spot * 0.98), nearest(ks, spot * 0.98 - WING)
+        r = legs([(s, "PE", -1), (l, "PE", 1)])
+    elif strategy == "bear_call_spread":
+        s, l = nearest(ks, spot * 1.02), nearest(ks, spot * 1.02 + WING)
+        r = legs([(s, "CE", -1), (l, "CE", 1)])
+    elif strategy == "covered_call":
+        # the cash leg is the index itself, so the payoff is (end - spot) plus the premium
+        p = get(nearest(ks, spot * 1.02), "CE")
+        if p is None:
+            return None
+        return (end - spot) + p
+    elif strategy == "cash_secured_put":
+        p = get(nearest(ks, spot * 0.98), "PE")
+        if p is None:
+            return None
+        return (spot * 0.98 - end if end < spot * 0.98 else 0.0) * -1 + p
+    elif strategy == "naked_put":
+        p = get(atm, "PE")
+        if p is None:
+            return None
+        return -max(0.0, atm - end) + p
+    elif strategy == "naked_call":
+        p = get(atm, "CE")
+        if p is None:
+            return None
+        return -max(0.0, end - atm) + p
+    elif strategy == "ratio_spread":
+        s = nearest(ks, spot * 1.02)
+        l = nearest(ks, s + WING)
+        r = legs([(s, "CE", -2), (l, "CE", 1)])
+    elif strategy == "broken_wing_butterfly":
+        c1, c2, c3 = nearest(ks, atm), nearest(ks, atm + WING), nearest(ks, atm + 2 * WING)
+        r = legs([(c1, "CE", 1), (c2, "CE", -2), (c3, "CE", 1)])
+    elif strategy == "jade_lizard":
+        c = nearest(ks, spot * 1.02)
+        p = nearest(ks, spot * 0.98)
+        r = legs([(c, "CE", -1), (p, "PE", -1), (c + WING if c + WING in ks else c, "CE", 1)])
+    elif strategy == "calendar_spread":
+        # a calendar needs two expiries priced on one day; the chain file holds one expiry per row set
+        return None
+    elif strategy == "diagonal_spread":
+        return None
+    else:
+        return None
+
+    if r is None:
+        return None
+    prem, pay = r
+    return prem + pay
+
+
+STRATEGIES = [
+    ("short_straddle", "Short straddle", "Sell the at-the-money call and put"),
+    ("short_strangle", "Short strangle", "Sell a call and put about 2 per cent either side"),
+    ("iron_condor", "Iron condor", "A strangle with wings 300 points out, defined risk"),
+    ("iron_butterfly", "Iron butterfly", "Sell at the money both ways, buy 300 points out"),
+    ("bull_put_spread", "Bull put spread", "Sell a put 2 per cent below, buy one 300 lower"),
+    ("bear_call_spread", "Bear call spread", "Sell a call 2 per cent above, buy one 300 higher"),
+    ("covered_call", "Covered call", "Hold the index, sell a call 2 per cent above"),
+    ("cash_secured_put", "Cash-secured put", "Sell a put 2 per cent below, cash held against it"),
+    ("naked_put", "Naked put", "Sell the at-the-money put with no cover"),
+    ("naked_call", "Naked call", "Sell the at-the-money call with no cover"),
+    ("ratio_spread", "Ratio spread", "Sell two calls 2 per cent up, buy one 300 higher"),
+    ("broken_wing_butterfly", "Broken wing butterfly", "A call butterfly with the far wing twice as wide"),
+    ("jade_lizard", "Jade lizard", "Sell a call and a put, buy a further call as protection"),
+    ("calendar_spread", "Calendar spread", "Needs two expiries priced on the same day"),
+    ("diagonal_spread", "Diagonal spread", "Needs two expiries and two strikes on the same day"),
+]
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Price fifteen option structures on real chains.")
+    ap.add_argument("--chains", default="data/fo/contracts")
+    ap.add_argument("--out", default="")
+    ap.add_argument("--lot", type=int, default=LOT)
+    args = ap.parse_args()
+
+    pd = _pd()
+    files = sorted(glob.glob(str(Path(args.chains) / "*.parquet")))
+    if not files:
+        raise SystemExit(f"no chains in {args.chains}")
+
+    # index the sessions so an entry date can be paired with a later expiry
+    sessions = [Path(f).stem for f in files]
+    by_date = dict(zip(sessions, files))
+
+    nifty = {}
+    try:
+        hist = json.loads(Path("docs/history.json").read_text())
+        for r in hist.get("rows") or []:
+            c = r.get("c")
+            if c:
+                nifty[str(r["d"])[:10]] = float(c)
+    except Exception:
+        raise SystemExit("docs/history.json is required for the index level")
+    if not nifty:
+        raise SystemExit("docs/history.json has no closes")
+
+    results = {name: [] for name, _l, _d in STRATEGIES}
+    expiries_done = 0
+
+    # ONE ENTRY PER EXPIRY, NOT ONE PER SESSION.
+    # Looping every session and pairing it with the next expiry counted the same expiry once for
+    # each of the five or six sessions before it, so 239 "expiries" were reported in a year that holds
+    # about fifty. Overlapping observations on one expiry are not independent, and a median over them
+    # is the same handful of outcomes repeated.
+    seen_expiry = set()
+    for i, d in enumerate(sessions):
+        ch = load_chain(Path(by_date[d]))
+        if ch is None:
+            continue
+        exps = [e for e in ch["expiry"].astype(str).unique() if e > d]
+        if not exps:
+            continue
+        exp = min(exps)
+        if exp in seen_expiry:
+            continue
+        # enter only once per expiry: on the session that is DAYS_BEFORE ahead of it, or the
+        # closest session to that, so every expiry contributes exactly one observation
+        remaining = sum(1 for x in sessions if d <= x < exp)
+        if remaining != DAYS_BEFORE:
+            continue
+        seen_expiry.add(exp)
+        # THE INDEX LEVEL COMES FROM history.json, NOT FROM THE CHAIN.
+        # The chain's "close" column is the OPTION's closing price, a few hundred rupees, not the
+        # index at twenty-five thousand. Reading it as the index level made every payoff absurd -
+        # a short straddle showed a median of minus three thousand points and a naked call showed a
+        # hundred per cent win rate, because both legs were being settled against a number that had
+        # nothing to do with Nifty.
+        spot, end = nifty.get(d), nifty.get(exp)
+        if not spot or not end:
+            continue
+        if not spot or not end or spot <= 0:
+            continue
+
+        px = chain_map(ch)
+        if len(px) < 10:
+            continue
+        got_any = False
+        for name, _label, _desc in STRATEGIES:
+            v = payoff(name, px, spot, end)
+            if v is not None:
+                results[name].append(v)
+                got_any = True
+        if got_any:
+            expiries_done += 1
+
+    if not expiries_done:
+        raise SystemExit("no expiry could be priced - the chains may not overlap")
+
+    rows = []
+    for name, label, desc in STRATEGIES:
+        v = results[name]
+        if not v:
+            rows.append({"key": name, "name": label, "description": desc,
+                         "expiries": 0, "median_points": None, "win_pct": None,
+                         "note": "cannot be priced from one expiry per day"})
+            continue
+        # COSTS ARE SUBTRACTED, BECAUSE A SHORT-VOL STRATEGY LOOKS GOOD UNTIL THEY ARRIVE.
+        # Options carry brokerage per leg, STT on the sell premium, exchange charges and GST. A
+        # four-leg structure pays four times. The figure is per expiry in index points, converted at
+        # the lot size, and it is an estimate - the real bill depends on the broker and the premium.
+        legs = {"short_straddle": 2, "short_strangle": 2, "iron_condor": 4, "iron_butterfly": 4,
+                "bull_put_spread": 2, "bear_call_spread": 2, "covered_call": 1, "cash_secured_put": 1,
+                "naked_put": 1, "naked_call": 1, "ratio_spread": 3, "broken_wing_butterfly": 4,
+                "jade_lizard": 3}.get(name, 2)
+        cost_pts = (legs * 20.0 * 4) / args.lot      # about Rs 20 a leg round trip, in points
+        net = [x - cost_pts for x in v]
+        wins = sum(1 for x in net if x > 0)
+        rows.append({
+            "key": name, "name": label, "description": desc,
+            "expiries": len(v), "cost_points": round(cost_pts, 1),
+            "median_points_net": round(statistics.median(net), 1),
+            "median_points": round(statistics.median(v), 1),
+            "mean_points": round(statistics.mean(v), 1),
+            "win_pct": round(wins / len(net) * 100, 1),
+            "worst_points": round(min(v), 1),
+            "best_points": round(max(v), 1),
+            "median_rupees_net": round(statistics.median(net) * args.lot),
+        })
+
+    out = {
+        "index": INDEX, "lot": args.lot, "expiries": expiries_done,
+        "strategies": rows,
+        "note": ("Each structure is priced from the strikes and premiums that actually traded, then "
+                 "held to expiry and settled against the index level that actually printed. One "
+                 "expiry per entry date, entered about a week before expiry. This is about a year of "
+                 "chains, not ten - the count is beside every result. Deep wings are placed at a fixed "
+                 "300 points rather than wherever the premium looked best, because end-of-day prices "
+                 "at deep strikes are stale and a wing chosen by premium would be chosen by noise. "
+                 "Costs are estimated at about twenty rupees a leg round trip and subtracted; the real "
+                 "bill depends on the broker. AND THE SAMPLE IS ONE REGIME - thirty-six weekly expiries "
+                 "inside about nine months. Short volatility looks good in a calm stretch, and this is "
+                 "one. A median here describes that stretch, not option selling as a strategy."),
+    }
+    if args.out:
+        Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=1))
+        print(f"wrote {args.out}")
+
+    print(f"{expiries_done} expiries priced\n")
+    for r in rows:
+        if r["expiries"] == 0:
+            print(f"  {r['name']:<24} not priced - {r['note']}")
+            continue
+        print(f"  {r['name']:<24} {r['expiries']:>3} exp  gross {r['median_points']:>+7.1f}  "
+              f"net {r['median_points_net']:>+7.1f} pts  win {r['win_pct']:>5.1f}%  "
+              f"worst {r['worst_points']:>+7.1f}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

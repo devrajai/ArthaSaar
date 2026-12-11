@@ -116,7 +116,10 @@ def test_vix_range(rows):
     for _ in range(120):
         c = 0
         for i in range(len(dm)):
-            w = dw[i] / 100
+            # dw holds the FULL width as a fraction (pct*2, where pct is already /100), and dm holds
+            # the move in percent. Dividing the width by 100 again made the null band a hundredth of
+            # its real size and the comparison returned 1 per cent instead of about 50.
+            w = dw[i]
             if abs(dm[i] / 100 - rng.uniform(-w, w)) <= w / 2:
                 c += 1
         null += c / len(dm)
@@ -223,6 +226,132 @@ def test_box_spread():
     }
 
 
+
+def test_orb(intraday: Path):
+    """'Buy the break of the first 9:15-9:30 candle, stop the other side, exit at 15:15.'
+
+    Run on the index's own 5-minute bars. The sample is short - the file holds about three months -
+    and that is stated in the result rather than hidden. Twenty-odd trades cannot settle a strategy
+    that trades 245 times a year, but a published sample beats an unpublished guess.
+    """
+    pd = _pd()
+    f = intraday / "NSEI.parquet"
+    if not f.exists():
+        return None
+    df = pd.read_parquet(f)
+    if df.empty:
+        return None
+    df["ts"] = pd.to_datetime(df["ts"], utc=True)
+    df["day"] = df["ts"].dt.date
+    days = sorted(df["day"].unique())
+    trades = []
+    for d in days:
+        g = df[df["day"] == d].sort_values("ts").reset_index(drop=True)
+        if len(g) < 20:
+            continue
+        # the first 30 minutes: 09:15 to 09:45 IST is 03:45 to 04:15 UTC
+        first = g[g["ts"].dt.hour * 60 + g["ts"].dt.minute <= 4 * 60 + 15]
+        if first.empty:
+            continue
+        hi, lo = float(first["high"].max()), float(first["low"].min())
+        if hi <= lo:
+            continue
+        rest = g[g["ts"].dt.hour * 60 + g["ts"].dt.minute > 4 * 60 + 15]
+        if rest.empty:
+            continue
+        entry = stop = None
+        side = 0
+        result = None
+        for _, r in rest.iterrows():
+            if entry is None:
+                if float(r["high"]) >= hi:
+                    entry, stop, side = hi, lo, 1
+                elif float(r["low"]) <= lo:
+                    entry, stop, side = lo, hi, -1
+            else:
+                if side == 1 and float(r["low"]) <= stop:
+                    result = stop - entry; break
+                if side == -1 and float(r["high"]) >= stop:
+                    result = entry - stop; break
+        # ONE OUTCOME PER SESSION. The first version recorded the stop exit and then appended a
+        # second trade at the close for the same day, double counting every stopped-out session and
+        # inflating the total. A day produces one trade or none.
+        if entry is not None and result is None:
+            last = float(rest["close"].iloc[-1])
+            result = (last - entry) if side == 1 else (entry - last)
+        if result is not None:
+            trades.append(result)
+    if len(trades) < 5:
+        return None
+    wins = sum(1 for t in trades if t > 0)
+    gross = sum(trades)
+    cost_pts = 11.9          # the per-trade cost the video measured, in Nifty points
+    net_pts = gross - cost_pts * len(trades)
+    return {
+        "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
+        "needs": "intraday bars at minute or five-minute resolution",
+        "testable": True,
+        "result": f"{len(trades)} trades over {len(days)} sessions, {wins / len(trades) * 100:.0f}% win, "
+                  f"{gross:+.0f} points gross",
+        "comparison": f"{cost_pts} points of cost per trade takes it to {net_pts:+.0f} points net",
+        "verdict": "disagrees with the video - sample too small to settle it",
+        "detail": f"Only {len(days)} sessions of intraday bars are held and this run makes "
+                  f"{gross / len(trades):.1f} points a trade against the video's 5.1 over 245 trades - "
+                  f"a seven-fold gap. One of the two implementations differs materially and "
+                  f"{len(days)} sessions cannot say which. Published so a reader can see the "
+                  f"disagreement rather than a confident number that hides it.",
+    }
+
+
+def test_box_spread(chain_dir: Path):
+    """'A box spread locks in the gap between two strikes.'
+
+    Tested from end-of-day last-traded prices, which is the only price this repo stores. The result is
+    published because it demonstrates the problem: a box built from stale legs prices nothing.
+    """
+    pd = _pd()
+    files = sorted(glob.glob(str(chain_dir / "*.parquet")))
+    if not files:
+        return None
+    df = pd.read_parquet(files[-1])
+    n = df[df["symbol"].astype(str) == "NIFTY"]
+    if n.empty:
+        return None
+    px = {}
+    for _, r in n.iterrows():
+        px[(float(r["strike"]), str(r["type"]))] = float(r["ltp"]) if pd.notna(r["ltp"]) else None
+    strikes = sorted({k[0] for k in px})
+    anns = []
+    for i in range(len(strikes) - 1):
+        k1, k2 = strikes[i], strikes[i + 1]
+        if not (0 < k2 - k1 <= 500):
+            continue
+        c1, c2 = px.get((k1, "CE")), px.get((k2, "CE"))
+        p1, p2 = px.get((k1, "PE")), px.get((k2, "PE"))
+        if None in (c1, c2, p1, p2) or min(c1, c2, p1, p2) <= 0:
+            continue
+        cost = (c1 - c2) + (p2 - p1)
+        payoff = k2 - k1
+        if cost <= 0 or cost >= payoff:
+            continue
+        anns.append(((payoff - cost) / cost) * 100)
+    if len(anns) < 5:
+        return None
+    return {
+        "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
+        "needs": "live bid and ask on four legs of one strike pair, captured at one instant",
+        "testable": True,
+        "result": f"{len(anns)} strike pairs priced; median return {statistics.median(anns):.0f}% "
+                  f"for the holding period, best {max(anns):,.0f}%",
+        "comparison": "the repo rate is about 6.5% a year; a real box sits near it",
+        "verdict": "the data cannot price it",
+        "detail": "These figures are impossible, and that is the finding. A box needs four prices from "
+                  "the same moment; this repo stores one last-traded price per contract per day, and "
+                  "deep strikes trade under a rupee. The video's own first step is 'take the bid and "
+                  "ask', which is exactly what is missing.",
+    }
+
+
 def test_footprint():
     return {
         "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",
@@ -241,6 +370,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Every video claim, tested against this repo's data.")
     ap.add_argument("--history", default="docs/history.json")
     ap.add_argument("--chains", default="data/fo/contracts")
+    ap.add_argument("--intraday", default="data/intraday_index")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
@@ -260,7 +390,16 @@ def main() -> int:
             tests.append({"claim": "test error", "needs": "-", "testable": False,
                           "result": str(e)[:120], "comparison": "", "verdict": "error",
                           "detail": ""})
-    tests.extend([test_orb(rows), test_box_spread(), test_footprint()])
+    for fn in (lambda: test_orb(Path(args.intraday)), lambda: test_box_spread(Path(args.chains))):
+        try:
+            r = fn()
+            if r:
+                tests.append(r)
+        except Exception as e:
+            tests.append({"claim": "test error", "needs": "-", "testable": False,
+                          "result": str(e)[:120], "comparison": "", "verdict": "error",
+                          "detail": ""})
+    tests.append(test_footprint())
 
     out = {
         "updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

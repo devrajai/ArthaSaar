@@ -287,6 +287,9 @@ jobs:
         run: python scripts/fetch_watchlists.py || true
 
       # The VIX range is rebuilt with the history it reads, so tomorrow's band is never a day old.
+      - name: "7h4. Strategy lab (every claim tested)"
+        run: python scripts/strategy_lab.py --history docs/history.json --chains data/fo/contracts --out docs/strategy_lab.json || true
+
       - name: "7h3. VIX range (tomorrow and this week)"
         run: python scripts/vix_range.py --history docs/history.json --out docs/vix_range.json || true
 

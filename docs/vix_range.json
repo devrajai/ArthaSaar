@@ -1,0 +1,36 @@
+{
+ "as_of": "2026-12-02",
+ "nifty": 25670.0,
+ "vix": 16.09,
+ "daily": {
+  "low": 25409.82,
+  "high": 25930.18,
+  "pct": 1.01,
+  "formula": "VIX / sqrt(252)",
+  "low_365": 25453.81,
+  "high_365": 25886.19,
+  "note_365": "The videos use sqrt(365). That counts weekends as sessions and widens the band by about a fifth.",
+  "hit_pct": 79.0,
+  "sessions_tested": 2443,
+  "median_band_pct": 1.86,
+  "median_move_pct": 0.51,
+  "random_band_hit_pct": 47.6
+ },
+ "weekly": {
+  "low": 25097.23,
+  "high": 26242.77,
+  "pct": 2.23,
+  "formula": "VIX / sqrt(52)",
+  "hit_pct": 77.7,
+  "weeks_tested": 521,
+  "median_band_pct": 4.08,
+  "median_move_pct": 1.2,
+  "random_band_hit_pct": 47.4
+ },
+ "cautions": [
+  "A range is not a direction. This says where Nifty will probably close, not which way.",
+  "VIX is the market's own forecast of volatility, so the band is close to a definition rather than a discovery.",
+  "VIX systematically runs above realised movement - option buyers pay for more movement than usually occurs. That is why the band holds less often than a normal model implies.",
+  "No guarantee, and not a recommendation."
+ ]
+}

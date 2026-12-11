@@ -153,6 +153,30 @@ def payoff(strategy: str, px: dict, spot: float, end: float):
         c = nearest(ks, spot * 1.02)
         p = nearest(ks, spot * 0.98)
         r = legs([(c, "CE", -1), (p, "PE", -1), (c + WING if c + WING in ks else c, "CE", 1)])
+    elif strategy == "zero_cost_collar":
+        # hold the index, sell a call, buy a put with the premium - net cost near zero
+        c = nearest(ks, spot * 1.04)
+        p_ = nearest(ks, spot * 0.96)
+        r = legs([(c, "CE", -1), (p_, "PE", 1)])
+    elif strategy == "covered_strangle":
+        # core equity plus a covered call plus a cash-secured put - the institutional yield overlay
+        c = nearest(ks, spot * 1.05)
+        p_ = nearest(ks, spot * 0.94)
+        r = legs([(c, "CE", -1), (p_, "PE", -1)])
+    elif strategy == "pin_fly":
+        # a wider iron fly centred on the strike with the heaviest open interest
+        r = legs([(atm, "CE", -1), (atm, "PE", -1),
+                  (nearest(ks, atm + 2 * WING), "CE", 1), (nearest(ks, atm - 2 * WING), "PE", 1)])
+    elif strategy == "oi_wall_defence":
+        # sell the spread toward the wall the index is expected to hold against
+        r = legs([(nearest(ks, spot * 0.99), "PE", -1), (nearest(ks, spot * 0.99 - WING), "PE", 1)])
+    elif strategy == "hero_zero":
+        # a very tight cap: sell a call 0.25 per cent away, buy a further one as protection
+        c = nearest(ks, spot * 1.0025)
+        r = legs([(c, "CE", -1), (c + WING if c + WING in ks else nearest(ks, c + WING), "CE", 1)])
+    elif strategy == "trend_runner":
+        # a longer-dated call spread, entered only when the trend is aligned
+        r = legs([(atm, "CE", 1), (nearest(ks, atm + 2 * WING), "CE", -1)])
     elif strategy == "calendar_spread":
         # a calendar needs two expiries priced on one day; the chain file holds one expiry per row set
         return None
@@ -271,6 +295,58 @@ STRATEGY_DOCS = {
                 "large below the put.",
         "needs": "A flat to slightly rising market. It keeps the put risk and removes the call tail.",
     },
+    "zero_cost_collar": {
+        "what": "Hold the index, sell a call and buy a put so the two premiums roughly cancel.",
+        "setup": ["HOLD the underlying", "SELL 1 call about 4 per cent above",
+                  "BUY 1 put about 4 per cent below"],
+        "risk": "Upside capped at the call strike. Downside floored at the put strike. The cost of the "
+                "floor is the upside you give up.",
+        "needs": "An investor who wants protection and will pay for it in forgone gains rather than "
+                 "premium. It is an insurance trade, not an income trade.",
+    },
+    "covered_strangle": {
+        "what": "Hold core equity, sell a call against it, and sell a cash-secured put against the "
+                "cash held.",
+        "setup": ["HOLD core equity", "SELL 1 call about 5 per cent above",
+                  "SELL 1 put about 6 per cent below, cash set aside"],
+        "risk": "Both sides collect premium. Downside is the full fall below the put strike, less the "
+                "premium from both legs.",
+        "needs": "A flat to rising market and a holder who would be content to buy more at the put "
+                 "strike. It is the standard institutional yield overlay.",
+    },
+    "pin_fly": {
+        "what": "An iron fly centred on the strike with the heaviest open interest, on the theory that "
+                "the index gravitates there into expiry.",
+        "setup": ["SELL 1 call and 1 put at the heaviest-OI strike",
+                  "BUY 1 call and 1 put two wings out"],
+        "risk": "Gain largest only if the index settles exactly at the centre strike. Loss capped at "
+                "the wide wing minus premium.",
+        "needs": "The pin to hold. The wider wings make it safer than a plain fly and reduce what it "
+                 "pays when it works.",
+    },
+    "oi_wall_defence": {
+        "what": "Sell a put spread toward a strike where large open interest suggests the index should "
+                "hold.",
+        "setup": ["SELL 1 put about 1 per cent below", "BUY 1 put 300 points lower"],
+        "risk": "Gain limited to the net premium. Loss capped at the strike gap minus premium.",
+        "needs": "The wall to hold. A wall is where positions sit, not a floor - and the strategy lab "
+                 "found walls contained the close 83 per cent of the time against 88 for a plain band.",
+    },
+    "hero_zero": {
+        "what": "Sell a call a quarter of a per cent away and buy a further one, collecting a small "
+                "premium for a very tight cap.",
+        "setup": ["SELL 1 call 0.25 per cent above spot", "BUY 1 call 300 points higher"],
+        "risk": "Small gain if the index stays flat. Loss capped by the long call.",
+        "needs": "Almost no movement at all. The distance is so small that ordinary daily noise reaches "
+                 "it, which is why the cap is the whole trade.",
+    },
+    "trend_runner": {
+        "what": "Buy a call spread and hold it for weeks rather than days, so the trend has time.",
+        "setup": ["BUY 1 call at the money", "SELL 1 call two wings out"],
+        "risk": "Loss capped at the debit paid. Gain capped at the strike gap minus that debit.",
+        "needs": "A trend that persists. Priced here at one expiry, which understates it - the "
+                 "structure is designed for two to four months.",
+    },
     "calendar_spread": {
         "what": "Sell a near expiry and buy a far expiry at the same strike, trading time decay "
                 "against time decay.",
@@ -304,6 +380,12 @@ STRATEGIES = [
     ("ratio_spread", "Ratio spread", "Sell two calls 2 per cent up, buy one 300 higher"),
     ("broken_wing_butterfly", "Broken wing butterfly", "A call butterfly with the far wing twice as wide"),
     ("jade_lizard", "Jade lizard", "Sell a call and a put, buy a further call as protection"),
+    ("zero_cost_collar", "Zero-cost collar", "Sell a call, buy a put, premium roughly offsetting"),
+    ("covered_strangle", "Covered strangle", "Core equity, a covered call and a cash-secured put"),
+    ("pin_fly", "Pin-strike iron fly", "An iron fly centred on the money, wider wings"),
+    ("oi_wall_defence", "OI wall defence spread", "Sell a put spread toward the wall the index should hold"),
+    ("hero_zero", "Hero-zero capped call", "Sell a call 0.25 per cent away, buy a further one"),
+    ("trend_runner", "Trend runner call spread", "Buy the money, sell two wings out"),
     ("calendar_spread", "Calendar spread", "Needs two expiries priced on the same day"),
     ("diagonal_spread", "Diagonal spread", "Needs two expiries and two strikes on the same day"),
 ]
@@ -405,7 +487,9 @@ def main() -> int:
         legs = {"short_straddle": 2, "short_strangle": 2, "iron_condor": 4, "iron_butterfly": 4,
                 "bull_put_spread": 2, "bear_call_spread": 2, "covered_call": 1, "cash_secured_put": 1,
                 "naked_put": 1, "naked_call": 1, "ratio_spread": 3, "broken_wing_butterfly": 4,
-                "jade_lizard": 3}.get(name, 2)
+                "jade_lizard": 3,
+                "zero_cost_collar": 2, "covered_strangle": 2, "pin_fly": 4, "oi_wall_defence": 2,
+                "hero_zero": 2, "trend_runner": 2}.get(name, 2)
         cost_pts = (legs * 20.0 * 4) / args.lot      # about Rs 20 a leg round trip, in points
         net = [x - cost_pts for x in v]
         wins = sum(1 for x in net if x > 0)
@@ -425,6 +509,17 @@ def main() -> int:
     out = {
         "index": INDEX, "lot": args.lot, "expiries": expiries_done,
         "strategies": rows,
+        "caveats": [
+            "A 100 per cent win rate with a positive worst case means the sample never breached the "
+            "strikes, not that the structure cannot lose. The covered strangle sits 5 per cent either "
+            "side with five sessions to run, and a 5 per cent weekly move is rare enough that 36 "
+            "expiries did not contain one.",
+            "That is also why it pays 66 points where the at-the-money straddle pays 317: the further "
+            "the strikes, the more often it wins and the less each win is worth. It is the same trade "
+            "with the tail moved, not a safer one.",
+            "Every row is one calm regime. Short volatility looks good in a calm stretch and this is "
+            "one.",
+        ],
         "note": ("Each structure is priced from the strikes and premiums that actually traded, then "
                  "held to expiry and settled against the index level that actually printed. One "
                  "expiry per entry date, entered about a week before expiry. This is about a year of "

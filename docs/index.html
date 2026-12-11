@@ -2451,6 +2451,182 @@ async function renderFundData(main){
       + 'listed with the reason they cannot be scored rather than with an invented number.'));
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // BUILD YOUR OWN. Pick a symbol, choose an entry rule and its parameters, and see what it returned
+  // on 500 sessions of that symbol's own closes.
+  //
+  // WHAT IT IS HONEST ABOUT. Five hundred sessions is two years, not ten - the browser holds a
+  // compact series, not the full history. There are no costs beyond a flat charge per trade, no
+  // position sizing, and no stop. It is a way to see whether an idea has any shape at all before
+  // asking for the full test, which is what the precomputed grid is for.
+  //
+  // IT DOES NOT USE AN LLM AND DOES NOT CALL A SERVER. The arithmetic runs here, on data shipped with
+  // the page, so the answer is the same for everyone and can be checked.
+  // ---------------------------------------------------------------------------------------------
+  let BUILDER = null;
+  async function renderBuilder(main){
+    if (!BUILDER) {
+      try { BUILDER = await J('builder_series.json'); } catch (_) { return; }
+    }
+    if (!BUILDER || !BUILDER.series) return;
+    const syms = Object.keys(BUILDER.series).sort();
+
+    const wrap = document.createElement('div');
+    const row = (label, el) => {
+      const r = document.createElement('div');
+      r.style.cssText = 'display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap';
+      const l = document.createElement('div');
+      l.textContent = label;
+      l.style.cssText = 'flex:0 0 130px;font-size:12.5px;color:var(--dim)';
+      r.append(l, el);
+      return r;
+    };
+    const sel = (opts, val) => {
+      const s = document.createElement('select');
+      s.style.cssText = 'padding:6px 9px;border-radius:8px;font-size:13px;background:rgba(255,255,255,.06);'
+        + 'border:1px solid rgba(255,255,255,.14);color:inherit';
+      for (const o of opts) {
+        const op = document.createElement('option');
+        op.value = o[0]; op.textContent = o[1];
+        op.style.background = '#1a1f2b';
+        if (o[0] === val) op.selected = true;
+        s.append(op);
+      }
+      return s;
+    };
+    const num = (v, min, max) => {
+      const i = document.createElement('input');
+      i.type = 'number'; i.value = v; i.min = min; i.max = max;
+      i.style.cssText = 'width:78px;padding:6px 8px;border-radius:8px;font-size:13px;'
+        + 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:inherit';
+      return i;
+    };
+
+    const symIn = sel(syms.map(s => [s, s]), syms[0]);
+    const ruleIn = sel([
+      ['ma_cross', 'Moving average cross'],
+      ['breakout', 'Breakout above N-day high'],
+      ['rsi', 'RSI below N'],
+      ['momentum', 'Momentum over N days'],
+      ['gap', 'Gap up more than N%'],
+    ], 'ma_cross');
+    const p1 = num(20, 2, 200);
+    const p2 = num(100, 5, 250);
+    const holdIn = num(10, 1, 120);
+
+    wrap.append(row('Symbol', symIn), row('Rule', ruleIn),
+                row('Short period', p1), row('Long period', p2),
+                row('Hold, sessions', holdIn));
+
+    const run = document.createElement('button');
+    run.textContent = 'Run it';
+    run.style.cssText = 'margin:6px 0 0;padding:8px 18px;border-radius:9px;font-size:13px;'
+      + 'font-weight:600;background:#2f5bd7;color:#fff;border:0;cursor:pointer';
+    wrap.append(run);
+
+    const out = document.createElement('div');
+    out.style.cssText = 'margin-top:12px;font-size:13px;line-height:1.7';
+    wrap.append(out);
+
+    run.addEventListener('click', () => {
+      const s = symIn.value, rule = ruleIn.value;
+      const closes = BUILDER.series[s];
+      if (!closes || closes.length < 60) { out.textContent = 'Not enough history for that symbol.'; return; }
+      const a = Math.max(2, +p1.value), b = Math.max(3, +p2.value), hold = Math.max(1, +holdIn.value);
+
+      const ma = (arr, n, i) => {
+        if (i < n - 1) return null;
+        let t = 0; for (let k = i - n + 1; k <= i; k++) t += arr[k];
+        return t / n;
+      };
+      const rsiAt = (arr, n, i) => {
+        if (i < n) return null;
+        let up = 0, dn = 0;
+        for (let k = i - n + 1; k <= i; k++) {
+          const d = arr[k] - arr[k - 1];
+          if (d > 0) up += d; else dn -= d;
+        }
+        if (up + dn === 0) return 50;
+        return 100 * up / (up + dn);
+      };
+
+      const trades = [];
+      let i = Math.max(a, b) + 1;
+      while (i < closes.length - 1) {
+        let sig = false;
+        if (rule === 'ma_cross') {
+          const f = ma(closes, a, i), sl = ma(closes, b, i);
+          const fp = ma(closes, a, i - 1), sp = ma(closes, b, i - 1);
+          sig = f !== null && sl !== null && fp !== null && sp !== null && fp <= sp && f > sl;
+        } else if (rule === 'breakout') {
+          let hi = 0;
+          for (let k = i - a; k < i; k++) hi = Math.max(hi, closes[k]);
+          sig = closes[i] > hi;
+        } else if (rule === 'rsi') {
+          const r = rsiAt(closes, 14, i);
+          sig = r !== null && r < a;
+        } else if (rule === 'momentum') {
+          sig = closes[i] / closes[i - a] - 1 > 0;
+        } else if (rule === 'gap') {
+          sig = (closes[i] / closes[i - 1] - 1) * 100 > a / 10;
+        }
+        if (sig) {
+          const exit = Math.min(i + hold, closes.length - 1);
+          trades.push((closes[exit] / closes[i] - 1) * 100);
+          i = exit + 1;
+        } else {
+          i++;
+        }
+      }
+
+      out.innerHTML = '';
+      if (!trades.length) {
+        out.textContent = 'That rule produced no trades on this symbol over ' + closes.length
+          + ' sessions. Try a shorter period or a different rule.';
+        out.style.color = 'var(--dim)';
+        return;
+      }
+      out.style.color = '';
+      const cost = 0.17;
+      const gross = trades.reduce((x, y) => x + y, 0);
+      const net = gross - cost * trades.length;
+      const wins = trades.filter(t => t > 0).length;
+      const head = document.createElement('div');
+      head.style.cssText = 'font-weight:600;margin-bottom:4px';
+      head.textContent = trades.length + ' trades over ' + closes.length + ' sessions of ' + s;
+      out.append(head);
+      const lines = [
+        ['Won', wins + ' of ' + trades.length + ' (' + (wins / trades.length * 100).toFixed(0) + '%)'],
+        ['Average per trade', (gross / trades.length).toFixed(2) + '%'],
+        ['Sum of returns', (gross > 0 ? '+' : '') + gross.toFixed(1) + '%'],
+        ['After ' + cost + '% a trade', (net > 0 ? '+' : '') + net.toFixed(1) + '%'],
+        ['Best / worst', Math.max(...trades).toFixed(1) + '% / ' + Math.min(...trades).toFixed(1) + '%'],
+      ];
+      for (const [k, v] of lines) {
+        const l = document.createElement('div');
+        l.textContent = k + ': ' + v;
+        out.append(l);
+      }
+      const caveat = document.createElement('div');
+      caveat.style.cssText = 'margin-top:8px;font-size:12px;color:var(--dim);line-height:1.6';
+      caveat.textContent = 'Five hundred sessions is about two years, not ten. No stop, no position '
+        + 'sizing, and a flat charge per trade rather than the real one. A result here says whether '
+        + 'the idea has any shape; the precomputed grid and the strategy lab are where it gets the '
+        + 'full test.';
+      out.append(caveat);
+    });
+
+    const foot = document.createElement('div');
+    foot.style.cssText = 'margin-top:12px;font-size:12px;line-height:1.65;color:var(--dim)';
+    foot.textContent = syms.length + ' symbols, ' + BUILDER.n + ' sessions each. The arithmetic runs '
+      + 'in this page on data shipped with it, so the answer is the same for everyone. Nothing here '
+      + 'recommends a strategy.';
+    wrap.append(foot);
+
+    main.append(card('Build your own', 'entry rule x symbol', wrap,
+      'Choose a rule and its parameters, run it on that symbol\u2019s own closes, and see the trades.'));
+  }
+
 async function renderChannelClaims(main){
   let d=null;
   try { d = await J('channel_claims.json'); }
@@ -8012,7 +8188,7 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
-    else if (id === 'chclaims') { await renderStrategyLab(main); await renderStrategyTester(main); await renderTimeMachine(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
+    else if (id === 'chclaims') { await renderStrategyLab(main); await renderStrategyTester(main); await renderBuilder(main); await renderTimeMachine(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
     else if (id === 'fnoloss') await renderFnoLoss(main);
     else if (id === 'funddata') await renderFundData(main);
     else if (id === 'about') await renderAbout(main);

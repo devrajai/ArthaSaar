@@ -2173,6 +2173,63 @@ async function renderFundData(main){
       + 'period. Past sessions only.'));
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // THE STRATEGY LAB. Every claim from the videos, put through the same two questions: can this
+  // repo test it, and does the number beat something. A claim that cannot be tested is shown as
+  // untestable rather than left out - silence would read as either failure or success, and it is
+  // neither.
+  // ---------------------------------------------------------------------------------------------
+  async function renderStrategyLab(main){
+    let d = null;
+    try { d = await J('strategy_lab.json'); } catch (_) { return; }
+    if (!d || !d.tests) return;
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:12.5px;line-height:1.6;color:var(--dim);margin-bottom:10px';
+    head.textContent = d.summary.total + ' claims, ' + d.summary.tested + ' testable with this '
+      + 'repo\u2019s data, ' + d.summary.held_up + ' held up. History '
+      + d.history_from + ' to ' + d.history_to + '.';
+    box.append(head);
+
+    for (const t of d.tests) {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:10px 0;border-top:1px solid rgba(255,255,255,.08)';
+      const q = document.createElement('div');
+      q.style.cssText = 'font-size:13px;line-height:1.5;margin-bottom:4px';
+      q.textContent = t.claim;
+      const badge = document.createElement('span');
+      badge.style.cssText = 'font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;'
+        + 'padding:1px 6px;border-radius:4px;margin-right:6px;'
+        + (t.testable ? 'background:rgba(61,220,132,.16);color:#3ddc84'
+                      : 'background:rgba(255,255,255,.08);color:var(--dim)');
+      badge.textContent = t.testable ? t.verdict : 'not testable';
+      q.prepend(badge);
+      row.append(q);
+      const r = document.createElement('div');
+      r.style.cssText = 'font-size:12.5px;line-height:1.6;color:var(--dim)';
+      r.textContent = t.testable ? t.result : t.detail;
+      row.append(r);
+      if (t.testable && t.comparison) {
+        const c = document.createElement('div');
+        c.style.cssText = 'font-size:12.5px;line-height:1.6;margin-top:2px';
+        c.textContent = 'Compared with: ' + t.comparison;
+        row.append(c);
+      }
+      box.append(row);
+    }
+
+    const foot = document.createElement('div');
+    foot.style.cssText = 'margin-top:12px;font-size:12px;line-height:1.65;color:var(--dim)';
+    foot.textContent = 'A claim that was not tested is not a claim that passed. Where the data cannot '
+      + 'support a test, the card says so instead of guessing. Nothing here recommends a strategy.';
+    box.append(foot);
+
+    main.append(card('Strategy lab', 'claims tested', box,
+      'Every claim is put to the same test: does the number beat a base rate, a random band of the '
+      + 'same width, or the costs of trading it.'));
+  }
+
 async function renderChannelClaims(main){
   let d=null;
   try { d = await J('channel_claims.json'); }
@@ -7673,7 +7730,7 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
-    else if (id === 'chclaims') { await renderYouTubeBrain(main); await renderChannelClaims(main); }
+    else if (id === 'chclaims') { await renderStrategyLab(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
     else if (id === 'fnoloss') await renderFnoLoss(main);
     else if (id === 'funddata') await renderFundData(main);
     else if (id === 'about') await renderAbout(main);

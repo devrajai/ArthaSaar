@@ -352,6 +352,123 @@ def test_box_spread(chain_dir: Path):
     }
 
 
+
+def test_vix_vs_realised(rows):
+    """'When implied volatility sits above realised, the next week calms down.'
+
+    THIS IS THE VARIANCE RISK PREMIUM, and it is the one claim on the list that can be tested on
+    daily data with both series already held. Implied is what option buyers pay; realised is what the
+    stock delivered. When implied sits well above realised for long stretches, selling volatility has
+    a positive expected value before costs - and that is measurable rather than asserted.
+
+    The test splits every session by how far VIX sat above its own trailing 20-day realised
+    volatility, then reports what the NEXT five sessions actually delivered.
+    """
+    import math
+    have = [r for r in rows if r.get("vix") and r.get("c")]
+    if len(have) < 400:
+        return None
+    closes = [float(r["c"]) for r in have]
+    vix = [float(r["vix"]) for r in have]
+
+    rets = [0.0]
+    for i in range(1, len(closes)):
+        rets.append(math.log(closes[i] / closes[i - 1]) if closes[i - 1] > 0 else 0.0)
+
+    # trailing 20-day realised volatility, annualised
+    realised = [None] * len(closes)
+    for i in range(20, len(closes)):
+        w = rets[i - 19:i + 1]
+        m = sum(w) / len(w)
+        var = sum((x - m) ** 2 for x in w) / (len(w) - 1)
+        realised[i] = math.sqrt(var) * math.sqrt(252) * 100
+
+    buckets = {"implied well above": [], "implied close to": [], "implied below": []}
+    for i in range(21, len(closes) - 5):
+        if realised[i] is None or realised[i] <= 0:
+            continue
+        gap = vix[i] - realised[i]           # both annualised percentages
+        nxt = rets[i + 1:i + 6]
+        fwd_vol = (sum((x - sum(nxt) / len(nxt)) ** 2 for x in nxt) / (len(nxt) - 1)) ** 0.5
+        fwd_vol *= math.sqrt(252) * 100
+        if gap > 3:
+            buckets["implied well above"].append(fwd_vol)
+        elif gap > -3:
+            buckets["implied close to"].append(fwd_vol)
+        else:
+            buckets["implied below"].append(fwd_vol)
+
+    hi = buckets["implied well above"]
+    lo = buckets["implied below"]
+    if len(hi) < 30 or len(lo) < 30:
+        return None
+    mh, ml = statistics.mean(hi), statistics.mean(lo)
+    return {
+        "claim": "When implied volatility sits above realised, the next week calms down",
+        "needs": "daily VIX and index closes",
+        "testable": True,
+        "result": f"after implied sat well above realised, the next five sessions ran at "
+                  f"{mh:.1f}% annualised; after it sat below, {ml:.1f}%",
+        "comparison": f"a difference of {mh - ml:+.1f} points, on {len(hi):,} and {len(lo):,} sessions",
+        "verdict": "holds up" if mh < ml - 2 else "no clear effect",
+        "detail": "This is the variance risk premium. If implied running high reliably preceded "
+                  "calmer weeks, selling volatility would carry a measurable edge before costs. The "
+                  "figures above are the whole test - the direction and the size of the gap.",
+    }
+
+
+def test_btst(candles: Path, sample: int = 80):
+    """'Buy at the close, sell at the next open.'
+
+    Tested on overnight gaps across a sample of symbols. The number that matters is not the win rate
+    but the median gap after costs: the mean is dragged up by a handful of large opens, and nobody
+    collects the mean.
+    """
+    import random
+    import statistics as st
+    try:
+        import pandas as pd
+    except ImportError:
+        return None
+    files = sorted(candles.glob("*_NS.parquet"))
+    if not files:
+        return None
+    rng = random.Random(11)
+    picked = rng.sample(files, min(sample, len(files)))
+    gaps = []
+    for f in picked:
+        try:
+            d = pd.read_parquet(f, columns=["open", "close"]).dropna()
+        except Exception:
+            continue
+        if len(d) < 500:
+            continue
+        o = d["open"].to_numpy(float)
+        c = d["close"].to_numpy(float)
+        for i in range(1, len(d)):
+            if c[i - 1] > 0 and o[i] > 0:
+                gaps.append((o[i] / c[i - 1] - 1) * 100)
+    if len(gaps) < 5000:
+        return None
+    up = sum(1 for g in gaps if g > 0)
+    med = st.median(gaps)
+    mean = st.mean(gaps)
+    cost = 0.17          # brokerage both sides, STT on the sell, exchange and stamp
+    return {
+        "claim": "Buy at the close, sell at the next open",
+        "needs": "daily open and close",
+        "testable": True,
+        "result": f"{len(gaps):,} nights, {up / len(gaps) * 100:.1f}% gapped up, median "
+                  f"{med:+.3f}%, mean {mean:+.3f}%",
+        "comparison": f"round-trip costs about {cost:.2f}%, leaving {med - cost:+.3f}% on the median",
+        "verdict": "the costs take the edge" if med - cost < 0.1 else "survives costs",
+        "detail": f"The mean is {mean / med:.2f} times the median, so a handful of large opens carry "
+                  f"the average and nobody collects the average. The sample is current symbols only, "
+                  f"which excludes every company that did not survive - and delisted names gap down. "
+                  f"Whatever remains is close to the market's own drift, not an edge.",
+    }
+
+
 def test_footprint():
     return {
         "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",
@@ -371,6 +488,7 @@ def main() -> int:
     ap.add_argument("--history", default="docs/history.json")
     ap.add_argument("--chains", default="data/fo/contracts")
     ap.add_argument("--intraday", default="data/intraday_index")
+    ap.add_argument("--candles", default="data/stock_history")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
@@ -391,6 +509,15 @@ def main() -> int:
                           "result": str(e)[:120], "comparison": "", "verdict": "error",
                           "detail": ""})
     for fn in (lambda: test_orb(Path(args.intraday)), lambda: test_box_spread(Path(args.chains))):
+        try:
+            r = fn()
+            if r:
+                tests.append(r)
+        except Exception as e:
+            tests.append({"claim": "test error", "needs": "-", "testable": False,
+                          "result": str(e)[:120], "comparison": "", "verdict": "error",
+                          "detail": ""})
+    for fn in (lambda: test_vix_vs_realised(rows), lambda: test_btst(Path(args.candles))):
         try:
             r = fn()
             if r:

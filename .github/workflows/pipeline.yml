@@ -755,6 +755,9 @@ jobs:
       - name: "7ab3. Mutual fund alpha and beta"
         run: python scripts/build_mf_alpha.py --nav data/mf_nav/nav_history.parquet --out docs/mf_alpha.json || true
 
+      - name: "7aa4. Strategy tester grid"
+        run: python scripts/build_strategy_tester.py --candles data/stock_history --symbols 120 --null 6 --out docs/strategy_tester.json || true
+
       - name: "7aa3. Time Machine grid"
         run: python scripts/build_time_machine.py --candles data/stock_history --out docs/time_machine.json || true
 

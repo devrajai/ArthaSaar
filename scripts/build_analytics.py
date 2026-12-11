@@ -101,15 +101,21 @@ def build_futures(fo: pd.DataFrame) -> dict:
                 buildup = "Short covering"
             else:
                 buildup = "Long unwinding"
+        # THE FUTURES PRICE, WHICH WAS PARSED AND THEN THROWN AWAY. Without it the cash-futures
+        # basis cannot be computed, so cash-and-carry arbitrage cannot be tested: a gap needs both
+        # prices. It is one field already in the bhavcopy.
+        fpx = float(c) if pd.notna(c) else None
         stocks.append({"symbol": sym, "oi": None if pd.isna(oi) else int(oi),
                        "oi_chg": None if pd.isna(oic) else int(oic), "change_pct": chg,
-                       "oi_pct": oi_pct, "buildup": buildup})
+                       "oi_pct": oi_pct, "buildup": buildup, "fut_close": fpx})
     stocks.sort(key=lambda s: -(s["oi"] or 0))
 
     index_futures = []
     for sym, g in fo[fo["instrm_type"].isin(FUT_INDEX)].groupby("symbol"):
         oi = g["oi"].sum()
-        index_futures.append({"symbol": sym, "oi": None if pd.isna(oi) else int(oi)})
+        c = g["close"].iloc[-1] if "close" in g.columns else None
+        index_futures.append({"symbol": sym, "oi": None if pd.isna(oi) else int(oi),
+                              "fut_close": float(c) if c is not None and pd.notna(c) else None})
 
     pcr = {}
     opt = fo[fo["instrm_type"].isin(OPT_INDEX) & fo["symbol"].eq(INDEX_FOR_PCR)]

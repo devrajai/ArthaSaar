@@ -2126,6 +2126,53 @@ async function renderFundData(main){
       + 'which is usually a desk churning rather than an investor accumulating.'));
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // THE RANGE INDIA VIX IMPLIES. VIX is an annualised volatility, so dividing by the square root of
+  // the periods in a year gives the expected move over one period. This shows tomorrow's band and
+  // this week's, each with the share of past sessions it actually held.
+  //
+  // IT ALSO SHOWS THE RANDOM-BAND COMPARISON. A range that holds 79 per cent of the time means
+  // nothing if a band of the same width holds 78. This one holds 79 against 48, which is why it is
+  // published when most claims on this site are not.
+  // ---------------------------------------------------------------------------------------------
+  async function renderVixRange(main){
+    let d = null;
+    try { d = await J('vix_range.json'); } catch (_) { return; }
+    if (!d || !d.daily) return;
+    const tb = document.createElement('div');
+    tb.append(tiles([
+      ['Nifty', Number(d.nifty).toLocaleString('en-IN'), d.as_of],
+      ['India VIX', String(d.vix), 'annualised'],
+      ['Tomorrow', Number(d.daily.low).toLocaleString('en-IN') + ' to '
+        + Number(d.daily.high).toLocaleString('en-IN'), '\u00b1' + d.daily.pct + '%'],
+      ['This week', Number(d.weekly.low).toLocaleString('en-IN') + ' to '
+        + Number(d.weekly.high).toLocaleString('en-IN'), '\u00b1' + d.weekly.pct + '%']
+    ]));
+    const rows = document.createElement('div');
+    rows.style.cssText = 'margin-top:10px;font-size:13px;line-height:1.7';
+    const mk = (label, obj, unit) => {
+      const r = document.createElement('div');
+      r.style.cssText = 'padding:3px 0';
+      const held = obj.hit_pct;
+      const rnd = obj.random_band_hit_pct;
+      r.textContent = label + ': held on ' + held + '% of ' + obj[unit] + ' tested'
+        + (rnd != null ? ' \u2014 a random band of the same width held ' + rnd + '%' : '');
+      return r;
+    };
+    rows.append(mk('Tomorrow', d.daily, 'sessions_tested'));
+    rows.append(mk('This week', d.weekly, 'weeks_tested'));
+    tb.append(rows);
+    const foot = document.createElement('div');
+    foot.style.cssText = 'margin-top:10px;font-size:12px;line-height:1.65;color:var(--dim)';
+    foot.textContent = 'A range is not a direction. This says where Nifty will probably close, not '
+      + 'which way. VIX is the market\u2019s own volatility forecast, so the band is close to a '
+      + 'definition rather than a discovery. No guarantee, and not a recommendation.';
+    tb.append(foot);
+    main.append(card('The range VIX implies', 'formula and its record', tb,
+      'VIX divided by the square root of the periods in a year gives the expected move over one '
+      + 'period. Past sessions only.'));
+  }
+
 async function renderChannelClaims(main){
   let d=null;
   try { d = await J('channel_claims.json'); }
@@ -7605,7 +7652,7 @@ async function route(){
   main.innerHTML = '';
   try {
     if (id === 'overview') await renderOverview(main);
-    else if (id === 'market') await renderMarket(main);
+    else if (id === 'market') { await renderVixRange(main); await renderMarket(main); }
     else if (id === 'sectors') await renderSectors(main);
     else if (id === 'stocks') await renderStocks(main);
     else if (id === 'compare') await renderCompare(main);

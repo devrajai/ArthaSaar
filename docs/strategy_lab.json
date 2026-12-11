@@ -1,0 +1,68 @@
+{
+ "updated": "2026-12-11T16:18:00Z",
+ "history_from": "2016-12-09",
+ "history_to": "2026-12-09",
+ "tests": [
+  {
+   "claim": "Nifty rises in December, called the Santa Rally",
+   "needs": "daily index closes",
+   "testable": true,
+   "result": "December closed up 5 of 9 years (56%), average +1.77%",
+   "comparison": "every other month closed up 62 of 109 (57%), average +1.01%",
+   "verdict": "true but not special",
+   "detail": "December is close to the base rate for any month. A pattern that applies to most months describes the market, not an edge."
+  },
+  {
+   "claim": "VIX divided by the square root of the periods in a year contains the close",
+   "needs": "daily VIX and index closes",
+   "testable": true,
+   "result": "tomorrow's band held on 1929/2443 sessions (79%), the week's on 368/488 weeks (75%)",
+   "comparison": "a random band of the same width held 1%",
+   "verdict": "holds up",
+   "detail": "VIX is the market's own forecast of the range, so the band is close to a definition rather than a pattern found in past prices. That is why it clears the comparison the other claims fail."
+  },
+  {
+   "claim": "Nifty closes between the highest call OI strike and the highest put OI strike",
+   "needs": "daily option chain with open interest per strike",
+   "testable": true,
+   "result": "closed inside the walls on 43 of 52 expiries (83%)",
+   "comparison": "a band of the same width, centred on spot, held 88%",
+   "verdict": "no better than a wide band",
+   "detail": "The walls are a median 5.4% of spot wide while the median move is 1.05%. A band that wide contains almost anything, so the percentage measures the width, not the forecast."
+  },
+  {
+   "claim": "Buy the break of the first 9:15-9:30 candle, stop the other side, exit at 15:15",
+   "needs": "intraday bars at minute resolution, plus per-trade costs",
+   "testable": false,
+   "result": "not tested here",
+   "comparison": "the video itself reports 245 trades, 46% win, +1,246 points gross, and minus Rs 1,07,000 after about Rs 771 of charges per trade",
+   "verdict": "cannot test - and the video's own arithmetic already kills it",
+   "detail": "Gross was 5.1 points a trade against 11.9 points of cost. Break-even needed 2,908 points; it made 1,246. This repo holds daily bars, so the claim cannot be reproduced, but the published numbers are enough to see it lose."
+  },
+  {
+   "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
+   "needs": "live bid and ask on four legs of the same strike pair, captured at one instant",
+   "testable": false,
+   "result": "not tested here",
+   "comparison": "computed from end-of-day last-traded prices it returned absurd figures - a median of 317% annualised and a best case of 162,898%",
+   "verdict": "cannot test - the data cannot support it",
+   "detail": "A box needs four prices from the same moment. This repo stores one last-traded price per contract per day, and deep strikes trade at under a rupee, so a box built from them prices nothing. The video's own first step is 'take the bid and ask', which is exactly what is missing."
+  },
+  {
+   "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",
+   "needs": "trade-by-trade data with the aggressor side marked",
+   "testable": false,
+   "result": "not tested here",
+   "comparison": "none possible",
+   "verdict": "cannot test - the data does not exist in this repo",
+   "detail": "Daily bars carry one volume figure per day. Splitting it into buying and selling at each price cannot be recovered from that. The reading is accurate; the trading claim is untested and NSE sells the data that would test it."
+  }
+ ],
+ "summary": {
+  "total": 6,
+  "tested": 3,
+  "held_up": 1,
+  "failed": 2
+ },
+ "note": "Each claim is tested with the data this repo holds, and published as untestable when it cannot be. A claim that was not tested is not a claim that passed."
+}

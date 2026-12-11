@@ -746,6 +746,15 @@ jobs:
 
       # Record today's signals and score any that have matured. Both are || true: a ledger that
       # cannot be written must never stop the pairs themselves from publishing.
+      # AMFI NAV history, then alpha and beta from it. The history endpoint returns the whole period
+      # in one call, so this does not need to accumulate day by day - but it is || true because a
+      # blocked endpoint must not stop the rest of the run.
+      - name: "7ab2. Mutual fund NAV history"
+        run: python scripts/fetch_mf_nav.py --from 2016-01-01 --out data/mf_nav || true
+
+      - name: "7ab3. Mutual fund alpha and beta"
+        run: python scripts/build_mf_alpha.py --nav data/mf_nav/nav_history.parquet --out docs/mf_alpha.json || true
+
       - name: "7aa3. Time Machine grid"
         run: python scripts/build_time_machine.py --candles data/stock_history --out docs/time_machine.json || true
 

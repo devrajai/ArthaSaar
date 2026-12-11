@@ -96,6 +96,7 @@ def main() -> int:
     ap.add_argument("--client", default="")
     ap.add_argument("--symbol", default="")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--write", default="", help="Write a compact JSON for the site")
     args = ap.parse_args()
 
     p = Path(args.file)
@@ -126,6 +127,33 @@ def main() -> int:
         if not agg:
             print(f"no client matching {args.client!r}")
             return 0
+
+    if args.write:
+        # A compact file for the site: net buyers and sellers, the stocks behind each, and the date
+        # the deals belong to. Values in crore because that is the unit the page shows.
+        # SORTED THE RIGHT WAY ROUND. The key was -net, which puts the most negative first, so the
+        # "buyers" list began with the biggest seller and the slice took the smallest values. Sort
+        # on net descending for buyers and ascending for sellers, and take the head of each.
+        top_b = sorted([a for a in agg if a["net"] > 0], key=lambda a: a["net"], reverse=True)[:15]
+        top_s = sorted([a for a in agg if a["net"] < 0], key=lambda a: a["net"])[:15]
+        payload = {
+            "updated": d.get("updated"),
+            "deals": len(rows),
+            "buyers": [{"client": a["client"], "net_cr": round(a["net"] / 1e7, 2),
+                        "stocks": [str(x[0]) for x in a["bought"][:5]],
+                        "both_sides": a["both_sides"]} for a in top_b],
+            "sellers": [{"client": a["client"], "net_cr": round(a["net"] / 1e7, 2),
+                         "stocks": [str(x[0]) for x in a["sold"][:5]],
+                         "both_sides": a["both_sides"]} for a in top_s],
+            "note": "Bulk and block deals from the exchanges, grouped by client. A big buyer is not "
+                    "a reason to buy - a fund can be wrong, hedging, or an index fund rebalancing.",
+        }
+        out = Path(args.write)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+        print(f"wrote {out} ({out.stat().st_size} bytes): "
+              f"{len(payload['buyers'])} buyers, {len(payload['sellers'])} sellers")
+        return 0
 
     if args.json:
         print(json.dumps(agg[: args.top], indent=2, default=str))

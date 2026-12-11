@@ -289,6 +289,11 @@ jobs:
       - name: "7i9. Bulk and block deals"
         run: python scripts/fetch_deals.py || true
 
+      # Grouped by client, immediately after the deals are fetched, so the site shows who has been
+      # buying rather than only the individual trades. Writes docs/money_flow.json - about 3 KB.
+      - name: "7i9b. Who has been buying (money flow)"
+        run: python scripts/follow_the_money.py --write docs/money_flow.json || true
+
       - name: "7i10. Insider and promoter trades (PIT, SAST)"
         run: python scripts/fetch_insider.py || true
 

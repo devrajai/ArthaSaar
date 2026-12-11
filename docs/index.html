@@ -7403,6 +7403,67 @@ applyLevel();
           src: 'Price from data.json, the last published session.'
         };
       }
+      // ---------------------------------------------------------------------------------------
+      // "WHAT IS TOMORROW'S PREDICTION?" - answered with what the engine actually holds, in order of
+      // how much each thing is worth.
+      //
+      // THE ORDER IS THE ANSWER. The VIX range comes first because it is the only claim on this site
+      // that beat its own comparison. The astrology record comes second, with its sample size. The
+      // strategy lab comes last, because most of what it tested did not hold up. A reader asking for
+      // a prediction gets a ranked set of readings rather than whichever one is most confident.
+      // ---------------------------------------------------------------------------------------
+      if (/\b(prediction|predict|tomorrow|kal ka|kal market|bhavishya|forecast for tomorrow|what will happen)\b/.test(lower)) {
+        const parts = [];
+        try {
+          const v = await J('vix_range.json');
+          if (v && v.daily) {
+            parts.push('**The range VIX implies** — not a direction\n'
+              + 'Tomorrow: ' + Number(v.daily.low).toLocaleString('en-IN') + ' to '
+              + Number(v.daily.high).toLocaleString('en-IN') + ' (±' + v.daily.pct + '%)\n'
+              + 'This week: ' + Number(v.weekly.low).toLocaleString('en-IN') + ' to '
+              + Number(v.weekly.high).toLocaleString('en-IN') + ' (±' + v.weekly.pct + '%)\n'
+              + 'It held on ' + v.daily.hit_pct + '% of ' + Number(v.daily.sessions_tested).toLocaleString('en-IN')
+              + ' sessions. A random band this wide held ' + v.daily.random_band_hit_pct + '%.');
+          }
+        } catch (_) {}
+        try {
+          const a = await J('astro_predictions.json');
+          if (a && a.count) {
+            const wd = a.with_direction || 0;
+            parts.push('**The astrologer channel** — ' + a.count + ' predictions collected, '
+              + (wd ? a.right + ' of ' + wd + ' dated calls right (' + a.hit_pct + '%). Too few to be a track record.'
+                     : 'none with a stated market direction yet. Most videos list sectors only, and a sector list is not an index call.'));
+          }
+        } catch (_) {}
+        try {
+          const s = await J('strategy_lab.json');
+          if (s && s.summary) {
+            const held = (s.tests || []).filter(t => t.verdict === 'holds up');
+            parts.push('**What survived testing** — ' + s.summary.tested + ' claims tested, '
+              + s.summary.held_up + ' held up'
+              + (held.length ? ': ' + held.map(t => t.claim).join('; ') : '.'));
+          }
+        } catch (_) {}
+        try {
+          const pb = await J('pair_backtest.json');
+          if (pb) {
+            parts.push('**Pairs over ten years** — ' + pb.win_pct + '% win across '
+              + Number(pb.crossings).toLocaleString('en-IN') + ' crossings, median '
+              + (pb.median_pnl_pct > 0 ? '+' : '') + pb.median_pnl_pct + '%. A coin flip, and the mean '
+              + 'moved instead of the spread in '
+              + (((pb.why || {})['the mean moved to the ratio'] || {}).pct || '-') + '% of them.');
+          }
+        } catch (_) {}
+        if (parts.length) {
+          parts.push('None of this is a call, a target or advice. The first item is the only one here '
+            + 'that beat its own comparison; the rest are published because they are measured, not '
+            + 'because they work.');
+          return { text: parts.join('\n\n'),
+                   src: 'From vix_range.json, astro_predictions.json, strategy_lab.json and '
+                     + 'pair_backtest.json — the same files the site shows.' };
+        }
+      }
+
       // a forecast for a NAMED STOCK, from the compact all-symbol file
       if (/\b(forecast|forecasted|prediction|target|outlook|projected)\b/.test(lower)) {
         try {

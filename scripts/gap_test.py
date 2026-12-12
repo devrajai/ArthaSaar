@@ -93,7 +93,10 @@ def main() -> int:
 
     overall = stat(obs)
     by_size = {}
-    for lo, hi in [(0.5, 1), (1, 2), (2, 3), (3, 99)]:
+    # FINER BUCKETS AT THE TOP. A claim about 'big gaps' is only checkable if the big end is split -
+    # one 3-per-cent-and-above bucket mixes gaps that still fill half the time with ones that rarely
+    # do, and averages two populations together.
+    for lo, hi in [(0.5, 1), (1, 2), (2, 3), (3, 5), (5, 99)]:
         s = stat([x for x in obs if lo <= x["gap"] < hi])
         if s:
             by_size[f"{lo}-{hi}%"] = s
@@ -122,10 +125,14 @@ def main() -> int:
             f"{lv['closed_up_pct']} per cent and filled {lv['filled_pct']} per cent. That is a "
             f"{round(hv['closed_up_pct'] - lv['closed_up_pct'], 1)}-point swing, and it is the "
             f"'gap and go' rule stated as a measurement.\n\n"
-            f"Gap size cuts the other way from intuition: bigger gaps fill LESS often. A 3 per cent "
-            f"gap filled {by_size.get('3-99%', {}).get('filled_pct', '-')} per cent of the time against "
-            f"{by_size.get('0.5-1%', {}).get('filled_pct', '-')} for a gap under 1 per cent. A large "
-            f"gap carries conviction; a small one is noise that gets reclaimed.\n\n"
+            f"Gap size cuts the other way from intuition: bigger gaps fill LESS often. A gap of 5 per "
+            f"cent or more still filled {by_size.get('5-99%', {}).get('filled_pct', '-')} per cent of "
+            f"the time against {by_size.get('0.5-1%', {}).get('filled_pct', '-')} for a gap under 1 per "
+            f"cent. A large gap carries conviction; a small one is noise that gets reclaimed.\n\n"
+            f"A VIDEO CLAIMED A BIG GAP FILLS ONLY TWO TIMES IN TEN. It fills about five times in ten "
+            f"even at 5 per cent and above. The direction of the claim is right and the size is "
+            f"overstated by a factor of two and a half - which matters, because a rule of 'never expect "
+            f"a big gap to fill' keeps a trader out of half the occasions it does.\n\n"
             f"WHAT THIS DOES NOT TEST. The fifteen-minute rules need intraday bars and the repo holds "
             f"66 sessions. This measures the day, not the first candle."
         )

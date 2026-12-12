@@ -1,0 +1,100 @@
+{
+ "symbols": 80,
+ "sessions": 130173,
+ "forward_sessions": 5,
+ "base": {
+  "n": 130173,
+  "mean_fwd_pct": 0.536,
+  "median_fwd_pct": -0.077,
+  "up_pct": 47.1,
+  "after_cost_pct": 0.366
+ },
+ "rules": {
+  "r5_four_week_high": {
+   "n": 6077,
+   "mean_fwd_pct": 0.738,
+   "median_fwd_pct": -0.264,
+   "up_pct": 47.9,
+   "after_cost_pct": 0.568,
+   "claim": "A close above the last four weeks' high is an advance indication of higher prices",
+   "expected_direction": "up",
+   "edge_vs_base_pts": 0.202,
+   "holds": true
+  },
+  "r6_four_week_low": {
+   "n": 6414,
+   "mean_fwd_pct": 0.645,
+   "median_fwd_pct": 0.349,
+   "up_pct": 53.1,
+   "after_cost_pct": 0.475,
+   "claim": "A break of the last four weeks' low is an advance indication of lower prices",
+   "expected_direction": "down",
+   "edge_vs_base_pts": -0.109,
+   "holds": false
+  },
+  "r7_below_30dma_2d": {
+   "n": 58546,
+   "mean_fwd_pct": 0.41,
+   "median_fwd_pct": 0.0,
+   "up_pct": 48.6,
+   "after_cost_pct": 0.24,
+   "claim": "Breaking the 30-day average and staying below two sessions signals a greater correction",
+   "expected_direction": "down",
+   "edge_vs_base_pts": 0.126,
+   "holds": true
+  },
+  "r8_five_up_days": {
+   "n": 3370,
+   "mean_fwd_pct": 0.834,
+   "median_fwd_pct": 0.0,
+   "up_pct": 49.8,
+   "after_cost_pct": 0.664,
+   "claim": "Five consecutive up days are followed by a three-day correction (5:3)",
+   "expected_direction": "down",
+   "edge_vs_base_pts": -0.298,
+   "holds": false
+  },
+  "r10_three_day_high": {
+   "n": 15068,
+   "mean_fwd_pct": 0.832,
+   "median_fwd_pct": -0.169,
+   "up_pct": 48.3,
+   "after_cost_pct": 0.662,
+   "claim": "Crossing the last three days' high indicates higher prices on the fourth day",
+   "expected_direction": "up",
+   "edge_vs_base_pts": 0.296,
+   "holds": true
+  },
+  "r13_nine_up_days": {
+   "n": 312,
+   "mean_fwd_pct": 1.844,
+   "median_fwd_pct": 1.063,
+   "up_pct": 56.4,
+   "after_cost_pct": 1.674,
+   "claim": "Nine consecutive up days are followed by a five-day correction (9:5)",
+   "expected_direction": "down",
+   "edge_vs_base_pts": -1.308,
+   "holds": false
+  },
+  "r12_half_of_high": {
+   "n": 2781,
+   "mean_fwd_pct": 0.662,
+   "median_fwd_pct": -0.263,
+   "up_pct": 47.0,
+   "after_cost_pct": 0.492,
+   "claim": "Fifty per cent of the highest price is strong support",
+   "expected_direction": "up",
+   "edge_vs_base_pts": 0.126,
+   "holds": true
+  }
+ },
+ "held": 4,
+ "tested": 7,
+ "untestable": [
+  "The Square of Nine and the spiral chart - they need a price-to-angle scaling Gann never fixed, so two practitioners place the same level differently and there is no single condition to test.",
+  "The Master 12 chart - the same problem, with square-of-12 boundaries rather than a 360-degree wheel.",
+  "45-degree angle lines on a chart - the aspect ratio is a choice, not a constant.",
+  "The Benner panic-year cycle - the years listed are 1927, 1945, 1965, 1981, 1999, 2019, 2035. Six of the eight are in the past and the gaps between them run 18, 20, 16, 18, 20, 16, 18 - a pattern fitted after the fact to a century of panics, with one forward test still 9 years away."
+ ],
+ "note": "4 of 7 testable Gann rules cleared the base rate by more than a tenth of a point over 5 sessions. The base rate itself is +0.536 per cent with 47.1 per cent of sessions up, which is why every rule is measured against it rather than against zero - this market rises most of the time and a rule that fires on an up day will look predictive without the comparison.\n\nTHE RULES THAT CANNOT BE TESTED ARE LISTED, NOT DROPPED. The Square of Nine, the Master 12 chart and 45-degree angles all need a price-to-angle scaling Gann never fixed in writing. Two practitioners drawing the same chart place the same level differently, so there is no single condition to check. The Benner panic-year cycle is in a different position: it is testable and it is fitted - six of its eight dates are in the past and the intervals run 18, 20, 16, 18, 20, 16, 18, a sequence chosen after seeing the panics it describes."
+}

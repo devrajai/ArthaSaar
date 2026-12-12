@@ -1,0 +1,33 @@
+{
+ "contract_day_pairs": 141817,
+ "flat_days": 22495,
+ "up_days": 42752,
+ "decay_on_flat_days": {
+  "deep in the money": {
+   "n": 6883,
+   "median_change_pct": 0.0
+  },
+  "in the money": {
+   "n": 2896,
+   "median_change_pct": -1.0
+  },
+  "at the money": {
+   "n": 1319,
+   "median_change_pct": -3.9
+  },
+  "out of the money": {
+   "n": 3038,
+   "median_change_pct": -7.5
+  },
+  "far out of the money": {
+   "n": 8359,
+   "median_change_pct": -10.6
+  }
+ },
+ "atm_calls_on_up_days": {
+  "n": 4365,
+  "median_change_pct": 23.9,
+  "fell_pct": 3.1
+ },
+ "note": "THETA IS REAL AND ORDERLY. On days the index moved less than 0.15 per cent, an at-the-money call lost a median -3.9 per cent and a far out-of-the-money one lost -10.6 per cent, while deep in-the-money calls lost 0.0. The further from the money, the faster it melts - which is the claim's first rule, measured.\n\nTHE BETRAYAL IS REAL BUT RARE. On days the index rose more than 0.5 per cent, an at-the-money call gained a median 23.9 per cent and only 3.1 per cent actually fell. The video calls it 'the biggest betrayal'; it happens about once in thirty-two such days. What is common is the slow bleed on days the index does nothing, and that is theta rather than a paradox.\n\nWHAT THIS CANNOT SEPARATE. The decay figures mix theta with any drift in implied volatility, because no IV series is stored and no event calendar is held. IV crush around results is therefore described by the video and not measured here."
+}

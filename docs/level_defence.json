@@ -1,0 +1,39 @@
+{
+ "symbols": 80,
+ "observations": 128837,
+ "lookback": 60,
+ "tolerance_pct": 0.5,
+ "forward_sessions": 5,
+ "base_break_pct": 14.3,
+ "by_touches": {
+  "1-2": {
+   "n": 89322,
+   "broke_pct": 13.7
+  },
+  "2-4": {
+   "n": 33269,
+   "broke_pct": 16.3
+  },
+  "4-7": {
+   "n": 4108,
+   "broke_pct": 16.2
+  },
+  "7 or more": {
+   "n": 2138,
+   "broke_pct": 4.2
+  }
+ },
+ "post_break": {
+  "strongly_defended": {
+   "n": 90,
+   "median_pct": 4.48,
+   "mean_pct": 204.01
+  },
+  "lightly_tested": {
+   "n": 16317,
+   "median_pct": 0.17,
+   "mean_pct": 1.62
+  }
+ },
+ "note": "BOTH HALVES OF THE CLAIM HOLD, AND THE SELECTION PROBLEM EXPLAINS PART OF IT.\n\nLevels touched seven or more times broke within 5 sessions 4.2 per cent of the time, against a base rate of 14.3 per cent. That is the wall the video describes.\n\nWhen a well-defended level did break, the following 5 sessions moved a median +4.48 per cent, against +0.17 for a level touched once or twice. That is the rapid move, and the gap is large.\n\nTHE MEAN IS NOT USABLE AND IS SHOWN ONLY TO BE DISCOUNTED. It reads +204 per cent, dragged by one stock that ran several hundred per cent after a break. The median is the honest figure and the mean is a warning about how easily a handful of observations distort a small bucket - 90 cases.\n\nWHAT THIS CANNOT DISTINGUISH. A level touched seven times in sixty sessions is, by construction, one price has failed to clear seven times. Its low break rate may be the persistence of that failure rather than a hidden buyer defending it. The result is consistent with iceberg orders and does not prove them; the order-by-order data that would separate the two is not held."
+}

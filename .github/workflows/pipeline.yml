@@ -752,6 +752,14 @@ jobs:
       - name: "7ab2. Mutual fund NAV history"
         run: python scripts/fetch_mf_nav.py --from 2016-01-01 --out data/mf_nav || true
 
+      # Participant-wise OI: one session a day, appended. The archive is reachable where the main
+      # NSE API is not - the API returns 403, the archives server returns 200.
+      - name: "7ab5. Participant open interest"
+        run: python scripts/fetch_participant_oi.py --days 7 --out data/nse || true
+
+      - name: "7ab6. Participant OI test"
+        run: python scripts/participant_oi_test.py --oi data/nse/participant_oi.parquet --history docs/history.json --out docs/participant_oi_test.json || true
+
       - name: "7ab4. FII/DII cash-flow test"
         run: python scripts/fii_dii_test.py --fii docs/fii_dii.json --history docs/history.json --out docs/fii_dii_test.json || true
 

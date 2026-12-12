@@ -57,6 +57,11 @@ MARKET_LEVEL = [
               "strong possibility of losses", "possibility of losses", "market will fall",
               "market will crash", "market is going to fall", "avoid the market",
               "trade very carefully", "invest very cautiously", "market looks weak", "full red",
+              # 'stable and then moving downwards' is a direction stated in words the table did not
+              # carry. The first transcript after this audit used exactly that phrasing and the parser
+              # returned nothing - a down call read as no call.
+              "moving downwards", "move downwards", "drifting down", "leaning downwards",
+              "slowly downwards", "gradually downwards",
               "it's a bloodbath", "its a bloodbath", "is a bloodbath", "bloodbath",
               "this day is quite sluggish", "day is sluggish", "quite sluggish"]),
     ("flat", ["stay around the same", "remain the same", "stay the same", "same as it was",
@@ -175,6 +180,26 @@ def read_transcript(video_id: str) -> str:
     return ""
 
 
+TIMESTAMP = re.compile(r"\b\d{1,2}:\d{2}:\d{2}\.\d{3}\b")
+
+
+def clean_text(raw: str) -> str:
+    """Lowercase, strip transcript furniture, and collapse whitespace.
+
+    A TACTIQ EXPORT PUTS A TIMESTAMP AT THE START OF EVERY LINE, so a sentence that wraps arrives as
+    'stable and then moving\n00:00:13.627 downwards'. Collapsing whitespace alone does not help - the
+    timestamp sits between the two halves of the phrase and every multi-word entry in the table below
+    silently failed to match. The first transcript added after this audit stated a down call in
+    exactly that shape and the parser read it as no call at all.
+
+    Header lines beginning with a hash are the tool's own furniture and are dropped with them.
+    """
+    t = str(raw or "").lower()
+    t = TIMESTAMP.sub(" ", t)
+    t = "\n".join(ln for ln in t.splitlines() if not ln.lstrip().startswith("#"))
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def parse_direction(title: str, description: str = ""):
     """Title first, then the description.
 
@@ -187,7 +212,12 @@ def parse_direction(title: str, description: str = ""):
     # video says "everything looks red... strong possibility of losses" and also "cement is a bit
     # positive". Reading the sector word first scored that a bullish call. What the video says about
     # the whole market outranks anything it says about one sector.
-    text = " " + str(title or "").lower() + " " + str(description or "").lower() + " "
+    # WHITESPACE IS COLLAPSED BEFORE MATCHING, AND THAT IS NOT COSMETIC. A tactiq transcript wraps
+    # its lines at about thirty-five characters, so "stable and then moving downwards" arrives as
+    # "moving" at the end of one line and "downwards" at the start of the next. Every multi-word
+    # phrase in the table below silently failed to match such a transcript - a stated down call was
+    # read as no call at all.
+    text = " " + clean_text(str(title or "") + " " + str(description or "")) + " "
 
     def negated(word: str) -> bool:
         i = text.find(word)
@@ -206,7 +236,7 @@ def parse_direction(title: str, description: str = ""):
     # NEGATION. "Don't buy today, but keep it on hold" is not a buy call, and a plain substring
     # match scored it as one. The guard above applies to market phrases and to the sector list below.
 
-    low = " " + str(title or "").lower() + " "
+    low = " " + clean_text(str(title or "")) + " "
     for name, words in DIRECTION:
         for w in words:
             if w in low:

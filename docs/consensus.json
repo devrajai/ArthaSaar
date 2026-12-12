@@ -1,0 +1,125 @@
+{
+ "angles": [
+  {
+   "key": "vix_band",
+   "kind": "range",
+   "label": "VIX expected range",
+   "reading": "25,410 to 25,930 tomorrow, 25,097 to 26,243 this week",
+   "measured": "held on 79.0% of 2,443 sessions",
+   "comparison": "a random band this wide held 47.6%",
+   "gives_direction": false,
+   "strength": "strong"
+  },
+  {
+   "key": "vix_compression",
+   "kind": "range",
+   "label": "VIX compression",
+   "reading": "a low VIX precedes a tight range - median 5-day range 1.15% at VIX under 12 against 2.68% at VIX 20 or above",
+   "measured": "monotonic across four VIX levels",
+   "comparison": "the same input as the band above, so it is one source, not two",
+   "gives_direction": false,
+   "strength": "strong"
+  },
+  {
+   "key": "pcr_sentiment",
+   "kind": "direction-lean",
+   "label": "Put-call ratio as fear",
+   "reading": "high PCR was followed by +0.32% over five sessions",
+   "measured": "against a base rate of +0.18%, 1,228 sessions",
+   "comparison": "fear preceded a bounce 58.2% of the time against 54.6% overall",
+   "gives_direction": true,
+   "strength": "moderate",
+   "leans": "up"
+  },
+  {
+   "key": "astrologer",
+   "kind": "direction",
+   "label": "Astrologer channel",
+   "reading": "4 of 6 dated calls right",
+   "measured": "66.7% on 6 calls",
+   "comparison": "too few to be a rate - read it as a record",
+   "gives_direction": true,
+   "strength": "weak",
+   "leans": "varies"
+  },
+  {
+   "key": "gap",
+   "kind": "behaviour",
+   "label": "If it gaps up",
+   "reading": "75.8% of gap-up days fill the same session; on heavy volume only 61.9% fill and 50.5% close above the open",
+   "measured": "49,296 gap-up days",
+   "comparison": "volume separates a fill from a continuation by about 29 points",
+   "gives_direction": false,
+   "strength": "strong"
+  },
+  {
+   "key": "btst",
+   "kind": "behaviour",
+   "label": "Overnight if the close is strong",
+   "reading": "a close in the top quarter on heavy volume gapped +0.47% at the median",
+   "measured": "6,403 nights, +0.30% after costs, profitable on 60.2%",
+   "comparison": "base rate for any night +0.25%",
+   "gives_direction": false,
+   "strength": "moderate"
+  },
+  {
+   "key": "levels",
+   "kind": "behaviour",
+   "label": "Levels that have held",
+   "reading": "a level touched seven or more times broke 4.2% of the time",
+   "measured": "2,138 tests against a 14.3% base rate",
+   "comparison": "when one does break the median move is larger, but the mechanism cannot be distinguished from persistence",
+   "gives_direction": false,
+   "strength": "moderate"
+  },
+  {
+   "key": "theta",
+   "kind": "mechanic",
+   "label": "Time decay tomorrow",
+   "reading": "on a flat day an at-the-money call loses -3.9% and a far out-of-the-money one -10.6%",
+   "measured": "22,495 flat sessions",
+   "comparison": "monotonic by moneyness - the further out, the faster it melts",
+   "gives_direction": false,
+   "strength": "strong"
+  },
+  {
+   "key": "settlement",
+   "kind": "mechanic",
+   "label": "On expiry day",
+   "reading": "settlement differs from the closing print by a median -11.9 points",
+   "measured": "16.7% of sessions differ by a full strike",
+   "comparison": "do not judge an expiry position by the closing print",
+   "gives_direction": false,
+   "strength": "strong"
+  },
+  {
+   "key": "divergence",
+   "kind": "behaviour",
+   "label": "Index versus option divergence",
+   "reading": "when the index and the call both made a high, the next three sessions averaged +0.38%; when only the index did, -0.04%",
+   "measured": "9,404 against 6,695 cases",
+   "comparison": "a 0.42-point gap in the predicted direction",
+   "gives_direction": false,
+   "strength": "moderate"
+  }
+ ],
+ "counts": {
+  "total": 10,
+  "give_direction": 2,
+  "give_range": 2,
+  "behavioural": 4,
+  "mechanics": 2
+ },
+ "failed_claims_kept_on_record": [
+  "A break of the last four weeks' low is an advance indication of lower prices",
+  "Five consecutive up days are followed by a three-day correction (5:3)",
+  "Nine consecutive up days are followed by a five-day correction (9:5)",
+  "Nifty rises in December, called the Santa Rally",
+  "Nifty closes between the highest call OI strike and the highest put OI strike",
+  "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
+  "A box spread locks in the gap between two strikes and yields the market's rate",
+  "Buy at the close, sell at the next open",
+  "A footprint shows the exact price where buyers committed, so the stop can be tight"
+ ],
+ "note": "THERE ARE 10 INDEPENDENT ANGLES ON TOMORROW, AND 2 OF THEM GIVE A DIRECTION. That ratio is the finding of the whole exercise: after about thirty tests, the readings that survived measure how much the market will move, whether a move is backed, or how fast a premium decays. Only the put-call ratio and the astrologer's record lean on direction, and neither is strong enough to act on alone.\n\nNO SINGLE VERDICT IS PRODUCED, DELIBERATELY. Averaging these into one arrow would invent the one thing none of them provides, and it would weight a 67 per cent record on six calls equally with a 79 per cent band on 2,443 sessions.\n\nEVERY LINE CARRIES ITS COMPARISON. A hit rate on its own is not a result - the VIX band's 79 per cent means nothing without the 48 per cent a random band of the same width achieved, and that comparison sits beside it rather than in a footnote.\n\nTHE FAILURES ARE KEPT IN THE FILE. 9 claims that did not survive are listed rather than deleted, because a card that shows only what worked is a sales page."
+}

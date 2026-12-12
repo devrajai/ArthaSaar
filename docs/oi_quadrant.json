@@ -1,0 +1,34 @@
+{
+ "sessions": 478,
+ "quadrant_days": 251,
+ "forward_sessions": 5,
+ "base": {
+  "n": 251,
+  "mean_fwd_pct": 0.125,
+  "up_pct": 52.2
+ },
+ "quadrants": {
+  "long buildup": {
+   "n": 49,
+   "mean_fwd_pct": -0.037,
+   "up_pct": 55.1
+  },
+  "short covering": {
+   "n": 67,
+   "mean_fwd_pct": 0.409,
+   "up_pct": 52.2
+  },
+  "short buildup": {
+   "n": 110,
+   "mean_fwd_pct": -0.095,
+   "up_pct": 49.1
+  },
+  "long unwinding": {
+   "n": 25,
+   "mean_fwd_pct": 0.643,
+   "up_pct": 60.0
+  }
+ },
+ "claim_inverted": true,
+ "note": "THE CLAIM IS INVERTED. The video says a long build-up - price up with open interest up - is real bullish strength, and that a short-covering rally is trapped sellers and stalls. Here the long build-up was followed by -0.037 per cent over 5 sessions against a base rate of +0.125, and short covering by +0.409. The quadrant called strong underperformed; the one called a trap outperformed.\n\nTHE BEST QUADRANT IS THE ONE NOBODY MENTIONS. Long unwinding - price down with open interest falling, longs giving up - was followed by +0.643 per cent and rose 60.0 per cent of the time.\n\nTHE PROXY IS A WEAKNESS. Open interest here is the sum of long positions across participants, not the official total, which counts each contract once. It tracks direction rather than level, which a quadrant test needs, but it is a reason to treat these differences as suggestive rather than settled. Two years, 251 quadrant days, and small buckets."
+}

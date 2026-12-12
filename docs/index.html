@@ -2635,7 +2635,74 @@ async function renderFundData(main){
   // EVERY ONE IS THE SHORT-VOLATILITY PROFILE: a high win rate and an occasional loss several times
   // the median gain. The card says so, because a table of win rates alone would read as an edge.
   // ---------------------------------------------------------------------------------------------
-  async function renderOptionStrategies(main){
+    // ---------------------------------------------------------------------------------------------
+  // WHAT WE KNOW ABOUT TOMORROW. Every reading that survived its comparison, side by side, each with
+  // the number it produced and the comparison that makes the number mean something.
+  //
+  // NO SINGLE VERDICT, DELIBERATELY. Ten angles, and only two lean on direction. Averaging them into
+  // one arrow would invent the one thing none of them provides, and would weight a 67 per cent record
+  // on six calls equally with a 79 per cent band on 2,443 sessions.
+  // ---------------------------------------------------------------------------------------------
+  async function renderConsensus(main){
+    let d = null;
+    try { d = await J('consensus.json'); } catch (_) { return; }
+    if (!d || !d.angles || !d.angles.length) return;
+    const box = document.createElement('div');
+
+    const c = d.counts || {};
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:12px;line-height:1.6;color:var(--dim);margin-bottom:10px';
+    head.textContent = c.total + ' angles · ' + c.give_direction + ' give a direction · '
+      + c.give_range + ' give a range · ' + c.behavioural + ' describe behaviour · '
+      + c.mechanics + ' are mechanics';
+    box.append(head);
+
+    const colour = { strong: '#3ddc84', moderate: '#e8c547', weak: '#ff6b6b' };
+    for (const a of d.angles) {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)';
+      const top = document.createElement('div');
+      top.style.cssText = 'display:flex;gap:8px;align-items:baseline';
+      const name = document.createElement('div');
+      name.textContent = a.label;
+      name.style.cssText = 'font-size:13px;font-weight:500';
+      const badge = document.createElement('div');
+      badge.textContent = a.gives_direction ? 'direction' : a.kind;
+      badge.style.cssText = 'font-size:10px;letter-spacing:.05em;text-transform:uppercase;'
+        + 'padding:1px 6px;border-radius:8px;color:'
+        + (colour[a.strength] || 'var(--dim)')
+        + ';border:1px solid currentColor;opacity:.8';
+      top.append(name, badge);
+      const reading = document.createElement('div');
+      reading.textContent = a.reading;
+      reading.style.cssText = 'font-size:12.5px;line-height:1.55;margin-top:3px';
+      const measured = document.createElement('div');
+      measured.textContent = a.measured + '  ·  ' + a.comparison;
+      measured.style.cssText = 'font-size:11.5px;line-height:1.5;color:var(--dim);margin-top:2px';
+      row.append(top, reading, measured);
+      box.append(row);
+    }
+
+    const note = document.createElement('div');
+    note.style.cssText = 'margin-top:10px;font-size:12px;line-height:1.6;color:var(--dim)';
+    note.textContent = 'No single verdict is produced, deliberately. Ten readings, and two lean on '
+      + 'direction. The rest say how far the market may move, whether a move is backed by volume, or '
+      + 'how fast a premium decays — none of them says which way.';
+    box.append(note);
+
+    if (d.failed_claims_kept_on_record && d.failed_claims_kept_on_record.length) {
+      const f = document.createElement('div');
+      f.style.cssText = 'margin-top:8px;font-size:11.5px;color:var(--dim)';
+      f.textContent = d.failed_claims_kept_on_record.length
+        + ' claims that did not survive are kept in the file rather than deleted.';
+      box.append(f);
+    }
+
+    main.append(card('What we know about tomorrow', c.total + ' angles, ' + c.give_direction + ' directional', box,
+      'Every reading that survived its comparison, with the number and the comparison beside it.'));
+  }
+
+async function renderOptionStrategies(main){
     let d = null;
     try { d = await J('option_strategies.json'); } catch (_) { return; }
     if (!d || !d.strategies) return;
@@ -8285,7 +8352,7 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
-    else if (id === 'chclaims') { await renderStrategyLab(main); await renderStrategyTester(main); await renderBuilder(main); await renderOptionStrategies(main); await renderTimeMachine(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
+    else if (id === 'chclaims') { await renderStrategyLab(main); await renderStrategyTester(main); await renderBuilder(main); await renderConsensus(main); await renderOptionStrategies(main); await renderTimeMachine(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
     else if (id === 'fnoloss') await renderFnoLoss(main);
     else if (id === 'funddata') await renderFundData(main);
     else if (id === 'about') await renderAbout(main);

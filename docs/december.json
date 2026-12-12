@@ -1,0 +1,35 @@
+{
+ "dec": {
+  "n": 9231,
+  "median_rel_volume": 0.624,
+  "median_range_pct": 3.17,
+  "median_move_pct": 1.16,
+  "p99_move_pct": 9.92,
+  "big_move_share_pct": 16.56
+ },
+ "other": {
+  "n": 105690,
+  "median_rel_volume": 0.629,
+  "median_range_pct": 3.45,
+  "median_move_pct": 1.26,
+  "p99_move_pct": 9.96,
+  "big_move_share_pct": 19.23
+ },
+ "before25": {
+  "n": 1829,
+  "median_rel_volume": 0.661,
+  "median_range_pct": 3.54,
+  "median_move_pct": 1.36,
+  "p99_move_pct": 10.38,
+  "big_move_share_pct": 22.36
+ },
+ "after25": {
+  "n": 1831,
+  "median_rel_volume": 0.59,
+  "median_range_pct": 2.98,
+  "median_move_pct": 1.01,
+  "p99_move_pct": 11.63,
+  "big_move_share_pct": 15.07
+ },
+ "note": "DECEMBER IS NOT QUIET AS A MONTH. Relative volume sat at 0.624 against 0.629 for the rest of the year - a difference of about one per cent, which is nothing. The range was slightly narrower, 3.17 per cent against 3.45.\n\nTHE LAST WEEK IS, AND THE WEEK BEFORE IS NOT. From the 26th to the 31st relative volume fell to 0.59 and the median range to 2.98 per cent. From the 18th to the 24th it was 0.661 and 3.54 per cent - busier than a normal week on both counts. So the quiet window is specifically after Christmas, not the holiday season as a whole.\n\nAND THE TAILS ARE FATTER WHERE THE CLAIM SAYS THEY ARE. In the last week the median daily move was 1.01 per cent against 1.26 for a normal day - quieter. But the 99th percentile was 11.63 per cent against 9.96 - a fatter tail. That is exactly the shape described: nothing happening for hours, then a jolt. A test that looked only at the median would call the week safe, and one that looked only at the tail would miss that the average day really is calmer.\n\nWHAT THIS DOES NOT TEST. The claim about fake breakouts needs intraday data to see a level break and fail; this measures the day, not the sequence within it. And the thin-book mechanism is an explanation, not a measurement - the data shows quieter volume and fatter tails, which is consistent with it and does not prove it."
+}

@@ -1,0 +1,38 @@
+{
+ "sessions": 66,
+ "from": "2026-09-02",
+ "to": "2026-12-09",
+ "median_gap_pts": -11.9,
+ "mean_gap_pts": -15.3,
+ "largest_gap_pts": 108.2,
+ "share_gap_over_one_strike_pct": 16.7,
+ "strike_step": 50,
+ "by_weekday": {
+  "Fri": {
+   "n": 13,
+   "median_gap_pts": -12.8,
+   "largest_gap_pts": 93.7
+  },
+  "Mon": {
+   "n": 13,
+   "median_gap_pts": -21.5,
+   "largest_gap_pts": 101.4
+  },
+  "Thu": {
+   "n": 14,
+   "median_gap_pts": -3.7,
+   "largest_gap_pts": 72.0
+  },
+  "Tue": {
+   "n": 11,
+   "median_gap_pts": 6.4,
+   "largest_gap_pts": 82.1
+  },
+  "Wed": {
+   "n": 15,
+   "median_gap_pts": -11.0,
+   "largest_gap_pts": 108.2
+  }
+ },
+ "note": "THE CLAIM HOLDS AND IT IS MATERIAL. Over 66 sessions the average of the last 30 minutes differed from the closing print by a median of -11.9 points, with a largest gap of 108.2. In 11 of those sessions - 16.7 per cent - the gap was at least one strike interval of 50 points, which is enough to decide whether an option finishes in or out of the money.\n\nThat is the mechanism behind the 26,000 call expiring worthless: the index traded at 26,142 during the morning, but what settles an option is where the average sat in the last half hour, not the high and not the closing print.\n\nTHE LIMIT ON THIS NUMBER. The intraday feed's volume column is zero throughout, so a true volume-weighted average cannot be computed. This uses the simple average of closes over the same thirty-minute window, which is an approximation of the settlement value rather than the value itself. The direction and rough size of the gap are trustworthy; the exact points are not."
+}

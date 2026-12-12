@@ -1,0 +1,56 @@
+{
+ "symbols": 80,
+ "observations": 123278,
+ "cost_pct": 0.17,
+ "base": {
+  "n": 123278,
+  "mean_pct": 0.3846,
+  "median_pct": 0.2482,
+  "up_pct": 64.0,
+  "median_after_cost_pct": 0.0782,
+  "profitable_after_cost_pct": 53.1
+ },
+ "buckets": {
+  "top close, high volume": {
+   "n": 6403,
+   "mean_pct": 0.866,
+   "median_pct": 0.4711,
+   "up_pct": 68.5,
+   "median_after_cost_pct": 0.3011,
+   "profitable_after_cost_pct": 60.2
+  },
+  "top close, normal volume": {
+   "n": 3350,
+   "mean_pct": 0.4725,
+   "median_pct": 0.2647,
+   "up_pct": 64.6,
+   "median_after_cost_pct": 0.0947,
+   "profitable_after_cost_pct": 53.7
+  },
+  "top close, low volume": {
+   "n": 10158,
+   "mean_pct": 0.353,
+   "median_pct": 0.1671,
+   "up_pct": 61.1,
+   "median_after_cost_pct": -0.0029,
+   "profitable_after_cost_pct": 49.9
+  },
+  "bottom close, high volume": {
+   "n": 6997,
+   "mean_pct": 0.4313,
+   "median_pct": 0.3379,
+   "up_pct": 65.9,
+   "median_after_cost_pct": 0.1679,
+   "profitable_after_cost_pct": 56.3
+  },
+  "bottom close, low volume": {
+   "n": 26589,
+   "mean_pct": 0.3443,
+   "median_pct": 0.2346,
+   "up_pct": 64.1,
+   "median_after_cost_pct": 0.0646,
+   "profitable_after_cost_pct": 52.7
+  }
+ },
+ "note": "Base rate for any night: median +0.248 per cent, up 64.0 per cent of the time. A close in the top quarter of the day's range on volume above 1.3 times its 20-day average gave a median of +0.471 and rose 68.5 per cent of the time. The same close on thin volume gave +0.167 and 61.1 per cent - below the base rate, which is the trap the claim describes. After 0.17 per cent of cost the high-volume case still leaves +0.301, profitable on 60.2 per cent of nights. That is the first directional claim in this audit to survive its costs - and it is a volume filter on an existing strategy, not a new one."
+}

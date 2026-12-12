@@ -313,10 +313,61 @@
      ]
     }
    ]
+  },
+  {
+   "at": "2026-12-12T07:05:15Z",
+   "ok": 5,
+   "total": 5,
+   "steps": [
+    {
+     "step": "stock_history",
+     "status": "ok",
+     "seconds": 3.3,
+     "tail": [
+      "collecting 0 symbols",
+      "-> docs/stock_history.json | 2663 symbols, 2657 stale, latest 2026-12-10",
+      "wrote 0 symbol files"
+     ]
+    },
+    {
+     "step": "sip_engine",
+     "status": "ok",
+     "seconds": 0.4,
+     "tail": [
+      "   ADANIPORTS     monthly x3.3818 worst -29.9%",
+      "   ANKITMETAL     monthly x1.291 worst -59.4%",
+      "   APOLLOHOSP     monthly x4.0836 worst -17.0%"
+     ]
+    },
+    {
+     "step": "behaviour",
+     "status": "ok",
+     "seconds": 7.8,
+     "tail": [
+      "-> docs/behaviour.json | 2070 stocks"
+     ]
+    },
+    {
+     "step": "xsec",
+     "status": "ok",
+     "seconds": 2.1,
+     "tail": [
+      "-> docs/xsec.json | 5 tests, 309 stocks"
+     ]
+    },
+    {
+     "step": "planner",
+     "status": "ok",
+     "seconds": 2.1,
+     "tail": [
+      "-> docs/planner.json | 6 assets"
+     ]
+    }
+   ]
   }
  ],
  "last": {
-  "at": "2026-12-11T07:08:41Z",
+  "at": "2026-12-12T07:05:15Z",
   "ok": 5,
   "total": 5
  }

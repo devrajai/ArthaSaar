@@ -1,0 +1,62 @@
+{
+ "sessions": 2444,
+ "forward_sessions": 5,
+ "claim_one": {
+  "name": "Nifty up with VIX up is an alert signal",
+  "quadrants": {
+   "nifty up, vix up": {
+    "n": 424,
+    "mean_fwd_pct": 0.288,
+    "up_pct": 59.4
+   },
+   "nifty up, vix down": {
+    "n": 892,
+    "mean_fwd_pct": 0.332,
+    "up_pct": 58.7
+   },
+   "nifty down, vix up": {
+    "n": 711,
+    "mean_fwd_pct": 0.224,
+    "up_pct": 57.5
+   },
+   "nifty down, vix down": {
+    "n": 411,
+    "mean_fwd_pct": 0.151,
+    "up_pct": 54.5
+   }
+  },
+  "base": {
+   "n": 2438,
+   "mean_fwd_pct": 0.262,
+   "up_pct": 57.8
+  },
+  "holds": false
+ },
+ "claim_two": {
+  "name": "A low VIX precedes a tight range",
+  "buckets": {
+   "vix under 12": {
+    "n": 411,
+    "median_range_pct": 1.15,
+    "mean_range_pct": 1.34
+   },
+   "12 to 15": {
+    "n": 852,
+    "median_range_pct": 1.42,
+    "mean_range_pct": 1.59
+   },
+   "15 to 20": {
+    "n": 728,
+    "median_range_pct": 1.76,
+    "mean_range_pct": 2.02
+   },
+   "20 and above": {
+    "n": 428,
+    "median_range_pct": 2.68,
+    "mean_range_pct": 3.32
+   }
+  },
+  "holds": true
+ },
+ "note": "The alert signal does not hold. Nifty-up days with VIX also rising were followed by +0.288 per cent over five sessions, against +0.332 when VIX fell and a base rate of +0.262. Rising VIX alongside a rising index was not a warning here; it was indistinguishable from noise.\n\nThe compression zone holds, and cleanly. Median five-day range by VIX level: vix under 12 1.15%, 12 to 15 1.42%, 15 to 20 1.76%, 20 and above 2.68%. Monotonic from low to high, which is the mechanism behind the VIX band this repo already publishes - the band works because VIX genuinely forecasts range.\n\nTWO CLAIMS IN ONE VIDEO CAN LOOK TRUE BECAUSE ONE OF THEM IS. Separating them is the only way to see which."
+}

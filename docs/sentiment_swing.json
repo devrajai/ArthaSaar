@@ -1,0 +1,82 @@
+{
+ "sentiment": {
+  "put_call_ratio": {
+   "sessions": 1233,
+   "from": "2021-12-09",
+   "to": "2026-12-09",
+   "base": {
+    "n": 1228,
+    "mean_fwd_pct": 0.181,
+    "up_pct": 54.6
+   },
+   "buckets": {
+    "high pcr": {
+     "n": 225,
+     "mean_fwd_pct": 0.323,
+     "up_pct": 58.2
+    },
+    "mid pcr": {
+     "n": 791,
+     "mean_fwd_pct": 0.15,
+     "up_pct": 54.1
+    },
+    "low pcr": {
+     "n": 212,
+     "mean_fwd_pct": 0.144,
+     "up_pct": 52.8
+    }
+   }
+  },
+  "india_vix": {
+   "sessions": 2444,
+   "from": "2016-12-09",
+   "to": "2026-12-02",
+   "base": {
+    "n": 2439,
+    "mean_fwd_pct": 0.262,
+    "up_pct": 57.8
+   },
+   "buckets": {
+    "high vix": {
+     "n": 428,
+     "mean_fwd_pct": 0.636,
+     "up_pct": 60.3
+    },
+    "mid vix": {
+     "n": 1321,
+     "mean_fwd_pct": 0.217,
+     "up_pct": 57.9
+    },
+    "low vix": {
+     "n": 690,
+     "mean_fwd_pct": 0.114,
+     "up_pct": 55.9
+    }
+   }
+  }
+ },
+ "swing": {
+  "hold 5": {
+   "n": 3207,
+   "mean_pct": 0.8,
+   "median_pct": -0.103,
+   "up_pct": 48.5,
+   "after_cost_pct": 0.63
+  },
+  "hold 10": {
+   "n": 2795,
+   "mean_pct": 1.248,
+   "median_pct": -0.105,
+   "up_pct": 48.9,
+   "after_cost_pct": 1.078
+  },
+  "hold 20": {
+   "n": 2198,
+   "mean_pct": 2.103,
+   "median_pct": 0.293,
+   "up_pct": 51.1,
+   "after_cost_pct": 1.933
+  }
+ },
+ "note": "THE PUT-CALL RATIO AS A SENTIMENT READING, 1233 sessions from 2021-12-09 to 2026-12-09. A ratio above 1.2 - more puts than calls, conventionally read as fear - was followed by +0.323 per cent over five sessions against a base rate of +0.181. A ratio below 0.8, read as complacency, by +0.144. The contrarian reading works here.\n\nSWING TRADING AS ONE RULE. Entering on a close above a rising 20-day average after being below it, across 3 holding periods, the best was hold 20 with a mean of +2.103 per cent over 2,198 trades and 51.1 per cent up. After 0.17 per cent of cost that is +1.933.\n\nWHAT THIS IS NOT. The brochure's sentiment indicator is not defined, and this substitutes the put-call ratio and VIX for it - both are sentiment readings, neither is the thing described. Swing trading is a style, not a rule; the rule tested here is one reasonable reading of it, and a different definition would give a different answer. Any test of a style is really a test of the rule chosen to represent it."
+}

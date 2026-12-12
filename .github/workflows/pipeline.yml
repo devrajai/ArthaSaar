@@ -754,6 +754,10 @@ jobs:
 
       # Participant-wise OI: one session a day, appended. The archive is reachable where the main
       # NSE API is not - the API returns 403, the archives server returns 200.
+      # Last, so every reading it reads has already been written this run.
+      - name: "7ab9. Consensus view"
+        run: python scripts/build_consensus.py --docs docs --out docs/consensus.json || true
+
       - name: "7ab5. Participant open interest"
         run: python scripts/fetch_participant_oi.py --days 7 --out data/nse || true
 

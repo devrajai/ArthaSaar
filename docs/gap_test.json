@@ -1,0 +1,50 @@
+{
+ "symbols": 80,
+ "gap_days": 49296,
+ "min_gap_pct": 0.5,
+ "overall": {
+  "n": 49296,
+  "filled_pct": 75.8,
+  "closed_up_pct": 29.7
+ },
+ "by_size": {
+  "0.5-1%": {
+   "n": 21168,
+   "filled_pct": 81.4,
+   "closed_up_pct": 35.1
+  },
+  "1-2%": {
+   "n": 16197,
+   "filled_pct": 76.2,
+   "closed_up_pct": 28.7
+  },
+  "2-3%": {
+   "n": 5820,
+   "filled_pct": 72.7,
+   "closed_up_pct": 23.6
+  },
+  "3-99%": {
+   "n": 6109,
+   "filled_pct": 58.1,
+   "closed_up_pct": 19.6
+  }
+ },
+ "by_volume": {
+  "low": {
+   "n": 29247,
+   "filled_pct": 80.8,
+   "closed_up_pct": 21.2
+  },
+  "normal": {
+   "n": 9718,
+   "filled_pct": 75.4,
+   "closed_up_pct": 33.4
+  },
+  "high": {
+   "n": 10305,
+   "filled_pct": 61.9,
+   "closed_up_pct": 50.5
+  }
+ },
+ "note": "Across 49,296 gap-up days of at least 0.5 per cent, 75.8 per cent traded back to the previous close at some point in the session and only 29.7 per cent closed above the open. The default is a fill, which is the claim's premise.\n\nVolume is what separates the two. A gap on volume above 1.5 times its 20-day average closed above the open 50.5 per cent of the time and filled 61.9 per cent; the same gap on thin volume closed up 21.2 per cent and filled 80.8 per cent. That is a 29.3-point swing, and it is the 'gap and go' rule stated as a measurement.\n\nGap size cuts the other way from intuition: bigger gaps fill LESS often. A 3 per cent gap filled 58.1 per cent of the time against 81.4 for a gap under 1 per cent. A large gap carries conviction; a small one is noise that gets reclaimed.\n\nWHAT THIS DOES NOT TEST. The fifteen-minute rules need intraday bars and the repo holds 66 sessions. This measures the day, not the first candle."
+}

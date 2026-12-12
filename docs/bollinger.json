@@ -1,0 +1,30 @@
+{
+ "symbols": 80,
+ "band": {
+  "window": 20,
+  "multiplier": 2.0
+ },
+ "breaks": 14589,
+ "stayed_outside": 7431,
+ "stayed_outside_pct": 50.9,
+ "returned_inside_pct": 49.1,
+ "upper": {
+  "breaks": 8474,
+  "stayed_pct": 53.2
+ },
+ "lower": {
+  "breaks": 6115,
+  "stayed_pct": 47.8
+ },
+ "reversion_trade": {
+  "mean_pct": -0.2226,
+  "win_pct": 50.0,
+  "after_cost_pct": -0.3926
+ },
+ "continuation_trade": {
+  "mean_pct": 0.2226,
+  "win_pct": 48.0,
+  "after_cost_pct": 0.0526
+ },
+ "note": "THE FREQUENCY CLAIM IS WRONG BY A WIDE MARGIN. The video says seven times in ten the next close stays outside the band. Across 14,589 band breaks it stayed outside 50.9 per cent of the time - a coin flip, not a 70 per cent rule. The conventional belief that it always reverts is equally wrong at 49.1 per cent.\n\nTHE MONEY CLAIM IS RIGHT, FOR A DIFFERENT REASON. Betting on reversion returned -0.2226 per cent a signal before costs and -0.3926 after. So the reversion trade does lose, as the video says. But it does not lose because it is wrong more often - it wins 50.0 per cent of the time, almost exactly half. It loses because when the break continues, the move is larger than when it reverts. The mean is -0.2226 against a win rate of 50.0, which is what an asymmetric payoff looks like.\n\nAND THE TRADE THE VIDEO IMPLIES BARELY PAYS. Continuation returned +0.2226 per cent before costs and +0.0526 after, with a win rate of 48.0 per cent - lower than reversion, because it wins less often and bigger. Neither side of this coin is worth trading once costs are in. The video is right that reversion loses and wrong that the opposite is the answer."
+}

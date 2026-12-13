@@ -48,7 +48,14 @@ alternatives already failed in production. Please do not undo them.
    showing 0 or a guess. Every card has an `info` object with `what`, `source`, `updated`
    and usually `note` — fill those in truthfully.
 9. **Do not break the tests.** CI runs `scripts/test_indicators.py`,
-   `test_backtest.py`, `test_timesfm.py`, `test_mf.py`. All must still pass.
+   `test_backtest.py`, `test_timesfm.py`, `test_mf.py`, `tests/test_fno_math.py`,
+   `tests/test_time_machine.py` and `tests/ask_guards.test.mjs`. All must still pass.
+
+   **The guard-rail tests are the newest and the most important to keep green.** The advice
+   filter in `api/ask.js` is a regular expression and the figure check is a set comparison -
+   both look correct until someone phrases a question in the one way nobody tried. The tests
+   state what each guard must catch, and just as deliberately what it must NOT catch: a filter
+   that refuses every question is as broken as one that refuses none.
 10. **Table contract**: a section object is
     `{"columns": ["a","b"], "rows": [["x",1],["y",2]], "total": 2}`. Row arrays must match
     the columns array in order.

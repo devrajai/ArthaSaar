@@ -85,6 +85,9 @@ def main() -> int:
     ap.add_argument("--period", default="2y", help="1d/5d/1mo/6mo/1y/2y/5y/10y/max")
     ap.add_argument("--interval", default="1d", help="1d/1wk/1mo (1m-1h for short ranges)")
     ap.add_argument("--out", default="data/yahoo")
+    ap.add_argument("--max-age-hours", type=float, default=12.0,
+                    help="skip the fetch when the output file is newer than this")
+    ap.add_argument("--force", action="store_true", help="fetch even if the file is fresh")
     ap.add_argument("--min-rows", type=int, default=50,
                     help="drop symbols returning fewer rows than this (bad tickers)")
     args = ap.parse_args()
@@ -105,6 +108,24 @@ def main() -> int:
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+
+    # SKIP IF THE FILE IS ALREADY FRESH. This step was taking 72 minutes for four symbols on a
+    # nightly run that had already fetched the same ten years the night before. Yahoo rate-limits a
+    # datacenter IP, and the retry loop below answers a 429 with a three, six and nine second wait -
+    # repeated across symbols that is most of an hour spent producing a file identical to the one on
+    # disk. The archive only needs re-pulling when it is actually behind, so the freshness is checked
+    # here and the whole fetch is skipped when it is not.
+    # THE FILE THIS SCRIPT ACTUALLY WRITES is _all.parquet (and one parquet per symbol). The first
+    # version of this guard looked for a name the script never produces, so it never fired and the
+    # fetch ran in full every night - a guard that cannot match is worse than no guard, because it
+    # reads as protection in the log.
+    target = out / "_all.parquet"
+    if not getattr(args, "force", False) and target.exists():
+        age_h = (time.time() - target.stat().st_mtime) / 3600.0
+        if age_h < args.max_age_hours:
+            print(f"{target} is {age_h:.1f} hours old (limit {args.max_age_hours}) - skipping the fetch")
+            return 0
+
     print(f"fetching {len(syms)} symbol(s) from Yahoo | period={args.period} interval={args.interval}")
 
     frames = []

@@ -565,10 +565,12 @@ never break it. Sections appear only when their data exists.
 
 ### UI
 
-Liquid-glass design system, fully dark **and** light:
+Liquid-glass design system, **one theme** — light blue glass, as the summary above says:
 
-- **Theme** — follows `prefers-color-scheme` on first visit, then remembers your choice
-  in `localStorage`. Toggled from the header; set before first paint so there is no flash.
+- **Theme** — a single light blue glass theme, no dark mode and no toggle. An earlier version
+  followed `prefers-color-scheme` and remembered a choice in `localStorage`; that was removed
+  deliberately, because two themes meant every surface had to be checked twice and the dark
+  variant was never as readable. This section described the old behaviour after the change.
 - **Glass surfaces** — `backdrop-filter: blur(22px) saturate(180%)` with a 1px light
   border and a top sheen; three slowly drifting colour blobs sit behind everything.
 - **Layout** — sticky glass header with a segmented tab control (Overview / Market /

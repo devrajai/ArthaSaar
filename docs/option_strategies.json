@@ -23,6 +23,11 @@
    "mean_points": 296.3,
    "win_pct": 80.6,
    "worst_points": -653.4,
+   "max_loss": {
+    "kind": "unlimited both ways",
+    "points": null,
+    "note": "the loss grows with every point moved in either direction"
+   },
    "best_points": 1554.4,
    "median_rupees_net": 23746
   },
@@ -46,6 +51,11 @@
    "mean_points": 248.5,
    "win_pct": 88.9,
    "worst_points": -329.6,
+   "max_loss": {
+    "kind": "unlimited both ways",
+    "points": null,
+    "note": "the loss grows with every point moved in either direction"
+   },
    "best_points": 705.5,
    "median_rupees_net": 18832
   },
@@ -71,6 +81,11 @@
    "mean_points": 115.5,
    "win_pct": 69.4,
    "worst_points": -280.2,
+   "max_loss": {
+    "kind": "defined",
+    "points": -300.0,
+    "note": "both tails are covered by a bought leg"
+   },
    "best_points": 654.0,
    "median_rupees_net": 7750
   },
@@ -96,6 +111,11 @@
    "mean_points": -44.5,
    "win_pct": 44.4,
    "worst_points": -887.0,
+   "max_loss": {
+    "kind": "defined",
+    "points": -300.0,
+    "note": "both tails are covered by a bought leg"
+   },
    "best_points": 1440.6,
    "median_rupees_net": -8583
   },
@@ -119,6 +139,11 @@
    "mean_points": 61.8,
    "win_pct": 63.9,
    "worst_points": -143.5,
+   "max_loss": {
+    "kind": "defined",
+    "points": -300.0,
+    "note": "both tails are covered by a bought leg"
+   },
    "best_points": 340.2,
    "median_rupees_net": 3789
   },
@@ -142,6 +167,11 @@
    "mean_points": 53.7,
    "win_pct": 52.8,
    "worst_points": -414.0,
+   "max_loss": {
+    "kind": "defined",
+    "points": -300.0,
+    "note": "both tails are covered by a bought leg"
+   },
    "best_points": 654.0,
    "median_rupees_net": 609
   },
@@ -165,6 +195,7 @@
    "mean_points": 175.5,
    "win_pct": 52.8,
    "worst_points": -599.1,
+   "max_loss": null,
    "best_points": 1277.7,
    "median_rupees_net": 9661
   },
@@ -188,6 +219,7 @@
    "mean_points": 111.9,
    "win_pct": 77.8,
    "worst_points": -132.8,
+   "max_loss": null,
    "best_points": 490.0,
    "median_rupees_net": 8894
   },
@@ -210,6 +242,7 @@
    "mean_points": 82.6,
    "win_pct": 63.9,
    "worst_points": -668.8,
+   "max_loss": null,
    "best_points": 1033.1,
    "median_rupees_net": 11712
   },
@@ -232,6 +265,7 @@
    "mean_points": 213.7,
    "win_pct": 77.8,
    "worst_points": -726.5,
+   "max_loss": null,
    "best_points": 1370.4,
    "median_rupees_net": 16947
   },
@@ -255,6 +289,11 @@
    "mean_points": 190.2,
    "win_pct": 69.4,
    "worst_points": -669.4,
+   "max_loss": {
+    "kind": "unlimited upward",
+    "points": null,
+    "note": "above the highest strike the position is net short a call"
+   },
    "best_points": 1333.0,
    "median_rupees_net": 9111
   },
@@ -279,6 +318,11 @@
    "mean_points": 61.8,
    "win_pct": 58.3,
    "worst_points": -1957.3,
+   "max_loss": {
+    "kind": "defined",
+    "points": 0.0,
+    "note": "both tails are covered by a bought leg"
+   },
    "best_points": 705.8,
    "median_rupees_net": 12124
   },
@@ -303,6 +347,11 @@
    "mean_points": 165.8,
    "win_pct": 72.2,
    "worst_points": -280.1,
+   "max_loss": {
+    "kind": "unlimited downward",
+    "points": null,
+    "note": "below the lowest strike the position is net short a put"
+   },
    "best_points": 705.5,
    "median_rupees_net": 12446
   },
@@ -327,6 +376,11 @@
    "mean_points": 38.4,
    "win_pct": 52.8,
    "worst_points": -174.9,
+   "max_loss": {
+    "kind": "defined",
+    "points": 0.0,
+    "note": "both tails are covered by a bought leg"
+   },
    "best_points": 434.9,
    "median_rupees_net": 95
   },
@@ -351,6 +405,11 @@
    "mean_points": 194.1,
    "win_pct": 100.0,
    "worst_points": 3.0,
+   "max_loss": {
+    "kind": "defined",
+    "points": -48700.0,
+    "note": "both tails are covered by a bought leg"
+   },
    "best_points": 2795.1,
    "median_rupees_net": 4929
   },
@@ -374,6 +433,11 @@
    "mean_points": 20.2,
    "win_pct": 50.0,
    "worst_points": -1198.5,
+   "max_loss": {
+    "kind": "defined",
+    "points": -600.0,
+    "note": "both tails are covered by a bought leg"
+   },
    "best_points": 1200.4,
    "median_rupees_net": 473
   },
@@ -397,6 +461,11 @@
    "mean_points": 23.3,
    "win_pct": 55.6,
    "worst_points": -381.9,
+   "max_loss": {
+    "kind": "defined",
+    "points": -300.0,
+    "note": "both tails are covered by a bought leg"
+   },
    "best_points": 362.6,
    "median_rupees_net": 4288
   },
@@ -420,6 +489,11 @@
    "mean_points": 27.3,
    "win_pct": 47.2,
    "worst_points": -702.9,
+   "max_loss": {
+    "kind": "defined",
+    "points": -300.0,
+    "note": "both tails are covered by a bought leg"
+   },
    "best_points": 1016.1,
    "median_rupees_net": -1433
   },
@@ -443,8 +517,73 @@
    "mean_points": -86.3,
    "win_pct": 36.1,
    "worst_points": -1078.4,
+   "max_loss": {
+    "kind": "defined",
+    "points": 0.0,
+    "note": "both tails are covered by a bought leg"
+   },
    "best_points": 659.1,
    "median_rupees_net": -7126
+  },
+  {
+   "key": "short_put_ladder",
+   "name": "Short put ladder",
+   "description": "Sell one put 2 per cent down, buy two 300 lower",
+   "doc": {},
+   "expiries": 36,
+   "cost_points": 2.1,
+   "median_points_net": 46.6,
+   "median_points": 48.8,
+   "mean_points": 28.0,
+   "win_pct": 63.9,
+   "worst_points": -672.2,
+   "max_loss": {
+    "kind": "defined",
+    "points": 0.0,
+    "note": "both tails are covered by a bought leg"
+   },
+   "best_points": 457.1,
+   "median_rupees_net": 3498
+  },
+  {
+   "key": "short_call_ladder",
+   "name": "Short call ladder",
+   "description": "Sell one call 2 per cent up, buy two 300 higher",
+   "doc": {},
+   "expiries": 36,
+   "cost_points": 2.1,
+   "median_points_net": 28.3,
+   "median_points": 30.4,
+   "mean_points": -133.8,
+   "win_pct": 58.3,
+   "worst_points": -5380.0,
+   "max_loss": {
+    "kind": "defined",
+    "points": 0.0,
+    "note": "both tails are covered by a bought leg"
+   },
+   "best_points": 668.6,
+   "median_rupees_net": 2120
+  },
+  {
+   "key": "double_diagonal",
+   "name": "Double diagonal",
+   "description": "Two diagonals, call side and put side - needs two expiries",
+   "doc": {},
+   "expiries": 0,
+   "median_points": null,
+   "win_pct": null,
+   "note": "cannot be priced from one expiry per day"
+  },
+  {
+   "key": "wheel",
+   "name": "Wheel",
+   "description": "Sell a put, take assignment, sell a covered call, repeat - a process, not one structure",
+   "doc": {},
+   "expiries": 0,
+   "median_points": null,
+   "win_pct": null,
+   "note": "cannot be priced from one expiry per day"
   },
   {
    "key": "calendar_spread",

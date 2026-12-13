@@ -91,6 +91,7 @@ def payoff(strategy: str, px: dict, spot: float, end: float):
 
     def legs(spec):
         """spec: list of (strike, type, +1 buy / -1 sell). Returns (net_premium, payoff_at_end)."""
+        LEGS_SEEN[strategy] = list(spec)
         prem = 0.0
         pay = 0.0
         for k, t, sign in spec:
@@ -177,6 +178,27 @@ def payoff(strategy: str, px: dict, spot: float, end: float):
     elif strategy == "trend_runner":
         # a longer-dated call spread, entered only when the trend is aligned
         r = legs([(atm, "CE", 1), (nearest(ks, atm + 2 * WING), "CE", -1)])
+    elif strategy == "short_put_ladder":
+        # sell one put, buy two further down. The ratio is what makes it a ladder rather than a
+        # spread: below the lower strike the position is net SHORT a put, so the loss grows with
+        # every point the index falls.
+        k1 = nearest(ks, spot * 0.98)
+        k2 = nearest(ks, spot * 0.95)
+        r = legs([(k1, "PE", -1), (k2, "PE", 2)]) if k2 and k2 < k1 else None
+    elif strategy == "short_call_ladder":
+        # the mirror: sell one call, buy two further up. Unlimited loss above the upper strike.
+        k1 = nearest(ks, spot * 1.02)
+        k2 = nearest(ks, spot * 1.05)
+        r = legs([(k1, "CE", -1), (k2, "CE", 2)]) if k2 and k2 > k1 else None
+    elif strategy == "double_diagonal":
+        # two diagonals, one call side and one put side. Needs two expiries to price honestly, so it
+        # is recorded as unpriced rather than approximated on a single expiry.
+        return None
+    elif strategy == "wheel":
+        # the wheel is a PROCESS - sell a cash-secured put, take assignment, sell a covered call,
+        # repeat. Each leg is already priced separately; pricing the loop as one structure would
+        # hide that its risk is the same as holding the stock.
+        return None
     elif strategy == "calendar_spread":
         # a calendar needs two expiries priced on one day; the chain file holds one expiry per row set
         return None
@@ -196,6 +218,11 @@ def payoff(strategy: str, px: dict, spot: float, end: float):
 # +251 points, 89 per cent" and has no idea what they would be selling, or what happens when it goes
 # wrong. Each entry carries the legs, the risk shape, and the condition it needs. The numbers on the
 # card are meaningless without this.
+# the leg list each structure used on the last expiry priced, so the risk shape can be described
+# from the legs actually traded rather than from a description that could drift from them
+LEGS_SEEN = {}
+
+
 STRATEGY_DOCS = {
     "short_straddle": {
         "what": "Sell one call and one put at the same strike, usually at the money.",
@@ -366,6 +393,63 @@ STRATEGY_DOCS = {
 }
 
 
+# WHICH STRUCTURES HOLD THE INDEX ITSELF. A covered call is long one unit of the index and short a
+# call; without the stock leg in the payoff the function reports an unbounded loss, which is wrong -
+# the loss stops at zero because the stock cannot fall below it. The same applies to the covered
+# strangle and to the collar, where the stock is the reason the position exists at all.
+HAS_STOCK = {"covered_call", "covered_strangle", "zero_cost_collar"}
+
+
+def risk_shape(legs, wing, has_stock=False):
+    """Theoretical loss at expiry, which is not the same thing as the worst result observed.
+
+    WHY THIS EXISTS AT ALL. The table already carries worst_points - the worst outcome across the
+    expiries priced. That number is bounded by how far the index happened to move in a calm sample,
+    so a naked call with a worst case of minus 300 points reads as a small risk when its real loss is
+    unbounded. This computes the payoff at both extremes and says so.
+
+    Returns a dict with the loss at zero, the loss at a far upper level, and whether the position is
+    unbounded in either direction.
+    """
+    if not legs:
+        return None
+    top = max(k for k, _, _ in legs) + 10 * max(wing, 100)
+    # A COVERED POSITION FLOORS AT ZERO, not at some level below the lowest strike. The stock cannot
+    # fall below zero, so the loss stops there - which is what makes a covered strangle's downside
+    # finite while a naked strangle's is not. Testing the payoff at a level below the strikes would
+    # see the stock leg falling linearly and wrongly call that unbounded.
+    lo = 0.0 if has_stock else max(0.0, min(k for k, _, _ in legs) - 10 * max(wing, 100))
+
+    def payoff(end):
+        p = sum(sign * (max(0.0, end - k) if t == "CE" else max(0.0, k - end))
+                for k, t, sign in legs)
+        if has_stock:
+            # one unit of the index, bought at the lowest strike as a reference level; the stock
+            # cannot fall below zero, which is what makes the downside finite
+            p += end - min(k for k, _, _ in legs)
+        return p
+
+    # premium is not known here, so this is the payoff alone - the loss the legs can produce
+    at_zero, at_top = payoff(lo), payoff(top)
+    # unbounded if the payoff is still getting worse as the level moves further out
+    far = payoff(top + 10 * max(wing, 100))
+    unbounded_up = far < at_top - 1e-6
+    far_down = payoff(max(0.0, lo - 10 * max(wing, 100)))
+    unbounded_down = far_down < at_zero - 1e-6
+
+    if unbounded_up and unbounded_down:
+        return {"kind": "unlimited both ways", "points": None,
+                "note": "the loss grows with every point moved in either direction"}
+    if unbounded_up:
+        return {"kind": "unlimited upward", "points": None,
+                "note": "above the highest strike the position is net short a call"}
+    if unbounded_down:
+        return {"kind": "unlimited downward", "points": None,
+                "note": "below the lowest strike the position is net short a put"}
+    return {"kind": "defined", "points": round(min(at_zero, at_top), 1),
+            "note": "both tails are covered by a bought leg"}
+
+
 STRATEGIES = [
     ("short_straddle", "Short straddle", "Sell the at-the-money call and put"),
     ("short_strangle", "Short strangle", "Sell a call and put about 2 per cent either side"),
@@ -386,6 +470,10 @@ STRATEGIES = [
     ("oi_wall_defence", "OI wall defence spread", "Sell a put spread toward the wall the index should hold"),
     ("hero_zero", "Hero-zero capped call", "Sell a call 0.25 per cent away, buy a further one"),
     ("trend_runner", "Trend runner call spread", "Buy the money, sell two wings out"),
+    ("short_put_ladder", "Short put ladder", "Sell one put 2 per cent down, buy two 300 lower"),
+    ("short_call_ladder", "Short call ladder", "Sell one call 2 per cent up, buy two 300 higher"),
+    ("double_diagonal", "Double diagonal", "Two diagonals, call side and put side - needs two expiries"),
+    ("wheel", "Wheel", "Sell a put, take assignment, sell a covered call, repeat - a process, not one structure"),
     ("calendar_spread", "Calendar spread", "Needs two expiries priced on the same day"),
     ("diagonal_spread", "Diagonal spread", "Needs two expiries and two strikes on the same day"),
 ]
@@ -502,6 +590,7 @@ def main() -> int:
             "mean_points": round(statistics.mean(v), 1),
             "win_pct": round(wins / len(net) * 100, 1),
             "worst_points": round(min(v), 1),
+            "max_loss": risk_shape(LEGS_SEEN.get(name, []), WING, name in HAS_STOCK),
             "best_points": round(max(v), 1),
             "median_rupees_net": round(statistics.median(net) * args.lot),
         })

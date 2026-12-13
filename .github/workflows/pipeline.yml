@@ -31,7 +31,12 @@ jobs:
     # 120 was not enough. Run 153 succeeded at 125 minutes; runs 154 and 156 were both
     # cancelled at exactly 120, which is why forecast, relative strength and the OI chain
     # never reached a commit. GitHub allows up to 360. 240 gives real headroom.
-    timeout-minutes: 240
+    # RAISED FROM 240. Three runs in a row hit the ceiling and were cancelled at four hours, which
+    # left the archive unhealed, skipped TimesFM (it only runs when the pipeline succeeds) and made
+    # the freshness alert fire. The successful run before them took 316 minutes, so the ceiling was
+    # already too low for a normal night. The Yahoo freshness guard above removes most of the excess;
+    # this is the margin so that one slow step does not discard the whole run.
+    timeout-minutes: 330
     # Flags are computed here because the `secrets` context is NOT available inside a
     # step-level `if:` - using it there makes the whole workflow fail to parse.
     env:
@@ -652,8 +657,14 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: python scripts/fetch_notion.py --database-id "${{ secrets.NOTION_DATABASE_ID }}" --name notion
 
+      # CAPPED. This step took 83 minutes on a run that finished, against a worst case of about
+      # thirteen from its own timeouts (thirteen files, two thirty-second attempts each). Whatever
+      # the rest of that hour is, it is not work worth blocking a nightly run for - the script keeps
+      # whatever it already holds when a fetch fails, so a timeout costs nothing but this step.
       - name: "11. ArthaSaar analytics JSONs (optional)"
         if: env.HAS_ARTHASAAR == 'true'
+        timeout-minutes: 12
+        continue-on-error: true
         env:
           ARTHASAAR_TOKEN: ${{ secrets.ARTHASAAR_TOKEN }}
         run: python scripts/fetch_arthasaar_data.py

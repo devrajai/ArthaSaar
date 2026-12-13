@@ -1,0 +1,93 @@
+{
+  "_readme": [
+    "STRATEGY DEFINITIONS for strategy_engine.py. Every entry is data, not code - the engine reads",
+    "these and returns the same table for each one, so two strategies are compared on identical terms.",
+    "",
+    "WHAT EVERY RESULT CARRIES: CAGR, max drawdown, win rate, number of trades, profit factor,",
+    "return after costs, and the Nifty buy-and-hold over exactly the same window. A strategy with",
+    "fewer than thirty trades is flagged rather than ranked.",
+    "",
+    "WHAT IS NOT INCLUDED, AND WHY:",
+    "  Opening-range breakout - needs intraday history. Free sources cover about sixty sessions, so a",
+    "    ten-year result is not available and claiming one would be inventing it.",
+    "  Cup-and-handle - has no precise definition. Testing it would test my choice of handle.",
+    "  RSI and MACD divergence - the lookback can be fixed, but the rule needs a judgement about",
+    "    which swing counts. The fixed-contract version already in scripts/divergence_test.py is the",
+    "    honest treatment and it is kept there rather than duplicated here.",
+    "  Option premium surge - needs the F&O bhavcopy settlement series, which is a separate data job.",
+    "",
+    "  MA crossover, 52-week breakout and RSI bounce are single-instrument rules and are measured by",
+    "    scripts/pattern_runner.py, which resolves stops and targets bar by bar. Duplicating them here",
+    "    with different mechanics would produce two numbers for one rule."
+  ],
+  "common": {
+    "cost_pct": 0.17,
+    "_note": "0.17 per cent round trip: brokerage, STT, exchange charges, stamp duty and a slippage allowance. Charged on every change, both legs."
+  },
+  "strategies": [
+    {
+      "key": "momentum_12m_top20",
+      "name": "Top 20 by 12-month return, monthly",
+      "kind": "rotation",
+      "claim": "Each month hold the twenty stocks with the best twelve-month return.",
+      "lookback_days": 252,
+      "hold_n": 20,
+      "rebalance_days": 21
+    },
+    {
+      "key": "momentum_12m_top10",
+      "name": "Top 10 by 12-month return, monthly",
+      "kind": "rotation",
+      "claim": "The same rule with a tighter portfolio, to show what concentration costs.",
+      "lookback_days": 252,
+      "hold_n": 10,
+      "rebalance_days": 21
+    },
+    {
+      "key": "momentum_6m_top20",
+      "name": "Top 20 by 6-month return, monthly",
+      "kind": "rotation",
+      "claim": "A shorter lookback captures faster rotation if there is any.",
+      "lookback_days": 126,
+      "hold_n": 20,
+      "rebalance_days": 21
+    },
+    {
+      "key": "momentum_12m_quarterly",
+      "name": "Top 20 by 12-month return, quarterly",
+      "kind": "rotation",
+      "claim": "Rebalancing less often costs less and may keep the winners longer.",
+      "lookback_days": 252,
+      "hold_n": 20,
+      "rebalance_days": 63
+    },
+    {
+      "key": "momentum_12m_filtered",
+      "name": "Top 20 by 12-month, only above Nifty's 200-day",
+      "kind": "rotation",
+      "claim": "The market filter: hold nothing when the Nifty is under its 200-day average.",
+      "lookback_days": 252,
+      "hold_n": 20,
+      "rebalance_days": 21,
+      "market_filter": true
+    },
+    {
+      "key": "momentum_3m_top20",
+      "name": "Top 20 by 3-month return, monthly",
+      "kind": "rotation",
+      "claim": "The shortest lookback, to see whether the effect survives a faster signal.",
+      "lookback_days": 63,
+      "hold_n": 20,
+      "rebalance_days": 21
+    },
+    {
+      "key": "momentum_12m_top20_wide",
+      "name": "Top 40 by 12-month return, monthly",
+      "kind": "rotation",
+      "claim": "A wider portfolio, to separate the effect from concentration.",
+      "lookback_days": 252,
+      "hold_n": 40,
+      "rebalance_days": 21
+    }
+  ]
+}

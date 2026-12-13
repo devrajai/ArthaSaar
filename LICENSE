@@ -1,0 +1,47 @@
+MIT License
+
+Copyright (c) 2026 devrajai
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## What this covers, and what it does not
+
+**The code is MIT.** Every script, workflow, page and test in this repository
+may be forked, reused and sold on. That is the point of publishing it.
+
+**The market data is not ours to license.** Prices, option chains, open
+interest and fund NAVs are collected from NSE, AMFI, Yahoo Finance and RBI
+under their own terms. Anything built on this repository inherits those terms,
+not this one. Check each source before redistributing what it produced.
+
+**The written answers in `docs/vidhi_bank/` are original prose** and are
+covered by the MIT grant above along with the code. They describe how markets
+and instruments work; they are not advice and carry no warranty of accuracy.
+
+**Portions are adapted from other MIT-licensed work** and the adaptations say
+so in their own file headers. `scripts/time_machine.py` and
+`scripts/trade_tools.py` come from github.com/Jakeschincariol/day-trader-skill,
+and `scripts/portfolio_rebalance.py` and `scripts/follow_the_money.py` from
+github.com/Jakeschincariol/trader-skill. Those notices are kept where the code
+lives rather than only here.
+
+**Nothing in this repository is investment advice.** It is a research and
+record-keeping tool. See the disclaimer on every page of the site.

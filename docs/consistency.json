@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-11",
+ "checked_at": "2026-12-13",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2234,
-   "differing": 1169,
-   "share_pct": 52.3,
+   "differing": 506,
+   "share_pct": 22.6,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,28 +29,16 @@
      "pct": 8134.12
     },
     {
-     "symbol": "MBECL",
-     "a": 6.53,
-     "b": 353.5,
-     "pct": 5313.48
-    },
-    {
      "symbol": "SUPREMEENG",
      "a": 1.05,
      "b": 8.39,
      "pct": 699.05
     },
     {
-     "symbol": "MBECL",
-     "a": 6.53,
-     "b": 346.6,
-     "pct": 5207.81
-    },
-    {
-     "symbol": "SUPREMEENG",
-     "a": 1.05,
-     "b": 8.23,
-     "pct": 683.81
+     "symbol": "BOSCHLTD",
+     "a": 11380.0,
+     "b": 56900.0,
+     "pct": 400.0
     },
     {
      "symbol": "RAJRILTD",
@@ -65,28 +53,22 @@
      "pct": 229.87
     },
     {
-     "symbol": "VIJIFIN",
-     "a": 3.18,
-     "b": 11.01,
-     "pct": 246.23
-    },
-    {
      "symbol": "QUINTEGRA",
      "a": 1.94,
      "b": 5.42,
      "pct": 179.38
     },
     {
-     "symbol": "NRL",
-     "a": 76.61,
-     "b": 211.36,
-     "pct": 175.89
+     "symbol": "VERANDA",
+     "a": 212.76,
+     "b": 18.11,
+     "pct": 91.49
     },
     {
-     "symbol": "ROLLT",
-     "a": 2.1,
-     "b": 5.76,
-     "pct": 174.29
+     "symbol": "RELINFRA",
+     "a": 380.6,
+     "b": 64.28,
+     "pct": 83.11
     }
    ]
   },

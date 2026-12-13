@@ -1,49 +1,49 @@
 # YouTube Brain - market-channel digest
 
-Generated 2026-12-11T12:23:16Z  |  11 channels, 823 videos, window 2026-05-15 to 2026-12-11.
+Generated 2026-12-13T11:01:31Z  |  11 channels, 846 videos, window 2026-05-15 to 2026-12-13.
 
-**Total views across the window:** 15,778,643  |  **net bull-bear keyword score:** 412
+**Total views across the window:** 16,152,252  |  **net bull-bear keyword score:** 417
 
 ## Most-talked-about symbols
 
 | Symbol | Mentions | Channels |
 |---|---|---|
-| NIFTY50 | 165 | 6 |
+| NIFTY50 | 169 | 6 |
 | SENSEX | 69 | 5 |
-| BANKNIFTY | 67 | 5 |
+| BANKNIFTY | 68 | 5 |
 | RELIANCE | 31 | 8 |
-| ADANIENT | 23 | 4 |
+| ADANIENT | 24 | 4 |
 | TCS | 9 | 5 |
+| MARUTI | 7 | 4 |
 | INDIGO | 7 | 4 |
-| MARUTI | 6 | 3 |
+| SWIGGY | 6 | 2 |
 | HDFCBANK | 5 | 4 |
-| ITC | 5 | 4 |
 
 ## Dominant themes
 
 | Theme | Videos |
 |---|---|
-| Beginner/Education | 228 |
-| MF/SIP | 194 |
-| Options/F&O | 174 |
-| Earnings/Results | 173 |
-| IPO | 160 |
-| Budget/Policy | 156 |
+| Beginner/Education | 231 |
+| MF/SIP | 195 |
+| Earnings/Results | 180 |
+| Options/F&O | 178 |
+| IPO | 166 |
+| Budget/Policy | 161 |
 
 ## Channels by reach
 
 | Channel | Videos | Avg views | Newest |
 |---|---|---|---|
-| POWER OF STOCKS | 28 | 130,381 | 2026-12-06 |
-| Abhishek Kar | 57 | 70,078 | 2026-12-10 |
-| Moneytalks by Groww | 36 | 36,305 | 2026-12-10 |
-| WAY2LAABH | 35 | 27,501 | 2026-12-08 |
-| Ghanshyam Tech | 48 | 23,120 | 2026-12-09 |
-| Groww Edge | 111 | 17,379 | 2026-12-10 |
-| Groww | 90 | 11,510 | 2026-12-10 |
-| Markets by Zerodha | 84 | 10,474 | 2026-12-11 |
-| Markets by Zerodha Hindi | 66 | 9,819 | 2026-12-11 |
-| Upstox | 244 | 1,003 | 2026-12-11 |
-| AstroStock Insights | 24 | 681 | 2026-12-10 |
+| POWER OF STOCKS | 30 | 126,910 | 2026-12-13 |
+| Abhishek Kar | 60 | 68,160 | 2026-12-12 |
+| Moneytalks by Groww | 37 | 35,728 | 2026-12-12 |
+| WAY2LAABH | 36 | 27,046 | 2026-12-12 |
+| Ghanshyam Tech | 49 | 22,661 | 2026-12-12 |
+| Groww Edge | 115 | 17,101 | 2026-12-12 |
+| Groww | 93 | 11,354 | 2026-12-12 |
+| Markets by Zerodha | 86 | 10,363 | 2026-12-12 |
+| Markets by Zerodha Hindi | 68 | 9,865 | 2026-12-13 |
+| Upstox | 246 | 1,006 | 2026-12-13 |
+| AstroStock Insights | 26 | 646 | 2026-12-13 |
 
 _Keyword-based analysis. Not investment advice._

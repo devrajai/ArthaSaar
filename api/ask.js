@@ -24,8 +24,33 @@ const FILES = [
 // and a shortlist matched to a person is a product recommendation however it is labelled.
 
 const MAX_CHARS = 14000;
-const DAILY_CAP = 200;          // per instance; resets on cold start, which is fine for a cap
-const ADVICE = /\b(buy|sell|should i|should you|target price|recommend|best fund|which fund|multibagger)\b/i;
+// THE CAP IS PER INSTANCE, NOT PER DAY, AND THE OLD COMMENT CALLED THAT "FINE" WHEN IT IS NOT.
+// Vercel starts a fresh instance whenever it likes and each one begins at zero, so the true daily
+// ceiling is 200 multiplied by however many instances ran - not 200. Calling it a daily cap made it
+// sound like a quota guarantee when it is a per-instance speed bump.
+//
+// Making it real needs state that outlives the instance, and on the free tier there is none in this
+// repo: no KV store, no database. The honest options are (a) add a free Upstash Redis or Vercel KV
+// and count there, or (b) keep this and describe it accurately. Until (a) exists, (b) is what this
+// does - the comment now says so, and the fallback when the provider returns 429 is already in
+// place below, which is the protection that actually holds when the free quota runs out.
+const DAILY_CAP = 200;          // per instance - see above; not a true daily ceiling
+// THE ADVICE FILTER IS A WORD MATCH, AND A WORD MATCH IS EASY TO WALK AROUND. 'Should I' is covered;
+// 'is it a good time to invest', 'would you put money in', 'what is your view on' and 'is X worth
+// buying' all ask the same thing and none of them contain a blocked phrase. The additions below are
+// the phrasings that get past the first version - not an exhaustive list, and it cannot be one, but
+// every entry is a question that is really asking for a call.
+const ADVICE = new RegExp(
+  '\\b(' + [
+    'buy', 'sell', 'should i', 'should you', 'should we', 'target price', 'recommend',
+    'best fund', 'which fund', 'multibagger',
+    'worth buying', 'worth investing', 'good time to (buy|invest|enter|sell)',
+    'is it a good (buy|investment)', 'put money (in|into)', 'invest in',
+    'your (view|opinion|call) on', 'what would you do', 'would you (buy|sell)',
+    'hold or sell', 'enter now', 'add more', 'book profit', 'exit now',
+    'guaranteed', 'sure shot', 'will it go up', 'how high will', 'how low will',
+  ].join('|') + ')\\b',
+  'i');
 
 let used = 0, day = '';
 
@@ -61,7 +86,14 @@ async function loadData(origin) {
   return out;
 }
 
+// SAVED ONCE PER INSTANCE. This used to call Google's model list on every question, so each one
+// cost two requests against the free quota instead of one. The list changes when Google ships a new
+// model, not between two questions in the same minute, so the name is resolved once and reused until
+// the instance is recycled.
+let MODEL_NAME = null;
+
 async function pickModel(key) {
+  if (MODEL_NAME) return MODEL_NAME;
   if (process.env.ASSISTANT_MODEL) return process.env.ASSISTANT_MODEL;
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models`, {
@@ -77,8 +109,38 @@ async function pickModel(key) {
       const v = n => { const m = n.match(/(\d+)\.(\d+)/); return m ? +m[1] * 100 + +m[2] : 0; };
       return v(b) - v(a);
     });
-    return names[0] || null;
+    MODEL_NAME = names[0] || null;
+    return MODEL_NAME;
   } catch (_) { return null; }
+}
+
+// ANSWER CACHE. Many visitors ask the same things, and every repeat was another request against the
+// free quota. The cache is small and bounded because a serverless instance has little memory and is
+// recycled often - it catches the questions asked twice within one instance's life, which is where
+// most of the repetition sits. It is keyed on the normalised question and holds the whole response
+// body, so a cached answer is identical to a fresh one down to the sources list.
+const ANSWER_CACHE = new Map();
+const CACHE_MAX = 60;
+
+function cacheKey(q) {
+  return String(q || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function cacheGet(k) {
+  if (!ANSWER_CACHE.has(k)) return null;
+  const v = ANSWER_CACHE.get(k);
+  // refresh on use, so a question asked repeatedly stays in the cache
+  ANSWER_CACHE.delete(k);
+  ANSWER_CACHE.set(k, v);
+  return v;
+}
+
+function cacheSet(k, v) {
+  if (ANSWER_CACHE.has(k)) ANSWER_CACHE.delete(k);
+  ANSWER_CACHE.set(k, v);
+  while (ANSWER_CACHE.size > CACHE_MAX) {
+    ANSWER_CACHE.delete(ANSWER_CACHE.keys().next().value);
+  }
 }
 
 const SYSTEM = `You are Vidhi on ArthaSaar, a free Indian market research site.
@@ -155,6 +217,14 @@ export default async function handler(req, res) {
     });
   }
 
+  // a repeated question is answered from memory rather than spending quota on the same work twice
+  const ck = cacheKey(q);
+  const hit = cacheGet(ck);
+  if (hit) {
+    res.setHeader('X-Cache', 'hit');
+    return res.status(200).json(hit);
+  }
+
   const model = await pickModel(key);
   if (!model) return res.status(503).json({ error: 'model', message: 'No model is available to this key.' });
 
@@ -201,7 +271,9 @@ export default async function handler(req, res) {
         sources: [], rejected: extra.slice(0, 4),
       });
     }
-    return res.status(200).json({ answer: txt, sources: Object.keys(data) });
+    const body = { answer: txt, sources: Object.keys(data) };
+    cacheSet(ck, body);
+    return res.status(200).json(body);
   } catch (e) {
     return res.status(500).json({ error: 'fetch', message: String(e).slice(0, 120) });
   }

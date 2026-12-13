@@ -1,0 +1,463 @@
+{
+  "_readme": [
+    "EXACT RULES FOR EVERY TESTABLE PATTERN. Written before any test was run, and read by",
+    "scripts/pattern_runner.py rather than restated inside it - a rule that lives in two places drifts.",
+    "",
+    "EACH ENTRY CARRIES FIVE THINGS AND NOTHING IS LEFT TO JUDGEMENT:",
+    "  entry   the condition, in numbers",
+    "  stop    the exit that means the pattern failed, in numbers",
+    "  target  the exit that means it worked, in numbers",
+    "  exit    the time limit, because a pattern that never resolves is not a result",
+    "  note    what the pattern claims, so the test can be judged against the claim",
+    "",
+    "PATTERNS NOT INCLUDED, AND WHY:",
+    "  Gann Fan, Fibonacci Retracement, Rising and Falling Wedge, Ascending and Descending",
+    "  Triangle, Head and Shoulders, Double Top and Bottom, Bull Flag, Parabolic SAR - each",
+    "  needs a judgement about where to draw a line. Two people looking at the same chart",
+    "  place the neckline or the trendline differently, so there is no fixed number to test.",
+    "  Writing one would test my choice of line, not the pattern.",
+    "  Order Flow needs tick data with the aggressor side. ATR is an input, not a pattern.",
+    "  Covered Call, Bull Call Spread and Iron Condor are option structures and are priced",
+    "  separately in scripts/option_strategies.py."
+  ],
+  "common": {
+    "cost_pct": 0.17,
+    "position": "one unit, long or short, no leverage, no compounding",
+    "warmup": 60,
+    "forward_window": 20,
+    "_note": "Every pattern is measured on the same terms: 0.17 per cent round trip, one position at a time per symbol, no pyramiding, no leverage. A rule that only works with different assumptions is not the same rule."
+  },
+  "patterns": [
+    {
+      "key": "breakout_20d",
+      "name": "20-day high breakout",
+      "claim": "A close above the 20-day high with volume above 1.5 times the 20-day average continues.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "close_above_high_of_last": 20
+          },
+          {
+            "volume_above_multiple_of_avg": 1.5,
+            "avg_over": 20
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 3.0
+      },
+      "target": {
+        "pct_above_entry": 6.0
+      },
+      "exit": {
+        "max_sessions": 20
+      }
+    },
+    {
+      "key": "breakout_20d_novol",
+      "name": "20-day high breakout, no volume filter",
+      "claim": "The same breakout without the volume condition, to show what the filter is worth.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "close_above_high_of_last": 20
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 3.0
+      },
+      "target": {
+        "pct_above_entry": 6.0
+      },
+      "exit": {
+        "max_sessions": 20
+      }
+    },
+    {
+      "key": "breakdown_20d",
+      "name": "20-day low breakdown",
+      "claim": "A close below the 20-day low with volume above 1.5 times average continues down.",
+      "side": "short",
+      "entry": {
+        "all": [
+          {
+            "close_below_low_of_last": 20
+          },
+          {
+            "volume_above_multiple_of_avg": 1.5,
+            "avg_over": 20
+          }
+        ]
+      },
+      "stop": {
+        "pct_above_entry": 3.0
+      },
+      "target": {
+        "pct_below_entry": 6.0
+      },
+      "exit": {
+        "max_sessions": 20
+      }
+    },
+    {
+      "key": "ma_cross_20_50",
+      "name": "20/50 moving average cross",
+      "claim": "The 20-day average crossing above the 50-day is a trend signal.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "ma_cross_above": [
+              20,
+              50
+            ]
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 5.0
+      },
+      "target": {
+        "pct_above_entry": 10.0
+      },
+      "exit": {
+        "max_sessions": 30
+      }
+    },
+    {
+      "key": "pullback_to_20ma",
+      "name": "Pullback to a rising 20-day average",
+      "claim": "In an uptrend, a touch of the 20-day average is a continuation entry.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "ma_rising": [
+              20,
+              5
+            ]
+          },
+          {
+            "low_at_or_below_ma": 20
+          },
+          {
+            "close_above_ma": 20
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 3.0
+      },
+      "target": {
+        "pct_above_entry": 6.0
+      },
+      "exit": {
+        "max_sessions": 15
+      }
+    },
+    {
+      "key": "rsi_oversold_30",
+      "name": "RSI below 30 then back above",
+      "claim": "An oversold reading that turns up marks a bounce.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "rsi_below_then_above": [
+              14,
+              30
+            ]
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 3.0
+      },
+      "target": {
+        "pct_above_entry": 6.0
+      },
+      "exit": {
+        "max_sessions": 15
+      }
+    },
+    {
+      "key": "rsi_overbought_70",
+      "name": "RSI above 70 then back below",
+      "claim": "An overbought reading that turns down marks a pullback.",
+      "side": "short",
+      "entry": {
+        "all": [
+          {
+            "rsi_above_then_below": [
+              14,
+              70
+            ]
+          }
+        ]
+      },
+      "stop": {
+        "pct_above_entry": 3.0
+      },
+      "target": {
+        "pct_below_entry": 6.0
+      },
+      "exit": {
+        "max_sessions": 15
+      }
+    },
+    {
+      "key": "bollinger_upper_break",
+      "name": "Close above the upper Bollinger band",
+      "claim": "A close outside the upper band continues rather than reverting.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "close_above_bollinger_upper": [
+              20,
+              2.0
+            ]
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 3.0
+      },
+      "target": {
+        "pct_above_entry": 6.0
+      },
+      "exit": {
+        "max_sessions": 10
+      }
+    },
+    {
+      "key": "bollinger_lower_revert",
+      "name": "Close below the lower band, betting on reversion",
+      "claim": "The conventional read - a close below the lower band reverts inside.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "close_below_bollinger_lower": [
+              20,
+              2.0
+            ]
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 3.0
+      },
+      "target": {
+        "pct_above_entry": 6.0
+      },
+      "exit": {
+        "max_sessions": 10
+      }
+    },
+    {
+      "key": "macd_cross",
+      "name": "MACD line crossing above its signal",
+      "claim": "A MACD crossover marks the start of a move up.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "macd_cross_above_signal": [
+              12,
+              26,
+              9
+            ]
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 4.0
+      },
+      "target": {
+        "pct_above_entry": 8.0
+      },
+      "exit": {
+        "max_sessions": 20
+      }
+    },
+    {
+      "key": "donchian_20",
+      "name": "Donchian channel 20 breakout",
+      "claim": "The classic turtle rule - a 20-day channel break continues.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "close_above_high_of_last": 20
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 5.0
+      },
+      "target": {
+        "pct_above_entry": 10.0
+      },
+      "exit": {
+        "max_sessions": 40
+      }
+    },
+    {
+      "key": "momentum_60d",
+      "name": "60-day momentum",
+      "claim": "The strongest performer over three months keeps outperforming.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "return_over_pct_above": [
+              60,
+              10.0
+            ]
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 5.0
+      },
+      "target": {
+        "pct_above_entry": 10.0
+      },
+      "exit": {
+        "max_sessions": 30
+      }
+    },
+    {
+      "key": "gap_and_go",
+      "name": "Gap up on heavy volume, buying the close",
+      "claim": "A gap up that holds on volume continues the next session.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "gap_up_pct": 1.0
+          },
+          {
+            "close_above_open": true
+          },
+          {
+            "volume_above_multiple_of_avg": 1.5,
+            "avg_over": 20
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 2.0
+      },
+      "target": {
+        "pct_above_entry": 4.0
+      },
+      "exit": {
+        "max_sessions": 5
+      }
+    },
+    {
+      "key": "inside_day_break",
+      "name": "Inside day, then a break of its high",
+      "claim": "Compression resolves in the direction of the break.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "inside_day": true
+          },
+          {
+            "close_above_prior_high": true
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 2.5
+      },
+      "target": {
+        "pct_above_entry": 5.0
+      },
+      "exit": {
+        "max_sessions": 10
+      }
+    },
+    {
+      "key": "three_up_days",
+      "name": "Three consecutive up days",
+      "claim": "A short run of up days continues, which is the opposite of the Gann correction rule.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "consecutive_up_days": 3
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 3.0
+      },
+      "target": {
+        "pct_above_entry": 6.0
+      },
+      "exit": {
+        "max_sessions": 10
+      }
+    },
+    {
+      "key": "level_rejection",
+      "name": "Rejection at a level touched five or more times",
+      "claim": "A level that has held repeatedly keeps holding.",
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "level_touched_at_least": [
+              60,
+              5,
+              0.005
+            ]
+          },
+          {
+            "close_above_level": true
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 3.0
+      },
+      "target": {
+        "pct_above_entry": 6.0
+      },
+      "exit": {
+        "max_sessions": 15
+      }
+    },
+    {
+      "key": "vix_high_bounce",
+      "name": "Index-level: buying when VIX is high",
+      "claim": "Fear precedes a bounce - the one sentiment reading that survived.",
+      "index_only": true,
+      "side": "long",
+      "entry": {
+        "all": [
+          {
+            "vix_above": 20.0
+          }
+        ]
+      },
+      "stop": {
+        "pct_below_entry": 3.0
+      },
+      "target": {
+        "pct_above_entry": 3.0
+      },
+      "exit": {
+        "max_sessions": 5
+      }
+    }
+  ]
+}

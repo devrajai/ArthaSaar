@@ -1,9 +1,15 @@
 {
-  "when": "2026-12-13T09:27:29Z",
-  "asked": 24,
-  "saved": 9,
-  "failed": 15,
+  "when": "2026-12-14T09:52:08Z",
+  "asked": 26,
+  "saved": 10,
+  "failed": 16,
   "items": [
+    {
+      "video_id": "rkaTKEqCJK4",
+      "ok": true,
+      "how": "manual",
+      "reason": ""
+    },
     {
       "video_id": "x29C3t21PM0",
       "ok": true,
@@ -114,6 +120,12 @@
     },
     {
       "video_id": "btP3bgsGxQ4",
+      "ok": false,
+      "how": null,
+      "reason": "no saved transcript"
+    },
+    {
+      "video_id": "fCEUfO-Gyc8",
       "ok": false,
       "how": null,
       "reason": "no saved transcript"

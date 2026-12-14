@@ -734,6 +734,7 @@ const SECTIONS = [
   ['What survived', 'findings', 'Tests'], ['Cross-sectional', 'xsec', 'Tests'],
   ['Experiment Lab', 'experiments', 'Tests'], ['Rule tests', 'rules', 'Tests'],
   ['Daily board', 'board', 'Tests'], ['Strategy ledger', 'ledger', 'Tests'],
+  ['Agar-toh levels', 'levels2', 'Tests'],
   ['Backtester', 'backtest', 'Tests'], ['History', 'history', 'Tests'],
 
   // HELP AND TRUST
@@ -2752,6 +2753,80 @@ async function renderFundData(main){
       row.append(top, meas);
       box.append(row);
     }
+    main.append(box);
+  }
+
+
+  // ---------------------------------------------------------------------------------------------
+  // AGAR-TOH LEVELS. Direction ka koi claim nahi. Upar gaya to yeh resistance, neeche gaya to yeh
+  // support - dono dikhaye jaate hain, kyunki kaunsa trigger hoga yeh koi nahi jaanta. Aur saath
+  // mein: abhi kitna gira hai, aur utna girne ke baad historically kya hua.
+  // ---------------------------------------------------------------------------------------------
+  async function renderConditional(main){
+    let d = null;
+    try { d = await J('conditional_levels.json'); } catch (_) { return; }
+    if (!d || !d.levels) return;
+
+    const box = document.createElement('div');
+    const intro = document.createElement('div');
+    intro.style.cssText = 'font-size:12px;line-height:1.6;color:var(--dim);margin-bottom:12px';
+    intro.innerHTML = 'Abhi <b>' + d.levels.now.toLocaleString() + '</b> \u00b7 250-session peak se <b>'
+      + d.current_drawdown_pct + '%</b> neeche. Neeche dono taraf ke levels hain \u2014 kaunsa trigger hoga '
+      + 'yeh koi nahi jaanta, isliye dono dikhaye jaate hain.';
+    box.append(intro);
+
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:14px';
+
+    const mk = (title, arr, colour) => {
+      const col = document.createElement('div');
+      const t = document.createElement('div');
+      t.textContent = title;
+      t.style.cssText = 'font-size:12px;font-weight:600;margin-bottom:6px;color:' + colour;
+      col.append(t);
+      for (const x of arr){
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;padding:5px 0;font-size:12px;'
+          + 'border-bottom:1px solid rgba(255,255,255,.06)';
+        row.innerHTML = '<span style="opacity:.75">' + x.label + '</span><b>'
+          + x.price.toLocaleString() + ' (' + (x.distance_pct > 0 ? '+' : '') + x.distance_pct + '%)</b>';
+        col.append(row);
+      }
+      return col;
+    };
+    grid.append(mk('Agar upar gaya \u2014 resistance', d.levels.if_it_rises, '#3ddc84'));
+    grid.append(mk('Agar neeche gaya \u2014 support', d.levels.if_it_falls, '#ff6b6b'));
+    box.append(grid);
+
+    if (d.after_a_fall && d.after_a_fall.length){
+      const hd = document.createElement('div');
+      hd.textContent = 'Itna girne ke baad kya hua';
+      hd.style.cssText = 'font-size:12px;font-weight:600;margin:16px 0 6px';
+      box.append(hd);
+      const tbl = document.createElement('table');
+      tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:12px';
+      tbl.innerHTML = '<thead><tr style="text-align:left;border-bottom:1px solid rgba(255,255,255,.12)">'
+        + ['Gira', 'Cases', 'Agle 30 din', 'Upar gaya'].map(x =>
+            '<th style="padding:5px 8px;font-weight:600">' + x + '</th>').join('') + '</tr></thead>'
+        + '<tbody>' + d.after_a_fall.map(b =>
+            '<tr style="border-bottom:1px solid rgba(255,255,255,.05)">'
+            + '<td style="padding:5px 8px">' + b.fell_between_pct + '%</td>'
+            + '<td style="padding:5px 8px">' + b.n + '</td>'
+            + '<td style="padding:5px 8px;color:' + (b.next_30_mean_pct > 0 ? '#3ddc84' : '#ff6b6b') + '">'
+            + (b.next_30_mean_pct > 0 ? '+' : '') + b.next_30_mean_pct + '%</td>'
+            + '<td style="padding:5px 8px">' + b.next_30_up_pct + '%</td></tr>').join('')
+        + '</tbody>';
+      const sc = document.createElement('div');
+      sc.style.overflowX = 'auto';
+      sc.append(tbl);
+      box.append(sc);
+    }
+
+    const foot = document.createElement('div');
+    foot.style.cssText = 'font-size:11px;color:var(--dim);margin-top:10px;line-height:1.6';
+    foot.textContent = 'Yeh levels aur historical distribution hain, prediction nahi. Market unpredictable '
+      + 'hai. Sabse bada bucket sirf 56 examples ka hai. Koi buy/sell salah nahi.';
+    box.append(foot);
     main.append(box);
   }
 
@@ -8562,6 +8637,7 @@ async function route(){
     else if (id === 'rules') await renderRules(main);
     else if (id === 'board') await renderBoard(main);
     else if (id === 'ledger') await renderStrategyLedger(main);
+    else if (id === 'levels2') await renderConditional(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);

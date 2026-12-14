@@ -1,0 +1,29 @@
+{
+ "symbols": 400,
+ "forward_sessions": 60,
+ "stock_level": {
+  "big_falls_found": 1682,
+  "fall_definition_pct": 40.0,
+  "signal_fired_before_the_peak_pct": 67.0,
+  "base_rate_pct": 47.8,
+  "lift_pts": 19.2
+ },
+ "market_level": {
+  "drawdowns": 3,
+  "caught": 0,
+  "note": "the index is above its 200-day average at a peak by construction, so this cannot fire before a top"
+ },
+ "actionable": {
+  "above_the_average": {
+   "n": 307124,
+   "mean_fwd_pct": 8.56
+  },
+  "below_the_average": {
+   "n": 279600,
+   "mean_fwd_pct": 3.55
+  },
+  "separation_pts": 5.01,
+  "after_cost_pts": 4.84
+ },
+ "note": "THE CLAIM IS RIGHT AND THE MAGNITUDE IS NOT. Zooming in does make the signal better: the 200-day average caught 0 of 3 Nifty drawdowns before the peak and fired before 67.0 per cent of the 1682 stock falls of 40 per cent or more.\n\nBUT 67 PER CENT IS NOT THE NUMBER THAT MATTERS. A stock sits below its own 200-day average on 47.8 per cent of all sessions, so the honest measure is the lift: +19.2 points, not the hit rate. The market-level signal fails for a reason that is arithmetic rather than empirical - at a peak the index is above its average by definition, so it cannot fire before a top. A stock has no such constraint.\n\nAND THE ACTIONABLE VERSION IS THE REAL FINDING. Holding stocks above their 200-day average returned +8.56 per cent over the next 60 sessions; holding those below it returned +3.55. The separation is 5.01 points against a 0.17 per cent round trip, so the edge survives costs by 4.84 points.\n\nWHAT THAT IS NOT. Stocks below the average still rose +3.55 per cent on average - the signal separates the two groups, it does not predict a fall. Selling on it does not avoid losses; it moves capital from slower to faster, which is a relative-strength filter wearing a crash-detector's clothes."
+}

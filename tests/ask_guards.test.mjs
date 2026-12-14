@@ -12,7 +12,7 @@ import assert from 'node:assert';
 // the same expressions as api/ask.js, kept in one place so a change there breaks a test here
 const ADVICE = new RegExp(
   '\\b(' + [
-    'buy', 'sell', 'should i', 'should you', 'should we', 'target price', 'recommend',
+    'buy(?!back)', 'sell(?![- ]?off)', 'should i', 'should you', 'should we', 'target price', 'recommend',
     'best fund', 'which fund', 'multibagger',
     'worth buying', 'worth investing', 'good time to (buy|invest|enter|sell)',
     'is it a good (buy|investment)', 'put money (in|into)', 'invest in',
@@ -53,6 +53,27 @@ test('advice filter catches the phrasings that got past the first version', () =
     'what would you do with ten thousand rupees',
   ];
   for (const q of indirect) {
+    assert.ok(ADVICE.test(q), `should have been caught: ${q}`);
+  }
+});
+
+test('advice filter does NOT catch compound nouns built on buy and sell', () => {
+  // 'sell-off' matched the bare \bsell\b because the hyphen is a word boundary. 'buyback' never
+  // did, so a claim that both were broken was half wrong - worth a test either way, because the
+  // filter has to stay quiet on the sentences that teach rather than advise.
+  const compounds = [
+    'what caused the sell-off in banks last week',
+    'explain a selloff and how it differs from a correction',
+    'what is a buyback and how does it affect shareholders',
+    'how does a share buyback change the share count',
+  ];
+  for (const q of compounds) {
+    assert.ok(!ADVICE.test(q), `should NOT have been caught: ${q}`);
+  }
+});
+
+test('advice filter still catches the bare verbs in a question', () => {
+  for (const q of ['buy reliance now', 'sell my holdings', 'should i sell']) {
     assert.ok(ADVICE.test(q), `should have been caught: ${q}`);
   }
 });

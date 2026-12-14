@@ -788,9 +788,22 @@ jobs:
         continue-on-error: true
         run: python scripts/daily_strategy_board.py --candles data/stock_history --behaviour docs/behaviour.json --out docs/strategy_board.json
 
+      - name: "7ab7d. Expiry week test"
+        continue-on-error: true
+        run: python scripts/expiry_week_test.py --chains data/fo/contracts --history docs/history.json --out docs/expiry_week.json || true
+
+      - name: "7ab7e. Monthly investing test"
+        continue-on-error: true
+        run: python scripts/monthly_invest_test.py --history docs/history.json --out docs/monthly_invest.json || true
+
       - name: "7ab8. Audit ledger"
         continue-on-error: true
         run: python scripts/build_audit_ledger.py --docs docs --out docs/audit_ledger.json || true
+
+      # The brief reads everything the run has just written, so it goes last of the analysis steps.
+      - name: "7ab8b. Daily brief"
+        continue-on-error: true
+        run: python scripts/daily_brief.py --docs docs --out docs/daily_brief.md || true
 
       - name: "7ab9. Consensus view"
         run: python scripts/build_consensus.py --docs docs --out docs/consensus.json || true

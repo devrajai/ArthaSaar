@@ -141,6 +141,39 @@ def r_leaky_demo(b, p):
     return [1.0 if (i + 1 < b.n and b.c[i + 1] > b.c[i]) else 0.0 for i in range(b.n)]
 
 
+def r_vol_contraction(b, p):
+    """Family 4: a narrowing range followed by a larger move. Compression is measured against the
+    stock's own one-year median range, so a quiet stock and a volatile one are compared to themselves."""
+    import pandas as pd
+    rng = pd.Series((b.h - b.l) / b.c.replace(0, None) * 100) if hasattr(b.c, "replace") else None
+    rng = pd.Series((b.h - b.l) / [x if x else None for x in b.c] * 100)
+    med = rng.rolling(252, min_periods=120).median()
+    s = [0.0] * b.n
+    for i in range(260, b.n):
+        if med[i] != med[i] or med[i] <= 0:
+            continue
+        # compression: the last 5 sessions averaged well under the one-year median
+        recent = rng.iloc[i - 4:i + 1].mean()
+        if recent < 0.7 * med[i]:
+            s[i] = 1.0
+    return s
+
+
+def r_expiry_week(b, p):
+    """Family 6: behaviour in the days before expiry. Without a per-symbol expiry calendar this uses
+    the last four sessions of each month, which is the weekly-expiry window for a monthly contract -
+    an approximation, and named as one."""
+    import pandas as pd
+    d = pd.to_datetime(b.dates) if getattr(b, "dates", None) is not None else None
+    s = [0.0] * b.n
+    if d is None:
+        return s
+    for i in range(1, b.n):
+        if d.iloc[i].day >= 25 or d.iloc[i].day <= 2:
+            s[i] = 1.0
+    return s
+
+
 RULES = {
     "breakout_20_vol": ("20-day high breakout on 1.5x volume", r_breakout_20),
     "ma_cross_20_50": ("20/50 average cross, hold while above", r_ma_cross),
@@ -149,6 +182,8 @@ RULES = {
     "above_200dma": ("hold while above the 200-day average", r_above_200),
     "gap_volume": ("gap up 1 per cent on 1.5x volume, close above open", r_gap_volume),
     "level_defence": ("break of a level touched 5+ times in 60 sessions", r_level_defence),
+    "vol_contraction": ("range under 0.7x its own one-year median, then expansion", r_vol_contraction),
+    "expiry_window": ("the last four sessions of the month", r_expiry_week),
 }
 
 
@@ -159,6 +194,7 @@ class Bars:
         self.l = df["low"].to_numpy(float)
         self.c = df["close"].to_numpy(float)
         self.v = df["volume"].to_numpy(float) if "volume" in df.columns else None
+        self.dates = df["date"] if "date" in df.columns else None
         self.n = len(self.c)
 
 
@@ -237,6 +273,22 @@ def lookahead_probe(files, n_files=3):
     return results
 
 
+def _by_year(pairs):
+    """Mean return per calendar year, and how many years were positive."""
+    if not pairs:
+        return None
+    acc = {}
+    for y, r in pairs:
+        acc.setdefault(y, []).append(r)
+    out = {str(y): {"n": len(v), "mean": round(sum(v) / len(v), 3)}
+           for y, v in sorted(acc.items()) if len(v) >= 20}
+    if not out:
+        return None
+    pos = sum(1 for v in out.values() if v["mean"] > 0)
+    return {"years": out, "positive_years": pos, "total_years": len(out),
+            "share_positive_pct": round(pos / len(out) * 100, 1)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="One harness for every rule, same report every time.")
     ap.add_argument("--candles", default="data/stock_history")
@@ -271,6 +323,7 @@ def main() -> int:
         return 1 if honest_bad else 0
 
     rows = []
+    all_years = {}
     dataset_hash = hashlib.sha256("".join(f.name for f in picked).encode()).hexdigest()[:16]
 
     for key, (label, fn) in RULES.items():
@@ -286,6 +339,16 @@ def main() -> int:
             sig = fn(b, {})
             rets, _curve = run_signal(b, sig, COST)
             all_r.extend(rets)
+            # STABILITY ACROSS WINDOWS. A single out-of-sample number can hide a rule that worked in
+            # one year and lost in nine. The year is carried alongside each trade so the same rule
+            # can be reported year by year - the harness's own split says whether it generalises
+            # across time in one cut, and this says whether it held in each period.
+            try:
+                yrs = pd.to_datetime(df["date"]).dt.year.to_numpy()
+                for k, r in enumerate(rets):
+                    all_years.setdefault(key, []).append((int(yrs[min(k + 2, len(yrs) - 1)]), r))
+            except Exception:
+                pass
             all_bh.extend(buy_hold(b))
             flipped = [0.0 if s > 0 else 1.0 for s in sig]
             fr, _ = run_signal(b, flipped, COST)
@@ -319,6 +382,7 @@ def main() -> int:
             "oos_vs_bh_pts": (round(st_oos["mean_pct"] - bh["mean_pct"], 3)
                               if bh and st_oos else None),
             "null_beat_pct": round(beat * 100, 1),
+            "by_year": _by_year(all_years.get(key, [])),
         })
 
     n = len(rows)

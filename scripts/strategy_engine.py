@@ -133,7 +133,22 @@ def run_rotation(close, vol, spec, cost_pct, bench):
         if rebalance_now:
             px = close.iloc[i]
             past = close.iloc[i - lookback]
-            ret = ((px / past) - 1).replace([float("inf"), float("-inf")], None).dropna()
+            # RANK BY WHAT THE STRATEGY SAYS, not always by return. Low volatility and equal weight
+            # are the same machinery with a different sort key, so they share this code rather than
+            # getting a second engine that could drift from it.
+            rank_by = spec.get("rank_by", "return")
+            if rank_by == "volatility":
+                win = close.iloc[max(0, i - lookback):i + 1].pct_change()
+                # FORCE FLOAT. The subtraction below produced an object dtype and nlargest refused
+                # it - a stock with a single observation gives a NaN std, and mixing that with floats
+                # in an object column is enough to break the sort.
+                vol = pd.to_numeric(win.std(), errors="coerce").dropna()
+                ret = -vol.astype(float)       # negate so nlargest takes the calmest
+            elif rank_by == "none":
+                ret = px.dropna()
+                ret = ret * 0 + 1.0            # every name scores the same
+            else:
+                ret = ((px / past) - 1).replace([float("inf"), float("-inf")], None).dropna()
             # the market filter: hold nothing when the benchmark is under its 200-day average
             allow = True
             if spec.get("market_filter") and bench is not None:

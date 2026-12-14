@@ -1,0 +1,51 @@
+{
+ "stocks": 330,
+ "episodes": [
+  "the 2020 crash",
+  "the 2022 rate-hike fall",
+  "the 2024-25 correction",
+  "the 2026 fall"
+ ],
+ "pairs": [
+  {
+   "a": "the 2020 crash",
+   "b": "the 2022 rate-hike fall",
+   "pearson": 0.048,
+   "spearman": 0.04
+  },
+  {
+   "a": "the 2020 crash",
+   "b": "the 2024-25 correction",
+   "pearson": 0.004,
+   "spearman": 0.082
+  },
+  {
+   "a": "the 2020 crash",
+   "b": "the 2026 fall",
+   "pearson": -0.069,
+   "spearman": -0.066
+  },
+  {
+   "a": "the 2022 rate-hike fall",
+   "b": "the 2024-25 correction",
+   "pearson": -0.07,
+   "spearman": -0.06
+  },
+  {
+   "a": "the 2022 rate-hike fall",
+   "b": "the 2026 fall",
+   "pearson": 0.24,
+   "spearman": 0.07
+  },
+  {
+   "a": "the 2024-25 correction",
+   "b": "the 2026 fall",
+   "pearson": -0.093,
+   "spearman": -0.04
+  }
+ ],
+ "median_abs_spearman": 0.063,
+ "max_abs_spearman": 0.082,
+ "holds": false,
+ "note": "PAST CRASH BEHAVIOUR DOES NOT CARRY FORWARD. Across 330 stocks that traded through all four drawdowns, the rank correlation between one episode and the next has a median absolute value of 0.06 and a maximum of 0.08. A stock that fell hardest in 2020 was not the stock that fell hardest in 2026 - if anything the relationship is slightly negative.\n\nWHAT THAT MEANS FOR THE ESTIMATOR, STATED PLAINLY. portfolio_damage.py answers 'what has this basket survived' and that answer is true. It cannot answer 'which of my holdings is the dangerous one', because the data says the question has no stable answer. A tool that claimed the second would be inventing the finding this test refutes.\n\nWHY IT IS STILL WORTH PUBLISHING. Knowing a basket fell 31 per cent in 2020 is a real fact about it, and the question it raises - could you hold through that - is the one risk question past data can answer. It is a mirror, not a forecast, and the distinction is now measured rather than asserted.\n\nTHE LIKELY REASON: crashes are driven by different mechanisms. 2020 was a pandemic, 2022 was rates, 2024-25 was a correction and 2026 another. A stock's exposure to each mechanism differs, so its behaviour in one says little about the next."
+}

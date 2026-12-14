@@ -1,0 +1,216 @@
+{
+ "updated": "2026-12-14",
+ "counts": {
+  "tested": 34,
+  "holds": 9,
+  "fails": 22,
+  "untestable": 3
+ },
+ "claims": [
+  {
+   "claim": "VIX gives a usable expected range for tomorrow",
+   "verdict": "holds",
+   "measured": "held 79.0% of 2,443 sessions against 47.6% for a random band of the same width",
+   "source": "vix_range.json"
+  },
+  {
+   "claim": "Nifty rises in December, called the Santa Rally",
+   "verdict": "fails",
+   "measured": "December is close to the base rate for any month. A pattern that applies to most months describes the market, not an edge.",
+   "source": "strategy_lab.json"
+  },
+  {
+   "claim": "VIX divided by the square root of the periods in a year contains the close",
+   "verdict": "holds",
+   "measured": "VIX is the market's own forecast of the range, so the band is close to a definition rather than a pattern found in past prices. That is why it clears the comparison the other claims fail.",
+   "source": "strategy_lab.json"
+  },
+  {
+   "claim": "Nifty closes between the highest call OI strike and the highest put OI strike",
+   "verdict": "fails",
+   "measured": "The walls are a median 5.4% of spot wide while the median move is 1.05%. A band that wide contains almost anything, so the percentage measures the width, not the forecast.",
+   "source": "strategy_lab.json"
+  },
+  {
+   "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
+   "verdict": "fails",
+   "measured": "Only 66 sessions of intraday bars are held and this run makes 37.3 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 66 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it.",
+   "source": "strategy_lab.json"
+  },
+  {
+   "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
+   "verdict": "fails",
+   "measured": "These figures are impossible, and that is the finding. A box needs four prices from the same moment; this repo stores one last-traded price per contract per day, and deep strikes trade under a rupee. The video's own first step is 'take the bid and ask', which is exactly what is missing.",
+   "source": "strategy_lab.json"
+  },
+  {
+   "claim": "When implied volatility sits above realised, the next week calms down",
+   "verdict": "holds",
+   "measured": "This is the variance risk premium. If implied running high reliably preceded calmer weeks, selling volatility would carry a measurable edge before costs. The figures above are the whole test - the direction and the size of the gap.",
+   "source": "strategy_lab.json"
+  },
+  {
+   "claim": "Buy at the close, sell at the next open",
+   "verdict": "fails",
+   "measured": "The mean is 1.85 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge.",
+   "source": "strategy_lab.json"
+  },
+  {
+   "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",
+   "verdict": "fails",
+   "measured": "Daily bars carry one volume figure per day. Splitting it into buying and selling at each price cannot be recovered from that. The reading is accurate; the trading claim is untested and NSE sells the data that would test it.",
+   "source": "strategy_lab.json"
+  },
+  {
+   "claim": "A close outside a Bollinger band reverts inside",
+   "verdict": "fails",
+   "measured": "stayed outside 50.9% of 14,589 breaks; reversion -0.39% after costs",
+   "source": "bollinger.json"
+  },
+  {
+   "claim": "Price up with OI up is bullish strength",
+   "verdict": "fails",
+   "measured": "long buildup -0.037% against a base of +0.125% - inverted",
+   "source": "oi_quadrant.json"
+  },
+  {
+   "claim": "Big gaps rarely fill the same session",
+   "verdict": "fails",
+   "measured": "gaps of 5% or more still filled 50.8%, not the two-in-ten claimed",
+   "source": "gap_test.json"
+  },
+  {
+   "claim": "December volume dries up",
+   "verdict": "fails",
+   "measured": "relative volume 0.624 against 0.629 - no difference. The week after the 25th is quieter (0.59)",
+   "source": "december.json"
+  },
+  {
+   "claim": "A close above the last four weeks' high is an advance indication of higher prices",
+   "verdict": "holds",
+   "measured": "edge +0.20 points on 6,077 cases",
+   "source": "gann_rules.json"
+  },
+  {
+   "claim": "A break of the last four weeks' low is an advance indication of lower prices",
+   "verdict": "fails",
+   "measured": "edge -0.11 points on 6,414 cases",
+   "source": "gann_rules.json"
+  },
+  {
+   "claim": "Breaking the 30-day average and staying below two sessions signals a greater correction",
+   "verdict": "holds",
+   "measured": "edge +0.13 points on 58,546 cases",
+   "source": "gann_rules.json"
+  },
+  {
+   "claim": "Five consecutive up days are followed by a three-day correction (5:3)",
+   "verdict": "fails",
+   "measured": "edge -0.30 points on 3,370 cases",
+   "source": "gann_rules.json"
+  },
+  {
+   "claim": "Crossing the last three days' high indicates higher prices on the fourth day",
+   "verdict": "holds",
+   "measured": "edge +0.30 points on 15,068 cases",
+   "source": "gann_rules.json"
+  },
+  {
+   "claim": "Nine consecutive up days are followed by a five-day correction (9:5)",
+   "verdict": "fails",
+   "measured": "edge -1.31 points on 312 cases",
+   "source": "gann_rules.json"
+  },
+  {
+   "claim": "Fifty per cent of the highest price is strong support",
+   "verdict": "holds",
+   "measured": "edge +0.13 points on 2,781 cases",
+   "source": "gann_rules.json"
+  },
+  {
+   "claim": "The thirteenth bar after a pivot marks a turn",
+   "verdict": "fails",
+   "measured": "31.1% against a 30.2% average across offsets - offsets 8, 10, 11 and 12 all did better",
+   "source": "thirteenth_bar.json"
+  },
+  {
+   "claim": "Price drifts toward max pain into expiry",
+   "verdict": "fails",
+   "measured": "gap closed 16.7% of the time against 49.4% for a random strike; the gap widened from 0.43% to 1.97%",
+   "source": "max_pain_expiry.json"
+  },
+  {
+   "claim": "pcr_oi above its 60-day median predicts the next session",
+   "verdict": "fails",
+   "measured": "beat the shuffle 65.5%, needed 98.75%",
+   "source": "oi_measures.json"
+  },
+  {
+   "claim": "pcr_vol above its 60-day median predicts the next session",
+   "verdict": "fails",
+   "measured": "beat the shuffle 33.5%, needed 98.75%",
+   "source": "oi_measures.json"
+  },
+  {
+   "claim": "vol_to_oi above its 60-day median predicts the next session",
+   "verdict": "fails",
+   "measured": "beat the shuffle 76.0%, needed 98.75%",
+   "source": "oi_measures.json"
+  },
+  {
+   "claim": "max_pain_gap above its 60-day median predicts the next session",
+   "verdict": "fails",
+   "measured": "beat the shuffle 29.0%, needed 98.75%",
+   "source": "oi_measures.json"
+  },
+  {
+   "claim": "Pair trading from the 289-pair list works",
+   "verdict": "fails",
+   "measured": "51.9% of 81,760 crossings, median None%, and 0% resolved because the mean moved",
+   "source": "pair_backtest.json"
+  },
+  {
+   "claim": "Fear precedes a bounce",
+   "verdict": "holds",
+   "measured": "high PCR +0.32% against a base of +0.18%",
+   "source": "sentiment_swing.json"
+  },
+  {
+   "claim": "Swing trading on a rising 20-day average works",
+   "verdict": "fails",
+   "measured": "hold 5: mean +0.80% but median -0.10% and 48.5% up - the mean is carried by outliers",
+   "source": "sentiment_swing.json"
+  },
+  {
+   "claim": "Expiry settlement equals the closing print",
+   "verdict": "fails",
+   "measured": "they differ by a median -11.9 points and by a full strike in 16.7% of sessions",
+   "source": "settlement.json"
+  },
+  {
+   "claim": "A level touched many times acts as a wall",
+   "verdict": "holds",
+   "measured": "broke 4.2% of the time against a 14.3% base - though persistence explains part of it",
+   "source": "level_defence.json"
+  },
+  {
+   "claim": "The Square of Nine, Master 12 chart and 45-degree angles can be tested",
+   "verdict": "untestable",
+   "measured": "each needs a price-to-angle scaling Gann never fixed, so two practitioners place the same level differently",
+   "source": "gann_rules.json"
+  },
+  {
+   "claim": "Time dilation can be tested as stated",
+   "verdict": "untestable",
+   "measured": "an expanding interval has no single condition to check without first fixing the expansion rule",
+   "source": "thirteenth_bar.json"
+  },
+  {
+   "claim": "Iceberg orders can be confirmed",
+   "verdict": "untestable",
+   "measured": "needs order-by-order data with an aggressor identifier, which NSE sells and this repo does not hold",
+   "source": "level_defence.json"
+  }
+ ],
+ "note": "Every claim this site has measured, including the ones that did not survive. The failures are kept because a list of only what worked is a sales page."
+}

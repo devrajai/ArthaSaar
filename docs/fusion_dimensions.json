@@ -1,0 +1,259 @@
+{
+ "sessions": 2465,
+ "dimensions_tested": 6,
+ "buckets_tested": 22,
+ "base_mean_ret_pct": 0.0519,
+ "cost_pct": 0.17,
+ "alpha": 0.05,
+ "corrected_alpha": 0.00227,
+ "critical_t_corrected": 3.05,
+ "cleared_raw": 3,
+ "cleared_corrected": 1,
+ "tradeable": 0,
+ "expected_false_positives": 1.1,
+ "not_tested": {
+  "indian_elections": "two general elections in the sample",
+  "us_elections": "three presidential cycles in the sample",
+  "rbi_repo_regimes": "no dated repo-rate history held"
+ },
+ "dimensions": {
+  "month": [
+   {
+    "label": "Jan",
+    "n": 212,
+    "mean_ret_pct": -0.005,
+    "edge_pts": -0.0569,
+    "t": -1.04,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Feb",
+    "n": 197,
+    "mean_ret_pct": -0.0582,
+    "edge_pts": -0.1102,
+    "t": -1.45,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Mar",
+    "n": 199,
+    "mean_ret_pct": -0.0768,
+    "edge_pts": -0.1288,
+    "t": -0.96,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Apr",
+    "n": 190,
+    "mean_ret_pct": 0.1975,
+    "edge_pts": 0.1455,
+    "t": 1.57,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "May",
+    "n": 209,
+    "mean_ret_pct": 0.04,
+    "edge_pts": -0.0119,
+    "t": -0.16,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Jun",
+    "n": 209,
+    "mean_ret_pct": 0.0761,
+    "edge_pts": 0.0241,
+    "t": 0.38,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Jul",
+    "n": 220,
+    "mean_ret_pct": 0.1268,
+    "edge_pts": 0.0749,
+    "t": 1.68,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Aug",
+    "n": 207,
+    "mean_ret_pct": 0.0553,
+    "edge_pts": 0.0034,
+    "t": 0.06,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Sep",
+    "n": 207,
+    "mean_ret_pct": -0.0322,
+    "edge_pts": -0.0841,
+    "t": -1.36,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Oct",
+    "n": 203,
+    "mean_ret_pct": 0.052,
+    "edge_pts": 0.0,
+    "t": 0.0,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Nov",
+    "n": 199,
+    "mean_ret_pct": 0.1815,
+    "edge_pts": 0.1296,
+    "t": 2.28,
+    "clears_raw": true,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Dec",
+    "n": 213,
+    "mean_ret_pct": 0.0691,
+    "edge_pts": 0.0172,
+    "t": 0.33,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   }
+  ],
+  "turn_of_month": [
+   {
+    "label": "last or first sessions of a month",
+    "n": 240,
+    "mean_ret_pct": 0.0973,
+    "edge_pts": 0.0453,
+    "t": 0.62,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   }
+  ],
+  "budget": [
+   {
+    "label": "1 February",
+    "n": 8,
+    "note": "too few"
+   },
+   {
+    "label": "12-31 January pre-budget run-up",
+    "n": 134,
+    "mean_ret_pct": -0.061,
+    "edge_pts": -0.113,
+    "t": -1.58,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   }
+  ],
+  "results_season": [
+   {
+    "label": "Q3 (Jan 10 - Feb 15)",
+    "n": 255,
+    "mean_ret_pct": 0.0222,
+    "edge_pts": -0.0298,
+    "t": -0.51,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Q4 (Apr 10 - May 20)",
+    "n": 265,
+    "mean_ret_pct": 0.039,
+    "edge_pts": -0.0129,
+    "t": -0.19,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Q1 (Jul 10 - Aug 15)",
+    "n": 254,
+    "mean_ret_pct": 0.0685,
+    "edge_pts": 0.0166,
+    "t": 0.37,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "Q2 (Oct 10 - Nov 15)",
+    "n": 247,
+    "mean_ret_pct": 0.1324,
+    "edge_pts": 0.0804,
+    "t": 1.58,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   }
+  ],
+  "metals": [
+   {
+    "label": "both gold and silver up",
+    "n": 1000,
+    "mean_ret_pct": 0.153,
+    "edge_pts": 0.101,
+    "t": 3.14,
+    "clears_raw": true,
+    "clears_corrected": true,
+    "beats_cost": false
+   },
+   {
+    "label": "gold up, silver down",
+    "n": 255,
+    "mean_ret_pct": -0.0474,
+    "edge_pts": -0.0994,
+    "t": -1.49,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": false
+   },
+   {
+    "label": "both down",
+    "n": 849,
+    "mean_ret_pct": -0.053,
+    "edge_pts": -0.105,
+    "t": -2.9,
+    "clears_raw": true,
+    "clears_corrected": false,
+    "beats_cost": false
+   }
+  ],
+  "war_shock": [
+   {
+    "label": "oil +9% in 10 sessions, VIX > 19, gold up",
+    "n": 37,
+    "mean_ret_pct": -0.1405,
+    "edge_pts": -0.1924,
+    "t": -0.67,
+    "clears_raw": false,
+    "clears_corrected": false,
+    "beats_cost": true
+   }
+  ]
+ },
+ "note": "22 BUCKETS ACROSS 6 DIMENSIONS, which is 22 tests. At a raw five per cent bar about 1.1 of them would look significant by chance. 3 cleared that raw bar; 1 cleared the threshold divided by the number of tests.\n\n1 CLEAR THE CORRECTION and 0 of those also beat the round-trip cost. A surviving bucket in ten years of one market is a hypothesis, not a finding.\n\nTHE LARGEST EDGE ANYWHERE IS -0.192 POINTS on 37 sessions ('oil +9% in 10 sessions, VIX > 19, gold up'), against a 0.17 per cent round trip. That one is large enough to matter if it survives out of sample.\n\nTHE THREE UNTESTED DIMENSIONS ARE NAMED RATHER THAN SKIPPED. Indian elections give two observations, US cycles three, and the repo holds no dated repo-rate history. A dimension with two observations cannot carry a statistical claim, and reporting one anyway would be the failure this whole exercise exists to catch.\n\nWHAT THIS DOES NOT SAY. It does not say these events do not move markets - a budget clearly does. It says the move is not large or consistent enough, after costs, to trade as a calendar rule. Reacting to the budget is not the same as knowing which way it goes."
+}

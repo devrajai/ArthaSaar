@@ -8,7 +8,7 @@
   },
   "universe.json": {
    "status": "ok",
-   "symbols": 2641
+   "symbols": 2650
   },
   "screener.json": {
    "status": "ok",
@@ -18,57 +18,57 @@
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
-   "compared": 2234,
-   "differing": 1929,
-   "share_pct": 86.3,
+   "compared": 2242,
+   "differing": 1248,
+   "share_pct": 55.7,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
-     "b": 349.95,
-     "pct": 8134.12
+     "b": 334.0,
+     "pct": 7758.82
     },
     {
      "symbol": "MBECL",
      "a": 6.53,
-     "b": 353.5,
-     "pct": 5313.48
+     "b": 360.55,
+     "pct": 5421.44
     },
     {
      "symbol": "SUPREMEENG",
      "a": 1.05,
-     "b": 8.39,
-     "pct": 699.05
+     "b": 8.24,
+     "pct": 684.76
     },
     {
      "symbol": "BOSCHLTD",
-     "a": 11611.0,
-     "b": 56900.0,
-     "pct": 390.05
+     "a": 11540.0,
+     "b": 57700.0,
+     "pct": 400.0
     },
     {
      "symbol": "RAJRILTD",
      "a": 4.25,
-     "b": 20.27,
-     "pct": 376.94
+     "b": 20.54,
+     "pct": 383.29
     },
     {
      "symbol": "VIJIFIN",
      "a": 3.18,
-     "b": 10.49,
-     "pct": 229.87
+     "b": 11.0,
+     "pct": 245.91
     },
     {
      "symbol": "QUINTEGRA",
      "a": 1.94,
-     "b": 5.42,
-     "pct": 179.38
+     "b": 5.52,
+     "pct": 184.54
     },
     {
      "symbol": "NRL",
      "a": 76.61,
-     "b": 211.36,
-     "pct": 175.89
+     "b": 215.08,
+     "pct": 180.75
     }
    ]
   },

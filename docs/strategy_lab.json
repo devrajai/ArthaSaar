@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-14T07:45:33Z",
- "history_from": "2016-12-12",
- "history_to": "2026-12-11",
+ "updated": "2026-12-14T16:03:30Z",
+ "history_from": "2016-12-14",
+ "history_to": "2026-12-14",
  "tests": [
   {
    "claim": "Nifty rises in December, called the Santa Rally",
@@ -16,7 +16,7 @@
    "claim": "VIX divided by the square root of the periods in a year contains the close",
    "needs": "daily VIX and index closes",
    "testable": true,
-   "result": "tomorrow's band held on 1929/2442 sessions (79%), the week's on 369/488 weeks (76%)",
+   "result": "tomorrow's band held on 1927/2440 sessions (79%), the week's on 365/488 weeks (75%)",
    "comparison": "a random band of the same width held 48%",
    "verdict": "holds up",
    "detail": "VIX is the market's own forecast of the range, so the band is close to a definition rather than a pattern found in past prices. That is why it clears the comparison the other claims fail."
@@ -53,7 +53,7 @@
    "needs": "daily VIX and index closes",
    "testable": true,
    "result": "after implied sat well above realised, the next five sessions ran at 13.0% annualised; after it sat below, 17.7%",
-   "comparison": "a difference of -4.7 points, on 1,172 and 139 sessions",
+   "comparison": "a difference of -4.7 points, on 1,170 and 139 sessions",
    "verdict": "holds up",
    "detail": "This is the variance risk premium. If implied running high reliably preceded calmer weeks, selling volatility would carry a measurable edge before costs. The figures above are the whole test - the direction and the size of the gap."
   },

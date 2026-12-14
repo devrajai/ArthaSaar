@@ -766,6 +766,18 @@ jobs:
       # Participant-wise OI: one session a day, appended. The archive is reachable where the main
       # NSE API is not - the API returns 403, the archives server returns 200.
       # Last, so every reading it reads has already been written this run.
+      # Delivery history grows by one session a night. The collector is incremental, so a re-run on
+      # the same day adds nothing and a missed night is filled by the next run's backfill window.
+      - name: "7ab7. Delivery history"
+        continue-on-error: true
+        run: python scripts/fetch_delivery.py --store data/nse/delivery.parquet --latest || true
+
+      # The ledger reads every test output, so it runs after all of them and cannot claim a result
+      # the files do not hold.
+      - name: "7ab8. Audit ledger"
+        continue-on-error: true
+        run: python scripts/build_audit_ledger.py --docs docs --out docs/audit_ledger.json || true
+
       - name: "7ab9. Consensus view"
         run: python scripts/build_consensus.py --docs docs --out docs/consensus.json || true
 

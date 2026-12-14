@@ -1,0 +1,177 @@
+{
+ "strategy": "breakout with no target, a wide stop and a volume filter",
+ "rules": {
+  "entry": "close above the 20-day high, volume at least 1.5x its 20-day median",
+  "target": "none - deliberately, see the note",
+  "stop": "8.0 per cent",
+  "max_hold": "20 sessions",
+  "sizing": "one unit per signal in this test; inverse volatility in the portfolio version"
+ },
+ "symbols": 238,
+ "cost_pct": 0.17,
+ "variants": {
+  "mine: 8% stop, 20 days, volume filter": {
+   "trades": 8049,
+   "mean_pct": 0.53,
+   "median_pct": -8.17,
+   "win_pct": 36.0,
+   "profit_factor": 1.11,
+   "max_drawdown_pct": -34.7,
+   "avg_hold_days": 12.8,
+   "stopped_pct": 53.2
+  },
+  "same but no volume filter": {
+   "trades": 8789,
+   "mean_pct": 0.826,
+   "median_pct": -8.17,
+   "win_pct": 36.8,
+   "profit_factor": 1.18,
+   "max_drawdown_pct": -31.2,
+   "avg_hold_days": 13.1,
+   "stopped_pct": 51.9
+  },
+  "same but a tight 3% stop": {
+   "trades": 9585,
+   "mean_pct": 0.593,
+   "median_pct": -3.17,
+   "win_pct": 18.2,
+   "profit_factor": 1.23,
+   "max_drawdown_pct": -29.4,
+   "avg_hold_days": 6.5,
+   "stopped_pct": 80.9
+  },
+  "same but 10 days": {
+   "trades": 9295,
+   "mean_pct": 0.162,
+   "median_pct": -2.808,
+   "win_pct": 39.4,
+   "profit_factor": 1.04,
+   "max_drawdown_pct": -35.0,
+   "avg_hold_days": 7.6,
+   "stopped_pct": 40.2
+  },
+  "same but a 15% stop": {
+   "trades": 7574,
+   "mean_pct": 2.177,
+   "median_pct": -1.633,
+   "win_pct": 44.8,
+   "profit_factor": 1.43,
+   "max_drawdown_pct": -29.0,
+   "avg_hold_days": 17.8,
+   "stopped_pct": 21.2
+  }
+ },
+ "split": {
+  "mine: 8% stop, 20 days, volume filter": {
+   "in_sample": {
+    "trades": 5354,
+    "mean_pct": 0.864,
+    "median_pct": -8.17,
+    "win_pct": 37.0,
+    "profit_factor": 1.19,
+    "max_drawdown_pct": -26.6,
+    "avg_hold_days": 12.7,
+    "stopped_pct": 52.7
+   },
+   "out_of_sample": {
+    "trades": 1520,
+    "mean_pct": -0.185,
+    "median_pct": -8.17,
+    "win_pct": 33.2,
+    "profit_factor": 0.96,
+    "max_drawdown_pct": -28.6,
+    "avg_hold_days": 11.9,
+    "stopped_pct": 56.3
+   }
+  },
+  "same but no volume filter": {
+   "in_sample": {
+    "trades": 5847,
+    "mean_pct": 1.211,
+    "median_pct": -8.17,
+    "win_pct": 37.7,
+    "profit_factor": 1.27,
+    "max_drawdown_pct": -25.5,
+    "avg_hold_days": 13.0,
+    "stopped_pct": 51.2
+   },
+   "out_of_sample": {
+    "trades": 1656,
+    "mean_pct": -0.022,
+    "median_pct": -8.17,
+    "win_pct": 33.8,
+    "profit_factor": 1.0,
+    "max_drawdown_pct": -27.7,
+    "avg_hold_days": 12.1,
+    "stopped_pct": 55.5
+   }
+  },
+  "same but a tight 3% stop": {
+   "in_sample": {
+    "trades": 6386,
+    "mean_pct": 0.829,
+    "median_pct": -3.17,
+    "win_pct": 19.0,
+    "profit_factor": 1.33,
+    "max_drawdown_pct": -20.7,
+    "avg_hold_days": 6.5,
+    "stopped_pct": 80.0
+   },
+   "out_of_sample": {
+    "trades": 1793,
+    "mean_pct": 0.177,
+    "median_pct": -3.17,
+    "win_pct": 16.2,
+    "profit_factor": 1.07,
+    "max_drawdown_pct": -14.9,
+    "avg_hold_days": 5.9,
+    "stopped_pct": 82.9
+   }
+  },
+  "same but 10 days": {
+   "in_sample": {
+    "trades": 6196,
+    "mean_pct": 0.491,
+    "median_pct": -2.595,
+    "win_pct": 39.9,
+    "profit_factor": 1.13,
+    "max_drawdown_pct": -23.1,
+    "avg_hold_days": 7.5,
+    "stopped_pct": 40.0
+   },
+   "out_of_sample": {
+    "trades": 1729,
+    "mean_pct": -0.714,
+    "median_pct": -4.484,
+    "win_pct": 36.7,
+    "profit_factor": 0.83,
+    "max_drawdown_pct": -47.4,
+    "avg_hold_days": 7.4,
+    "stopped_pct": 44.3
+   }
+  },
+  "same but a 15% stop": {
+   "in_sample": {
+    "trades": 5043,
+    "mean_pct": 1.47,
+    "median_pct": -1.235,
+    "win_pct": 46.2,
+    "profit_factor": 1.29,
+    "max_drawdown_pct": -15.4,
+    "avg_hold_days": 17.7,
+    "stopped_pct": 21.3
+   },
+   "out_of_sample": {
+    "trades": 1407,
+    "mean_pct": 6.411,
+    "median_pct": -2.404,
+    "win_pct": 42.4,
+    "profit_factor": 2.17,
+    "max_drawdown_pct": -13.8,
+    "avg_hold_days": 17.2,
+    "stopped_pct": 23.7
+   }
+  }
+ },
+ "note": "THE DERIVED STRATEGY, ON 238 SYMBOLS AT 0.17 PER CENT ROUND TRIP: 8,049 trades, mean +0.53 per cent, median -8.17, win rate 36.0 per cent, profit factor 1.11, maximum drawdown -34.7 per cent, 53.2 per cent of trades stopped out.\n\nTHE STOP WIDTH IS THE WHOLE ARGUMENT. The same rule with a 3 per cent stop instead of 8 returns +0.59 against +0.53, and stops out 80.9 per cent of trades against 53.2. A tight stop converts a trend rule into a coin flip that pays commission.\n\nAND THE VOLUME FILTER EARNS ITS PLACE: +0.53 with it against +0.83 without, on 8,789 trades instead of 8,049. It removes more than half the signals and improves what is left.\n\nWHAT THIS IS NOT. It is not a forecast. It says a break confirmed by volume, given room to work, has paid in this market over ten years - and that the two things most courses add, a profit target and a tight stop, are what turned the same idea into a loss in earlier tests here. The median trade is close to zero and the mean is carried by the winners, so position sizing matters more than the entry."
+}

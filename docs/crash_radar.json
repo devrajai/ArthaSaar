@@ -1,0 +1,59 @@
+{
+ "sessions": 2466,
+ "components_used": [
+  "below_200dma",
+  "vix_stress",
+  "macro_squeeze"
+ ],
+ "components_missing": {
+  "nifty500_breadth": "no breadth history in the repo",
+  "distribution_days": "docs/history.json carries no index volume"
+ },
+ "weights_note": "the three available components are renormalised to 100 rather than treating the two missing ones as zero, which would cap the score below its own threshold",
+ "score_bands": {
+  "calm": 830,
+  "caution": 1295,
+  "high": 341
+ },
+ "drawdowns": [
+  {
+   "peak": "2020-01-14",
+   "trough": "2020-03-23",
+   "depth_pct": -38.4,
+   "score_before_peak_max": 36.0,
+   "score_before_peak_mean": 32.0,
+   "first_high_reading_days_before_peak": null
+  },
+  {
+   "peak": "2021-10-18",
+   "trough": "2022-06-17",
+   "depth_pct": -17.2,
+   "score_before_peak_max": 64.0,
+   "score_before_peak_mean": 18.0,
+   "first_high_reading_days_before_peak": null
+  },
+  {
+   "peak": "2024-09-26",
+   "trough": "2025-03-04",
+   "depth_pct": -15.8,
+   "score_before_peak_max": 36.0,
+   "score_before_peak_mean": 9.0,
+   "first_high_reading_days_before_peak": null
+  },
+  {
+   "peak": "2026-01-02",
+   "trough": "2026-10-08",
+   "depth_pct": -15.6,
+   "score_before_peak_max": 36.0,
+   "score_before_peak_mean": 20.0,
+   "first_high_reading_days_before_peak": null
+  }
+ ],
+ "episodes_caught": 0,
+ "episodes_total": 4,
+ "current": {
+  "score": 0.0,
+  "reading": "calm"
+ },
+ "note": "THE SCORE FIRED BEFORE 0 OF 4 REAL DRAWDOWNS. The highest reading before any peak was 64, and the band that is supposed to mean high vulnerability is 70. So the score mostly described falls after they began rather than warning of them - which is what the earlier threshold test found for its components individually.\n\nIT IS NOT ALWAYS ON, WHICH IS THE ONE THING THAT MAKES IT USABLE. Across 2466 sessions it read calm 830 times, caution 1295 and high 341 - so a high reading is a real state rather than a permanent condition. A score that is always high is a decoration.\n\nTWO COMPONENTS ARE MISSING AND THE WEIGHTS ARE RENORMALISED RATHER THAN ZEROED. Breadth needs a Nifty-500 history the repo does not hold and distribution days need index volume it does not carry. Treating a missing input as zero would cap the score below its own 70 threshold and make it look broken rather than incomplete.\n\nTHE HONEST USE. The bands are a brake, not a forecast: the measured thing that works is scaling exposure, where 12 per cent vol targeting took a real -38.4 per cent drawdown to -20.5 at a cost of 1.9 points of CAGR. The score is a way of deciding when to apply that, not a way of knowing when the crash comes."
+}

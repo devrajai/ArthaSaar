@@ -42,7 +42,10 @@ const DAILY_CAP = 200;          // per instance - see above; not a true daily ce
 // every entry is a question that is really asking for a call.
 const ADVICE = new RegExp(
   '\\b(' + [
-    'buy', 'sell', 'should i', 'should you', 'should we', 'target price', 'recommend',
+    // 'sell' as a bare word also matches 'sell-off' and 'selloff', which appear in ordinary
+    // educational sentences like "a sell-off in banks". The bare verbs are kept because the direct
+    // questions really do use them, and the negative lookahead removes the compound nouns.
+    'buy(?!back)', 'sell(?![- ]?off)', 'should i', 'should you', 'should we', 'target price', 'recommend',
     'best fund', 'which fund', 'multibagger',
     'worth buying', 'worth investing', 'good time to (buy|invest|enter|sell)',
     'is it a good (buy|investment)', 'put money (in|into)', 'invest in',
@@ -68,7 +71,18 @@ function trim(obj) {
   return JSON.parse(JSON.stringify(obj, (k, v) => (drop.has(k) && Array.isArray(v) ? v.slice(0, 3) : v)));
 }
 
+// DATA IS LOADED ONCE PER INSTANCE, NOT ONCE PER QUESTION. Every question used to fetch up to twelve
+// JSON files again, which is the single largest cost in the handler - more than the model call on a
+// cached answer, and paid by every visitor whether or not the model is reached. The data changes once
+// a day, so a ten-minute window is far inside the staleness the site already accepts.
+const DATA_CACHE = { at: 0, origin: null, data: null };
+const DATA_TTL_MS = 10 * 60 * 1000;
+
 async function loadData(origin) {
+  const now = Date.now();
+  if (DATA_CACHE.data && DATA_CACHE.origin === origin && (now - DATA_CACHE.at) < DATA_TTL_MS) {
+    return DATA_CACHE.data;
+  }
   const out = {};
   let budget = MAX_CHARS;
   for (const f of FILES) {
@@ -83,6 +97,9 @@ async function loadData(origin) {
       out[f] = j;
     } catch (_) {}
   }
+  DATA_CACHE.at = now;
+  DATA_CACHE.origin = origin;
+  DATA_CACHE.data = out;
   return out;
 }
 

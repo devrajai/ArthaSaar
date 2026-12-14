@@ -10,7 +10,7 @@
   {
    "claim": "VIX gives a usable expected range for tomorrow",
    "verdict": "holds",
-   "measured": "held 79.0% of 2,443 sessions against 47.6% for a random band of the same width",
+   "measured": "held 79.0% of 2,442 sessions against 47.5% for a random band of the same width",
    "source": "vix_range.json"
   },
   {
@@ -34,7 +34,7 @@
   {
    "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
    "verdict": "fails",
-   "measured": "Only 66 sessions of intraday bars are held and this run makes 37.3 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 66 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it.",
+   "measured": "Only 68 sessions of intraday bars are held and this run makes 40.9 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 68 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it.",
    "source": "strategy_lab.json"
   },
   {
@@ -52,7 +52,7 @@
   {
    "claim": "Buy at the close, sell at the next open",
    "verdict": "fails",
-   "measured": "The mean is 1.85 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge.",
+   "measured": "The mean is 1.60 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge.",
    "source": "strategy_lab.json"
   },
   {
@@ -82,7 +82,7 @@
   {
    "claim": "December volume dries up",
    "verdict": "fails",
-   "measured": "relative volume 0.624 against 0.629 - no difference. The week after the 25th is quieter (0.59)",
+   "measured": "relative volume 0.624 against 0.629 - no difference",
    "source": "december.json"
   },
   {
@@ -130,13 +130,13 @@
   {
    "claim": "The thirteenth bar after a pivot marks a turn",
    "verdict": "fails",
-   "measured": "31.1% against a 30.2% average across offsets - offsets 8, 10, 11 and 12 all did better",
+   "measured": "31.1% against a 30.2% average across offsets",
    "source": "thirteenth_bar.json"
   },
   {
    "claim": "Price drifts toward max pain into expiry",
    "verdict": "fails",
-   "measured": "gap closed 16.7% of the time against 49.4% for a random strike; the gap widened from 0.43% to 1.97%",
+   "measured": "gap closed 16.7% of the time against 49.4% for a random strike",
    "source": "max_pain_expiry.json"
   },
   {
@@ -166,19 +166,13 @@
   {
    "claim": "Pair trading from the 289-pair list works",
    "verdict": "fails",
-   "measured": "51.9% of 81,760 crossings, median None%, and 0% resolved because the mean moved",
+   "measured": "51.9% of 81,760 crossings, median None%",
    "source": "pair_backtest.json"
   },
   {
    "claim": "Fear precedes a bounce",
    "verdict": "holds",
    "measured": "high PCR +0.32% against a base of +0.18%",
-   "source": "sentiment_swing.json"
-  },
-  {
-   "claim": "Swing trading on a rising 20-day average works",
-   "verdict": "fails",
-   "measured": "hold 5: mean +0.80% but median -0.10% and 48.5% up - the mean is carried by outliers",
    "source": "sentiment_swing.json"
   },
   {
@@ -190,25 +184,31 @@
   {
    "claim": "A level touched many times acts as a wall",
    "verdict": "holds",
-   "measured": "broke 4.2% of the time against a 14.3% base - though persistence explains part of it",
+   "measured": "broke 4.2% of the time against a 14.3% base",
    "source": "level_defence.json"
+  },
+  {
+   "claim": "FII selling futures means bearish",
+   "verdict": "fails",
+   "measured": "futures down with calls up preceded +0.192% against a +0.104% base",
+   "source": "fii_divergence.json"
   },
   {
    "claim": "The Square of Nine, Master 12 chart and 45-degree angles can be tested",
    "verdict": "untestable",
-   "measured": "each needs a price-to-angle scaling Gann never fixed, so two practitioners place the same level differently",
+   "measured": "each needs a price-to-angle scaling Gann never fixed",
    "source": "gann_rules.json"
   },
   {
    "claim": "Time dilation can be tested as stated",
    "verdict": "untestable",
-   "measured": "an expanding interval has no single condition to check without first fixing the expansion rule",
+   "measured": "an expanding interval has no single condition to check",
    "source": "thirteenth_bar.json"
   },
   {
    "claim": "Iceberg orders can be confirmed",
    "verdict": "untestable",
-   "measured": "needs order-by-order data with an aggressor identifier, which NSE sells and this repo does not hold",
+   "measured": "needs order-by-order data with an aggressor identifier",
    "source": "level_defence.json"
   }
  ],

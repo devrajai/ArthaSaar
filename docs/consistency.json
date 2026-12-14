@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-13",
+ "checked_at": "2026-12-14",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -19,14 +19,20 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2234,
-   "differing": 506,
-   "share_pct": 22.6,
+   "differing": 1929,
+   "share_pct": 86.3,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
      "b": 349.95,
      "pct": 8134.12
+    },
+    {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 353.5,
+     "pct": 5313.48
     },
     {
      "symbol": "SUPREMEENG",
@@ -36,9 +42,9 @@
     },
     {
      "symbol": "BOSCHLTD",
-     "a": 11380.0,
+     "a": 11611.0,
      "b": 56900.0,
-     "pct": 400.0
+     "pct": 390.05
     },
     {
      "symbol": "RAJRILTD",
@@ -59,16 +65,10 @@
      "pct": 179.38
     },
     {
-     "symbol": "VERANDA",
-     "a": 212.76,
-     "b": 18.11,
-     "pct": 91.49
-    },
-    {
-     "symbol": "RELINFRA",
-     "a": 380.6,
-     "b": 64.28,
-     "pct": 83.11
+     "symbol": "NRL",
+     "a": 76.61,
+     "b": 211.36,
+     "pct": 175.89
     }
    ]
   },

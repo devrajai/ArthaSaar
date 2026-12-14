@@ -1,0 +1,27 @@
+{
+ "strategy": "calm, backed and bought in fear",
+ "design": {
+  "regime": "hold only when India VIX is above its own one-year median",
+  "selection": "the 20 lowest-volatility stocks over the past year",
+  "confirmation": "volume above its own 60-day median on the rebalance date",
+  "sizing": "inverse volatility, capped by the number of holdings",
+  "exit": "regime off, or monthly rebalance"
+ },
+ "universe": 238,
+ "sessions": 2211,
+ "years": 8.8,
+ "cagr_pct": 10.06,
+ "max_drawdown_pct": -23.73,
+ "nifty_cagr_pct": 10.97,
+ "excess_vs_nifty_pts": -0.91,
+ "trades": 630,
+ "reliable": true,
+ "win_rate_pct": 52.7,
+ "profit_factor": 1.66,
+ "in_sample_cagr": 6.51,
+ "out_of_sample_cagr": 18.78,
+ "time_in_market_pct": 40.0,
+ "regime_days_pct": 39.5,
+ "null_beat_pct": 49.4,
+ "note": "THE DESIGN CAME FROM THE FAILURES AS MUCH AS THE SURVIVORS. Nothing here tries to predict direction from price - every rule that did has lost money in this repo. The one directional input is the VIX regime, which is the put-call ratio finding applied to the index, and it is a condition rather than a call: hold when fear is elevated, sit out when it is not.\n\nRESULT: 10.06 per cent a year against the Nifty's 10.97, with a maximum drawdown of -23.73 per cent over 8.8 years. 630 round trips, 52.7 per cent of them profitable.\n\nIN SAMPLE 6.51 PER CENT, OUT OF SAMPLE 18.78. The out-of-sample result holds up, which is the only split that means anything.\n\nIT IS IN THE MARKET ONLY 40.0 PER CENT OF REBALANCE DATES, because the VIX gate was above its median on 39.5 per cent of sessions. A strategy that sits out most of the time has to be judged on what it does when it is in, not on its headline return.\n\nTHE NULL: the same portfolio with the regime gate applied at random to the same share of days was beaten 49.4 per cent of the time. Below 95 means the gate added nothing that chance would not have.\n\nSURVIVORSHIP STILL INFLATES THIS, as it inflates every portfolio result in the repo. The universe is stocks that still trade today."
+}

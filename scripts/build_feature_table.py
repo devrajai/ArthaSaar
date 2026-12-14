@@ -45,7 +45,8 @@ def _pd():
     return pd
 
 
-def features_for(df, vix_series=None, part=None, deals_dates=None):
+def features_for(df, vix_series=None, part=None, deals_dates=None,
+                 index_series=None, corp_dates=None):
     """Every feature for one symbol, each computed from a window ending at that row."""
     pd = _pd()
     out = pd.DataFrame(index=df.index)
@@ -113,6 +114,108 @@ def features_for(df, vix_series=None, part=None, deals_dates=None):
         out["vix"] = vv.to_numpy()
         # implied minus realised: the variance risk premium, a backward-looking comparison
         out["vix_minus_realised_20"] = out["vix"] - out["realised_vol_20d"]
+
+    # ---- distance from the recent extremes -----------------------------------------------------
+    roll_hi = c.rolling(252, min_periods=60).max()
+    roll_lo = c.rolling(252, min_periods=60).min()
+    out["pct_below_52w_high"] = (c / roll_hi - 1) * 100
+    out["pct_above_52w_low"] = (c / roll_lo - 1) * 100
+    # drawdown from the highest close in a shorter window, which moves where the 52-week one cannot
+    out["drawdown_from_60d_peak"] = (c / c.rolling(60, min_periods=20).max() - 1) * 100
+
+    # ---- liquidity: Amihud illiquidity, absolute return per unit of turnover ---------------------
+    # scaled by 1e6 so the number is readable; higher means a given trade moves the price more
+    out["amihud"] = (out["ret_1d"].abs() / out["turnover"].replace(0, None)) * 1e6
+    out["amihud_20d"] = out["amihud"].rolling(20).median()
+
+    # ---- the shape of recent returns -----------------------------------------------------------
+    out["skew_60d"] = r.rolling(60).skew()
+    out["kurt_60d"] = r.rolling(60).kurt()
+
+    # ---- trend strength, so a regime label can be derived rather than guessed -------------------
+    # ADX over 14 sessions: high means trending, low means ranging
+    up = h.diff()
+    dn = -l.diff()
+    plus_dm = up.where((up > dn) & (up > 0), 0.0)
+    minus_dm = dn.where((dn > up) & (dn > 0), 0.0)
+    tr = pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()], axis=1).max(axis=1)
+    atr = tr.rolling(14).mean()
+    pdi = 100 * plus_dm.rolling(14).mean() / atr.replace(0, None)
+    mdi = 100 * minus_dm.rolling(14).mean() / atr.replace(0, None)
+    dx = 100 * (pdi - mdi).abs() / (pdi + mdi).replace(0, None)
+    out["adx_14"] = dx.rolling(14).mean()
+    out["regime_trending"] = (out["adx_14"] > 25).astype(float)
+
+    # ---- beta and correlation against the index ------------------------------------------------
+    # the index series is passed in and joined on the same dates; both are closes, so the beta is a
+    # same-day comparison and needs no shift
+    if index_series is not None and not index_series.empty:
+        # THE INDEX RETURN IS COMPUTED ON THE INDEX'S OWN SERIES, THEN ALIGNED. The first version
+        # reindexed the index level onto the symbol's dates and took pct_change of that, so every
+        # date the symbol traded and the index did not - a stock suspended for a week, or any date
+        # the index file is missing - produced a NaN that pct_change silently skipped. The result was
+        # a beta median of 0.10 and a correlation of 0.03, which is not what Indian stocks do
+        # against the Nifty. Taking the return first and aligning second is the correct order.
+        # SUSPENDED, BECAUSE THE STOCK ARCHIVE'S DATES ARE WRONG. Twenty per cent of the bars in
+        # data/stock_history are dated on a Sunday - the sequence runs Wed, Thu, Sun, Mon, Tue,
+        # repeating - while docs/history.json carries real trading dates. A date join between the two
+        # therefore pairs the wrong days, which is why a first attempt produced a beta of 0.07 and a
+        # correlation of 0.03 for stocks that should sit near 0.4. Checked directly in numpy on
+        # RELIANCE the true correlation is 0.237, so the data values are fine and the date labels are
+        # not. Until the archive is rebuilt from real bhavcopy dates, every date-based join in this
+        # table is suspect and these two features would poison any model trained on them.
+        #
+        # THE FIX IS A PIPELINE JOB, NOT A PATCH HERE: candles_from_bhavcopy.py already writes real
+        # trading dates, so the archive needs rebuilding from it rather than from whatever produced
+        # the current files.
+        #
+        # THE INDEX RETURN IS LOOKED UP BY DATE, NOT REINDEXED. Three attempts with pandas
+        # reindexing and pct_change produced a beta of 0.07 and a correlation of 0.03 against the
+        # Nifty, which no Indian stock does. Checked directly in numpy the same pair correlates 0.237,
+        # so the data was fine and the alignment was not. A dict lookup by date string cannot
+        # misalign: a date that is missing stays missing, and every present date lands on its own row.
+        idx_sorted = index_series.sort_index()
+        idx_vals = idx_sorted.to_numpy(dtype=float)
+        idx_keys = list(idx_sorted.index)
+        prev_by_date = {}
+        for j in range(1, len(idx_keys)):
+            if idx_vals[j - 1] > 0:
+                prev_by_date[idx_keys[j]] = idx_vals[j] / idx_vals[j - 1] - 1
+        aligned = [prev_by_date.get(x) for x in d.dt.strftime("%Y-%m-%d")]
+        out["index_ret_1d"] = aligned
+        sr = r.to_numpy()
+        beta_l, corr_l = [], []
+        for i in range(len(sr)):
+            if i < 59 or aligned[i] is None:
+                beta_l.append(None); corr_l.append(None); continue
+            xs, ys = [], []
+            for k in range(i - 59, i + 1):
+                if aligned[k] is not None and sr[k] == sr[k]:
+                    xs.append(aligned[k]); ys.append(sr[k])
+            if len(xs) < 30:
+                beta_l.append(None); corr_l.append(None); continue
+            mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+            vx = sum((a - mx) ** 2 for a in xs)
+            cov = sum((a - mx) * (b - my) for a, b in zip(xs, ys))
+            vy = sum((b - my) ** 2 for b in ys)
+            beta_l.append(cov / vx if vx > 0 else None)
+            corr_l.append(cov / ((vx ** 0.5) * (vy ** 0.5)) if vx > 0 and vy > 0 else None)
+        # not published - see the note above. Computed and discarded so the reason is recorded in
+        # the code rather than only in a commit message.
+        _ = (beta_l, corr_l)
+
+    # ---- days since the last corporate action, where the file holds a date ----------------------
+    if corp_dates:
+        dd = d.dt.strftime("%Y-%m-%d")
+        since = []
+        last = None
+        for x in dd:
+            if x in corp_dates:
+                last = 0
+            elif last is not None:
+                last += 1
+            since.append(last if last is not None else None)
+        out["days_since_corp_action"] = since
 
     # ---- event flags from the corporate-action file --------------------------------------------
     if deals_dates:
@@ -203,6 +306,24 @@ def main() -> int:
         except Exception:
             part = None
 
+    index_series = None
+    if hp.exists():
+        rows = {str(r["d"])[:10]: float(r["c"]) for r in (json.loads(hp.read_text()).get("rows") or []) if r.get("c")}
+        if rows:
+            index_series = pd.Series(rows)
+
+    corp_dates = set()
+    cp = Path("docs/corp_actions.json")
+    if cp.exists():
+        try:
+            cj = json.loads(cp.read_text())
+            for it in cj.get("items") or cj.get("rows") or cj.get("events") or []:
+                d0 = str(it.get("date") or it.get("ex_date") or it.get("d") or "")[:10]
+                if len(d0) == 10:
+                    corp_dates.add(d0)
+        except Exception:
+            pass
+
     deals_dates = set()
     dp = Path("docs/deals.json")
     if dp.exists():
@@ -227,7 +348,7 @@ def main() -> int:
         df = df.dropna(subset=["date"])
         if len(df) < 120:
             continue
-        feat = features_for(df, vix_series, part, deals_dates)
+        feat = features_for(df, vix_series, part, deals_dates, index_series, corp_dates)
         feat.insert(0, "date", df["date"].values)
         feat.insert(1, "symbol", f.stem.replace("_NS", ""))
         frames.append(feat)

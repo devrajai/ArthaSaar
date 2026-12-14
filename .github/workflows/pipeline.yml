@@ -782,6 +782,12 @@ jobs:
           python scripts/rule_harness.py --candles data/stock_history --symbols 150             --out docs/rule_harness.json --trial-log docs/trial_log.jsonl || true
           python scripts/rule_harness.py --candles data/stock_history --lookahead || true
 
+      # The board scores every stock on what survived, after the price archive is healed and before
+      # the site is checked, so a published page never shows a board built on yesterday's prices.
+      - name: "7ab7c. Daily strategy board"
+        continue-on-error: true
+        run: python scripts/daily_strategy_board.py --candles data/stock_history --behaviour docs/behaviour.json --out docs/strategy_board.json
+
       - name: "7ab8. Audit ledger"
         continue-on-error: true
         run: python scripts/build_audit_ledger.py --docs docs --out docs/audit_ledger.json || true

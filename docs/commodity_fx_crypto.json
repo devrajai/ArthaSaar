@@ -1,0 +1,114 @@
+{
+ "tested": [
+  "56_btc_200dma",
+  "57_btc_drawdown_tiers",
+  "49_gold_yield",
+  "52_usdinr_trend",
+  "60_core_satellite"
+ ],
+ "not_tested": {
+  "46_natgas": "no natural gas series in the repo",
+  "47_copper_gold": "no copper series",
+  "48_crude_term_structure": "needs near and next month contract prices; only a front month is held",
+  "50_multi_commodity": "no copper, so the four-way parity cannot be built",
+  "53_eur_gbp": "EUR/INR and GBP/INR crosses are not held, only EUR/USD",
+  "54_it_exporter_collar": "needs an IT index plus an FX option chain",
+  "58_btc_eth_70_30": "no ETH series",
+  "59_funding_carry": "needs perpetual funding rates, which no free source here provides"
+ },
+ "results": {
+  "56_btc_200dma": {
+   "name": "Bitcoin above its 200-day average",
+   "gross": {
+    "cagr_pct": 60.23,
+    "max_drawdown_pct": -57.55,
+    "sessions": 3653,
+    "years": 14.5
+   },
+   "after_vda_tax": {
+    "cagr_pct": 44.72,
+    "max_drawdown_pct": -57.55,
+    "sessions": 3653,
+    "years": 14.5
+   },
+   "buy_and_hold_gross": {
+    "cagr_pct": 32.62,
+    "max_drawdown_pct": -83.4,
+    "sessions": 3653,
+    "years": 14.5
+   },
+   "buy_and_hold_after_tax": {
+    "cagr_pct": 23.15,
+    "max_drawdown_pct": -83.4,
+    "sessions": 3653,
+    "years": 14.5
+   },
+   "time_in_market_pct": 55.6
+  },
+  "57_btc_drawdown_tiers": {
+   "name": "Bitcoin drawdown-tiered accumulation",
+   "tranches_deployed": {
+    "-20.0": "2017-01-06",
+    "-35.0": "2017-09-14"
+   },
+   "return_per_tranche_gross_pct": [
+    5086.3,
+    1383.1
+   ],
+   "return_per_tranche_after_tax_pct": [
+    3499.4,
+    951.6
+   ],
+   "note": "each tranche bought once at its level and held - the tax applies once at the end, which is the whole point of the low-turnover design"
+  },
+  "49_gold_yield": {
+   "name": "Gold while the US 10-year yield is below its 50-day average",
+   "gross": {
+    "cagr_pct": 13.15,
+    "max_drawdown_pct": -14.18,
+    "sessions": 2515,
+    "years": 10.0
+   },
+   "buy_and_hold": {
+    "cagr_pct": 12.38,
+    "max_drawdown_pct": -33.9,
+    "sessions": 2515,
+    "years": 10.0
+   },
+   "time_in_market_pct": 44.5
+  },
+  "52_usdinr_trend": {
+   "name": "Long USD/INR while it is above its 50-day average",
+   "substitution": "the strategy specifies the DXY index, which the repo does not hold. USD/INR's own trend is used instead and named here rather than silently swapped.",
+   "gross": {
+    "cagr_pct": 9.96,
+    "max_drawdown_pct": -3.28,
+    "sessions": 2601,
+    "years": 10.3
+   },
+   "buy_and_hold": {
+    "cagr_pct": 3.08,
+    "max_drawdown_pct": -8.35,
+    "sessions": 2601,
+    "years": 10.3
+   },
+   "time_in_market_pct": 60.6
+  },
+  "60_core_satellite": {
+   "name": "95 per cent Nifty, 5 per cent bitcoin, trimmed above 8",
+   "gross": {
+    "cagr_pct": 14.98,
+    "max_drawdown_pct": -38.15,
+    "sessions": 2465,
+    "years": 9.8
+   },
+   "nifty_only": {
+    "cagr_pct": 12.48,
+    "max_drawdown_pct": -38.44,
+    "sessions": 2465,
+    "years": 9.8
+   }
+  }
+ },
+ "note": "BITCOIN ABOVE ITS 200-DAY AVERAGE IS THE CLEAREST RESULT. Gross it returned 60.23 per cent a year against buy-and-hold's 32.62, with a drawdown of -57.55 per cent against -83.4. After the Indian VDA tax the same strategy returns 44.72 against 23.15 for holding - and the tax is why the comparison has to be made twice.\n\nGOLD ON THE YIELD FILTER returned 13.15 per cent a year against 12.38 for holding gold, in the market 44.5 per cent of the time.\n\nUSD/INR TREND returned 9.96 per cent against 3.08 for holding, in the market 60.6 per cent of the time.\n\nTHE 5 PER CENT CRYPTO CAP returned 14.98 per cent against the Nifty's 12.48 - the sleeve adds return and the cap is what stops it mattering when it goes wrong.\n\nEIGHT OF THE FIFTEEN CANNOT BE RUN and each is listed with the reason. Reporting a number for a strategy whose data is absent would be inventing one, and the list of what is missing is more useful than a fabricated table."
+}

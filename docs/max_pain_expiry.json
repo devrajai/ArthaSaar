@@ -1,0 +1,14 @@
+{
+ "symbol": "NIFTY",
+ "pairs": 1119,
+ "expiries": 51,
+ "max_days_to_expiry": 35,
+ "gap_start_median_pct": 0.43,
+ "gap_end_median_pct": 1.97,
+ "gap_closed_pct": 16.7,
+ "null_random_strike_pct": 49.4,
+ "nulls": 200,
+ "beats_null_pct": 0.0,
+ "holds": false,
+ "note": "THE DRIFT TO MAX PAIN DOES NOT HAPPEN, AND THE MEASURE IS WORSE THAN A RANDOM STRIKE. Across 1,119 date-expiry pairs within 35 days of settlement, the distance between the index and max pain closed in 16.7 per cent of cases. A strike drawn at random from the same chain closed 49.4 per cent of the time. Max pain beat that null in 0.0 per cent of 200 draws.\n\nTHE GAP DOES NOT SHRINK - IT WIDENS. The median distance to max pain was 0.43 per cent at the start and 1.97 per cent at settlement, roughly quadrupling. Price moves AWAY from max pain into expiry in this data, not toward it.\n\nWHY THIS IS NOT THE SAME RESULT AS THE NEXT-DAY TEST. That one asked whether max pain predicted the following session and found it slightly anti-predictive. This asks the question the max-pain story is actually about - the drift into settlement - and finds the same thing more strongly. Both horizons point the same way, which is what makes the finding worth recording rather than dismissing as a horizon error.\n\nA PLAUSIBLE EXPLANATION, OFFERED AS ONE. Max pain is computed from open interest TODAY. As expiry approaches, that distribution changes - positions close, new strikes are written, and the level moves. Comparing the settlement price to a max pain computed days earlier compares the price to a level that no longer describes the book. That is a limitation of the test and also a reason the measure would fail in use: a trader cannot know today's max pain at expiry either.\n\nWHAT WOULD SETTLE IT. Max pain recomputed on the expiry morning, against the settlement price. The chain archive holds one row set per day, so that is possible and is the next thing to run."
+}

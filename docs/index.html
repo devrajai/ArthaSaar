@@ -733,6 +733,7 @@ const SECTIONS = [
   // RESEARCH
   ['What survived', 'findings', 'Tests'], ['Cross-sectional', 'xsec', 'Tests'],
   ['Experiment Lab', 'experiments', 'Tests'], ['Rule tests', 'rules', 'Tests'],
+  ['Daily board', 'board', 'Tests'], ['Strategy ledger', 'ledger', 'Tests'],
   ['Backtester', 'backtest', 'Tests'], ['History', 'history', 'Tests'],
 
   // HELP AND TRUST
@@ -2644,7 +2645,117 @@ async function renderFundData(main){
   // one arrow would invent the one thing none of them provides, and would weight a 67 per cent record
   // on six calls equally with a 79 per cent band on 2,443 sessions.
   // ---------------------------------------------------------------------------------------------
-    // ---------------------------------------------------------------------------------------------
+  
+  // ---------------------------------------------------------------------------------------------
+  // THE DAILY BOARD. Every stock scored on the two things whose edge survived this repo's cost
+  // tests - the 200-day average and the 20-day breakout - with the stock's own worst historical fall
+  // beside it. The behaviour column is the mirror: not what it might do, but what it has done.
+  // ---------------------------------------------------------------------------------------------
+  async function renderBoard(main){
+    let d = null;
+    try { d = await J('strategy_board.json'); } catch (_) { return; }
+    if (!d || !d.rows || !d.rows.length) return;
+
+    const box = document.createElement('div');
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:12px;line-height:1.6;color:var(--dim);margin-bottom:10px';
+    head.innerHTML = '<b>' + d.symbols.toLocaleString() + '</b> stocks as of ' + d.as_of
+      + ' \u00b7 <b>' + d.above_200dma.toLocaleString() + '</b> above the 200-day average ('
+      + d.above_200dma_pct + '%) \u00b7 <b>' + d.both_signals + '</b> with both signals on'
+      + ' \u00b7 mean 20-day volatility <b>' + d.mean_vol_20d + '%</b>';
+    box.append(head);
+
+    const tbl = document.createElement('table');
+    tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:12px';
+    const cols = [['symbol','Symbol'],['close','Close'],['day_pct','Day'],['score','Score'],
+                  ['pct_vs_200dma','vs 200-DMA'],['vol_20d_pct','Vol'],
+                  ['worst_fall_pct','Worst fall'],['recover_days','Recover']];
+    const thead = document.createElement('thead');
+    const htr = document.createElement('tr');
+    for (const [, lbl] of cols){
+      const th = document.createElement('th');
+      th.textContent = lbl;
+      th.style.cssText = 'padding:6px 8px;text-align:left;font-weight:600;border-bottom:1px solid rgba(255,255,255,.12)';
+      htr.append(th);
+    }
+    thead.append(htr); tbl.append(thead);
+    const tb = document.createElement('tbody');
+    for (const r of d.rows.slice(0, 30)){
+      const tr = document.createElement('tr');
+      for (const [k] of cols){
+        const td = document.createElement('td');
+        td.style.cssText = 'padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.05)';
+        let v = r[k];
+        if (k === 'close' && v != null) v = v.toLocaleString();
+        else if (k === 'day_pct' && v != null){
+          td.style.color = v > 0 ? '#3ddc84' : v < 0 ? '#ff6b6b' : 'inherit';
+          v = (v > 0 ? '+' : '') + v + '%';
+        }
+        else if (k === 'pct_vs_200dma' && v != null) v = (v > 0 ? '+' : '') + v + '%';
+        else if (k === 'vol_20d_pct' && v != null) v = v + '%';
+        else if (k === 'worst_fall_pct' && v != null) v = '\u2212' + Math.round(v) + '%';
+        else if (k === 'recover_days' && v != null) v = v + 'd';
+        td.textContent = (v == null ? '\u2014' : v);
+        tr.append(td);
+      }
+      tb.append(tr);
+    }
+    tbl.append(tb);
+    const scroll = document.createElement('div');
+    scroll.style.overflowX = 'auto';
+    scroll.append(tbl);
+    box.append(scroll);
+
+    const foot = document.createElement('div');
+    foot.style.cssText = 'font-size:11px;color:var(--dim);margin-top:8px;line-height:1.6';
+    foot.textContent = d.note || '';
+    box.append(foot);
+    main.append(box);
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // WHAT THE STRATEGIES ACTUALLY DID. One row per claim, same columns, so they compare. The failures
+  // sit beside the successes on purpose - a page that lists only what worked is a sales sheet.
+  // ---------------------------------------------------------------------------------------------
+  async function renderStrategyLedger(main){
+    let d = null;
+    try { d = await J('audit_ledger.json'); } catch (_) { return; }
+    if (!d || !d.claims || !d.claims.length) return;
+
+    const box = document.createElement('div');
+    const c = d.counts || {};
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:12px;line-height:1.6;color:var(--dim);margin-bottom:10px';
+    head.innerHTML = '<b>' + (c.tested || d.claims.length) + '</b> rules tested \u00b7 <b>'
+      + (c.holds || 0) + '</b> hold up \u00b7 <b>' + (c.fails || 0) + '</b> do not \u00b7 <b>'
+      + (c.untestable || 0) + '</b> cannot be tested';
+    box.append(head);
+
+    for (const claim of d.claims){
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)';
+      const top = document.createElement('div');
+      top.style.cssText = 'display:flex;gap:10px;align-items:baseline;flex-wrap:wrap';
+      const mark = document.createElement('span');
+      mark.textContent = claim.verdict === 'holds' ? 'holds' : claim.verdict === 'fails' ? 'fails' : 'untestable';
+      mark.style.cssText = 'font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;'
+        + (claim.verdict === 'holds' ? 'color:#3ddc84;background:rgba(61,220,132,.12)'
+          : claim.verdict === 'fails' ? 'color:#ff6b6b;background:rgba(255,107,107,.12)'
+          : 'color:#e0b341;background:rgba(224,179,65,.12)');
+      const name = document.createElement('span');
+      name.style.cssText = 'font-weight:600;font-size:13px';
+      name.textContent = claim.claim;
+      top.append(mark, name);
+      const meas = document.createElement('div');
+      meas.style.cssText = 'font-size:12px;color:var(--dim);margin-top:3px;line-height:1.5';
+      meas.textContent = claim.measured || '';
+      row.append(top, meas);
+      box.append(row);
+    }
+    main.append(box);
+  }
+
+  // ---------------------------------------------------------------------------------------------
   // WHAT WE TESTED AND WHAT FAILED. The strongest thing on the site, because it is the only claim a
   // competitor cannot copy without doing the work. Every entry names the claim, the measurement and
   // the comparison that settled it.
@@ -8449,6 +8560,8 @@ async function route(){
     else if (id === 'behaviour') await renderBehaviour(main);
     else if (id === 'indicators') await renderIndicators(main);
     else if (id === 'rules') await renderRules(main);
+    else if (id === 'board') await renderBoard(main);
+    else if (id === 'ledger') await renderStrategyLedger(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);

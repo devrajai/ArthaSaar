@@ -2644,7 +2644,99 @@ async function renderFundData(main){
   // one arrow would invent the one thing none of them provides, and would weight a 67 per cent record
   // on six calls equally with a 79 per cent band on 2,443 sessions.
   // ---------------------------------------------------------------------------------------------
-  async function renderConsensus(main){
+    // ---------------------------------------------------------------------------------------------
+  // WHAT WE TESTED AND WHAT FAILED. The strongest thing on the site, because it is the only claim a
+  // competitor cannot copy without doing the work. Every entry names the claim, the measurement and
+  // the comparison that settled it.
+  // ---------------------------------------------------------------------------------------------
+  async function renderFailed(main){
+    let d = null;
+    try { d = await J('audit_ledger.json'); } catch (_) { return; }
+    if (!d || !d.claims || !d.claims.length) return;
+
+    const box = document.createElement('div');
+    const counts = d.counts || {};
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:12px;line-height:1.6;color:var(--dim);margin-bottom:10px';
+    head.textContent = (counts.tested || d.claims.length) + ' claims tested · '
+      + (counts.holds || 0) + ' hold up · ' + (counts.fails || 0) + ' do not · '
+      + (counts.untestable || 0) + ' cannot be tested';
+    box.append(head);
+
+    for (const c of d.claims) {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)';
+      const top = document.createElement('div');
+      top.style.cssText = 'display:flex;gap:8px;align-items:baseline;flex-wrap:wrap';
+      const name = document.createElement('div');
+      name.textContent = c.claim;
+      name.style.cssText = 'font-size:13px;font-weight:500;flex:1;min-width:180px';
+      const badge = document.createElement('div');
+      const verdict = (c.verdict || '').toLowerCase();
+      const col = verdict === 'holds' ? '#3ddc84' : verdict === 'untestable' ? '#e8c547' : '#ff6b6b';
+      badge.textContent = c.verdict || '';
+      badge.style.cssText = 'font-size:10px;letter-spacing:.05em;text-transform:uppercase;'
+        + 'padding:1px 6px;border-radius:8px;color:' + col + ';border:1px solid currentColor;opacity:.85';
+      top.append(name, badge);
+      const detail = document.createElement('div');
+      detail.textContent = c.measured || '';
+      detail.style.cssText = 'font-size:12px;line-height:1.5;color:var(--dim);margin-top:3px';
+      row.append(top, detail);
+      box.append(row);
+    }
+
+    const note = document.createElement('div');
+    note.style.cssText = 'margin-top:10px;font-size:11.5px;line-height:1.6;color:var(--dim)';
+    note.textContent = 'The failures are kept on purpose. A site that shows only what worked is a '
+      + 'sales page, and the reason these numbers can be trusted is that the ones that did not work '
+      + 'are still here.';
+    box.append(note);
+
+    main.append(card('What we tested and what failed', (counts.tested || d.claims.length) + ' claims, ' + (counts.fails || 0) + ' failed', box,
+      'Every claim this site has measured, including the ones that did not survive.'));
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // WHAT CHANGED SINCE YOU LAST LOOKED. Built from files the site already publishes, so a returning
+  // visitor sees the movement rather than the whole dashboard again.
+  // ---------------------------------------------------------------------------------------------
+  async function renderChanged(main){
+    let d = null;
+    try { d = await J('data_asof.json'); } catch (_) { return; }
+    if (!d || !d.files) return;
+
+    const box = document.createElement('div');
+    const rows = Object.entries(d.files).map(([k, v]) => [k, (v && v.date) || '—'])
+      .sort((a, b) => String(b[1]).localeCompare(String(a[1])));
+
+    let last = null;
+    for (const [name, dt] of rows) {
+      if (dt === last) continue;
+      last = dt;
+      const grp = document.createElement('div');
+      grp.style.cssText = 'font-size:11px;letter-spacing:.04em;text-transform:uppercase;'
+        + 'color:var(--dim);margin:10px 0 4px';
+      grp.textContent = dt;
+      box.append(grp);
+      const names = rows.filter(r => r[1] === dt).map(r => r[0].replace('.json', ''));
+      const line = document.createElement('div');
+      line.textContent = names.slice(0, 12).join(' · ') + (names.length > 12 ? ' · +' + (names.length - 12) + ' more' : '');
+      line.style.cssText = 'font-size:12px;line-height:1.6';
+      box.append(line);
+    }
+
+    if (d.unknown && d.unknown.length) {
+      const u = document.createElement('div');
+      u.style.cssText = 'margin-top:10px;font-size:11.5px;color:var(--dim)';
+      u.textContent = d.unknown.length + ' file(s) carry no date, so their freshness cannot be shown.';
+      box.append(u);
+    }
+
+    main.append(card('What changed', 'freshness by file', box,
+      'Which published files moved on which date, so a returning visitor sees the change rather than the whole page again.'));
+  }
+
+async function renderConsensus(main){
     let d = null;
     try { d = await J('consensus.json'); } catch (_) { return; }
     if (!d || !d.angles || !d.angles.length) return;
@@ -8361,7 +8453,7 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
-    else if (id === 'chclaims') { await renderStrategyLab(main); await renderStrategyTester(main); await renderBuilder(main); await renderConsensus(main); await renderOptionStrategies(main); await renderTimeMachine(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
+    else if (id === 'chclaims') { await renderStrategyLab(main); await renderStrategyTester(main); await renderBuilder(main); await renderChanged(main); await renderFailed(main); await renderConsensus(main); await renderOptionStrategies(main); await renderTimeMachine(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
     else if (id === 'fnoloss') await renderFnoLoss(main);
     else if (id === 'funddata') await renderFundData(main);
     else if (id === 'about') await renderAbout(main);

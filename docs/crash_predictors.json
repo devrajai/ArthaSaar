@@ -1,0 +1,52 @@
+{
+ "sessions": 2466,
+ "forward_sessions": 60,
+ "crash_definition_pct": 10.0,
+ "base_rate_pct": 9.2,
+ "base_rate_reading": "9.2 per cent of sessions were followed by a fall of 10 per cent or more within 60 sessions. Any warning has to beat that number, and most quoted ones sit exactly on it.",
+ "candidates": {
+  "VIX above its 1-year median": {
+   "n": 1105,
+   "crash_rate_pct": 9.2,
+   "base_rate_pct": 9.2,
+   "lift_pts": 0.0,
+   "verdict": "warns nothing"
+  },
+  "VIX up 30 per cent in 5 sessions": {
+   "n": 39,
+   "crash_rate_pct": 30.8,
+   "base_rate_pct": 9.2,
+   "lift_pts": 21.5,
+   "verdict": "warns"
+  },
+  "VIX in the bottom fifth of the year": {
+   "n": 492,
+   "crash_rate_pct": 10.2,
+   "base_rate_pct": 9.2,
+   "lift_pts": 0.9,
+   "verdict": "warns nothing"
+  },
+  "price 10 per cent above its 200-day average": {
+   "n": 426,
+   "crash_rate_pct": 2.3,
+   "base_rate_pct": 9.2,
+   "lift_pts": -6.9,
+   "verdict": "crashes AVOID these days"
+  },
+  "up 20 per cent over the last 6 months": {
+   "n": 209,
+   "crash_rate_pct": 0.5,
+   "base_rate_pct": 9.2,
+   "lift_pts": -8.7,
+   "verdict": "crashes AVOID these days"
+  },
+  "already 5 per cent below the 60-day peak": {
+   "n": 599,
+   "crash_rate_pct": 6.5,
+   "base_rate_pct": 9.2,
+   "lift_pts": -2.7,
+   "verdict": "warns nothing"
+  }
+ },
+ "note": "THE BASE RATE IS 9.2 PER CENT, and most quoted crash warnings sit exactly on it. VIX above its one-year median - the single most repeated warning - fired on 1,105 sessions and was followed by a crash 9.2 per cent of the time, which is the base rate to one decimal. It tells you nothing.\n\nONE SIGNAL ACTUALLY WARNS: a VIX spike of 30 per cent within five sessions. Days after one were followed by a 10 per cent fall 30.8 per cent of the time against a 9.2 per cent base. Only 39 sessions met it, which is the honest limit - and a spike that large means the fall has usually begun, so it is detection rather than prediction.\n\nAND THE REST POINT THE OTHER WAY. price 10 per cent above its 200-day average, up 20 per cent over the last 6 months. Days when the index was 10 per cent above its 200-day average were followed by a crash 2.3 per cent of the time against 10.7 when it was not. Days after a 20 per cent six-month run: 0.5 per cent. A drawdown already underway: 6.5 per cent.\n\nTHAT IS THE FINDING AND IT IS UNCOMFORTABLE. Everything that feels like a crash setup - overextension, a strong run, a fall in progress - is followed by FEWER crashes than average. Crashes in this record arrive after calm, not after stress. The one exception is a violent VIX spike, and by then it is happening.\n\nWHAT THIS DOES NOT SAY. Ten years and one market. The 2020 fall is one observation of a genuine crash, and a sample with a handful of events cannot settle a question about rare events however many sessions it contains."
+}

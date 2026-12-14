@@ -801,9 +801,17 @@ jobs:
         run: python scripts/build_audit_ledger.py --docs docs --out docs/audit_ledger.json || true
 
       # The brief reads everything the run has just written, so it goes last of the analysis steps.
+      - name: "7ab8a. Participant buckets"
+        continue-on-error: true
+        run: python scripts/participant_buckets.py --oi data/nse/participant_oi.parquet --history docs/history.json --out docs/participant_buckets.json || true
+
       - name: "7ab8b. Daily brief"
         continue-on-error: true
         run: python scripts/daily_brief.py --docs docs --out docs/daily_brief.md || true
+
+      - name: "7ab8c. Self score"
+        continue-on-error: true
+        run: python scripts/self_score.py --docs docs --out docs/self_score.json || true
 
       - name: "7ab9. Consensus view"
         run: python scripts/build_consensus.py --docs docs --out docs/consensus.json || true

@@ -1,0 +1,83 @@
+{
+ "window": "2016-12-14 to 2026-12-14",
+ "forward_sessions": 5,
+ "participants": {
+  "client": {
+   "sessions": 476,
+   "base_mean_pct": 0.104,
+   "net_above_median": {
+    "n": 238,
+    "mean_pct": 0.206,
+    "up_pct": 46.6
+   },
+   "net_below_median": {
+    "n": 238,
+    "mean_pct": 0.002,
+    "up_pct": 50.8
+   },
+   "net_median": 127640.0,
+   "beats_shuffle_pct": 90.0
+  },
+  "dii": {
+   "sessions": 476,
+   "base_mean_pct": 0.104,
+   "net_above_median": {
+    "n": 238,
+    "mean_pct": 0.568,
+    "up_pct": 59.7
+   },
+   "net_below_median": {
+    "n": 238,
+    "mean_pct": -0.36,
+    "up_pct": 37.8
+   },
+   "net_median": 39146.0,
+   "beats_shuffle_pct": 100.0
+  },
+  "fii": {
+   "sessions": 476,
+   "base_mean_pct": 0.104,
+   "net_above_median": {
+    "n": 238,
+    "mean_pct": -0.059,
+    "up_pct": 47.5
+   },
+   "net_below_median": {
+    "n": 238,
+    "mean_pct": 0.267,
+    "up_pct": 50.0
+   },
+   "net_median": -173226.0,
+   "beats_shuffle_pct": 5.5
+  },
+  "pro": {
+   "sessions": 476,
+   "base_mean_pct": 0.104,
+   "net_above_median": {
+    "n": 238,
+    "mean_pct": -0.056,
+    "up_pct": 46.6
+   },
+   "net_below_median": {
+    "n": 238,
+    "mean_pct": 0.265,
+    "up_pct": 50.8
+   },
+   "net_median": 4830.0,
+   "beats_shuffle_pct": 5.5
+  },
+  "total": {
+   "sessions": 476,
+   "base_mean_pct": 0.104,
+   "net_above_median": null,
+   "net_below_median": {
+    "n": 476,
+    "mean_pct": 0.104,
+    "up_pct": 48.7
+   },
+   "net_median": 0.0,
+   "beats_shuffle_pct": 0.0
+  }
+ },
+ "note": "RAW PARQUET SE COMPUTE HUA, published summary se nahi. client: net position median se upar wale din +0.206% agle 5 session mein (47% upar, n=238), neeche wale +0.002%. Farq +0.204 points, shuffle ko 90% baar haraya — shuffle se aage nahi. dii: net position median se upar wale din +0.568% agle 5 session mein (60% upar, n=238), neeche wale -0.360%. Farq +0.928 points, shuffle ko 100% baar haraya — beats shuffle. fii: net position median se upar wale din -0.059% agle 5 session mein (48% upar, n=238), neeche wale +0.267%. Farq -0.326 points, shuffle ko 6% baar haraya — shuffle se aage nahi. pro: net position median se upar wale din -0.056% agle 5 session mein (47% upar, n=238), neeche wale +0.265%. Farq -0.321 points, shuffle ko 6% baar haraya — shuffle se aage nahi.\n\nSAAF BAAT: sample 2 saal ka hai (2025-01 se 2026-12), 10 saal ka nahi. Published figure se behtar hai kyunki raw hai, par yeh kam data hai. Aur forward 5-session return mein serial correlation hota hai, isliye shuffle test zaroori hai — bina uske 2 saal ka sample jhoot bol sakta hai."
+}

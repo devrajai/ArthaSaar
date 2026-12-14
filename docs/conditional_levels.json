@@ -1,0 +1,107 @@
+{
+ "as_of": "2026-12-14",
+ "levels": {
+  "now": 25853.8,
+  "if_it_rises": [
+   {
+    "label": "60-session high",
+    "price": 26150.5,
+    "distance_pct": 1.1
+   },
+   {
+    "label": "120-session high",
+    "price": 26150.5,
+    "distance_pct": 1.1
+   },
+   {
+    "label": "250-session high",
+    "price": 26328.5,
+    "distance_pct": 1.8
+   }
+  ],
+  "if_it_falls": [
+   {
+    "label": "60-session low",
+    "price": 22231.8,
+    "distance_pct": -14.0
+   },
+   {
+    "label": "120-session low",
+    "price": 22231.8,
+    "distance_pct": -14.0
+   },
+   {
+    "label": "250-session low",
+    "price": 22231.8,
+    "distance_pct": -14.0
+   }
+  ],
+  "two_hundred_dma": {
+   "price": 24008.3,
+   "distance_pct": -7.1,
+   "position": "upar"
+  }
+ },
+ "current_drawdown_pct": -1.8,
+ "peak_250_session": 26328.5,
+ "after_a_fall": [
+  {
+   "fell_between_pct": "0-3",
+   "n": 957,
+   "next_10_mean_pct": 0.49,
+   "next_10_up_pct": 59.0,
+   "next_30_mean_pct": 0.88,
+   "next_30_up_pct": 65.0
+  },
+  {
+   "fell_between_pct": "3-5",
+   "n": 274,
+   "next_10_mean_pct": 0.21,
+   "next_10_up_pct": 55.0,
+   "next_30_mean_pct": 0.41,
+   "next_30_up_pct": 54.0
+  },
+  {
+   "fell_between_pct": "5-8",
+   "n": 342,
+   "next_10_mean_pct": -0.11,
+   "next_10_up_pct": 46.0,
+   "next_30_mean_pct": 0.85,
+   "next_30_up_pct": 53.0
+  },
+  {
+   "fell_between_pct": "8-10",
+   "n": 139,
+   "next_10_mean_pct": 0.17,
+   "next_10_up_pct": 59.0,
+   "next_30_mean_pct": 3.3,
+   "next_30_up_pct": 79.0
+  },
+  {
+   "fell_between_pct": "10-15",
+   "n": 92,
+   "next_10_mean_pct": 1.82,
+   "next_10_up_pct": 79.0,
+   "next_30_mean_pct": 4.69,
+   "next_30_up_pct": 86.0
+  },
+  {
+   "fell_between_pct": "15+",
+   "n": 56,
+   "next_10_mean_pct": 2.23,
+   "next_10_up_pct": 64.0,
+   "next_30_mean_pct": 8.78,
+   "next_30_up_pct": 91.0
+  }
+ ],
+ "where_we_are_now": {
+  "fell_between_pct": "0-3",
+  "n": 957,
+  "next_10_mean_pct": 0.49,
+  "next_10_up_pct": 59.0,
+  "next_30_mean_pct": 0.88,
+  "next_30_up_pct": 65.0
+ },
+ "disclaimer": "Yeh levels aur historical distribution hain, prediction nahi. Market unpredictable hai. Koi buy/sell salah nahi. Past performance future ki guarantee nahi.",
+ "note": "AGAR-TOH LEVELS. Abhi 25,854 par. Upar gaya to 26,150 (+1.1%) pehla resistance, phir 26,150. Neeche gaya to 22,232 (-14.0%) pehla support. Dono dikhaye jaate hain kyunki kaunsa trigger hoga yeh koi nahi jaanta.\n\nGIRNE KE BAAD KYA HUA, aur yahi dar mein kaam aata hai. jitna zyada gira, utna behtar aage. 0-3% girne par agle 30 session +0.88% aur 65% baar upar, 3-5% girne par agle 30 session +0.41% aur 54% baar upar, 5-8% girne par agle 30 session +0.85% aur 53% baar upar, 8-10% girne par agle 30 session +3.30% aur 79% baar upar, 10-15% girne par agle 30 session +4.69% aur 86% baar upar, 15+% girne par agle 30 session +8.78% aur 91% baar upar.\n\nABHI HUM KAHAN HAIN: 250-session peak se -1.8% neeche. Is bucket mein historically agle 30 session +0.88% aur 65% baar upar gaya.\n\nSAAF BAAT. Yeh numbers dar kam karne ke liye hain, kharidne ke liye nahi. Sabse bada bucket mein sirf 56 examples hain aur unme 2020 wala ek hi episode ho sakta hai - isliye 91% ko 91% ki tarah mat padho. Yeh keh raha hai ki girawat ke baad historically zyada baar recovery hui hai; yeh nahi keh raha ki ab hogi."
+}

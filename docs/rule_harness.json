@@ -1,0 +1,332 @@
+{
+ "run_at": "2026-12-14T06:24:36+00:00",
+ "symbols": 150,
+ "dataset_hash": "0d5ab932d14bbb68",
+ "cost_pct": 0.17,
+ "is_fraction": 0.7,
+ "rules_tested": 7,
+ "alpha": 0.05,
+ "corrected_alpha": 0.00714,
+ "bonferroni_threshold_pct": 99.29,
+ "survivors": [],
+ "results": [
+  {
+   "rule": "breakout_20_vol",
+   "name": "20-day high breakout on 1.5x volume",
+   "trades": 8110,
+   "in_sample": {
+    "trades": 5677,
+    "mean_pct": -0.692,
+    "median_pct": -0.987,
+    "win_pct": 39.2,
+    "profit_factor": 0.7,
+    "cagr_pct": -88.18,
+    "max_drawdown_pct": -100.0
+   },
+   "out_of_sample": {
+    "trades": 2433,
+    "mean_pct": -0.578,
+    "median_pct": -1.187,
+    "win_pct": 38.1,
+    "profit_factor": 0.76,
+    "cagr_pct": -86.23,
+    "max_drawdown_pct": -100.0
+   },
+   "buy_and_hold": {
+    "trades": 255794,
+    "mean_pct": 0.13,
+    "median_pct": -0.044,
+    "win_pct": 45.6,
+    "profit_factor": 1.14,
+    "cagr_pct": 10.79,
+    "max_drawdown_pct": -99.99
+   },
+   "flipped": {
+    "trades": 247554,
+    "mean_pct": -0.31,
+    "median_pct": -0.536,
+    "win_pct": 40.1,
+    "profit_factor": 0.81,
+    "cagr_pct": -53.01,
+    "max_drawdown_pct": -100.0
+   },
+   "oos_vs_bh_pts": -0.708,
+   "null_beat_pct": 100.0,
+   "bonferroni_threshold_pct": 99.29,
+   "survives": false
+  },
+  {
+   "rule": "ma_cross_20_50",
+   "name": "20/50 average cross, hold while above",
+   "trades": 125713,
+   "in_sample": {
+    "trades": 87999,
+    "mean_pct": -0.327,
+    "median_pct": -0.555,
+    "win_pct": 40.7,
+    "profit_factor": 0.8,
+    "cagr_pct": -67.1,
+    "max_drawdown_pct": -100.0
+   },
+   "out_of_sample": {
+    "trades": 37714,
+    "mean_pct": -0.151,
+    "median_pct": -0.658,
+    "win_pct": 40.4,
+    "profit_factor": 0.91,
+    "cagr_pct": -71.23,
+    "max_drawdown_pct": -100.0
+   },
+   "buy_and_hold": {
+    "trades": 255794,
+    "mean_pct": 0.13,
+    "median_pct": -0.044,
+    "win_pct": 45.6,
+    "profit_factor": 1.14,
+    "cagr_pct": 10.79,
+    "max_drawdown_pct": -99.99
+   },
+   "flipped": {
+    "trades": 129951,
+    "mean_pct": -0.366,
+    "median_pct": -0.509,
+    "win_pct": 39.6,
+    "profit_factor": 0.77,
+    "cagr_pct": -68.07,
+    "max_drawdown_pct": -100.0
+   },
+   "oos_vs_bh_pts": -0.281,
+   "null_beat_pct": 100.0,
+   "bonferroni_threshold_pct": 99.29,
+   "survives": false
+  },
+  {
+   "rule": "rsi_revert_30",
+   "name": "RSI below 30 then back above",
+   "trades": 3130,
+   "in_sample": {
+    "trades": 2191,
+    "mean_pct": 0.212,
+    "median_pct": -0.17,
+    "win_pct": 47.1,
+    "profit_factor": 1.14,
+    "cagr_pct": 30.82,
+    "max_drawdown_pct": -64.77
+   },
+   "out_of_sample": {
+    "trades": 939,
+    "mean_pct": 0.062,
+    "median_pct": -0.17,
+    "win_pct": 46.5,
+    "profit_factor": 1.04,
+    "cagr_pct": -13.54,
+    "max_drawdown_pct": -84.69
+   },
+   "buy_and_hold": {
+    "trades": 255794,
+    "mean_pct": 0.13,
+    "median_pct": -0.044,
+    "win_pct": 45.6,
+    "profit_factor": 1.14,
+    "cagr_pct": 10.79,
+    "max_drawdown_pct": -99.99
+   },
+   "flipped": {
+    "trades": 252534,
+    "mean_pct": -0.327,
+    "median_pct": -0.55,
+    "win_pct": 40.0,
+    "profit_factor": 0.8,
+    "cagr_pct": -52.31,
+    "max_drawdown_pct": -100.0
+   },
+   "oos_vs_bh_pts": -0.068,
+   "null_beat_pct": 0.0,
+   "bonferroni_threshold_pct": 99.29,
+   "survives": false
+  },
+  {
+   "rule": "momentum_60",
+   "name": "60-day return above 10 per cent",
+   "trades": 82358,
+   "in_sample": {
+    "trades": 57650,
+    "mean_pct": -0.327,
+    "median_pct": -0.614,
+    "win_pct": 41.0,
+    "profit_factor": 0.81,
+    "cagr_pct": -69.28,
+    "max_drawdown_pct": -100.0
+   },
+   "out_of_sample": {
+    "trades": 24708,
+    "mean_pct": -0.409,
+    "median_pct": -0.741,
+    "win_pct": 40.5,
+    "profit_factor": 0.78,
+    "cagr_pct": -73.15,
+    "max_drawdown_pct": -100.0
+   },
+   "buy_and_hold": {
+    "trades": 255794,
+    "mean_pct": 0.13,
+    "median_pct": -0.044,
+    "win_pct": 45.6,
+    "profit_factor": 1.14,
+    "cagr_pct": 10.79,
+    "max_drawdown_pct": -99.99
+   },
+   "flipped": {
+    "trades": 173306,
+    "mean_pct": -0.306,
+    "median_pct": -0.503,
+    "win_pct": 39.7,
+    "profit_factor": 0.8,
+    "cagr_pct": -66.0,
+    "max_drawdown_pct": -100.0
+   },
+   "oos_vs_bh_pts": -0.539,
+   "null_beat_pct": 0.0,
+   "bonferroni_threshold_pct": 99.29,
+   "survives": false
+  },
+  {
+   "rule": "above_200dma",
+   "name": "hold while above the 200-day average",
+   "trades": 122758,
+   "in_sample": {
+    "trades": 85930,
+    "mean_pct": -0.321,
+    "median_pct": -0.547,
+    "win_pct": 40.9,
+    "profit_factor": 0.8,
+    "cagr_pct": -66.55,
+    "max_drawdown_pct": -100.0
+   },
+   "out_of_sample": {
+    "trades": 36828,
+    "mean_pct": -0.096,
+    "median_pct": -0.64,
+    "win_pct": 41.0,
+    "profit_factor": 0.94,
+    "cagr_pct": -67.72,
+    "max_drawdown_pct": -100.0
+   },
+   "buy_and_hold": {
+    "trades": 255794,
+    "mean_pct": 0.13,
+    "median_pct": -0.044,
+    "win_pct": 45.6,
+    "profit_factor": 1.14,
+    "cagr_pct": 10.79,
+    "max_drawdown_pct": -99.99
+   },
+   "flipped": {
+    "trades": 132906,
+    "mean_pct": -0.383,
+    "median_pct": -0.521,
+    "win_pct": 39.3,
+    "profit_factor": 0.76,
+    "cagr_pct": -69.41,
+    "max_drawdown_pct": -100.0
+   },
+   "oos_vs_bh_pts": -0.226,
+   "null_beat_pct": 100.0,
+   "bonferroni_threshold_pct": 99.29,
+   "survives": false
+  },
+  {
+   "rule": "gap_volume",
+   "name": "gap up 1 per cent on 1.5x volume, close above open",
+   "trades": 6213,
+   "in_sample": {
+    "trades": 4349,
+    "mean_pct": -0.579,
+    "median_pct": -1.156,
+    "win_pct": 39.3,
+    "profit_factor": 0.77,
+    "cagr_pct": -85.56,
+    "max_drawdown_pct": -100.0
+   },
+   "out_of_sample": {
+    "trades": 1864,
+    "mean_pct": -0.656,
+    "median_pct": -1.268,
+    "win_pct": 38.1,
+    "profit_factor": 0.73,
+    "cagr_pct": -87.59,
+    "max_drawdown_pct": -100.0
+   },
+   "buy_and_hold": {
+    "trades": 255794,
+    "mean_pct": 0.13,
+    "median_pct": -0.044,
+    "win_pct": 45.6,
+    "profit_factor": 1.14,
+    "cagr_pct": 10.79,
+    "max_drawdown_pct": -99.99
+   },
+   "flipped": {
+    "trades": 249451,
+    "mean_pct": -0.314,
+    "median_pct": -0.536,
+    "win_pct": 40.1,
+    "profit_factor": 0.8,
+    "cagr_pct": -52.74,
+    "max_drawdown_pct": -100.0
+   },
+   "oos_vs_bh_pts": -0.786,
+   "null_beat_pct": 0.0,
+   "bonferroni_threshold_pct": 99.29,
+   "survives": false
+  },
+  {
+   "rule": "level_defence",
+   "name": "break of a level touched 5+ times in 60 sessions",
+   "trades": 120,
+   "in_sample": {
+    "trades": 84,
+    "mean_pct": 0.167,
+    "median_pct": -0.17,
+    "win_pct": 38.1,
+    "profit_factor": 1.14,
+    "cagr_pct": 23.21,
+    "max_drawdown_pct": -35.58
+   },
+   "out_of_sample": {
+    "trades": 36,
+    "mean_pct": -0.45,
+    "median_pct": -0.17,
+    "win_pct": 36.1,
+    "profit_factor": 0.66,
+    "cagr_pct": -71.98,
+    "max_drawdown_pct": -28.42
+   },
+   "buy_and_hold": {
+    "trades": 255794,
+    "mean_pct": 0.13,
+    "median_pct": -0.044,
+    "win_pct": 45.6,
+    "profit_factor": 1.14,
+    "cagr_pct": 10.79,
+    "max_drawdown_pct": -99.99
+   },
+   "flipped": {
+    "trades": 255544,
+    "mean_pct": -0.321,
+    "median_pct": -0.546,
+    "win_pct": 40.1,
+    "profit_factor": 0.8,
+    "cagr_pct": -51.89,
+    "max_drawdown_pct": -100.0
+   },
+   "oos_vs_bh_pts": -0.58,
+   "null_beat_pct": 0.0,
+   "bonferroni_threshold_pct": 99.29,
+   "survives": false
+  }
+ ],
+ "note": "Every rule faces the same split, the same baselines and the same null, so two rules can be compared without wondering whether one was measured more kindly. The Bonferroni threshold is divided by the number of rules in this run - with many tries something clears a raw five per cent bar by arithmetic, not skill.",
+ "trial_log_runs": 1,
+ "trials_in_total": 7
+}

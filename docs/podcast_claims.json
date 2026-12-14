@@ -1,0 +1,41 @@
+{
+ "sessions": 2466,
+ "claim_1_india_two_years": {
+  "claim": "the Indian market has not performed for the last two years",
+  "nifty_2y_pct": 8.1,
+  "nifty_1y_pct": -0.5,
+  "nifty_3y_pct": 31.0,
+  "verdict": "holds - two years of single-digit return is poor"
+ },
+ "claim_2_200_week_bounce": {
+  "claim": "everywhere bounced off the 200-week moving average",
+  "sessions_above_the_average": 1464,
+  "sessions_measured": 1466,
+  "above_pct": 99.9,
+  "touches": 13,
+  "touch_mean_fwd20_pct": 10.34,
+  "touch_up_pct": 100.0,
+  "base_mean_fwd20_pct": 0.88,
+  "edge_pts": 9.45,
+  "beats_null_pct": 100.0,
+  "verdict": "holds, with a caveat about sample size and clustering"
+ },
+ "claim_3_india_us_correlation": {
+  "claim": "stock markets are all correlated short term, so decoupling does not protect you",
+  "full_period_correlation": 0.27,
+  "last_60_sessions": -0.28,
+  "verdict": "partly holds - a full-period correlation of 0.27 is real but modest, and the recent window is inverse"
+ },
+ "claim_4_commodity_drawdown": {
+  "claim": "gold is more than 30 per cent off its top and silver has crashed 60",
+  "gold_1m_pct": -7.32,
+  "silver_1m_pct": -12.31,
+  "note": "the repo holds a one-day commodity snapshot, not a price history, so a drawdown from the all-time top cannot be measured here. Only the one-month change is available, and it is not the same claim.",
+  "verdict": "not testable from this repo"
+ },
+ "claim_5_2027_forecast": {
+  "claim": "2027 starts badly, with the US correction carrying over",
+  "verdict": "untestable until 2027 - registered as a dated claim, not scored"
+ },
+ "note": "THE 200-WEEK CLAIM LOOKS SPECTACULAR AND THE REASON MATTERS. The index sat above its four-year average in almost every session of the sample, so a bounce off it is close to automatic - what the test measures is that dips in a rising market get bought, not that the average has power. The base rate is reported beside it for exactly that reason.\n\nAND THE SAMPLE IS SMALL AND CLUSTERED. Touches of a four-year average come in runs, so they are not independent observations, and thirteen of them cannot carry much weight however large the gap looks."
+}

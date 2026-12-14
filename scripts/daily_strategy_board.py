@@ -40,10 +40,47 @@ import sys
 from pathlib import Path
 
 
+def load_fm_cones(path: Path):
+    """The TimesFM 80 per cent cone width per symbol, as a share of its point forecast.
+
+    THE CONE IS A RISK MEASURE, NOT A RETURN ONE. Tested against the behaviour archive, the width of
+    the model's 80 per cent interval correlated +0.39 with a stock's worst historical fall - the
+    narrowest third of cones sat on stocks whose worst fall averaged 55 per cent, the widest third on
+    stocks averaging 77. So the model's uncertainty says something real about how violent a stock is,
+    which is exactly what a position-sizer needs and exactly what a direction-caller does not.
+
+    WHAT IT CANNOT DO HERE. The repo holds one forecast snapshot, not a history of them, so this
+    cannot be backtested the way the other signals were. It is a column on the board with its
+    measured meaning attached, not a rule with a track record.
+    """
+    import json as _json
+    if not path.exists():
+        return {}
+    try:
+        d = _json.loads(path.read_text())
+    except Exception:
+        return {}
+    out = {}
+    for sym, v in (d.get("symbols") or {}).items():
+        path_steps = v.get("path") or []
+        if len(path_steps) < 5:
+            continue
+        first = path_steps[0]
+        y, lo, hi = first.get("yhat"), first.get("lo80"), first.get("hi80")
+        if not y or not lo or not hi:
+            continue
+        out[sym] = {
+            "cone_pct": round((hi - lo) / y * 100, 1),
+            "fm_drift_pct": round((path_steps[4]["yhat"] / y - 1) * 100, 2),
+        }
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Score every stock daily on what survived.")
     ap.add_argument("--candles", default="data/stock_history")
     ap.add_argument("--behaviour", default="docs/behaviour.json")
+    ap.add_argument("--forecast", default="docs/forecast.json")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--out", default="")
     args = ap.parse_args()
@@ -66,6 +103,8 @@ def main() -> int:
             behaviour = json.loads(bp.read_text()).get("rows") or {}
         except Exception:
             behaviour = {}
+
+    cones = load_fm_cones(Path(args.forecast))
 
     rows = []
     as_of = None
@@ -131,6 +170,8 @@ def main() -> int:
             "vol_20d_pct": round(vol20, 1),
             "worst_fall_pct": bh.get("mdd"),
             "recover_days": bh.get("mdd_recover_days"),
+            "fm_cone_pct": (cones.get(sym.replace("_NS", "")) or {}).get("cone_pct"),
+            "fm_drift_pct": (cones.get(sym.replace("_NS", "")) or {}).get("fm_drift_pct"),
         })
 
     if not rows:
@@ -145,8 +186,30 @@ def main() -> int:
     on = [r for r in rows if r["above_200dma"] and r["breakout_20d"]]
     above = [r for r in rows if r["above_200dma"]]
 
+    # A SECOND DAILY VIEW: the same signals, filtered by the model's own uncertainty. A narrow cone
+    # means the model sees a tight range ahead, which the behaviour test linked to a shallower
+    # historical fall. It is a risk filter rather than a return one, and it is only available for the
+    # symbols the forecast covers.
+    fm_on = [r for r in rows if r["fm_cone_pct"] is not None and r["above_200dma"] and r["breakout_20d"]]
+    fm_on.sort(key=lambda r: r["fm_cone_pct"])
+    narrow = [r for r in fm_on if r["fm_cone_pct"] <= 8.0]
+    fm_view = {
+        "signals_on_with_a_forecast": len(fm_on),
+        "narrow_cone_8pct_or_less": len(narrow),
+        "top": [{"symbol": r["symbol"], "cone_pct": r["fm_cone_pct"],
+                 "fm_drift_pct": r["fm_drift_pct"], "worst_fall_pct": r["worst_fall_pct"]}
+                for r in narrow[:10]],
+        "reading": ("A narrow cone alongside both signals is the model's uncertainty agreeing with the "
+                    "price action. The behaviour test found the narrowest third of cones sat on stocks "
+                    "whose worst historical fall averaged 55 per cent against 77 for the widest - so "
+                    "this ranks by how violent the stock is, not by how far it might go."),
+        "caveat": ("one forecast snapshot is held, not a history, so this cannot be backtested the way "
+                   "the other signals were. It is a risk column, not a rule with a track record."),
+    }
+
     out = {
         "as_of": as_of,
+        "fm_view": fm_view,
         "symbols": len(rows),
         "both_signals": len(on),
         "above_200dma": len(above),

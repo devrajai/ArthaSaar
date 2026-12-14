@@ -1,0 +1,77 @@
+{
+ "symbol": "NIFTY",
+ "sessions": 240,
+ "from": "2025-12-16",
+ "to": "2026-12-08",
+ "base_mean_fwd_pct": 0.006,
+ "forward_sessions": 1,
+ "cost_pct": 0.17,
+ "tests_run": 4,
+ "alpha": 0.05,
+ "corrected_alpha": 0.0125,
+ "survivors": 0,
+ "tests": [
+  {
+   "measure": "pcr_oi",
+   "rule": "pcr_oi above its 60-day median",
+   "n_high": 115,
+   "n_low": 106,
+   "mean_high_pct": 0.032,
+   "mean_low_pct": -0.016,
+   "edge_pts": 0.026,
+   "after_cost_pct": -0.138,
+   "shuffle_beat_pct": 65.5,
+   "clears_shuffle": false,
+   "bonferroni_threshold_pct": 98.75,
+   "survives_correction": false
+  },
+  {
+   "measure": "pcr_vol",
+   "rule": "pcr_vol above its 60-day median",
+   "n_high": 114,
+   "n_low": 107,
+   "mean_high_pct": -0.026,
+   "mean_low_pct": 0.046,
+   "edge_pts": -0.032,
+   "after_cost_pct": -0.196,
+   "shuffle_beat_pct": 33.5,
+   "clears_shuffle": false,
+   "bonferroni_threshold_pct": 98.75,
+   "survives_correction": false
+  },
+  {
+   "measure": "vol_to_oi",
+   "rule": "vol_to_oi above its 60-day median",
+   "n_high": 116,
+   "n_low": 105,
+   "mean_high_pct": 0.055,
+   "mean_low_pct": -0.043,
+   "edge_pts": 0.049,
+   "after_cost_pct": -0.115,
+   "shuffle_beat_pct": 76.0,
+   "clears_shuffle": false,
+   "bonferroni_threshold_pct": 98.75,
+   "survives_correction": false
+  },
+  {
+   "measure": "max_pain_gap",
+   "rule": "max_pain_gap above its 60-day median",
+   "n_high": 133,
+   "n_low": 88,
+   "mean_high_pct": -0.024,
+   "mean_low_pct": 0.058,
+   "edge_pts": -0.03,
+   "after_cost_pct": -0.194,
+   "shuffle_beat_pct": 29.0,
+   "clears_shuffle": false,
+   "bonferroni_threshold_pct": 98.75,
+   "survives_correction": false
+  }
+ ],
+ "max_pain_notes": {
+  "definition": "the strike minimising total payout to option holders, summed over all strikes",
+  "claim_tested": "that the underlying is drawn toward max pain into expiry",
+  "not_tested": "whether max pain predicts direction over longer horizons, or whether the draw exists only in the final sessions - this measures the next session"
+ },
+ "note": "4 MEASURES TESTED AND THE COUNT IS THE FIRST THING ON THE PAGE. Reporting the best of five and calling it a finding is how a backtest lies without anyone lying: with five tries, something clears a five per cent bar roughly one time in four by chance. The threshold is therefore divided by the number of tests, to 0.0125, and a measure has to clear that, not the raw bar.\n\n0 of 4 survive. None of them, which is the honest result and not a disappointment - these are the most quoted measures in Indian market commentary and this is the first time they have been tested against this repo's own data rather than repeated."
+}

@@ -152,7 +152,7 @@ def pair_trades(df, cols):
     return closed
 
 
-def analyse(closed, cost_note=""):
+def analyse(closed, cost_note="", expiry_dates=None):
     if not closed:
         return {"trades": 0, "note": "no closed round trips found in the journal"}
 
@@ -269,6 +269,119 @@ def analyse(closed, cost_note=""):
         out["concentration"] = {"top_symbol": top[0],
                                 "top_symbol_share_pct": round(top[1] / total_exposure * 100, 1)}
 
+    # ---- behavioural measures, all computable from the journal itself ---------------------------
+    # REVENGE TRADING: an entry made within a short window after a losing exit. The window is stated
+    # rather than chosen after the fact, and the result is reported beside the non-revenge trades
+    # rather than on its own, because a difference needs something to be different from.
+    REVENGE_MIN = 30
+    ordered = sorted(closed, key=lambda c: c["entry_dt"])
+    revenge, calm = [], []
+    last_loss_exit = None
+    for c in ordered:
+        try:
+            gap_min = (c["entry_dt"] - last_loss_exit).total_seconds() / 60.0 if last_loss_exit else None
+        except Exception:
+            gap_min = None
+        if gap_min is not None and 0 <= gap_min <= REVENGE_MIN:
+            revenge.append(c["pnl"])
+        else:
+            calm.append(c["pnl"])
+        if c["pnl"] < 0:
+            last_loss_exit = c["exit_dt"]
+    if len(revenge) >= 10 and len(calm) >= 10:
+        out["revenge_trading"] = {
+            "window_minutes": REVENGE_MIN,
+            "within_window": {"n": len(revenge), "mean": round(statistics.mean(revenge), 2)},
+            "outside_window": {"n": len(calm), "mean": round(statistics.mean(calm), 2)},
+            "note": ("an entry within the window after a losing exit. The window was fixed before the "
+                     "measurement, not chosen to make the difference look large."),
+        }
+    else:
+        out["revenge_trading"] = {"n": len(revenge),
+                                  "note": f"fewer than 10 entries fell within {REVENGE_MIN} minutes of a loss"}
+
+    # SIZING AFTER AN OUTCOME: does the next position get bigger after a win or after a loss?
+    sizes_after_win, sizes_after_loss = [], []
+    prev = None
+    for c in ordered:
+        if prev is not None:
+            (sizes_after_win if prev["pnl"] > 0 else sizes_after_loss).append(c["entry"] * c["qty"])
+        prev = c
+    if len(sizes_after_win) >= 10 and len(sizes_after_loss) >= 10:
+        out["sizing_after_outcome"] = {
+            "median_value_after_win": round(statistics.median(sizes_after_win), 0),
+            "median_value_after_loss": round(statistics.median(sizes_after_loss), 0),
+            "ratio": round(statistics.median(sizes_after_loss) / max(statistics.median(sizes_after_win), 1e-9), 2),
+            "note": "a ratio above one means positions got larger after a loss, not smaller",
+        }
+
+    # STOP COMMITMENT: did the exit land at the stop that was set, or somewhere else?
+    at_stop = moved = 0
+    for c in closed:
+        if not c.get("risk"):
+            continue
+        try:
+            implied = abs(c["exit"] - c["entry"])
+            set_risk = c["risk"] / max(c["qty"], 1e-9)
+        except Exception:
+            continue
+        if set_risk <= 0:
+            continue
+        if c["pnl"] < 0 and abs(implied - set_risk) / set_risk < 0.02:
+            at_stop += 1
+        elif c["pnl"] < 0:
+            moved += 1
+    if at_stop + moved >= 10:
+        out["stop_commitment"] = {
+            "closed_at_the_stop": at_stop, "closed_elsewhere_on_a_loss": moved,
+            "at_stop_pct": round(at_stop / (at_stop + moved) * 100, 1),
+            "note": "losses only - a winner is never a stop failure",
+        }
+
+    # COST AS A SHARE OF TRADE VALUE, and turnover against capital deployed
+    costs_pct = [(c["fees"] / max(c["entry"] * c["qty"], 1e-9)) * 100 for c in closed]
+    if costs_pct:
+        out["cost_share_of_value_pct"] = {"median": round(statistics.median(costs_pct), 4),
+                                          "mean": round(statistics.mean(costs_pct), 4),
+                                          "worst": round(max(costs_pct), 4)}
+    traded = sum(c["entry"] * c["qty"] for c in closed)
+    if traded > 0:
+        # capital is approximated by the largest single position, which is the most defensible
+        # reading available without an account balance in the journal
+        biggest = max(c["entry"] * c["qty"] for c in closed)
+        out["turnover_ratio"] = round(traded / max(biggest, 1e-9), 2)
+        out["turnover_note"] = ("traded value divided by the largest single position, because the "
+                                "journal holds no account balance. With one, divide by that instead.")
+
+    # OVERNIGHT VERSUS INTRADAY: whether the exit date differs from the entry date
+    on, intra = [], []
+    for c in closed:
+        try:
+            same = c["entry_dt"].date() == c["exit_dt"].date()
+        except Exception:
+            continue
+        (intra if same else on).append(c["pnl"])
+    if len(on) >= 10 and len(intra) >= 10:
+        out["overnight_vs_intraday"] = {
+            "overnight": {"n": len(on), "mean": round(statistics.mean(on), 2)},
+            "intraday": {"n": len(intra), "mean": round(statistics.mean(intra), 2)},
+        }
+
+    # EXPIRY DAY VERSUS OTHER DAYS, where the journal dates can be matched to an expiry calendar
+    if expiry_dates:
+        exp, oth = [], []
+        for c in closed:
+            try:
+                k = c["entry_dt"].strftime("%Y-%m-%d")
+            except Exception:
+                continue
+            (exp if k in expiry_dates else oth).append(c["pnl"])
+        if len(exp) >= 10 and len(oth) >= 10:
+            out["expiry_vs_other_days"] = {
+                "expiry_day": {"n": len(exp), "mean": round(statistics.mean(exp), 2)},
+                "other_days": {"n": len(oth), "mean": round(statistics.mean(oth), 2)},
+            }
+
     if cost_note:
         out["cost_note"] = cost_note
     return out
@@ -308,7 +421,22 @@ def main() -> int:
 
     cols = resolve_cols(df)
     closed = pair_trades(df, cols)
-    out = analyse(closed)
+
+    # expiry dates come from the chain archive, so an expiry-day split is measured against the real
+    # calendar rather than guessed from a weekday
+    expiry_dates = set()
+    cd = Path("data/fo/contracts")
+    if cd.exists():
+        try:
+            import pandas as _pd
+            for f in sorted(cd.glob("*.parquet"))[:400]:
+                x = _pd.read_parquet(f, columns=["expiry"])
+                for e in x["expiry"].dropna().unique():
+                    expiry_dates.add(str(e)[:10])
+        except Exception:
+            pass
+
+    out = analyse(closed, expiry_dates=expiry_dates or None)
     out["source"] = src
 
     # paper and live are never pooled
@@ -332,6 +460,17 @@ def main() -> int:
             print(f"  {k:<28}{out[k]}")
     if out.get("warning"):
         print(f"\n  WARNING: {out['warning']}")
+    for k in ("revenge_trading", "sizing_after_outcome", "stop_commitment",
+              "cost_share_of_value_pct", "turnover_ratio", "overnight_vs_intraday",
+              "expiry_vs_other_days"):
+        if k in out:
+            v = out[k]
+            if isinstance(v, dict):
+                bits = [f"{kk}={vv}" for kk, vv in v.items() if kk != "note"][:3]
+                print(f"\n  {k}: " + "  ".join(bits))
+            else:
+                print(f"\n  {k}: {v}")
+
     if out.get("by_setup"):
         print("\n  by setup:")
         for k, v in out["by_setup"].items():

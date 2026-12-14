@@ -809,6 +809,10 @@ jobs:
         continue-on-error: true
         run: python scripts/daily_brief.py --docs docs --out docs/daily_brief.md || true
 
+      - name: "7ab8ab. Combinations"
+        continue-on-error: true
+        run: python scripts/combination_test.py --history docs/history.json --oi data/nse/participant_oi.parquet --out docs/combinations.json || true
+
       - name: "7ab8c. Self score"
         continue-on-error: true
         run: python scripts/self_score.py --docs docs --out docs/self_score.json || true

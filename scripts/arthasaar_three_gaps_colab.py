@@ -231,19 +231,39 @@ def probe_start_year(oldest_year=2016):
     Yeh function har saal ki ek tareekh check karti hai aur pehla saal lautati hai jahan asli CSV
     mili. Probing mein 10-15 second lagte hain aur 30% waqt bachta hai.
     """
+    # DO ALAG SHURUAAT HAIN, AUR UNHE ALAG BATANA ZAROORI HAI. Price data 2016 se milta hai (purane
+    # cm<DDMMMYYYY>bhav.csv.zip format se), par us file mein delivery columns hain hi nahi. Delivery
+    # 2020 se shuru hota hai. Pehle probe sirf "data mila" dekhta tha, toh woh 2016 lautata tha -
+    # technically sahi, par reader ko lagta ki delivery bhi 2016 se hai.
     print("  archive kahan se shuru hota hai, dhoondh rahe hain...")
+    price_from = None
+    delivery_from = None
     for yr in range(oldest_year, datetime.now().year + 1):
-        # February ka ek weekday - February mein budget hota hai, market khula rehta hai
         probe = datetime(yr, 2, 12)
         while probe.weekday() >= 5:
             probe += timedelta(days=1)
         r = fetch_bhavcopy(probe)
-        if r:
-            print(f"  data {yr} se milta hai")
-            return yr
-        print(f"  {yr}: kuch nahi")
+        if not r:
+            print(f"  {yr}: kuch nahi")
+            time.sleep(0.3)
+            continue
+        hdr = r[:4000].decode("utf-8", errors="ignore").splitlines()[0]
+        has_del = "DELIV_PER" in hdr
+        if price_from is None:
+            price_from = yr
+            print(f"  {yr}: price data milta hai" + ("" if has_del else " (delivery columns nahi)"))
+        if has_del and delivery_from is None:
+            delivery_from = yr
+            print(f"  {yr}: delivery data bhi milta hai")
+        if price_from is not None and delivery_from is not None:
+            break
         time.sleep(0.3)
-    return datetime.now().year
+
+    print()
+    print(f"  PRICE   : {price_from} se")
+    print(f"  DELIVERY: {delivery_from if delivery_from else 'nahi mila'} se")
+    print()
+    return price_from or datetime.now().year
 
 
 def collect_bhavcopy(years=10, use_drive=True, auto_probe=True, start_year=None):
@@ -301,6 +321,7 @@ def collect_bhavcopy(years=10, use_drive=True, auto_probe=True, start_year=None)
         dt += timedelta(days=1)
 
     print(f"\n{got} of {tried} din ka bhavcopy mila ({100*got/max(tried,1):.0f}%)")
+    print(f"  start year {start_year} (delivery columns 2020 se hain)")
 
     if got == 0:
         print("\n" + "=" * 70)
@@ -351,7 +372,15 @@ def collect_bhavcopy(years=10, use_drive=True, auto_probe=True, start_year=None)
             all_df.to_parquet(pq, index=False)
             has_del = "DELIV_PER" in all_df.columns and all_df["DELIV_PER"].notna().any()
             print(f"  {len(all_df):,} rows -> {pq}")
-            print(f"  dates: {all_df['DATE1'].min()} to {all_df['DATE1'].max()}")
+            # DATE RANGE WAS COMPARED AS STRINGS. "01-Apr-2026" sorts before "01-Jan-2026" because
+            # A comes before J, so min() and max() reported April to July for a year of data. The
+            # rows were all there; only the summary lied. Parse before taking the range.
+            _dt = pd.to_datetime(all_df["DATE1"], errors="coerce", dayfirst=True)
+            _ok = _dt.notna()
+            if _ok.any():
+                print(f"  dates: {_dt[_ok].min().date()} to {_dt[_ok].max().date()}")
+            else:
+                print(f"  dates: {all_df['DATE1'].min()} to {all_df['DATE1'].max()} (unparsed)")
             print(f"  delivery column: {'hai' if has_del else 'NAHI - purane format mein nahi hoti'}")
             print(f"  {skipped_files} files skip hui (parse nahi hui)")
             return {"days": got, "rows": len(all_df), "path": pq, "has_delivery": has_del}

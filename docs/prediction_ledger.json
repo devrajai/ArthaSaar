@@ -1,0 +1,60 @@
+{
+  "_comment": "Predictions made by public market commentators, recorded before the fact so they can be scored after. Nothing here is a recommendation; it is a ledger of what somebody said and what happened. Add new rows with the transcript date, never edit a row after the outcome is known.",
+  "updated": "2026-12-15",
+  "entries": [
+    {
+      "id": "yt-2026-12-16",
+      "made_on": "2026-12-15",
+      "for_date": "2026-12-16",
+      "source": "YouTube short, transcript via tactiq",
+      "url": "https://www.youtube.com/watch/CsZDdBMtfww",
+      "claims": [
+        {
+          "sector": "Cement",
+          "call": "up",
+          "strength": "sharply"
+        },
+        {
+          "sector": "Metals",
+          "call": "up",
+          "strength": "sharply"
+        },
+        {
+          "sector": "Travel and tourism",
+          "call": "up",
+          "strength": "definitely rise"
+        },
+        {
+          "sector": "Sugar",
+          "call": "down",
+          "strength": null
+        },
+        {
+          "sector": "Telecommunications",
+          "call": "down",
+          "strength": null
+        },
+        {
+          "sector": "Paints",
+          "call": "down",
+          "strength": "trouble"
+        },
+        {
+          "sector": "Exports",
+          "call": "down",
+          "strength": "trouble"
+        }
+      ],
+      "scored": false,
+      "outcome": null
+    }
+  ],
+  "scoring_rules": [
+    "A call of up is correct if the sector index closes higher than it opened that day, using the same NSE sector indices the site already tracks.",
+    "A call of down is correct if it closes lower.",
+    "Strength words are ignored for scoring - sharply and definitely are not measurable, so only the direction counts.",
+    "Calls are scored on the named date only, not on a window, because the video names a date.",
+    "The score reported is correct out of total, with the random baseline shown beside it. With seven calls the baseline is 50 per cent by chance, so four of seven is not evidence of skill."
+  ],
+  "limitation": "One day of calls proves nothing. A track record needs at least fifty calls before the hit rate means anything, and the comparison must be against a coin flip rather than against zero. This file exists to make that possible, not to claim it yet."
+}

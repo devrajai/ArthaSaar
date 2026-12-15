@@ -33,6 +33,10 @@ ARCHIVES = [
     "data/candles/daily.parquet",
     "data/candles/daily_adj.parquet",
     "data/candles/cm_daily.parquet",
+    # THE PER-SYMBOL ARCHIVE WAS NOT WATCHED AT ALL, and it is the one six analysis steps read.
+    # It sat at 2026-11-30 for two weeks while every archive this file did watch was current, so
+    # the gate reported zero lag and let the run through on stale prices.
+    "data/stock_history",
 ]
 
 OUT = Path("docs/archive_health.json")
@@ -51,6 +55,30 @@ def newest_date(path: Path):
 
     if not path.exists():
         return None, "file missing"
+
+    # A FOLDER OF PER-SYMBOL FILES IS NOT A PARQUET FILE. data/stock_history holds one file per
+    # symbol, so read_parquet on the folder raises. The newest session in the folder is the newest
+    # across its files, and reading every one of them would cost more than it tells us - so this
+    # samples the most recently modified files, which is where the newest bar will be.
+    if path.is_dir():
+        files = sorted(path.glob("*.parquet"), key=lambda f: f.stat().st_mtime, reverse=True)
+        if not files:
+            return None, "folder has no parquet files"
+        best = None
+        for f in files[:20]:
+            try:
+                dd = pd.read_parquet(f, columns=["date"])
+                if len(dd) == 0:
+                    continue
+                s_ = pd.to_datetime(dd["date"], errors="coerce", utc=True)
+                m = s_.max()
+                if m is not None and (best is None or m > best):
+                    best = m
+            except Exception:
+                continue
+        if best is None:
+            return None, "no readable dates in the folder"
+        return best.date(), f"{len(files):,} symbol files"
 
     try:
         d = pd.read_parquet(path, columns=["date"])

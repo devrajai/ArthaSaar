@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""
+arthasaar_macro_colab.py - 10+ saal ka commodity, forex aur crypto price history, Google Colab ke liye.
+
+SACH PEHLE
+----------
+Repo mein commodity/forex ka price history NAHI hai. maine ek session mein collect kiya tha
+(data/macro/ mein 9 series, ~2,500 bars each) par woh sandbox reset hone par chala gaya aur repo
+mein kabhi push nahi hua. docs/macro.json mein count 0 hai, docs/commodities.json mein rows 0 hai,
+aur data/mcx mein sirf ek _status.json hai.
+
+Yeh script woh gap bhrti hai. Yahoo Finance se 10+ saal ka daily history, free, bina kisi key ke.
+
+COLAB MEIN KAISE CHALAYEIN
+--------------------------
+  1. https://colab.research.google.com kholo, naya notebook
+  2. yeh poori file ek cell mein paste karo
+  3. `run_all()` chalao
+  4. output Drive mein `MyDrive/ArthaSaar/macro/` mein jayegi - parquet files
+  5. wahan se repo ke `data/macro/` mein copy karo
+
+KAUNSE SERIES
+-------------
+  Commodity  GC=F (gold), SI=F (silver), CL=F (crude WTI), BZ=F (Brent), HG=F (copper),
+             NG=F (natural gas), ZC=F (corn), ZW=F (wheat)
+  Forex      INR=X (USD/INR), EURUSD=X, GBPUSD=X, JPY=X (USD/JPY), CNY=X (USD/CNY)
+  Crypto     BTC-USD, ETH-USD, SOL-USD, XRP-USD, ADA-USD
+  Index      ^GSPC (S&P 500), ^IXIC (Nasdaq), ^DJI (Dow), ^N225 (Nikkei), ^HSI (Hang Seng)
+  Rates      ^TNX (US 10Y yield)
+
+KYA NAHI MILTA
+--------------
+MCX ka OI - kyunki MCX ka public bhavcopy endpoint band hai (Colab mein test kiya, 22 mein se 0 din
+mila). Yahoo se price milti hai, OI nahi. OI ke liye NSE ka F&O bhavcopy dekhna padega.
+
+Usage
+-----
+  run_all()                  # sab series, poora history
+  run_all(period="10y")      # sirf 10 saal
+  run_all(symbols=["GC=F","SI=F","CL=F"])
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from datetime import datetime
+
+# ---------------------------------------------------------------------------------------------
+# DRIVE SETUP
+# ---------------------------------------------------------------------------------------------
+DRIVE_ROOT = "/content/drive/MyDrive/ArthaSaar/macro"
+_LOCAL_ROOT = "./arthasaar_macro_data"
+
+
+def drive_ready(mount=True):
+    """Drive mount karo, ya local folder use karo agar Colab nahi hai."""
+    try:
+        from google.colab import drive as _gd
+    except ImportError:
+        os.makedirs(_LOCAL_ROOT, exist_ok=True)
+        print(f"  Colab nahi - local folder: {_LOCAL_ROOT}")
+        return _LOCAL_ROOT
+    if mount:
+        try:
+            _gd.mount("/content/drive", force_remount=False)
+        except Exception as e:
+            print(f"  Drive mount fail: {e}")
+            os.makedirs(_LOCAL_ROOT, exist_ok=True)
+            return _LOCAL_ROOT
+    os.makedirs(DRIVE_ROOT, exist_ok=True)
+    print(f"  Drive ready: {DRIVE_ROOT}")
+    return DRIVE_ROOT
+
+
+# ---------------------------------------------------------------------------------------------
+# SERIES LIST - naam woh jo repo ke docs/ mein use hote hain, taaki join saaf rahe
+# ---------------------------------------------------------------------------------------------
+SERIES = {
+    # commodity
+    "gold_futures":    "GC=F",
+    "silver_futures":  "SI=F",
+    "crude_wti":       "CL=F",
+    "crude_brent":     "BZ=F",
+    "copper_futures":  "HG=F",
+    "natural_gas":     "NG=F",
+    "corn_futures":    "ZC=F",
+    "wheat_futures":   "ZW=F",
+    # forex
+    "usd_inr":         "INR=X",
+    "eurusd":          "EURUSD=X",
+    "gbpusd":          "GBPUSD=X",
+    "usdjpy":          "JPY=X",
+    "usdcny":          "CNY=X",
+    # crypto
+    "bitcoin":         "BTC-USD",
+    "ethereum":        "ETH-USD",
+    "solana":          "SOL-USD",
+    "ripple":          "XRP-USD",
+    "cardano":         "ADA-USD",
+    # global index
+    "sp500":           "^GSPC",
+    "nasdaq":          "^IXIC",
+    "dow":             "^DJI",
+    "nikkei":          "^N225",
+    "hangseng":        "^HSI",
+    # rates
+    "us_10y":          "^TNX",
+}
+
+
+def fetch_one(name, ticker, period="max", interval="1d"):
+    """
+    Ek series Yahoo se utaaro. Returns (name, DataFrame) ya (name, None).
+
+    yfinance free hai aur koi key nahi maangta. Agar Colab mein nahi hai toh install ho jata hai.
+    """
+    try:
+        import yfinance as yf
+    except ImportError:
+        import subprocess
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "yfinance"], check=False)
+        import yfinance as yf
+
+    try:
+        t = yf.Ticker(ticker)
+        d = t.history(period=period, interval=interval, auto_adjust=True)
+        if d is None or d.empty:
+            return name, None
+        d = d.reset_index()
+        # columns ko lowercase kar do, taaki repo ke baaki code se match kare
+        d.columns = [str(c).lower().replace(" ", "_") for c in d.columns]
+        # sirf zaroori columns
+        keep = [c for c in ("date", "open", "high", "low", "close", "volume") if c in d.columns]
+        d = d[keep]
+        d["date"] = d["date"].astype(str).str[:10]
+        return name, d
+    except Exception as e:
+        print(f"    {name} ({ticker}) fail: {str(e)[:60]}")
+        return name, None
+
+
+def run_all(period="max", symbols=None, use_drive=True, interval="1d"):
+    """
+    Sab series utaaro aur Drive mein parquet ke roop mein save karo.
+
+    period="max" poora history deta hai - gold ke liye 2000 se, crypto ke liye 2014 se.
+    """
+    root = drive_ready() if use_drive else _LOCAL_ROOT
+    os.makedirs(root, exist_ok=True)
+
+    todo = {k: v for k, v in SERIES.items() if symbols is None or k in symbols}
+    print(f"\n{len(todo)} series, period={period}, interval={interval}\n")
+
+    ok, fail = [], []
+    summary = []
+    for name, ticker in todo.items():
+        print(f"  {name} ({ticker})...", end=" ")
+        nm, d = fetch_one(name, ticker, period=period, interval=interval)
+        if d is None or d.empty:
+            print("kuch nahi mila")
+            fail.append(name)
+            continue
+
+        # parquet
+        out = os.path.join(root, f"{name}.parquet")
+        try:
+            d.to_parquet(out, index=False)
+        except Exception as e:
+            print(f"parquet fail: {str(e)[:40]}")
+            fail.append(name)
+            continue
+
+        years = 0.0
+        try:
+            import pandas as pd
+            dd = pd.to_datetime(d["date"])
+            years = (dd.iloc[-1] - dd.iloc[0]).days / 365.25
+        except Exception:
+            pass
+
+        ok.append(name)
+        summary.append({
+            "name": name, "ticker": ticker, "bars": len(d),
+            "from": d["date"].iloc[0], "to": d["date"].iloc[-1],
+            "years": round(years, 1),
+        })
+        print(f"{len(d)} bars, {years:.1f} saal")
+
+    print(f"\n{len(ok)} of {len(todo)} series mili")
+
+    if summary:
+        # ek summary JSON bhi, taaki repo ko pata rahe kya hai
+        import json as _json
+        with open(os.path.join(root, "_manifest.json"), "w", encoding="utf-8") as f:
+            _json.dump({
+                "created": datetime.utcnow().isoformat() + "Z",
+                "source": "Yahoo Finance via yfinance, free, no key",
+                "period": period, "interval": interval,
+                "series": summary,
+                "failed": fail,
+                "caveats": [
+                    "Yahoo ka futures data continuous contract hai - rollover ke din price jump "
+                    "dikhta hai, jo asli move nahi hai.",
+                    "Yahoo ka forex data indicative hai, exchange-grade nahi.",
+                    "Crypto 24/7 chalta hai, toh 'daily' bar UTC midnight par band hota hai, "
+                    "Indian market ke session se aligned nahi.",
+                ],
+            }, f, indent=1, ensure_ascii=False)
+        print(f"\nmanifest: {os.path.join(root, '_manifest.json')}")
+
+        print(f"\n{'series':<18}{'bars':>7}{'from':>13}{'to':>13}{'years':>7}")
+        print("-" * 58)
+        for s in summary:
+            print(f"{s['name']:<18}{s['bars']:>7}{s['from']:>13}{s['to']:>13}{s['years']:>6.1f}")
+
+    if fail:
+        print(f"\nkuch nahi mila: {', '.join(fail)}")
+        print("Yahoo kabhi kabhi rate-limit karta hai. 30 second ruk kar dobara chalao,")
+        print("ya `run_all(symbols=['gold_futures'])` se ek-ek karke utaaro.")
+
+    print(f"\nAb yeh files repo ke data/macro/ mein daalo.")
+    return summary
+
+
+def make_manifest_only(root=None):
+    """Sirf yeh batao ki kya hai, bina download ke."""
+    root = root or (DRIVE_ROOT if os.path.exists("/content/drive") else _LOCAL_ROOT)
+    print(f"Expected output folder: {root}")
+    print(f"\n{len(SERIES)} series:")
+    for name, ticker in SERIES.items():
+        print(f"  {name:<18} {ticker}")
+
+
+if __name__ == "__main__":
+    run_all()

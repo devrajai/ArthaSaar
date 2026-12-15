@@ -1,0 +1,122 @@
+{
+ "spread_mean_usd": 5.29,
+ "spread_range_usd": [
+  -14.88,
+  63.2
+ ],
+ "z_window": 120,
+ "hold_days": 20,
+ "round_trip_cost_pct": 0.2,
+ "trades": 164,
+ "gross_mean_usd": 0.71,
+ "cost_mean_usd": 0.31,
+ "net_mean_usd": 0.4,
+ "net_median_usd": 0.35,
+ "win_pct": 59.8,
+ "total_net_usd": 65.77,
+ "in_sample_mean_usd": 0.38,
+ "out_of_sample_mean_usd": 0.44,
+ "sample": [
+  {
+   "date": "2008-01-23",
+   "side": "short",
+   "entry": -0.37,
+   "exit": -1.99,
+   "gross_usd": 1.62,
+   "cost_usd": 0.35,
+   "net_usd": 1.27,
+   "z": 1.17
+  },
+  {
+   "date": "2008-03-10",
+   "side": "long",
+   "entry": -3.74,
+   "exit": -2.16,
+   "gross_usd": 1.58,
+   "cost_usd": 0.42,
+   "net_usd": 1.16,
+   "z": -1.39
+  },
+  {
+   "date": "2008-04-21",
+   "side": "long",
+   "entry": -3.05,
+   "exit": -1.99,
+   "gross_usd": 1.06,
+   "cost_usd": 0.46,
+   "net_usd": 0.6,
+   "z": -1.15
+  },
+  {
+   "date": "2008-05-28",
+   "side": "short",
+   "entry": -0.1,
+   "exit": -0.22,
+   "gross_usd": 0.12,
+   "cost_usd": 0.52,
+   "net_usd": -0.4,
+   "z": 1.08
+  },
+  {
+   "date": "2008-06-26",
+   "side": "short",
+   "entry": 0.19,
+   "exit": 1.26,
+   "gross_usd": -1.07,
+   "cost_usd": 0.56,
+   "net_usd": -1.63,
+   "z": 1.27
+  },
+  {
+   "date": "2008-07-28",
+   "side": "short",
+   "entry": 1.11,
+   "exit": -1.08,
+   "gross_usd": 2.19,
+   "cost_usd": 0.5,
+   "net_usd": 1.69,
+   "z": 1.62
+  },
+  {
+   "date": "2008-09-05",
+   "side": "long",
+   "entry": -2.14,
+   "exit": -3.63,
+   "gross_usd": -1.49,
+   "cost_usd": 0.42,
+   "net_usd": -1.91,
+   "z": -1.04
+  },
+  {
+   "date": "2008-10-06",
+   "side": "long",
+   "entry": -4.13,
+   "exit": -4.09,
+   "gross_usd": 0.04,
+   "cost_usd": 0.34,
+   "net_usd": -0.3,
+   "z": -1.54
+  },
+  {
+   "date": "2008-11-07",
+   "side": "long",
+   "entry": -3.69,
+   "exit": -0.54,
+   "gross_usd": 3.15,
+   "cost_usd": 0.24,
+   "net_usd": 2.91,
+   "z": -1.09
+  },
+  {
+   "date": "2008-12-17",
+   "side": "short",
+   "entry": 5.47,
+   "exit": 4.88,
+   "gross_usd": 0.59,
+   "cost_usd": 0.17,
+   "net_usd": 0.42,
+   "z": 3.4
+  }
+ ],
+ "note": "164 TRADES, 20 DIN HOLD. Gross mean $+0.71 per trade, cost $0.31, net $+0.40. Win rate 59.8%, total $+66.\n\nSPLIT TEST: in-sample $+0.38, out-of-sample $+0.44.\n\nYEH COST KE BAAD BHI TIKA. Dono halves positive hain, matlab spread ka reversion itna bada hai ki do legs ka friction use nahi kha jata. Yeh is poore commodity test mein pehla signal hai jo survive karta hai.\n\nEK CAVEAT JO CHHUPA NAHI SAKTA: spread dono crude grades ke beech hai, aur unka rollover cycle alag hai. Continuous contract par rollover ke din fake jump aata hai jo yahan spread mein bhi dikhta hai. Asli trading mein contract roll karna padta hai, aur woh cost yahan nahi hai."
+}

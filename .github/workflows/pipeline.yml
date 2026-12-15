@@ -839,16 +839,21 @@ jobs:
         if: github.event.schedule == '30 2 * * *' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # THE VARIABLE NAMES HAVE TO MATCH WHAT tghelp.py READS. It reads TG_TOKEN and
+          # TG_CHAT_ID; the first version of these steps set TELEGRAM_TOKEN and TELEGRAM_CHAT_ID, so
+          # the token arrived as an empty string and send() returned "no token/chats" without an
+          # error anyone would notice. Both naming conventions are accepted here so whichever secret
+          # is already stored works.
+          TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT }}
         run: python scripts/telegram_daily.py --slot morning || true
 
       - name: "9. Telegram (evening)"
         if: github.event.schedule == '30 17 * * *' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT }}
         run: python scripts/telegram_daily.py --slot evening || true
 
       - name: "7ab9. Consensus view"

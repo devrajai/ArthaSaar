@@ -703,49 +703,49 @@ const SECTIONS = [
   ['F&O losses', 'fnoloss', 'Today'],
 
   // WHAT CHANGED
-  ['Indices', 'indices', 'What changed'], ['Breadth', 'breadth', 'What changed'],
-  ['Sectors', 'sectors', 'What changed'], ['Rel. strength', 'rs', 'What changed'],
-  ['Correlation', 'correlation', 'What changed'],
+  ['Indices', 'indices', 'Stocks'], ['Breadth', 'breadth', 'Stocks'],
+  ['Sectors', 'sectors', 'Stocks'], ['Rel. strength', 'rs', 'Stocks'],
+  ['Correlation', 'correlation', 'Stocks'],
 
   // WHO'S MOVING - third, right under what changed
   ['Deals', 'deals', "Who's moving"], ['Promoter', 'insider', "Who's moving"],
   ['Regulator', 'sebi', "Who's moving"], ['Surveillance', 'watchlists', "Who's moving"],
 
   // LEVELS AND PATTERNS
-  ['Levels', 'levels', 'Levels & patterns'], ['Patterns', 'patterns', 'Levels & patterns'],
-  ['Gaps', 'gaps', 'Levels & patterns'], ['Seasonality', 'seasonality', 'Levels & patterns'],
+  ['Levels', 'levels', 'Derivatives'], ['Patterns', 'patterns', 'Derivatives'],
+  ['Gaps', 'gaps', 'Derivatives'], ['Seasonality', 'seasonality', 'Derivatives'],
 
   // THE WORLD
-  ['Economy', 'economy', 'The world'],
-  ['Global', 'global', 'The world'], ['Crypto', 'crypto', 'The world'],
+  ['Economy', 'economy', 'Money flow'],
+  ['Global', 'global', 'Money flow'], ['Crypto', 'crypto', 'Money flow'],
 
   // TOOLS AND HOLDINGS
-  ['Portfolio', 'portfolio', 'Tools and holdings'],
-  ['SIP planner', 'planner', 'Tools and holdings'],
-  ['Forecast', 'forecast', 'Tools and holdings'],
+  ['Portfolio', 'portfolio', 'Tools'],
+  ['SIP planner', 'planner', 'Tools'],
+  ['Forecast', 'forecast', 'Tools'],
 
   // FUNDS AND PRODUCTS
-  ['Mutual funds', 'mf', 'Funds and products'],
-  ['Fund and SIP data', 'funddata', 'Funds and products'], ['ETFs', 'etf', 'Funds and products'],
-  ['Dividends', 'dividends', 'Funds and products'],
-  ['Commodities', 'commodities', 'Funds and products'],
+  ['Mutual funds', 'mf', 'Funds'],
+  ['Fund and SIP data', 'funddata', 'Funds'], ['ETFs', 'etf', 'Funds'],
+  ['Dividends', 'dividends', 'Funds'],
+  ['Commodities', 'commodities', 'Funds'],
 
   // RESEARCH
-  ['What survived', 'findings', 'Tests'], ['Cross-sectional', 'xsec', 'Tests'],
-  ['Experiment Lab', 'experiments', 'Tests'], ['Rule tests', 'rules', 'Tests'],
-  ['Daily board', 'board', 'Tests'], ['Strategy ledger', 'ledger', 'Tests'],
-  ['Agar-toh levels', 'levels2', 'Tests'],
-  ['Backtester', 'backtest', 'Tests'], ['History', 'history', 'Tests'],
+  ['What survived', 'findings', 'Proof & tools'], ['Cross-sectional', 'xsec', 'Proof & tools'],
+  ['Experiment Lab', 'experiments', 'Proof & tools'], ['Rule tests', 'rules', 'Proof & tools'],
+  ['Daily board', 'board', 'Proof & tools'], ['Strategy ledger', 'ledger', 'Proof & tools'],
+  ['Agar-toh levels', 'levels2', 'Proof & tools'],
+  ['Backtester', 'backtest', 'Proof & tools'], ['History', 'history', 'Proof & tools'],
 
   // HELP AND TRUST
-  ['Learn', 'learn', 'Help and trust'], ['Charges', 'charges', 'Help and trust'],
-  ['Corrections', 'corrections', 'Help and trust'],
+  ['Learn', 'learn', 'Help'], ['Charges', 'charges', 'Help'],
+  ['Corrections', 'corrections', 'Help'],
 
   // Astrology sits at the end of More, not beside market data. It is someone's claim about the
   // future, logged and scored; putting it among the indices would read as though it shared their
   // basis, which it does not.
-  ['Astrology', 'astro', 'Help and trust'],
-  ['About', 'about', 'Help and trust']
+  ['Astrology', 'astro', 'Help'],
+  ['About', 'about', 'Help']
 ];
 
 /* =====================================================================================
@@ -1746,7 +1746,7 @@ async function renderCorrections(main){
     {k:'date', label:'Date'},
     {k:'wrong', label:'What it showed'},
     {k:'right', label:'Why it was wrong'},
-    {k:'fixed', label:'What changed'}
+    {k:'fixed', label:'Stocks'}
   ], {limit:80, noSearch:true, csvName:'arthasaar-corrections'}));
   main.append(card('Corrections', items.length + ' entries', box,
     '<b>Numbers here can be wrong. This is every mistake we found, and what we fixed.</b>'));
@@ -2918,7 +2918,7 @@ async function renderFundData(main){
       box.append(u);
     }
 
-    main.append(card('What changed', 'freshness by file', box,
+    main.append(card('Stocks', 'freshness by file', box,
       'Which published files moved on which date, so a returning visitor sees the change rather than the whole page again.'));
   }
 

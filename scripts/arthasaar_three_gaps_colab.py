@@ -123,6 +123,91 @@ def _get(url, timeout=40, retries=2):
 # =============================================================================================
 # 1. NSE BHAVCOPY - delivery % aur FII/DII
 # =============================================================================================
+def fetch_bhavcopy(dt):
+    """
+    Ek din ka bhavcopy, sahi format mein. Returns bytes (real CSV) ya None.
+
+    DO CHEEZEIN JO PEHLE GALAT THI:
+
+    1. HTML ERROR PAGES WERE SAVED AS CSV. The old code checked `if sec:` which is true for a
+       404 page, so every failed day wrote an HTML document with a .csv name. The run reported
+       "1,865 of 2,607 days" and most of those were error pages. A response is only accepted if it
+       actually starts with SYMBOL.
+
+    2. THE URL CHANGED IN 2020. sec_bhavdata_full_<DDMMYYYY>.csv only exists from about January
+       2020 - 2018 and 2019 return HTML. Before that NSE published a different file,
+       cm<DDMMMYYYY>bhav.csv.zip under /content/historical/EQUITIES/<YYYY>/<MON>/, and that file
+       has NO DELIVERY COLUMNS AT ALL - it carries price only.
+
+    So delivery percentage is a SIX-YEAR series, not ten. That is a limit of what NSE published,
+    not of this collector, and pretending otherwise would put six years of data behind a ten-year
+    label.
+    """
+    ymd = dt.strftime("%d%m%Y")
+
+    # modern format, with delivery
+    raw = _get(f"https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_{ymd}.csv",
+               timeout=30, retries=0)
+    if raw and raw.lstrip()[:6].upper() == b"SYMBOL":
+        # THE SERVER RETURNS THE PREVIOUS SESSION FOR A NON-TRADING DATE INSTEAD OF A 404.
+        # Requesting Sunday 2026-12-13 returned Friday 11-December's file, complete with Friday's
+        # DATE1 column. Without this check every holiday would be stored as a duplicate of the
+        # session before it, inflating the row count and quietly corrupting any daily series.
+        # A file is only accepted if the date inside it is the date that was asked for.
+        if _date_matches(raw, dt):
+            return raw
+        return None
+
+    # old format, price only - kept so the price history reaches back further
+    mon = dt.strftime("%b").upper()
+    url = (f"https://nsearchives.nseindia.com/content/historical/EQUITIES/"
+           f"{dt.year}/{mon}/cm{ymd[:2]}{mon}{dt.year}bhav.csv.zip")
+    raw = _get(url, timeout=30, retries=0)
+    if raw and raw[:2] == b"PK":
+        try:
+            z = zipfile.ZipFile(io.BytesIO(raw))
+            for n in z.namelist():
+                if n.lower().endswith(".csv"):
+                    body = z.read(n)
+                    if body.lstrip()[:6].upper() == b"SYMBOL":
+                        # the old format stamps the date in TIMESTAMP, which _date_matches reads
+                        # through its %d-%b-%Y branch - same trap applies here
+                        if _date_matches(body, dt):
+                            return body
+                        return None
+        except Exception:
+            return None
+    return None
+
+
+def _date_matches(raw, dt):
+    """
+    Kya file ke andar ki date wahi hai jo maangi thi?
+
+    NSE non-trading dates par 404 nahi deta - woh pichhle session ki file lautata hai. Sunday
+    maangne par Friday ka data aaya, DATE1 column ke saath. Yeh check usi ko pakadta hai.
+    """
+    try:
+        head = raw[:4000].decode("utf-8", errors="ignore")
+        lines = head.splitlines()
+        if len(lines) < 2:
+            return False
+        first = lines[1].split(",")
+        if len(first) < 3:
+            return False
+        cell = first[2].strip()
+        # modern format: 11-Dec-2026
+        for fmt in ("%d-%b-%Y", "%Y-%m-%d", "%d-%m-%Y"):
+            try:
+                got = datetime.strptime(cell, fmt).date()
+                return got == dt
+            except ValueError:
+                continue
+        return False
+    except Exception:
+        return False
+
+
 def collect_bhavcopy(years=10, use_drive=True):
     """
     NSE ka daily bhavcopy, 10 saal ka. Delivery % aur FII/DII nikalta hai.
@@ -155,8 +240,7 @@ def collect_bhavcopy(years=10, use_drive=True):
             # deta hai, delivery columns ke saath.
             ymd = dt.strftime("%d%m%Y")
             # ek din ke dono file ek hi call mein
-            sec = _get(f"https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_{ymd}.csv",
-                       timeout=30, retries=0)
+            sec = fetch_bhavcopy(dt)
             if sec:
                 got += 1
                 path = os.path.join(out_dir, f"sec_{ymd}.csv")
@@ -200,16 +284,37 @@ def collect_bhavcopy(years=10, use_drive=True):
     try:
         import pandas as pd
         frames = []
+        skipped_files = 0
         for f in sorted(os.listdir(out_dir)):
             if not f.endswith(".csv"):
                 continue
+            # THE COMBINE STEP CRASHED ON THE FIRST REAL RUN. NSE changed the column set over the
+            # decade - the pre-2020 file has TOTTRDQTY where the modern one has TTL_TRD_QNTY, and
+            # no delivery columns at all - so concatenating every CSV raised on a field mismatch.
+            # Each file now keeps only the columns that matter, gets the modern names, and a file
+            # that cannot be read is skipped rather than killing the whole combine.
             try:
-                d = pd.read_csv(os.path.join(out_dir, f))
-                d.columns = [c.strip().upper() for c in d.columns]
-                d["DATE1"] = d["DATE1"].astype(str).str.strip()
-                frames.append(d)
+                d = pd.read_csv(os.path.join(out_dir, f), on_bad_lines="skip",
+                                engine="python")
             except Exception:
+                skipped_files += 1
                 continue
+            if d.empty:
+                skipped_files += 1
+                continue
+            d.columns = [str(c).strip().upper() for c in d.columns]
+            rename = {"TOTTRDQTY": "TTL_TRD_QNTY", "TOTTRDVAL": "TURNOVER_LACS",
+                      "TIMESTAMP": "DATE1", "TOTALTRADES": "NO_OF_TRADES",
+                      "PREVCLOSE": "PREV_CLOSE", "LAST": "LAST_PRICE"}
+            d = d.rename(columns={k: v for k, v in rename.items() if k in d.columns})
+            if "DATE1" not in d.columns:
+                d["DATE1"] = dt.strftime("%d-%b-%Y")
+            keep = [c for c in ("SYMBOL", "SERIES", "DATE1", "OPEN_PRICE", "HIGH_PRICE",
+                                "LOW_PRICE", "CLOSE_PRICE", "AVG_PRICE", "TTL_TRD_QNTY",
+                                "DELIV_QTY", "DELIV_PER") if c in d.columns]
+            d = d[keep]
+            d["DATE1"] = d["DATE1"].astype(str).str.strip()
+            frames.append(d)
         if frames:
             all_df = pd.concat(frames, ignore_index=True)
             # sirf EQ series

@@ -833,6 +833,16 @@ jobs:
           python scripts/budget_sector_test.py --history docs/history.json --candles data/stock_history --sectors docs/sectors.json --out docs/budget_sectors.json || true
           python scripts/pairs_budget_test.py --pairs data/pairs_289.txt --candles data/stock_history --history docs/history.json --out docs/pairs_budget.json || true
 
+      # The conditions board runs after the archive sync and before the brief, so the Telegram
+      # message at the end of the run carries the same states the site shows.
+      - name: "7ab8a7. Conditions board"
+        continue-on-error: true
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT }}
+        run: |
+          python scripts/conditions_board.py --candles data/stock_history --history docs/history.json --oi data/nse/participant_oi.parquet --out docs/conditions_board.json --alert || true
+
       - name: "7ab8aa. Budget behaviour"
         continue-on-error: true
         run: python scripts/budget_behaviour.py --history docs/history.json --candles data/stock_history --out docs/budget_behaviour.json || true

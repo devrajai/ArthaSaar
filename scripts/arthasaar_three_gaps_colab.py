@@ -50,23 +50,55 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 
 
 def drive_ready(mount=True):
-    """Drive mount karo, ya local folder use karo agar Colab nahi hai."""
+    """
+    Drive mount karo. Colab mein agar mount fail ho to RUKO - chup-chaap temp folder mein mat likho.
+
+    YEH FUNCTION PEHLE GALAT THA. Agar Drive mount fail hoti, woh chup-chaap ./folder mein likh deta
+    tha aur sirf ek line print karta tha. Colab band hone par woh folder gayab ho jata hai - matlab
+    tumhara saara download kaam khaak. Screenshot mein files /tmp/ipykernel_4437/ mein gayi thi, jo
+    exactly yahi hai.
+
+    Ab Colab mein Drive ke bina script rukti hai, saaf message ke saath. Local python mein (jahan
+    Drive hoti hi nahi) fallback theek hai.
+    """
+    in_colab = "google.colab" in sys.modules
     try:
         from google.colab import drive as _gd
+        in_colab = True
     except ImportError:
+        _gd = None
+
+    if not in_colab or _gd is None:
         os.makedirs(_LOCAL_ROOT, exist_ok=True)
-        print(f"  Colab nahi - local folder: {_LOCAL_ROOT}")
+        print(f"  Colab nahi hai - local folder use ho raha hai: {_LOCAL_ROOT}")
+        print(f"  (yeh sirf local python ke liye theek hai - Colab mein Drive mount karo)")
         return _LOCAL_ROOT
+
     if mount:
         try:
             _gd.mount("/content/drive", force_remount=False)
         except Exception as e:
-            print(f"  Drive mount fail: {e}")
-            os.makedirs(_LOCAL_ROOT, exist_ok=True)
-            return _LOCAL_ROOT
+            raise RuntimeError(
+                f"DRIVE MOUNT FAIL: {e}\n\n"
+                "Colab mein Drive mount karna zaroori hai, warna files /tmp mein jayengi aur\n"
+                "Colab band hone par gayab ho jayengi.\n\n"
+                "Kya karo:\n"
+                "  1. Dobara chalao aur permission popup mein ALLOW dabao\n"
+                "  2. Agar popup na aaye: Runtime -> Restart, phir dobara chalao\n"
+                "  3. Ya manually: from google.colab import drive; drive.mount('/content/drive')\n\n"
+                "Script yahan ruk rahi hai jaan-boojh kar - khaali temp folder mein likhne se behtar hai."
+            )
+
+    if not os.path.exists("/content/drive/MyDrive"):
+        raise RuntimeError(
+            "Drive mount hui par MyDrive nahi mila. Permission dobara do:\n"
+            "  from google.colab import drive; drive.mount('/content/drive', force_remount=True)"
+        )
+
     os.makedirs(DRIVE_ROOT, exist_ok=True)
-    print(f"  Drive ready: {DRIVE_ROOT}")
+    print(f"  ✓ Drive ready: {DRIVE_ROOT}")
     return DRIVE_ROOT
+
 
 
 def _get(url, timeout=40, retries=2):

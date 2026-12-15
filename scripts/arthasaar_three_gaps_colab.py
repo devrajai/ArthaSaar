@@ -337,9 +337,38 @@ def collect_bhavcopy(years=10, use_drive=True, auto_probe=True, start_year=None)
     print("\ncombining...")
     try:
         import pandas as pd
-        frames = []
+        # INCREMENTAL WRITE, NOT pd.concat. The first version held every frame in a list and then
+        # concatenated, which doubles the peak: 2,700 files at about 3,000 rows each is roughly
+        # 8 million rows, and pandas needs 6 to 8 GB for the frames plus as much again for the
+        # concat. Colab's free tier has about 12.7 GB, so the run collected 94 per cent of the
+        # archive and then died in the combine - losing the whole download.
+        #
+        # A ParquetWriter takes one batch at a time and appends to the file, so memory stays flat
+        # no matter how many days there are.
+        pq = os.path.join(out_dir, "delivery_all.parquet")
+        if os.path.exists(pq):
+            try:
+                os.remove(pq)
+            except Exception:
+                pass
+
+        rename = {"TOTTRDQTY": "TTL_TRD_QNTY", "TOTTRDVAL": "TURNOVER_LACS",
+                  "TIMESTAMP": "DATE1", "TOTALTRADES": "NO_OF_TRADES",
+                  "PREVCLOSE": "PREV_CLOSE", "LAST": "LAST_PRICE"}
+        KEEP = ("SYMBOL", "SERIES", "DATE1", "OPEN_PRICE", "HIGH_PRICE", "LOW_PRICE",
+                "CLOSE_PRICE", "AVG_PRICE", "TTL_TRD_QNTY", "DELIV_QTY", "DELIV_PER")
+
+        writer = None
+        schema = None
         skipped_files = 0
+        total_rows = 0
+        first_date = None
+        last_date = None
         files = sorted(f for f in os.listdir(out_dir) if f.endswith(".csv"))
+
+        import pyarrow as pa
+        import pyarrow.parquet as pqmod
+
         for f in files:
             try:
                 d = pd.read_csv(os.path.join(out_dir, f), on_bad_lines="skip", engine="python")
@@ -350,40 +379,53 @@ def collect_bhavcopy(years=10, use_drive=True, auto_probe=True, start_year=None)
                 skipped_files += 1
                 continue
             d.columns = [str(c).strip().upper() for c in d.columns]
-            rename = {"TOTTRDQTY": "TTL_TRD_QNTY", "TOTTRDVAL": "TURNOVER_LACS",
-                      "TIMESTAMP": "DATE1", "TOTALTRADES": "NO_OF_TRADES",
-                      "PREVCLOSE": "PREV_CLOSE", "LAST": "LAST_PRICE"}
             d = d.rename(columns={k: v for k, v in rename.items() if k in d.columns})
             if "DATE1" not in d.columns:
+                skipped_files += 1
                 continue
-            keep = [c for c in ("SYMBOL", "SERIES", "DATE1", "OPEN_PRICE", "HIGH_PRICE",
-                                "LOW_PRICE", "CLOSE_PRICE", "AVG_PRICE", "TTL_TRD_QNTY",
-                                "DELIV_QTY", "DELIV_PER") if c in d.columns]
-            frames.append(d[keep])
-        if frames:
-            all_df = pd.concat(frames, ignore_index=True)
-            if "SERIES" in all_df.columns:
-                all_df["SERIES"] = all_df["SERIES"].astype(str).str.strip()
-                all_df = all_df[all_df["SERIES"] == "EQ"]
+
+            # filter and shrink BEFORE the frame is kept, so each one is small
+            if "SERIES" in d.columns:
+                d["SERIES"] = d["SERIES"].astype(str).str.strip()
+                d = d[d["SERIES"] == "EQ"]
+            if d.empty:
+                continue
+            keep = [c for c in KEEP if c in d.columns]
+            d = d[keep]
             for c in ("CLOSE_PRICE", "AVG_PRICE", "DELIV_PER", "TTL_TRD_QNTY"):
-                if c in all_df.columns:
-                    all_df[c] = pd.to_numeric(all_df[c], errors="coerce")
-            pq = os.path.join(out_dir, "delivery_all.parquet")
-            all_df.to_parquet(pq, index=False)
-            has_del = "DELIV_PER" in all_df.columns and all_df["DELIV_PER"].notna().any()
-            print(f"  {len(all_df):,} rows -> {pq}")
-            # DATE RANGE WAS COMPARED AS STRINGS. "01-Apr-2026" sorts before "01-Jan-2026" because
-            # A comes before J, so min() and max() reported April to July for a year of data. The
-            # rows were all there; only the summary lied. Parse before taking the range.
-            _dt = pd.to_datetime(all_df["DATE1"], errors="coerce", dayfirst=True)
-            _ok = _dt.notna()
-            if _ok.any():
-                print(f"  dates: {_dt[_ok].min().date()} to {_dt[_ok].max().date()}")
+                if c in d.columns:
+                    d[c] = pd.to_numeric(d[c], errors="coerce")
+
+            table = pa.Table.from_pandas(d, preserve_index=False)
+            if writer is None:
+                schema = table.schema
+                writer = pqmod.ParquetWriter(pq, schema)
             else:
-                print(f"  dates: {all_df['DATE1'].min()} to {all_df['DATE1'].max()} (unparsed)")
+                table = table.cast(schema)
+            writer.write_table(table)
+            total_rows += len(d)
+
+            dt = pd.to_datetime(d["DATE1"], errors="coerce", dayfirst=True).dropna()
+            if len(dt):
+                lo, hi = dt.min().date(), dt.max().date()
+                first_date = lo if first_date is None or lo < first_date else first_date
+                last_date = hi if last_date is None or hi > last_date else last_date
+
+        if writer is not None:
+            writer.close()
+            print(f"  {total_rows:,} rows -> {pq}")
+            # DATE RANGE IS TRACKED WHILE WRITING, not read back from the frame - there is no frame
+            # any more, which is the whole point of the writer. The old version compared DATE1 as a
+            # string and reported April to July for a full year, because "01-Apr" sorts before
+            # "01-Jan".
+            if first_date and last_date:
+                print(f"  dates: {first_date} to {last_date}")
+            has_del = "DELIV_PER" in (schema.names if schema else [])
             print(f"  delivery column: {'hai' if has_del else 'NAHI - purane format mein nahi hoti'}")
             print(f"  {skipped_files} files skip hui (parse nahi hui)")
-            return {"days": got, "rows": len(all_df), "path": pq, "has_delivery": has_del}
+            return {"days": got, "rows": total_rows, "path": pq, "has_delivery": has_del,
+                    "first_date": str(first_date) if first_date else None,
+                    "last_date": str(last_date) if last_date else None}
     except Exception as e:
         print(f"  combine fail: {str(e)[:120]}")
     return {"days": got, "rows": rows_total}

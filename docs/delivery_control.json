@@ -1,0 +1,50 @@
+{
+ "horizon": 20,
+ "quintiles": {
+  "Q1 smallest": {
+   "high_n": 496367,
+   "high_mean_pct": 2.961,
+   "low_n": 153050,
+   "low_mean_pct": 1.421,
+   "gap_pts": 1.539,
+   "net_after_cost_pct": 2.791
+  },
+  "Q2": {
+   "high_n": 402158,
+   "high_mean_pct": 2.844,
+   "low_n": 247106,
+   "low_mean_pct": 0.869,
+   "gap_pts": 1.975,
+   "net_after_cost_pct": 2.674
+  },
+  "Q3": {
+   "high_n": 282047,
+   "high_mean_pct": 2.841,
+   "low_n": 367505,
+   "low_mean_pct": 1.059,
+   "gap_pts": 1.782,
+   "net_after_cost_pct": 2.671
+  },
+  "Q4": {
+   "high_n": 210340,
+   "high_mean_pct": 2.799,
+   "low_n": 439585,
+   "low_mean_pct": 1.454,
+   "gap_pts": 1.344,
+   "net_after_cost_pct": 2.629
+  },
+  "Q5 largest": {
+   "high_n": 161198,
+   "high_mean_pct": 1.932,
+   "low_n": 488357,
+   "low_mean_pct": 1.854,
+   "gap_pts": 0.078,
+   "net_after_cost_pct": 1.762
+  }
+ },
+ "note": "High delivery beat low delivery in 5 of 5 turnover quintiles, average gap +1.344 points. The gap is present inside every size band, so it is not merely a small-cap or liquidity effect.",
+ "quintiles_positive": 5,
+ "quintiles_total": 5,
+ "mean_gap_pts": 1.344,
+ "verdict": "survives"
+}

@@ -173,15 +173,24 @@ def main():
             except Exception:
                 continue
         bucket = next((b for b in out["buckets"] if b["label"] == label), None)
-        out["latest"] = {
+        # THIS BLOCK USED TO READ AS A NEXT-SESSION CALL. It reported the bucket the most recent US
+        # move fell into, then that bucket's up and down share - which a reader takes as "after a US
+        # move like last night's, Nifty is up 60 per cent of the time tomorrow". That is a directional
+        # framing, and this site's standing rule is that historical base rates may be shown but
+        # next-day direction calls may not. The bucket and its count stay, because the base rate is
+        # the honest thing to show; the up and down split is dropped, and the block is renamed so
+        # nothing downstream can mistake it for a forecast.
+        out["bucket_reference"] = {
             "us_date": last_date,
             "us_move_pct": round(last_move, 2),
             "bucket": label or "outside the studied range",
             "n": (bucket or {}).get("n"),
-            "up_pct": (bucket or {}).get("up_pct"),
-            "down_pct": (bucket or {}).get("down_pct"),
             "mean_pct": (bucket or {}).get("mean_pct"),
             "worst": (bucket or {}).get("worst"),
+            "framing": ("This is the historical base rate for the bucket the most recent US session "
+                        "fell into. It is not a forecast for the next Indian session, and the up and "
+                        "down split is deliberately not shown because reading it as tomorrow's "
+                        "direction is exactly the mistake this site avoids."),
         }
     out["note"] = ("How each market's session relates to Nifty's NEXT session. India closes "
                    "before the US does, so the US move lands the following morning.")

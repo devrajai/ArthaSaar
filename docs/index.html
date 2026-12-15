@@ -742,6 +742,7 @@ const SECTIONS = [
   ['Experiment Lab', 'experiments', 'Proof & tools'], ['Rule tests', 'rules', 'Proof & tools'],
   ['Daily board', 'board', 'Proof & tools'], ['Strategy ledger', 'ledger', 'Proof & tools'],
   ['Agar-toh levels', 'levels2', 'Proof & tools'],
+  ['Conditions board', 'conditions', 'Proof & tools'],
   ['Backtester', 'backtest', 'Proof & tools'], ['History', 'history', 'Proof & tools'],
 
   // HELP AND TRUST
@@ -2834,6 +2835,83 @@ async function renderFundData(main){
     foot.textContent = 'Yeh levels aur historical distribution hain, prediction nahi. Market unpredictable '
       + 'hai. Sabse bada bucket sirf 56 examples ka hai. Koi buy/sell salah nahi.';
     box.append(foot);
+    main.append(box);
+  }
+
+
+  // ---------------------------------------------------------------------------------------------
+  // CONDITIONS BOARD. States and size, never buy or sell. Only the two conditions whose edge
+  // survived this repo's cost tests appear here, and the size comes from volatility because that
+  // is the one input that forecasts reliably.
+  // ---------------------------------------------------------------------------------------------
+  async function renderConditions(main){
+    let d = null;
+    try { d = await J('conditions_board.json'); } catch (_) { return; }
+    if (!d || !d.rows) return;
+
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:12px;line-height:1.7;color:var(--dim);margin-bottom:12px';
+    const ic = d.index_conditions || {};
+    let hl = '';
+    if (ic.vix) hl += 'VIX <b>' + ic.vix.value + '</b> vs median ' + ic.vix.median_252 +
+      ' (' + (ic.vix.above_median ? 'above' : 'below') + ') · ';
+    if (ic.dii && !ic.dii.error) hl += 'DII net <b>' + ic.dii.net_contracts.toLocaleString() +
+      '</b> vs median ' + ic.dii.median.toLocaleString() + ' (' +
+      (ic.dii.net_long ? 'long' : 'short') + ')';
+    head.innerHTML = hl;
+    box.append(head);
+
+    if (d.combination){
+      const c = document.createElement('div');
+      c.style.cssText = 'padding:11px 13px;border-radius:11px;margin-bottom:12px;font-size:13px;line-height:1.6;' +
+        (d.combination.both_on
+          ? 'background:rgba(4,120,87,.10);color:#047857;border:1px solid rgba(4,120,87,.25)'
+          : 'background:rgba(107,114,128,.10);color:var(--ink);border:1px solid var(--line)');
+      c.innerHTML = '<b>' + (d.combination.both_on ? 'Both conditions on' : 'Conditions off') +
+        '</b><br>' + d.combination.reading;
+      box.append(c);
+    }
+
+    const stat = document.createElement('div');
+    stat.style.cssText = 'font-size:13px;margin-bottom:12px';
+    stat.innerHTML = '<b>' + d.above_200dma.toLocaleString() + '</b> of ' +
+      d.symbols.toLocaleString() + ' stocks above their 200-day average (' +
+      d.above_200dma_pct + '%) as of ' + d.as_of;
+    box.append(stat);
+
+    const tbl = document.createElement('table');
+    tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:12px';
+    tbl.innerHTML = '<thead><tr style="text-align:left;border-bottom:1px solid rgba(255,255,255,.12)">'
+      + ['Symbol','Close','vs 200-DMA','Vol','Size','Stop'].map(x =>
+          '<th style="padding:6px 8px;font-weight:600">' + x + '</th>').join('')
+      + '</tr></thead><tbody>'
+      + d.rows.slice(0, 20).map(r =>
+          '<tr style="border-bottom:1px solid rgba(255,255,255,.05)">'
+          + '<td style="padding:5px 8px;font-weight:600">' + r.symbol + '</td>'
+          + '<td style="padding:5px 8px">' + r.close.toLocaleString() + '</td>'
+          + '<td style="padding:5px 8px;color:' + (r.pct_vs_200dma > 0 ? '#3ddc84' : '#ff6b6b') + '">'
+          + (r.pct_vs_200dma > 0 ? '+' : '') + r.pct_vs_200dma + '%</td>'
+          + '<td style="padding:5px 8px">' + r.vol_20d_pct + '%</td>'
+          + '<td style="padding:5px 8px">' + (r.suggested_weight_pct != null ? r.suggested_weight_pct + '%' : '—') + '</td>'
+          + '<td style="padding:5px 8px">' + r.stop_price.toLocaleString() + '</td></tr>').join('')
+      + '</tbody>';
+    const sc = document.createElement('div');
+    sc.style.overflowX = 'auto';
+    sc.append(tbl);
+    box.append(sc);
+
+    const rules = document.createElement('div');
+    rules.style.cssText = 'font-size:11px;color:var(--dim);margin-top:12px;line-height:1.7';
+    const R = d.rules || {};
+    rules.innerHTML = '<b>Rules and why.</b><br>' +
+      '· ' + (R.signal_1 || '') + '<br>' +
+      '· ' + (R.signal_2 || '') + '<br>' +
+      '· Size: ' + (R.sizing || '') + '<br>' +
+      '· Stop: ' + (R.stop || '') + '<br>' +
+      '· Target: ' + (R.target || '') + '<br><br>' + (d.disclaimer || '');
+    box.append(rules);
     main.append(box);
   }
 
@@ -8645,6 +8723,7 @@ async function route(){
     else if (id === 'board') await renderBoard(main);
     else if (id === 'ledger') await renderStrategyLedger(main);
     else if (id === 'levels2') await renderConditional(main);
+    else if (id === 'conditions') await renderConditions(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);

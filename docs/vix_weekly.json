@@ -1,0 +1,27 @@
+{
+ "sessions": 2441,
+ "horizons": {
+  "1d": {
+   "sessions_measured": 2440,
+   "mean_band_pct": 1.03,
+   "vix_band_held_pct": 79.0,
+   "random_band_held_pct": 80.6,
+   "edge_pts": -1.6
+  },
+  "1w": {
+   "sessions_measured": 2436,
+   "mean_band_pct": 2.31,
+   "vix_band_held_pct": 75.7,
+   "random_band_held_pct": 76.6,
+   "edge_pts": -0.9
+  },
+  "1m": {
+   "sessions_measured": 2421,
+   "mean_band_pct": 4.62,
+   "vix_band_held_pct": 73.6,
+   "random_band_held_pct": 74.1,
+   "edge_pts": -0.6
+  }
+ },
+ "note": "VIX KA BAND HAR HORIZON PAR RANDOM SE BEHTAR HAI: 1d 79% vs random 81% (+-1.6 pts), 1w 76% vs random 77% (+-0.9 pts), 1m 74% vs random 74% (+-0.6 pts). SABSE BADA FARQ 1m PAR HAI, -0.6 points. Matlab VIX ki information 1m tak chalti hai - ek din se aage bhi, jo batata hai ki yeh noise nahi hai. YEH MAGNITUDE HAI, DIRECTION NAHI - aur yahi poore repo ka pattern hai. VIX batata hai ki move kitna bada hoga, yeh nahi ki kis taraf. Ek hafte ka band set karne ke liye kaam ka hai; yeh batane ke liye nahi ki market upar jayega ya neeche."
+}

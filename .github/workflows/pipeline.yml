@@ -809,6 +809,12 @@ jobs:
         continue-on-error: true
         run: python scripts/daily_brief.py --docs docs --out docs/daily_brief.md || true
 
+      - name: "7ab8a9. Budget sectors and pairs"
+        continue-on-error: true
+        run: |
+          python scripts/budget_sector_test.py --history docs/history.json --candles data/stock_history --sectors docs/sectors.json --out docs/budget_sectors.json || true
+          python scripts/pairs_budget_test.py --pairs data/pairs_289.txt --candles data/stock_history --history docs/history.json --out docs/pairs_budget.json || true
+
       - name: "7ab8aa. Budget behaviour"
         continue-on-error: true
         run: python scripts/budget_behaviour.py --history docs/history.json --candles data/stock_history --out docs/budget_behaviour.json || true

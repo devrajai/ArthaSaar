@@ -809,6 +809,10 @@ jobs:
         continue-on-error: true
         run: python scripts/daily_brief.py --docs docs --out docs/daily_brief.md || true
 
+      - name: "7ab8a8. VWAP and delivery"
+        continue-on-error: true
+        run: python scripts/vwap_delivery.py --delivery data/nse/delivery.parquet --out docs/vwap_delivery.json || true
+
       - name: "7ab8a9. Budget sectors and pairs"
         continue-on-error: true
         run: |

@@ -226,6 +226,9 @@
    "bars": 250
   }
  ],
- "limitation": "This is a PARTIAL measure. The Wikipedia table lists 18 replacement rows for 2005-2026, while roughly 100 index changes happened in that period, so 27 removals is a subset and the number below is indicative rather than final. The direction is more trustworthy than the size.",
- "note": "Removed stocks returned +12.2 per cent on average over the following 250 sessions, median +2.7, 12 of 27 negative. Partial sample: 27 removals of roughly 100."
+ "limitation": "TWO LIMITS, AND THE SECOND IS THE REAL ONE. First, the price archive starts January 2016, so 39 of the 64 removals happened before any data exists for them and cannot be measured at all - only one post-2016 removal is missing, and that is Indiabulls Housing whose old symbol begins in December 2025. Second, the 27 that CAN be measured are all from 2015 onward, which is a period when the index dropped mostly mid-cap disappointments rather than collapses. So the +12.2 per cent is not evidence that removals do well; it is evidence about one decade only. Measuring the full history needs pre-2016 prices, which this repo does not have.",
+ "note": "Removed stocks returned +12.2 per cent on average over the following 250 sessions, median +2.7, 12 of 27 negative. Partial sample: 27 removals of roughly 100.",
+ "measured_n": 27,
+ "unmeasured_n": 37,
+ "unmeasured_pre_2016": 39
 }

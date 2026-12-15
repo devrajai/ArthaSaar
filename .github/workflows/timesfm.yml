@@ -203,6 +203,24 @@ jobs:
       - name: Rebuild the site data so the page picks it up
         run: python scripts/build_site_data.py || true
 
+      # THE LEDGER THAT NEVER EXISTED. docs/timesfm_score.json reported live_scored_runs: 0 because
+      # scripts/timesfm_live_score.py is not called from any workflow, and it looks for
+      # docs/forecast.json and docs/timesfm_ledger.jsonl - neither of which exists. The real forecast
+      # file is data/timesfm_forecasts.json. This step reads that, appends every forecast to a ledger,
+      # and grades the ones whose horizon has passed.
+      #
+      # PAST FORECASTS CANNOT BE GRADED RETROACTIVELY: only the latest snapshot was ever saved, so
+      # there is no record of what earlier runs predicted. The ledger starts from this run forward.
+      - name: "Grade the forecasts whose horizon has passed"
+        continue-on-error: true
+        run: |
+          python scripts/timesfm_grade.py \
+            --forecast data/timesfm_forecasts.json \
+            --parquet data/nse/delivery_adjusted.parquet \
+            --ledger data/timesfm_ledger.jsonl \
+            --out docs/timesfm_live.json || true
+          git add -f data/timesfm_ledger.jsonl docs/timesfm_live.json || true
+
       - name: Commit the forecasts
         run: |
           git config user.name 'github-actions[bot]'

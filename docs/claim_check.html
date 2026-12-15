@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Claim Check game</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: Inter, system-ui, -apple-system, sans-serif; color: #f8fafc;
+         background: radial-gradient(circle at 10% 0%, #312e81 0%, #0f172a 45%, #042f2e 100%); line-height: 1.5; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0 16px; }
+  h1 { font-size: 20px; margin: 0; background: linear-gradient(90deg, #f472b6, #fbbf24, #34d399); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .pill { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); }
+  .card { background: rgba(15,23,42,.7); border: 1px solid rgba(148,163,184,.2); border-radius: 20px; padding: 18px; margin-bottom: 14px; backdrop-filter: blur(6px); }
+  .claim { font-size: 22px; font-weight: 800; margin: 6px 0 4px; }
+  .sub { font-size: 13px; color: #cbd5e1; }
+  .q { font-size: 15px; font-weight: 600; margin: 14px 0 10px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 420px) { .opts { grid-template-columns: 1fr; } }
+  button.opt { border: 0; border-radius: 14px; padding: 14px 10px; font: 700 15px Inter, system-ui, sans-serif; color: #fff; cursor: pointer;
+               background: linear-gradient(135deg, #6366f1, #ec4899); box-shadow: 0 6px 18px rgba(236,72,153,.25); transition: transform .1s; }
+  button.opt:hover:not(:disabled) { transform: translateY(-2px); }
+  button.opt:disabled { cursor: default; opacity: .55; }
+  button.opt.right { background: linear-gradient(135deg, #10b981, #22d3ee); opacity: 1; }
+  button.opt.wrong { background: linear-gradient(135deg, #f43f5e, #f97316); opacity: 1; }
+  .reveal { margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(2,6,23,.6); border: 1px solid rgba(148,163,184,.2); font-size: 14px; }
+  .big { font-size: 28px; font-weight: 800; color: #fde68a; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid rgba(148,163,184,.15); }
+  th { color: #94a3b8; font-weight: 600; }
+  .btn { margin-top: 14px; width: 100%; border: 0; border-radius: 14px; padding: 13px; font: 700 15px Inter, system-ui, sans-serif; color: #0f172a; background: linear-gradient(90deg, #fde68a, #fbbf24); cursor: pointer; }
+  .hidden { display: none; }
+  .note { font-size: 12px; color: #94a3b8; margin-top: 14px; }
+  .fade { animation: f .25s ease-out; } @keyframes f { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Claim Check</h1>
+    <div style="display:flex;gap:8px">
+      <span class="pill">⭐ <span id="xp">0</span> XP</span>
+      <span class="pill">Round <span id="round">1</span>/<span id="total">5</span></span>
+    </div>
+  </header>
+
+  <div id="game"></div>
+
+  <div id="done" class="card hidden" style="text-align:center">
+    <div class="big" id="final"></div>
+    <p class="sub" id="finalMsg"></p>
+    <button class="btn" id="again">Play again</button>
+  </div>
+
+  <p class="note">
+    Learning game only. It doesn't tell you what to buy, sell or hold. Each number is a past frequency from Nifty daily closes, 2016–2026.
+    Windows overlap, and one decade contains a limited range of conditions.
+  </p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Each round: a claim, one question about past frequency, options, and the measured answer.
+  // Values come from ArthaSaar's claims table (claims.json). Verify the labels against the file before publishing.
+  var ROUNDS = [
+    {
+      claim: "Nifty to 27,000 soon",
+      sub: "That is a rise of about 8% from the reference level used in the claims table.",
+      q: "In past 5-session windows, how often did Nifty rise at least 8%?",
+      options: ["Under 1%", "1 to 5%", "5 to 15%", "Over 15%"],
+      answer: 0, measured: "0.4%",
+      table: [["5 sessions", "0.4%"], ["21 sessions", "4.2%"], ["63 sessions", "25.4%"]],
+      lesson: "A short window almost never gives a move that size. The longer the window, the more chances a move has to happen, so the number rises."
+    },
+    {
+      claim: "Nifty to 27,000 soon",
+      sub: "Same claim, a longer window.",
+      q: "In past 21-session windows, how often did Nifty rise at least 8%?",
+      options: ["Under 1%", "1 to 10%", "10 to 20%", "Over 20%"],
+      answer: 1, measured: "4.2%",
+      table: [["5 sessions", "0.4%"], ["21 sessions", "4.2%"], ["63 sessions", "25.4%"]],
+      lesson: "The window length changes the answer more than the claim's level does. Always ask: over what time?"
+    },
+    {
+      claim: "Nifty to 27,000 soon",
+      sub: "Same claim, a 60-session window.",
+      q: "In past 63-session windows, how often did Nifty rise at least 8%?",
+      options: ["Under 5%", "5 to 15%", "15 to 35%", "Over 35%"],
+      answer: 2, measured: "25.4%",
+      table: [["5 sessions", "0.4%"], ["21 sessions", "4.2%"], ["63 sessions", "25.4%"]],
+      lesson: "Even at 60 sessions, most windows did not see that move. The rise happened in about 3 windows in 10, and that is a fact about the past, not a forecast."
+    },
+    {
+      claim: "Nifty to 22,800",
+      sub: "That is a fall of about 10% from the same reference level.",
+      q: "In past 63-session windows, how often did Nifty fall at least 10%?",
+      options: ["Under 5%", "5 to 15%", "15 to 35%", "Over 35%"],
+      answer: 0, measured: "3.2%",
+      table: [["5 sessions", "0.4%"], ["21 sessions", "1.5%"], ["63 sessions", "3.2%"]],
+      lesson: "Falls this size were rare in this decade. Compare with the rise claim: the base rate is what decides how surprising a claim is, not how confident the speaker sounds."
+    },
+    {
+      claim: "A 12% rally in Nifty",
+      sub: "A general claim, with no level or date attached.",
+      q: "In past windows, how often did Nifty rise at least 12% within a year?",
+      options: ["Under 15%", "15 to 35%", "35 to 50%", "Over 50%"],
+      answer: 2, measured: "42.8%",
+      table: [["within 6 months", "25.6%"], ["within 1 year", "42.8%"]],
+      lesson: "The decade contains one very large rally, so long windows look kinder than a typical decade. Treat the number as one decade's evidence, not a rule."
+    }
+  ];
+
+  var KEY = "claim_check_v1";
+  var state = { xp: 0, i: 0, score: 0 };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && typeof saved.xp === "number") state.xp = saved.xp;
+  } catch (e) { /* storage blocked: play without saving */ }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ xp: state.xp })); } catch (e) { /* ignore */ }
+  }
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html !== undefined) n.innerHTML = html;
+    return n;
+  }
+  function render() {
+    document.getElementById("xp").textContent = state.xp;
+    document.getElementById("round").textContent = Math.min(state.i + 1, ROUNDS.length);
+    document.getElementById("total").textContent = ROUNDS.length;
+    var g = document.getElementById("game");
+    g.textContent = "";
+    if (state.i >= ROUNDS.length) return finish();
+    var r = ROUNDS[state.i];
+    var card = el("div", "card fade");
+    card.appendChild(el("div", "sub", "CLAIM"));
+    card.appendChild(el("div", "claim", escapeHtml(r.claim)));
+    card.appendChild(el("div", "sub", escapeHtml(r.sub)));
+    card.appendChild(el("div", "q", escapeHtml(r.q)));
+    var grid = el("div", "opts");
+    var btns = r.options.map(function (text, idx) {
+      var b = el("button", "opt", escapeHtml(text));
+      b.addEventListener("click", function () { choose(idx); });
+      grid.appendChild(b);
+      return b;
+    });
+    card.appendChild(grid);
+    var box = el("div", "reveal hidden");
+    box.id = "reveal";
+    card.appendChild(box);
+    g.appendChild(card);
+
+    function choose(idx) {
+      btns.forEach(function (b, k) {
+        b.disabled = true;
+        if (k === r.answer) b.classList.add("right");
+        else if (k === idx) b.classList.add("wrong");
+      });
+      var right = idx === r.answer;
+      if (right) { state.score += 1; state.xp += 10; save(); }
+      var rows = r.table.map(function (t) {
+        return "<tr><td>" + escapeHtml(t[0]) + "</td><td>" + escapeHtml(t[1]) + "</td></tr>";
+      }).join("");
+      box.innerHTML =
+        "<div>" + (right ? "✅ Right! " : "Not quite. ") + (right ? "+10 XP" : "") + "</div>" +
+        "<div style='margin-top:8px'>Measured answer: <span class='big'>" + escapeHtml(r.measured) + "</span></div>" +
+        "<table><thead><tr><th>Window</th><th>Share of past windows</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<p style='margin:10px 0 0'>" + escapeHtml(r.lesson) + "</p>";
+      box.classList.remove("hidden");
+      var next = el("button", "btn", state.i + 1 < ROUNDS.length ? "Next claim →" : "See my result");
+      next.addEventListener("click", function () { state.i += 1; render(); });
+      card.appendChild(next);
+    }
+  }
+  function finish() {
+    document.getElementById("game").textContent = "";
+    var d = document.getElementById("done");
+    d.classList.remove("hidden");
+    document.getElementById("final").textContent = state.score + " of " + ROUNDS.length + " right";
+    document.getElementById("finalMsg").textContent =
+      "Good. The useful habit is asking over what window, and against what base rate, before believing a claim.";
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  document.getElementById("again").addEventListener("click", function () {
+    state.i = 0; state.score = 0;
+    document.getElementById("done").classList.add("hidden");
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

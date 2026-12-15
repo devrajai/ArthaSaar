@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spot the baseline</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: Inter, system-ui, -apple-system, sans-serif; color: #f8fafc;
+         background: radial-gradient(circle at 90% 0%, #7c2d12 0%, #0f172a 45%, #1e1b4b 100%); line-height: 1.5; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0 16px; }
+  h1 { font-size: 20px; margin: 0; background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .pill { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); }
+  .card { background: rgba(15,23,42,.7); border: 1px solid rgba(148,163,184,.2); border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+  .tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fbbf24; }
+  .headline { font-size: 20px; font-weight: 800; margin: 8px 0 6px; }
+  .sub { font-size: 13px; color: #cbd5e1; }
+  .q { font-size: 15px; font-weight: 600; margin: 14px 0 10px; }
+  .opts { display: grid; gap: 10px; }
+  button.opt { text-align: left; border: 0; border-radius: 14px; padding: 13px 14px; font: 600 14px Inter, system-ui, sans-serif; color: #fff; cursor: pointer;
+               background: linear-gradient(135deg, #0ea5e9, #8b5cf6); }
+  button.opt:disabled { cursor: default; opacity: .55; }
+  button.opt.right { background: linear-gradient(135deg, #10b981, #22d3ee); opacity: 1; }
+  button.opt.wrong { background: linear-gradient(135deg, #f43f5e, #f97316); opacity: 1; }
+  .reveal { margin-top: 14px; padding: 14px; border-radius: 14px; background: rgba(2,6,23,.6); border: 1px solid rgba(148,163,184,.2); font-size: 14px; }
+  .big { font-size: 24px; font-weight: 800; color: #fde68a; }
+  .btn { margin-top: 14px; width: 100%; border: 0; border-radius: 14px; padding: 13px; font: 700 15px Inter, system-ui, sans-serif; color: #0f172a; background: linear-gradient(90deg, #fde68a, #fbbf24); cursor: pointer; }
+  .hidden { display: none; }
+  .note { font-size: 12px; color: #94a3b8; margin-top: 14px; }
+  .fade { animation: f .25s ease-out; } @keyframes f { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Spot the baseline</h1>
+    <div style="display:flex;gap:8px">
+      <span class="pill">⭐ <span id="xp">0</span> XP</span>
+      <span class="pill"><span id="round">1</span>/<span id="total">4</span></span>
+    </div>
+  </header>
+  <div id="game"></div>
+  <div id="done" class="card hidden" style="text-align:center">
+    <div class="big" id="final"></div>
+    <p class="sub" id="finalMsg"></p>
+    <button class="btn" id="again">Play again</button>
+  </div>
+  <p class="note">
+    Learning game only. It doesn't say what to buy, sell or hold. Every number is a past measured frequency from ArthaSaar's own files, 2016–2026.
+    Check the numbers against the source files before publishing.
+  </p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Each round: an impressive-looking figure, the question of what is missing, and the measured answer.
+  // Values are from ArthaSaar's measured files (gap, PCR, SIP, time-machine and claims tables).
+  var ROUNDS = [
+    {
+      tag: "Gap fill",
+      headline: "Up-gaps filled 94.1% of the time within 10 sessions.",
+      sub: "Nifty 50, 720 up-gaps, 2016–2026.",
+      q: "What is missing before this number can mean anything?",
+      options: [
+        "The win rate for the same stock in a different year",
+        "The fill rate of the opposite kind of gap, over the same window",
+        "The brokerage cost per gap",
+        "The number of stocks that gapped on that day"
+      ],
+      answer: 1,
+      reveal: "Down-gaps filled 92.9% of the time over the same window. The two are 1.2 points apart, so a gap fills either way and the direction adds almost nothing. This is not a baseline from ordinary days - it is the opposite gap, which is the only like-for-like comparison the file holds.",
+      measured: "Down-gaps: 92.9%"
+    },
+    {
+      tag: "Plan levels",
+      headline: "A +5 / −10 plan hit its target 54.7% of the time.",
+      sub: "60 symbols, 10 sessions each, 10,000 resampled paths per plan.",
+      q: "What makes this number look better than it is?",
+      options: [
+        "The target sits closer than the stop, so it is reached first more often",
+        "The plan was tested on only 60 symbols",
+        "Ten sessions is too long a window",
+        "The resampling was done 10,000 times"
+      ],
+      answer: 0,
+      reveal: "A +10 / −5 plan - the same two distances, swapped - hit its target only 9.9% of the time and was stopped 37.8%. The 54.7 is not skill, it is which of the two levels sits closer. Move the levels and the same market gives a different-looking number.",
+      measured: "Swapped: 9.9%"
+    },
+    {
+      tag: "Time machine",
+      headline: "A +5 / −5 plan hit its target first 42.8% of the time.",
+      sub: "60 symbols, 10 sessions, resampled from each stock's own history.",
+      q: "What does the plan table need to show alongside that number?",
+      options: [
+        "The average price of each symbol",
+        "The share of paths where neither level was hit",
+        "The name of the best symbol",
+        "The year with the most trading volume"
+      ],
+      answer: 1,
+      reveal: "Neither level was hit in 29.6% of paths. A hit rate on one side alone hides paths that went nowhere, and those are part of the true odds.",
+      measured: "Neither: 29.6%"
+    },
+    {
+      tag: "PCR band",
+      headline: "After the top PCR band, 68.6% of 21-session windows were up.",
+      sub: "Nifty, from the PCR signal file.",
+      q: "What is the right comparison?",
+      options: [
+        "The up-share on a day with no options trading",
+        "The up-share on an average day, with the same window length",
+        "The up-share of the previous month",
+        "The up-share of a different index"
+      ],
+      answer: 1,
+      reveal: "An average day had 62.2% of 21-session windows up. The top band is about 6 points above that, which is a tilt in the odds, not a direction call.",
+      measured: "Baseline: 62.2%"
+    }
+  ];
+
+  var KEY = "spot_baseline_v1";
+  var state = { xp: 0, i: 0, score: 0 };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && typeof saved.xp === "number") state.xp = saved.xp;
+  } catch (e) { /* storage blocked: play without saving */ }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ xp: state.xp })); } catch (e) { /* ignore */ }
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html !== undefined) n.innerHTML = html;
+    return n;
+  }
+  function render() {
+    document.getElementById("xp").textContent = state.xp;
+    document.getElementById("round").textContent = Math.min(state.i + 1, ROUNDS.length);
+    document.getElementById("total").textContent = ROUNDS.length;
+    var g = document.getElementById("game");
+    g.textContent = "";
+    if (state.i >= ROUNDS.length) return finish();
+    var r = ROUNDS[state.i];
+    var card = el("div", "card fade");
+    card.appendChild(el("div", "tag", esc(r.tag)));
+    card.appendChild(el("div", "headline", esc(r.headline)));
+    card.appendChild(el("div", "sub", esc(r.sub)));
+    card.appendChild(el("div", "q", esc(r.q)));
+    var opts = el("div", "opts");
+    var btns = r.options.map(function (text, idx) {
+      var b = el("button", "opt", esc(text));
+      b.addEventListener("click", function () { choose(idx); });
+      opts.appendChild(b);
+      return b;
+    });
+    card.appendChild(opts);
+    g.appendChild(card);
+
+    function choose(idx) {
+      btns.forEach(function (b, k) {
+        b.disabled = true;
+        if (k === r.answer) b.classList.add("right");
+        else if (k === idx) b.classList.add("wrong");
+      });
+      var right = idx === r.answer;
+      if (right) { state.score += 1; state.xp += 10; save(); }
+      var box = el("div", "reveal");
+      box.innerHTML =
+        "<div>" + (right ? "✅ Right! +10 XP" : "Not quite.") + "</div>" +
+        "<div style='margin-top:8px'><span class='big'>" + esc(r.measured) + "</span></div>" +
+        "<p style='margin:8px 0 0'>" + esc(r.reveal) + "</p>";
+      card.appendChild(box);
+      var next = el("button", "btn", state.i + 1 < ROUNDS.length ? "Next →" : "See my result");
+      next.addEventListener("click", function () { state.i += 1; render(); });
+      card.appendChild(next);
+    }
+  }
+  function finish() {
+    document.getElementById("game").textContent = "";
+    document.getElementById("done").classList.remove("hidden");
+    document.getElementById("final").textContent = state.score + " of " + ROUNDS.length + " spotted";
+    document.getElementById("finalMsg").textContent =
+      "Every headline had a number that looked good on its own. The baseline or the sample size usually decides what it means.";
+  }
+  document.getElementById("again").addEventListener("click", function () {
+    state.i = 0; state.score = 0;
+    document.getElementById("done").classList.add("hidden");
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

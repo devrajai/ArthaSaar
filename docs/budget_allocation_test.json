@@ -1,0 +1,127 @@
+{
+ "years_measured": 9,
+ "top_half_beat_bottom_half": 4,
+ "mean_top_minus_bottom_pts": 9.17,
+ "median_pts": -0.69,
+ "per_year": [
+  {
+   "budget_year": "2017-18",
+   "window": "2017-02-01 to 2018-02-01",
+   "top_half_return_pct": 63.65,
+   "bottom_half_return_pct": 50.52,
+   "top_minus_bottom_pts": 13.14,
+   "top_sectors": [
+    "Unclassified",
+    "Utilities",
+    "Power",
+    "Real Estate"
+   ]
+  },
+  {
+   "budget_year": "2018-19",
+   "window": "2018-02-01 to 2019-02-01",
+   "top_half_return_pct": -27.33,
+   "bottom_half_return_pct": -11.29,
+   "top_minus_bottom_pts": -16.04,
+   "top_sectors": [
+    "Unclassified",
+    "Utilities",
+    "Power",
+    "Real Estate"
+   ]
+  },
+  {
+   "budget_year": "2019-20",
+   "window": "2019-02-01 to 2020-02-01",
+   "top_half_return_pct": -2.33,
+   "bottom_half_return_pct": 13.04,
+   "top_minus_bottom_pts": -15.38,
+   "top_sectors": [
+    "Unclassified",
+    "Real Estate",
+    "Power",
+    "Healthcare"
+   ]
+  },
+  {
+   "budget_year": "2020-21",
+   "window": "2020-02-01 to 2021-02-01",
+   "top_half_return_pct": 134.8,
+   "bottom_half_return_pct": 73.5,
+   "top_minus_bottom_pts": 61.3,
+   "top_sectors": [
+    "Unclassified",
+    "Real Estate",
+    "Power",
+    "Healthcare"
+   ]
+  },
+  {
+   "budget_year": "2021-22",
+   "window": "2021-02-01 to 2022-02-01",
+   "top_half_return_pct": 113.68,
+   "bottom_half_return_pct": 103.05,
+   "top_minus_bottom_pts": 10.63,
+   "top_sectors": [
+    "Unclassified",
+    "Real Estate",
+    "Power",
+    "Healthcare"
+   ]
+  },
+  {
+   "budget_year": "2022-23",
+   "window": "2022-02-01 to 2023-02-01",
+   "top_half_return_pct": -5.13,
+   "bottom_half_return_pct": -4.1,
+   "top_minus_bottom_pts": -1.03,
+   "top_sectors": [
+    "Unclassified",
+    "Utilities",
+    "Real Estate",
+    "Healthcare"
+   ]
+  },
+  {
+   "budget_year": "2023-24",
+   "window": "2023-02-01 to 2024-02-01",
+   "top_half_return_pct": 104.78,
+   "bottom_half_return_pct": 58.12,
+   "top_minus_bottom_pts": 46.67,
+   "top_sectors": [
+    "Unclassified",
+    "Utilities",
+    "Real Estate",
+    "Power"
+   ]
+  },
+  {
+   "budget_year": "2024-25",
+   "window": "2024-02-01 to 2025-02-01",
+   "top_half_return_pct": 15.09,
+   "bottom_half_return_pct": 15.78,
+   "top_minus_bottom_pts": -0.69,
+   "top_sectors": [
+    "Unclassified",
+    "Utilities",
+    "Real Estate",
+    "Power"
+   ]
+  },
+  {
+   "budget_year": "2025-26",
+   "window": "2025-02-01 to 2026-02-01",
+   "top_half_return_pct": -9.68,
+   "bottom_half_return_pct": 6.37,
+   "top_minus_bottom_pts": -16.05,
+   "top_sectors": [
+    "Unclassified",
+    "Utilities",
+    "Real Estate",
+    "Power"
+   ]
+  }
+ ],
+ "what_this_is": "Allocation under the object head grants for creation of capital assets, ministry-wise. NOT total budget allocation - revenue, capital and transfers are not summed here. It is a capital-spend proxy, not the whole budget.",
+ "note": "9 SAAL MEIN SE 4 MEIN top-half sectors ne bottom-half ko haraya. Average farq +9.17 points, median -0.69. Yeh 50% ke aas paas hai - allocation se sector chalne ka koi pattern nahi mila.\n\nSAAF BAAT: (1) yeh capital-asset grants hain, total allocation nahi; (2) 9 saal = 9 observations, jo kisi bhi statistical claim ke liye kam hai; (3) sector membership ek snapshot hai, toh 2017 ke sectors 2026 ke members se measure hue hain - survivorship bias hai. Yeh test sawaal ka jawab dene ki koshish hai, jawab nahi."
+}

@@ -14,7 +14,7 @@
   "sessions_tested": 2440,
   "median_band_pct": 1.86,
   "median_move_pct": 0.51,
-  "random_band_hit_pct": 47.5
+  "random_band_hit_pct": 83.6
  },
  "weekly": {
   "low": 25097.23,
@@ -25,12 +25,13 @@
   "weeks_tested": 520,
   "median_band_pct": 4.07,
   "median_move_pct": 1.2,
-  "random_band_hit_pct": 47.5
+  "random_band_hit_pct": 82.9
  },
  "cautions": [
   "A range is not a direction. This says where Nifty will probably close, not which way.",
   "VIX is the market's own forecast of volatility, so the band is close to a definition rather than a discovery.",
   "VIX systematically runs above realised movement - option buyers pay for more movement than usually occurs. That is why the band holds less often than a normal model implies.",
-  "No guarantee, and not a recommendation."
+  "No guarantee, and not a recommendation.",
+  "The 79 per cent is a real number and the comparison beside it is the honest one: a random band of the SAME width holds 83.6 per cent of sessions. So the VIX band does not beat a fixed band of its own size - it slightly trails it. What VIX tells you is that daily moves are usually small, and a constant band captures that just as well."
  ]
 }

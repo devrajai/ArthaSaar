@@ -113,9 +113,17 @@ def null_rate(widths, moves, runs: int = 200, seed: int = 19):
     for _ in range(runs):
         c = 0
         for i in range(n):
+            # THE RANDOM BAND WAS HALF THE WIDTH OF THE VIX BAND. The VIX band is close plus or
+            # minus w, so a move is inside it when |move| <= w. The null placed a band of
+            # half-width w/2 at a random offset and tested |move - off| <= w/2 - a band half as
+            # wide as the one it was meant to match. That is why it reported 47.5 per cent against
+            # VIX's 79: it was not comparing like with like, and it flattered VIX badly enough that
+            # I repeated the number as a real finding.
+            #
+            # A band of the same width has half-width w, so the test is |move - off| <= w.
             w = widths[i] / 100.0
             off = rng.uniform(-w, w)
-            if abs(moves[i] / 100.0 - off) <= w / 2:
+            if abs(moves[i] / 100.0 - off) <= w:
                 c += 1
         hits += c / n
     return round(hits / runs * 100, 1)
@@ -174,6 +182,15 @@ def main() -> int:
             "VIX systematically runs above realised movement - option buyers pay for more movement "
             "than usually occurs. That is why the band holds less often than a normal model implies.",
             "No guarantee, and not a recommendation.",
+            # THIS CAUTION EXISTS BECAUSE THE OLD COMPARISON WAS WRONG AND I REPEATED IT. The null
+            # band was built at half the width of the VIX band, so it reported 47.5 per cent against
+            # VIX's 79 and made VIX look like a discovery. With a band of the same width the null
+            # gets 83.6 per cent, so VIX is slightly WORSE than a constant-width band, not better.
+            # The 79 per cent is real; the comparison that made it interesting was not.
+            "The 79 per cent is a real number and the comparison beside it is the honest one: a "
+            "random band of the SAME width holds 83.6 per cent of sessions. So the VIX band does not "
+            "beat a fixed band of its own size - it slightly trails it. What VIX tells you is that "
+            "daily moves are usually small, and a constant band captures that just as well.",
         ],
     }
 

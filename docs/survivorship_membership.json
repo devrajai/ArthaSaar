@@ -1,7 +1,7 @@
 {
- "removed_n": 20,
- "mean_fwd_pct": 4.8,
- "median_fwd_pct": -7.71,
+ "removed_n": 27,
+ "mean_fwd_pct": 12.19,
+ "median_fwd_pct": 2.71,
  "negative": 12,
  "window_days": 250,
  "parquet_range": [
@@ -10,11 +10,83 @@
  ],
  "rows": [
   {
-   "symbol": "AMBUJACEM",
-   "year": 2018,
-   "start": "2018-01-01",
-   "end": "2019-01-07",
-   "fwd_pct": -18.67,
+   "symbol": "DLF",
+   "year": 2015,
+   "start": "2016-01-01",
+   "end": "2017-01-06",
+   "fwd_pct": 4.11,
+   "bars": 250
+  },
+  {
+   "symbol": "JINDALSTEL",
+   "year": 2015,
+   "start": "2016-01-01",
+   "end": "2017-01-06",
+   "fwd_pct": -21.92,
+   "bars": 250
+  },
+  {
+   "symbol": "NMDC",
+   "year": 2015,
+   "start": "2016-01-01",
+   "end": "2017-01-06",
+   "fwd_pct": 48.99,
+   "bars": 250
+  },
+  {
+   "symbol": "PNB",
+   "year": 2016,
+   "start": "2016-01-01",
+   "end": "2017-01-06",
+   "fwd_pct": 1.23,
+   "bars": 250
+  },
+  {
+   "symbol": "VEDL",
+   "year": 2016,
+   "start": "2016-01-01",
+   "end": "2017-01-06",
+   "fwd_pct": 151.61,
+   "bars": 250
+  },
+  {
+   "symbol": "CAIRN",
+   "year": 2016,
+   "start": "2016-01-01",
+   "end": "2017-01-06",
+   "fwd_pct": 84.49,
+   "bars": 250
+  },
+  {
+   "symbol": "BHEL",
+   "year": 2017,
+   "start": "2017-01-02",
+   "end": "2018-01-03",
+   "fwd_pct": -19.55,
+   "bars": 250
+  },
+  {
+   "symbol": "ACC",
+   "year": 2017,
+   "start": "2017-01-02",
+   "end": "2018-01-03",
+   "fwd_pct": 31.27,
+   "bars": 250
+  },
+  {
+   "symbol": "TATAPOWER",
+   "year": 2017,
+   "start": "2017-01-02",
+   "end": "2018-01-03",
+   "fwd_pct": 33.69,
+   "bars": 250
+  },
+  {
+   "symbol": "BANKBARODA",
+   "year": 2017,
+   "start": "2017-01-02",
+   "end": "2018-01-03",
+   "fwd_pct": 6.01,
    "bars": 250
   },
   {
@@ -26,14 +98,6 @@
    "bars": 250
   },
   {
-   "symbol": "BOSCHLTD",
-   "year": 2018,
-   "start": "2018-01-01",
-   "end": "2019-01-07",
-   "fwd_pct": -1.42,
-   "bars": 250
-  },
-  {
    "symbol": "LUPIN",
    "year": 2018,
    "start": "2018-01-01",
@@ -42,20 +106,36 @@
    "bars": 250
   },
   {
-   "symbol": "HINDPETRO",
-   "year": 2021,
-   "start": "2021-01-01",
-   "end": "2022-01-06",
-   "fwd_pct": 41.99,
+   "symbol": "AMBUJACEM",
+   "year": 2018,
+   "start": "2018-01-01",
+   "end": "2019-01-07",
+   "fwd_pct": -18.67,
    "bars": 250
   },
   {
-   "symbol": "IBULHSGFIN",
-   "year": 2021,
-   "start": "2021-01-01",
-   "end": "2022-01-06",
-   "fwd_pct": 0.02,
+   "symbol": "BOSCHLTD",
+   "year": 2018,
+   "start": "2018-01-01",
+   "end": "2019-01-07",
+   "fwd_pct": -1.42,
    "bars": 250
+  },
+  {
+   "symbol": "YESBANK",
+   "year": 2020,
+   "start": "2020-01-01",
+   "end": "2020-12-31",
+   "fwd_pct": -61.74,
+   "bars": 250
+  },
+  {
+   "symbol": "INFRATEL",
+   "year": 2020,
+   "start": "2020-01-01",
+   "end": "2020-12-17",
+   "fwd_pct": -5.03,
+   "bars": 241
   },
   {
    "symbol": "GAIL",
@@ -66,27 +146,11 @@
    "bars": 250
   },
   {
-   "symbol": "VEDL",
-   "year": 2021,
-   "start": "2021-01-01",
-   "end": "2022-01-06",
-   "fwd_pct": 110.97,
-   "bars": 250
-  },
-  {
-   "symbol": "YESBANK",
-   "year": 2021,
-   "start": "2021-01-01",
-   "end": "2022-01-06",
-   "fwd_pct": -20.83,
-   "bars": 250
-  },
-  {
-   "symbol": "ZEEL",
-   "year": 2021,
-   "start": "2021-01-01",
-   "end": "2022-01-06",
-   "fwd_pct": 44.28,
+   "symbol": "SHREECEM",
+   "year": 2022,
+   "start": "2022-01-03",
+   "end": "2023-01-04",
+   "fwd_pct": -11.89,
    "bars": 250
   },
   {
@@ -98,19 +162,19 @@
    "bars": 250
   },
   {
-   "symbol": "SHREECEM",
-   "year": 2024,
-   "start": "2024-01-01",
-   "end": "2025-01-03",
-   "fwd_pct": -8.31,
-   "bars": 250
+   "symbol": "HDFC",
+   "year": 2023,
+   "start": "2023-01-02",
+   "end": "2023-07-12",
+   "fwd_pct": 2.71,
+   "bars": 129
   },
   {
-   "symbol": "UPL",
+   "symbol": "DIVISLAB",
    "year": 2024,
    "start": "2024-01-01",
    "end": "2025-01-03",
-   "fwd_pct": -10.65,
+   "fwd_pct": 54.45,
    "bars": 250
   },
   {
@@ -122,54 +186,46 @@
    "bars": 250
   },
   {
-   "symbol": "DIVISLAB",
+   "symbol": "UPL",
    "year": 2024,
    "start": "2024-01-01",
    "end": "2025-01-03",
-   "fwd_pct": 54.45,
+   "fwd_pct": -10.65,
+   "bars": 250
+  },
+  {
+   "symbol": "BRITANNIA",
+   "year": 2025,
+   "start": "2025-01-01",
+   "end": "2026-01-05",
+   "fwd_pct": 25.69,
    "bars": 250
   },
   {
    "symbol": "HEROMOTOCO",
-   "year": 2026,
-   "start": "2026-01-01",
-   "end": "2026-12-15",
-   "fwd_pct": -8.38,
-   "bars": 233
+   "year": 2025,
+   "start": "2025-01-01",
+   "end": "2026-01-05",
+   "fwd_pct": 43.04,
+   "bars": 250
   },
   {
    "symbol": "INDUSINDBK",
-   "year": 2026,
-   "start": "2026-01-01",
-   "end": "2026-12-15",
-   "fwd_pct": 8.26,
-   "bars": 233
+   "year": 2025,
+   "start": "2025-01-01",
+   "end": "2026-01-05",
+   "fwd_pct": -7.16,
+   "bars": 250
   },
   {
    "symbol": "BPCL",
-   "year": 2026,
-   "start": "2026-01-01",
-   "end": "2026-12-15",
-   "fwd_pct": -21.1,
-   "bars": 233
-  },
-  {
-   "symbol": "BRITANNIA",
-   "year": 2026,
-   "start": "2026-01-01",
-   "end": "2026-12-15",
-   "fwd_pct": -19.15,
-   "bars": 233
-  },
-  {
-   "symbol": "WIPRO",
-   "year": 2026,
-   "start": "2026-01-01",
-   "end": "2026-12-15",
-   "fwd_pct": -27.36,
-   "bars": 233
+   "year": 2025,
+   "start": "2025-01-01",
+   "end": "2026-01-05",
+   "fwd_pct": 27.97,
+   "bars": 250
   }
  ],
- "limitation": "This is a PARTIAL measure. The Wikipedia table lists 18 replacement rows for 2005-2026, while roughly 100 index changes happened in that period, so 20 removals is a subset and the number below is indicative rather than final. The direction is more trustworthy than the size.",
- "note": "Removed stocks returned +4.8 per cent on average over the following 250 sessions, median -7.7, 12 of 20 negative. Partial sample: 20 removals of roughly 100."
+ "limitation": "This is a PARTIAL measure. The Wikipedia table lists 18 replacement rows for 2005-2026, while roughly 100 index changes happened in that period, so 27 removals is a subset and the number below is indicative rather than final. The direction is more trustworthy than the size.",
+ "note": "Removed stocks returned +12.2 per cent on average over the following 250 sessions, median +2.7, 12 of 27 negative. Partial sample: 27 removals of roughly 100."
 }

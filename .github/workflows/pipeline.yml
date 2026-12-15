@@ -384,6 +384,15 @@ jobs:
       - name: "6z1. Aggregate OI history from F&O bhavcopy"
         run: python scripts/aggregate_oi_history.py
 
+      # STOCK FUTURES OI, APPENDED DAILY. The daily F&O parquet under data/parquet/fo/ carries OHLC
+      # only - no open interest column at all - which is why every OI series in this repo was frozen
+      # at 28 October while the pipeline kept fetching fresh files. This pulls the UDiFF bhavcopy
+      # directly and keeps only FinInstrmTp == STF, because options at different strikes cannot be
+      # summed into a meaningful open interest.
+      - name: "6z1a. Stock futures open interest"
+        continue-on-error: true
+        run: python scripts/fetch_stock_oi.py --days 10 --out data/oi/stock_oi_history.parquet || true
+
       - name: "7m2j. Option-chain history (PCR and walls since 2019)"
         run: python scripts/build_oi_history.py || true
 

@@ -127,17 +127,33 @@ function tokens(s) {
     .filter(w => w.length > 2 && !STOP.has(w));
 }
 
+// GENERIC ENGLISH IS NOT A FINANCE CONCEPT. The live site answered "what is your name" with a
+// paragraph about SEBI KYC attributes, because "name" appears in three shards and the weight
+// formula (1/sqrt(shard count)) therefore gave it 0.58 - higher than "pcr" at 0.20 or "gold" at
+// 0.14. The formula rewards words that are rare in a finance corpus, and generic English is exactly
+// what is rare in a finance corpus. So the words below are removed before scoring: a query made
+// only of these is a conversation, not a data question.
+const GENERIC = new Set(("name tell mean define explain say want need give show know think feel " +
+  "going doing good bad hello hi hey thanks thank please sorry okay ok yes maybe really very much " +
+  "more less best worst help support work works working use using used get got make made take " +
+  "taken come came go went time day week month year today now later soon first last next new old " +
+  "big small long short person people thing things stuff way ways part parts place places").split(' '));
+
 function search(query) {
   const toks = tokens(query);
-  if (!toks.length || !IDX) return [];
+  if (!toks.length || !IDX) return { ids: [], why: 'conversational' };
+  const topical = toks.filter(t => !GENERIC.has(t) && IDX[t]);
+  if (!topical.length) return { ids: [], why: 'generic' };
   const score = new Map();
-  for (const t of toks) {
+  for (const t of topical) {
     const ids = IDX[t];
-    if (!ids) continue;
     const w = 1 / Math.sqrt(ids.length);
     for (const id of ids) score.set(id, (score.get(id) || 0) + w);
   }
-  return [...score.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+  return {
+    ids: [...score.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(e => e[0]),
+    why: 'ok'
+  };
 }
 
 // THE LOADER HAS TO HANDLE THREE SHAPES. b01 has a check field, most have only q/a/k, and the lt
@@ -186,16 +202,23 @@ function esc(s) {
 
 async function ask(query) {
   const out = document.getElementById('out');
-  const ranked = search(query);
+  const res = search(query);
+  const ranked = res.ids;
   if (!ranked.length) {
-    out.innerHTML = '<div class="card">Is sawaal ka jawab knowledge bank mein nahi mila. ' +
-      'Alag shabd try karo - jaise PCR, SIP, candlestick, risk.</div>';
+    if (res.why === 'generic') {
+      out.innerHTML = '<div class="card">Main Vidhi hoon. Main aapke sawaal ka jawab is site ke ' +
+        'data se deti hoon - stock, mutual fund, ETF, commodity, glossary, tested rules ya repo ' +
+        'rate ke baare mein poochho. Jaise: <b>PCR</b>, <b>gold</b>, <b>candlestick</b>, ' +
+        '<b>repo rate</b>.</div>';
+    } else {
+      out.innerHTML = '<div class="card">Is sawaal ka jawab knowledge bank mein nahi mila. ' +
+        'Alag shabd try karo - jaise PCR, SIP, candlestick, risk.</div>';
+    }
     return;
   }
   out.innerHTML = '<div class="hint">Dhoondh rahe hain...</div>';
   let html = '';
-  for (const entry of ranked.slice(0, 3)) {
-    const id = entry[0];
+  for (const id of ranked.slice(0, 3)) {
     const pairs = await loadShard(id);
     if (!pairs || !pairs.length) continue;
     const pair = bestPair(pairs, query);

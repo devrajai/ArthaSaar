@@ -1,8 +1,8 @@
 {
- "removed_n": 8,
- "mean_fwd_pct": -15.31,
- "median_fwd_pct": -11.27,
- "negative": 6,
+ "removed_n": 20,
+ "mean_fwd_pct": 4.8,
+ "median_fwd_pct": -7.71,
+ "negative": 12,
  "window_days": 250,
  "parquet_range": [
   "2016-01-01",
@@ -10,35 +10,51 @@
  ],
  "rows": [
   {
+   "symbol": "AMBUJACEM",
+   "year": 2018,
+   "start": "2018-01-01",
+   "end": "2019-01-07",
+   "fwd_pct": -18.67,
+   "bars": 250
+  },
+  {
+   "symbol": "AUROPHARMA",
+   "year": 2018,
+   "start": "2018-01-01",
+   "end": "2019-01-07",
+   "fwd_pct": 5.97,
+   "bars": 250
+  },
+  {
+   "symbol": "BOSCHLTD",
+   "year": 2018,
+   "start": "2018-01-01",
+   "end": "2019-01-07",
+   "fwd_pct": -1.42,
+   "bars": 250
+  },
+  {
+   "symbol": "LUPIN",
+   "year": 2018,
+   "start": "2018-01-01",
+   "end": "2019-01-07",
+   "fwd_pct": -7.11,
+   "bars": 250
+  },
+  {
    "symbol": "HINDPETRO",
-   "year": 2019,
-   "start": "2019-01-01",
-   "end": "2020-01-09",
-   "fwd_pct": -1.46,
+   "year": 2021,
+   "start": "2021-01-01",
+   "end": "2022-01-06",
+   "fwd_pct": 41.99,
    "bars": 250
   },
   {
-   "symbol": "ZEEL",
-   "year": 2020,
-   "start": "2020-01-01",
-   "end": "2020-12-31",
-   "fwd_pct": -22.57,
-   "bars": 250
-  },
-  {
-   "symbol": "YESBANK",
-   "year": 2020,
-   "start": "2020-01-01",
-   "end": "2020-12-31",
-   "fwd_pct": -61.74,
-   "bars": 250
-  },
-  {
-   "symbol": "VEDL",
-   "year": 2020,
-   "start": "2020-01-01",
-   "end": "2020-12-31",
-   "fwd_pct": 4.4,
+   "symbol": "IBULHSGFIN",
+   "year": 2021,
+   "start": "2021-01-01",
+   "end": "2022-01-06",
+   "fwd_pct": 0.02,
    "bars": 250
   },
   {
@@ -47,6 +63,30 @@
    "start": "2021-01-01",
    "end": "2022-01-06",
    "fwd_pct": 12.29,
+   "bars": 250
+  },
+  {
+   "symbol": "VEDL",
+   "year": 2021,
+   "start": "2021-01-01",
+   "end": "2022-01-06",
+   "fwd_pct": 110.97,
+   "bars": 250
+  },
+  {
+   "symbol": "YESBANK",
+   "year": 2021,
+   "start": "2021-01-01",
+   "end": "2022-01-06",
+   "fwd_pct": -20.83,
+   "bars": 250
+  },
+  {
+   "symbol": "ZEEL",
+   "year": 2021,
+   "start": "2021-01-01",
+   "end": "2022-01-06",
+   "fwd_pct": 44.28,
    "bars": 250
   },
   {
@@ -59,10 +99,10 @@
   },
   {
    "symbol": "SHREECEM",
-   "year": 2022,
-   "start": "2022-01-03",
-   "end": "2023-01-04",
-   "fwd_pct": -11.89,
+   "year": 2024,
+   "start": "2024-01-01",
+   "end": "2025-01-03",
+   "fwd_pct": -8.31,
    "bars": 250
   },
   {
@@ -72,8 +112,64 @@
    "end": "2025-01-03",
    "fwd_pct": -10.65,
    "bars": 250
+  },
+  {
+   "symbol": "LTIM",
+   "year": 2024,
+   "start": "2024-01-01",
+   "end": "2025-01-03",
+   "fwd_pct": -8.44,
+   "bars": 250
+  },
+  {
+   "symbol": "DIVISLAB",
+   "year": 2024,
+   "start": "2024-01-01",
+   "end": "2025-01-03",
+   "fwd_pct": 54.45,
+   "bars": 250
+  },
+  {
+   "symbol": "HEROMOTOCO",
+   "year": 2026,
+   "start": "2026-01-01",
+   "end": "2026-12-15",
+   "fwd_pct": -8.38,
+   "bars": 233
+  },
+  {
+   "symbol": "INDUSINDBK",
+   "year": 2026,
+   "start": "2026-01-01",
+   "end": "2026-12-15",
+   "fwd_pct": 8.26,
+   "bars": 233
+  },
+  {
+   "symbol": "BPCL",
+   "year": 2026,
+   "start": "2026-01-01",
+   "end": "2026-12-15",
+   "fwd_pct": -21.1,
+   "bars": 233
+  },
+  {
+   "symbol": "BRITANNIA",
+   "year": 2026,
+   "start": "2026-01-01",
+   "end": "2026-12-15",
+   "fwd_pct": -19.15,
+   "bars": 233
+  },
+  {
+   "symbol": "WIPRO",
+   "year": 2026,
+   "start": "2026-01-01",
+   "end": "2026-12-15",
+   "fwd_pct": -27.36,
+   "bars": 233
   }
  ],
- "limitation": "This is a PARTIAL measure. The Wikipedia table lists 18 replacement rows for 2005-2026, while roughly 100 index changes happened in that period, so 8 removals is a subset and the number below is indicative rather than final. The direction is more trustworthy than the size.",
- "note": "Removed stocks returned -15.3 per cent on average over the following 250 sessions, median -11.3, 6 of 8 negative. Partial sample: 8 removals of roughly 100."
+ "limitation": "This is a PARTIAL measure. The Wikipedia table lists 18 replacement rows for 2005-2026, while roughly 100 index changes happened in that period, so 20 removals is a subset and the number below is indicative rather than final. The direction is more trustworthy than the size.",
+ "note": "Removed stocks returned +4.8 per cent on average over the following 250 sessions, median -7.7, 12 of 20 negative. Partial sample: 20 removals of roughly 100."
 }

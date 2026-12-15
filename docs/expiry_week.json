@@ -1,0 +1,19 @@
+{
+ "expiry_dates": 71,
+ "sessions": 2465,
+ "base_mean_pct": 0.0519,
+ "four_sessions_before_expiry": {
+  "n": 195,
+  "mean_pct": -0.0117,
+  "median_pct": -0.0152,
+  "up_pct": 48.7
+ },
+ "all_other_sessions": {
+  "n": 2270,
+  "mean_pct": 0.0574,
+  "median_pct": 0.0736,
+  "up_pct": 54.4
+ },
+ "note": "THE EXPIRY WEEK DOES NOT BEHAVE DIFFERENTLY ENOUGH TO TRADE. The four sessions before an expiry averaged -0.012 per cent against +0.057 for every other session - an edge of -0.069 points on 195 expiry-week sessions. Round-trip cost in this repo is 0.17 per cent, so the difference is smaller than the friction of acting on it.\n\nTHE SETTLEMENT GAP IS THE REAL EXPIRY EFFECT and it is already measured elsewhere: the last-thirty-minute average differs from the closing print by a median of 11.9 points, and in one session of six by a full 50-point strike. That is a fact about how options settle, not a direction to trade - it tells you not to judge an expiry by the closing print, which is worth knowing and is not a strategy.\n\nWHAT THIS CANNOT TEST. True pinning is strike-level: the index drawn to the strike with the most open interest. That needs the chain for every session of every expiry, and the archive holds 241 expiries as snapshots rather than a continuous weekly series.",
+ "edge_pts": -0.0691
+}

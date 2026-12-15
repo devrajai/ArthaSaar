@@ -1,0 +1,58 @@
+{
+ "events": 40903,
+ "adjusted_events": 188,
+ "horizons": {
+  "5d": {
+   "after_up_day0_n": 15908,
+   "after_up_mean_pct": 1.464,
+   "after_down_day0_n": 23499,
+   "after_down_mean_pct": 1.571,
+   "spread_pts": -0.107,
+   "net_after_cost_pct": -0.277,
+   "verdict": "no edge"
+  },
+  "20d": {
+   "after_up_day0_n": 15908,
+   "after_up_mean_pct": 4.443,
+   "after_down_day0_n": 23499,
+   "after_down_mean_pct": 3.889,
+   "spread_pts": 0.555,
+   "net_after_cost_pct": 0.385,
+   "verdict": "continuation"
+  }
+ },
+ "note": "DAY 0: raw mean +5.250% (outliers in), trimmed mean -1.104% median -0.834% up 39.8% 5d: after an up day +1.464% | after a down day +1.571% | spread -0.107 pts | net -0.277% -> no edge 20d: after an up day +4.443% | after a down day +3.889% | spread +0.555 pts | net +0.385% -> continuation GAP UP over 5%: n=3,994 | next 5d +3.449% | next 20d +7.574% | 45.7% negative over 20d TIMING: after-close announcements move -1.068% on day 0, intraday ones -1.163% BASELINE for comparison: all sessions average +0.067 per cent and 46.9 per cent are up. So an earnings day is 1.18 points worse and 7.1 points less likely to be positive than a normal day.",
+ "day0": {
+  "raw_n": 40903,
+  "raw_mean_pct": 5.25,
+  "trimmed_n": 39962,
+  "trimmed_mean_pct": -1.104,
+  "trimmed_median_pct": -0.834,
+  "trimmed_up_pct": 39.8,
+  "excluded_outliers": 941
+ },
+ "big_gap_up": {
+  "n": 3994,
+  "f5_mean_pct": 3.449,
+  "f20_mean_pct": 7.574,
+  "f5_median_pct": 0.361,
+  "negative_f20_pct": 45.7
+ },
+ "timing": {
+  "after_close_n": 24851,
+  "after_close_day0_pct": -1.068,
+  "intraday_n": 15111,
+  "intraday_day0_pct": -1.163
+ },
+ "baseline": {
+  "source": "400 symbols, all sessions, trimmed |move|<=50%",
+  "n": 523668,
+  "mean_pct": 0.067,
+  "median_pct": -0.076,
+  "up_pct": 46.9
+ },
+ "comparison": {
+  "mean_gap_pts": -1.171,
+  "up_gap_pts": -7.1
+ }
+}

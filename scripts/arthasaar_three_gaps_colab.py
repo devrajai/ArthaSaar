@@ -528,4 +528,15 @@ def run_all(years=10):
 
 
 if __name__ == "__main__":
-    run_all(years=10)
+    # %run gaps.py EXECUTES THIS FILE AS __main__, so anything here runs the moment the file loads.
+    # The previous version called run_all(years=10) here, which meant the recommended cell -
+    # "!wget ... ; %run gaps.py ; collect_bhavcopy(years=10)" - ran the whole three-collector suite
+    # AND then ran bhavcopy a second time. That is why a run that should take four minutes looked
+    # like it had been going for fifteen and still had not reached the part that was asked for.
+    #
+    # Nothing runs on load now. The file only defines functions, and you call the one you want.
+    print("Gaps collectors loaded. Ab jo chahiye chalao:")
+    print("  collect_bhavcopy(years=10)     # delivery % + price, ~4-15 min")
+    print("  collect_index_membership()     # Nifty 50 history, ~1 min")
+    print("  collect_results_dates()        # result dates, seconds")
+    print("  run_all(years=10)              # teeno, ek ke baad ek")

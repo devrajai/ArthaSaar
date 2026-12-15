@@ -1,0 +1,90 @@
+{
+ "forward_sessions": 5,
+ "baseline_mean_pct": 0.389,
+ "runs": {
+  "1": {
+   "n": 1160235,
+   "mean_pct": 0.215,
+   "edge_pts": -0.174,
+   "net_after_cost_pct": -0.344
+  },
+  "2": {
+   "n": 605103,
+   "mean_pct": 0.141,
+   "edge_pts": -0.248,
+   "net_after_cost_pct": -0.418
+  },
+  "3": {
+   "n": 311899,
+   "mean_pct": 0.181,
+   "edge_pts": -0.207,
+   "net_after_cost_pct": -0.377
+  },
+  "4": {
+   "n": 159814,
+   "mean_pct": 0.214,
+   "edge_pts": -0.175,
+   "net_after_cost_pct": -0.345
+  },
+  "5": {
+   "n": 80813,
+   "mean_pct": 0.329,
+   "edge_pts": -0.059,
+   "net_after_cost_pct": -0.229
+  },
+  "6": {
+   "n": 41530,
+   "mean_pct": 0.499,
+   "edge_pts": 0.11,
+   "net_after_cost_pct": -0.06
+  },
+  "7": {
+   "n": 20992,
+   "mean_pct": 0.494,
+   "edge_pts": 0.105,
+   "net_after_cost_pct": -0.065
+  },
+  "8": {
+   "n": 10640,
+   "mean_pct": -0.027,
+   "edge_pts": -0.416,
+   "net_after_cost_pct": -0.586
+  },
+  "9": {
+   "n": 5612,
+   "mean_pct": -0.441,
+   "edge_pts": -0.83,
+   "net_after_cost_pct": -1.0
+  },
+  "10": {
+   "n": 2862,
+   "mean_pct": -1.006,
+   "edge_pts": -1.395,
+   "net_after_cost_pct": -1.565
+  },
+  "11": {
+   "n": 1602,
+   "mean_pct": -1.476,
+   "edge_pts": -1.865,
+   "net_after_cost_pct": -2.035
+  },
+  "12": {
+   "n": 952,
+   "mean_pct": -2.284,
+   "edge_pts": -2.673,
+   "net_after_cost_pct": -2.843
+  },
+  "13": {
+   "n": 579,
+   "mean_pct": -2.818,
+   "edge_pts": -3.207,
+   "net_after_cost_pct": -3.377
+  }
+ },
+ "note": "8-13 red candles: mean -0.531% over the next 5 sessions. Other run lengths +0.203%. Baseline +0.389%. Band beats baseline by -0.920 points, which is below the 0.17 per cent round trip. Verdict: fails.",
+ "band_8_13_mean_pct": -0.531,
+ "other_runs_mean_pct": 0.203,
+ "band_vs_other_pts": -0.734,
+ "band_vs_baseline_pts": -0.92,
+ "verdict": "fails"
+}

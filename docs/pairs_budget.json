@@ -1,0 +1,115 @@
+{
+ "pairs_in_file": 289,
+ "pairs_measured": 117,
+ "budget_sessions": 10,
+ "median_abs_spread_pct": 2.18,
+ "pairs_that_reverted_5d": 54,
+ "top_divergers": [
+  {
+   "pair": "KARURVYSYA/MUTHOOTFIN",
+   "n": 5,
+   "budget_day_spread_pct": 1.38,
+   "abs_spread_pct": 4.89,
+   "reverted_5d_pct": 2.19
+  },
+  {
+   "pair": "INDUSINDBK/MANAPPURAM",
+   "n": 5,
+   "budget_day_spread_pct": 0.78,
+   "abs_spread_pct": 4.52,
+   "reverted_5d_pct": 2.29
+  },
+  {
+   "pair": "MFSL/MUTHOOTFIN",
+   "n": 5,
+   "budget_day_spread_pct": -0.63,
+   "abs_spread_pct": 4.15,
+   "reverted_5d_pct": -2.57
+  },
+  {
+   "pair": "MUTHOOTFIN/RBLBANK",
+   "n": 5,
+   "budget_day_spread_pct": 0.07,
+   "abs_spread_pct": 4.14,
+   "reverted_5d_pct": 0.0
+  },
+  {
+   "pair": "HDFCBANK/MUTHOOTFIN",
+   "n": 5,
+   "budget_day_spread_pct": -0.94,
+   "abs_spread_pct": 4.13,
+   "reverted_5d_pct": 0.74
+  },
+  {
+   "pair": "BAJFINANCE/CUB",
+   "n": 5,
+   "budget_day_spread_pct": -0.85,
+   "abs_spread_pct": 4.1,
+   "reverted_5d_pct": -4.66
+  },
+  {
+   "pair": "CUB/IDFCFIRSTB",
+   "n": 5,
+   "budget_day_spread_pct": -0.18,
+   "abs_spread_pct": 3.98,
+   "reverted_5d_pct": 1.5
+  },
+  {
+   "pair": "GODREJPROP/PRESTIGE",
+   "n": 5,
+   "budget_day_spread_pct": 3.83,
+   "abs_spread_pct": 3.83,
+   "reverted_5d_pct": 6.23
+  },
+  {
+   "pair": "BANKBARODA/MUTHOOTFIN",
+   "n": 5,
+   "budget_day_spread_pct": 0.85,
+   "abs_spread_pct": 3.75,
+   "reverted_5d_pct": -3.7
+  },
+  {
+   "pair": "HINDUNILVR/TATACONSUM",
+   "n": 5,
+   "budget_day_spread_pct": -0.58,
+   "abs_spread_pct": 3.66,
+   "reverted_5d_pct": -0.08
+  },
+  {
+   "pair": "NHPC/TATAPOWER",
+   "n": 5,
+   "budget_day_spread_pct": 2.91,
+   "abs_spread_pct": 3.66,
+   "reverted_5d_pct": 3.13
+  },
+  {
+   "pair": "CHOLAFIN/CUB",
+   "n": 5,
+   "budget_day_spread_pct": -0.19,
+   "abs_spread_pct": 3.44,
+   "reverted_5d_pct": -4.1
+  },
+  {
+   "pair": "DABUR/TATACONSUM",
+   "n": 5,
+   "budget_day_spread_pct": -1.65,
+   "abs_spread_pct": 3.39,
+   "reverted_5d_pct": -1.31
+  },
+  {
+   "pair": "NHPC/POWERGRID",
+   "n": 5,
+   "budget_day_spread_pct": 1.74,
+   "abs_spread_pct": 3.25,
+   "reverted_5d_pct": 2.45
+  },
+  {
+   "pair": "FEDERALBNK/KARURVYSYA",
+   "n": 5,
+   "budget_day_spread_pct": -0.99,
+   "abs_spread_pct": 3.23,
+   "reverted_5d_pct": -1.77
+  }
+ ],
+ "note": "117 PAIRS MEASURE HUE 10 BUDGET DIN PAR. Budget din par median absolute spread 2.18 per cent tha. Sabse zyada diverge karne wale: KARURVYSYA/MUTHOOTFIN (4.9%), INDUSINDBK/MANAPPURAM (4.5%), MFSL/MUTHOOTFIN (4.2%), MUTHOOTFIN/RBLBANK (4.1%), HDFCBANK/MUTHOOTFIN (4.1%).\n\n54 of 117 pairs mein spread agle 5 din mein wapas aaya (positive reversion). Yeh 50% ke aas paas hai, matlab budget din ka divergence agle hafte revert hone ka koi consistent pattern nahi hai.\n\nSAAF BAAT: har pair ke paas sirf 10 budget din hain. Yeh ranking hai, finding nahi. Aur spread yahan relative return hai, z-score nahi - kyunki ek hi din ka move dekh rahe hain, uske liye rolling normalisation ka koi matlab nahi."
+}

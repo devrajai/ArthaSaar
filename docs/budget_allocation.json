@@ -1,0 +1,5445 @@
+{
+ "source": "indiabudget.gov.in Expenditure Profile, Statement 6",
+ "what_this_is": "Allocation under the object head grants for creation of capital assets, ministry-wise. NOT total budget allocation - revenue, capital and transfers are not summed here. It is a capital-spend proxy, not the whole budget.",
+ "years": [
+  "2017-18",
+  "2018-19",
+  "2019-20",
+  "2020-21",
+  "2021-22",
+  "2022-23",
+  "2023-24",
+  "2024-25",
+  "2025-26"
+ ],
+ "ministries_per_year": {
+  "2017-18": 51,
+  "2018-19": 51,
+  "2019-20": 100,
+  "2020-21": 98,
+  "2021-22": 96,
+  "2022-23": 45,
+  "2023-24": 47,
+  "2024-25": 49,
+  "2025-26": 44
+ },
+ "sector_totals_crore": {
+  "2017-18": {
+   "Unclassified": 264780.0,
+   "Utilities": 75041.5,
+   "Power": 50485.7,
+   "Real Estate": 37692.5,
+   "Education": 25503.0,
+   "Healthcare": 13057.2,
+   "Infrastructure": 12303.5,
+   "Energy": 3525.0,
+   "Agriculture": 2638.9,
+   "Textiles": 2342.1,
+   "Information Technology": 2188.0,
+   "Chemicals": 1388.8,
+   "Oil & Gas": 1198.9,
+   "Defence": 462.5,
+   "Fast Moving Consumer Goods": 75.1,
+   "Metals & Mining": 19.1
+  },
+  "2018-19": {
+   "Unclassified": 264780.0,
+   "Utilities": 75041.5,
+   "Power": 50485.7,
+   "Real Estate": 37692.5,
+   "Education": 25503.0,
+   "Healthcare": 13057.2,
+   "Infrastructure": 12303.5,
+   "Energy": 3525.0,
+   "Agriculture": 2638.9,
+   "Textiles": 2342.1,
+   "Information Technology": 2188.0,
+   "Chemicals": 1388.8,
+   "Oil & Gas": 1198.9,
+   "Defence": 462.5,
+   "Fast Moving Consumer Goods": 75.1,
+   "Metals & Mining": 19.1
+  },
+  "2019-20": {
+   "Unclassified": 263269.5,
+   "Real Estate": 34138.4,
+   "Power": 27481.7,
+   "Infrastructure": 19803.7,
+   "Healthcare": 17860.5,
+   "Education": 12524.8,
+   "Utilities": 3434.6,
+   "Oil & Gas": 3171.9,
+   "Agriculture": 1600.7,
+   "Information Technology": 1069.4,
+   "Textiles": 673.0,
+   "Metals & Mining": 409.3,
+   "Chemicals": 228.3,
+   "Fast Moving Consumer Goods": 81.0
+  },
+  "2020-21": {
+   "Unclassified": 267466.9,
+   "Real Estate": 30821.2,
+   "Power": 27934.6,
+   "Healthcare": 20534.3,
+   "Infrastructure": 17260.1,
+   "Education": 10447.7,
+   "Utilities": 3440.9,
+   "Oil & Gas": 1629.7,
+   "Agriculture": 1556.9,
+   "Textiles": 1108.4,
+   "Information Technology": 622.5,
+   "Chemicals": 313.1,
+   "Fast Moving Consumer Goods": 147.9,
+   "Metals & Mining": 119.9
+  },
+  "2021-22": {
+   "Unclassified": 269263.1,
+   "Real Estate": 32826.0,
+   "Education": 28181.1,
+   "Power": 26125.9,
+   "Healthcare": 19450.3,
+   "Infrastructure": 16070.5,
+   "Utilities": 2954.7,
+   "Agriculture": 1332.5,
+   "Information Technology": 1005.0,
+   "Textiles": 896.0,
+   "Oil & Gas": 854.0,
+   "Chemicals": 354.2,
+   "Fast Moving Consumer Goods": 62.4,
+   "Metals & Mining": 18.4
+  },
+  "2022-23": {
+   "Unclassified": 153147.1,
+   "Utilities": 66160.2,
+   "Real Estate": 37413.0,
+   "Healthcare": 17105.9,
+   "Power": 16765.7,
+   "Education": 14385.7,
+   "Infrastructure": 9417.9,
+   "Information Technology": 896.4,
+   "Agriculture": 835.2,
+   "Textiles": 476.0,
+   "Oil & Gas": 464.4,
+   "Chemicals": 364.1,
+   "Fast Moving Consumer Goods": 23.5,
+   "Metals & Mining": 9.4
+  },
+  "2023-24": {
+   "Unclassified": 179983.3,
+   "Utilities": 76804.2,
+   "Real Estate": 41830.0,
+   "Power": 24808.9,
+   "Healthcare": 16013.3,
+   "Education": 15136.4,
+   "Infrastructure": 10179.9,
+   "Oil & Gas": 2195.3,
+   "Agriculture": 971.6,
+   "Textiles": 833.2,
+   "Information Technology": 469.9,
+   "Chemicals": 398.1,
+   "Defence": 242.7,
+   "Metals & Mining": 16.8,
+   "Fast Moving Consumer Goods": 8.9
+  },
+  "2024-25": {
+   "Unclassified": 207172.5,
+   "Utilities": 78252.9,
+   "Real Estate": 39254.7,
+   "Power": 24845.7,
+   "Education": 16661.8,
+   "Healthcare": 10083.4,
+   "Infrastructure": 9774.2,
+   "Agriculture": 1341.2,
+   "Oil & Gas": 1285.4,
+   "Information Technology": 856.4,
+   "Textiles": 806.3,
+   "Defence": 222.1,
+   "Chemicals": 164.4,
+   "Fast Moving Consumer Goods": 38.1,
+   "Metals & Mining": 19.4
+  },
+  "2025-26": {
+   "Unclassified": 206212.0,
+   "Utilities": 79911.6,
+   "Real Estate": 46066.8,
+   "Power": 41962.5,
+   "Education": 17126.8,
+   "Healthcare": 11588.2,
+   "Infrastructure": 10748.9,
+   "Agriculture": 3754.1,
+   "Textiles": 911.4,
+   "Oil & Gas": 817.4,
+   "Defence": 330.2,
+   "Energy": 300.0,
+   "Chemicals": 247.6,
+   "Fast Moving Consumer Goods": 81.9,
+   "Metals & Mining": 18.7
+  }
+ },
+ "raw": {
+  "2017-18": [
+   {
+    "ministry": "Ministry of Agriculture and Farmers Welfare",
+    "values": [
+     1363.07,
+     3754.09,
+     1395.09,
+     2638.92
+    ]
+   },
+   {
+    "ministry": "Department of Atomic Energy",
+    "values": [
+     920.81,
+     964.43,
+     1236.01,
+     1498.36
+    ]
+   },
+   {
+    "ministry": "Ministry of AYUSH",
+    "values": [
+     798.96,
+     1061.46,
+     868.0,
+     1248.29
+    ]
+   },
+   {
+    "ministry": "Ministry of Chemicals and Fertilisers",
+    "values": [
+     200.01,
+     247.55,
+     334.42,
+     1388.84
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     668.77,
+     301.01,
+     305.23,
+     429.91
+    ]
+   },
+   {
+    "ministry": "Ministry of Coal",
+    "values": [
+     0.0,
+     300.0,
+     285.0,
+     3525.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Commerce and Industry",
+    "values": [
+     2216.65,
+     3720.47,
+     913.52,
+     3576.89
+    ]
+   },
+   {
+    "ministry": "Ministry of Cooperation",
+    "values": [
+     0.0,
+     0.0,
+     200.0,
+     300.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Corporate Affairs",
+    "values": [
+     0.0,
+     0.01,
+     0.0,
+     0.01
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     283.87,
+     332.28,
+     394.12,
+     177.12
+    ]
+   },
+   {
+    "ministry": "Ministry of Defence",
+    "values": [
+     162.04,
+     330.2,
+     258.42,
+     462.52
+    ]
+   },
+   {
+    "ministry": "Ministry of Development  of North Eastern Region",
+    "values": [
+     786.0,
+     1305.1,
+     1117.81,
+     1903.61
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     228.78,
+     610.0,
+     448.51,
+     637.76
+    ]
+   },
+   {
+    "ministry": "Ministry of Education",
+    "values": [
+     16201.64,
+     17126.82,
+     25301.14,
+     25502.97
+    ]
+   },
+   {
+    "ministry": "Ministry of Electronics and Information Technology",
+    "values": [
+     506.73,
+     1515.45,
+     1039.03,
+     2188.04
+    ]
+   },
+   {
+    "ministry": "Ministry of Environment, Forests and Climate Change",
+    "values": [
+     51.86,
+     76.38,
+     47.79,
+     60.13
+    ]
+   },
+   {
+    "ministry": "Ministry of External Affairs",
+    "values": [
+     51.07,
+     101.94,
+     104.25,
+     106.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Finance",
+    "values": [
+     11682.99,
+     15490.11,
+     19970.37,
+     27556.97
+    ]
+   },
+   {
+    "ministry": "Ministry of Fisheries, Animal Husbandry and Dairying",
+    "values": [
+     0.78,
+     6.5,
+     17.0,
+     504.94
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     79.99,
+     81.88,
+     41.59,
+     75.09
+    ]
+   },
+   {
+    "ministry": "Ministry of Health and Family Welfare",
+    "values": [
+     7947.55,
+     11588.25,
+     9823.28,
+     13057.21
+    ]
+   },
+   {
+    "ministry": "Ministry of Heavy Industries",
+    "values": [
+     342.99,
+     2441.51,
+     1404.42,
+     1417.1
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     1419.48,
+     2775.22,
+     1946.2,
+     1946.37
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     12934.44,
+     46066.77,
+     15345.52,
+     37692.47
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     650.66,
+     585.36,
+     613.88,
+     818.7
+    ]
+   },
+   {
+    "ministry": "Ministry of Jal Shakti",
+    "values": [
+     34141.39,
+     79911.64,
+     26928.36,
+     75041.52
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     0.17,
+     1.15,
+     0.93,
+     0.75
+    ]
+   },
+   {
+    "ministry": "Ministry of Law and Justice",
+    "values": [
+     1134.4,
+     1001.0,
+     805.0,
+     817.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     648.08,
+     1997.29,
+     1076.33,
+     1875.71
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     14.5,
+     14.5,
+     14.5,
+     16.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     953.05,
+     1911.7,
+     1561.18,
+     1993.48
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     12386.23,
+     24507.88,
+     23370.71,
+     29219.63
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     240.0,
+     350.0,
+     270.4,
+     357.86
+    ]
+   },
+   {
+    "ministry": "Ministry of Personnel, Public Grievances and Pensions",
+    "values": [
+     6.0,
+     13.2,
+     11.38,
+     13.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     619.5,
+     817.41,
+     387.88,
+     1198.94
+    ]
+   },
+   {
+    "ministry": "Ministry of Planning",
+    "values": [
+     6.31,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Ports, Shipping and Waterways",
+    "values": [
+     662.75,
+     845.9,
+     712.0,
+     1794.88
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     14936.88,
+     17075.16,
+     17066.71,
+     20732.47
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     8676.24,
+     9601.95,
+     9576.95,
+     10078.66
+    ]
+   },
+   {
+    "ministry": "Ministry of Rural Development",
+    "values": [
+     127123.58,
+     155318.78,
+     126960.27,
+     194129.79
+    ]
+   },
+   {
+    "ministry": "Ministry of Science and Technology",
+    "values": [
+     2019.88,
+     4311.68,
+     4165.86,
+     4284.47
+    ]
+   },
+   {
+    "ministry": "Ministry of Skill Development and Entrepreneurship",
+    "values": [
+     9.0,
+     1544.5,
+     136.53,
+     4303.1
+    ]
+   },
+   {
+    "ministry": "Ministry of Social Justice and Empowerment",
+    "values": [
+     177.45,
+     379.5,
+     265.6,
+     533.6
+    ]
+   },
+   {
+    "ministry": "Department of Space",
+    "values": [
+     96.96,
+     147.35,
+     141.41,
+     136.15
+    ]
+   },
+   {
+    "ministry": "Ministry of Statistics and Programme Implementation",
+    "values": [
+     2618.15,
+     3957.39,
+     3946.62,
+     3960.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     0.92,
+     4.2,
+     4.2,
+     2.6
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     292.89,
+     911.44,
+     772.53,
+     2342.09
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     182.97,
+     2241.09,
+     686.85,
+     2249.59
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     4938.86,
+     7975.79,
+     4538.39,
+     6933.12
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     518.81,
+     792.27,
+     739.36,
+     783.23
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     750.61,
+     776.0,
+     600.43,
+     1190.0
+    ]
+   }
+  ],
+  "2018-19": [
+   {
+    "ministry": "Ministry of Agriculture and Farmers Welfare",
+    "values": [
+     1363.07,
+     3754.09,
+     1395.09,
+     2638.92
+    ]
+   },
+   {
+    "ministry": "Department of Atomic Energy",
+    "values": [
+     920.81,
+     964.43,
+     1236.01,
+     1498.36
+    ]
+   },
+   {
+    "ministry": "Ministry of AYUSH",
+    "values": [
+     798.96,
+     1061.46,
+     868.0,
+     1248.29
+    ]
+   },
+   {
+    "ministry": "Ministry of Chemicals and Fertilisers",
+    "values": [
+     200.01,
+     247.55,
+     334.42,
+     1388.84
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     668.77,
+     301.01,
+     305.23,
+     429.91
+    ]
+   },
+   {
+    "ministry": "Ministry of Coal",
+    "values": [
+     0.0,
+     300.0,
+     285.0,
+     3525.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Commerce and Industry",
+    "values": [
+     2216.65,
+     3720.47,
+     913.52,
+     3576.89
+    ]
+   },
+   {
+    "ministry": "Ministry of Cooperation",
+    "values": [
+     0.0,
+     0.0,
+     200.0,
+     300.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Corporate Affairs",
+    "values": [
+     0.0,
+     0.01,
+     0.0,
+     0.01
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     283.87,
+     332.28,
+     394.12,
+     177.12
+    ]
+   },
+   {
+    "ministry": "Ministry of Defence",
+    "values": [
+     162.04,
+     330.2,
+     258.42,
+     462.52
+    ]
+   },
+   {
+    "ministry": "Ministry of Development  of North Eastern Region",
+    "values": [
+     786.0,
+     1305.1,
+     1117.81,
+     1903.61
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     228.78,
+     610.0,
+     448.51,
+     637.76
+    ]
+   },
+   {
+    "ministry": "Ministry of Education",
+    "values": [
+     16201.64,
+     17126.82,
+     25301.14,
+     25502.97
+    ]
+   },
+   {
+    "ministry": "Ministry of Electronics and Information Technology",
+    "values": [
+     506.73,
+     1515.45,
+     1039.03,
+     2188.04
+    ]
+   },
+   {
+    "ministry": "Ministry of Environment, Forests and Climate Change",
+    "values": [
+     51.86,
+     76.38,
+     47.79,
+     60.13
+    ]
+   },
+   {
+    "ministry": "Ministry of External Affairs",
+    "values": [
+     51.07,
+     101.94,
+     104.25,
+     106.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Finance",
+    "values": [
+     11682.99,
+     15490.11,
+     19970.37,
+     27556.97
+    ]
+   },
+   {
+    "ministry": "Ministry of Fisheries, Animal Husbandry and Dairying",
+    "values": [
+     0.78,
+     6.5,
+     17.0,
+     504.94
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     79.99,
+     81.88,
+     41.59,
+     75.09
+    ]
+   },
+   {
+    "ministry": "Ministry of Health and Family Welfare",
+    "values": [
+     7947.55,
+     11588.25,
+     9823.28,
+     13057.21
+    ]
+   },
+   {
+    "ministry": "Ministry of Heavy Industries",
+    "values": [
+     342.99,
+     2441.51,
+     1404.42,
+     1417.1
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     1419.48,
+     2775.22,
+     1946.2,
+     1946.37
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     12934.44,
+     46066.77,
+     15345.52,
+     37692.47
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     650.66,
+     585.36,
+     613.88,
+     818.7
+    ]
+   },
+   {
+    "ministry": "Ministry of Jal Shakti",
+    "values": [
+     34141.39,
+     79911.64,
+     26928.36,
+     75041.52
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     0.17,
+     1.15,
+     0.93,
+     0.75
+    ]
+   },
+   {
+    "ministry": "Ministry of Law and Justice",
+    "values": [
+     1134.4,
+     1001.0,
+     805.0,
+     817.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     648.08,
+     1997.29,
+     1076.33,
+     1875.71
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     14.5,
+     14.5,
+     14.5,
+     16.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     953.05,
+     1911.7,
+     1561.18,
+     1993.48
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     12386.23,
+     24507.88,
+     23370.71,
+     29219.63
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     240.0,
+     350.0,
+     270.4,
+     357.86
+    ]
+   },
+   {
+    "ministry": "Ministry of Personnel, Public Grievances and Pensions",
+    "values": [
+     6.0,
+     13.2,
+     11.38,
+     13.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     619.5,
+     817.41,
+     387.88,
+     1198.94
+    ]
+   },
+   {
+    "ministry": "Ministry of Planning",
+    "values": [
+     6.31,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Ports, Shipping and Waterways",
+    "values": [
+     662.75,
+     845.9,
+     712.0,
+     1794.88
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     14936.88,
+     17075.16,
+     17066.71,
+     20732.47
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     8676.24,
+     9601.95,
+     9576.95,
+     10078.66
+    ]
+   },
+   {
+    "ministry": "Ministry of Rural Development",
+    "values": [
+     127123.58,
+     155318.78,
+     126960.27,
+     194129.79
+    ]
+   },
+   {
+    "ministry": "Ministry of Science and Technology",
+    "values": [
+     2019.88,
+     4311.68,
+     4165.86,
+     4284.47
+    ]
+   },
+   {
+    "ministry": "Ministry of Skill Development and Entrepreneurship",
+    "values": [
+     9.0,
+     1544.5,
+     136.53,
+     4303.1
+    ]
+   },
+   {
+    "ministry": "Ministry of Social Justice and Empowerment",
+    "values": [
+     177.45,
+     379.5,
+     265.6,
+     533.6
+    ]
+   },
+   {
+    "ministry": "Department of Space",
+    "values": [
+     96.96,
+     147.35,
+     141.41,
+     136.15
+    ]
+   },
+   {
+    "ministry": "Ministry of Statistics and Programme Implementation",
+    "values": [
+     2618.15,
+     3957.39,
+     3946.62,
+     3960.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     0.92,
+     4.2,
+     4.2,
+     2.6
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     292.89,
+     911.44,
+     772.53,
+     2342.09
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     182.97,
+     2241.09,
+     686.85,
+     2249.59
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     4938.86,
+     7975.79,
+     4538.39,
+     6933.12
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     518.81,
+     792.27,
+     739.36,
+     783.23
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     750.61,
+     776.0,
+     600.43,
+     1190.0
+    ]
+   }
+  ],
+  "2019-20": [
+   {
+    "ministry": "Ministry of Agriculture and Farmers' Welfare",
+    "values": [
+     1092.47,
+     1038.01,
+     1259.51,
+     1411.82
+    ]
+   },
+   {
+    "ministry": "Department of Agriculture, Cooperation and Farmers' Welfare",
+    "values": [
+     234.9,
+     147.87,
+     162.72,
+     188.92
+    ]
+   },
+   {
+    "ministry": "Department of Agricultural Research and Education",
+    "values": [
+     857.57,
+     890.14,
+     1096.79,
+     1222.9
+    ]
+   },
+   {
+    "ministry": "Department of Atomic Energy",
+    "values": [
+     845.05,
+     807.3,
+     807.3,
+     1210.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Chemicals and Fertilisers",
+    "values": [
+     81.76,
+     192.21,
+     92.25,
+     114.15
+    ]
+   },
+   {
+    "ministry": "Department of Chemicals and Petrochemicals",
+    "values": [
+     81.76,
+     140.21,
+     92.25,
+     114.15
+    ]
+   },
+   {
+    "ministry": "Department of Pharmaceuticals",
+    "values": [
+     0.0,
+     52.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     383.33,
+     5472.8,
+     3976.81,
+     1498.1
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     383.33,
+     5472.8,
+     3976.81,
+     1498.1
+    ]
+   },
+   {
+    "ministry": "Ministry of Commerce and Industry",
+    "values": [
+     1162.03,
+     1785.39,
+     1535.77,
+     1288.52
+    ]
+   },
+   {
+    "ministry": "Department of Commerce",
+    "values": [
+     61.65,
+     117.2,
+     114.23,
+     90.25
+    ]
+   },
+   {
+    "ministry": "Ministry of Consumer Affairs, Food and Public Distribution",
+    "values": [
+     29.32,
+     39.82,
+     25.0,
+     21.0
+    ]
+   },
+   {
+    "ministry": "Department of Consumer Affairs",
+    "values": [
+     0.0,
+     14.82,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Department of Food and Public Distribution",
+    "values": [
+     29.32,
+     25.0,
+     25.0,
+     21.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Corporate Affairs",
+    "values": [
+     61.2,
+     65.0,
+     95.81,
+     30.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Corporate Affairs",
+    "values": [
+     61.2,
+     65.0,
+     95.81,
+     30.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     342.65,
+     396.71,
+     454.46,
+     535.41
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     342.65,
+     396.71,
+     454.46,
+     535.41
+    ]
+   },
+   {
+    "ministry": "Ministry of Development  of North Eastern Region",
+    "values": [
+     1048.38,
+     1919.48,
+     1893.37,
+     1980.94
+    ]
+   },
+   {
+    "ministry": "Ministry of Development of North Eastern Region",
+    "values": [
+     1048.38,
+     1919.48,
+     1893.37,
+     1980.94
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     271.78,
+     242.86,
+     228.4,
+     286.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     271.78,
+     242.86,
+     228.4,
+     286.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Electronics and Information Technology",
+    "values": [
+     444.49,
+     325.75,
+     403.88,
+     534.7
+    ]
+   },
+   {
+    "ministry": "Ministry of Electronics and Information Technology",
+    "values": [
+     444.49,
+     325.75,
+     403.88,
+     534.7
+    ]
+   },
+   {
+    "ministry": "Ministry of Environment, Forests and Climate Change",
+    "values": [
+     301.73,
+     303.62,
+     285.11,
+     380.54
+    ]
+   },
+   {
+    "ministry": "Ministry of Environment, Forests and Climate Change",
+    "values": [
+     301.73,
+     303.62,
+     285.11,
+     380.54
+    ]
+   },
+   {
+    "ministry": "Ministry of External Affairs",
+    "values": [
+     320.0,
+     310.0,
+     200.0,
+     251.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Finance",
+    "values": [
+     10050.68,
+     13650.0,
+     16190.69,
+     18700.69
+    ]
+   },
+   {
+    "ministry": "Department of Economic Affairs",
+    "values": [
+     500.58,
+     150.0,
+     190.69,
+     200.69
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     23.22,
+     25.0,
+     69.01,
+     30.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     23.22,
+     25.0,
+     69.01,
+     30.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Health and Family Welfare",
+    "values": [
+     8651.67,
+     8476.02,
+     8345.78,
+     8930.23
+    ]
+   },
+   {
+    "ministry": "Department of Health and Family Welfare",
+    "values": [
+     8354.02,
+     8261.02,
+     8168.94,
+     8745.02
+    ]
+   },
+   {
+    "ministry": "Department of Health Research",
+    "values": [
+     297.65,
+     215.0,
+     176.84,
+     185.21
+    ]
+   },
+   {
+    "ministry": "Ministry of Heavy Industries and Public Enterprises",
+    "values": [
+     415.14,
+     570.38,
+     230.5,
+     428.38
+    ]
+   },
+   {
+    "ministry": "Department of Heavy Industry",
+    "values": [
+     415.14,
+     570.38,
+     230.5,
+     428.38
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     3453.45,
+     2926.58,
+     2560.38,
+     2814.06
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     600.0,
+     566.0,
+     238.0,
+     235.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     17726.41,
+     17344.51,
+     17605.53,
+     17069.21
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     17726.41,
+     17344.51,
+     17605.53,
+     17069.21
+    ]
+   },
+   {
+    "ministry": "Ministry of Human Resource Development",
+    "values": [
+     14271.0,
+     8546.58,
+     8681.74,
+     11301.87
+    ]
+   },
+   {
+    "ministry": "Department of School Education and Literacy",
+    "values": [
+     3910.98,
+     3009.85,
+     3876.86,
+     6374.06
+    ]
+   },
+   {
+    "ministry": "Department of Higher Education",
+    "values": [
+     10360.02,
+     5536.73,
+     4804.88,
+     4927.81
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     219.52,
+     312.37,
+     261.74,
+     399.19
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     219.52,
+     312.37,
+     261.74,
+     399.19
+    ]
+   },
+   {
+    "ministry": "Ministry of Jal Shakti",
+    "values": [
+     2766.71,
+     1508.34,
+     3461.93,
+     3400.46
+    ]
+   },
+   {
+    "ministry": "Department of Drinking Water and Sanitation",
+    "values": [
+     32.0,
+     50.1,
+     10.1,
+     34.1
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     5.0,
+     4.9,
+     0.6,
+     0.2
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     5.0,
+     4.9,
+     0.6,
+     0.2
+    ]
+   },
+   {
+    "ministry": "Ministry of Law and Justice",
+    "values": [
+     635.21,
+     621.15,
+     659.15,
+     721.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     335.06,
+     901.3,
+     546.88,
+     644.77
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     335.06,
+     901.3,
+     546.88,
+     644.77
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     3.5,
+     3.62,
+     3.22,
+     3.62
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     3.5,
+     3.62,
+     3.22,
+     3.62
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     1198.56,
+     1295.76,
+     1297.76,
+     1461.17
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     1198.56,
+     1295.76,
+     1297.76,
+     1461.17
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     2505.18,
+     3650.1,
+     3570.71,
+     3685.9
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     2505.18,
+     3650.1,
+     3570.71,
+     3685.9
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     79.17,
+     145.87,
+     92.92,
+     124.77
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     79.17,
+     145.87,
+     92.92,
+     124.77
+    ]
+   },
+   {
+    "ministry": "Ministry of Personnel, Public Grievances and Pensions",
+    "values": [
+     5.93,
+     3.21,
+     3.01,
+     3.51
+    ]
+   },
+   {
+    "ministry": "Ministry of Personnel, Public Grievances and Pensions",
+    "values": [
+     5.93,
+     3.21,
+     3.01,
+     3.51
+    ]
+   },
+   {
+    "ministry": "Department of Personnel and Training",
+    "values": [
+     0.0,
+     0.2,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     401.0,
+     1708.0,
+     1230.62,
+     1585.93
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     401.0,
+     1708.0,
+     1230.62,
+     1585.93
+    ]
+   },
+   {
+    "ministry": "Ministry of Planning",
+    "values": [
+     1.5,
+     1.5,
+     0.0,
+     0.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Planning",
+    "values": [
+     1.5,
+     1.5,
+     0.0,
+     0.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     10595.39,
+     7711.15,
+     10934.54,
+     9849.93
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     10595.39,
+     7711.15,
+     10934.54,
+     9849.93
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     6412.11,
+     8115.42,
+     7067.42,
+     7376.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     6412.11,
+     8115.42,
+     7067.42,
+     7376.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Rural Development",
+    "values": [
+     93921.76,
+     92488.74,
+     93970.83,
+     94067.11
+    ]
+   },
+   {
+    "ministry": "Department of Rural Development",
+    "values": [
+     93921.76,
+     92486.7,
+     93970.79,
+     94065.07
+    ]
+   },
+   {
+    "ministry": "Department of Land Resources",
+    "values": [
+     0.0,
+     2.04,
+     0.04,
+     2.04
+    ]
+   },
+   {
+    "ministry": "Ministry of Science and Technology",
+    "values": [
+     2426.95,
+     2636.07,
+     2521.64,
+     2994.62
+    ]
+   },
+   {
+    "ministry": "Department of Science and Technology",
+    "values": [
+     1213.12,
+     1326.14,
+     1259.74,
+     1673.49
+    ]
+   },
+   {
+    "ministry": "Department of Biotechnology",
+    "values": [
+     649.76,
+     701.98,
+     701.98,
+     686.07
+    ]
+   },
+   {
+    "ministry": "Department of Scientific and Industrial Research",
+    "values": [
+     564.07,
+     607.95,
+     559.92,
+     635.06
+    ]
+   },
+   {
+    "ministry": "Ministry of Shipping",
+    "values": [
+     765.77,
+     833.32,
+     1154.94,
+     1027.77
+    ]
+   },
+   {
+    "ministry": "Ministry of Shipping",
+    "values": [
+     765.77,
+     833.32,
+     1154.94,
+     1027.77
+    ]
+   },
+   {
+    "ministry": "Ministry of Skill Development and Entrepreneurship",
+    "values": [
+     90.87,
+     171.24,
+     70.3,
+     52.92
+    ]
+   },
+   {
+    "ministry": "Ministry of Skill Development and Entrepreneurship",
+    "values": [
+     90.87,
+     171.24,
+     70.3,
+     52.92
+    ]
+   },
+   {
+    "ministry": "Ministry of Social Justice and Empowerment",
+    "values": [
+     164.85,
+     232.74,
+     122.04,
+     205.01
+    ]
+   },
+   {
+    "ministry": "Department of Social Justice and Empowerment",
+    "values": [
+     132.83,
+     214.45,
+     76.0,
+     140.76
+    ]
+   },
+   {
+    "ministry": "Department of Empowerment of Persons with Disabilities",
+    "values": [
+     32.02,
+     18.29,
+     46.04,
+     64.25
+    ]
+   },
+   {
+    "ministry": "Department of Space",
+    "values": [
+     170.5,
+     173.0,
+     234.8,
+     160.65
+    ]
+   },
+   {
+    "ministry": "Ministry of Statistics and Programme Implementation",
+    "values": [
+     3540.71,
+     3997.49,
+     3997.49,
+     3998.42
+    ]
+   },
+   {
+    "ministry": "Ministry of Statistics and Programme Implementation",
+    "values": [
+     3540.71,
+     3997.49,
+     3997.49,
+     3998.42
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     0.0,
+     11.0,
+     116.75,
+     201.04
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     0.0,
+     11.0,
+     116.75,
+     201.04
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     41.23,
+     246.54,
+     210.91,
+     336.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     41.23,
+     246.54,
+     210.91,
+     336.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     0.0,
+     138.55,
+     135.0,
+     1399.39
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     0.0,
+     138.55,
+     135.0,
+     1399.39
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     2387.88,
+     2724.5,
+     2749.5,
+     2975.81
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     2387.88,
+     2724.5,
+     2749.5,
+     2975.81
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     581.13,
+     520.77,
+     282.57,
+     1006.58
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     581.13,
+     520.77,
+     282.57,
+     1006.58
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     373.93,
+     333.03,
+     263.16,
+     366.65
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     373.93,
+     333.03,
+     263.16,
+     366.65
+    ]
+   }
+  ],
+  "2020-21": [
+   {
+    "ministry": "Ministry of Agriculture and Farmers' Welfare",
+    "values": [
+     1252.19,
+     1411.82,
+     1208.29,
+     1370.93
+    ]
+   },
+   {
+    "ministry": "Department of Agriculture, Cooperation and Farmers' Welfare",
+    "values": [
+     157.87,
+     188.92,
+     172.17,
+     185.95
+    ]
+   },
+   {
+    "ministry": "Department of Agricultural Research and Education",
+    "values": [
+     1094.32,
+     1222.9,
+     1036.12,
+     1184.98
+    ]
+   },
+   {
+    "ministry": "Department of Atomic Energy",
+    "values": [
+     989.77,
+     1210.0,
+     1145.0,
+     1448.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Chemicals and Fertilisers",
+    "values": [
+     92.72,
+     114.15,
+     115.65,
+     156.54
+    ]
+   },
+   {
+    "ministry": "Department of Chemicals and Petrochemicals",
+    "values": [
+     92.72,
+     114.15,
+     115.65,
+     156.54
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     3898.49,
+     1498.1,
+     658.37,
+     1068.71
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     3898.49,
+     1498.1,
+     658.37,
+     1068.71
+    ]
+   },
+   {
+    "ministry": "Ministry of Commerce and Industry",
+    "values": [
+     1469.53,
+     1288.51,
+     1305.49,
+     1793.74
+    ]
+   },
+   {
+    "ministry": "Department of Commerce",
+    "values": [
+     108.83,
+     90.24,
+     180.23,
+     276.81
+    ]
+   },
+   {
+    "ministry": "Ministry of Consumer Affairs, Food and Public Distribution",
+    "values": [
+     34.91,
+     21.0,
+     24.34,
+     18.05
+    ]
+   },
+   {
+    "ministry": "Department of Consumer Affairs",
+    "values": [
+     11.61,
+     0.0,
+     8.34,
+     8.05
+    ]
+   },
+   {
+    "ministry": "Department of Food and Public Distribution",
+    "values": [
+     23.3,
+     21.0,
+     16.0,
+     10.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Corporate Affairs",
+    "values": [
+     95.81,
+     30.0,
+     10.99,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Corporate Affairs",
+    "values": [
+     95.81,
+     30.0,
+     10.99,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     348.54,
+     535.41,
+     276.08,
+     447.56
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     348.54,
+     535.41,
+     276.08,
+     447.56
+    ]
+   },
+   {
+    "ministry": "Ministry of Development  of North Eastern Region",
+    "values": [
+     1526.35,
+     1980.94,
+     1779.91,
+     2051.38
+    ]
+   },
+   {
+    "ministry": "Ministry of Development of North Eastern Region",
+    "values": [
+     1526.35,
+     1980.94,
+     1779.91,
+     2051.38
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     228.17,
+     286.5,
+     197.7,
+     225.01
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     228.17,
+     286.5,
+     197.7,
+     225.01
+    ]
+   },
+   {
+    "ministry": "Ministry of Electronics and Information Technology",
+    "values": [
+     402.51,
+     534.7,
+     284.04,
+     311.25
+    ]
+   },
+   {
+    "ministry": "Ministry of Electronics and Information Technology",
+    "values": [
+     402.51,
+     534.7,
+     284.04,
+     311.25
+    ]
+   },
+   {
+    "ministry": "Ministry of Environment, Forests and Climate Change",
+    "values": [
+     280.52,
+     380.54,
+     353.51,
+     173.89
+    ]
+   },
+   {
+    "ministry": "Ministry of Environment, Forests and Climate Change",
+    "values": [
+     280.52,
+     380.54,
+     353.51,
+     173.89
+    ]
+   },
+   {
+    "ministry": "Ministry of External Affairs",
+    "values": [
+     198.67,
+     251.0,
+     251.0,
+     250.0
+    ]
+   },
+   {
+    "ministry": "Ministry of External Affairs",
+    "values": [
+     198.67,
+     251.0,
+     251.0,
+     250.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Finance",
+    "values": [
+     7618.15,
+     18700.69,
+     6200.69,
+     18210.69
+    ]
+   },
+   {
+    "ministry": "Department of Economic Affairs",
+    "values": [
+     124.07,
+     200.69,
+     200.69,
+     210.69
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     68.2,
+     30.0,
+     75.5,
+     60.89
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     68.2,
+     30.0,
+     75.5,
+     60.89
+    ]
+   },
+   {
+    "ministry": "Ministry of Health and Family Welfare",
+    "values": [
+     8109.16,
+     8930.23,
+     8996.38,
+     10267.14
+    ]
+   },
+   {
+    "ministry": "Department of Health and Family Welfare",
+    "values": [
+     7932.32,
+     8745.02,
+     8813.17,
+     10076.92
+    ]
+   },
+   {
+    "ministry": "Department of Health Research",
+    "values": [
+     176.84,
+     185.21,
+     183.21,
+     190.22
+    ]
+   },
+   {
+    "ministry": "Ministry of Heavy Industries and Public Enterprises",
+    "values": [
+     437.42,
+     428.38,
+     785.75,
+     713.55
+    ]
+   },
+   {
+    "ministry": "Department of Heavy Industry",
+    "values": [
+     437.42,
+     428.38,
+     785.75,
+     713.55
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     2373.03,
+     2814.06,
+     2882.31,
+     2864.74
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     238.0,
+     235.0,
+     235.0,
+     235.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     17550.3,
+     17069.21,
+     13271.11,
+     15410.61
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     17550.3,
+     17069.21,
+     13271.11,
+     15410.61
+    ]
+   },
+   {
+    "ministry": "Ministry of Human Resource Development",
+    "values": [
+     8333.99,
+     11301.87,
+     11266.73,
+     9262.75
+    ]
+   },
+   {
+    "ministry": "Department of School Education and Literacy",
+    "values": [
+     3765.56,
+     6374.06,
+     6377.57,
+     6386.05
+    ]
+   },
+   {
+    "ministry": "Department of Higher Education",
+    "values": [
+     4568.43,
+     4927.81,
+     4889.16,
+     2876.7
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     247.42,
+     399.19,
+     234.14,
+     336.44
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     247.42,
+     399.19,
+     234.14,
+     336.44
+    ]
+   },
+   {
+    "ministry": "Ministry of Jal Shakti",
+    "values": [
+     3395.67,
+     3400.46,
+     2931.28,
+     3440.89
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     0.6,
+     0.2,
+     0.2,
+     2.72
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     0.6,
+     0.2,
+     0.2,
+     2.72
+    ]
+   },
+   {
+    "ministry": "Ministry of Law and Justice",
+    "values": [
+     649.84,
+     721.0,
+     991.0,
+     763.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     497.73,
+     644.77,
+     731.16,
+     1306.95
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     497.73,
+     644.77,
+     731.16,
+     1306.95
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     3.22,
+     3.62,
+     3.22,
+     4.69
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     3.22,
+     3.62,
+     3.22,
+     4.69
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     1154.4,
+     1461.17,
+     1576.03,
+     1585.01
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     1154.4,
+     1461.17,
+     1576.03,
+     1585.01
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     3065.79,
+     3685.9,
+     2399.76,
+     3996.51
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     3065.79,
+     3685.9,
+     2399.76,
+     3996.51
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     92.9,
+     124.77,
+     104.68,
+     136.35
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     92.9,
+     124.77,
+     104.68,
+     136.35
+    ]
+   },
+   {
+    "ministry": "Ministry of Personnel, Public Grievances and Pensions",
+    "values": [
+     3.01,
+     3.51,
+     3.51,
+     3.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Personnel, Public Grievances and Pensions",
+    "values": [
+     3.01,
+     3.51,
+     3.51,
+     3.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     1230.6,
+     1585.93,
+     1574.42,
+     814.85
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     1230.6,
+     1585.93,
+     1574.42,
+     814.85
+    ]
+   },
+   {
+    "ministry": "Ministry of Planning",
+    "values": [
+     0.0,
+     0.5,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Planning",
+    "values": [
+     0.0,
+     0.5,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     11204.3,
+     9849.93,
+     9945.3,
+     9760.97
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     11204.3,
+     9849.93,
+     9945.3,
+     9760.97
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     6827.01,
+     7376.0,
+     7354.18,
+     6725.35
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     6827.01,
+     7376.0,
+     7354.18,
+     6725.35
+    ]
+   },
+   {
+    "ministry": "Ministry of Rural Development",
+    "values": [
+     95119.23,
+     94067.11,
+     99612.0,
+     96578.78
+    ]
+   },
+   {
+    "ministry": "Department of Rural Development",
+    "values": [
+     95119.23,
+     94065.07,
+     99611.95,
+     96576.74
+    ]
+   },
+   {
+    "ministry": "Department of Land Resources",
+    "values": [
+     0.0,
+     2.04,
+     0.05,
+     2.04
+    ]
+   },
+   {
+    "ministry": "Ministry of Science and Technology",
+    "values": [
+     2533.09,
+     2994.62,
+     2806.04,
+     3414.44
+    ]
+   },
+   {
+    "ministry": "Department of Science and Technology",
+    "values": [
+     1248.93,
+     1673.49,
+     1544.52,
+     1829.81
+    ]
+   },
+   {
+    "ministry": "Department of Biotechnology",
+    "values": [
+     724.27,
+     686.07,
+     683.19,
+     923.17
+    ]
+   },
+   {
+    "ministry": "Department of Scientific and Industrial Research",
+    "values": [
+     559.89,
+     635.06,
+     578.33,
+     661.46
+    ]
+   },
+   {
+    "ministry": "Ministry of Shipping",
+    "values": [
+     1113.73,
+     1027.77,
+     666.78,
+     836.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Shipping",
+    "values": [
+     1113.73,
+     1027.77,
+     666.78,
+     836.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Skill Development and Entrepreneurship",
+    "values": [
+     0.0,
+     52.92,
+     26.17,
+     37.91
+    ]
+   },
+   {
+    "ministry": "Ministry of Skill Development and Entrepreneurship",
+    "values": [
+     0.0,
+     52.92,
+     26.17,
+     37.91
+    ]
+   },
+   {
+    "ministry": "Ministry of Social Justice and Empowerment",
+    "values": [
+     136.12,
+     205.01,
+     122.25,
+     209.8
+    ]
+   },
+   {
+    "ministry": "Department of Social Justice and Empowerment",
+    "values": [
+     90.23,
+     140.76,
+     58.0,
+     80.0
+    ]
+   },
+   {
+    "ministry": "Department of Empowerment of Persons with Disabilities",
+    "values": [
+     45.89,
+     64.25,
+     64.25,
+     129.8
+    ]
+   },
+   {
+    "ministry": "Department of Space",
+    "values": [
+     231.83,
+     160.65,
+     155.6,
+     152.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Statistics and Programme Implementation",
+    "values": [
+     3990.21,
+     3998.42,
+     3998.42,
+     3998.04
+    ]
+   },
+   {
+    "ministry": "Ministry of Statistics and Programme Implementation",
+    "values": [
+     3990.21,
+     3998.42,
+     3998.42,
+     3998.04
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     116.75,
+     201.04,
+     152.83,
+     55.24
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     116.75,
+     201.04,
+     152.83,
+     55.24
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     162.26,
+     336.5,
+     396.23,
+     554.18
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     162.26,
+     336.5,
+     396.23,
+     554.18
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     1368.57,
+     1399.39,
+     795.31,
+     1536.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     1368.57,
+     1399.39,
+     795.31,
+     1536.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     2749.49,
+     2975.81,
+     2666.24,
+     2362.13
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     2749.49,
+     2975.81,
+     2666.24,
+     2362.13
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     124.39,
+     1006.58,
+     511.44,
+     645.84
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     124.39,
+     1006.58,
+     511.44,
+     645.84,
+     80.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     315.97,
+     366.65,
+     459.13,
+     596.67
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     315.97,
+     366.65,
+     459.13,
+     596.67
+    ]
+   }
+  ],
+  "2021-22": [
+   {
+    "ministry": "Ministry of Agriculture and Farmers' Welfare",
+    "values": [
+     1202.23,
+     1370.93,
+     951.06,
+     1193.43
+    ]
+   },
+   {
+    "ministry": "Department of Agriculture, Cooperation and Farmers' Welfare",
+    "values": [
+     152.05,
+     185.95,
+     155.1,
+     139.02
+    ]
+   },
+   {
+    "ministry": "Department of Agricultural Research and Education",
+    "values": [
+     1050.18,
+     1184.98,
+     795.96,
+     1054.41
+    ]
+   },
+   {
+    "ministry": "Department of Atomic Energy",
+    "values": [
+     1225.48,
+     1448.0,
+     1025.4,
+     1446.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Chemicals and Fertilisers",
+    "values": [
+     116.15,
+     156.54,
+     123.65,
+     177.1
+    ]
+   },
+   {
+    "ministry": "Department of Chemicals and Petrochemicals",
+    "values": [
+     116.15,
+     156.54,
+     123.65,
+     177.1
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     693.81,
+     1068.71,
+     1473.26,
+     545.3
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     693.81,
+     1068.71,
+     1473.26,
+     545.3
+    ]
+   },
+   {
+    "ministry": "Ministry of Commerce and Industry",
+    "values": [
+     1190.69,
+     1793.74,
+     2862.0,
+     2389.76
+    ]
+   },
+   {
+    "ministry": "Department of Commerce",
+    "values": [
+     103.85,
+     276.81,
+     152.91,
+     167.91
+    ]
+   },
+   {
+    "ministry": "Ministry of Consumer Affairs, Food and Public Distribution",
+    "values": [
+     21.99,
+     18.05,
+     10.61,
+     17.59
+    ]
+   },
+   {
+    "ministry": "Department of Consumer Affairs",
+    "values": [
+     8.41,
+     8.05,
+     6.61,
+     12.8
+    ]
+   },
+   {
+    "ministry": "Department of Food and Public Distribution",
+    "values": [
+     13.58,
+     10.0,
+     4.0,
+     4.79
+    ]
+   },
+   {
+    "ministry": "Ministry of Corporate Affairs",
+    "values": [
+     10.99,
+     0.0,
+     12.19,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Corporate Affairs",
+    "values": [
+     10.99,
+     0.0,
+     12.19,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     265.61,
+     447.56,
+     263.19,
+     330.4
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     265.61,
+     447.56,
+     263.19,
+     330.4
+    ]
+   },
+   {
+    "ministry": "Ministry of Development  of North Eastern Region",
+    "values": [
+     1792.54,
+     2051.38,
+     1345.42,
+     1886.98
+    ]
+   },
+   {
+    "ministry": "Ministry of Development of North Eastern Region",
+    "values": [
+     1792.54,
+     2051.38,
+     1345.42,
+     1886.98
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     197.03,
+     225.01,
+     19.4,
+     154.65
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     197.03,
+     225.01,
+     19.4,
+     154.65
+    ]
+   },
+   {
+    "ministry": "Ministry of Education",
+    "values": [
+     8886.92,
+     9262.75,
+     6862.15,
+     13563.36
+    ]
+   },
+   {
+    "ministry": "Department of School Education and Literacy",
+    "values": [
+     4166.65,
+     6386.05,
+     2831.5,
+     6027.94
+    ]
+   },
+   {
+    "ministry": "Department of Higher Education",
+    "values": [
+     4720.27,
+     2876.7,
+     4030.65,
+     7535.42
+    ]
+   },
+   {
+    "ministry": "Ministry of Electronics and Information Technology",
+    "values": [
+     284.04,
+     311.25,
+     206.25,
+     502.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Electronics and Information Technology",
+    "values": [
+     284.04,
+     311.25,
+     206.25,
+     502.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Environment, Forests and Climate Change",
+    "values": [
+     334.46,
+     173.89,
+     89.66,
+     110.18
+    ]
+   },
+   {
+    "ministry": "Ministry of Environment, Forests and Climate Change",
+    "values": [
+     334.46,
+     173.89,
+     89.66,
+     110.18
+    ]
+   },
+   {
+    "ministry": "Ministry of External Affairs",
+    "values": [
+     251.0,
+     250.0,
+     87.37,
+     240.0
+    ]
+   },
+   {
+    "ministry": "Ministry of External Affairs",
+    "values": [
+     251.0,
+     250.0,
+     87.37,
+     240.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Finance",
+    "values": [
+     4337.43,
+     18210.69,
+     16550.0,
+     27240.0
+    ]
+   },
+   {
+    "ministry": "Department of Economic Affairs",
+    "values": [
+     11.85,
+     210.69,
+     50.0,
+     240.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     75.5,
+     60.89,
+     14.0,
+     16.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     75.5,
+     60.89,
+     14.0,
+     16.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Health and Family Welfare",
+    "values": [
+     7445.41,
+     10267.14,
+     9542.98,
+     9725.13
+    ]
+   },
+   {
+    "ministry": "Department of Health and Family Welfare",
+    "values": [
+     7292.19,
+     10076.92,
+     9260.76,
+     9569.13
+    ]
+   },
+   {
+    "ministry": "Department of Health Research",
+    "values": [
+     153.22,
+     190.22,
+     282.22,
+     156.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Heavy Industries and Public Enterprises",
+    "values": [
+     785.75,
+     713.55,
+     227.99,
+     657.4
+    ]
+   },
+   {
+    "ministry": "Department of Heavy Industry",
+    "values": [
+     785.75,
+     713.55,
+     227.99,
+     657.4
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     2701.07,
+     2864.74,
+     659.28,
+     2252.74
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     0.0,
+     235.0,
+     50.0,
+     270.01
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     13272.85,
+     15410.61,
+     19756.89,
+     16413.01
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     13272.85,
+     15410.61,
+     19756.89,
+     16413.01
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     190.85,
+     336.44,
+     142.87,
+     120.21
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     190.85,
+     336.44,
+     142.87,
+     120.21
+    ]
+   },
+   {
+    "ministry": "Ministry of Jal Shakti",
+    "values": [
+     2982.86,
+     3440.89,
+     2569.56,
+     2954.72
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     0.5,
+     2.72,
+     2.72,
+     3.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     0.5,
+     2.72,
+     2.72,
+     3.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Law and Justice",
+    "values": [
+     0.0,
+     763.0,
+     600.0,
+     785.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     733.6,
+     1306.95,
+     715.35,
+     980.14
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     733.6,
+     1306.95,
+     715.35,
+     980.14
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     3.22,
+     4.69,
+     4.69,
+     6.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     3.22,
+     4.69,
+     4.69,
+     6.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     1692.94,
+     1585.01,
+     956.39,
+     1430.56
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     1692.94,
+     1585.01,
+     956.39,
+     1430.56
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     2100.26,
+     3996.51,
+     2028.23,
+     4252.68
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     2100.26,
+     3996.51,
+     2028.23,
+     4252.68
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     104.68,
+     136.35,
+     107.15,
+     190.15
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     104.68,
+     136.35,
+     107.15,
+     190.15
+    ]
+   },
+   {
+    "ministry": "Ministry of Personnel, Public Grievances and Pensions",
+    "values": [
+     3.51,
+     3.5,
+     8.5,
+     18.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Personnel, Public Grievances and Pensions",
+    "values": [
+     3.51,
+     3.5,
+     8.5,
+     18.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     1574.99,
+     814.85,
+     773.56,
+     427.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     1574.99,
+     814.85,
+     773.56,
+     427.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Ports, Shipping and Waterways",
+    "values": [
+     637.38,
+     836.0,
+     563.81,
+     770.8
+    ]
+   },
+   {
+    "ministry": "Ministry of Ports, Shipping and Waterways",
+    "values": [
+     637.38,
+     836.0,
+     563.81,
+     770.8
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     10080.01,
+     9760.97,
+     6446.17,
+     8627.57
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     10080.01,
+     9760.97,
+     6446.17,
+     8627.57
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     6875.74,
+     6725.35,
+     6583.19,
+     6719.13
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     6875.74,
+     6725.35,
+     6583.19,
+     6719.13
+    ]
+   },
+   {
+    "ministry": "Ministry of Rural Development",
+    "values": [
+     101716.32,
+     96578.78,
+     140715.96,
+     103984.12
+    ]
+   },
+   {
+    "ministry": "Department of Rural Development",
+    "values": [
+     101716.32,
+     96576.74,
+     140713.92,
+     103982.05
+    ]
+   },
+   {
+    "ministry": "Department of Land Resources",
+    "values": [
+     0.0,
+     2.04,
+     2.04,
+     2.07
+    ]
+   },
+   {
+    "ministry": "Ministry of Science and Technology",
+    "values": [
+     2725.38,
+     3414.44,
+     1452.91,
+     2702.25
+    ]
+   },
+   {
+    "ministry": "Department of Science and Technology",
+    "values": [
+     1547.47,
+     1829.81,
+     1146.42,
+     1635.0
+    ]
+   },
+   {
+    "ministry": "Department of Biotechnology",
+    "values": [
+     600.9,
+     923.17,
+     0.0,
+     633.25
+    ]
+   },
+   {
+    "ministry": "Department of Scientific and Industrial Research",
+    "values": [
+     577.01,
+     661.46,
+     306.49,
+     434.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Skill Development and Entrepreneurship",
+    "values": [
+     57.34,
+     37.91,
+     36.92,
+     30.62
+    ]
+   },
+   {
+    "ministry": "Ministry of Skill Development and Entrepreneurship",
+    "values": [
+     57.34,
+     37.91,
+     36.92,
+     30.62
+    ]
+   },
+   {
+    "ministry": "Ministry of Social Justice and Empowerment",
+    "values": [
+     101.92,
+     209.8,
+     133.9,
+     182.71
+    ]
+   },
+   {
+    "ministry": "Department of Social Justice and Empowerment",
+    "values": [
+     49.29,
+     80.0,
+     65.0,
+     60.0
+    ]
+   },
+   {
+    "ministry": "Department of Empowerment of Persons with Disabilities",
+    "values": [
+     52.63,
+     129.8,
+     68.9,
+     122.71
+    ]
+   },
+   {
+    "ministry": "Department of Space",
+    "values": [
+     166.6,
+     152.0,
+     114.62,
+     139.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Statistics and Programme Implementation",
+    "values": [
+     3675.05,
+     3998.04,
+     12.6,
+     52.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Statistics and Programme Implementation",
+    "values": [
+     3675.05,
+     3998.04,
+     12.6,
+     52.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     152.13,
+     55.24,
+     47.44,
+     3.2
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     152.13,
+     55.24,
+     47.44,
+     3.2
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     311.32,
+     554.18,
+     320.17,
+     448.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     311.32,
+     554.18,
+     320.17,
+     448.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     751.15,
+     1536.5,
+     812.5,
+     905.46
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     751.15,
+     1536.5,
+     812.5,
+     905.46
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     2741.36,
+     2362.13,
+     1832.63,
+     2490.57
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     2741.36,
+     2362.13,
+     1832.63,
+     2490.57
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     293.09,
+     645.84,
+     194.65,
+     430.75
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     293.09,
+     645.84,
+     194.65,
+     430.75
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     454.7,
+     596.67,
+     221.87,
+     445.49
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     454.7,
+     596.67,
+     221.87,
+     445.49
+    ]
+   }
+  ],
+  "2022-23": [
+   {
+    "ministry": "Ministry of Agriculture and Farmers Welfare",
+    "values": [
+     854.63,
+     1193.43,
+     1015.14,
+     835.23
+    ]
+   },
+   {
+    "ministry": "Department of Atomic Energy",
+    "values": [
+     1073.83,
+     1446.0,
+     985.0,
+     1269.36
+    ]
+   },
+   {
+    "ministry": "Ministry of  AYUSH",
+    "values": [
+     892.3,
+     1150.33,
+     954.32,
+     896.71
+    ]
+   },
+   {
+    "ministry": "Ministry of Chemicals and Fertilisers",
+    "values": [
+     312.65,
+     177.1,
+     342.06,
+     364.09
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     1472.15,
+     545.3,
+     1280.42,
+     670.73
+    ]
+   },
+   {
+    "ministry": "Ministry of Commerce and Industry",
+    "values": [
+     2835.85,
+     2389.76,
+     1457.08,
+     1861.49
+    ]
+   },
+   {
+    "ministry": "Ministry of Consumer Affairs, Food and Public Distribution",
+    "values": [
+     6.85,
+     17.59,
+     7.08,
+     5.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     245.38,
+     330.4,
+     365.9,
+     351.21
+    ]
+   },
+   {
+    "ministry": "Ministry of Development  of North Eastern Region",
+    "values": [
+     1346.43,
+     1886.98,
+     1862.97,
+     1916.81
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     19.35,
+     154.65,
+     51.2,
+     150.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Education",
+    "values": [
+     7310.21,
+     13563.36,
+     10230.08,
+     14385.7
+    ]
+   },
+   {
+    "ministry": "Ministry of Electronics and Information Technology",
+    "values": [
+     206.25,
+     502.5,
+     512.5,
+     896.35
+    ]
+   },
+   {
+    "ministry": "Ministry of Environment, Forests and Climate Change",
+    "values": [
+     76.62,
+     110.18,
+     85.07,
+     87.34
+    ]
+   },
+   {
+    "ministry": "Ministry of External Affairs",
+    "values": [
+     0.0,
+     240.0,
+     20.0,
+     50.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Finance",
+    "values": [
+     23542.22,
+     27240.0,
+     8347.0,
+     18170.4
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     14.0,
+     16.0,
+     16.5,
+     18.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Health and Family Welfare",
+    "values": [
+     9056.43,
+     9725.13,
+     10922.89,
+     17105.89
+    ]
+   },
+   {
+    "ministry": "Ministry of Heavy Industries",
+    "values": [
+     226.59,
+     657.4,
+     332.26,
+     2110.78
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     679.68,
+     2252.74,
+     1779.5,
+     2237.17
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     12148.95,
+     16413.01,
+     24682.19,
+     37412.96
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     149.0,
+     120.21,
+     65.77,
+     348.99
+    ]
+   },
+   {
+    "ministry": "Ministry of Jal Shakti",
+    "values": [
+     2579.87,
+     2954.72,
+     11710.9,
+     66160.19
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     1.92,
+     3.0,
+     1.0,
+     0.2
+    ]
+   },
+   {
+    "ministry": "Ministry of Law and Justice",
+    "values": [
+     601.35,
+     785.5,
+     784.44,
+     858.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     644.88,
+     980.14,
+     494.82,
+     763.91
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     4.69,
+     6.0,
+     6.0,
+     6.42
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     1078.24,
+     1430.56,
+     1237.31,
+     1670.77
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     1577.48,
+     4252.68,
+     3660.62,
+     5508.49
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     107.15,
+     190.15,
+     210.15,
+     185.11
+    ]
+   },
+   {
+    "ministry": "Ministry of Personnel, Public Grievances and Pensions",
+    "values": [
+     10.5,
+     18.5,
+     13.0,
+     21.01
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     1009.82,
+     427.0,
+     866.09,
+     464.36
+    ]
+   },
+   {
+    "ministry": "Ministry of Ports, Shipping and Waterways",
+    "values": [
+     541.04,
+     770.8,
+     291.89,
+     411.8
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     6043.91,
+     8627.57,
+     8963.36,
+     11045.75
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     6524.5,
+     6719.13,
+     6766.68,
+     8335.38
+    ]
+   },
+   {
+    "ministry": "Ministry of Rural Development",
+    "values": [
+     141046.43,
+     103984.12,
+     127959.86,
+     107023.79
+    ]
+   },
+   {
+    "ministry": "Ministry of Science and Technology",
+    "values": [
+     1838.33,
+     2702.25,
+     2285.55,
+     2828.03
+    ]
+   },
+   {
+    "ministry": "Ministry of Skill Development and Entrepreneurship",
+    "values": [
+     62.25,
+     30.62,
+     100.51,
+     65.42
+    ]
+   },
+   {
+    "ministry": "Ministry of Social Justice and Empowerment",
+    "values": [
+     154.68,
+     182.71,
+     186.0,
+     211.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Statistics and Programme Implementation",
+    "values": [
+     1112.3,
+     52.0,
+     2652.45,
+     3982.17
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     44.26,
+     3.2,
+     3.01,
+     3.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     376.87,
+     448.0,
+     396.44,
+     476.02
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     774.84,
+     905.46,
+     543.93,
+     1631.62
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     1831.17,
+     2490.57,
+     1977.65,
+     3054.98
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     84.22,
+     430.75,
+     468.29,
+     587.32
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     230.45,
+     445.49,
+     648.89,
+     1024.5
+    ]
+   }
+  ],
+  "2023-24": [
+   {
+    "ministry": "Ministry of Agriculture and Farmers Welfare",
+    "values": [
+     955.94,
+     835.23,
+     770.64,
+     971.56
+    ]
+   },
+   {
+    "ministry": "Department of Atomic Energy",
+    "values": [
+     722.58,
+     1269.36,
+     1257.25,
+     1259.5
+    ]
+   },
+   {
+    "ministry": "Ministry of  AYUSH",
+    "values": [
+     914.78,
+     896.71,
+     840.69,
+     1351.4
+    ]
+   },
+   {
+    "ministry": "Ministry of Chemicals and Fertilisers",
+    "values": [
+     347.53,
+     364.09,
+     316.79,
+     398.1
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     1230.01,
+     670.73,
+     1358.82,
+     1045.58
+    ]
+   },
+   {
+    "ministry": "Ministry of Commerce and Industry",
+    "values": [
+     1251.59,
+     1861.49,
+     1737.52,
+     2423.22
+    ]
+   },
+   {
+    "ministry": "Ministry of Consumer Affairs, Food and Public Distribution",
+    "values": [
+     3.41,
+     5.5,
+     3.43,
+     8.87
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     289.7,
+     351.21,
+     378.24,
+     356.2
+    ]
+   },
+   {
+    "ministry": "Ministry of Defence",
+    "values": [
+     110.92,
+     0.0,
+     188.93,
+     242.74
+    ]
+   },
+   {
+    "ministry": "Ministry of Development  of North Eastern Region",
+    "values": [
+     1835.5,
+     1916.81,
+     1772.74,
+     1324.03
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     51.18,
+     150.0,
+     77.23,
+     150.3
+    ]
+   },
+   {
+    "ministry": "Ministry of Education",
+    "values": [
+     7904.94,
+     14385.7,
+     11955.2,
+     15136.44
+    ]
+   },
+   {
+    "ministry": "Ministry of Electronics and Information Technology",
+    "values": [
+     710.13,
+     896.35,
+     606.71,
+     469.9
+    ]
+   },
+   {
+    "ministry": "Ministry of Environment, Forests and Climate Change",
+    "values": [
+     96.86,
+     87.34,
+     45.09,
+     74.68
+    ]
+   },
+   {
+    "ministry": "Ministry of External Affairs",
+    "values": [
+     50.0,
+     50.0,
+     26.3,
+     51.89
+    ]
+   },
+   {
+    "ministry": "Ministry of Finance",
+    "values": [
+     6076.17,
+     18170.4,
+     11405.21,
+     16415.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Fisheries, Animal Husbandry and Dairying",
+    "values": [
+     0.0,
+     0.0,
+     5.0,
+     25.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     16.5,
+     18.0,
+     33.06,
+     0.02
+    ]
+   },
+   {
+    "ministry": "Ministry of Health and Family Welfare",
+    "values": [
+     10198.78,
+     17105.89,
+     11132.8,
+     16013.28
+    ]
+   },
+   {
+    "ministry": "Ministry of Heavy Industries",
+    "values": [
+     328.44,
+     2110.78,
+     1431.5,
+     3425.97
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     1620.42,
+     2237.17,
+     1415.35,
+     1998.9
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     24768.09,
+     37412.96,
+     31056.92,
+     41830.02
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     68.29,
+     348.99,
+     265.32,
+     566.89
+    ]
+   },
+   {
+    "ministry": "Ministry of Jal Shakti",
+    "values": [
+     11069.23,
+     66160.19,
+     57850.01,
+     76804.24
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     0.99,
+     0.2,
+     0.2,
+     1.8
+    ]
+   },
+   {
+    "ministry": "Ministry of Law and Justice",
+    "values": [
+     692.6,
+     858.0,
+     858.0,
+     1061.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     734.88,
+     763.91,
+     541.36,
+     1404.8
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     6.0,
+     6.42,
+     6.42,
+     9.84
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     1261.89,
+     1670.77,
+     494.56,
+     597.0
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     2864.83,
+     5508.49,
+     5218.62,
+     8516.81
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     210.15,
+     185.11,
+     185.11,
+     200.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Personnel, Public Grievances and Pensions",
+    "values": [
+     13.42,
+     21.01,
+     9.01,
+     9.02
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     1814.8,
+     464.36,
+     1981.61,
+     2195.26
+    ]
+   },
+   {
+    "ministry": "Ministry of Ports, Shipping and Waterways",
+    "values": [
+     341.55,
+     411.8,
+     415.5,
+     381.4
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     10878.65,
+     11045.75,
+     8343.3,
+     16051.12
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     6947.05,
+     8335.38,
+     7725.47,
+     8752.95
+    ]
+   },
+   {
+    "ministry": "Ministry of Rural Development",
+    "values": [
+     138074.63,
+     107023.79,
+     152515.72,
+     130524.24
+    ]
+   },
+   {
+    "ministry": "Ministry of Science and Technology",
+    "values": [
+     2363.85,
+     2828.03,
+     2085.26,
+     2603.06
+    ]
+   },
+   {
+    "ministry": "Ministry of Skill Development and Entrepreneurship",
+    "values": [
+     105.09,
+     65.42,
+     60.89,
+     68.8
+    ]
+   },
+   {
+    "ministry": "Ministry of Social Justice and Empowerment",
+    "values": [
+     185.83,
+     211.5,
+     137.9,
+     241.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Statistics and Programme Implementation",
+    "values": [
+     1750.78,
+     3982.17,
+     3982.17,
+     3973.71
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     2.02,
+     3.0,
+     3.0,
+     7.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     342.88,
+     476.02,
+     309.62,
+     833.19
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     542.5,
+     1631.62,
+     916.65,
+     1765.9
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     2003.31,
+     3054.98,
+     2696.41,
+     6840.24
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     31.88,
+     587.32,
+     547.17,
+     582.79
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     700.0,
+     1024.5,
+     571.0,
+     927.92
+    ]
+   }
+  ],
+  "2024-25": [
+   {
+    "ministry": "Ministry of Agriculture and Farmers Welfare",
+    "values": [
+     754.32,
+     971.56,
+     1043.81,
+     1341.25
+    ]
+   },
+   {
+    "ministry": "Department of Atomic Energy",
+    "values": [
+     769.54,
+     1259.5,
+     1010.3,
+     806.25
+    ]
+   },
+   {
+    "ministry": "Ministry of AYUSH",
+    "values": [
+     761.99,
+     1351.4,
+     887.55,
+     1059.31
+    ]
+   },
+   {
+    "ministry": "Ministry of Chemicals and Fertilisers",
+    "values": [
+     342.81,
+     398.1,
+     69.25,
+     164.37
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     1388.8,
+     1045.58,
+     710.94,
+     358.51
+    ]
+   },
+   {
+    "ministry": "Ministry of Commerce and Industry",
+    "values": [
+     380.69,
+     2423.22,
+     611.78,
+     1326.95
+    ]
+   },
+   {
+    "ministry": "Ministry of Consumer Affairs, Food and Public Distribution",
+    "values": [
+     0.23,
+     8.87,
+     3.79,
+     3.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Cooperation",
+    "values": [
+     30.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     301.64,
+     356.2,
+     333.31,
+     284.06
+    ]
+   },
+   {
+    "ministry": "Ministry of Defence",
+    "values": [
+     181.99,
+     242.74,
+     233.12,
+     222.12
+    ]
+   },
+   {
+    "ministry": "Ministry of Development  of North Eastern Region",
+    "values": [
+     608.32,
+     1324.03,
+     1324.02,
+     1404.47
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     56.45,
+     150.3,
+     97.82,
+     43.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Education",
+    "values": [
+     14881.67,
+     15136.44,
+     13969.18,
+     16661.8
+    ]
+   },
+   {
+    "ministry": "Ministry of Electronics and Information Technology",
+    "values": [
+     332.62,
+     469.9,
+     508.98,
+     856.4
+    ]
+   },
+   {
+    "ministry": "Ministry of Environment, Forests and Climate Change",
+    "values": [
+     59.16,
+     74.68,
+     71.37,
+     67.41
+    ]
+   },
+   {
+    "ministry": "Ministry of External Affairs",
+    "values": [
+     21.3,
+     51.89,
+     51.78,
+     52.93
+    ]
+   },
+   {
+    "ministry": "Ministry of Finance",
+    "values": [
+     7002.51,
+     16415.0,
+     8235.23,
+     19740.23
+    ]
+   },
+   {
+    "ministry": "Ministry of Fisheries, Animal Husbandry and Dairying",
+    "values": [
+     5.0,
+     25.0,
+     5.0,
+     8.74
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     33.06,
+     0.02,
+     21.51,
+     35.11
+    ]
+   },
+   {
+    "ministry": "Ministry of Health and Family Welfare",
+    "values": [
+     8234.44,
+     16013.28,
+     9085.69,
+     10083.41
+    ]
+   },
+   {
+    "ministry": "Ministry of Heavy Industries",
+    "values": [
+     1381.18,
+     3425.97,
+     1243.7,
+     1446.61
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     1270.77,
+     1998.9,
+     1780.65,
+     2985.82
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     31829.42,
+     41830.02,
+     33779.96,
+     39254.68
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     160.85,
+     566.89,
+     415.31,
+     547.29
+    ]
+   },
+   {
+    "ministry": "Ministry of Jal Shakti",
+    "values": [
+     55617.65,
+     76804.24,
+     72385.72,
+     78252.85
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     0.2,
+     1.8,
+     1.8,
+     0.9
+    ]
+   },
+   {
+    "ministry": "Ministry of Law and Justice",
+    "values": [
+     858.0,
+     1061.0,
+     1065.51,
+     1001.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     359.87,
+     1404.8,
+     538.31,
+     1641.35
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     6.42,
+     9.84,
+     10.8,
+     14.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     218.67,
+     597.0,
+     550.92,
+     911.36
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     4113.08,
+     8516.81,
+     6924.17,
+     9272.53
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     185.1,
+     200.0,
+     225.0,
+     350.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Personnel, Public Grievances and Pensions",
+    "values": [
+     12.01,
+     9.02,
+     9.5,
+     5.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     1595.63,
+     2195.26,
+     1542.0,
+     1285.42
+    ]
+   },
+   {
+    "ministry": "Ministry of Ports, Shipping and Waterways",
+    "values": [
+     410.43,
+     381.4,
+     436.58,
+     680.73
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     4893.64,
+     16051.12,
+     13107.63,
+     15291.38
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     7494.79,
+     8752.95,
+     8806.01,
+     8734.95
+    ]
+   },
+   {
+    "ministry": "Ministry of Rural Development",
+    "values": [
+     150296.4,
+     130524.24,
+     129142.38,
+     154829.34
+    ]
+   },
+   {
+    "ministry": "Ministry of Science and Technology",
+    "values": [
+     1952.52,
+     2603.06,
+     1990.08,
+     3397.95
+    ]
+   },
+   {
+    "ministry": "Ministry of Skill Development and Entrepreneurship",
+    "values": [
+     55.66,
+     68.8,
+     57.4,
+     684.98
+    ]
+   },
+   {
+    "ministry": "Ministry of Social Justice and Empowerment",
+    "values": [
+     103.63,
+     241.0,
+     235.6,
+     281.75
+    ]
+   },
+   {
+    "ministry": "Department of Space",
+    "values": [
+     47.06,
+     95.29,
+     92.19,
+     105.04
+    ]
+   },
+   {
+    "ministry": "Ministry of Statistics and Programme Implementation",
+    "values": [
+     2588.59,
+     3973.71,
+     2610.97,
+     3969.47
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     3.45,
+     7.0,
+     3.5,
+     4.9
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     274.02,
+     833.19,
+     428.42,
+     806.33
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     371.62,
+     1765.9,
+     1124.1,
+     2083.29
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     2772.74,
+     6840.24,
+     3141.1,
+     6952.62
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     683.25,
+     582.79,
+     537.79,
+     716.1
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     560.79,
+     927.92,
+     728.0,
+     751.0
+    ]
+   }
+  ],
+  "2025-26": [
+   {
+    "ministry": "Ministry of Agriculture and Farmers Welfare",
+    "values": [
+     962.12,
+     1341.25,
+     1572.16,
+     3754.09
+    ]
+   },
+   {
+    "ministry": "Department of Atomic Energy",
+    "values": [
+     908.06,
+     806.25,
+     905.01,
+     964.43
+    ]
+   },
+   {
+    "ministry": "Ministry of AYUSH",
+    "values": [
+     783.9,
+     1059.31,
+     936.0,
+     1061.46
+    ]
+   },
+   {
+    "ministry": "Ministry of Chemicals and Fertilisers",
+    "values": [
+     62.37,
+     164.37,
+     234.0,
+     247.55
+    ]
+   },
+   {
+    "ministry": "Ministry of Civil Aviation",
+    "values": [
+     708.08,
+     358.51,
+     655.64,
+     301.01
+    ]
+   },
+   {
+    "ministry": "Ministry of Coal",
+    "values": [
+     0.0,
+     0.0,
+     0.0,
+     300.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Commerce and Industry",
+    "values": [
+     513.43,
+     1326.95,
+     2219.63,
+     3720.47
+    ]
+   },
+   {
+    "ministry": "Ministry of Corporate Affairs",
+    "values": [
+     0.0,
+     0.0,
+     0.0,
+     0.01
+    ]
+   },
+   {
+    "ministry": "Ministry of Culture",
+    "values": [
+     251.19,
+     284.06,
+     299.77,
+     332.28
+    ]
+   },
+   {
+    "ministry": "Ministry of Defence",
+    "values": [
+     110.73,
+     222.12,
+     183.0,
+     330.2
+    ]
+   },
+   {
+    "ministry": "Ministry of Development of North Eastern Region",
+    "values": [
+     614.58,
+     1404.47,
+     1024.83,
+     1305.1
+    ]
+   },
+   {
+    "ministry": "Ministry of Earth Sciences",
+    "values": [
+     107.64,
+     43.0,
+     234.1,
+     610.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Education",
+    "values": [
+     14682.64,
+     16661.8,
+     15844.44,
+     17126.82
+    ]
+   },
+   {
+    "ministry": "Ministry of External Affairs",
+    "values": [
+     81.87,
+     52.93,
+     51.86,
+     101.94
+    ]
+   },
+   {
+    "ministry": "Ministry of Finance",
+    "values": [
+     6885.38,
+     19740.23,
+     20686.54,
+     15490.11
+    ]
+   },
+   {
+    "ministry": "Ministry of Food Processing Industries",
+    "values": [
+     12.51,
+     35.11,
+     79.99,
+     81.88
+    ]
+   },
+   {
+    "ministry": "Ministry of Health and Family Welfare",
+    "values": [
+     8469.43,
+     10083.41,
+     8735.36,
+     11588.25
+    ]
+   },
+   {
+    "ministry": "Ministry of Heavy Industries",
+    "values": [
+     273.31,
+     1446.61,
+     1420.87,
+     2441.51
+    ]
+   },
+   {
+    "ministry": "Ministry of Home Affairs",
+    "values": [
+     1323.37,
+     2985.82,
+     1502.87,
+     2775.22
+    ]
+   },
+   {
+    "ministry": "Ministry of Housing and Urban Affairs",
+    "values": [
+     33924.87,
+     39254.68,
+     20735.36,
+     46066.77
+    ]
+   },
+   {
+    "ministry": "Ministry of Information and Broadcasting",
+    "values": [
+     275.21,
+     547.29,
+     832.47,
+     585.36
+    ]
+   },
+   {
+    "ministry": "Ministry of Jal Shakti",
+    "values": [
+     72047.23,
+     78252.85,
+     35333.07,
+     79911.64
+    ]
+   },
+   {
+    "ministry": "Ministry of Labour and Employment",
+    "values": [
+     0.48,
+     0.9,
+     0.4,
+     1.15
+    ]
+   },
+   {
+    "ministry": "Ministry of Law and Justice",
+    "values": [
+     1065.47,
+     1001.0,
+     1134.4,
+     1001.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Micro, Small and Medium Enterprises",
+    "values": [
+     410.33,
+     1641.35,
+     979.79,
+     1997.29
+    ]
+   },
+   {
+    "ministry": "Ministry of Mines",
+    "values": [
+     10.8,
+     14.5,
+     14.5,
+     14.5
+    ]
+   },
+   {
+    "ministry": "Ministry of Minority Affairs",
+    "values": [
+     187.88,
+     911.36,
+     903.35,
+     1911.7
+    ]
+   },
+   {
+    "ministry": "Ministry of New and Renewable Energy",
+    "values": [
+     5190.11,
+     9272.53,
+     15134.44,
+     24507.88
+    ]
+   },
+   {
+    "ministry": "Ministry of Panchayati Raj",
+    "values": [
+     225.22,
+     350.0,
+     240.0,
+     350.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Petroleum and Natural Gas",
+    "values": [
+     1209.13,
+     1285.42,
+     730.0,
+     817.41
+    ]
+   },
+   {
+    "ministry": "Ministry of Planning",
+    "values": [
+     0.0,
+     0.0,
+     6.5,
+     0.0
+    ]
+   },
+   {
+    "ministry": "Ministry of Ports, Shipping and Waterways",
+    "values": [
+     408.2,
+     680.73,
+     680.73,
+     845.9
+    ]
+   },
+   {
+    "ministry": "Ministry of Power",
+    "values": [
+     12498.82,
+     15291.38,
+     14775.17,
+     17075.16
+    ]
+   },
+   {
+    "ministry": "Ministry of Road Transport and Highways",
+    "values": [
+     8615.92,
+     8734.95,
+     8734.95,
+     9601.95
+    ]
+   },
+   {
+    "ministry": "Ministry of Rural Development",
+    "values": [
+     121981.61,
+     154829.34,
+     128345.67,
+     155318.78
+    ]
+   },
+   {
+    "ministry": "Ministry of Science and Technology",
+    "values": [
+     1849.62,
+     3397.95,
+     2261.46,
+     4311.68
+    ]
+   },
+   {
+    "ministry": "Ministry of Social Justice and Empowerment",
+    "values": [
+     150.2,
+     281.75,
+     229.33,
+     379.5
+    ]
+   },
+   {
+    "ministry": "Department of Space",
+    "values": [
+     91.79,
+     105.04,
+     98.38,
+     147.35
+    ]
+   },
+   {
+    "ministry": "Ministry of Steel",
+    "values": [
+     1.44,
+     4.9,
+     2.5,
+     4.2
+    ]
+   },
+   {
+    "ministry": "Ministry of Textiles",
+    "values": [
+     272.43,
+     806.33,
+     505.79,
+     911.44
+    ]
+   },
+   {
+    "ministry": "Ministry of Tourism",
+    "values": [
+     544.8,
+     2083.29,
+     555.09,
+     2241.09
+    ]
+   },
+   {
+    "ministry": "Ministry of Tribal Affairs",
+    "values": [
+     3074.25,
+     6952.62,
+     4782.27,
+     7975.79
+    ]
+   },
+   {
+    "ministry": "Ministry of Women and Child Development",
+    "values": [
+     628.41,
+     716.1,
+     668.1,
+     792.27
+    ]
+   },
+   {
+    "ministry": "Ministry of Youth Affairs and Sports",
+    "values": [
+     698.13,
+     751.0,
+     736.0,
+     776.0
+    ]
+   }
+  ]
+ },
+ "note": "9 SAAL KA DATA, 15 SECTORS. 2025-26 mein sabse zyada capital-asset allocation: Unclassified (206,212 cr), Utilities (79,912 cr), Real Estate (46,067 cr), Power (41,962 cr).\n\nSABSE ZYADA BADHOTRI 2024-25 se 2025-26: Agriculture +179.9%, Power +68.9%, Chemicals +50.6%, Defence +48.7%, Real Estate +17.4%. Sabse zyada girawat: Unclassified -0.5%, Oil & Gas -36.4%, Information Technology -100.0%.\n\nSAAF BAAT: yeh capital-asset grants hain, total budget allocation nahi. Sector rotation ka test ab ho sakta hai, par yeh keh kar nahi ki 'budget mein is sector ko zyada mila' - yeh keh kar ki 'capital asset ke liye is sector ko zyada mila'.",
+ "yoy_change_pct": {
+  "Agriculture": 179.9,
+  "Power": 68.9,
+  "Chemicals": 50.6,
+  "Defence": 48.7,
+  "Real Estate": 17.4,
+  "Healthcare": 14.9,
+  "Textiles": 13.0,
+  "Infrastructure": 10.0,
+  "Education": 2.8,
+  "Utilities": 2.1,
+  "Unclassified": -0.5,
+  "Oil & Gas": -36.4,
+  "Information Technology": -100.0
+ }
+}

@@ -195,107 +195,133 @@ def _date_matches(raw, dt):
         first = lines[1].split(",")
         if len(first) < 3:
             return False
-        cell = first[2].strip()
-        # modern format: 11-Dec-2026
-        for fmt in ("%d-%b-%Y", "%Y-%m-%d", "%d-%m-%Y"):
-            try:
-                got = datetime.strptime(cell, fmt).date()
-                return got == dt
-            except ValueError:
-                continue
+        # THE OLD FORMAT PUTS THE DATE IN A DIFFERENT COLUMN. Modern: SYMBOL, SERIES, DATE1 - field
+        # 2. Old (pre-2020): SYMBOL, SERIES, OPEN, HIGH, LOW, CLOSE, LAST, PREVCLOSE, TOTTRDQTY,
+        # TOTTRDVAL, TIMESTAMP - field 10. Reading field 2 there gives a price, which never parses
+        # as a date, so every pre-2020 file was rejected and the price history stopped at 2020.
+        cells = [first[2].strip()]
+        if len(first) > 10:
+            cells.append(first[10].strip())
+        # THE COMPARISON WAS date == datetime, WHICH IS ALWAYS FALSE IN PYTHON. strptime().date()
+        # returns a date; collect_bhavcopy passes a datetime built from datetime(start_year, 1, 1).
+        # So every single file was rejected as "wrong date" - the archive probe reported "kuch nahi"
+        # for all eleven years including the current one, and three full runs collected nothing while
+        # printing no errors at all. The date on the right has to be normalised before comparing.
+        want = dt.date() if hasattr(dt, "date") and callable(getattr(dt, "date")) else dt
+        for cell in cells:
+            for fmt in ("%d-%b-%Y", "%d-%b-%Y", "%Y-%m-%d", "%d-%m-%Y"):
+                try:
+                    got = datetime.strptime(cell, fmt).date()
+                    return got == want
+                except ValueError:
+                    continue
         return False
     except Exception:
         return False
 
 
-def collect_bhavcopy(years=10, use_drive=True):
+def probe_start_year(oldest_year=2016):
     """
-    NSE ka daily bhavcopy, 10 saal ka. Delivery % aur FII/DII nikalta hai.
+    Archive mein data kahan se shuru hota hai, woh dhoondho.
 
-    KYUN YEH SABSE ZAROORI HAI: DII ka net futures position shuffle ko 100% baar harata hai - par
-    woh sirf 2 saal ka data hai. 10 saal se woh ek finding ban jayega, ek observation nahi.
+    KYUN ZAROORI HAI. Default run 2016 se shuru hota tha, par delivery data sirf 2020 se hai. Toh
+    pehle teen saal - 792 weekdays, poore run ka 30% - aise dates par ja rahe the jahan kuch mil hi
+    nahi sakta tha. User ne teen baar chalaya aur har baar lagta tha kuch ho nahi raha.
 
-    DO FILES CHAHIYE:
-      sec_bhavdata_full_YYYYMMDD.zip  -> delivery % (symbol-wise)
-      fut_oi_YYYYMMDD.zip             -> participant-wise OI (FII/DII)
+    Yeh function har saal ki ek tareekh check karti hai aur pehla saal lautati hai jahan asli CSV
+    mili. Probing mein 10-15 second lagte hain aur 30% waqt bachta hai.
+    """
+    print("  archive kahan se shuru hota hai, dhoondh rahe hain...")
+    for yr in range(oldest_year, datetime.now().year + 1):
+        # February ka ek weekday - February mein budget hota hai, market khula rehta hai
+        probe = datetime(yr, 2, 12)
+        while probe.weekday() >= 5:
+            probe += timedelta(days=1)
+        r = fetch_bhavcopy(probe)
+        if r:
+            print(f"  data {yr} se milta hai")
+            return yr
+        print(f"  {yr}: kuch nahi")
+        time.sleep(0.3)
+    return datetime.now().year
+
+
+def collect_bhavcopy(years=10, use_drive=True, auto_probe=True, start_year=None):
+    """
+    NSE ka daily bhavcopy. Delivery % 2020 se, price 2016 se.
+
+    DO CHEEZEIN JO PEHLE GALAT THI, aur dono ne ise "kaam nahi kar raha" jaisa dikhaya:
+
+    1. IT STARTED IN 2016 AND SPENT 30% OF THE RUN ON DEAD YEARS. Delivery only exists from 2020,
+       so 792 weekdays were requests that could never succeed. The collector now probes each year
+       first and starts where data actually exists - about 15 seconds of probing to save 16 minutes.
+
+    2. IT PRINTED ALMOST NOTHING WHILE RUNNING. The old code printed every 50 attempts, which is
+       roughly once a minute, and nothing at all for the first minute. On a phone that looks like a
+       hang. It now prints a line every 10 attempts with a running count and an ETA.
     """
     root = drive_ready() if use_drive else _LOCAL_ROOT
     out_dir = os.path.join(root, "bhavcopy")
     os.makedirs(out_dir, exist_ok=True)
 
+    if start_year is None:
+        start_year = probe_start_year() if auto_probe else datetime.now().year - years
+    start = datetime(start_year, 1, 1)
     end = datetime.now()
-    start = end - timedelta(days=365 * years)
-    print(f"\n{start.date()} se {end.date()} tak ({years} saal)")
-    print("(weekends aur holidays skip honge)\n")
+
+    weekdays = sum(1 for i in range((end - start).days)
+                   if (start + timedelta(days=i)).weekday() < 5)
+    est_min = weekdays * 1.2 / 60
+    print(f"\n{start.date()} se {end.date()} tak")
+    print(f"  {weekdays} weekdays, roughly {est_min:.0f} minutes")
+    print("  progress har 10 din par dikhega\n")
 
     got = 0
     tried = 0
     rows_total = 0
+    t0 = time.time()
     dt = start
     while dt <= end:
         if dt.weekday() < 5:
-            # NSE DDMMYYYY USE KARTA HAI, YYYYMMDD NAHI. Pehla version YYYYMMDD bhej raha tha aur
-            # har request 404 aa rahi thi - 3,534 bytes ka error page, jo asli file jaisa lagta hai
-            # agar size check na karo. 11122026 (11 Dec 2026) 200 deta hai aur 404 KB ka asli file
-            # deta hai, delivery columns ke saath.
-            ymd = dt.strftime("%d%m%Y")
-            # ek din ke dono file ek hi call mein
             sec = fetch_bhavcopy(dt)
             if sec:
                 got += 1
-                path = os.path.join(out_dir, f"sec_{ymd}.csv")
+                path = os.path.join(out_dir, f"sec_{dt.strftime('%Y%m%d')}.csv")
                 if not os.path.exists(path):
                     with open(path, "wb") as f:
                         f.write(sec)
                 rows_total += sec.count(b"\n")
-                if tried % 50 == 0 or got <= 3:
-                    print(f"  {dt.date()}: mila ({len(sec)//1024} KB)")
-            else:
-                if tried % 100 == 0 and tried > 0:
-                    print(f"  {dt.date()}: nahi mila (ab tak {got} din)")
             tried += 1
-            # NSE rate limit - dheere chalo
+            if tried % 10 == 0:
+                el = time.time() - t0
+                rate = tried / el if el > 0 else 0
+                left = (weekdays - tried) / rate / 60 if rate > 0 else 0
+                print(f"  {dt.date()} · {got} mile / {tried} try · ~{left:.0f} min bache")
             time.sleep(0.35)
         dt += timedelta(days=1)
 
-    print(f"\n{got} of {tried} din ka bhavcopy mila")
+    print(f"\n{got} of {tried} din ka bhavcopy mila ({100*got/max(tried,1):.0f}%)")
 
     if got == 0:
         print("\n" + "=" * 70)
         print("NSE SE KUCH NAHI MILA")
         print("=" * 70)
         print()
-        print("NSE archives Colab se bhi block kar sakte hain. Teen alternate:")
-        print()
-        print("  1. NSE se manually: https://www.nseindia.com/all-reports")
-        print("     -> 'Securities available for Trading' -> date chuno -> download")
-        print()
-        print("  2. Kaggle par NSE bhavcopy datasets hain (free account):")
-        print("     kaggle datasets list -s 'nse bhavcopy'")
-        print()
-        print("  3. Yahoo Finance se price milti hai par delivery % NAHI -")
-        print("     delivery sirf bhavcopy mein hota hai, kisi API mein nahi")
-        print()
-        print("Main jhooth nahi bolunga: delivery % ka koi free API nahi hai. Sirf bhavcopy.")
+        print("NSE archives Colab se bhi block kar sakte hain. Alternate:")
+        print("  1. Kaggle par NSE bhavcopy datasets hain (free account)")
+        print("  2. NSE se manually: https://www.nseindia.com/all-reports")
+        print("  3. Delivery % ka koi free API nahi hai - sirf bhavcopy")
         return {"days": 0, "rows": 0}
 
-    # ek combined parquet banao
     print("\ncombining...")
     try:
         import pandas as pd
         frames = []
         skipped_files = 0
-        for f in sorted(os.listdir(out_dir)):
-            if not f.endswith(".csv"):
-                continue
-            # THE COMBINE STEP CRASHED ON THE FIRST REAL RUN. NSE changed the column set over the
-            # decade - the pre-2020 file has TOTTRDQTY where the modern one has TTL_TRD_QNTY, and
-            # no delivery columns at all - so concatenating every CSV raised on a field mismatch.
-            # Each file now keeps only the columns that matter, gets the modern names, and a file
-            # that cannot be read is skipped rather than killing the whole combine.
+        files = sorted(f for f in os.listdir(out_dir) if f.endswith(".csv"))
+        for f in files:
             try:
-                d = pd.read_csv(os.path.join(out_dir, f), on_bad_lines="skip",
-                                engine="python")
+                d = pd.read_csv(os.path.join(out_dir, f), on_bad_lines="skip", engine="python")
             except Exception:
                 skipped_files += 1
                 continue
@@ -308,16 +334,13 @@ def collect_bhavcopy(years=10, use_drive=True):
                       "PREVCLOSE": "PREV_CLOSE", "LAST": "LAST_PRICE"}
             d = d.rename(columns={k: v for k, v in rename.items() if k in d.columns})
             if "DATE1" not in d.columns:
-                d["DATE1"] = dt.strftime("%d-%b-%Y")
+                continue
             keep = [c for c in ("SYMBOL", "SERIES", "DATE1", "OPEN_PRICE", "HIGH_PRICE",
                                 "LOW_PRICE", "CLOSE_PRICE", "AVG_PRICE", "TTL_TRD_QNTY",
                                 "DELIV_QTY", "DELIV_PER") if c in d.columns]
-            d = d[keep]
-            d["DATE1"] = d["DATE1"].astype(str).str.strip()
-            frames.append(d)
+            frames.append(d[keep])
         if frames:
             all_df = pd.concat(frames, ignore_index=True)
-            # sirf EQ series
             if "SERIES" in all_df.columns:
                 all_df["SERIES"] = all_df["SERIES"].astype(str).str.strip()
                 all_df = all_df[all_df["SERIES"] == "EQ"]
@@ -326,12 +349,16 @@ def collect_bhavcopy(years=10, use_drive=True):
                     all_df[c] = pd.to_numeric(all_df[c], errors="coerce")
             pq = os.path.join(out_dir, "delivery_all.parquet")
             all_df.to_parquet(pq, index=False)
+            has_del = "DELIV_PER" in all_df.columns and all_df["DELIV_PER"].notna().any()
             print(f"  {len(all_df):,} rows -> {pq}")
             print(f"  dates: {all_df['DATE1'].min()} to {all_df['DATE1'].max()}")
-            return {"days": got, "rows": len(all_df), "path": pq}
+            print(f"  delivery column: {'hai' if has_del else 'NAHI - purane format mein nahi hoti'}")
+            print(f"  {skipped_files} files skip hui (parse nahi hui)")
+            return {"days": got, "rows": len(all_df), "path": pq, "has_delivery": has_del}
     except Exception as e:
-        print(f"  combine fail: {str(e)[:80]}")
+        print(f"  combine fail: {str(e)[:120]}")
     return {"days": got, "rows": rows_total}
+
 
 
 # =============================================================================================

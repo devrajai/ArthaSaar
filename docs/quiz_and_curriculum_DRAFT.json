@@ -1,0 +1,351 @@
+{
+ "status": "DRAFT for review - not published, not in the repo",
+ "source_files": [
+  "docs/learn.json",
+  "docs/claim_vs_base.json",
+  "docs/claims.json"
+ ],
+ "quiz_questions": [
+  {
+   "id": "q-basics-1",
+   "lesson": "basics",
+   "lesson_title": "What is a share?",
+   "question": "A company has 1 crore shares. You own 100. What share of the company do you own?",
+   "options": [
+    "1 in 1,000",
+    "1 in 10,00,000",
+    "1 in 1,00,000",
+    "1 in 10,000"
+   ],
+   "correct": 2,
+   "explanation": "100 divided by 1 crore (10,000,000) is 1 in 1,00,000. Note: the Learn text currently says one-millionth; that needs correcting (see fixes)."
+  },
+  {
+   "id": "q-basics-2",
+   "lesson": "basics",
+   "lesson_title": "What is India VIX?",
+   "question": "According to the Learn section, which VIX level describes a calm, often complacent market?",
+   "options": [
+    "Under 13",
+    "Above 20",
+    "Exactly 20",
+    "Between 25 and 30"
+   ],
+   "correct": 0,
+   "explanation": "VIX under 13 is described as calm. Above 20 is described as fear."
+  },
+  {
+   "id": "q-basics-3",
+   "lesson": "basics",
+   "lesson_title": "Who are FII and DII?",
+   "question": "When FIIs sell heavily, the Learn section says the market usually does what?",
+   "options": [
+    "Falls only in the last hour",
+    "Stays flat",
+    "Falls",
+    "Rises"
+   ],
+   "correct": 2,
+   "explanation": "FIIs are large, so heavy selling usually weighs on the market."
+  },
+  {
+   "id": "q-candles-1",
+   "lesson": "candles",
+   "lesson_title": "What does one candle show?",
+   "question": "What does a green (hollow) candle tell you?",
+   "options": [
+    "Volume was zero",
+    "The close was below the open",
+    "The close was above the open",
+    "The high equalled the low"
+   ],
+   "correct": 2,
+   "explanation": "Green or hollow means the close was above the open. Red or filled means it closed lower."
+  },
+  {
+   "id": "q-candles-2",
+   "lesson": "candles",
+   "lesson_title": "Why do wicks matter?",
+   "question": "A long lower wick after a fall, according to the lesson, shows what?",
+   "options": [
+    "Buyers failed to lift the price and sellers closed it weak",
+    "The stock closed exactly at its low",
+    "Volume was higher than the previous session",
+    "Sellers pushed the price down, but buyers pulled it back up before the close"
+   ],
+   "correct": 3,
+   "explanation": "A long lower wick means price was rejected at lower levels."
+  },
+  {
+   "id": "q-indicators-1",
+   "lesson": "indicators",
+   "lesson_title": "Moving averages",
+   "question": "Which description does the Learn section give for price above a rising 200-day average?",
+   "options": [
+    "An overbought reading",
+    "A long-term uptrend",
+    "A stock trading above its fair value",
+    "A dividend-paying stock"
+   ],
+   "correct": 1,
+   "explanation": "The lesson calls it the simplest definition of a long-term uptrend. It says nothing about value."
+  },
+  {
+   "id": "q-indicators-2",
+   "lesson": "indicators",
+   "lesson_title": "RSI",
+   "question": "What is an RSI reading above 70 called?",
+   "options": [
+    "Overbought",
+    "Oversold",
+    "Neutral",
+    "Consolidating"
+   ],
+   "correct": 0,
+   "explanation": "Above 70 is overbought, below 30 oversold. The lesson adds that strong trends can stay there for weeks."
+  },
+  {
+   "id": "q-fno-1",
+   "lesson": "fno",
+   "lesson_title": "Futures vs options",
+   "question": "What is the most an option buyer can lose?",
+   "options": [
+    "The premium paid",
+    "Unlimited amount",
+    "Twice the premium paid",
+    "The premium plus the strike"
+   ],
+   "correct": 0,
+   "explanation": "An option buyer can lose the whole premium, and the lesson notes that it can be lost entirely."
+  },
+  {
+   "id": "q-fno-2",
+   "lesson": "fno",
+   "lesson_title": "PCR",
+   "question": "A PCR above 1 means what?",
+   "options": [
+    "More put open interest than call open interest",
+    "Exactly equal open interest",
+    "Open interest is falling",
+    "More call than put open interest"
+   ],
+   "correct": 0,
+   "explanation": "PCR is put OI divided by call OI, so above 1 means more puts. The lesson treats it as a sentiment gauge, not a forecast."
+  },
+  {
+   "id": "q-fund-1",
+   "lesson": "fundamentals",
+   "lesson_title": "P/E ratio",
+   "question": "A P/E of 20 means what?",
+   "options": [
+    "The company will grow 20% a year",
+    "You pay 20 rupees for each rupee of yearly profit",
+    "The dividend is 20%",
+    "Shares are 20 rupees each"
+   ],
+   "correct": 1,
+   "explanation": "P/E is price divided by earnings per share. It is only meaningful against the company's history or sector."
+  },
+  {
+   "id": "q-news-1",
+   "lesson": "news",
+   "lesson_title": "Crude oil - who it hits",
+   "question": "Which group does a rise in crude oil typically help, according to the lesson?",
+   "options": [
+    "Paint makers",
+    "Oil producers such as ONGC",
+    "Airlines",
+    "Tyre makers"
+   ],
+   "correct": 1,
+   "explanation": "Producers gain. Airlines, paints, tyres and logistics are hurt, since fuel and crude derivatives are major costs."
+  },
+  {
+   "id": "q-news-2",
+   "lesson": "news",
+   "lesson_title": "Currency - who it hits",
+   "question": "A weaker rupee, per the lesson, helps which group?",
+   "options": [
+    "Oil marketing companies",
+    "Exporters who earn in dollars",
+    "Importers",
+    "Anyone with foreign-currency debt"
+   ],
+   "correct": 1,
+   "explanation": "Exporters' dollar revenue converts to more rupees. Importers and dollar-debt holders are hurt."
+  },
+  {
+   "id": "q-risk-1",
+   "lesson": "risk",
+   "lesson_title": "The only rule that really matters",
+   "question": "If you risk 2% of capital per idea and lose ten times in a row, roughly how much capital is down?",
+   "options": [
+    "About 50%",
+    "About 18%",
+    "About 20%",
+    "About 2%"
+   ],
+   "correct": 1,
+   "explanation": "0.98 to the power 10 is about 0.817, so the account is down about 18%."
+  },
+  {
+   "id": "q-risk-2",
+   "lesson": "risk",
+   "lesson_title": "Position sizing",
+   "question": "A stock is at ₹100 with a stop at ₹95. How many shares can you buy to risk ₹2,000?",
+   "options": [
+    "40",
+    "400",
+    "2,000",
+    "200"
+   ],
+   "correct": 1,
+   "explanation": "Risk per share is ₹5, so ₹2,000 divided by ₹5 gives 400 shares."
+  },
+  {
+   "id": "q-risk-3",
+   "lesson": "risk",
+   "lesson_title": "Delivery vs intraday",
+   "question": "What happens to an intraday position not squared off the same day?",
+   "options": [
+    "The broker closes it",
+    "It rolls over automatically with no cost",
+    "It becomes a delivery holding without extra margin",
+    "It stays open until you close it"
+   ],
+   "correct": 0,
+   "explanation": "The lesson says the broker squares off the position if you don't."
+  },
+  {
+   "id": "q-invest-1",
+   "lesson": "investing",
+   "lesson_title": "Expense ratio and exit load",
+   "question": "What is an expense ratio?",
+   "options": [
+    "The minimum investment",
+    "A penalty for leaving early",
+    "The purchase charge at entry",
+    "The yearly fee taken from the fund's assets"
+   ],
+   "correct": 3,
+   "explanation": "Expense ratio is the annual fee deducted silently. Exit load is the early-exit penalty."
+  },
+  {
+   "id": "q-invest-2",
+   "lesson": "investing",
+   "lesson_title": "SIP - why monthly beats timing",
+   "question": "Under a SIP, when does the plan buy more units?",
+   "options": [
+    "When prices fall",
+    "When prices rise",
+    "Only at the start of the year",
+    "Only when the fund declares a dividend"
+   ],
+   "correct": 0,
+   "explanation": "A fixed amount buys more units at lower prices and fewer at higher prices."
+  },
+  {
+   "id": "q-reading-1",
+   "lesson": "reading",
+   "lesson_title": "Warren Buffett - the core ideas",
+   "question": "What does 'margin of safety' mean in the Learn section?",
+   "options": [
+    "Holding cash at all times",
+    "Paying clearly less than the business is worth",
+    "Investing only in banks",
+    "Using stop losses on every trade"
+   ],
+   "correct": 1,
+   "explanation": "The lesson describes it as paying clearly less than the estimated value."
+  }
+ ],
+ "claim_cards": [
+  {
+   "id": "claim-nifty-22800",
+   "source": "Upstox video, 22 Oct 2026",
+   "claim_text": "Nifty retests 22,800 support",
+   "target": 22800,
+   "implied_move_pct": -9.69,
+   "spot": 25247.25,
+   "spot_date": "2026-11-18",
+   "base_rate_pct": {
+    "5_sessions": 0.4,
+    "21_sessions": 1.6,
+    "60_sessions": 3.7
+   },
+   "sample_n": {
+    "5_sessions": 2462,
+    "21_sessions": 2446,
+    "60_sessions": 2407
+   },
+   "plain_reading": "A fall of at least 9.7% from the spot level happened in 0.4% of 5-session windows, 1.6% of 21-session windows and 3.7% of 60-session windows over the sample.",
+   "caveat": "A claim is not scored right or wrong. This shows only how large the move it requires is, measured against history. Ten years is one regime."
+  },
+  {
+   "id": "claim-nifty-27000",
+   "source": "WAY2LAABH video, 7 Nov 2026",
+   "claim_text": "Nifty 27,000 soon",
+   "target": 27000,
+   "implied_move_pct": 6.94,
+   "spot": 25247.25,
+   "spot_date": "2026-11-18",
+   "base_rate_pct": {
+    "5_sessions": 0.6,
+    "21_sessions": 7.2,
+    "60_sessions": 29.7
+   },
+   "sample_n": {
+    "5_sessions": 2462,
+    "21_sessions": 2446,
+    "60_sessions": 2407
+   },
+   "plain_reading": "A rise of at least 6.9% happened in 0.6% of 5-session windows, 7.2% of 21-session windows and 29.7% of 60-session windows over the sample.",
+   "caveat": "'Soon' has no date. The share of windows changes sharply with the horizon, so the word matters as much as the level."
+  },
+  {
+   "id": "claim-nifty-25070",
+   "source": "Upstox video, 13 Nov 2026",
+   "claim_text": "Nifty 25,070 support should hold",
+   "target": 25070,
+   "implied_move_pct": -0.7,
+   "spot": 25247.25,
+   "spot_date": "2026-11-18",
+   "base_rate_pct": {
+    "5_sessions": 28.9,
+    "21_sessions": 29.1,
+    "60_sessions": 29.2
+   },
+   "sample_n": {
+    "5_sessions": 2462,
+    "21_sessions": 2446,
+    "60_sessions": 2407
+   },
+   "plain_reading": "A fall of at least 0.7% happened in about 29% of windows at every horizon. A small move is common, so the claim says little about the level itself.",
+   "caveat": "A small required move is common at any horizon. Only the size of the move is measured here."
+  },
+  {
+   "id": "claim-general-rally-12pct",
+   "source": "Base rate table (claims.json)",
+   "claim_text": "Nifty up 12%",
+   "target": null,
+   "implied_move_pct": 12,
+   "spot": 25044.65,
+   "spot_date": "2026-11-09",
+   "base_rate_pct": {
+    "6_months": 25.6,
+    "12_months": 42.8
+   },
+   "sample_n": {
+    "sessions": 2467
+   },
+   "plain_reading": "A rise of at least 12% occurred within six months in 25.6% of windows and within a year in 42.8% of windows. The same table gives the matching fall.",
+   "caveat": "The window contains one very large rally, so long horizons look kinder than a typical decade. This is how often moves happened before, not a probability for today."
+  }
+ ],
+ "fixes_noticed_in_learn_json": [
+  "Basics: 1 crore shares, own 100 is one-hundred-thousandth, not one-millionth.",
+  "Market-cap lesson: thresholds in rupees conflict with SEBI's rank-based categories (top 100, 101-250, 251 onward).",
+  "Glossary duplicates: P/E and P/E ratio; P/B and P/B ratio; Delivery % and Delivery percentage; Circuit and Circuit limit; SMA and SMA and EMA.",
+  "Wording: head-and-shoulders 'usual target' and 'uptrend is over'; ROE 'genuinely good business'; 5% yield 'attractive'. Reword as description and attach the site's measured hit rate."
+ ]
+}

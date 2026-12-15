@@ -1,0 +1,79 @@
+{
+ "removed_n": 8,
+ "mean_fwd_pct": -15.31,
+ "median_fwd_pct": -11.27,
+ "negative": 6,
+ "window_days": 250,
+ "parquet_range": [
+  "2016-01-01",
+  "2026-12-15"
+ ],
+ "rows": [
+  {
+   "symbol": "HINDPETRO",
+   "year": 2019,
+   "start": "2019-01-01",
+   "end": "2020-01-09",
+   "fwd_pct": -1.46,
+   "bars": 250
+  },
+  {
+   "symbol": "ZEEL",
+   "year": 2020,
+   "start": "2020-01-01",
+   "end": "2020-12-31",
+   "fwd_pct": -22.57,
+   "bars": 250
+  },
+  {
+   "symbol": "YESBANK",
+   "year": 2020,
+   "start": "2020-01-01",
+   "end": "2020-12-31",
+   "fwd_pct": -61.74,
+   "bars": 250
+  },
+  {
+   "symbol": "VEDL",
+   "year": 2020,
+   "start": "2020-01-01",
+   "end": "2020-12-31",
+   "fwd_pct": 4.4,
+   "bars": 250
+  },
+  {
+   "symbol": "GAIL",
+   "year": 2021,
+   "start": "2021-01-01",
+   "end": "2022-01-06",
+   "fwd_pct": 12.29,
+   "bars": 250
+  },
+  {
+   "symbol": "IOC",
+   "year": 2022,
+   "start": "2022-01-03",
+   "end": "2023-01-04",
+   "fwd_pct": -30.85,
+   "bars": 250
+  },
+  {
+   "symbol": "SHREECEM",
+   "year": 2022,
+   "start": "2022-01-03",
+   "end": "2023-01-04",
+   "fwd_pct": -11.89,
+   "bars": 250
+  },
+  {
+   "symbol": "UPL",
+   "year": 2024,
+   "start": "2024-01-01",
+   "end": "2025-01-03",
+   "fwd_pct": -10.65,
+   "bars": 250
+  }
+ ],
+ "limitation": "This is a PARTIAL measure. The Wikipedia table lists 18 replacement rows for 2005-2026, while roughly 100 index changes happened in that period, so 8 removals is a subset and the number below is indicative rather than final. The direction is more trustworthy than the size.",
+ "note": "Removed stocks returned -15.3 per cent on average over the following 250 sessions, median -11.3, 6 of 8 negative. Partial sample: 8 removals of roughly 100."
+}

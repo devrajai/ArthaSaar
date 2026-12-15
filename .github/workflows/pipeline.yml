@@ -855,6 +855,16 @@ jobs:
       # THE SCOREBOARD. This repo's own tested rules and every recorded public prediction, each
       # against a coin flip. Built after the audit ledger so it reads the verdicts the same run
       # produced, not yesterday's.
+      # FIVE DATASETS THAT WERE MISSING ENTIRELY. Forex and the yield curve because no macro
+      # strategy runs without them; IPO performance derived from listing dates; bulk deals because
+      # the block-deal discount measured zero; and the two that need Colab are documented there.
+      - name: "7ab8a8a0. Forex, yields, IPO history, bulk deals"
+        continue-on-error: true
+        run: |
+          python scripts/fetch_macro_more.py --out data/macro || true
+          python scripts/build_ipo_history.py --candles data/stock_history --out docs/ipo_history.json || true
+          python scripts/fetch_bulk_deals.py --out data/nse/bulk_deals.parquet || true
+
       - name: "7ab8a8a. Scoreboard"
         continue-on-error: true
         run: |

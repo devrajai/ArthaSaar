@@ -53,8 +53,23 @@ def load(sym):
                  sym.replace("^", "IDX_").replace("=", "EQ_").replace(".", "_"),
                  sym):
         names += [base + ".parquet", "us_" + base + ".parquet"]
+    # data/macro USES FRIENDLY NAMES, AND THE LOADER NEVER LOOKED THERE. The 24 series sitting in
+    # data/macro since the macro backfill are called gold_futures.parquet and silver_futures.parquet,
+    # not GC_F.parquet, and they live in a different folder - so this script kept writing an empty
+    # commodities.json with "No commodity parquet found" while the data was in the repo all along.
+    MACRO_ALIASES = {
+        "GC=F": "gold_futures", "SI=F": "silver_futures", "CL=F": "crude_wti",
+        "BZ=F": "crude_brent", "HG=F": "copper_futures", "NG=F": "natural_gas",
+        "ZC=F": "corn_futures", "ZW=F": "wheat_futures", "^IXIC": "nasdaq",
+        "DX-Y.NYB": "dollar_index", "^GSPC": "sp500", "^DJI": "dow", "^N225": "nikkei",
+        "^HSI": "hangseng", "USDINR=X": "usd_inr", "BTC-USD": "bitcoin",
+    }
+    alias = MACRO_ALIASES.get(sym)
+    if alias:
+        names = ["data/macro/" + alias + ".parquet"] + names
+
     for name in names:
-        p = os.path.join(YAHOO, name)
+        p = name if name.startswith("data/") else os.path.join(YAHOO, name)
         if os.path.exists(p):
             df = pd.read_parquet(p)
             cols = {c.lower(): c for c in df.columns}

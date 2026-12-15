@@ -9,7 +9,9 @@ name: pipeline
 # Same order as scripts/run_pipeline.sh, so a local run proves what CI will do.
 on:
   schedule:
-    - cron: "30 17 * * *"     # 23:00 IST daily
+    # DO CRONS. Pehle sirf ek tha (23:00 IST), isliye subah ka message kabhi bheja hi nahi jaata tha.
+    - cron: "30 2 * * *"      # 08:00 IST - subah ka message
+    - cron: "30 17 * * *"     # 23:00 IST - raat ka pipeline aur message
   workflow_dispatch: {}          # or run it by hand
 
 permissions:
@@ -830,6 +832,24 @@ jobs:
       - name: "7ab8c. Self score"
         continue-on-error: true
         run: python scripts/self_score.py --docs docs --out docs/self_score.json || true
+
+      # TELEGRAM BHEJNA - pipeline ke aakhir mein, taaki saare docs/*.json pehle ban chuke hon.
+      # Do slots: subah 8 baje aur raat 11 baje. Dono ek hi script se, --slot se farq hota hai.
+      - name: "8. Telegram (morning)"
+        if: github.event.schedule == '30 2 * * *' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/telegram_daily.py --slot morning || true
+
+      - name: "9. Telegram (evening)"
+        if: github.event.schedule == '30 17 * * *' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/telegram_daily.py --slot evening || true
 
       - name: "7ab9. Consensus view"
         run: python scripts/build_consensus.py --docs docs --out docs/consensus.json || true

@@ -1,0 +1,19 @@
+{
+ "universe_at_start": 2331,
+ "survivors": {
+  "n": 2331,
+  "median_pct": 74.0,
+  "mean_pct": 341.4,
+  "p10_pct": -63.4,
+  "p90_pct": 854.2,
+  "negative_pct": 31.5
+ },
+ "dropped_out": null,
+ "born_after_start": 0,
+ "survivor_share_pct": 100.0,
+ "survivor_median_pct": 74.0,
+ "true_universe_median_pct": 74.0,
+ "bias_pts": 0.0,
+ "worst_dropped": [],
+ "note": "ZERO OF 2,331 STOCKS DROPPED OUT, AND THAT IS THE PROOF, NOT GOOD NEWS. Every stock in a nine-year universe is still trading at the end - which does not happen in a real market. Companies get delisted, merged, suspended and wound up every year. If none of them are here, the archive was built from a list of symbols that are alive today and backfilled, so the ones that died are absent from the file rather than present with a bad return.\n\nWHAT THAT MEANS FOR EVERY NUMBER ON THIS SITE: the bias cannot be measured from inside the archive, because the evidence was never collected. Any backtest, rotation study or engine result here is run on a universe that already knows which companies survived. The returns are therefore inflated by an unknown amount - and the honest position is that the size is unknown, not that it is small.\n\nTHE FIX IS DATA, NOT CODE: dated index membership plus prices for the stocks that left. Until those arrive, treat every backtest here as an upper bound.\n\n0 stocks listed after 2017 were excluded from the count, since they were not part of the starting universe."
+}

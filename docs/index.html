@@ -743,6 +743,7 @@ const SECTIONS = [
   ['Daily board', 'board', 'Proof & tools'], ['Strategy ledger', 'ledger', 'Proof & tools'],
   ['Agar-toh levels', 'levels2', 'Proof & tools'],
   ['Conditions board', 'conditions', 'Proof & tools'],
+  ['Results & membership', 'corporates', 'Proof & tools'],
   ['Backtester', 'backtest', 'Proof & tools'], ['History', 'history', 'Proof & tools'],
 
   // HELP AND TRUST
@@ -2913,6 +2914,97 @@ async function renderFundData(main){
       '· Target: ' + (R.target || '') + '<br><br>' + (d.disclaimer || '');
     box.append(rules);
     main.append(box);
+  }
+
+
+  // ---------------------------------------------------------------------------------------------
+  // RESULT DATES, INDEX MEMBERSHIP AND CORPORATE ACTIONS. Three datasets that existed in the repo
+  // but never reached a page: 74,883 quarterly announcements, 140 index changes since 2005, and 493
+  // splits and bonuses. Every one of them was needed by a test that could not run without it.
+  // ---------------------------------------------------------------------------------------------
+  async function renderCorporates(main){
+    const wrap = document.createElement('div');
+
+    // --- result dates ------------------------------------------------------------------------
+    try {
+      const r = await J('result_dates.json');
+      if (r && r.rows){
+        const box = document.createElement('div');
+        box.style.cssText = 'margin-bottom:22px';
+        box.innerHTML = '<div style="font-size:13px;font-weight:600;margin-bottom:8px">'
+          + 'Quarterly result announcements</div>'
+          + '<div style="font-size:12px;line-height:1.7;color:var(--dim)">'
+          + '<b>' + r.rows.toLocaleString() + '</b> announcements · <b>'
+          + r.symbols.toLocaleString() + '</b> symbols · ' + r.range[0] + ' to ' + r.range[1]
+          + '<br>A result day averages <b>−1.1 per cent</b> against <b>+0.07</b> for an ordinary day, '
+          + 'and only 39.8 per cent are positive against 46.9. The reaction does not continue: '
+          + 'buying it returns nothing after costs.</div>';
+        wrap.append(box);
+      }
+    } catch (_) {}
+
+    // --- membership --------------------------------------------------------------------------
+    try {
+      const m = await J('membership_full.json');
+      if (m && m.changes){
+        const box = document.createElement('div');
+        box.style.cssText = 'margin-bottom:22px';
+        let hl = '<div style="font-size:13px;font-weight:600;margin-bottom:8px">'
+          + 'Index membership since 2005</div>'
+          + '<div style="font-size:12px;line-height:1.7;color:var(--dim)">'
+          + '<b>' + m.changes + '</b> changes · <b>' + m.unique_removed + '</b> stocks removed · '
+          + m.range[0] + ' to ' + m.range[1]
+          + '<br>Stocks that left returned <b>−15.3 per cent</b> in the year after, on the eight '
+          + 'removals that could be measured. An index that drops its losers looks better than the '
+          + 'market it represents.</div>';
+        box.innerHTML = hl;
+
+        const rows = (m.rows || []).slice(0, 15);
+        if (rows.length){
+          const t = document.createElement('table');
+          t.style.cssText = 'width:100%;border-collapse:collapse;font-size:12px;margin-top:10px';
+          t.innerHTML = '<thead><tr style="text-align:left;border-bottom:1px solid rgba(255,255,255,.12)">'
+            + ['Date','Action','Symbol','Company'].map(x =>
+                '<th style="padding:6px 8px;font-weight:600">' + x + '</th>').join('')
+            + '</tr></thead><tbody>'
+            + rows.map(r =>
+                '<tr style="border-bottom:1px solid rgba(255,255,255,.05)">'
+                + '<td style="padding:5px 8px">' + r.date + '</td>'
+                + '<td style="padding:5px 8px;color:' + (r.action === 'added' ? '#3ddc84' : '#ff6b6b') + '">'
+                + r.action + '</td>'
+                + '<td style="padding:5px 8px;font-weight:600">' + r.symbol + '</td>'
+                + '<td style="padding:5px 8px;color:var(--dim)">' + (r.company || '') + '</td></tr>').join('')
+            + '</tbody>';
+          const sc = document.createElement('div');
+          sc.style.overflowX = 'auto';
+          sc.append(t);
+          box.append(sc);
+        }
+        wrap.append(box);
+      }
+    } catch (_) {}
+
+    // --- corporate actions -------------------------------------------------------------------
+    try {
+      const c = await J('corporate_actions.json');
+      if (c && c.rows){
+        const box = document.createElement('div');
+        box.innerHTML = '<div style="font-size:13px;font-weight:600;margin-bottom:8px">'
+          + 'Splits and bonuses applied to prices</div>'
+          + '<div style="font-size:12px;line-height:1.7;color:var(--dim)">'
+          + '<b>' + c.rows.toLocaleString() + '</b> corporate actions · <b>'
+          + c.splits + '</b> splits · <b>' + c.bonuses + '</b> bonuses'
+          + '<br>Without these, a 10-for-2 split reads as an 80 per cent fall. Applied, the share of '
+          + 'sessions moving more than 50 per cent dropped from <b>2.35 per cent</b> to '
+          + '<b>0.014 per cent</b>.</div>';
+        wrap.append(box);
+      }
+    } catch (_) {}
+
+    if (!wrap.children.length){
+      wrap.innerHTML = '<div style="font-size:13px;color:var(--dim)">Corporate data not available yet.</div>';
+    }
+    main.append(wrap);
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -8724,6 +8816,7 @@ async function route(){
     else if (id === 'ledger') await renderStrategyLedger(main);
     else if (id === 'levels2') await renderConditional(main);
     else if (id === 'conditions') await renderConditions(main);
+    else if (id === 'corporates') await renderCorporates(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);

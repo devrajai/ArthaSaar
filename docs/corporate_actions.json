@@ -1,0 +1,1214 @@
+{
+ "source": "NSE corporates-corporateActions",
+ "rows": 493,
+ "splits": 173,
+ "bonuses": 320,
+ "symbols": 396,
+ "range": [
+  "2019-01-15",
+  "2026-12-23"
+ ],
+ "note": "Factor is the multiplier applied to every price before the ex-date. A 10-to-2 split gives 0.2, a Bonus 3:1 gives 0.25.",
+ "records": [
+  {
+   "symbol": "GUJENERGY",
+   "ex_date": "2019-01-15",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "CONCOR",
+   "ex_date": "2019-02-04",
+   "type": "bonus",
+   "factor": 0.8
+  },
+  {
+   "symbol": "RADIOCITY",
+   "ex_date": "2019-02-20",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "WIPRO",
+   "ex_date": "2019-03-06",
+   "type": "bonus",
+   "factor": 0.75
+  },
+  {
+   "symbol": "NTPC",
+   "ex_date": "2019-03-19",
+   "type": "bonus",
+   "factor": 0.833333
+  },
+  {
+   "symbol": "JMA",
+   "ex_date": "2019-05-14",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "TTKPRESTIG",
+   "ex_date": "2019-05-15",
+   "type": "bonus",
+   "factor": 0.833333
+  },
+  {
+   "symbol": "SYNGENE",
+   "ex_date": "2019-06-11",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "BIOCON",
+   "ex_date": "2019-06-12",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "CHOLAFIN",
+   "ex_date": "2019-06-14",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "RELAXO",
+   "ex_date": "2019-06-26",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "MAGADSUGAR",
+   "ex_date": "2019-06-27",
+   "type": "bonus",
+   "factor": 0.714286
+  },
+  {
+   "symbol": "AVADHSUGAR",
+   "ex_date": "2019-06-27",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "UPL",
+   "ex_date": "2019-07-02",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "APCOTEXIND",
+   "ex_date": "2019-07-04",
+   "type": "split",
+   "factor": 0.4
+  },
+  {
+   "symbol": "GAIL",
+   "ex_date": "2019-07-09",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "BHAGERIA",
+   "ex_date": "2019-07-17",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "VBL",
+   "ex_date": "2019-07-25",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "RITES",
+   "ex_date": "2019-08-08",
+   "type": "bonus",
+   "factor": 0.8
+  },
+  {
+   "symbol": "SESHAPAPER",
+   "ex_date": "2019-08-19",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "SWELECTES",
+   "ex_date": "2019-08-22",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "BRIGADE",
+   "ex_date": "2019-08-28",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "ASTRAL",
+   "ex_date": "2019-09-16",
+   "type": "bonus",
+   "factor": 0.8
+  },
+  {
+   "symbol": "HDFCBANK",
+   "ex_date": "2019-09-19",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "AARTIIND",
+   "ex_date": "2019-09-27",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "IMPAL",
+   "ex_date": "2019-10-25",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "HCLTECH",
+   "ex_date": "2019-12-05",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "TRIDENT",
+   "ex_date": "2019-12-13",
+   "type": "split",
+   "factor": 0.1
+  },
+  {
+   "symbol": "BALMLAWRIE",
+   "ex_date": "2019-12-26",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "SIS",
+   "ex_date": "2020-01-15",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "VINATIORGA",
+   "ex_date": "2020-02-05",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "RADIOCITY",
+   "ex_date": "2020-03-12",
+   "type": "bonus",
+   "factor": 0.8
+  },
+  {
+   "symbol": "KTKBANK",
+   "ex_date": "2020-03-17",
+   "type": "bonus",
+   "factor": 0.909091
+  },
+  {
+   "symbol": "IRCON",
+   "ex_date": "2020-04-03",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "MOTOGENFIN",
+   "ex_date": "2020-06-19",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "DHARAN",
+   "ex_date": "2020-07-02",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "ELGIEQUIP",
+   "ex_date": "2020-09-24",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "COHANCE",
+   "ex_date": "2020-09-25",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "LAURUSLABS",
+   "ex_date": "2020-09-29",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "AARTIDRUGS",
+   "ex_date": "2020-09-30",
+   "type": "bonus",
+   "factor": 0.25
+  },
+  {
+   "symbol": "SAGARDEEP",
+   "ex_date": "2020-10-05",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "SHRENIK",
+   "ex_date": "2020-10-08",
+   "type": "bonus",
+   "factor": 0.333333
+  },
+  {
+   "symbol": "MAHESHWARI",
+   "ex_date": "2020-10-13",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "SDBL",
+   "ex_date": "2020-10-15",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "HATSUN",
+   "ex_date": "2020-12-09",
+   "type": "bonus",
+   "factor": 0.75
+  },
+  {
+   "symbol": "APLAPOLLO",
+   "ex_date": "2020-12-15",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "VISHAL",
+   "ex_date": "2020-12-16",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "VALIANTORG",
+   "ex_date": "2020-12-24",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "PILANIINVS",
+   "ex_date": "2020-12-31",
+   "type": "bonus",
+   "factor": 0.714286
+  },
+  {
+   "symbol": "KNRCON",
+   "ex_date": "2021-02-03",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "BASML",
+   "ex_date": "2021-02-12",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "MARINE",
+   "ex_date": "2021-02-18",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "CCAVENUE",
+   "ex_date": "2021-03-18",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "DIXON",
+   "ex_date": "2021-03-18",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "ASTRAL",
+   "ex_date": "2021-03-18",
+   "type": "bonus",
+   "factor": 0.75
+  },
+  {
+   "symbol": "LIBAS",
+   "ex_date": "2021-04-06",
+   "type": "bonus",
+   "factor": 0.833333
+  },
+  {
+   "symbol": "FINPIPE",
+   "ex_date": "2021-04-15",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "SHARDAMOTR",
+   "ex_date": "2021-04-16",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "VAIBHAVGBL",
+   "ex_date": "2021-05-07",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "ALKYLAMINE",
+   "ex_date": "2021-05-11",
+   "type": "split",
+   "factor": 0.4
+  },
+  {
+   "symbol": "IRCON",
+   "ex_date": "2021-05-20",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "JAYBARMARU",
+   "ex_date": "2021-06-07",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "VBL",
+   "ex_date": "2021-06-10",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "AARTIIND",
+   "ex_date": "2021-06-22",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "SALASAR",
+   "ex_date": "2021-07-13",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "MOKSH",
+   "ex_date": "2021-07-14",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "VEEDOL",
+   "ex_date": "2021-07-26",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "POWERGRID",
+   "ex_date": "2021-07-29",
+   "type": "bonus",
+   "factor": 0.75
+  },
+  {
+   "symbol": "MAANALU",
+   "ex_date": "2021-08-02",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "GLOBE",
+   "ex_date": "2021-08-03",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "GLOBE",
+   "ex_date": "2021-08-03",
+   "type": "bonus",
+   "factor": 0.333333
+  },
+  {
+   "symbol": "DVL",
+   "ex_date": "2021-08-05",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "DHARAN",
+   "ex_date": "2021-08-12",
+   "type": "bonus",
+   "factor": 0.2
+  },
+  {
+   "symbol": "SAGCEM",
+   "ex_date": "2021-08-17",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "BCG",
+   "ex_date": "2021-08-18",
+   "type": "bonus",
+   "factor": 0.8
+  },
+  {
+   "symbol": "REDINGTON",
+   "ex_date": "2021-08-18",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "MITTAL",
+   "ex_date": "2021-08-31",
+   "type": "bonus",
+   "factor": 0.909091
+  },
+  {
+   "symbol": "RAJMET",
+   "ex_date": "2021-09-02",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "MHRIL",
+   "ex_date": "2021-09-08",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "MAHLIFE",
+   "ex_date": "2021-09-14",
+   "type": "bonus",
+   "factor": 0.333333
+  },
+  {
+   "symbol": "KANPRPLA",
+   "ex_date": "2021-09-15",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "TPLPLASTEH",
+   "ex_date": "2021-09-16",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "APLAPOLLO",
+   "ex_date": "2021-09-16",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "LIBAS",
+   "ex_date": "2021-09-21",
+   "type": "bonus",
+   "factor": 0.833333
+  },
+  {
+   "symbol": "CLEDUCATE",
+   "ex_date": "2021-09-30",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "AFFLE",
+   "ex_date": "2021-10-07",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "TIRUPATIFL",
+   "ex_date": "2021-10-07",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "TIRUPATIFL",
+   "ex_date": "2021-10-07",
+   "type": "bonus",
+   "factor": 0.571429
+  },
+  {
+   "symbol": "SRF",
+   "ex_date": "2021-10-13",
+   "type": "bonus",
+   "factor": 0.2
+  },
+  {
+   "symbol": "VISHWARAJ",
+   "ex_date": "2021-10-21",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "GPIL",
+   "ex_date": "2021-10-26",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "GPIL",
+   "ex_date": "2021-10-26",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "NIPPOBATRY",
+   "ex_date": "2021-10-28",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "IRCTC",
+   "ex_date": "2021-10-28",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "BIGBLOC",
+   "ex_date": "2021-11-15",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "MANINFRA",
+   "ex_date": "2021-11-17",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "SSWL",
+   "ex_date": "2021-11-18",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "APOLLOPIPE",
+   "ex_date": "2021-12-02",
+   "type": "bonus",
+   "factor": 0.333333
+  },
+  {
+   "symbol": "IEX",
+   "ex_date": "2021-12-03",
+   "type": "bonus",
+   "factor": 0.333333
+  },
+  {
+   "symbol": "KKCL",
+   "ex_date": "2021-12-16",
+   "type": "bonus",
+   "factor": 0.2
+  },
+  {
+   "symbol": "ANDHRSUGAR",
+   "ex_date": "2021-12-30",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "IMFA",
+   "ex_date": "2022-01-07",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "ONEPOINT",
+   "ex_date": "2022-01-18",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "ONEPOINT",
+   "ex_date": "2022-01-18",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "AURIGROW",
+   "ex_date": "2022-01-20",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "SCHAEFFLER",
+   "ex_date": "2022-02-08",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "JBMA",
+   "ex_date": "2022-02-21",
+   "type": "split",
+   "factor": 0.4
+  },
+  {
+   "symbol": "SBC",
+   "ex_date": "2022-02-22",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "HGS",
+   "ex_date": "2022-02-22",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "EASEMYTRIP",
+   "ex_date": "2022-02-28",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "VISHAL",
+   "ex_date": "2022-03-10",
+   "type": "bonus",
+   "factor": 0.333333
+  },
+  {
+   "symbol": "RKFORGE",
+   "ex_date": "2022-03-14",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "CCAVENUE",
+   "ex_date": "2022-03-14",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "RAJRATAN",
+   "ex_date": "2022-03-15",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "BCG",
+   "ex_date": "2022-03-15",
+   "type": "bonus",
+   "factor": 0.6
+  },
+  {
+   "symbol": "BSE",
+   "ex_date": "2022-03-21",
+   "type": "bonus",
+   "factor": 0.333333
+  },
+  {
+   "symbol": "VTL",
+   "ex_date": "2022-03-24",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "NDL",
+   "ex_date": "2022-03-24",
+   "type": "bonus",
+   "factor": 0.333333
+  },
+  {
+   "symbol": "GOLDIAM",
+   "ex_date": "2022-03-28",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "SUULD",
+   "ex_date": "2022-03-30",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "DUCON",
+   "ex_date": "2022-04-18",
+   "type": "bonus",
+   "factor": 0.909091
+  },
+  {
+   "symbol": "JUBLFOOD",
+   "ex_date": "2022-04-19",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "BBOX",
+   "ex_date": "2022-05-13",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "BLS",
+   "ex_date": "2022-05-13",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "JETFREIGHT",
+   "ex_date": "2022-05-19",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "VBL",
+   "ex_date": "2022-06-06",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "AUBANK",
+   "ex_date": "2022-06-09",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "COSMOFIRST",
+   "ex_date": "2022-06-16",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "AJANTPHARM",
+   "ex_date": "2022-06-22",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "NAZARA",
+   "ex_date": "2022-06-24",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "SALASAR",
+   "ex_date": "2022-06-27",
+   "type": "split",
+   "factor": 0.1
+  },
+  {
+   "symbol": "RATNAMANI",
+   "ex_date": "2022-06-30",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "IOC",
+   "ex_date": "2022-06-30",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "XPROINDIA",
+   "ex_date": "2022-07-01",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "UNOMINDA",
+   "ex_date": "2022-07-07",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "TORNTPHARM",
+   "ex_date": "2022-07-08",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "GMMPFAUDLR",
+   "ex_date": "2022-07-11",
+   "type": "bonus",
+   "factor": 0.333333
+  },
+  {
+   "symbol": "SONAMLTD",
+   "ex_date": "2022-07-14",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "RGL",
+   "ex_date": "2022-07-19",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "HNDFDS",
+   "ex_date": "2022-07-21",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "HARDWYN",
+   "ex_date": "2022-07-25",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "RECLTD",
+   "ex_date": "2022-08-17",
+   "type": "bonus",
+   "factor": 0.75
+  },
+  {
+   "symbol": "MGEL",
+   "ex_date": "2022-08-18",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "PDSL",
+   "ex_date": "2022-08-26",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "KRITIKA",
+   "ex_date": "2022-08-30",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "SOTL",
+   "ex_date": "2022-09-01",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "GAIL",
+   "ex_date": "2022-09-06",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "DANGEE",
+   "ex_date": "2022-09-06",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "SONATSOFTW",
+   "ex_date": "2022-09-08",
+   "type": "bonus",
+   "factor": 0.75
+  },
+  {
+   "symbol": "BANSWRAS",
+   "ex_date": "2022-09-08",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "BAJAJFINSV",
+   "ex_date": "2022-09-13",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "RAJMET",
+   "ex_date": "2022-09-15",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "BEL",
+   "ex_date": "2022-09-15",
+   "type": "bonus",
+   "factor": 0.333333
+  },
+  {
+   "symbol": "ECLERX",
+   "ex_date": "2022-09-21",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "CHOICEIN",
+   "ex_date": "2022-09-22",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "RUBYMILLS",
+   "ex_date": "2022-09-23",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "BHARATGEAR",
+   "ex_date": "2022-09-27",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "RAMRAT",
+   "ex_date": "2022-09-28",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "LANDSMILL",
+   "ex_date": "2022-09-28",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "INSECTICID",
+   "ex_date": "2022-09-30",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "MOTHERSON",
+   "ex_date": "2022-10-03",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "AHLEAST",
+   "ex_date": "2022-10-06",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "AJOONI",
+   "ex_date": "2022-10-07",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "RUCHIRA",
+   "ex_date": "2022-10-10",
+   "type": "bonus",
+   "factor": 0.909091
+  },
+  {
+   "symbol": "SBCL",
+   "ex_date": "2022-10-12",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "HLEGLAS",
+   "ex_date": "2022-10-18",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "MBAPL",
+   "ex_date": "2022-10-18",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "TPLPLASTEH",
+   "ex_date": "2022-10-19",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "GLOBAL",
+   "ex_date": "2022-10-19",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "KSHITIJPOL",
+   "ex_date": "2022-10-27",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "DIL",
+   "ex_date": "2022-10-27",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "SIKKO",
+   "ex_date": "2022-10-28",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "TDPOWERSYS",
+   "ex_date": "2022-10-31",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "NYKAA",
+   "ex_date": "2022-11-10",
+   "type": "bonus",
+   "factor": 0.166667
+  },
+  {
+   "symbol": "GPTINFRA",
+   "ex_date": "2022-11-11",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "MSUMI",
+   "ex_date": "2022-11-16",
+   "type": "bonus",
+   "factor": 0.714286
+  },
+  {
+   "symbol": "EASEMYTRIP",
+   "ex_date": "2022-11-21",
+   "type": "bonus",
+   "factor": 0.25
+  },
+  {
+   "symbol": "MAHSEAMLES",
+   "ex_date": "2022-11-25",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "DEVIT",
+   "ex_date": "2022-11-25",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "LIKHITHA",
+   "ex_date": "2022-12-02",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "BLS",
+   "ex_date": "2022-12-08",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "CLEDUCATE",
+   "ex_date": "2022-12-16",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "LANCER",
+   "ex_date": "2022-12-16",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "SFL",
+   "ex_date": "2022-12-21",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "PRECWIRE",
+   "ex_date": "2022-12-22",
+   "type": "bonus",
+   "factor": 0.666667
+  },
+  {
+   "symbol": "ZIMLAB",
+   "ex_date": "2022-12-22",
+   "type": "bonus",
+   "factor": 0.333333
+  },
+  {
+   "symbol": "SECURCRED",
+   "ex_date": "2023-01-04",
+   "type": "bonus",
+   "factor": 0.25
+  },
+  {
+   "symbol": "SPLPETRO",
+   "ex_date": "2023-01-06",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "RAMASTEEL",
+   "ex_date": "2023-01-06",
+   "type": "bonus",
+   "factor": 0.2
+  },
+  {
+   "symbol": "RADIOCITY",
+   "ex_date": "2023-01-13",
+   "type": "bonus",
+   "factor": 0.909091
+  },
+  {
+   "symbol": "VISHNU",
+   "ex_date": "2023-01-13",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "KPIGREEN",
+   "ex_date": "2023-01-18",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "SHRADHA",
+   "ex_date": "2023-01-20",
+   "type": "split",
+   "factor": 0.5
+  },
+  {
+   "symbol": "GVPTECH",
+   "ex_date": "2023-01-23",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "SERVOTECH",
+   "ex_date": "2023-02-03",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "VINNY",
+   "ex_date": "2023-02-24",
+   "type": "bonus",
+   "factor": 0.434783
+  },
+  {
+   "symbol": "360ONE",
+   "ex_date": "2023-03-02",
+   "type": "bonus",
+   "factor": 0.5
+  },
+  {
+   "symbol": "ASTRAL",
+   "ex_date": "2023-03-14",
+   "type": "bonus",
+   "factor": 0.75
+  },
+  {
+   "symbol": "MEDICO",
+   "ex_date": "2023-03-16",
+   "type": "split",
+   "factor": 0.2
+  },
+  {
+   "symbol": "TVSHLTD",
+   "ex_date": "2023-03-24",
+   "type": "bonus",
+   "factor": 0.991453
+  }
+ ]
+}

@@ -852,6 +852,14 @@ jobs:
 
       # Result dates and index membership are both needed by tests that cannot run without them,
       # and both come from sources that need no key. Cheap enough to refresh nightly.
+      # THE SCOREBOARD. This repo's own tested rules and every recorded public prediction, each
+      # against a coin flip. Built after the audit ledger so it reads the verdicts the same run
+      # produced, not yesterday's.
+      - name: "7ab8a8a. Scoreboard"
+        continue-on-error: true
+        run: |
+          python scripts/build_scoreboard.py             --audit docs/audit_ledger.json             --predictions docs/prediction_ledger.json             --out docs/scoreboard.json || true
+
       - name: "7ab8a8b. Result dates and membership"
         continue-on-error: true
         run: |

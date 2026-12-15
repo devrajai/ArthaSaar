@@ -79,9 +79,19 @@ def block_deals(csv_folder=None, out=None, chunksize=200_000):
         b = d[d[ser] == "BL"]
         if b.empty:
             continue
-        b = b.rename(columns={"SCTYSRS": "SERIES", "TCKRSYMB": "SYMBOL", "TRADDT": "DATE1",
-                              "TTLTRADGVOL": "TTL_TRD_QNTY", "CLSPRIC": "CLOSE_PRICE"})
-        keep = [c for c in ("SYMBOL", "DATE1", "CLOSE_PRICE", "TTL_TRD_QNTY", "TOTTRDVAL")
+        # BOTH FORMATS, BECAUSE THE OLD ONE USES DIFFERENT NAMES FOR EVERYTHING. The pre-2020
+        # bhavcopy calls the date TIMESTAMP, the close CLOSE, and the quantity TOTTRDQTY. The first
+        # version only mapped the new UDiFF names, so on old files every column except SYMBOL and
+        # TOTTRDVAL was dropped - which is why 528 block rows came back with no dates at all and
+        # were useless.
+        b = b.rename(columns={
+            "SCTYSRS": "SERIES", "TCKRSYMB": "SYMBOL", "TRADDT": "DATE1",
+            "TIMESTAMP": "DATE1", "TtlTradgVol": "TTL_TRD_QNTY",
+            "TTLTRADGVOL": "TTL_TRD_QNTY", "TOTTRDQTY": "TTL_TRD_QNTY",
+            "CLSPRIC": "CLOSE_PRICE", "CLOSE": "CLOSE_PRICE",
+            "TOTTRDVAL": "TURNOVER", "TtlTrfVal": "TURNOVER",
+        })
+        keep = [c for c in ("SYMBOL", "DATE1", "CLOSE_PRICE", "TTL_TRD_QNTY", "TURNOVER")
                 if c in b.columns]
         rows.append(b[keep])
         if i % 300 == 0:
@@ -94,6 +104,10 @@ def block_deals(csv_folder=None, out=None, chunksize=200_000):
 
     import pandas as pd
     df = pd.concat(rows, ignore_index=True).drop_duplicates()
+    # EXPECT THIS TO BE THIN. A spot check of NSE files found one BL row in June 2019 and none in
+    # January 2016 or March 2018 - the bhavcopy's BL series is not the block deal report, it is only
+    # the settlement rows that carry it. A few hundred rows over ten years is the real content.
+    # The proper block deal feed is NSE's separate report, which needs the cookie session.
     df.to_parquet(out, index=False)
     print(f"\n{len(df):,} block deal rows -> {out}")
     print(f"  symbols: {df['SYMBOL'].nunique() if 'SYMBOL' in df else '?'}")

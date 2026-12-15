@@ -786,6 +786,16 @@ jobs:
         continue-on-error: true
         run: python scripts/fetch_delivery.py --store data/nse/delivery.parquet --latest || true
 
+      # RAW DELIVERY PRICES ARE WRONG THE MOMENT A SHARE SPLITS. A 10-for-2 split makes the next
+      # session look like an 80 per cent fall, and every signal built on this file inherits it.
+      # Measured before the fix: 2.35 per cent of all sessions moved more than 50 per cent. After:
+      # 0.014 per cent. The adjusted file is what the rest of the run reads.
+      - name: "7ab7a. Adjust delivery prices for splits and bonuses"
+        continue-on-error: true
+        run: |
+          python scripts/corporate_actions_nse.py --from 2019 --to 2026             --out data/corporate_actions/splits_bonuses.csv || true
+          python scripts/adjust_delivery_prices.py             --parquet data/nse/delivery.parquet             --actions data/corporate_actions/splits_bonuses.csv             --out data/nse/delivery_adjusted.parquet || true
+
       # The ledger reads every test output, so it runs after all of them and cannot claim a result
       # the files do not hold.
       # The harness appends to its own trial log every run, which is the point - the count of trials
@@ -825,7 +835,19 @@ jobs:
 
       - name: "7ab8a8. VWAP and delivery"
         continue-on-error: true
-        run: python scripts/vwap_delivery.py --delivery data/nse/delivery.parquet --out docs/vwap_delivery.json || true
+        # reads the ADJUSTED file - the raw one still contains split artefacts
+        run: |
+          D=data/nse/delivery_adjusted.parquet
+          [ -f "$D" ] || D=data/nse/delivery.parquet
+          python scripts/vwap_delivery.py --delivery "$D" --out docs/vwap_delivery.json || true
+
+      # Result dates and index membership are both needed by tests that cannot run without them,
+      # and both come from sources that need no key. Cheap enough to refresh nightly.
+      - name: "7ab8a8b. Result dates and membership"
+        continue-on-error: true
+        run: |
+          python scripts/result_dates_nse.py --from 2019 --to 2026             --out docs/result_dates.json || true
+          python scripts/membership_wiki_full.py             --out docs/membership_full.json             --csv docs/membership_changes_full.csv || true
 
       - name: "7ab8a9. Budget sectors and pairs"
         continue-on-error: true

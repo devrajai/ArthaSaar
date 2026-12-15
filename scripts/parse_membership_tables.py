@@ -126,6 +126,28 @@ def inspect_tables(folder=None, max_rows=3):
     return summary
 
 
+# A "List of replacements" cell holds BOTH sides in one string: "INFY replaced by HDFCBANK".
+# Treating the whole cell as additions marks the departing stock as arriving. These phrases split it.
+REPLACE_SPLIT = re.compile(
+    r"\s+(?:replaced\s+by|replaced\s+with|replaces|replaced|in\s+place\s+of|substituted\s+by|"
+    r"replacing|swap(?:ped)?\s+(?:with|for))\s+", re.I)
+
+
+def split_replacement(cell):
+    """
+    'INFY replaced by HDFCBANK' -> ('INFY', 'HDFCBANK')  i.e. (out, in)
+
+    Returns None when the cell is not a replacement phrase, so the caller falls back to the normal
+    single-side path.
+    """
+    if not isinstance(cell, str):
+        return None
+    parts = REPLACE_SPLIT.split(cell, maxsplit=1)
+    if len(parts) != 2:
+        return None
+    return parts[0].strip(), parts[1].strip()
+
+
 def load_name_map(paths=None):
     """
     Company name -> symbol, docs/universe.json se.
@@ -269,8 +291,36 @@ def parse_folder(folder, start_year=2019, universe=None, force_cols=None, name_m
             if year is None or year < start_year:
                 continue
 
+            # REPLACEMENT CELLS FIRST. In a "List of replacements" column the departing and
+            # arriving stocks sit in the same string, so the plain loop below would mark both as
+            # added. Split it, and skip that cell in the plain loop.
+            handled = set()
+            for c in list(add_cols) + list(rem_cols):
+                val = r.get(c)
+                pair = split_replacement(val)
+                if not pair:
+                    continue
+                out_cell, in_cell = pair
+                out_syms, _ = resolve(out_cell, name_map, universe)
+                in_syms, _ = resolve(in_cell, name_map, universe)
+                for tk in out_syms:
+                    changes.append({"year": year, "action": "removed", "symbol": tk,
+                                    "source": name, "matched_by": "replacement-out",
+                                    "raw": val[:100]})
+                for tk in in_syms:
+                    changes.append({"year": year, "action": "added", "symbol": tk,
+                                    "source": name, "matched_by": "replacement-in",
+                                    "raw": val[:100]})
+                if not out_syms or not in_syms:
+                    rejected.append({"year": year, "token": val[:30],
+                                     "why": "replacement half unresolved",
+                                     "raw": val[:70]})
+                handled.add(c)
+
             for action, cs in (("added", add_cols), ("removed", rem_cols)):
                 for c in cs:
+                    if c in handled:
+                        continue
                     val = r.get(c)
                     if not isinstance(val, str):
                         continue

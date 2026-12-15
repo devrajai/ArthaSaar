@@ -272,6 +272,14 @@ def parse_folder(folder, start_year=2019, universe=None, force_cols=None, name_m
             rem_cols = _hits(cols, REM_HINTS)
             date_cols = _hits(cols, DATE_HINTS)
 
+            # A COLUMN THAT MATCHES BOTH IS A DATE COLUMN. "New addition date" contains "new" and
+            # "add", so it was scanned for symbols and every date in it - "30 September 2022" -
+            # landed in the rejected list while the real symbol columns went unread. A heading that
+            # is also a date heading is a date.
+            date_set = set(date_cols)
+            add_cols = [c for c in add_cols if c not in date_set]
+            rem_cols = [c for c in rem_cols if c not in date_set]
+
         if not (add_cols or rem_cols):
             skipped.append({"file": name, "reason": "no add/remove column", "cols": cols})
             continue

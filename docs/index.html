@@ -377,7 +377,14 @@ async function fetchJson(p, url){
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 8000);
   let r;
-  try { r = await fetch(url, {cache:'default', signal: ctl.signal}); }
+  // REVALIDATE, DO NOT TRUST THE CACHE. vercel.json serves every .json with
+  // stale-while-revalidate=86400, which lets the browser show a copy up to 24 HOURS old while it
+  // refreshes in the background. That is why a fixed learn.json did not appear on the site: the
+  // reader keeps seeing yesterday's copy and never learns why. cache:'no-cache' still uses the
+  // cache, but asks the server first - an unchanged file comes back as a cheap 304, a changed one
+  // comes back as a 200 with the new body. The data files are the product; showing a stale one is
+  // worse than spending the round trip.
+  try { r = await fetch(url, {cache:'no-cache', signal: ctl.signal}); }
   finally { clearTimeout(timer); }
   if (!r.ok) throw new Error(p + ' \u2192 HTTP ' + r.status);
   const txt = await r.text();

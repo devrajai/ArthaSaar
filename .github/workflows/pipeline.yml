@@ -163,6 +163,18 @@ jobs:
       - name: "5c. Refuse to continue on a stale price archive"
         run: python scripts/check_freshness.py --max-lag 4
 
+      # SIX STEPS BELOW READ data/stock_history AND NOTHING WAS WRITING IT. The folder had been
+      # frozen at 2026-11-30 while data/candles/daily.parquet stayed current, and the freshness gate
+      # only watched the candles archives - so the gate passed while a whole archive sat two weeks
+      # behind. The rule harness, the daily board, the budget tests, the pairs test and the budget
+      # behaviour step were all reading stale prices.
+      #
+      # This splits the fresh daily archive into the per-symbol files those six scripts already
+      # expect, so none of them needed changing.
+      - name: "5d. Sync the per-symbol archive from the fresh candles"
+        continue-on-error: true
+        run: python scripts/sync_stock_history.py --source data/candles/daily.parquet --out data/stock_history
+
       - name: "6. Analytics (futures, breadth)"
         run: python scripts/build_analytics.py
 

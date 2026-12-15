@@ -126,6 +126,82 @@ def inspect_tables(folder=None, max_rows=3):
     return summary
 
 
+def load_name_map(paths=None):
+    """
+    Company name -> symbol, docs/universe.json se.
+
+    KYUN ZAROORI HAI: Wikipedia ke change tables COMPANY NAAM likhte hain ("Adani Ports"), ticker
+    nahi ("ADANIPORTS"). Ticker regex sirf uppercase pakadta hai, toh "Adani Ports" aur "Wipro" se
+    kuch nahi nikalta - aur woh chup-chaap kho jate hain. 2,661 companies ka name-symbol map
+    docs/universe.json mein already hai.
+    """
+    import json as _json
+    out = {}
+    for pth in (paths or ["docs/universe.json"]):
+        if not os.path.exists(pth):
+            continue
+        try:
+            d = _json.loads(open(pth, encoding="utf-8").read())
+        except Exception:
+            continue
+        for r in (d.get("rows") or []):
+            sym, nm = r.get("symbol"), r.get("name")
+            if sym and nm:
+                out[_norm_name(nm)] = sym.upper()
+    return out
+
+
+def _norm_name(x):
+    """Lowercase, strip the legal suffixes and punctuation, collapse spaces."""
+    s = str(x).lower()
+    for junk in ("limited", "ltd.", "ltd", "and", "&", "the", "co.", "corporation", "corp"):
+        s = s.replace(junk, " ")
+    s = re.sub(r"[^a-z0-9 ]+", " ", s)
+    return " ".join(s.split())
+
+
+def resolve(cell, name_map, universe):
+    """
+    Ek cell se symbols nikaalo: pehle uppercase tickers, phir company names.
+
+    Returns (symbols, how) - how batata hai kaunsa rasta chala, taaki output check ho sake.
+    """
+    # MULTI-WORD CELLS ARE COMPANY NAMES, NOT TICKERS. "HDFC Bank" contains the uppercase token
+    # "HDFC", which is a real symbol (HDFC Ltd), so the ticker path returned HDFC and lost the
+    # BANK. A cell with more than one word is a name, and the name map is asked first.
+    words = str(cell).replace(",", " ").split()
+    if len(words) > 1 and name_map:
+        n = _norm_name(cell)
+        if n and n in name_map:
+            return [name_map[n]], "name-exact"
+        hits = {v for k, v in name_map.items() if n and (n in k or k in n)}
+        if len(hits) == 1:
+            return [hits.pop()], "name-fuzzy"
+
+    toks = [t for t in TOKEN.findall(cell) if t not in NOT_TICKERS]
+    if universe:
+        toks = [t for t in toks if t in universe]
+    if toks:
+        return toks, "ticker"
+
+    if not name_map:
+        return [], "no-name-map"
+
+    # whole-cell name match first
+    n = _norm_name(cell)
+    if not n:
+        return [], "empty"
+    if n in name_map:
+        return [name_map[n]], "name-exact"
+    # then substring, but only when it is unambiguous
+    hits = {v for k, v in name_map.items() if n and (n in k or k in n)}
+    if len(hits) == 1:
+        return [hits.pop()], "name-fuzzy"
+    if len(hits) > 1:
+        return [], f"name-ambiguous({len(hits)})"
+    return [], "name-no-match"
+
+
 def load_universe(paths=None):
     """Asli stock symbols, ticker regex ko control karne ke liye."""
     syms = set()
@@ -142,7 +218,7 @@ def load_universe(paths=None):
     return syms
 
 
-def parse_folder(folder, start_year=2019, universe=None, force_cols=None):
+def parse_folder(folder, start_year=2019, universe=None, force_cols=None, name_map=None):
     """Ek folder ke wiki_table_*.csv padho. Returns (changes, rejected, skipped)."""
     import pandas as pd
 
@@ -198,17 +274,15 @@ def parse_folder(folder, start_year=2019, universe=None, force_cols=None):
                     val = r.get(c)
                     if not isinstance(val, str):
                         continue
-                    for tk in TOKEN.findall(val):
-                        if tk in NOT_TICKERS:
-                            rejected.append({"year": year, "token": tk, "why": "known non-ticker",
+                    syms, how = resolve(val, name_map, universe)
+                    if not syms:
+                        if how != "empty":
+                            rejected.append({"year": year, "token": val[:30], "why": how,
                                              "raw": val[:70]})
-                            continue
-                        if universe and tk not in universe:
-                            rejected.append({"year": year, "token": tk,
-                                             "why": "not in stock universe", "raw": val[:70]})
-                            continue
+                        continue
+                    for tk in syms:
                         changes.append({"year": year, "action": action, "symbol": tk,
-                                        "source": name, "raw": val[:100]})
+                                        "source": name, "matched_by": how, "raw": val[:100]})
 
     seen, deduped = set(), []
     for c in changes:
@@ -220,7 +294,8 @@ def parse_folder(folder, start_year=2019, universe=None, force_cols=None):
     return deduped, rejected, skipped
 
 
-def parse_all(folder=None, out=None, start_year=2019, force_cols=None, archive_glob=None):
+def parse_all(folder=None, out=None, start_year=2019, force_cols=None, archive_glob=None,
+              name_map_paths=None):
     """Sab kuch: padho, validate, save, aur jo reject/skip hua woh poora dikhao."""
     import pandas as pd
 
@@ -235,11 +310,14 @@ def parse_all(folder=None, out=None, start_year=2019, force_cols=None, archive_g
         return None
 
     universe = load_universe(archive_glob or [])
+    name_map = load_name_map(name_map_paths or ["docs/universe.json"])
     print(f"folder:   {folder}")
     print(f"universe: {len(universe):,} symbols" +
           ("" if universe else "  (khaali - koi universe filter nahi lagega)"))
+    print(f"names:    {len(name_map):,} company names" +
+          ("" if name_map else "  (khaali - company names se match nahi hoga)"))
 
-    changes, rejected, skipped = parse_folder(folder, start_year, universe, force_cols)
+    changes, rejected, skipped = parse_folder(folder, start_year, universe, force_cols, name_map)
     print(f"\nchanges:  {len(changes):,}")
     print(f"rejected: {len(rejected):,}")
     print(f"skipped:  {len(skipped):,} files")

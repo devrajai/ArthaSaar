@@ -123,6 +123,12 @@ def replay(pool, entry, stop, target, days, rng):
         # caller that forgets to block still works rather than failing on an unpack.
         if chunk and isinstance(chunk[0], (int, float)):
             chunk = (chunk,)
+        # THE CHECKS HAVE TO BE INSIDE THE PER-BAR LOOP. They sat outside it, one indent to the left,
+        # which caused three separate errors at once: only the LAST bar of a block was tested, so a
+        # stop hit on bar one or two of a three-bar block was missed; every bar in the block was
+        # scaled from the same starting price instead of chaining; and `price = close` never ran
+        # inside the loop, so the block never advanced the path. The page builder checks each bar,
+        # which is why the CLI and the published numbers could disagree.
         for (o_r, h_r, l_r, c_r) in chunk:
             if steps >= days:
                 break
@@ -131,17 +137,17 @@ def replay(pool, entry, stop, target, days, rng):
             hi = price * h_r
             lo = price * l_r
             close = price * c_r
-        # stop before target, and the open is checked first because a gap through the stop is a
-        # worse fill than an intraday touch
-        if o <= stop:
-            return "stop", -1.0
-        if o >= target:
-            return "target", (target - entry) / risk
-        if lo <= stop:
-            return "stop", -1.0
-        if hi >= target:
-            return "target", (target - entry) / risk
-        price = close
+            # stop before target, and the open is checked first because a gap through the stop is a
+            # worse fill than an intraday touch
+            if o <= stop:
+                return "stop", -1.0
+            if o >= target:
+                return "target", (target - entry) / risk
+            if lo <= stop:
+                return "stop", -1.0
+            if hi >= target:
+                return "target", (target - entry) / risk
+            price = close
     return "neither", (price - entry) / risk
 
 

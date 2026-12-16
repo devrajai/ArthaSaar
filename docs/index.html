@@ -4501,6 +4501,68 @@ async function renderPlanner(main){
     return box;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // THE BEST PAST FUND IN EACH CATEGORY, WITH THE REASON NOT TO TRUST IT.
+  //
+  // This names funds, which the rest of the site deliberately does not. The compromise is that the
+  // name never appears without three numbers beside it: the category median it beat, how many funds
+  // were in the race, and the beat rate that shows how quickly the picture changes.
+  //
+  // Closed-end series are excluded - the raw top of this table was SBI Long Term Advantage Series II
+  // at 33.05 per cent, a closed series nobody could buy.
+  // ---------------------------------------------------------------------------------------------
+  async function mfLeadersCard(){
+    let d;
+    try { d = await J('mf_leaders.json'); } catch (_) { return null; }
+    if (!d || !(d.leaders || []).length) return null;
+
+    const box = document.createElement('div');
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+    head.textContent = 'The best past five years, category by category';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:10px';
+    sub.innerHTML = 'A name is not much use alone, so each row carries what it beat and how many '
+      + 'funds were in the race. Read the gap column before the name: a fund at 18 per cent against '
+      + 'a 12 per cent category is a different thing from one at 18 against 17.';
+    box.append(sub);
+
+    box.append(makeTable(d.leaders.map(x => ({
+      cat: x.category,
+      fund: x.best_scheme,
+      best: x.best_5y,
+      med: x.category_median_5y,
+      gap: x.category_median_5y == null ? null : +(x.best_5y - x.category_median_5y).toFixed(2),
+      n: x.funds_in_category,
+      beat: x.beat_nifty_pct,
+    })), [
+      {k:'cat', label:'Category'},
+      {k:'fund', label:'Best past 5y'},
+      {k:'best', label:'Its 5y', r:2, html:v=>pct(v)},
+      {k:'med', label:'Category median', r:2, html:v=>pct(v)},
+      {k:'gap', label:'Gap', r:2, html:v=>pct(v)},
+      {k:'n', label:'In race'},
+      {k:'beat', label:'Beat Nifty', r:1, html:v=>v==null?'—':num(v,1)+'%'},
+    ], {placeholder:'Search category or fund…'}));
+
+    const warn = document.createElement('div');
+    warn.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:12px;'
+      + 'padding:12px;border-radius:12px;background:rgba(244,63,94,.07);'
+      + 'border:1px solid rgba(244,63,94,.2)';
+    warn.innerHTML = '<b style="color:#ff6b6b">Why this table is dangerous on its own.</b> '
+      + 'The top fund of a category is the outcome least likely to repeat. '
+      + '<b>27.1 per cent</b> of all funds beat the index over three years against '
+      + '<b>57.3 per cent</b> over five - the same funds, a different window, a different story. '
+      + 'Funds that closed are absent from the file, so every winner here is a survivor twice over. '
+      + 'And <b>' + (d.closed_series_excluded || 0) + '</b> closed-end series were removed before '
+      + 'this table was built, because a fund you cannot buy is not a leader.';
+    box.append(warn);
+    return box;
+  }
+
 async function renderSip(main){
   // THE INPUTS STAY, THE ANSWER OPENS. This page used to append the whole result set underneath the
   // two fields, so a reader entered a number and then scrolled through tables to find it. Now the
@@ -9690,6 +9752,19 @@ applyLevel();
         // first useful thing to say is that most funds will not accept it: minimum SIP instalments
         // commonly start at 500 rupees, and only some index funds and a few others take 100. Saying
         // that first is more helpful than a table about categories.
+        let leadNames = '';
+        try {
+          const ld = await J('mf_leaders.json');
+          if (ld && (ld.leaders || []).length){
+            leadNames = '\n\nThe best past five years in each category, with what it beat:\n\n'
+              + ld.leaders.slice(0, 6).map(x => '\u00b7 ' + x.category + ': ' + x.best_scheme
+                  + ' at ' + x.best_5y + '% against a category median of ' + x.category_median_5y
+                  + '% (' + x.funds_in_category + ' funds)').join('\n')
+              + '\n\nThat is a past ranking, not a suggestion. The top fund of a category is the '
+              + 'one outcome least likely to repeat, and closed-end series were removed before this '
+              + 'list was built because a fund you cannot buy is not a leader.';
+          }
+        } catch (_) {}
         const amtM = q.match(/(?:rs\.?|\u20b9)?\s*(\d{2,6})\s*(?:rs|rupees|rupee)?/i);
         const small = amtM && Number(amtM[1]) > 0 && Number(amtM[1]) < 500;
         const rows = Array.isArray(m && m.sip_returns_3y) ? m.sip_returns_3y : [];
@@ -9717,7 +9792,8 @@ applyLevel();
               + 'benchmarks, large caps did not. That is the opposite of what a single index '
               + 'comparison would tell you, because each row here uses the right index for the '
               + 'category rather than the Nifty 50 for all four.\n\n'
-              + 'These are category averages from published data, not a recommendation of any scheme.',
+              + leadNames
+              + '\n\nThese are measured figures from published data, not a recommendation of any scheme.',
             src: 'From mf_data.json, updated ' + (m.updated || 'recently') + '.'
           };
         }
@@ -10071,6 +10147,7 @@ async function route(){
     else if (id === 'ipo') await renderIpo(main);
     else if (id === 'mf') {
       const _lk = await mfLookupCard(); if (_lk) main.append(_lk);
+      const _ld = await mfLeadersCard(); if (_ld) main.append(_ld);
       const _b = await mfBeatIndexCard(); if (_b) main.append(_b);
       await renderFunds(main, 'mf.json', 'Mutual funds',
       {kind:'fund', cols:[{k:'short',label:'Fund',html:(v,r)=>'<span title="'+esc(r.name)+'">'+esc(v)+'</span>'},

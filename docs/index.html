@@ -924,6 +924,15 @@ async function whatChangedCard(){
 
 async function renderOverview(main){
   try { mountSearchBar(main); } catch (_) {}
+  // A BUILD MARKER. "Still no change" has come up repeatedly and there was no way to tell a stale
+  // copy from a failed deploy. The date is baked into the file, so a screenshot answers the question:
+  // if the date below is older than the last commit, the browser is serving cache, not the site.
+  try {
+    const bm = document.createElement('div');
+    bm.style.cssText = 'font-size:10px;color:#64748b;margin:0 0 10px;letter-spacing:.03em';
+    bm.textContent = 'build 16 Dec 12:05 UTC';
+    main.append(bm);
+  } catch (_) {}
   const [facts, hist, br, idx, circ, scr, secs, vix] = await Promise.all([
     J('home_facts.json').catch(()=>({})), J('history.json').catch(()=>({})),
     J('breadth.json').catch(()=>({})), J('indices.json').catch(()=>({})),
@@ -9787,12 +9796,14 @@ applyLevel();
               + 'can type any fund name and see its own returns beside its category median:\n\n'
             : '';
           return {
-            text: lead + 'Over three years, each category against its own index:\n\n' + lines.join('\n')
+            // NAMES FIRST. Appended at the end, the names sat below a category table the reader had
+            // to scroll past - which is why a screenshot of the answer showed no names at all.
+            text: lead + leadNames + '\n\nOver three years, each category against its own index:\n\n'
+              + lines.join('\n')
               + '\n\nNote what this does to the usual story: mid and small caps beat their '
               + 'benchmarks, large caps did not. That is the opposite of what a single index '
               + 'comparison would tell you, because each row here uses the right index for the '
               + 'category rather than the Nifty 50 for all four.\n\n'
-              + leadNames
               + '\n\nThese are measured figures from published data, not a recommendation of any scheme.',
             src: 'From mf_data.json, updated ' + (m.updated || 'recently') + '.'
           };

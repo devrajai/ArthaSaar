@@ -23,7 +23,7 @@
    Bump CACHE when the shell changes shape; old caches are deleted on activate.
 --------------------------------------------------------------------------- */
 
-const CACHE = 'arthasaar-v2';
+const CACHE = 'arthasaar-v3';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {

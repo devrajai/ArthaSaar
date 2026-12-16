@@ -328,6 +328,27 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 }
 #vidhiFab:hover::after{opacity:1}
 @media (prefers-reduced-motion: reduce){ #vidhiFab{transition:none} }
+
+/* Drawer groups as open-close cards. The summary carries the count so a shut card still says how
+   much is inside it - a closed folder with no number just looks empty. */
+#drawerItems details.dg{border-bottom:1px solid rgba(148,163,184,.14)}
+#drawerItems details.dg>summary{
+  list-style:none;cursor:pointer;padding:9px 12px;display:flex;align-items:center;
+  justify-content:space-between;font:600 12px Inter,system-ui,sans-serif;
+  letter-spacing:.04em;text-transform:uppercase;color:#94a3b8;border-radius:8px;
+}
+#drawerItems details.dg>summary::-webkit-details-marker{display:none}
+#drawerItems details.dg>summary::after{
+  content:"\25B8";margin-left:8px;color:#64748b;transition:transform .18s ease;font-size:11px;
+}
+#drawerItems details.dg[open]>summary::after{transform:rotate(90deg)}
+#drawerItems details.dg>summary:hover{background:rgba(14,165,233,.10);color:#cbd5e1}
+#drawerItems details.dg>summary .dg-n{
+  margin-left:auto;margin-right:10px;font-size:10px;font-weight:700;color:#64748b;
+  background:rgba(148,163,184,.12);border-radius:999px;padding:1px 7px;
+}
+#drawerItems details.dg>a{display:block;padding:7px 12px 7px 22px;border-radius:8px}
+#drawerItems details.dg>a.on{background:rgba(14,165,233,.16);color:#e2e8f0}
 </style>
 </head>
 <body>
@@ -9011,16 +9032,50 @@ async function route(){
     main.innerHTML = '<p class="err">Could not load ' + esc(id) + ': ' + esc(e.message) + '</p>';
   }
   document.querySelectorAll('.dg a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + id));
+  try { openGroupFor(id); } catch (_) {}
   window.scrollTo(0, 0);
 }
 
+/* =====================================================================================
+   THE DRAWER, AS OPEN-CLOSE CARDS.
+   Forty-two links in a flat column is a wall. Each group is now a <details> that remembers whether
+   you left it open, and the group holding the page you are on opens itself - otherwise landing on
+   "Conditions board" from a link would leave its card shut and the reader hunting.
+   ===================================================================================== */
 function buildDrawer(){
   const box = $('#drawerItems');
   const groups = {};
-  SECTIONS.forEach(s => { (groups[s[2]] = groups[s[2]] || []).push(s); });
-  box.innerHTML = Object.keys(groups).map(g =>
-    '<div class="dg"><h4>' + esc(g) + '</h4>' +
-    groups[g].map(s => '<a href="#/' + s[1] + '">' + esc(s[0]) + '</a>').join('') + '</div>').join('');
+  const order = [];
+  SECTIONS.forEach(s => {
+    if (!groups[s[2]]) { groups[s[2]] = []; order.push(s[2]); }
+    groups[s[2]].push(s);
+  });
+
+  box.innerHTML = order.map(g => {
+    const key = 'dg_' + g.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+    let open = true;
+    try { open = localStorage.getItem(key) !== '0'; } catch (_) {}
+    return '<details class="dg" data-g="' + esc(key) + '"' + (open ? ' open' : '') + '>'
+      + '<summary><span>' + esc(g) + '</span><span class="dg-n">' + groups[g].length + '</span></summary>'
+      + groups[g].map(s => '<a href="#/' + s[1] + '">' + esc(s[0]) + '</a>').join('')
+      + '</details>';
+  }).join('');
+
+  box.querySelectorAll('details.dg').forEach(d => {
+    d.addEventListener('toggle', () => {
+      try { localStorage.setItem(d.dataset.g, d.open ? '1' : '0'); } catch (_) {}
+    });
+  });
+}
+
+/* Open the card that holds the current page, without closing the others. */
+function openGroupFor(route){
+  const box = $('#drawerItems');
+  if (!box) return;
+  const link = box.querySelector('a[href="#/' + route + '"]');
+  if (!link) return;
+  const d = link.closest('details.dg');
+  if (d && !d.open) d.open = true;
 }
 
 /* =====================================================================================

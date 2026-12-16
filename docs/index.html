@@ -4377,6 +4377,93 @@ async function renderPlanner(main){
     return wrap;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // FUND LOOKUP BY NAME.
+  //
+  // The site could already say what a CATEGORY did. It could not answer "what did this fund do",
+  // which is the question someone actually arrives with. This does that and stops there.
+  //
+  // IT IS A LOOKUP, NOT A LEADERBOARD. The list is alphabetical and cannot be sorted by return,
+  // because a table sorted by past performance is a recommendation wearing a table's clothes. Each
+  // row carries its own category median, so a 16 per cent fund shows against the 14 per cent its
+  // category managed - 16 alone says nothing.
+  // ---------------------------------------------------------------------------------------------
+  let MF_LOOKUP = null;
+
+  async function mfLookupCard(){
+    let d;
+    try { d = await J('mf_lookup.json'); } catch (_) { return null; }
+    if (!d || !d.rows || !d.rows.length) return null;
+    if (!MF_LOOKUP) MF_LOOKUP = d;
+
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+    head.textContent = 'Look up any fund';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:10px';
+    sub.innerHTML = d.funds.toLocaleString('en-IN') + ' direct-growth funds, each with its own '
+      + 'measured return and the median of its category beside it. <b style="color:var(--ink)">'
+      + 'Alphabetical, and it cannot be sorted by return</b> - a list ordered by past performance is '
+      + 'a recommendation, and the past winner of a category is the outcome least likely to repeat.';
+    box.append(sub);
+
+    const inp = document.createElement('input');
+    inp.type = 'search';
+    inp.placeholder = 'Type a fund name, AMC or category…';
+    inp.style.cssText = 'width:100%;box-sizing:border-box;padding:10px 14px;border-radius:10px;'
+      + 'border:1px solid rgba(148,163,184,.28);background:rgba(2,6,23,.5);color:var(--ink);'
+      + 'font:500 13px Inter,system-ui;margin-bottom:10px';
+    box.append(inp);
+
+    const host = document.createElement('div');
+    box.append(host);
+
+    const paint = () => {
+      const q = inp.value.trim().toLowerCase();
+      const src = q.length < 2
+        ? MF_LOOKUP.rows.slice(0, 40)
+        : MF_LOOKUP.rows.filter(r =>
+            r.scheme.toLowerCase().includes(q) || (r.category || '').toLowerCase().includes(q)
+          ).slice(0, 60);
+
+      host.innerHTML = '';
+      if (!src.length){
+        const e = document.createElement('p'); e.className = 'empty';
+        e.textContent = 'No fund matched. Try part of the name, or an AMC such as HDFC or Nippon.';
+        host.append(e); return;
+      }
+      host.append(makeTable(src.map(r => ({
+        scheme: r.scheme, cat: r.category,
+        r1: r.r1y == null ? null : r.r1y,
+        r3: r.r3y == null ? null : r.r3y,
+        r5: r.r5y == null ? null : r.r5y,
+        med: r.cat_median_5y, vs: r.vs_cat,
+      })), [
+        {k:'scheme', label:'Fund'},
+        {k:'r1', label:'1y', r:1, html:v=>pct(v)},
+        {k:'r3', label:'3y', r:1, html:v=>pct(v)},
+        {k:'r5', label:'5y', r:1, html:v=>pct(v)},
+        {k:'med', label:'Category median 5y', r:1, html:v=>pct(v)},
+        {k:'vs', label:'vs category', r:1, html:v=>pct(v)},
+      ], {limit:60, noSearch:true}));
+    };
+    inp.addEventListener('input', paint);
+    setTimeout(paint, 0);
+
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:11px;color:var(--dim);margin-top:10px;line-height:1.7';
+    note.textContent = 'Past returns, not a suggestion. Funds above 35 per cent a year are dropped as '
+      + 'bad NAV points rather than shown as winners, and funds that closed are absent from the file '
+      + 'entirely - so every figure here is a survivor\u2019s figure.';
+    box.append(note);
+    return box;
+  }
+
 async function renderSip(main){
   // THE INPUTS STAY, THE ANSWER OPENS. This page used to append the whole result set underneath the
   // two fields, so a reader entered a number and then scrolled through tables to find it. Now the
@@ -9929,6 +10016,7 @@ async function route(){
     else if (id === 'learn') await renderLearn(main);
     else if (id === 'ipo') await renderIpo(main);
     else if (id === 'mf') {
+      const _lk = await mfLookupCard(); if (_lk) main.append(_lk);
       const _b = await mfBeatIndexCard(); if (_b) main.append(_b);
       await renderFunds(main, 'mf.json', 'Mutual funds',
       {kind:'fund', cols:[{k:'short',label:'Fund',html:(v,r)=>'<span title="'+esc(r.name)+'">'+esc(v)+'</span>'},

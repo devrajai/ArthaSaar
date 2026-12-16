@@ -4490,6 +4490,85 @@ async function renderSip(main){
       nt.className = 'sub'; nt.style.cssText = 'margin:10px 0 0;font-size:11.5px';
       nt.textContent = 'Illustrative arithmetic, not a forecast and not advice.';
       host.append(nt);
+
+      // ---- which categories actually delivered, from the measured file ----
+      const sep = document.createElement('div');
+      sep.style.cssText = 'margin:18px 0 10px;border-top:1px solid rgba(148,163,184,.18);'
+        + 'padding-top:14px;font-size:13px;font-weight:600;color:#e2e8f0';
+      sep.textContent = 'Which categories delivered';
+      host.append(sep);
+
+      const ssub = document.createElement('div');
+      ssub.style.cssText = 'font-size:11.5px;line-height:1.75;color:var(--dim);margin-bottom:10px';
+      ssub.innerHTML = 'Measured from 1,166 direct-growth funds over five years, each against its '
+        + 'own index. This names categories, not schemes - a scheme name would be a recommendation, '
+        + 'and this page does not make them.';
+      host.append(ssub);
+
+      J('mf_rank.json').then(mr => {
+        const meds = (mr && mr.category_medians) || [];
+        if (!meds.length){
+          const e = document.createElement('p'); e.className = 'empty';
+          e.textContent = 'Category figures not available yet.';
+          host.append(e); return;
+        }
+        // equity categories only - a debt median in a return table invites the wrong comparison
+        // THE SAME CATEGORY ARRIVES UNDER TWO NAMES. "ELSS" and "Equity Scheme - ELSS" are one
+        // category filed twice, and so are "Equity Schemes - Thematic Fund" and "Equity Scheme -
+        // Sectoral/ Thematic". Showing both makes the table look fuller than it is and gives two
+        // different medians for one idea. Names are normalised, then the larger sample wins.
+        const norm = (s) => String(s)
+          .replace(/^equity schemes?\s*-\s*/i, '')
+          .replace(/^equity schemes?\s*/i, '')
+          .replace(/\s*fund$/i, '')
+          .replace(/sectoral\s*\/\s*thematic/i, 'Thematic')
+          .replace(/elss\s*-?\s*tax\s*sav(er|ings)/i, 'ELSS')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/^\w/, c => c.toUpperCase());
+        const seen = new Map();
+        meds.filter(m => /equity|elss|flexi|mid cap|small cap|large|multi|value|index|thematic|sectoral/i
+          .test(m.category) && m.funds >= 10).forEach(m => {
+            const k = norm(m.category).toLowerCase();
+            const prev = seen.get(k);
+            if (!prev || m.funds > prev.funds) seen.set(k, m);
+          });
+        const pick = Array.from(seen.values())
+          .sort((a, b) => b.median_5y - a.median_5y)
+          .slice(0, 10);
+
+        host.append(makeTable(pick.map(m => ({
+          cat: norm(m.category),
+          funds: m.funds,
+          med: m.median_5y,
+          ten: m.median_10y,
+          beat: m.beat_nifty_pct,
+          gap: +(m.median_5y - 7.50).toFixed(2),
+        })), [
+          {k:'cat', label:'Category'},
+          {k:'funds', label:'Funds'},
+          {k:'med', label:'Median 5y', r:2, html:v=>pct(v)},
+          {k:'ten', label:'Median 10y', r:2, html:v=>pct(v)},
+          {k:'gap', label:'vs Nifty', r:2, html:v=>pct(v)},
+          {k:'beat', label:'Beat Nifty', r:1, html:v=>num(v,1)+'%'},
+        ], {limit:12, noSearch:true}));
+
+        const warn = document.createElement('p');
+        warn.className = 'sub';
+        warn.style.cssText = 'margin:10px 0 0;font-size:11.5px;line-height:1.75';
+        warn.textContent = 'The benchmark here is the Nifty 50 for every row, and that is the wrong '
+          + 'index for a mid or small-cap category - the right one is the Nifty Midcap 150, which '
+          + 'this site does not hold. So a high beat rate in those rows means those categories beat '
+          + 'large caps over this window, not that they beat their own index.';
+        host.append(warn);
+
+        const cap = document.createElement('p');
+        cap.className = 'sub';
+        cap.style.cssText = 'margin:8px 0 0;font-size:11.5px;line-height:1.75';
+        cap.textContent = 'Funds that closed are absent from the file, so every figure above is a '
+          + "survivor's figure and the true number is lower.";
+        host.append(cap);
+      }).catch(() => {});
     });
   };
 

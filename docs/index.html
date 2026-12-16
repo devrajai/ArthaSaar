@@ -4689,6 +4689,76 @@ async function renderCompare(main){
   // return - the reference numbers are what the Nifty actually did in this repo's own history,
   // including the drawdown, because a plan built on a smooth line breaks on a rough one.
   // ---------------------------------------------------------------------------------------------
+
+  // ---------------------------------------------------------------------------------------------
+  // WHAT THE PAST ACTUALLY GAVE, asset class by asset class, and the honest problem with ranking.
+  //
+  // Every asset site shows you the winner of the last ten years. That list is built from data that
+  // only exists because those funds survived, and the repo's own survivorship test measured what
+  // that does: stocks removed from the Nifty 50 returned -15.3 per cent in the year after removal,
+  // and none of that appears in a winners table. So the table below shows every asset class with
+  // its own numbers, including the ones that lost, and states the trap in the same card.
+  // ---------------------------------------------------------------------------------------------
+  const PAST_RECORDS = [
+    {name:'Nifty 50',            k:'nifty',  y1:-1.09,  y3:9.40,  y5:7.50,  y10:null, from:'2016'},
+    {name:'Gold (COMEX)',        k:'gold',   y1:-13.96, y3:23.16, y5:15.85, y10:null, from:'2016'},
+    {name:'Silver (COMEX)',      k:'silver', y1:-29.83, y3:23.73, y5:14.40, y10:null, from:'2016'},
+    {name:'S&P 500',             k:'sp500',  y1:2.39,   y3:15.50, y5:9.00,  y10:null, from:'2016'},
+    {name:'Copper',              k:'copper', y1:-0.71,  y3:11.87, y5:4.37,  y10:7.30, from:'2000'},
+    {name:'Bitcoin',             k:'btc',    y1:-34.96, y3:-20.28,y5:8.74,  y10:18.26,from:'2016'},
+    {name:'Crude (WTI)',         k:'crude',  y1:35.86,  y3:4.39,  y5:1.93,  y10:null, from:'2016'},
+    {name:'USD/INR',             k:'fx',     y1:2.08,   y3:3.54,  y5:4.25,  y10:3.60, from:'2016'},
+  ];
+
+  function pastRecordsCard(){
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:20px';
+
+    const nifty5 = 7.50;
+    const rows = PAST_RECORDS.map(r => ({
+      name: r.name,
+      y1: r.y1, y3: r.y3, y5: r.y5, y10: r.y10,
+      vs_nifty: r.y5 == null ? null : +(r.y5 - nifty5).toFixed(2),
+      from: r.from,
+    }));
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+    head.textContent = 'What each asset class actually gave';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;color:var(--dim);line-height:1.8;margin-bottom:12px';
+    sub.innerHTML = 'Annualised, from this repo\'s own price files. <b style="color:var(--ink)">'
+      + 'The five-year column is the one to read</b>, because a single year is noise. Against Nifty\'s '
+      + nifty5.toFixed(2) + '% over five years, gold gave <b style="color:#3ddc84">+15.85%</b> and '
+      + 'silver <b style="color:#3ddc84">+14.40%</b> - both beat the index, and both fell more than '
+      + '13% in the last year alone.';
+    box.append(sub);
+
+    box.append(makeTable(rows, [
+      {k:'name', label:'Asset'},
+      {k:'y1', label:'1 year', r:2, html:v=>pct(v)},
+      {k:'y3', label:'3 years', r:2, html:v=>pct(v)},
+      {k:'y5', label:'5 years', r:2, html:v=>pct(v)},
+      {k:'y10', label:'10 years', r:2, html:v=>pct(v)},
+      {k:'vs_nifty', label:'vs Nifty 5y', r:2, html:v=>pct(v)},
+    ], {placeholder:'Search asset…'}));
+
+    const warn = document.createElement('div');
+    warn.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-top:12px;'
+      + 'padding:12px;border-radius:12px;background:rgba(244,63,94,.07);'
+      + 'border:1px solid rgba(244,63,94,.2)';
+    warn.innerHTML = '<b style="color:#ff6b6b">Why there is no best-fund table here.</b> '
+      + 'Ranking funds by past return is the single most misleading thing a market site does. This '
+      + 'repo measured the size of that distortion: stocks removed from the Nifty 50 returned '
+      + '<b>-15.3 per cent</b> in the year after they left, and every winner list is built from the '
+      + 'ones that stayed. Mutual fund NAV history is not in this repo yet either - the collector '
+      + 'exists but has to run in Colab. Until it does, any "best fund" list would be invented.';
+    box.append(warn);
+    return box;
+  }
+
   async function renderSalaryPlan(main){
     // measured anchors, read from the repo rather than quoted from a brochure
     const REF = {
@@ -4810,6 +4880,28 @@ async function renderCompare(main){
     });
     setTimeout(build, 0);
     main.append(wrap);
+
+    // ---- insurance, separately, because it is a decision not an allocation ------------------
+    const ins = document.createElement('div');
+    ins.style.cssText = 'margin-top:20px;padding:13px;border-radius:12px;'
+      + 'background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.22)';
+    ins.innerHTML = '<div style="font-size:13px;font-weight:600;margin-bottom:8px">'
+      + 'The two covers to sort out before any investing</div>'
+      + '<div style="font-size:12px;line-height:1.9;color:var(--dim)">'
+      + '<b style="color:var(--ink)">Term life</b> - cover of 12 to 15 times annual income, pure '
+      + 'term only. A healthy 30-year-old pays roughly ₹500 to ₹900 a month for ₹1 crore; anything '
+      + 'with a maturity value is a savings product wearing insurance clothes, and it does both jobs '
+      + 'badly.<br>'
+      + '<b style="color:var(--ink)">Health</b> - a separate ₹5 to 10 lakh family floater, because '
+      + 'term insurance pays your family when you die and pays nothing for a hospital bill. Employer '
+      + 'cover disappears the day you leave the job.<br>'
+      + '<span style="color:#94a3b8">Premiums vary by insurer, age and health. Get three quotes; '
+      + 'the cheapest is usually cheap for a reason, and the claim-settlement ratio matters more '
+      + 'than the premium.</span></div>';
+    main.append(ins);
+
+    // ---- what each asset class actually did -------------------------------------------------
+    try { main.append(pastRecordsCard()); } catch (_) {}
   }
 
   // ---------------------------------------------------------------------------------------------

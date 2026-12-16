@@ -1,0 +1,55 @@
+{
+ "gap_pct": 1.0,
+ "monthly_sip": 15000.0,
+ "funds": 600,
+ "median_cagr_10y": 11.2,
+ "top_quartile_cagr_10y": 14.99,
+ "windows": {
+  "median": {
+   "cagr": 11.2,
+   "rows": {
+    "10y": {
+     "direct": 3323731,
+     "regular": 3134536,
+     "difference": 189195
+    },
+    "15y": {
+     "direct": 7014004,
+     "regular": 6386319,
+     "difference": 627685
+    },
+    "20y": {
+     "direct": 13457705,
+     "regular": 11789825,
+     "difference": 1667880
+    }
+   },
+   "difference_15y": 627685,
+   "difference_20y": 1667880
+  },
+  "top_quartile": {
+   "cagr": 14.99,
+   "rows": {
+    "10y": {
+     "direct": 4177928,
+     "regular": 3929574,
+     "difference": 248353
+    },
+    "15y": {
+     "direct": 10145332,
+     "regular": 9186008,
+     "difference": 959324
+    },
+    "20y": {
+     "direct": 22715080,
+     "regular": 19724457,
+     "difference": 2990623
+    }
+   },
+   "difference_15y": 959324,
+   "difference_20y": 2990623
+  }
+ },
+ "verdict": "overstated",
+ "note": "Regular plan NAVs are not in this file, so the gap is computed rather than observed: the same 600 direct plans measured over their own ten-year windows, then re-run with 1.0 per cent more expense. On the median fund (a ten-year CAGR of 11.20 per cent) a Rs 15,000 monthly SIP over 15 years ends Rs 627,685 smaller and over 20 years Rs 1,667,880 smaller. The circulating pack claims Rs 8 lakh to Rs 20+ lakh over 15 to 20 years at this monthly amount. Measured, the 15-year figure is Rs 627,685 - below the claimed range. The gap grows with the return, so a top-quartile fund loses more: Rs 2,990,623 over 20 years."
+}

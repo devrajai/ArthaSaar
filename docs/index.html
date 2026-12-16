@@ -5240,6 +5240,73 @@ async function renderCompare(main){
 
     // ---- what each asset class actually did -------------------------------------------------
     try { main.append(pastRecordsCard()); } catch (_) {}
+
+    // ---- and what the fund categories delivered, plus what a 1% fee costs ---------------
+    const mfBox = document.createElement('div');
+    mfBox.style.cssText = 'margin-top:20px';
+    main.append(mfBox);
+    J('mf_rank.json').then(mr => {
+      const meds = (mr && mr.category_medians) || [];
+      if (!meds.length) return;
+      const norm = (s) => String(s)
+        .replace(/^equity schemes?\s*-\s*/i, '').replace(/^equity schemes?\s*/i, '')
+        .replace(/\s*fund$/i, '')
+        .replace(/sectoral\s*\/\s*thematic/i, 'Thematic')
+        .replace(/elss\s*-?\s*tax\s*sav(er|ings)/i, 'ELSS')
+        .replace(/\s+/g, ' ').trim().replace(/^\w/, c => c.toUpperCase());
+      const seen = new Map();
+      meds.filter(m => /equity|elss|flexi|mid cap|small cap|large|multi|value|index|thematic|sectoral/i
+        .test(m.category) && m.funds >= 10).forEach(m => {
+          const k = norm(m.category).toLowerCase();
+          const prev = seen.get(k);
+          if (!prev || m.funds > prev.funds) seen.set(k, m);
+        });
+      const pick = Array.from(seen.values()).sort((a, b) => b.median_5y - a.median_5y).slice(0, 10);
+      if (!pick.length) return;
+
+      const t = document.createElement('div');
+      t.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+      t.textContent = 'Which fund categories delivered';
+      mfBox.append(t);
+      const s = document.createElement('div');
+      s.style.cssText = 'font-size:12px;color:var(--dim);line-height:1.8;margin-bottom:10px';
+      s.innerHTML = 'Measured from 1,166 direct-growth funds over five years. Categories, not '
+        + 'schemes - a scheme name would be a recommendation.';
+      mfBox.append(s);
+      mfBox.append(makeTable(pick.map(m => ({
+        cat: norm(m.category), funds: m.funds, med: m.median_5y,
+        ten: m.median_10y, gap: +(m.median_5y - 7.50).toFixed(2), beat: m.beat_nifty_pct,
+      })), [
+        {k:'cat', label:'Category'}, {k:'funds', label:'Funds'},
+        {k:'med', label:'Median 5y', r:2, html:v=>pct(v)},
+        {k:'ten', label:'Median 10y', r:2, html:v=>pct(v)},
+        {k:'gap', label:'vs Nifty', r:2, html:v=>pct(v)},
+        {k:'beat', label:'Beat Nifty', r:1, html:v=>num(v,1)+'%'},
+      ], {limit:12, noSearch:true}));
+    }).catch(() => {});
+
+    J('direct_vs_regular.json').then(dr => {
+      if (!dr || !dr.windows) return;
+      const m = dr.windows.median, tq = dr.windows.top_quartile;
+      const box = document.createElement('div');
+      box.style.cssText = 'margin-top:16px;padding:13px;border-radius:12px;'
+        + 'background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.22)';
+      box.innerHTML = '<div style="font-size:13px;font-weight:600;margin-bottom:8px">'
+        + 'What one per cent of expense ratio costs</div>'
+        + '<div style="font-size:12px;line-height:1.9;color:var(--dim)">'
+        + 'A regular plan charges roughly one per cent more than its direct twin. On a '
+        + '\u20b9' + Number(dr.monthly_sip).toLocaleString('en-IN') + ' monthly SIP in a median fund '
+        + '(10-year CAGR ' + m.cagr + '%), that gap ends up as <b style="color:#ff6b6b">\u20b9'
+        + Number(m.difference_15y).toLocaleString('en-IN') + '</b> after 15 years and '
+        + '<b style="color:#ff6b6b">\u20b9' + Number(m.difference_20y).toLocaleString('en-IN')
+        + '</b> after 20. A top-quartile fund loses more, because the gap grows with the return: '
+        + '\u20b9' + Number(tq.difference_20y).toLocaleString('en-IN') + ' over 20 years.<br>'
+        + '<span style="color:#94a3b8">Computed from ' + dr.funds
+        + ' real direct plans, re-run with one per cent more expense - regular-plan NAVs are not '
+        + 'in the data, so the gap is arithmetic on measured returns rather than an observation.</span>'
+        + '</div>';
+      mfBox.append(box);
+    }).catch(() => {});
   }
 
 

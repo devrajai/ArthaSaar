@@ -30,7 +30,25 @@ const SALARY_TIERS = [
  * numbers fill this in from 5,144 direct-growth schemes. Until then the router says the data is
  * pending rather than showing a plausible number, because a wrong return is worse than no return.
  */
-const FALLBACK_MF_BENCHMARKS = [];
+/* FILLED FROM THE MEASURED FILE, NOT TYPED BY HAND. scripts/mf_rank.py writes
+ * docs/mf_rank.json from 21,715 schemes; the entries below are the category medians from that file,
+ * so a figure here can be traced to 1,166 funds rather than to someone's memory. Regenerate rather
+ * than edit: if a number below disagrees with mf_rank.json, the file is right.
+ *
+ * Categories only. Naming a scheme is a recommendation and this router does not make them.
+ */
+const FALLBACK_MF_BENCHMARKS = [
+  { category: "Small Cap",      cagr_5y_pct: 14.76, cagr_10y_pct: 17.85, funds: 19, beat_nifty_pct: 89.5 },
+  { category: "Mid Cap",        cagr_5y_pct: 14.06, cagr_10y_pct: 17.59, funds: 21, beat_nifty_pct: 100.0 },
+  { category: "Value",          cagr_5y_pct: 13.52, cagr_10y_pct: 15.24, funds: 12, beat_nifty_pct: 100.0 },
+  { category: "Multi Cap",      cagr_5y_pct: 13.12, cagr_10y_pct: 17.11, funds: 12, beat_nifty_pct: 100.0 },
+  { category: "Large & Mid Cap",cagr_5y_pct: 13.09, cagr_10y_pct: 15.38, funds: 20, beat_nifty_pct: 100.0 },
+  { category: "Thematic",       cagr_5y_pct: 12.87, cagr_10y_pct: 15.41, funds: 80, beat_nifty_pct: 87.5 },
+  { category: "Focused",        cagr_5y_pct: 12.52, cagr_10y_pct: 14.66, funds: 15, beat_nifty_pct: 100.0 },
+  { category: "ELSS",           cagr_5y_pct: 12.41, cagr_10y_pct: 14.41, funds: 22, beat_nifty_pct: 95.5 },
+  { category: "Flexi Cap",      cagr_5y_pct: 11.99, cagr_10y_pct: 14.95, funds: 19, beat_nifty_pct: 94.7 },
+  { category: "Large Cap",      cagr_5y_pct: 11.31, cagr_10y_pct: 13.62, funds: 24, beat_nifty_pct: 100.0 },
+];
 
 /* What this repo has actually measured, for any answer that needs a reference return. */
 const MEASURED = {

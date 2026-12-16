@@ -10209,8 +10209,14 @@ function buildDrawer(){
 
   box.innerHTML = order.map(g => {
     const key = 'dg_' + g.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
-    let open = true;
-    try { open = localStorage.getItem(key) !== '0'; } catch (_) {}
+    // CLOSED BY DEFAULT. Forty-two links in ten open cards is the wall this was meant to fix.
+    // A stored choice still wins - if a reader opened Markets yesterday it stays open - but a
+    // first visit starts folded, and the card holding the current page opens itself below.
+    let open = false;
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) open = saved === '1';
+    } catch (_) {}
     return '<details class="dg" data-g="' + esc(key) + '"' + (open ? ' open' : '') + '>'
       + '<summary><span>' + esc(g) + '</span><span class="dg-n">' + groups[g].length + '</span></summary>'
       + groups[g].map(s => '<a href="#/' + s[1] + '">' + esc(s[0]) + '</a>').join('')

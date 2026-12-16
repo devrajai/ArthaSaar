@@ -4421,7 +4421,23 @@ async function renderPlanner(main){
     box.append(inp);
 
     const host = document.createElement('div');
+    host.id = 'mfLookupHost';
     box.append(host);
+
+    // THE FUND NAME ATE THE WHOLE ROW. A scheme name runs to ninety characters, the table lays out
+    // to its content, and the return columns ended up past the right edge behind a horizontal
+    // scroll nobody would guess at - so the card looked like a list of names with no numbers. The
+    // first column is now capped and truncated with an ellipsis, and the numbers stay on screen.
+    if (!document.getElementById('mfLookupStyle')){
+      const st = document.createElement('style');
+      st.id = 'mfLookupStyle';
+      st.textContent = '#mfLookupHost .tbl table{table-layout:fixed;width:100%}'
+        + '#mfLookupHost .tbl td:first-child,#mfLookupHost .tbl th:first-child{'
+        + 'max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+        + '@media(max-width:620px){'
+        + '#mfLookupHost .tbl td:first-child,#mfLookupHost .tbl th:first-child{max-width:170px}}';
+      document.head.append(st);
+    }
 
     const paint = () => {
       const q = inp.value.trim().toLowerCase();
@@ -4437,20 +4453,41 @@ async function renderPlanner(main){
         e.textContent = 'No fund matched. Try part of the name, or an AMC such as HDFC or Nippon.';
         host.append(e); return;
       }
-      host.append(makeTable(src.map(r => ({
+      // SIX COLUMNS DO NOT FIT A PHONE. At 412 px the fund name alone filled the screen and the
+      // returns sat off the right edge behind a scroll nobody would guess at. The narrow layout now
+      // carries three columns and puts the 5-year figure against its category median in one cell,
+      // which is the comparison that matters anyway.
+      const narrow = (typeof window !== 'undefined' && window.innerWidth < 620);
+      const rows = src.map(r => ({
         scheme: r.scheme, cat: r.category,
         r1: r.r1y == null ? null : r.r1y,
         r3: r.r3y == null ? null : r.r3y,
         r5: r.r5y == null ? null : r.r5y,
         med: r.cat_median_5y, vs: r.vs_cat,
-      })), [
-        {k:'scheme', label:'Fund'},
-        {k:'r1', label:'1y', r:1, html:v=>pct(v)},
-        {k:'r3', label:'3y', r:1, html:v=>pct(v)},
-        {k:'r5', label:'5y', r:1, html:v=>pct(v)},
-        {k:'med', label:'Category median 5y', r:1, html:v=>pct(v)},
-        {k:'vs', label:'vs category', r:1, html:v=>pct(v)},
-      ], {limit:60, noSearch:true}));
+      }));
+      if (narrow){
+        host.append(makeTable(rows.map(r => ({
+          scheme: r.scheme,
+          r5: r.r5,
+          cmp: r.med == null ? null
+             : (r.r5 == null ? r.med + ' median'
+                : r.med + ' median (' + (r.r5 - r.med >= 0 ? '+' : '')
+                  + (r.r5 - r.med).toFixed(1) + ')'),
+        })), [
+          {k:'scheme', label:'Fund'},
+          {k:'r5', label:'5y', r:1, html:v=>pct(v)},
+          {k:'cmp', label:'vs category', r:1},
+        ], {limit:60, noSearch:true}));
+      } else {
+        host.append(makeTable(rows, [
+          {k:'scheme', label:'Fund'},
+          {k:'r1', label:'1y', r:1, html:v=>pct(v)},
+          {k:'r3', label:'3y', r:1, html:v=>pct(v)},
+          {k:'r5', label:'5y', r:1, html:v=>pct(v)},
+          {k:'med', label:'Category median 5y', r:1, html:v=>pct(v)},
+          {k:'vs', label:'vs category', r:1, html:v=>pct(v)},
+        ], {limit:60, noSearch:true}));
+      }
     };
     inp.addEventListener('input', paint);
     setTimeout(paint, 0);

@@ -5021,6 +5021,43 @@ async function renderCompare(main){
       + ' five-year figure was dropped as a bad NAV point - the raw top of the table was an '
       + 'overnight debt fund at 67 per cent, which cannot happen and is a data fault, not a fund.';
     box.append(notes);
+
+    // category medians, not category winners
+    const med = (d.category_medians || []).slice(0, 14);
+    if (med.length){
+      const mh = document.createElement('div');
+      mh.style.cssText = 'font-size:12px;font-weight:600;margin:18px 0 6px';
+      mh.textContent = 'By category, the median fund - not the winner';
+      box.append(mh);
+      const ms = document.createElement('div');
+      ms.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:10px';
+      ms.innerHTML = 'The best fund in a category is a survivor of its own category. The median is '
+        + 'what a typical fund did, and it is the only figure that generalises.';
+      box.append(ms);
+      box.append(makeTable(med.map(m => ({
+        cat: m.category, funds: m.funds, med: m.median_5y,
+        ten: m.median_10y, beat: m.beat_nifty_pct,
+      })), [
+        {k:'cat', label:'Category'},
+        {k:'funds', label:'Funds'},
+        {k:'med', label:'Median 5y', r:2, html:v=>pct(v)},
+        {k:'ten', label:'Median 10y', r:2, html:v=>pct(v)},
+        {k:'beat', label:'Beat Nifty', r:1, html:v=>num(v,1)+'%'},
+      ], {placeholder:'Search category…'}));
+
+      if (d.benchmark_warning){
+        const bw = document.createElement('div');
+        bw.style.cssText = 'font-size:12px;line-height:1.85;color:var(--dim);margin-top:12px;'
+          + 'padding:12px;border-radius:12px;background:rgba(244,63,94,.07);'
+          + 'border:1px solid rgba(244,63,94,.2)';
+        bw.innerHTML = '<b style="color:#ff6b6b">The benchmark is wrong for half these rows.</b> '
+          + 'Everything here is measured against the Nifty 50. A mid-cap fund should be measured '
+          + 'against the Nifty Midcap 150, which this repo does not hold, so a 100 per cent beat '
+          + 'rate in that row means mid caps beat large caps over this window - not that every '
+          + 'mid-cap fund beat its own index.';
+        box.append(bw);
+      }
+    }
     return box;
   }
 

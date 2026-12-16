@@ -9685,6 +9685,13 @@ applyLevel();
         // Object.keys gave ['0','1','2','3'], s['0'] was the first row object, and String() on it
         // printed [object Object] - which is exactly what the screenshot showed. Each row is
         // {category, fund, benchmark, bench}: the fund's own three-year return against its own index.
+        // A SIP QUESTION CARRYING A SMALL AMOUNT DESERVES THE CONSTRAINT, NOT A CATEGORY TABLE.
+        // "100 rs best sip" was answered with category averages, which is not what was asked. The
+        // first useful thing to say is that most funds will not accept it: minimum SIP instalments
+        // commonly start at 500 rupees, and only some index funds and a few others take 100. Saying
+        // that first is more helpful than a table about categories.
+        const amtM = q.match(/(?:rs\.?|\u20b9)?\s*(\d{2,6})\s*(?:rs|rupees|rupee)?/i);
+        const small = amtM && Number(amtM[1]) > 0 && Number(amtM[1]) < 500;
         const rows = Array.isArray(m && m.sip_returns_3y) ? m.sip_returns_3y : [];
         const good = rows.filter(r => r && typeof r.fund === 'number');
         if (good.length){
@@ -9694,8 +9701,18 @@ applyLevel();
               + r.benchmark + ' at ' + r.bench.toFixed(2) + '% - '
               + (gap >= 0 ? 'ahead by ' : 'behind by ') + Math.abs(gap).toFixed(2) + ' points';
           });
+          const lead = small
+            ? 'At ' + Number(amtM[1]) + ' rupees a month, the first thing to know is that most funds '
+              + 'will not accept it - minimum SIP instalments commonly start at 500 rupees, and only '
+              + 'some index funds and a few others take 100. Check the minimum before choosing '
+              + 'anything.\n\nAt that size the fund choice matters far less than the habit: 100 a '
+              + 'month for twenty years at 11 per cent is about 99,000, and at 14 per cent about '
+              + '1,26,000 - a real gap, but smaller than the cost of never starting.\n\n'
+              + 'What each category did is here, and the Mutual funds page has a lookup where you '
+              + 'can type any fund name and see its own returns beside its category median:\n\n'
+            : '';
           return {
-            text: 'Over three years, each category against its own index:\n\n' + lines.join('\n')
+            text: lead + 'Over three years, each category against its own index:\n\n' + lines.join('\n')
               + '\n\nNote what this does to the usual story: mid and small caps beat their '
               + 'benchmarks, large caps did not. That is the opposite of what a single index '
               + 'comparison would tell you, because each row here uses the right index for the '

@@ -887,6 +887,10 @@ jobs:
           [ -f "$D" ] || D=data/nse/delivery.parquet
           python scripts/build_screener.py --parquet "$D" --out docs/conditions_screen.json || true
 
+      - name: "7ab8a8d0. YouTube metadata"
+        continue-on-error: true
+        run: python scripts/fetch_youtube_meta.py --out data/youtube_meta.json || true
+
       - name: "7ab8a8d. Rupee sectors and yield curve"
         continue-on-error: true
         run: |

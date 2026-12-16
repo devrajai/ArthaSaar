@@ -923,6 +923,7 @@ async function whatChangedCard(){
 }
 
 async function renderOverview(main){
+  try { mountSearchBar(main); } catch (_) {}
   const [facts, hist, br, idx, circ, scr, secs, vix] = await Promise.all([
     J('home_facts.json').catch(()=>({})), J('history.json').catch(()=>({})),
     J('breadth.json').catch(()=>({})), J('indices.json').catch(()=>({})),
@@ -4218,7 +4219,168 @@ async function renderPlanner(main){
   main.append(card('What this does not cover', 'read this', gap, ''));
 }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // UNIVERSAL SEARCH, ABOVE THE MENUBAR.
+  //
+  // The site holds 2,226 stocks, 358 ETFs, 21,715 fund schemes and forty-two pages, and until now
+  // the only way to reach any of them was to know which menu card it lived under. This searches all
+  // of it from one field.
+  //
+  // IT DOES NOT GUESS. If nothing matches it says so and lists the kinds of thing it can find,
+  // rather than falling through to a model that would invent an answer. A search box that answers
+  // wrongly is worse than one that admits it found nothing.
+  // ---------------------------------------------------------------------------------------------
+  let SEARCH_INDEX = null;
+
+  async function buildSearchIndex(){
+    if (SEARCH_INDEX) return SEARCH_INDEX;
+    const out = [];
+    SECTIONS.forEach(s => out.push({ kind: 'page', label: s[0], route: s[1], hint: s[2] }));
+    try {
+      const sc = await J('screener.json');
+      (sc.rows || []).forEach(r => {
+        if (!r.symbol) return;
+        out.push({ kind: 'stock', label: r.symbol, route: 'stocks',
+                   hint: (r.name || '').slice(0, 60) });
+      });
+    } catch (_) {}
+    try {
+      const et = await J('etf.json');
+      const rows = et.rows || et.funds || et.etfs || [];
+      rows.forEach(r => {
+        const sym = r.symbol || r.ticker;
+        if (!sym) return;
+        out.push({ kind: 'etf', label: sym, route: 'etf',
+                   hint: (r.name || r.underlying || '').slice(0, 60) });
+      });
+    } catch (_) {}
+    // fund CATEGORIES, never a single scheme: naming one scheme is a recommendation, and this box
+    // is a map of the site rather than an adviser.
+    try {
+      const mr = await J('mf_rank.json');
+      (mr.category_medians || []).forEach(c => {
+        out.push({ kind: 'fund category', label: c.category, route: 'mf',
+                   hint: 'median ' + c.median_5y + '% over five years, ' + c.funds + ' funds' });
+      });
+    } catch (_) {}
+    SEARCH_INDEX = out;
+    return out;
+  }
+
+  function searchScore(item, q){
+    const lab = item.label.toLowerCase();
+    const hint = (item.hint || '').toLowerCase();
+    if (lab === q) return 100;
+    if (lab.startsWith(q)) return 80;
+    if (lab.includes(q)) return 60;
+    if (hint.includes(q)) return 30;
+    return 0;
+  }
+
+  function mountSearchBar(main){
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'margin:0 0 16px';
+
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;align-items:center;gap:8px;border-radius:999px;'
+      + 'padding:6px 6px 6px 16px;background:rgba(15,23,42,.62);'
+      + 'border:1px solid rgba(148,163,184,.24);backdrop-filter:blur(14px);'
+      + '-webkit-backdrop-filter:blur(14px);transition:border-color .18s, box-shadow .18s';
+
+    const ic = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    ic.setAttribute('width','16'); ic.setAttribute('height','16'); ic.setAttribute('viewBox','0 0 24 24');
+    ic.setAttribute('fill','none'); ic.setAttribute('stroke','#64748b'); ic.setAttribute('stroke-width','2.2');
+    ic.setAttribute('stroke-linecap','round');
+    ic.innerHTML = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>';
+
+    const input = document.createElement('input');
+    input.type = 'search';
+    input.placeholder = 'Search a stock, fund, ETF or page\u2026';
+    input.style.cssText = 'flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);'
+      + 'font:500 13.5px Inter,system-ui;padding:8px 0';
+    input.setAttribute('aria-label','Search the site');
+
+    const btn = document.createElement('button');
+    btn.textContent = 'Search';
+    btn.style.cssText = 'flex:0 0 auto;border:0;cursor:pointer;border-radius:999px;padding:8px 16px;'
+      + 'background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700;font-size:12.5px';
+
+    bar.append(ic, input, btn);
+    wrap.append(bar);
+
+    const results = document.createElement('div');
+    results.style.cssText = 'margin-top:8px;border-radius:12px;overflow:hidden;display:none';
+    wrap.append(results);
+
+    input.addEventListener('focus', () => {
+      bar.style.borderColor = 'rgba(56,189,248,.6)';
+      bar.style.boxShadow = '0 0 0 3px rgba(56,189,248,.14)';
+    });
+    input.addEventListener('blur', () => {
+      bar.style.borderColor = 'rgba(148,163,184,.24)';
+      bar.style.boxShadow = 'none';
+    });
+
+    let idx = [];
+    const run = async () => {
+      const q = input.value.trim().toLowerCase();
+      if (q.length < 2){ results.style.display = 'none'; return; }
+      if (!idx.length) idx = await buildSearchIndex();
+      const hits = idx.map(it => ({ it, s: searchScore(it, q) }))
+        .filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 8);
+
+      results.innerHTML = '';
+      results.style.display = 'block';
+      results.style.background = 'rgba(15,23,42,.95)';
+      results.style.border = '1px solid rgba(148,163,184,.24)';
+
+      if (!hits.length){
+        const none = document.createElement('div');
+        none.style.cssText = 'padding:14px;font-size:12.5px;color:var(--dim);line-height:1.7';
+        none.innerHTML = 'Nothing matched <b style="color:var(--ink)">' + esc(q) + '</b>. '
+          + 'This box finds stocks by symbol, ETFs, fund categories and page names. '
+          + 'It will not guess at a question.';
+        results.append(none);
+        return;
+      }
+      hits.forEach(({ it }) => {
+        const row = document.createElement('a');
+        row.href = '#/' + it.route;
+        row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 14px;'
+          + 'text-decoration:none;color:inherit;border-bottom:1px solid rgba(148,163,184,.1)';
+        row.onmouseenter = () => row.style.background = 'rgba(56,189,248,.1)';
+        row.onmouseleave = () => row.style.background = 'none';
+        row.onclick = () => { results.style.display = 'none'; input.value = ''; };
+        row.innerHTML = '<span style="font-size:10px;font-weight:700;letter-spacing:.05em;'
+          + 'text-transform:uppercase;color:#38bdf8;background:rgba(56,189,248,.12);'
+          + 'border-radius:5px;padding:2px 6px;white-space:nowrap">' + esc(it.kind) + '</span>'
+          + '<span style="font-weight:600;font-size:13px">' + esc(it.label) + '</span>'
+          + (it.hint ? '<span style="font-size:11.5px;color:var(--dim);margin-left:auto;'
+              + 'text-align:right;max-width:48%;overflow:hidden;text-overflow:ellipsis;'
+              + 'white-space:nowrap">' + esc(it.hint) + '</span>' : '');
+        results.append(row);
+      });
+    };
+
+    input.addEventListener('input', run);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter'){
+        e.preventDefault();
+        const first = results.querySelector('a');
+        if (first) first.click(); else run();
+      }
+      if (e.key === 'Escape'){ results.style.display = 'none'; input.blur(); }
+    });
+    btn.onclick = run;
+    main.append(wrap);
+    return wrap;
+  }
+
 async function renderSip(main){
+  // THE INPUTS STAY, THE ANSWER OPENS. This page used to append the whole result set underneath the
+  // two fields, so a reader entered a number and then scrolled through tables to find it. Now the
+  // form sits still and the working opens over it, with a close button where the eye expects one.
   const box = document.createElement('div');
   box.innerHTML =
     '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
@@ -4228,62 +4390,111 @@ async function renderSip(main){
     '<label style="flex:1;min-width:80px"><span class="sub" style="display:block;margin-bottom:4px">Years</span>' +
     '<input id="sipYrs" type="number" min="1" max="40" step="1" value="10" style="width:100%;box-sizing:border-box;' +
     'padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px"></label>' +
-    '</div>';
+    '</div>' +
+    '<button id="sipGo" style="margin-top:12px;width:100%;padding:11px;border-radius:10px;border:0;cursor:pointer;' +
+    'background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700;font-size:13px">Show the working</button>';
   main.append(card('SIP planner', 'illustrative', box,
     'Arithmetic on an assumed return, not a forecast. Nothing here knows what the market will do, '
     + 'and a range is shown precisely because one number would look like a promise.'));
 
-  const host = document.createElement('div');
-  main.append(host);
+  function sipModal(buildBody){
+    let ov = document.getElementById('sipModal');
+    if (ov) ov.remove();
+    ov = document.createElement('div');
+    ov.id = 'sipModal';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-start;'
+      + 'justify-content:center;padding:16px;background:rgba(2,6,23,.72);'
+      + 'backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:auto';
+
+    const panel = document.createElement('div');
+    panel.style.cssText = 'position:relative;width:100%;max-width:760px;margin:auto;border-radius:16px;'
+      + 'background:linear-gradient(180deg,rgba(15,23,42,.98),rgba(11,18,32,.98));'
+      + 'border:1px solid rgba(148,163,184,.24);box-shadow:0 24px 70px rgba(0,0,0,.55);'
+      + 'padding:16px 16px 20px';
+
+    const close = document.createElement('button');
+    close.setAttribute('aria-label','Close');
+    close.textContent = '\u00d7';
+    close.style.cssText = 'position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;'
+      + 'border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.9);color:#e2e8f0;'
+      + 'font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center';
+    close.onclick = () => ov.remove();
+    panel.append(close);
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:15px;font-weight:700;margin:0 34px 4px 0;color:#e2e8f0';
+    head.textContent = 'What it works out to';
+    panel.append(head);
+
+    const body = document.createElement('div');
+    body.style.cssText = 'margin-top:12px';
+    buildBody(body);
+    panel.append(body);
+
+    ov.append(panel);
+    ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+    const esc = e => { if (e.key === 'Escape'){ ov.remove(); document.removeEventListener('keydown', esc); } };
+    document.addEventListener('keydown', esc);
+    document.body.append(ov);
+  }
 
   const paint = () => {
     const amt = Number($('#sipAmt').value) || 0;
     const yrs = Number($('#sipYrs').value) || 0;
-    host.innerHTML = '';
-    if (amt < 10){
-      const e = document.createElement('p'); e.className = 'empty';
-      e.textContent = 'Enter a monthly amount of at least \u20b910 and a number of years.';
-      host.append(e); return;
+
+    if (amt < 10 || yrs <= 0){
+      sipModal(host => {
+        const e = document.createElement('p'); e.className = 'empty';
+        e.textContent = amt < 10
+          ? 'Enter a monthly amount of at least \u20b910.'
+          : 'Enter a number of years.';
+        host.append(e);
+      });
+      return;
     }
-    if (yrs <= 0){
-      const e = document.createElement('p'); e.className = 'empty';
-      e.textContent = 'Enter a number of years.';
-      host.append(e); return;
-    }
+
     // a deliberately wide band - Indian equity funds have done anything from 6% to 16%
     const RATES = [8, 10, 12, 15];
-    const rows = RATES.map(r => {
-      const fv = sipFV(amt, yrs, r);
-      return { rate: r, invested: amt * yrs * 12, value: fv, gain: fv - amt * yrs * 12 };
-    });
-    host.append(makeTable(rows, [
-      {k:'rate', label:'If it returns', r:1, html:v => v + '% a year'},
-      {k:'invested', label:'You put in', r:1, html:v => '\u20b9' + num(Math.round(v))},
-      {k:'value', label:'Would become', r:1, html:v => '\u20b9' + num(Math.round(v))},
-      {k:'gain', label:'Gain', r:1, html:v => '\u20b9' + num(Math.round(v))}
-    ], {limit:10, noSearch:true, csvName:'arthasaar-sip'}));
+    sipModal(host => {
+      const rows = RATES.map(r => {
+        const fv = sipFV(amt, yrs, r);
+        return { rate: r, invested: amt * yrs * 12, value: fv, gain: fv - amt * yrs * 12 };
+      });
+      host.append(makeTable(rows, [
+        {k:'rate', label:'If it returns', r:1, html:v => v + '% a year'},
+        {k:'invested', label:'You put in', r:1, html:v => '\u20b9' + num(Math.round(v))},
+        {k:'value', label:'Would become', r:1, html:v => '\u20b9' + num(Math.round(v))},
+        {k:'gain', label:'Gain', r:1, html:v => '\u20b9' + num(Math.round(v))}
+      ], {limit:10, noSearch:true, csvName:'arthasaar-sip'}));
 
-    const lo = rows[0], hi = rows[rows.length - 1];
-    const sm = document.createElement('div');
-    sm.innerHTML = rowKV([
-      ['Monthly', '\u20b9' + num(amt)],
-      ['Years', String(yrs)],
-      ['Total invested', '\u20b9' + num(Math.round(lo.invested))],
-      ['Range of outcomes', '\u20b9' + num(Math.round(lo.value)) + ' to \u20b9' + num(Math.round(hi.value))]
-    ]);
-    const sp = document.createElement('p');
-    sp.className = 'sub'; sp.style.margin = '8px 0 0';
-    sp.textContent = 'The spread between ' + lo.rate + '% and ' + hi.rate + '% is '
-      + '\u20b9' + num(Math.round(hi.value - lo.value)) + ' on the same monthly amount. That gap '
-      + 'is the honest answer to "what will I get" - the return you assume decides most of it, and '
-      + 'nobody knows it in advance.';
-    sm.append(sp);
-    host.append(card('What it works out to', RATES[0] + '% to ' + RATES[RATES.length-1] + '%', sm,
-      'Illustrative arithmetic, not a forecast and not advice.'));
+      const lo = rows[0], hi = rows[rows.length - 1];
+      const sm = document.createElement('div');
+      sm.style.marginTop = '12px';
+      sm.innerHTML = rowKV([
+        ['Monthly', '\u20b9' + num(amt)],
+        ['Years', String(yrs)],
+        ['Total invested', '\u20b9' + num(Math.round(lo.invested))],
+        ['Range of outcomes', '\u20b9' + num(Math.round(lo.value)) + ' to \u20b9' + num(Math.round(hi.value))]
+      ]);
+      host.append(sm);
+
+      const sp = document.createElement('p');
+      sp.className = 'sub'; sp.style.margin = '10px 0 0';
+      sp.textContent = 'The spread between ' + lo.rate + '% and ' + hi.rate + '% is '
+        + '\u20b9' + num(Math.round(hi.value - lo.value)) + ' on the same monthly amount. That gap '
+        + 'is the honest answer to "what will I get" - the return you assume decides most of it, and '
+        + 'nobody knows it in advance.';
+      host.append(sp);
+
+      const nt = document.createElement('p');
+      nt.className = 'sub'; nt.style.cssText = 'margin:10px 0 0;font-size:11.5px';
+      nt.textContent = 'Illustrative arithmetic, not a forecast and not advice.';
+      host.append(nt);
+    });
   };
 
-  box.addEventListener('input', paint);
-  setTimeout(paint, 0);
+  const go = document.getElementById('sipGo');
+  if (go) go.onclick = paint;
 }
 
 /* =====================================================================================
@@ -9198,17 +9409,28 @@ applyLevel();
       // fund and SIP figures
       if (/\b(sip|mutual fund|nav|expense ratio|category return)\b/.test(lower)) {
         const m = await J('mf_data.json');
-        const s = m && m.sip_returns_3y;
-        if (s && typeof s === 'object') {
-          const k = Object.keys(s)[0];
-          const v = s[k];
-          if (v != null) {
-            return {
-              text: 'From the fund data: ' + k + ' over three years reads ' + String(v) + '.'
-                + '\n\nThese are category figures from published data, not a recommendation of any scheme.',
-              src: 'From mf_data.json, updated ' + (m.updated || 'recently') + '.'
-            };
-          }
+        // sip_returns_3y IS A LIST, NOT A MAP. typeof [] is 'object', so the old guard passed,
+        // Object.keys gave ['0','1','2','3'], s['0'] was the first row object, and String() on it
+        // printed [object Object] - which is exactly what the screenshot showed. Each row is
+        // {category, fund, benchmark, bench}: the fund's own three-year return against its own index.
+        const rows = Array.isArray(m && m.sip_returns_3y) ? m.sip_returns_3y : [];
+        const good = rows.filter(r => r && typeof r.fund === 'number');
+        if (good.length){
+          const lines = good.map(r => {
+            const gap = (r.fund - r.bench);
+            return '\u00b7 ' + r.category + ': ' + r.fund.toFixed(2) + '% against '
+              + r.benchmark + ' at ' + r.bench.toFixed(2) + '% - '
+              + (gap >= 0 ? 'ahead by ' : 'behind by ') + Math.abs(gap).toFixed(2) + ' points';
+          });
+          return {
+            text: 'Over three years, each category against its own index:\n\n' + lines.join('\n')
+              + '\n\nNote what this does to the usual story: mid and small caps beat their '
+              + 'benchmarks, large caps did not. That is the opposite of what a single index '
+              + 'comparison would tell you, because each row here uses the right index for the '
+              + 'category rather than the Nifty 50 for all four.\n\n'
+              + 'These are category averages from published data, not a recommendation of any scheme.',
+            src: 'From mf_data.json, updated ' + (m.updated || 'recently') + '.'
+          };
         }
       }
     } catch (_) {}

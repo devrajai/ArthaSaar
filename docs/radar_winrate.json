@@ -1,0 +1,72 @@
+{
+ "conditions": {
+  "above_200dma": true,
+  "delivery_min_pct": 55.0,
+  "volume_multiple": 1.6
+ },
+ "signal_days": 86676,
+ "total_days": 2690728,
+ "horizons": {
+  "5d": {
+   "n": 86216,
+   "win_pct": 53.0,
+   "mean_pct": 1.16,
+   "median_pct": 0.18,
+   "baseline_win_pct": 48.7,
+   "baseline_mean_pct": 0.55,
+   "win_edge_pts": 4.3,
+   "return_edge_pts": 0.6,
+   "net_after_cost_pct": 0.43,
+   "verdict": "survives"
+  },
+  "15d": {
+   "n": 85284,
+   "win_pct": 55.8,
+   "mean_pct": 3.22,
+   "median_pct": 0.67,
+   "baseline_win_pct": 50.4,
+   "baseline_mean_pct": 1.68,
+   "win_edge_pts": 5.4,
+   "return_edge_pts": 1.54,
+   "net_after_cost_pct": 1.37,
+   "verdict": "survives"
+  },
+  "30d": {
+   "n": 83828,
+   "win_pct": 57.7,
+   "mean_pct": 6.26,
+   "median_pct": 1.43,
+   "baseline_win_pct": 52.2,
+   "baseline_mean_pct": 3.39,
+   "win_edge_pts": 5.5,
+   "return_edge_pts": 2.87,
+   "net_after_cost_pct": 2.7,
+   "verdict": "survives"
+  },
+  "60d": {
+   "n": 81858,
+   "win_pct": 60.8,
+   "mean_pct": 12.34,
+   "median_pct": 3.28,
+   "baseline_win_pct": 53.9,
+   "baseline_mean_pct": 7.06,
+   "win_edge_pts": 6.9,
+   "return_edge_pts": 5.28,
+   "net_after_cost_pct": 5.11,
+   "verdict": "survives"
+  },
+  "90d": {
+   "n": 79408,
+   "win_pct": 63.3,
+   "mean_pct": 17.84,
+   "median_pct": 5.35,
+   "baseline_win_pct": 55.4,
+   "baseline_mean_pct": 10.97,
+   "win_edge_pts": 8.0,
+   "return_edge_pts": 6.87,
+   "net_after_cost_pct": 6.7,
+   "verdict": "survives"
+  }
+ },
+ "note": "A win rate alone says nothing: a strategy that takes +0.1 per cent many times and -50 per cent once can win 90 per cent of the time and still lose money. The mean and median are what decide, and both are reported. Every horizon is also compared against the base rate on all days, because a signal that wins 55 per cent of the time in a market that rises 53 per cent of the time has almost no edge. 5 sessions: win rate 53.0 per cent against a 48.7 per cent baseline, mean +1.16 per cent against +0.55. 15 sessions: win rate 55.8 per cent against a 50.4 per cent baseline, mean +3.22 per cent against +1.68. 30 sessions: win rate 57.7 per cent against a 52.2 per cent baseline, mean +6.26 per cent against +3.39. 60 sessions: win rate 60.8 per cent against a 53.9 per cent baseline, mean +12.34 per cent against +7.06. 90 sessions: win rate 63.3 per cent against a 55.4 per cent baseline, mean +17.84 per cent against +10.97."
+}

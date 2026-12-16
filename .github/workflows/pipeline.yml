@@ -897,6 +897,13 @@ jobs:
           python scripts/rupee_sector_test.py --macro data/macro --candles data/stock_history --out docs/rupee_sector.json || true
           python scripts/yield_curve_test.py --macro data/macro --out docs/yield_curve.json || true
 
+      - name: "7ab8a8e. Radar win rate"
+        continue-on-error: true
+        run: |
+          D=data/nse/delivery_adjusted.parquet
+          [ -f "$D" ] || D=data/nse/delivery.parquet
+          python scripts/radar_winrate_test.py --parquet "$D" --out docs/radar_winrate.json || true
+
       - name: "7ab8a9. Budget sectors and pairs"
         continue-on-error: true
         run: |

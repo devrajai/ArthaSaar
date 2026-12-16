@@ -908,6 +908,9 @@ jobs:
       - name: "7ab8a8f. Fund ranking against the index"
         continue-on-error: true
         run: |
+          # The NAV file now lives in the repo at data/mf/, so these run every night instead of
+          # skipping. It is 23 MB and changes only when someone re-runs the Colab collector, which
+          # is why it is committed rather than fetched.
           N=data/mf/nav_direct_growth.parquet
           [ -f "$N" ] && python scripts/mf_rank.py --nav "$N" --out docs/mf_rank.json || echo "NAV file absent, skipping"
 

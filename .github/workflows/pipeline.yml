@@ -899,6 +899,12 @@ jobs:
 
       # THE QUESTION THAT NEEDED THE NAV FILE. Skipped silently when the file is absent, because the
       # NAV collector runs in Colab and its output lands on Drive, not in the repo.
+      - name: "7ab8a8f1. Crypto hourly"
+        continue-on-error: true
+        run: |
+          C=data/crypto/intraday_3600.parquet
+          [ -f "$C" ] && python scripts/crypto_hourly_test.py --parquet "$C" --out docs/crypto_hourly.json || echo "crypto intraday absent, skipping"
+
       - name: "7ab8a8f0. Direct against regular"
         continue-on-error: true
         run: |

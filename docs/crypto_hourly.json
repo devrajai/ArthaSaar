@@ -1,0 +1,244 @@
+{
+ "cost_pct": 0.2,
+ "coins": {
+  "ADA-USD": {
+   "bars": 50625,
+   "baseline_mean_pct": 0.0011,
+   "momentum": {
+    "after_up_n": 24525,
+    "after_up_mean_pct": -0.0162,
+    "after_down_n": 26100,
+    "after_down_mean_pct": 0.0173,
+    "spread_pts": -0.0335,
+    "edge_vs_base_pts": -0.0173,
+    "net_after_cost_pct": -0.2173,
+    "verdict": "fails"
+   },
+   "weekend": {
+    "weekend_n": 14447,
+    "weekend_mean_pct": 0.0035,
+    "weekday_n": 36178,
+    "weekday_mean_pct": 0.0001,
+    "spread_pts": 0.0033,
+    "net_after_cost_pct": -0.1967,
+    "verdict": "fails"
+   }
+  },
+  "AVAX-USD": {
+   "bars": 46225,
+   "baseline_mean_pct": 0.0001,
+   "momentum": {
+    "after_up_n": 21711,
+    "after_up_mean_pct": -0.002,
+    "after_down_n": 24514,
+    "after_down_mean_pct": 0.0019,
+    "spread_pts": -0.0039,
+    "edge_vs_base_pts": -0.0021,
+    "net_after_cost_pct": -0.2021,
+    "verdict": "fails"
+   },
+   "weekend": {
+    "weekend_n": 13204,
+    "weekend_mean_pct": 0.0059,
+    "weekday_n": 33021,
+    "weekday_mean_pct": -0.0022,
+    "spread_pts": 0.0081,
+    "net_after_cost_pct": -0.1919,
+    "verdict": "fails"
+   }
+  },
+  "BTC-USD": {
+   "bars": 95736,
+   "baseline_mean_pct": 0.0076,
+   "momentum": {
+    "after_up_n": 48876,
+    "after_up_mean_pct": 0.0021,
+    "after_down_n": 46860,
+    "after_down_mean_pct": 0.0133,
+    "spread_pts": -0.0112,
+    "edge_vs_base_pts": -0.0055,
+    "net_after_cost_pct": -0.2055,
+    "verdict": "fails"
+   },
+   "weekend": {
+    "weekend_n": 27364,
+    "weekend_mean_pct": 0.0078,
+    "weekday_n": 68372,
+    "weekday_mean_pct": 0.0075,
+    "spread_pts": 0.0003,
+    "net_after_cost_pct": -0.1997,
+    "verdict": "fails"
+   }
+  },
+  "DOGE-USD": {
+   "bars": 48613,
+   "baseline_mean_pct": 0.002,
+   "momentum": {
+    "after_up_n": 24079,
+    "after_up_mean_pct": -0.0099,
+    "after_down_n": 24534,
+    "after_down_mean_pct": 0.0136,
+    "spread_pts": -0.0234,
+    "edge_vs_base_pts": -0.0118,
+    "net_after_cost_pct": -0.2118,
+    "verdict": "fails"
+   },
+   "weekend": {
+    "weekend_n": 13872,
+    "weekend_mean_pct": 0.0116,
+    "weekday_n": 34741,
+    "weekday_mean_pct": -0.0019,
+    "spread_pts": 0.0135,
+    "net_after_cost_pct": -0.1865,
+    "verdict": "fails"
+   }
+  },
+  "DOT-USD": {
+   "bars": 48425,
+   "baseline_mean_pct": -0.0021,
+   "momentum": {
+    "after_up_n": 23450,
+    "after_up_mean_pct": -0.0157,
+    "after_down_n": 24975,
+    "after_down_mean_pct": 0.0108,
+    "spread_pts": -0.0265,
+    "edge_vs_base_pts": -0.0137,
+    "net_after_cost_pct": -0.2137,
+    "verdict": "fails"
+   },
+   "weekend": {
+    "weekend_n": 13825,
+    "weekend_mean_pct": 0.0048,
+    "weekday_n": 34600,
+    "weekday_mean_pct": -0.0048,
+    "spread_pts": 0.0095,
+    "net_after_cost_pct": -0.1905,
+    "verdict": "fails"
+   }
+  },
+  "ETH-USD": {
+   "bars": 92842,
+   "baseline_mean_pct": 0.0115,
+   "momentum": {
+    "after_up_n": 46321,
+    "after_up_mean_pct": 0.0031,
+    "after_down_n": 46521,
+    "after_down_mean_pct": 0.0198,
+    "spread_pts": -0.0167,
+    "edge_vs_base_pts": -0.0084,
+    "net_after_cost_pct": -0.2084,
+    "verdict": "fails"
+   },
+   "weekend": {
+    "weekend_n": 26525,
+    "weekend_mean_pct": 0.0112,
+    "weekday_n": 66317,
+    "weekday_mean_pct": 0.0116,
+    "spread_pts": -0.0005,
+    "net_after_cost_pct": -0.2005,
+    "verdict": "fails"
+   }
+  },
+  "LINK-USD": {
+   "bars": 65910,
+   "baseline_mean_pct": 0.0078,
+   "momentum": {
+    "after_up_n": 32354,
+    "after_up_mean_pct": -0.0132,
+    "after_down_n": 33556,
+    "after_down_mean_pct": 0.028,
+    "spread_pts": -0.0412,
+    "edge_vs_base_pts": -0.021,
+    "net_after_cost_pct": -0.221,
+    "verdict": "fails"
+   },
+   "weekend": {
+    "weekend_n": 18847,
+    "weekend_mean_pct": 0.0103,
+    "weekday_n": 47063,
+    "weekday_mean_pct": 0.0068,
+    "spread_pts": 0.0035,
+    "net_after_cost_pct": -0.1965,
+    "verdict": "fails"
+   }
+  },
+  "MATIC-USD": {
+   "bars": 50626,
+   "baseline_mean_pct": 0.0048,
+   "momentum": {
+    "after_up_n": 19940,
+    "after_up_mean_pct": -0.0049,
+    "after_down_n": 30686,
+    "after_down_mean_pct": 0.0111,
+    "spread_pts": -0.016,
+    "edge_vs_base_pts": -0.0097,
+    "net_after_cost_pct": -0.2097,
+    "verdict": "fails"
+   },
+   "weekend": {
+    "weekend_n": 14447,
+    "weekend_mean_pct": 0.0003,
+    "weekday_n": 36179,
+    "weekday_mean_pct": 0.0066,
+    "spread_pts": -0.0064,
+    "net_after_cost_pct": -0.2064,
+    "verdict": "fails"
+   }
+  },
+  "SOL-USD": {
+   "bars": 48424,
+   "baseline_mean_pct": 0.0067,
+   "momentum": {
+    "after_up_n": 23840,
+    "after_up_mean_pct": 0.0,
+    "after_down_n": 24584,
+    "after_down_mean_pct": 0.0132,
+    "spread_pts": -0.0132,
+    "edge_vs_base_pts": -0.0067,
+    "net_after_cost_pct": -0.2067,
+    "verdict": "fails"
+   },
+   "weekend": {
+    "weekend_n": 13825,
+    "weekend_mean_pct": 0.0123,
+    "weekday_n": 34599,
+    "weekday_mean_pct": 0.0045,
+    "spread_pts": 0.0078,
+    "net_after_cost_pct": -0.1922,
+    "verdict": "fails"
+   }
+  },
+  "XRP-USD": {
+   "bars": 68779,
+   "baseline_mean_pct": 0.0051,
+   "momentum": {
+    "after_up_n": 22916,
+    "after_up_mean_pct": -0.0047,
+    "after_down_n": 45863,
+    "after_down_mean_pct": 0.01,
+    "spread_pts": -0.0147,
+    "edge_vs_base_pts": -0.0098,
+    "net_after_cost_pct": -0.2098,
+    "verdict": "fails"
+   },
+   "weekend": {
+    "weekend_n": 19661,
+    "weekend_mean_pct": 0.0132,
+    "weekday_n": 49118,
+    "weekday_mean_pct": 0.0019,
+    "spread_pts": 0.0113,
+    "net_after_cost_pct": -0.1887,
+    "verdict": "fails"
+   }
+  }
+ },
+ "note": "Both tests compare against the coin's own mean hourly return rather than against zero, because crypto's whole sample drifts upward - a positive number alone says nothing. Cost is 0.2 per cent round trip, which is what an Indian exchange charges and more than a global one. Ten coins are not ten independent tests: they move together, so a result that survives on one and fails on nine is one result, not nine. Hourly momentum: mean edge -0.0106 points across 10 coins, 0 survived the 0.2 per cent round trip. Weekend: mean spread 0.005 points across 10 coins, 0 survived.",
+ "summary": {
+  "momentum_mean_edge_pts": -0.0106,
+  "momentum_coins": 10,
+  "momentum_survived": 0,
+  "weekend_mean_spread_pts": 0.005,
+  "weekend_coins": 10,
+  "weekend_survived": 0
+ }
+}

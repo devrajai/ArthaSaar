@@ -4952,6 +4952,135 @@ async function renderCompare(main){
     try { main.append(pastRecordsCard()); } catch (_) {}
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // THE RADAR, WITH THE NUMBERS IT ACTUALLY HAS.
+  //
+  // A pack circulating with this idea claims 58 to 64 per cent win rates and 5 to 45 per cent
+  // returns. Measured on 2,841 symbols and 86,676 signal days, the win rates are 53.0 to 63.3, and
+  // at three of four horizons the claim is simply too high. What is published here is the measured
+  // set, with the baseline beside it and the median under the mean, because those three numbers
+  // together are the honest picture and any one alone is not.
+  //
+  // The edge does survive costs, which is why this card exists at all - separately these three
+  // conditions failed.
+  // ---------------------------------------------------------------------------------------------
+  const RADAR = [
+    {h:5,  win:53.0, base:48.7, mean:1.16,  med:0.18, net:0.43, claimed:58},
+    {h:15, win:55.8, base:50.4, mean:3.22,  med:0.67, net:1.37, claimed:58},
+    {h:30, win:57.7, base:52.2, mean:6.26,  med:1.43, net:2.70, claimed:61},
+    {h:60, win:60.8, base:53.9, mean:12.34, med:3.28, net:5.11, claimed:null},
+    {h:90, win:63.3, base:55.4, mean:17.84, med:5.35, net:6.70, claimed:64},
+  ];
+
+  function radarCard(){
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+    head.textContent = 'The three conditions together, measured';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;color:var(--dim);line-height:1.8;margin-bottom:12px';
+    sub.innerHTML = 'Above the 200-day average, delivery over 55 per cent, volume at 1.6 times its '
+      + '20-day average. <b style="color:var(--ink)">2,841 symbols, 86,676 signal days</b> out of '
+      + '2.69 million. Separately each of the three failed; together they hold after costs.';
+    box.append(sub);
+
+    const rows = RADAR.map(r => ({
+      h: r.h + 'd', win: r.win, base: r.base,
+      gap: +(r.win - r.base).toFixed(1),
+      mean: r.mean, med: r.med, net: r.net,
+      vs_claim: r.claimed == null ? null : +(r.win - r.claimed).toFixed(1),
+    }));
+
+    box.append(makeTable(rows, [
+      {k:'h', label:'Hold'},
+      {k:'win', label:'Win %', r:1, html:v=>num(v,1)},
+      {k:'base', label:'Baseline %', r:1, html:v=>num(v,1)},
+      {k:'gap', label:'Gap', r:1, html:v=>num(v,1)},
+      {k:'mean', label:'Mean %', r:2, html:v=>pct(v)},
+      {k:'med', label:'Median %', r:2, html:v=>pct(v)},
+      {k:'net', label:'Net after cost %', r:2, html:v=>pct(v)},
+      {k:'vs_claim', label:'vs claimed', r:1, html:v=>v==null?'—':num(v,1)},
+    ], {placeholder:'Search…'}));
+
+    const notes = document.createElement('div');
+    notes.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:12px;'
+      + 'padding:12px;border-radius:12px;background:rgba(244,63,94,.07);'
+      + 'border:1px solid rgba(244,63,94,.2)';
+    notes.innerHTML = '<b style="color:#ff6b6b">Three things the table cannot tell you.</b><br>'
+      + '<b>1. The median is far below the mean.</b> At five sessions the average is +1.16 per cent '
+      + 'and the middle outcome is +0.18. The average is carried by a minority of large winners, so '
+      + 'a typical trade looks nothing like the mean.<br>'
+      + '<b>2. These are survivors.</b> The price file holds only companies still listed. This repo '
+      + 'measured what that does elsewhere: stocks removed from the Nifty 50 returned -15.3 per cent '
+      + 'in the year after they left, and none of that appears in this table.<br>'
+      + '<b>3. The windows overlap.</b> Ninety-day windows share almost all their days, so 79,408 '
+      + 'observations are far fewer independent cases than the count suggests.';
+    box.append(notes);
+
+    // ---- position sizing, the one piece of arithmetic here that is exact -------------------
+    const ps = document.createElement('div');
+    ps.style.cssText = 'margin-top:16px;padding:13px;border-radius:12px;'
+      + 'background:rgba(14,165,233,.06);border:1px solid rgba(14,165,233,.18)';
+    ps.innerHTML = '<div style="font-size:12px;font-weight:600;margin-bottom:8px">'
+      + 'Position size, if you take one</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">'
+      + ['capital|Capital (₹)|100000','riskpct|Risk %|1','entry|Entry (₹)|318',
+         'stop|Stop (₹)|305'].map(x => {
+           const [id,lab,val] = x.split('|');
+           return '<label style="font-size:11px;color:var(--dim)">' + lab + '<br>'
+             + '<input id="ps_' + id + '" type="number" value="' + val + '" step="any" '
+             + 'style="margin-top:3px;padding:7px 9px;border-radius:8px;width:104px;'
+             + 'border:1px solid rgba(148,163,184,.28);background:rgba(2,6,23,.5);'
+             + 'color:var(--ink);font:600 13px Inter,system-ui"></label>';
+         }).join('')
+      + '</div><div id="ps_out" style="font-size:12px;line-height:1.85;color:var(--dim)"></div>';
+    box.append(ps);
+
+    const rupee = v => '₹' + Math.round(v).toLocaleString('en-IN');
+    function calcPS(){
+      const cap = Number(document.getElementById('ps_capital').value) || 0;
+      const rp = Number(document.getElementById('ps_riskpct').value) || 0;
+      const en = Number(document.getElementById('ps_entry').value) || 0;
+      const st = Number(document.getElementById('ps_stop').value) || 0;
+      const out = document.getElementById('ps_out');
+      if (!cap || !en || !st || en === st){
+        out.textContent = 'Entry and stop must differ, and capital must be above zero.';
+        return;
+      }
+      const riskBudget = cap * rp / 100;
+      const perShare = Math.abs(en - st);
+      const byRisk = Math.floor(riskBudget / perShare);
+      const byCap = Math.floor(cap / en);
+      const shares = Math.min(byRisk, byCap);
+      const deployed = shares * en;
+      const maxLoss = shares * perShare;
+      const capped = byRisk > byCap;
+      out.innerHTML =
+        'Risk budget ' + rupee(riskBudget) + ' (' + rp + '% of ' + rupee(cap) + '), '
+        + rupee(perShare) + ' per share at risk.<br>'
+        + 'By the risk rule alone: <b>' + byRisk + ' shares</b> (' + rupee(byRisk * en) + ' deployed).<br>'
+        + (capped ? '<b style="color:#ff6b6b">Capital caps it at ' + byCap + ' shares</b> - the risk '
+            + 'rule would have deployed more than you hold.<br>' : '')
+        + 'Take <b style="color:var(--ink)">' + shares + ' shares</b>, ' + rupee(deployed)
+        + ' deployed, maximum loss ' + rupee(maxLoss) + '.'
+        + '<br><span style="font-size:11px;color:#94a3b8">Two rules, and they disagree often. A '
+        + 'worked example circulating with this idea said 62 shares on these numbers. That is neither '
+        + 'the risk rule (' + byRisk + ' here) nor the whole capital (' + byCap + ') - it is a 20 per '
+        + 'cent position cap, which is a third rule the example never names.</span>';
+    }
+    ['ps_capital','ps_riskpct','ps_entry','ps_stop'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', calcPS);
+    });
+    setTimeout(calcPS, 0);
+
+    return box;
+  }
+
   // ---------------------------------------------------------------------------------------------
   // CONDITIONS THAT SURVIVED TESTING. The screener above shows every stock and every column, which
   // is useful but says nothing about what worked. This card shows only the two conditions whose edge
@@ -5017,6 +5146,7 @@ async function renderStocks(main){
   if (hc) main.append(hc);
   const _rc = await circuitRadarCard(); if (_rc) main.append(_rc);
   const _cs = await conditionsScreenCard(); if (_cs) main.append(_cs);
+  const _rc2 = radarCard(); if (_rc2) main.append(_rc2);
 
   const s = await J('screener.json');
   const rows = s.rows.map(r => ({symbol:r.symbol, name:r.name, close:r.close, chg_1d:r.chg_1d,

@@ -9,13 +9,31 @@ name: Deploy to Vercel
 # empty and fails here, which is exactly what happened on the first two runs, so the check
 # below names every name it looked for instead of just one.
 
+# THE 100-DEPLOYMENT LIMIT WAS BEING SPENT BY THE PIPELINE ITSELF.
+#
+# This used to trigger on every push that touched docs/**, and the nightly pipeline commits many
+# times as each step writes its JSON. On 16 December the account hit "more than 100,
+# code: api-deployments-free-per-day" and every deployment after that was refused - so the site
+# served a build from an earlier commit while the workflow reported success, because its check only
+# asked whether the homepage answered, not whether it was the new one.
+#
+# Deploying on a schedule instead: once after the pipeline finishes, and by hand when a page changes.
+# A deploy picks up the whole docs/ folder, so one run covers every file that landed that night.
 on:
+  # A PAGE CHANGE DEPLOYS AT ONCE. A DATA COMMIT WAITS FOR THE NIGHTLY RUN.
+  #
+  # The two are different sizes of event. Editing index.html is rare and someone is waiting to see
+  # it. The pipeline writes dozens of JSON files every night, and deploying each one is what spent
+  # the free tier's 100 deployments in a day and left the site frozen on an old build.
   push:
     branches: [main]
     paths:
-      - "docs/**"
+      - "docs/**.html"
+      - "docs/sw.js"
       - "vercel.json"
       - ".github/workflows/vercel-deploy.yml"
+  schedule:
+    - cron: '30 19 * * *'      # 01:00 IST, after the 23:00 pipeline has finished writing
   workflow_dispatch: {}
 
 permissions:
@@ -265,17 +283,39 @@ jobs:
                        % (os.environ.get("GITHUB_SHA","")[:8], url, resp.get("readyState"), len(items), total/1024/1024))
           PY
 
-      - name: Wait for the deployment to go live
+      # THE OLD CHECK COULD NOT FAIL. It looked for "openStock" and "Has the model been right" in the
+      # live page - two strings that have been in the HTML for weeks, so an eight-day-old build
+      # passed and the workflow printed "LIVE and current" over a stale site. On 16 December that
+      # is exactly what happened: the domain served a build from before mf_leaders.json existed,
+      # the file 404'd, and every run reported success.
+      #
+      # This compares the live page against the file in the repo. If the hashes differ, the deploy
+      # has not landed yet, whatever the API said.
+      - name: Wait until the live page matches this commit
         run: |
+          LOCAL=$(sha256sum docs/index.html | cut -d' ' -f1)
+          echo "repo docs/index.html sha256: $LOCAL"
           for i in $(seq 1 20); do
-            CODE=$(curl -s -o /tmp/live.html -w "%{http_code}" -m 15 https://arthasaar.vercel.app/ || echo 000)
-            HAS=$(grep -c "openStock" /tmp/live.html 2>/dev/null || echo 0)
-            FM3=$(grep -c "Has the model been right" /tmp/live.html 2>/dev/null || echo 0)
-            echo "[$i] http=$CODE stockSheet=$HAS fm3Card=$FM3"
-            if [ "$CODE" = "200" ] && [ "$HAS" -gt 0 ]; then
-              echo "LIVE and current on arthasaar.vercel.app"
+            curl -s -m 20 -H 'Cache-Control: no-cache' "https://arthasaar.vercel.app/index.html?cb=$RANDOM$i" -o /tmp/live.html || true
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "https://arthasaar.vercel.app/" || echo 000)
+            LIVE=$(sha256sum /tmp/live.html 2>/dev/null | cut -d' ' -f1)
+            echo "[$i] http=$CODE live=$LIVE"
+            if [ "$CODE" = "200" ] && [ "$LIVE" = "$LOCAL" ]; then
+              echo "live page matches this commit"
+              # the data files ride along with the same deploy, so check one that recently appeared
+              for F in mf_leaders.json mf_lookup.json conditions_screen.json; do
+                if [ -f "docs/$F" ]; then
+                  C=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "https://arthasaar.vercel.app/$F")
+                  echo "  $F -> http $C"
+                  if [ "$C" != "200" ]; then
+                    echo "::error::$F exists in the repo but the site returns $C - the deploy did not pick up docs/"
+                    exit 1
+                  fi
+                fi
+              done
               exit 0
             fi
             sleep 15
           done
-          echo "::warning::deployment did not appear within 5 minutes"
+          echo "::error::the live page still does not match this commit after 5 minutes. If the logs above show a Vercel free-tier message about 100 deployments per day, the deploy was refused and the site is serving an older build - that is the cause, not a build failure."
+          exit 1

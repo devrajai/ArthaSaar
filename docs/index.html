@@ -765,6 +765,7 @@ const SECTIONS = [
   ['Agar-toh levels', 'levels2', 'Proof & tools'],
   ['Conditions board', 'conditions', 'Proof & tools'],
   ['Results & membership', 'corporates', 'Proof & tools'],
+  ['Salary plan', 'salary', 'Money'],
   ['Scoreboard', 'scoreboard', 'Proof & tools'],
   ['Backtester', 'backtest', 'Proof & tools'], ['History', 'history', 'Proof & tools'],
 
@@ -4680,6 +4681,136 @@ async function renderCompare(main){
   paint(raw);
 }
 
+
+
+  // ---------------------------------------------------------------------------------------------
+  // SALARY PLAN. Enter what you take home and get an allocation, in the order that actually matters:
+  // emergency fund, then insurance, then investing. It gives no buy or sell call and no promised
+  // return - the reference numbers are what the Nifty actually did in this repo's own history,
+  // including the drawdown, because a plan built on a smooth line breaks on a rough one.
+  // ---------------------------------------------------------------------------------------------
+  async function renderSalaryPlan(main){
+    // measured anchors, read from the repo rather than quoted from a brochure
+    const REF = {
+      oneYear: -1.09, threeYear: 9.40, fiveYear: 7.50,
+      maxDrawdown: -38.4, from: '2016-12-15', to: '2026-12-15',
+    };
+
+    const wrap = document.createElement('div');
+
+    const intro = document.createElement('div');
+    intro.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:16px';
+    intro.innerHTML = 'Enter your monthly take-home. The plan comes back in the order that matters: '
+      + '<b style="color:var(--ink)">emergency fund, then insurance, then investing</b>. Most people '
+      + 'start at step three and wonder why it keeps collapsing.';
+    wrap.append(intro);
+
+    // ---- inputs ---------------------------------------------------------------------------
+    const form = document.createElement('div');
+    form.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px';
+    form.innerHTML =
+      '<label style="font-size:12px;color:var(--dim)">Monthly take-home (₹)<br>'
+      + '<input id="sp_sal" type="number" value="60000" step="5000" min="5000" '
+      + 'style="margin-top:4px;padding:9px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.28);'
+      + 'background:rgba(2,6,23,.5);color:var(--ink);font:600 14px Inter,system-ui;width:150px"></label>'
+      + '<label style="font-size:12px;color:var(--dim)">Age<br>'
+      + '<input id="sp_age" type="number" value="30" min="18" max="70" '
+      + 'style="margin-top:4px;padding:9px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.28);'
+      + 'background:rgba(2,6,23,.5);color:var(--ink);font:600 14px Inter,system-ui;width:90px"></label>'
+      + '<label style="font-size:12px;color:var(--dim)">Months of expenses saved<br>'
+      + '<input id="sp_em" type="number" value="0" min="0" max="60" '
+      + 'style="margin-top:4px;padding:9px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.28);'
+      + 'background:rgba(2,6,23,.5);color:var(--ink);font:600 14px Inter,system-ui;width:110px"></label>';
+    wrap.append(form);
+
+    const out = document.createElement('div');
+    wrap.append(out);
+
+    const rupee = v => '₹' + Math.round(v).toLocaleString('en-IN');
+
+    function build(){
+      const sal = Math.max(5000, Number(document.getElementById('sp_sal').value) || 0);
+      const age = Math.min(70, Math.max(18, Number(document.getElementById('sp_age').value) || 30));
+      const emMonths = Math.max(0, Number(document.getElementById('sp_em').value) || 0);
+
+      // expenses are assumed at 60 per cent of take-home until the reader says otherwise - the
+      // 50/30/20 rule's needs bucket, which is the closest thing to a default that is not a guess
+      const expenses = sal * 0.60;
+      const emTarget = expenses * 6;
+      const emHave = expenses * emMonths;
+      const emGap = Math.max(0, emTarget - emHave);
+
+      const equityPct = Math.min(80, Math.max(20, 100 - age));
+      const surplus = sal - expenses;
+
+      const rows = [];
+      rows.push(['<b>Step 1 · Emergency fund</b>',
+        emGap > 0
+          ? 'Target ' + rupee(emTarget) + ' (6 months of ' + rupee(expenses) + '). '
+            + 'You have ' + rupee(emHave) + ', so <b style="color:#ff6b6b">' + rupee(emGap)
+            + '</b> short. Park this in a liquid or overnight fund before anything else - it is not '
+            + 'an investment, it is the thing that stops you selling investments at the wrong time.'
+          : 'Funded at ' + rupee(emHave) + ' against a ' + rupee(emTarget) + ' target. '
+            + 'Keep it in a liquid fund and leave it alone.']);
+
+      const termCover = sal * 12 * 12;
+      rows.push(['<b>Step 2 · Insurance</b>',
+        'Term cover of about <b>' + rupee(termCover) + '</b> (12x annual income). '
+        + 'A healthy 30-year-old pays roughly ₹500-900 a month for ₹1 crore of term cover; '
+        + 'the exact premium depends on the insurer and your health. Health cover of ₹5-10 lakh '
+        + 'separately, because term insurance does not pay for hospital bills. '
+        + '<span style="color:#94a3b8">This is the step almost everyone skips and it is the one '
+        + 'that decides whether the plan survives a bad year.</span>']);
+
+      const eqAmt = surplus * equityPct / 100;
+      const debtAmt = surplus - eqAmt;
+      rows.push(['<b>Step 3 · Investable surplus</b>',
+        rupee(surplus) + ' a month after assumed expenses of ' + rupee(expenses) + '.<br>'
+        + 'Split <b style="color:#3ddc84">' + equityPct + '% equity (' + rupee(eqAmt) + ')</b> and '
+        + '<b>' + (100 - equityPct) + '% debt (' + rupee(debtAmt) + ')</b>. '
+        + 'The equity share is 100 minus your age, capped between 20 and 80 per cent - a convention, '
+        + 'not a law, and it exists to stop a bad year from forcing a sale.']);
+
+      rows.push(['<b>Step 4 · What the past actually gave</b>',
+        'Nifty 50, ' + REF.from + ' to ' + REF.to + ', from this repo\'s own history:<br>'
+        + '· last 1 year <b style="color:#ff6b6b">' + REF.oneYear.toFixed(2) + '%</b><br>'
+        + '· 3 years a year <b>' + REF.threeYear.toFixed(2) + '%</b><br>'
+        + '· 5 years a year <b>' + REF.fiveYear.toFixed(2) + '%</b><br>'
+        + '· worst fall along the way <b style="color:#ff6b6b">' + REF.maxDrawdown.toFixed(1) + '%</b><br>'
+        + '<span style="color:#94a3b8">Nobody can tell you the next ten years from these. They are '
+        + 'here so a plan is built against a line that wobbles, not one that climbs.</span>']);
+
+      const sipNote = (() => {
+        // what a monthly SIP at the measured 5-year rate would have become, shown as arithmetic
+        const r = REF.fiveYear / 100 / 12;
+        const n = 120;
+        const fv = eqAmt * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
+        return 'At the measured 5-year rate of ' + REF.fiveYear.toFixed(2) + '% a year, '
+          + rupee(eqAmt) + ' a month for ten years is <b>' + rupee(fv) + '</b> before tax and '
+          + 'expense ratios - about ' + rupee(eqAmt * 120) + ' of it your own money. '
+          + 'This is arithmetic on a past average, not a projection: the same maths at '
+          + 'the 1-year rate would show a loss.';
+      })();
+      rows.push(['<b>Step 5 · The arithmetic</b>', sipNote]);
+
+      out.innerHTML = rows.map(([t, body]) =>
+        '<div style="padding:13px;border-radius:12px;margin-bottom:10px;'
+        + 'background:rgba(14,165,233,.06);border:1px solid rgba(14,165,233,.16)">'
+        + '<div style="font-size:12px;margin-bottom:6px">' + t + '</div>'
+        + '<div style="font-size:12px;line-height:1.8;color:var(--dim)">' + body + '</div></div>').join('')
+        + '<div style="font-size:11px;color:var(--dim);margin-top:12px;line-height:1.7">'
+        + 'Allocation arithmetic, not advice. It does not say what to buy or sell, and it cannot '
+        + 'know your loans, dependants or how you sleep at night. Talk to a fee-only adviser before '
+        + 'acting on it.</div>';
+    }
+
+    ['sp_sal','sp_age','sp_em'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', build);
+    });
+    setTimeout(build, 0);
+    main.append(wrap);
+  }
 
   // ---------------------------------------------------------------------------------------------
   // CONDITIONS THAT SURVIVED TESTING. The screener above shows every stock and every column, which
@@ -8978,6 +9109,7 @@ async function route(){
     else if (id === 'conditions') await renderConditions(main);
     else if (id === 'corporates') await renderCorporates(main);
     else if (id === 'scoreboard') await renderScoreboard(main);
+    else if (id === 'salary') await renderSalaryPlan(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);

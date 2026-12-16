@@ -876,6 +876,17 @@ jobs:
           python scripts/result_dates_nse.py --from 2019 --to 2026             --out docs/result_dates.json || true
           python scripts/membership_wiki_full.py             --out docs/membership_full.json             --csv docs/membership_changes_full.csv || true
 
+      # THE CONDITIONS SCREEN. The existing screener shows every stock and every column, which says
+      # nothing about what worked. This one keeps only the two conditions whose edge survived the
+      # cost tests, tags each row with the size band where that edge applies, and publishes the
+      # twenty-day negative rate beside the list so a reader cannot mistake it for a call.
+      - name: "7ab8a8c. Conditions screen"
+        continue-on-error: true
+        run: |
+          D=data/nse/delivery_adjusted.parquet
+          [ -f "$D" ] || D=data/nse/delivery.parquet
+          python scripts/build_screener.py --parquet "$D" --out docs/conditions_screen.json || true
+
       - name: "7ab8a9. Budget sectors and pairs"
         continue-on-error: true
         run: |

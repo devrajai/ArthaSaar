@@ -4659,10 +4659,72 @@ async function renderCompare(main){
   paint(raw);
 }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // CONDITIONS THAT SURVIVED TESTING. The screener above shows every stock and every column, which
+  // is useful but says nothing about what worked. This card shows only the two conditions whose edge
+  // survived this repo's cost tests, the size band where each applies, and how often the trade goes
+  // the wrong way. It is a screen, not a call - the list is alphabetical on purpose, because any
+  // ranking would imply a best pick the tests do not support.
+  // ---------------------------------------------------------------------------------------------
+  async function conditionsScreenCard(){
+    let d;
+    try { d = await J('conditions_screen.json'); } catch (_) { return null; }
+    if (!d || !d.rows) return null;
+
+    const wrap = document.createElement('div');
+
+    const st = d.stats || {};
+    const a2 = st.above_200dma || {}, dl = st.delivery_high || {}, fr = st.fail_rate || {};
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:12px;line-height:1.85;color:var(--dim);margin-bottom:12px';
+    head.innerHTML =
+      '<b style="color:var(--ink)">Two conditions, and the size where each works</b><br>'
+      + '· Above the 200-day average: <b style="color:#3ddc84">+' + (a2.edge_pts_per_switch || 0)
+      + ' points</b> per switch, after costs, ten years.<br>'
+      + '· Delivery above 55%: <b style="color:#3ddc84">+' + (dl.small_mid_gap_pts || 0)
+      + ' points</b> in small and mid caps, but only <b style="color:#ff6b6b">+'
+      + (dl.large_cap_gap_pts || 0) + '</b> in the largest quintile - below the ' + (dl.cost_pct || 0.17)
+      + '% round trip, so a high-delivery large cap is not the same proposition.<br>'
+      + '· And the honest half: <b style="color:#ff6b6b">'
+      + (fr.twenty_day_negative_pct || 0) + '%</b> of these still fell over twenty sessions.';
+    wrap.append(head);
+
+    const rows = d.rows
+      .filter(r => r.above_200 && r.delivery_pct != null && r.delivery_pct > 55)
+      .map(r => ({symbol: r.symbol, close: r.close, vs: r.vs_200dma_pct,
+                  deliv: r.delivery_pct, size: r.size_band, turn: r.avg_turnover_cr}));
+
+    const cap = document.createElement('div');
+    cap.style.cssText = 'font-size:12px;color:var(--dim);margin-bottom:8px';
+    cap.innerHTML = 'Both conditions met: <b style="color:var(--ink)">' + rows.length + '</b> of '
+      + d.screened + ' screened stocks. Alphabetical, not ranked.';
+    wrap.append(cap);
+
+    if (rows.length){
+      wrap.append(makeTable(rows, [
+        {k:'symbol', label:'Symbol'},
+        {k:'close', label:'Close', r:1, html:v=>num(v)},
+        {k:'vs', label:'vs 200DMA', r:1, html:v=>pct(v)},
+        {k:'deliv', label:'Delivery %', r:1, html:v=>num(v,1)},
+        {k:'size', label:'Size band'},
+        {k:'turn', label:'Turnover cr', r:1, html:v=>num(v,1)},
+      ], {limit:120, placeholder:'Search symbol or size band…'}));
+    } else {
+      const none = document.createElement('div');
+      none.style.cssText = 'font-size:12px;color:var(--dim);padding:10px';
+      none.textContent = 'No stock meets both conditions today. That is a real answer, not a bug.';
+      wrap.append(none);
+    }
+
+    return wrap;
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
   const _rc = await circuitRadarCard(); if (_rc) main.append(_rc);
+  const _cs = await conditionsScreenCard(); if (_cs) main.append(_cs);
 
   const s = await J('screener.json');
   const rows = s.rows.map(r => ({symbol:r.symbol, name:r.name, close:r.close, chg_1d:r.chg_1d,

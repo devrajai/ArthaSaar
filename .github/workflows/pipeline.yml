@@ -887,6 +887,12 @@ jobs:
           [ -f "$D" ] || D=data/nse/delivery.parquet
           python scripts/build_screener.py --parquet "$D" --out docs/conditions_screen.json || true
 
+      - name: "7ab8a8d. Rupee sectors and yield curve"
+        continue-on-error: true
+        run: |
+          python scripts/rupee_sector_test.py --macro data/macro --candles data/stock_history --out docs/rupee_sector.json || true
+          python scripts/yield_curve_test.py --macro data/macro --out docs/yield_curve.json || true
+
       - name: "7ab8a9. Budget sectors and pairs"
         continue-on-error: true
         run: |

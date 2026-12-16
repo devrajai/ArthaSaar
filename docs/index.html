@@ -766,6 +766,7 @@ const SECTIONS = [
   ['Conditions board', 'conditions', 'Proof & tools'],
   ['Results & membership', 'corporates', 'Proof & tools'],
   ['Salary plan', 'salary', 'Money'],
+  ['Money basics & games', 'basics', 'Money'],
   ['Scoreboard', 'scoreboard', 'Proof & tools'],
   ['Backtester', 'backtest', 'Proof & tools'], ['History', 'history', 'Proof & tools'],
 
@@ -4682,6 +4683,53 @@ async function renderCompare(main){
 }
 
 
+
+
+  // ---------------------------------------------------------------------------------------------
+  // THREE STANDALONE PAGES. money_basics, claim_check and spot_the_baseline are self-contained
+  // files that work offline, so they are not SPA routes - they need a real link out. They were
+  // built and never linked from anywhere, which means nobody found them. This card is the door.
+  // ---------------------------------------------------------------------------------------------
+  async function renderMoneyBasics(main){
+    const PAGES = [
+      { file: 'money_basics.html', title: 'Money basics',
+        what: 'Four calculators, salary arithmetic, forty concept answers and insurance terms. '
+            + 'Enter your own numbers; it suggests no share to save and names no insurer.',
+        why: 'The one page here that needs no market data at all - it works offline.' },
+      { file: 'claim_check.html', title: 'Claim check',
+        what: 'Five rounds. A headline number from the claims table, and the question of what window '
+            + 'it covers. Every figure is traced to claims.json.',
+        why: 'The window changes the answer more than the claim does.' },
+      { file: 'spot_the_baseline.html', title: 'Spot the baseline',
+        what: 'Four rounds. An impressive-looking figure, and the question of what is missing before '
+            + 'it means anything.',
+        why: 'A rate without a baseline is a number, not a finding.' },
+    ];
+
+    const wrap = document.createElement('div');
+    const intro = document.createElement('div');
+    intro.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:16px';
+    intro.innerHTML = 'Three pages that open on their own and work without a connection. '
+      + 'None of them gives a buy or sell call.';
+    wrap.append(intro);
+
+    for (const pg of PAGES){
+      const card = document.createElement('a');
+      card.href = pg.file;
+      card.style.cssText = 'display:block;text-decoration:none;padding:14px;border-radius:12px;'
+        + 'margin-bottom:12px;background:rgba(14,165,233,.07);'
+        + 'border:1px solid rgba(14,165,233,.2);color:inherit';
+      card.innerHTML =
+        '<div style="font-size:14px;font-weight:700;margin-bottom:6px;color:#e2e8f0">'
+        + pg.title + ' <span style="font-size:11px;color:#38bdf8">opens in a new page →</span></div>'
+        + '<div style="font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:6px">'
+        + pg.what + '</div>'
+        + '<div style="font-size:11px;color:#94a3b8;font-style:italic">' + pg.why + '</div>';
+      wrap.append(card);
+    }
+
+    main.append(wrap);
+  }
 
   // ---------------------------------------------------------------------------------------------
   // SALARY PLAN. Enter what you take home and get an allocation, in the order that actually matters:
@@ -9202,6 +9250,7 @@ async function route(){
     else if (id === 'corporates') await renderCorporates(main);
     else if (id === 'scoreboard') await renderScoreboard(main);
     else if (id === 'salary') await renderSalaryPlan(main);
+    else if (id === 'basics') await renderMoneyBasics(main);
     else if (id === 'tour'){ await renderOverview(main); setTimeout(() => showTour(0), 200); }
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);

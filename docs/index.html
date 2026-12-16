@@ -8244,7 +8244,22 @@ applyLevel();
   let QA_INDEX = null, SHARDS = {};
 
   const stemW = (w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss')) ? w.slice(0, -1) : w;
-  const qWords = (q) => new Set(String(q || '').toLowerCase()
+  // "15 k" IS ONE TOKEN. A salary query often arrives as "15 k salary" or "1.5 l salary", and the
+  // split turned those into "15", "k" and "1", "5", "l" - every one of them two characters or fewer,
+  // so the length filter below threw the number away and "15 k salary plan" became just
+  // salary, investment, plan. It then matched the first answer sharing any of those words, which is
+  // how a salary question came back with a note about distributor commissions.
+  // UNITS BECOME THE NUMBER THEY MEAN. "15k", "15 k" and "15000" should all be one token, and so
+  // should "1.5 lakh" and "150000" - otherwise the band answers can never be reached by the words
+  // people actually type. Two bugs lived here: the first attempt produced "5lakh" from "1.5 lakh"
+  // because the decimal point was stripped after expansion, and it left "15k" and "15000" as
+  // different tokens, so an index carrying one never matched the other.
+  const UNIT_MULT = { k: 1e3, thousand: 1e3, hazar: 1e3, lakh: 1e5, lakhs: 1e5, lac: 1e5,
+                      lacs: 1e5, l: 1e5, cr: 1e7, crore: 1e7, crores: 1e7 };
+  const expandUnits = (s) => s.replace(
+    /(\d+(?:\.\d+)?)\s*(k|thousand|hazar|lakh|lakhs|lac|lacs|l|cr|crore|crores)\b/g,
+    (m, num, unit) => String(Math.round(parseFloat(num) * (UNIT_MULT[unit] || 1))));
+  const qWords = (q) => new Set(expandUnits(String(q || '').toLowerCase())
     .replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
     .filter(w => w.length > 2 && !STOP.has(w)).map(stemW));
 
@@ -8294,12 +8309,17 @@ applyLevel();
     let rarest = 0;
     for (const w of t) if (IDF.has(w)) rarest = Math.max(rarest, IDF.get(w));
     const need = rarest >= 4.0 ? 1 : Math.min(2, t.size);
+    // A SHARED WORD IS NOT A MATCH. "which stock i hold for 15 day" was answered with a note about
+    // T2T sell orders because both contain "day", and "stock" carried enough weight to clear the
+    // threshold on its own. When a query has three or more meaningful words, a hit on one of them is
+    // a coincidence - the answer should be silence, which lets the file scan and the model below run.
+    const coverage = Math.min(2, Math.max(1, Math.ceil(t.size / 2)));
     let best = null, bestScore = 0;
     for (let i = 0; i < idx.length; i++) {
       const k = IDX_WORDS[i];
       let hit = 0, num = 0;
       for (const w of t) if (k.has(w)) { hit++; num += IDF.get(w) || 0; }
-      if (hit < need) continue;
+      if (hit < need || hit < coverage) continue;
       const score = num / den;
       if (score > bestScore) { bestScore = score; best = idx[i]; }
     }
@@ -9144,6 +9164,28 @@ applyLevel();
           return;
         }
       } catch (_) {}
+    }
+
+    // A QUESTION ASKING WHICH STOCK TO BUY HAS NO ANSWER IN THE BANK, and the bank should not
+    // pretend otherwise. "which stock i hold for 15 day" matched a note about T2T sell orders
+    // because both contain "stock" and "day" - a confident answer to a question nobody asked. The
+    // site does not give calls, so say that plainly instead of retrieving something adjacent.
+    const PICK_RE = /\b(which|what)\s+(stock|share|fund|etf)s?\b.*\b(buy|hold|sell|invest in|pick|for \d+\s*(day|week|month|year))/i;
+    if (PICK_RE.test(q)){
+      w.innerHTML = '';
+      const d = document.createElement('div');
+      d.style.cssText = 'line-height:1.75';
+      d.textContent = 'This site does not tell you which stock to buy or how long to hold it, and '
+        + 'it will not dress a retrieval up as one. What it does have: a conditions screen on the '
+        + 'two rules that survived testing, the measured win rate for those conditions with the '
+        + 'baseline beside it, and the failure rate. Money > Salary plan and the Stocks page hold '
+        + 'both. Ask about a specific stock by name and I can show you its numbers.';
+      w.append(d);
+      const src = document.createElement('div');
+      src.className = 'askSrc';
+      src.textContent = 'Refused by policy, not by a missing answer. No buy or sell calls.';
+      log.append(src); log.scrollTop = log.scrollHeight;
+      return;
     }
 
     // The deep bank, before the file scan: five thousand answers, one shard fetched.

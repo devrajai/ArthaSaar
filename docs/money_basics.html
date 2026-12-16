@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Money basics: calculators, salary arithmetic, Q&amp;A, insurance terms</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; color: #f1f5f9; line-height: 1.55;
+         background: radial-gradient(circle at 10% 0%, #312e81 0%, #0f172a 50%, #042f2e 100%); min-height: 100vh; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 8px 0 4px; }
+  .lead { font-size: 13px; color: #cbd5e1; margin: 0 0 12px; }
+  .notice { font-size: 12px; color: #fde68a; border: 1px solid rgba(245,158,11,.35); background: rgba(245,158,11,.08);
+            border-radius: 14px; padding: 10px 12px; margin-bottom: 14px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tab { flex: 1; min-width: 120px; border: 0; border-radius: 12px; padding: 10px; font: 700 13px Inter, system-ui, sans-serif;
+         color: #cbd5e1; background: rgba(15,23,42,.7); border: 1px solid rgba(148,163,184,.2); cursor: pointer; }
+  .tab.on { color: #fff; background: linear-gradient(135deg, #6366f1, #ec4899); border-color: transparent; }
+  .card { background: rgba(15,23,42,.75); border: 1px solid rgba(148,163,184,.2); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+  label { display: block; font-size: 13px; color: #cbd5e1; margin: 10px 0 4px; }
+  input { width: 100%; background: #020617; border: 1px solid #334155; border-radius: 12px; padding: 10px 12px; color: #fff; font: 15px Inter, system-ui, sans-serif; }
+  .out { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(2,6,23,.6); border: 1px solid rgba(148,163,184,.2); font-size: 14px; }
+  .big { font-size: 22px; font-weight: 800; color: #fde68a; }
+  .small { font-size: 12px; color: #94a3b8; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid rgba(148,163,184,.15); vertical-align: top; }
+  th { color: #94a3b8; font-weight: 600; }
+  .qa { border-bottom: 1px solid rgba(148,163,184,.15); padding: 10px 0; }
+  .qa .q { font-weight: 700; cursor: pointer; }
+  .qa .a { font-size: 14px; color: #e2e8f0; margin-top: 6px; }
+  .qa .src { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+  .hidden { display: none; }
+  .filter { width: 100%; margin-bottom: 8px; }
+  .fade { animation: f .2s ease-out; } @keyframes f { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Money basics</h1>
+  <p class="lead">Arithmetic, plain definitions and general information. Nothing here says what to buy, sell or hold, or which product to choose.</p>
+  <div class="notice">Every calculator uses only the numbers you type. A rate you enter is a what-if, not a forecast. Past results don't predict future ones.</div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="calc">Calculators</button>
+    <button class="tab" data-tab="salary">Salary arithmetic</button>
+    <button class="tab" data-tab="qa">Q&amp;A</button>
+    <button class="tab" data-tab="ins">Insurance terms</button>
+  </div>
+
+  <!-- CALCULATORS -->
+  <section id="p-calc">
+    <div class="card">
+      <h2 style="font-size:16px;margin:0 0 6px">Monthly saving: what-if arithmetic</h2>
+      <p class="small" style="margin:0">Total put in is always exact. The growth line uses the rate you type, so it shows the arithmetic, not an expected result.</p>
+      <label for="c-amt">Monthly amount (₹)</label>
+      <input id="c-amt" type="number" min="0" value="5000" />
+      <label for="c-yrs">Years</label>
+      <input id="c-yrs" type="number" min="1" max="50" value="10" />
+      <label for="c-rate">Annual rate you want to test (%)</label>
+      <input id="c-rate" type="number" min="0" max="30" step="0.1" value="8" />
+      <div class="out" id="c-out"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:16px;margin:0 0 6px">Expense ratio: what a yearly fee does</h2>
+      <p class="small" style="margin:0">Shows how an annual fee reduces the same gross growth. Arithmetic only.</p>
+      <label for="e-amt">Amount invested (₹)</label>
+      <input id="e-amt" type="number" min="0" value="100000" />
+      <label for="e-yrs">Years</label>
+      <input id="e-yrs" type="number" min="1" max="50" value="10" />
+      <label for="e-gross">Gross annual growth you test (%)</label>
+      <input id="e-gross" type="number" min="0" max="30" step="0.1" value="10" />
+      <label for="e-fee">Annual fee (expense ratio, %)</label>
+      <input id="e-fee" type="number" min="0" max="5" step="0.05" value="1" />
+      <div class="out" id="e-out"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:16px;margin:0 0 6px">Inflation: what ₹ is worth later</h2>
+      <label for="i-amt">Amount today (₹)</label>
+      <input id="i-amt" type="number" min="0" value="100000" />
+      <label for="i-yrs">Years</label>
+      <input id="i-yrs" type="number" min="1" max="50" value="10" />
+      <label for="i-inf">Inflation you assume (%)</label>
+      <input id="i-inf" type="number" min="0" max="20" step="0.1" value="6" />
+      <div class="out" id="i-out"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:16px;margin:0 0 6px">Rule of 72: years to double</h2>
+      <label for="r-rate">Annual rate (%)</label>
+      <input id="r-rate" type="number" min="0.1" max="100" step="0.1" value="12" />
+      <div class="out" id="r-out"></div>
+    </div>
+  </section>
+
+  <!-- SALARY -->
+  <section id="p-salary" class="hidden">
+    <div class="card">
+      <h2 style="font-size:16px;margin:0 0 6px">Your monthly money, in numbers</h2>
+      <p class="small" style="margin:0">You type your own take-home and spending. The page shows the gap and the arithmetic. It doesn't suggest a share to save.</p>
+      <label for="s-inc">Monthly take-home (₹)</label>
+      <input id="s-inc" type="number" min="0" value="30000" />
+      <label for="s-exp">Monthly essential spending (₹)</label>
+      <input id="s-exp" type="number" min="0" value="20000" />
+      <div class="out" id="s-out"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:16px;margin:0 0 6px">Salary bands: arithmetic only</h2>
+      <p class="small" style="margin:0">Each row shows the same arithmetic for one monthly take-home amount, using the spending you typed above.</p>
+      <table id="s-table"></table>
+    </div>
+  </section>
+
+  <!-- Q&A -->
+  <section id="p-qa" class="hidden">
+    <div class="card">
+      <input id="qa-filter" class="filter" placeholder="Filter questions, for example: SIP, inflation, base rate" />
+      <div id="qa-list"></div>
+    </div>
+  </section>
+
+  <!-- INSURANCE -->
+  <section id="p-ins" class="hidden">
+    <div class="card">
+      <h2 style="font-size:16px;margin:0 0 6px">Insurance terms, explained</h2>
+      <p class="small" style="margin:0">Definitions only. This page doesn't rank or recommend any insurer or plan.</p>
+      <table>
+        <tr><th>Term</th><th>Plain meaning</th></tr>
+        <tr><td>Premium</td><td>What you pay the insurer, usually monthly or yearly.</td></tr>
+        <tr><td>Sum insured / sum assured</td><td>The maximum the insurer pays under that cover.</td></tr>
+        <tr><td>Waiting period</td><td>Time after buying before certain claims are covered, for example pre-existing conditions.</td></tr>
+        <tr><td>Co-pay</td><td>The share of each claim you pay yourself, as a percentage.</td></tr>
+        <tr><td>Sub-limit</td><td>A cap on a particular item, such as room rent or a specific treatment.</td></tr>
+        <tr><td>Room rent cap</td><td>A limit on the room charge per day. Some plans reduce other charges when it is exceeded.</td></tr>
+        <tr><td>Exclusions</td><td>Conditions or treatments the policy does not cover. Read the list in the policy document.</td></tr>
+        <tr><td>Cashless network</td><td>Hospitals where the insurer pays directly, subject to the policy's conditions.</td></tr>
+        <tr><td>No-claim bonus</td><td>An increase in cover, or a discount, for years without a claim, where the policy offers one.</td></tr>
+        <tr><td>Free-look period</td><td>A window after buying in which you can cancel and get a refund, minus costs. Check the length in your policy.</td></tr>
+        <tr><td>Term cover</td><td>Pays a sum only on death within the term. It has no savings or investment component.</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">Questions to ask before buying any policy: What is excluded? What is the waiting period for my existing conditions? What is the co-pay and any sub-limit? What happens to the premium as I age?</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function num(id) { var v = parseFloat(document.getElementById(id).value); return isFinite(v) ? v : 0; }
+  function inr(x) { return "₹" + Math.round(x).toLocaleString("en-IN"); }
+  function pct(x) { return (x * 100).toFixed(1) + "%"; }
+
+  // SIP future value at the user's rate, monthly compounding (arithmetic only).
+  function sipFV(monthly, years, annualPct) {
+    var n = Math.round(years * 12), i = annualPct / 100 / 12;
+    var invested = monthly * n;
+    if (i === 0) return { invested: invested, value: invested };
+    var value = monthly * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+    return { invested: invested, value: value };
+  }
+  function renderCalc() {
+    var r = sipFV(num("c-amt"), num("c-yrs"), num("c-rate"));
+    document.getElementById("c-out").innerHTML =
+      "Total put in: <span class='big'>" + inr(r.invested) + "</span><br>" +
+      "At the rate you typed (" + num("c-rate") + "%/yr): <span class='big'>" + inr(r.value) + "</span><br>" +
+      "<span class='small'>Gain at that rate: " + inr(r.value - r.invested) + ". Arithmetic on your inputs, not a forecast.</span>";
+  }
+  function renderExp() {
+    var amt = num("e-amt"), y = num("e-yrs"), g = num("e-gross") / 100, f = num("e-fee") / 100;
+    var noFee = amt * Math.pow(1 + g, y);
+    // THE FEE COMES OFF THE NAV, NOT OFF THE RETURN. (1+g-f) treats a 1.5% expense ratio as 1.5
+    // percentage points subtracted from the gross rate; the actual yearly factor is (1+g)*(1-f).
+    // The difference is small per year and compounds: at 10% gross, 1.5% fee and 20 years on
+    // Rs 1 lakh the old line showed 5,11,205 against a correct 4,97,254 - it understated the cost
+    // of the fee by about Rs 14,000 in a calculator whose whole purpose is to show that cost.
+    var withFee = amt * Math.pow((1 + g) * (1 - f), y);
+    document.getElementById("e-out").innerHTML =
+      "Without fee: " + inr(noFee) + "<br>With " + num("e-fee") + "% fee: " + inr(withFee) + "<br>" +
+      "<span class='big'>Lost to the fee: " + inr(noFee - withFee) + "</span> (" + pct((noFee - withFee) / noFee) + " of the no-fee value)";
+  }
+  function renderInf() {
+    var a = num("i-amt"), y = num("i-yrs"), p = num("i-inf") / 100;
+    var real = a / Math.pow(1 + p, y);
+    document.getElementById("i-out").innerHTML =
+      "₹" + a.toLocaleString("en-IN") + " today buys about <span class='big'>" + inr(real) + "</span> worth of today's goods in " + y + " years at " + num("i-inf") + "% inflation.";
+  }
+  function renderRule() {
+    var r = num("r-rate");
+    var years = r > 0 ? 72 / r : Infinity;
+    document.getElementById("r-out").innerHTML = r > 0
+      ? "At " + r + "%/yr, money doubles in about <span class='big'>" + years.toFixed(1) + "</span> years (Rule of 72 is an approximation)."
+      : "Enter a rate above zero.";
+  }
+  ["c-amt","c-yrs","c-rate"].forEach(function (id) { document.getElementById(id).addEventListener("input", renderCalc); });
+  ["e-amt","e-yrs","e-gross","e-fee"].forEach(function (id) { document.getElementById(id).addEventListener("input", renderExp); });
+  ["i-amt","i-yrs","i-inf"].forEach(function (id) { document.getElementById(id).addEventListener("input", renderInf); });
+  document.getElementById("r-rate").addEventListener("input", renderRule);
+
+  // SALARY
+  function renderSalary() {
+    var inc = num("s-inc"), exp = num("s-exp");
+    var gap = inc - exp;
+    document.getElementById("s-out").innerHTML =
+      "Monthly gap (take-home minus spending): <span class='big'>" + inr(gap) + "</span><br>" +
+      "Emergency-fund target, 3 months of spending: " + inr(exp * 3) + "<br>" +
+      "Emergency-fund target, 6 months of spending: " + inr(exp * 6) + "<br>" +
+      "<span class='small'>These are common planning rules of thumb. Your own situation decides what fits.</span>";
+    var bands = [5000,10000,15000,20000,25000,30000,35000,40000,50000,55000,60000,65000,70000,75000,80000,85000,90000,95000,100000,150000];
+    var rows = "<tr><th>Take-home / month</th><th>Gap at your spending</th><th>Gap, yearly</th></tr>";
+    bands.forEach(function (b) {
+      rows += "<tr><td>" + inr(b) + "</td><td>" + inr(b - exp) + "</td><td>" + inr((b - exp) * 12) + "</td></tr>";
+    });
+    document.getElementById("s-table").innerHTML = rows;
+  }
+  ["s-inc","s-exp"].forEach(function (id) { document.getElementById(id).addEventListener("input", renderSalary); });
+
+  // Q&A (general concepts; each answer is a definition or formula, with a source note)
+  var QA = [
+    ["What is a SIP?", "A fixed amount invested at regular intervals, usually monthly. It is a way of investing, not a product.", "General definition"],
+    ["Why use XIRR for SIPs?", "Each instalment is invested on a different date. XIRR uses the actual date of each cash flow. CAGR assumes one lump sum.", "Standard finance definition"],
+    ["What is CAGR?", "(Ending value ÷ starting value) ^ (1 ÷ years) − 1. It describes one lump sum growing at a steady rate.", "Standard formula"],
+    ["What is a price index?", "An index that tracks only share prices, not dividends. Total return includes dividends, so a price index understates it.", "Index definition"],
+    ["What is the future value of a monthly SIP?", "FV = P × [((1+i)^n − 1) ÷ i] × (1+i), where P is the monthly amount, i the monthly rate and n the number of months.", "Standard annuity-due formula"],
+    ["What is the Rule of 72?", "Years to double ≈ 72 ÷ annual rate in %. It is an approximation, most accurate for moderate rates.", "Standard rule of thumb"],
+    ["What is inflation's effect on money?", "Real value falls at roughly the inflation rate each year. ₹1 lakh at 6% inflation has the buying power of about ₹55,800 after 10 years.", "Arithmetic: 1 ÷ 1.06^10"],
+    ["What is an expense ratio?", "The yearly fee a fund charges, as a percentage of assets. It is deducted from returns.", "SEBI disclosure definition"],
+    ["What is an emergency fund?", "Money kept accessible to cover essential spending during income loss or emergencies. Common planning rules use 3 to 6 months of spending.", "Common planning guidance"],
+    ["What is gross vs net salary?", "Gross is the total before deductions. Net (take-home) is what arrives in the bank after deductions such as tax and provident fund.", "General definition"],
+    ["What is CTC?", "Cost to company: the total cost to the employer, which can include benefits and deductions that never reach your bank account.", "General definition"],
+    ["What is a base rate?", "How often an outcome happened in past windows of a given length. It is the baseline a claim should be compared with.", "ArthaSaar methodology"],
+    ["What is survivorship bias?", "Testing only what survived to today. Companies or funds that closed or merged drop out, so past results look better than they were.", "Standard research definition"],
+    ["What is a baseline in a test?", "What the same measure looks like on an ordinary day or in a comparable period. A rate means little without one.", "ArthaSaar methodology"],
+    ["Why are overlapping windows a problem?", "Rolling 5-year windows share most of their months, so they are not independent samples. Treat their agreement as weaker evidence.", "Statistics basics"],
+    ["What is a sample size warning?", "A small number of past cases can produce extreme rates by chance. Always show the count next to the rate.", "Statistics basics"],
+    ["What is a shuffled-data null?", "A test that scrambles the order of returns while keeping their size, to see whether the pattern survives without real timing information.", "ArthaSaar methodology"],
+    ["What is a term insurance cover?", "Pays a sum only if the insured person dies within the policy term. It has no savings component.", "General definition"],
+    ["What is a waiting period in health insurance?", "A period after buying during which certain claims, often pre-existing conditions, are not covered.", "General definition; check your policy"],
+    ["What is co-pay?", "The share of each claim the policyholder pays, for example 10%.", "General definition"],
+    ["What is a sub-limit?", "A cap on the amount payable for a specific item or treatment within a policy.", "General definition"],
+    ["What is a free-look period?", "A window after buying in which you can cancel and receive a refund, minus certain costs. Its length is stated in the policy.", "General definition; check your policy"],
+    ["What is an exclusion?", "A condition or treatment the policy does not cover. Exclusions are listed in the policy document.", "General definition"],
+    ["What is compounding?", "Earning returns on earlier returns, so growth accelerates over time at a fixed rate.", "General definition"],
+    ["What is real return?", "Return after inflation: (1 + nominal) ÷ (1 + inflation) − 1.", "Standard formula"],
+    ["What is a stop-loss in trading?", "An order that sells a position at a set price. It is a trading mechanism; this page doesn't recommend levels.", "General definition"],
+    ["What is market capitalisation?", "Share price multiplied by shares outstanding. SEBI's large, mid and small-cap categories are rank-based, not fixed rupee cut-offs.", "SEBI categorisation"],
+    ["What does P/E ratio measure?", "Share price divided by earnings per share. It describes how the price compares with earnings; it isn't a signal on its own.", "Standard definition"],
+    ["What is a dividend yield?", "Annual dividend per share ÷ share price. It changes when the price changes.", "Standard formula"],
+    ["What is open interest?", "The number of outstanding derivative contracts not yet settled or closed.", "NSE definition"],
+    ["What is implied volatility?", "The volatility implied by an option's price in a pricing model. It is an expectation, not a forecast.", "Standard definition"],
+    ["What is VIX?", "India VIX estimates the expected move of Nifty over the next 30 days from option prices.", "NSE definition"],
+    ["What is a gap in a price chart?", "A session that opens above the previous high or below the previous low. It is a visible fact about the open.", "General definition"],
+    ["What is bhavcopy?", "The end-of-day file published by the exchange with prices, volumes and, for some series, delivery quantities.", "NSE definition"],
+    ["What is delivery percentage?", "Share of traded quantity taken for delivery rather than squared off the same day. It is one descriptive measure of trading activity.", "NSE definition"],
+    ["Why do past returns not predict future ones?", "Conditions change, and past windows are few and overlapping. A past pattern can disappear once people know about it.", "General principle"],
+    ["What is paper trading?", "Practising with hypothetical trades and no money at risk. Its results are practice, not a track record.", "General definition"],
+    ["What is a backtest?", "Applying a rule to past data to see what it would have done. It is only as useful as its baseline, costs and sample.", "Standard definition"],
+    ["What is a bull market?", "A period of sustained rising prices. Its start and end are identified only after the fact.", "General definition"]
+  ];
+  function renderQA(filter) {
+    var f = (filter || "").toLowerCase();
+    var list = document.getElementById("qa-list");
+    list.textContent = "";
+    QA.forEach(function (item) {
+      if (f && item[0].toLowerCase().indexOf(f) === -1 && item[1].toLowerCase().indexOf(f) === -1) return;
+      var row = document.createElement("div");
+      row.className = "qa";
+      var q = document.createElement("div");
+      q.className = "q";
+      q.textContent = item[0];
+      var a = document.createElement("div");
+      a.className = "a hidden";
+      a.textContent = item[1];
+      var s = document.createElement("div");
+      s.className = "src hidden";
+      s.textContent = "Source: " + item[2];
+      q.addEventListener("click", function () {
+        a.classList.toggle("hidden");
+        s.classList.toggle("hidden");
+      });
+      row.appendChild(q); row.appendChild(a); row.appendChild(s);
+      list.appendChild(row);
+    });
+  }
+  document.getElementById("qa-filter").addEventListener("input", function (e) { renderQA(e.target.value); });
+
+  // TABS
+  document.querySelectorAll(".tab").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x === b); });
+      ["calc", "salary", "qa", "ins"].forEach(function (n) {
+        var sec = document.getElementById("p-" + n);
+        sec.classList.toggle("hidden", n !== b.dataset.tab);
+      });
+    });
+  });
+
+  renderCalc(); renderExp(); renderInf(); renderRule(); renderSalary(); renderQA("");
+})();
+</script>
+</body>
+</html>

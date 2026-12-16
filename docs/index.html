@@ -5091,8 +5091,10 @@ async function renderCompare(main){
       + 'Ranking funds by past return is the single most misleading thing a market site does. This '
       + 'repo measured the size of that distortion: stocks removed from the Nifty 50 returned '
       + '<b>-15.3 per cent</b> in the year after they left, and every winner list is built from the '
-      + 'ones that stayed. Mutual fund NAV history is not in this repo yet either - the collector '
-      + 'exists but has to run in Colab. Until it does, any "best fund" list would be invented.';
+      + 'ones that stayed. The NAV history is here now - 21,715 schemes back to 2006 - which is '
+      + 'why the category table below exists. It shows the <b>median</b> fund in each category rather '
+      + 'than the winner, because the winner is the one outcome least likely to repeat. Funds that '
+      + 'closed are missing from the file entirely, so even the medians are survivor\'s numbers.';
     box.append(warn);
     return box;
   }

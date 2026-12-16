@@ -4953,6 +4953,77 @@ async function renderCompare(main){
   }
 
 
+
+  // ---------------------------------------------------------------------------------------------
+  // HOW MANY FUNDS ACTUALLY BEAT THE INDEX. This could not be answered until the NAV file existed.
+  // 21,715 direct-growth schemes, 47.7 lakh NAV rows back to 2006, and the answer depends entirely
+  // on the window - which is the point.
+  // ---------------------------------------------------------------------------------------------
+  async function mfBeatIndexCard(){
+    let d;
+    try { d = await J('mf_rank.json'); } catch (_) { return null; }
+    if (!d || !d.windows) return null;
+
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+    head.textContent = 'How many funds beat the index';
+    box.append(head);
+
+    const w = d.windows;
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:12px';
+    sub.innerHTML = '<b style="color:var(--ink)">' + d.funds.toLocaleString('en-IN')
+      + ' direct-growth funds</b> with enough history to measure, from a file of 21,715 schemes and '
+      + '47.7 lakh NAV rows. The answer changes completely with the window, which is why anyone '
+      + 'quoting one number is selling something.';
+    box.append(sub);
+
+    const rows = ['1y','3y','5y'].filter(k => w[k]).map(k => ({
+      window: k,
+      funds: w[k].funds,
+      beat: w[k].beat_nifty,
+      pct: w[k].beat_pct,
+      median: w[k].median_pct,
+      nifty: w[k].nifty_pct,
+      gap: +(w[k].median_pct - (w[k].nifty_pct || 0)).toFixed(2),
+    }));
+
+    box.append(makeTable(rows, [
+      {k:'window', label:'Window'},
+      {k:'funds', label:'Funds'},
+      {k:'beat', label:'Beat Nifty'},
+      {k:'pct', label:'Beat %', r:1, html:v=>num(v,1)+'%'},
+      {k:'median', label:'Median fund %', r:2, html:v=>pct(v)},
+      {k:'nifty', label:'Nifty %', r:2, html:v=>pct(v)},
+      {k:'gap', label:'Gap', r:2, html:v=>pct(v)},
+    ], {placeholder:'Search…'}));
+
+    const notes = document.createElement('div');
+    notes.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:12px;'
+      + 'padding:12px;border-radius:12px;background:rgba(14,165,233,.07);'
+      + 'border:1px solid rgba(14,165,233,.2)';
+    notes.innerHTML =
+      '<b style="color:var(--ink)">Read the three rows together, not the best one.</b><br>'
+      + 'Over one year <b>' + w['1y'].beat_pct + ' per cent</b> beat the index - because the index '
+      + 'fell ' + Math.abs(w['1y'].nifty_pct).toFixed(2) + ' per cent and most funds were merely '
+      + 'positive. Over three years <b style="color:#ff6b6b">' + w['3y'].beat_pct
+      + ' per cent</b> did, which means nearly three in four lost to it. Over five years <b>'
+      + w['5y'].beat_pct + ' per cent</b> did, and the median fund beat the index by just '
+      + Math.abs(rows[2].gap).toFixed(2) + ' points.<br><br>'
+      + '<b style="color:#ff6b6b">A ' + Math.abs(rows[2].gap).toFixed(2) + '-point edge is smaller '
+      + 'than most expense ratios.</b> A regular plan charging 1 to 1.2 per cent more than a direct '
+      + 'plan gives that edge away entirely - which is the whole argument for direct plans, and it '
+      + 'is arithmetic rather than opinion.<br><br>'
+      + '<b>Two things still flatter this table.</b> Funds that closed are absent from the file, so '
+      + 'every number is a survivor\'s number. And ' + (d.suspect_dropped['5y'] || 0)
+      + ' five-year figure was dropped as a bad NAV point - the raw top of the table was an '
+      + 'overnight debt fund at 67 per cent, which cannot happen and is a data fault, not a fund.';
+    box.append(notes);
+    return box;
+  }
+
   // ---------------------------------------------------------------------------------------------
   // THE RADAR, WITH THE NUMBERS IT ACTUALLY HAS.
   //
@@ -9450,12 +9521,15 @@ async function route(){
     else if (id === 'charges') await renderCharges(main);
     else if (id === 'learn') await renderLearn(main);
     else if (id === 'ipo') await renderIpo(main);
-    else if (id === 'mf') await renderFunds(main, 'mf.json', 'Mutual funds',
+    else if (id === 'mf') {
+      const _b = await mfBeatIndexCard(); if (_b) main.append(_b);
+      await renderFunds(main, 'mf.json', 'Mutual funds',
       {kind:'fund', cols:[{k:'short',label:'Fund',html:(v,r)=>'<span title="'+esc(r.name)+'">'+esc(v)+'</span>'},
              {k:'plan',label:'Plan'},{k:'nav',label:'NAV',r:1},
              {k:'r1y',label:'1Y',r:1,html:v=>pct(v)},
              {k:'r3y',label:'3Y',r:1,html:v=>pct(v)},{k:'r5y',label:'5Y',r:1,html:v=>pct(v)},
              {k:'r10y',label:'10Y',r:1,html:v=>pct(v)}], placeholder:'Search funds…'});
+    }
     else if (id === 'etf') await renderFunds(main, 'etf.json', 'ETFs',
       {kind:'etf', cols:[{k:'symbol',label:'Symbol'},{k:'name',label:'Name'},{k:'underlying',label:'Tracks'},
              {k:'close',label:'Close',r:1},{k:'chg_pct',label:'Change',r:1,html:v=>pct(v)},

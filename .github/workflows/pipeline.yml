@@ -947,6 +947,14 @@ jobs:
       # OUR OWN BHAVCOPY FETCHER, NO WRAPPER PACKAGE. Two NSE endpoints - the zipped UDiFF file and
       # the legacy full bhavcopy - with a cookie warm-up, three retries and a body-size check, because
       # NSE answers 200 with an empty body often enough that status alone is not a success signal.
+      # THE TWO HONEST PAGES. What failed, and what stopped trading. Both build from data already in
+      # the repo, so neither adds a source - they add a view.
+      - name: "9s. Graveyard and delisted"
+        continue-on-error: true
+        run: |
+          python scripts/build_graveyard.py --grid docs/strategy_grid.json --out docs/graveyard.json || echo "graveyard failed"
+          python scripts/build_delisted.py --out docs/delisted.json || echo "delisted failed"
+
       - name: "9t. Bhavcopy, two NSE endpoints"
         continue-on-error: true
         run: python scripts/nse_bhavcopy.py --date "$(date -u +%Y-%m-%d)" --out data/candles/today.parquet || echo "bhavcopy fetch failed on both endpoints"

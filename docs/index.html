@@ -775,6 +775,8 @@ const SECTIONS = [
 
   // THE EVIDENCE - why any of the above should be believed
   ['What survived', 'findings', 'Proof & tools'],
+  ['What failed', 'graveyard', 'Proof & tools'],
+  ['Delisted stocks', 'delisted', 'Proof & tools'],
   ['Scoreboard', 'scoreboard', 'Proof & tools'],
   ['Write a rule', 'rulelab', 'Proof & tools'],
   ['Rule tests', 'rules', 'Proof & tools'],
@@ -6777,6 +6779,158 @@ x;
     return box;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // TWO PAGES THE SITE WAS MISSING, AND THEY ARE THE TWO MOST HONEST ON IT.
+  //
+  // The graveyard shows every test that failed. The delisted page shows the companies that stopped
+  // trading. A site that shows only survivors is doing the exact thing this repo measured at minus
+  // 15.3 per cent in stock returns - so showing the failures is not a confession, it is the method.
+  // ---------------------------------------------------------------------------------------------
+  async function renderGraveyard(main){
+    let d;
+    try { d = await J('graveyard.json'); } catch (_) { return null; }
+    if (!d || !d.tests) return null;
+
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
+    head.textContent = 'What we tested and what did not work';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:12px';
+    sub.innerHTML = num(d.tests) + ' claims tested, <b>' + num(d.survived) + ' survived</b>, '
+      + num(d.failed) + ' failed (' + d.failed_pct + ' per cent). The failures are listed first '
+      + 'because a rule that missed by a tenth of a point says more about where the edge almost was '
+      + 'than one that missed by fifty.';
+    box.append(sub);
+
+    // family summary
+    const fam = document.createElement('div');
+    fam.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
+      + 'text-transform:uppercase;color:#38bdf8;margin:14px 0 8px';
+    fam.textContent = 'By signal family';
+    box.append(fam);
+
+    box.append(makeTable((d.by_signal || []).map(([name, b]) => ({
+      signal: name, tests: b.tests, failed: b.failed, fail_pct: b.fail_pct, best: b.best_net,
+    })), [
+      {k:'signal', label:'Signal'},
+      {k:'tests', label:'Tests'},
+      {k:'failed', label:'Failed'},
+      {k:'fail_pct', label:'Fail rate', html:v=>v+'%'},
+      {k:'best', label:'Best net', r:2, html:v=>pct(v)},
+    ], {noSearch:true}));
+
+    // closest failures
+    const nm = document.createElement('div');
+    nm.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
+      + 'text-transform:uppercase;color:#fbbf24;margin:16px 0 8px';
+    nm.textContent = 'Closest failures';
+    box.append(nm);
+
+    const nn = document.createElement('div');
+    nn.style.cssText = 'font-size:11.5px;color:var(--dim);margin-bottom:8px';
+    nn.textContent = 'These lost by less than the round trip. They are the ones worth watching - not '
+      + 'because they nearly worked, but because a result that close to zero is the most likely to '
+      + 'be noise in either direction.';
+    box.append(nn);
+
+    box.append(makeTable((d.near_misses || []).slice(0, 15).map(r => ({
+      asset: r.asset, signal: r.signal, horizon: r.horizon,
+      net: r.net_after_cost_pct, n: r.n,
+    })), [
+      {k:'asset', label:'Asset'},
+      {k:'signal', label:'Signal'},
+      {k:'horizon', label:'Horizon', html:v=>v+'d'},
+      {k:'net', label:'Net after cost', r:3, html:v=>pct(v)},
+      {k:'n', label:'n', r:0},
+    ], {noSearch:true}));
+
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:12px;'
+      + 'padding:11px 12px;border-radius:10px;background:rgba(14,165,233,.06);'
+      + 'border:1px solid rgba(14,165,233,.2)';
+    note.textContent = d.note || '';
+    box.append(note);
+    return box;
+  }
+
+  async function renderDelisted(main){
+    let d;
+    try { d = await J('delisted.json'); } catch (_) { return null; }
+    if (!d || !d.symbols) return null;
+
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
+    head.textContent = 'Companies that stopped trading';
+    box.append(head);
+
+    const s = d.survivorship || {};
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:12px';
+    sub.innerHTML = 'Of ' + num(d.symbols) + ' symbols in the archive, <b>' + num(d.delisted)
+      + '</b> have not traded for more than sixty days. Every backtest on this site ran on the '
+      + 'survivors only, so this page exists to show what those tests never saw.';
+    box.append(sub);
+
+    box.append(tiles([
+      ['Still trading', num(d.current)],
+      ['Delisted', num(d.delisted)],
+      ['Missing from universe', num(d.missing_from_universe)],
+    ]));
+
+    // THE COMPARISON IS THE POINT, AND THE ANSWER IS NOT WHAT WAS EXPECTED.
+    const cmp = document.createElement('div');
+    cmp.style.cssText = 'margin:14px 0;padding:12px;border-radius:12px;'
+      + 'background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.22)';
+    cmp.innerHTML = '<div style="font-size:11px;letter-spacing:.05em;text-transform:uppercase;'
+      + 'color:#34d399;font-weight:700;margin-bottom:8px">Survivorship, measured</div>'
+      + '<div style="font-size:12.5px;line-height:1.9">'
+      + 'Delisted symbols: median ' + s.delisted_median_return_pct + ' per cent, '
+      + s.delisted_negative_pct + ' per cent of them negative.<br>'
+      + 'Still trading: median ' + s.current_median_return_pct + ' per cent.<br>'
+      + '<b>The gap is ' + s.gap_median_pts + ' points.</b>'
+      + '</div>';
+    box.append(cmp);
+
+    const hon = document.createElement('div');
+    hon.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-bottom:12px';
+    hon.innerHTML = '<b style="color:var(--ink)">The gap is smaller than expected, and that is the '
+      + 'finding.</b> Not every delisting is a failure - many are mergers, and a company acquired at '
+      + 'a premium shows up here with a gain. The bias is real but it is not the whole story, and '
+      + 'saying so is more useful than quoting a bigger number.';
+    box.append(hon);
+
+    const dh = document.createElement('div');
+    dh.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
+      + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 8px';
+    dh.textContent = 'The delisted names';
+    box.append(dh);
+
+    box.append(makeTable((d.delisted_rows || []).slice(0, 60).map(r => ({
+      symbol: r.symbol, last: r.last, sessions: r.sessions,
+      ret: r.total_return_pct, first_close: r.first_close, last_close: r.last_close,
+    })), [
+      {k:'symbol', label:'Symbol'},
+      {k:'last', label:'Last traded'},
+      {k:'sessions', label:'Sessions', r:0},
+      {k:'first_close', label:'First', r:2},
+      {k:'last_close', label:'Last', r:2},
+      {k:'ret', label:'Return', r:1, html:v=>pct(v)},
+    ], {noSearch:true, limit:60}));
+
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:12px';
+    note.textContent = d.note || '';
+    box.append(note);
+    return box;
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -11356,6 +11510,8 @@ async function route(){
     }
     else if (id === 'rulelab') { main.append(await renderRuleLab(main)); }
     else if (id === 'learnmft') { main.append(await renderLearnMft(main)); }
+    else if (id === 'graveyard') { main.append(await renderGraveyard(main)); }
+    else if (id === 'delisted') { main.append(await renderDelisted(main)); }
     else if (id === 'charts') {
       const _k = (location.hash.split('?')[1] || 'stocks').replace('kind=', '');
       main.append(await renderCharts(main, _k));

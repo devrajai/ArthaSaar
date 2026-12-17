@@ -132,9 +132,15 @@ def _run(universe, candles, out, limit, sleep) -> int:
 
     batch, failed = [], []
     t0 = time.time()
+    # THE ETA WAS NONSENSE. The divisor was (i - len(done) + 1), and len(done) counts every symbol
+    # already finished from previous runs as well as this one - so after a resume it was larger than
+    # i, the max(1, ...) clamped it to 1, and a run that took seventeen minutes reported eight
+    # thousand minutes remaining. Counted directly now.
+    fetched_this_run = 0
     for i, sym in enumerate(syms, 1):
         if sym in done:
             continue
+        fetched_this_run += 1
         try:
             js = fetch(f"{sym}.NS")
             res = js["chart"]["result"][0]
@@ -167,7 +173,8 @@ def _run(universe, candles, out, limit, sleep) -> int:
                 frames = [a]
             state_p.write_text(json.dumps(done))
             el = time.time() - t0
-            left = (len(syms) - i) * (el / max(1, i - len(done) + 1))
+            per = el / max(1, fetched_this_run)
+            left = (len(syms) - i) * per
             print(f"  {i:,}/{len(syms):,} | {len(pd.concat(frames, ignore_index=True)):,} bars | "
                   f"{el/60:.1f}m | ~{left/60:.0f}m left")
         time.sleep(args.sleep)

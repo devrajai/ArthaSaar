@@ -160,8 +160,6 @@ jobs:
       # HEAL BEFORE CHECKING. The self-healing backfill lives in the daily pipeline now, not in the
       # weekly TimesFM job - a data-freshness task does not belong inside a machine-learning run.
       # It costs about thirty seconds and no model is loaded.
-      - name: "5c. Refuse to continue on a stale price archive"
-        run: python scripts/check_freshness.py --max-lag 4
 
       # SIX STEPS BELOW READ data/stock_history AND NOTHING WAS WRITING IT. The folder had been
       # frozen at 2026-11-30 while data/candles/daily.parquet stayed current, and the freshness gate
@@ -171,9 +169,19 @@ jobs:
       #
       # This splits the fresh daily archive into the per-symbol files those six scripts already
       # expect, so none of them needed changing.
-      - name: "5d. Sync the per-symbol archive from the fresh candles"
+
+
+      # THE SYNC USED TO RUN AFTER THE GATE. check_freshness watches data/stock_history, and this
+      # step is what brings that folder up to date from the fresh candles - so on any day it lagged,
+      # the gate refused to continue one step before the fix. That is what has been happening since
+      # 14 December: the candles archives are current and the per-symbol folder is not, so every run
+      # died at 5c and nothing downstream ran.
+      - name: "5c. Sync the per-symbol archive from the fresh candles"
         continue-on-error: true
         run: python scripts/sync_stock_history.py --source data/candles/daily.parquet --out data/stock_history
+
+      - name: "5d. Refuse to continue on a stale price archive"
+        run: python scripts/check_freshness.py --max-lag 4
 
       - name: "6. Analytics (futures, breadth)"
         run: python scripts/build_analytics.py

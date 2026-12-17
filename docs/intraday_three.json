@@ -1,0 +1,34 @@
+{
+ "cost_pct": 0.17,
+ "symbols": 2447,
+ "tests": {
+  "gap_fill": {
+   "gap_up_n": 535681,
+   "gap_up_filled_pct": 72.8,
+   "gap_down_n": 262983,
+   "gap_down_filled_pct": 67.5,
+   "what": "a gap above 0.5 per cent, and whether the session traded back through the previous close"
+  },
+  "btst": {
+   "n": 1424808,
+   "mean_pct": 0.3589,
+   "win_pct": 59.5,
+   "median_pct": 0.2169,
+   "net_after_cost_pct": 0.1889,
+   "verdict": "survives"
+  },
+  "overnight_vs_intraday": {
+   "n": 1424808,
+   "overnight_mean_pct": 0.3589,
+   "intraday_mean_pct": -0.312,
+   "overnight_carries_all": true
+  }
+ },
+ "note": "All three need intraday bars and none of them could run on the six-week file. A session is counted only when it has at least four hourly bars, so a half day or a data stub cannot masquerade as a full day. Cost is 0.17 per cent round trip, the same figure used elsewhere in this repo. A gap up of more than half a per cent filled the same session 72.8 per cent of the time across 535,681 days, and a gap down 67.5 per cent across 262,983. Buying at the close and selling at the next open returned +0.3589 per cent on average over 1,424,808 overnight holds, with a median of +0.2169 and 59.5 per cent positive. After the 0.17 per cent round trip that is +0.1889 per cent. On the same sessions the overnight return averaged +0.3589 per cent and the intraday return -0.3120.",
+ "caveats": [
+  "Equal weighted, so micro caps dominate the sample. Their quoted open is often not a price you could have traded - the spread alone can exceed the 0.36 per cent overnight return.",
+  "Survivorship: only stocks still listed are here. Companies that died are absent, and they died by falling.",
+  "The BTST figure is the unconditional overnight drift, not a signal. It says holding overnight paid; it does not say which stock to hold, and buying all 2,447 every night is not a strategy anyone can run.",
+  "An overnight hold is one bar, so these observations are close to independent - unlike the overlapping windows that weaken the longer-horizon tests."
+ ]
+}

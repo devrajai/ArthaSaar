@@ -899,6 +899,12 @@ jobs:
 
       # THE QUESTION THAT NEEDED THE NAV FILE. Skipped silently when the file is absent, because the
       # NAV collector runs in Colab and its output lands on Drive, not in the repo.
+      - name: "7ab8a8f4. Gap fill, BTST, overnight split"
+        continue-on-error: true
+        run: |
+          H=data/intraday/hourly_2y.parquet
+          [ -f "$H" ] && python scripts/intraday_three_tests.py --parquet "$H" --out docs/intraday_three.json || echo "hourly file absent, skipping"
+
       - name: "7ab8a8f3. VIX refresh and crypto US open"
         continue-on-error: true
         run: |

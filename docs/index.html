@@ -726,7 +726,7 @@ const SECTIONS = [
   // VIDHI WAS NOT IN THIS LIST, so typing its name into the search box returned 'nothing
   // matched' for the one feature the site is named after in conversation. SECTIONS feeds the
   // search index, and a page absent from SECTIONS is invisible to search no matter how it works.
-  ['Vidhi AI', 'vidhi', 'Today'], ['Write a rule', 'rulelab', 'Proof & tools'],
+['Write a rule', 'rulelab', 'Proof & tools'],
   ['My First Trade', 'learnmft', 'Help & trust'],
   ['Overview', 'overview', 'Today'],
   ['Channel claims', 'chclaims', 'Today'],
@@ -9528,29 +9528,15 @@ async function renderFunds(main, file, title, opts){
 }
 
 async function renderIpo(main){
-  // IPOs live on their own site. This used location.replace(), which overwrites the history
-  // entry - so pressing Back from ipobodh went nowhere, because ArthaSaar had been erased from
-  // the stack. It now assigns, which keeps this page in history, and a one-shot flag stops the
-  // redirect firing again when you come back (otherwise Back would bounce you straight out).
-  const TARGET = 'https://ipobodh.vercel.app';
-  let already = false;
-  try { already = sessionStorage.getItem('ipoLeft') === '1'; } catch(e){}
-
-  const c = document.createElement('div');
-  c.innerHTML =
-    '<p style="font-size:13px;margin-bottom:10px">' +
-      (already ? 'You came back from the IPO site.' : 'IPOs live on their own site.') + '</p>' +
-    '<a class="newsbtn" href="' + TARGET + '" style="display:inline-block;padding:11px 16px;' +
-      'text-decoration:none;font-weight:600">Open IPOs \u2197</a>' +
-    '<p class="sub" style="font-size:11.5px;margin-top:10px">Your browser\u2019s Back button ' +
-      'returns here.</p>';
-  main.append(card('IPOs', 'on ipobodh', c,
-    'Separate site, separate data. Nothing here is copied from it.'));
-
-  if (!already) {
-    try { sessionStorage.setItem('ipoLeft', '1'); } catch(e){}
-    setTimeout(function(){ location.href = TARGET; }, 120);
-  }
+  // NO CARD. This page used to draw a card that said IPOs live on their own site and offered a
+  // button to get there - a card whose only content was a link. The menu item now opens ipobodh
+  // directly in a new tab, so there is no intermediate page at all.
+  location.href = 'https://ipobodh.vercel.app';
+  const p = document.createElement('p');
+  p.className = 'sub';
+  p.textContent = 'IPOs are on their own site. Opening it now - your browser\u2019s Back button '
+    + 'returns here.';
+  main.append(p);
 }
 
 async function renderNews(main){
@@ -11252,7 +11238,15 @@ async function route(){
     main.innerHTML = '<p class="err">Could not load ' + esc(id) + ': ' + esc(e.message) + '</p>';
   }
   document.querySelectorAll('.dg a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + id));
-  try { openGroupFor(id); } catch (_) {}
+  // openGroupFor removed: it opened the card for the current page on every navigation.
+
+  // THE ASSISTANT BUTTON BELONGS ON THE OVERVIEW AND NOWHERE ELSE. It sat fixed to the body, so it
+  // floated over the SIP planner and every other page, covering the results the reader had just
+  // asked for. The planner has its own answer; it does not need a second way in sitting on top of it.
+  try {
+    const fabEl = document.getElementById('askFab');
+    if (fabEl) fabEl.style.display = (id === 'overview') ? 'flex' : 'none';
+  } catch (_) {}
   window.scrollTo(0, 0);
 }
 
@@ -11273,25 +11267,18 @@ function buildDrawer(){
 
   box.innerHTML = order.map(g => {
     const key = 'dg_' + g.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
-    // CLOSED BY DEFAULT. Forty-two links in ten open cards is the wall this was meant to fix.
-    // A stored choice still wins - if a reader opened Markets yesterday it stays open - but a
-    // first visit starts folded, and the card holding the current page opens itself below.
-    let open = false;
-    try {
-      const saved = localStorage.getItem(key);
-      if (saved !== null) open = saved === '1';
-    } catch (_) {}
-    return '<details class="dg" data-g="' + esc(key) + '"' + (open ? ' open' : '') + '>'
+    // ALWAYS CLOSED, EVERY TIME THE DRAWER OPENS. Two things used to open a card uninvited: a saved
+    // localStorage choice from a previous visit, and openGroupFor() below, which opened the group
+    // holding whatever page you were on. Both are gone. A drawer is a list you scan; a card that is
+    // already unfolded is a card you have to fold before you can see the rest.
+    return '<details class="dg" data-g="' + esc(key) + '">'
       + '<summary><span>' + esc(g) + '</span><span class="dg-n">' + groups[g].length + '</span></summary>'
       + groups[g].map(s => '<a href="#/' + s[1] + '">' + esc(s[0]) + '</a>').join('')
       + '</details>';
   }).join('');
 
-  box.querySelectorAll('details.dg').forEach(d => {
-    d.addEventListener('toggle', () => {
-      try { localStorage.setItem(d.dataset.g, d.open ? '1' : '0'); } catch (_) {}
-    });
-  });
+  // Nothing is stored. Persisting the open state is what made yesterday's choice reopen a card
+  // today, and the complaint was that cards were open when the drawer was opened.
 }
 
 /* Open the card that holds the current page, without closing the others. */

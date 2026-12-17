@@ -899,6 +899,12 @@ jobs:
 
       # THE QUESTION THAT NEEDED THE NAV FILE. Skipped silently when the file is absent, because the
       # NAV collector runs in Colab and its output lands on Drive, not in the repo.
+      - name: "7ab8a8f2. Crypto volume spike"
+        continue-on-error: true
+        run: |
+          C=data/crypto/intraday_900.parquet
+          [ -f "$C" ] && python scripts/crypto_volume_spike_test.py --parquet "$C" --out docs/crypto_volume.json || echo "crypto 15m absent, skipping"
+
       - name: "7ab8a8f1. Crypto hourly"
         continue-on-error: true
         run: |

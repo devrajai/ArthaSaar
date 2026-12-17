@@ -1,0 +1,83 @@
+{
+ "vol_multiple": 3.0,
+ "cost_pct": 0.2,
+ "coins": {
+  "ADA-USD": {
+   "bars": 201473,
+   "spikes": 3936,
+   "spike_pct": 1.95
+  },
+  "AVAX-USD": {
+   "bars": 182626,
+   "spikes": 4691,
+   "spike_pct": 2.57
+  },
+  "BTC-USD": {
+   "bars": 382623,
+   "spikes": 7537,
+   "spike_pct": 1.97
+  },
+  "DOGE-USD": {
+   "bars": 194085,
+   "spikes": 4585,
+   "spike_pct": 2.36
+  },
+  "DOT-USD": {
+   "bars": 192822,
+   "spikes": 4379,
+   "spike_pct": 2.27
+  },
+  "ETH-USD": {
+   "bars": 368915,
+   "spikes": 8312,
+   "spike_pct": 2.25
+  },
+  "LINK-USD": {
+   "bars": 261902,
+   "spikes": 6289,
+   "spike_pct": 2.4
+  },
+  "MATIC-USD": {
+   "bars": 161035,
+   "spikes": 3491,
+   "spike_pct": 2.17
+  },
+  "SOL-USD": {
+   "bars": 192739,
+   "spikes": 4155,
+   "spike_pct": 2.16
+  },
+  "XRP-USD": {
+   "bars": 186656,
+   "spikes": 3434,
+   "spike_pct": 1.84
+  }
+ },
+ "horizons": {
+  "4bars": {
+   "n": 50808,
+   "spike_mean_pct": 0.041,
+   "baseline_mean_pct": 0.005,
+   "edge_pts": 0.036,
+   "net_after_cost_pct": -0.164,
+   "verdict": "fails"
+  },
+  "16bars": {
+   "n": 50804,
+   "spike_mean_pct": 0.067,
+   "baseline_mean_pct": 0.02,
+   "edge_pts": 0.047,
+   "net_after_cost_pct": -0.153,
+   "verdict": "fails"
+  },
+  "96bars": {
+   "n": 50791,
+   "spike_mean_pct": 0.201,
+   "baseline_mean_pct": 0.116,
+   "edge_pts": 0.085,
+   "net_after_cost_pct": -0.115,
+   "verdict": "fails"
+  }
+ },
+ "note": "A spike is volume at 3.0x its 20-bar average on a bar where price rose. Forward returns compare against all bars, not against zero, because crypto drifts upward and a positive number alone says nothing. Cost is 0.2 per cent round trip. This test could not run on hourly data - hourly volume aggregates and the spike disappears into the average. 4 bars: spike +0.041 per cent against a +0.005 per cent baseline. 16 bars: spike +0.067 per cent against a +0.020 per cent baseline. 96 bars: spike +0.201 per cent against a +0.116 per cent baseline."
+}

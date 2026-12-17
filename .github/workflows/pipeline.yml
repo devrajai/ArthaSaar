@@ -9,9 +9,22 @@ name: pipeline
 # Same order as scripts/run_pipeline.sh, so a local run proves what CI will do.
 on:
   schedule:
-    # DO CRONS. Pehle sirf ek tha (23:00 IST), isliye subah ka message kabhi bheja hi nahi jaata tha.
-    - cron: "30 2 * * *"      # 08:00 IST - subah ka message
-    - cron: "30 17 * * *"     # 23:00 IST - raat ka pipeline aur message
+    # WEEKDAY EVENINGS, AND A SATURDAY CATCH-UP.
+    #
+    # NSE publishes the day's bhavcopy around 18:00 IST, so the evening run sits at 23:00 IST (17:30
+    # UTC) - late enough that the file is there, early enough that a failure is visible before the
+    # next morning. Monday to Friday only: there is no new data on a weekend, and a Saturday run
+    # would download Friday's file a second time and commit nothing.
+    #
+    # The Saturday 03:30 UTC run exists for one reason: if Friday evening failed, nothing would
+    # retry until Monday, and the site would show Thursday's prices for three days. Saturday retries
+    # while Friday's file is still the newest one published.
+    #
+    # Public repositories get standard GitHub-hosted runners free and unlimited, so the frequency
+    # costs nothing. This was a private repo's 2,000-minute worry; it is not one here.
+    - cron: "30 17 * * 1-5"   # 23:00 IST, Monday to Friday - the main run
+    - cron: "30 3 * * 6"      # 09:00 IST Saturday - catch-up if Friday failed
+    - cron: "30 2 * * 1-6"    # 08:00 IST, Monday to Saturday - the morning message
   workflow_dispatch: {}          # or run it by hand
 
 permissions:
@@ -907,6 +920,16 @@ jobs:
 
       # THE QUESTION THAT NEEDED THE NAV FILE. Skipped silently when the file is absent, because the
       # NAV collector runs in Colab and its output lands on Drive, not in the repo.
+      # MCX SPOT. This project said for weeks that MCX had no free source and used COMEX as a stand-in,
+      # which is not the Indian price - import duty and the rupee sit between them. The mcx-data
+      # package reads MCX's own spot page and archive, so the real series exists. Kept on
+      # continue-on-error because it parses HTML and a layout change should not stop the pipeline.
+      - name: "7ab8a8f5. MCX spot"
+        continue-on-error: true
+        run: |
+          pip install -q mcx-data || echo "mcx-data install failed"
+          python scripts/fetch_mcx_spot.py --recent --out data/mcx/spot_recent.csv || echo "MCX spot failed - HTML layout may have changed"
+
       - name: "7ab8a8f4. Gap fill, BTST, overnight split"
         continue-on-error: true
         run: |

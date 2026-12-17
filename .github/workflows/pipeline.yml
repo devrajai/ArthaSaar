@@ -930,6 +930,12 @@ jobs:
       # not host them and no reader should download them. This turns them into 4 MB of JSON the site can
       # actually fetch. Skipped when the files are absent, which they are on a fresh runner unless
       # something has fetched them first.
+      # THE GRID. Instead of one hypothesis per script, every signal family against every asset at
+      # three horizons, all in one table - including the ones that fail, which is the point.
+      - name: "7ab8a8f8. Strategy grid"
+        continue-on-error: true
+        run: python scripts/strategy_grid.py --macro data/macro --etf data/etf --out docs/strategy_grid.json --stocks 200 || echo "grid failed"
+
       - name: "7ab8a8f7. Summarise the big files"
         continue-on-error: true
         run: |

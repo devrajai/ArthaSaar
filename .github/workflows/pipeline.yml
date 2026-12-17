@@ -934,6 +934,12 @@ jobs:
       # three horizons, all in one table - including the ones that fail, which is the point.
       # The build marker is stamped here rather than by hand, because a hand-written date goes stale -
       # the file said 16 December while it was 17. Runs late so it reflects this build, not the last.
+      # DESCRIPTIVE ALERTS. What was unusual on the latest session, and what that condition has
+      # preceded historically. No direction, no suggestion - the follow-through column is the point.
+      - name: "9y. Descriptive alerts"
+        continue-on-error: true
+        run: python scripts/build_alerts.py --candles data/stock_history --out docs/alerts.json || echo "alerts failed"
+
       - name: "9z. Stamp the build date"
         continue-on-error: true
         run: python scripts/stamp_build.py --file docs/index.html || echo "stamp failed, marker keeps its old date"

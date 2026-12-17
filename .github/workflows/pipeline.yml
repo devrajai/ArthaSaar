@@ -949,6 +949,12 @@ jobs:
       # NSE answers 200 with an empty body often enough that status alone is not a success signal.
       # THE TWO HONEST PAGES. What failed, and what stopped trading. Both build from data already in
       # the repo, so neither adds a source - they add a view.
+      # THE 45-NAME LIST. Every one marked testable or not, with the reason - because a strategy that
+      # needs an options chain this repo does not hold should say so rather than carry a number.
+      - name: "9r. The 45 strategies"
+        continue-on-error: true
+        run: python scripts/backtest_strategy_list.py --list data/arthasaar_all_45_strategies_master.csv --out docs/strategy_list_results.json || echo "strategy list failed"
+
       - name: "9s. Graveyard and delisted"
         continue-on-error: true
         run: |

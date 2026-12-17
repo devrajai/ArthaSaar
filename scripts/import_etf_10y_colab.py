@@ -54,6 +54,16 @@ def import_etf_10y(drive_dir=DRIVE_ETF, repo=REPO, push=True, min_rows=200):
         print('  !git clone --depth 1 https://github.com/devrajai/ArthaSaar.git /content/ArthaSaar')
         return 1
 
+    # PULL FIRST, OR THE COMPARISON IS AGAINST WHATEVER THIS CLONE HAPPENED TO HAVE. The first run
+    # reported "upgraded 0, already as good 275" against a clone that had never been refreshed, so it
+    # compared fresh Drive files with stale local ones and concluded there was nothing to do.
+    for c in (["git", "fetch", "--depth", "1", "origin", "main"],
+              ["git", "reset", "--hard", "origin/main"]):
+        r = subprocess.run(c, cwd=repo_p, capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"  {c[1]} failed, comparing against the local copy: {(r.stderr or r.stdout)[:120]}")
+    print(f"repo at: {subprocess.run(['git','rev-parse','--short','HEAD'], cwd=repo_p, capture_output=True, text=True).stdout.strip()}")
+
     out = repo_p / "data" / "etf"
     out.mkdir(parents=True, exist_ok=True)
 
@@ -96,6 +106,25 @@ def import_etf_10y(drive_dir=DRIVE_ETF, repo=REPO, push=True, min_rows=200):
             skipped += 1
 
     print(f"upgraded {upgraded:,} | already as good {same:,} | skipped {skipped:,}")
+
+    # NAME THE BIGGEST GAPS, so "0 upgraded" cannot be read as "nothing to do" without evidence
+    shown = 0
+    for f in files:
+        sym = f.stem.replace("_NS", "")
+        target = out / f"{sym}_NS.parquet"
+        if not target.exists():
+            continue
+        try:
+            old_n = len(pd.read_parquet(target))
+            new_n = len(pd.read_parquet(f))
+        except Exception:
+            continue
+        if new_n > old_n and shown < 5:
+            print(f"  still short: {sym} repo {old_n:,} vs drive {new_n:,}")
+            shown += 1
+    if shown:
+        print("  These were NOT replaced - the comparison above is why. Re-run after the reset "
+              "takes effect, or check that the source path is the 10-year folder.")
     if not upgraded:
         print("nothing to commit")
         return 0

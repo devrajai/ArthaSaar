@@ -874,12 +874,41 @@ async function marketStatusCard(){
 
 /* Today in one line - the brief already writes it, and the FII/DII flow gives the second half. */
 async function todayLineCard(){
-  let b, f;
+  let b, f, live;
   try { b = await J('brief.json'); } catch (_) { return null; }
   try { f = await J('fii_dii.json'); } catch (_) { f = null; }
+  try { live = await J('live.json'); } catch (_) { live = null; }
+
   const box = document.createElement('div');
-  let html = '<p style="margin:0 0 10px;line-height:1.55;font-size:15px">' +
-    esc(b.headline || 'No brief for today.') + '</p>';
+
+  // THE HEADLINE IS THE END-OF-DAY BRIEF AND IT CAN BE DAYS OLD. Yahoo's quote is current, so when
+  // the live file is newer than the brief's own session date the live line goes first and the brief
+  // below it is labelled as the last completed session. Without this the card says 'Today in one
+  // line' above a number from three days ago, which is the most misleading thing a page can do.
+  const briefDate = b.market_date || '';
+  const liveTime = (live && live.newest_market_time) || '';
+  const liveFresh = live && live.quotes && liveTime && (!briefDate || liveTime.slice(0, 10) >= briefDate);
+
+  let html = '';
+  if (liveFresh) {
+    const nif = live.quotes.find(q => q.symbol === '^NSEI');
+    const sns = live.quotes.find(q => q.symbol === '^BSESN');
+    const bnk = live.quotes.find(q => q.symbol === '^NSEBANK');
+    const bits = [nif, sns, bnk].filter(Boolean).map(q =>
+      q.name + ' ' + num(q.price) + ' (' + (q.change_pct >= 0 ? '+' : '') + q.change_pct + '%)');
+    const age = live.age_minutes;
+    html += '<p style="margin:0 0 4px;line-height:1.55;font-size:15px">' + esc(bits.join('  \u00b7  '))
+      + '</p>'
+      + '<p style="margin:0 0 12px;font-size:10.5px;color:var(--dim)">'
+      + (age === null || age === undefined ? 'Quote time not reported.'
+          : Math.max(0, Math.round(age)) + ' minutes ago, not a real-time exchange feed.')
+      + '</p>';
+  }
+
+  html += '<p style="margin:0 0 10px;line-height:1.55;font-size:'
+    + (liveFresh ? '12.5px' : '15px') + ';' + (liveFresh ? 'color:var(--dim)' : '') + '">'
+    + (liveFresh && briefDate ? '<b>Last completed session, ' + esc(briefDate) + ':</b> ' : '')
+    + esc(b.headline || 'No brief for today.') + '</p>';
   const bul = (b.bullets || []).slice(0, 3);
   if (bul.length){
     html += '<ul style="margin:0;padding-left:18px;line-height:1.6">' +

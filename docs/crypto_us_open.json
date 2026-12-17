@@ -1,0 +1,82 @@
+{
+ "window": "13:30-15:30 UTC, Monday to Friday (US cash open, first two hours)",
+ "cost_pct": 0.2,
+ "volatility": {
+  "window_mean_abs_pct": 0.4113,
+  "baseline_mean_abs_pct": 0.2903,
+  "ratio": 1.417,
+  "n_window": 146159,
+  "verdict": "more volatile"
+ },
+ "direction": {
+  "window_mean_pct": -0.0057,
+  "baseline_mean_pct": 0.0018,
+  "edge_pts": -0.0075,
+  "net_after_cost_pct": -0.2075,
+  "n_window": 146159,
+  "verdict": "fails"
+ },
+ "coins": {
+  "ADA-USD": {
+   "bars": 201559,
+   "window_bars": 11992,
+   "window_abs_move_pct": 0.459,
+   "baseline_abs_move_pct": 0.322
+  },
+  "AVAX-USD": {
+   "bars": 182733,
+   "window_bars": 10872,
+   "window_abs_move_pct": 0.489,
+   "baseline_abs_move_pct": 0.337
+  },
+  "BTC-USD": {
+   "bars": 382952,
+   "window_bars": 22791,
+   "window_abs_move_pct": 0.298,
+   "baseline_abs_move_pct": 0.208
+  },
+  "DOGE-USD": {
+   "bars": 194167,
+   "window_bars": 11552,
+   "window_abs_move_pct": 0.454,
+   "baseline_abs_move_pct": 0.317
+  },
+  "DOT-USD": {
+   "bars": 192921,
+   "window_bars": 11480,
+   "window_abs_move_pct": 0.451,
+   "baseline_abs_move_pct": 0.316
+  },
+  "ETH-USD": {
+   "bars": 371061,
+   "window_bars": 22088,
+   "window_abs_move_pct": 0.401,
+   "baseline_abs_move_pct": 0.29
+  },
+  "LINK-USD": {
+   "bars": 262038,
+   "window_bars": 15592,
+   "window_abs_move_pct": 0.516,
+   "baseline_abs_move_pct": 0.375
+  },
+  "MATIC-USD": {
+   "bars": 202228,
+   "window_bars": 12032,
+   "window_abs_move_pct": 0.418,
+   "baseline_abs_move_pct": 0.303
+  },
+  "SOL-USD": {
+   "bars": 192821,
+   "window_bars": 11472,
+   "window_abs_move_pct": 0.512,
+   "baseline_abs_move_pct": 0.342
+  },
+  "XRP-USD": {
+   "bars": 273650,
+   "window_bars": 16288,
+   "window_abs_move_pct": 0.262,
+   "baseline_abs_move_pct": 0.188
+  }
+ },
+ "note": "US cash market opens at 13:30 UTC. The window is its first two hours on weekdays, which at 15-minute granularity is eight bars. Volatility in that window is 1.42 times the rest of the day - an observation, not a strategy: knowing a market will move more does not say which way, and the direction test is the one that decides. Direction edge is -0.0075 points against a 0.2 per cent round trip, so it does not pay for the trade. This test needed 15-minute data: at hourly granularity 13:30 UTC falls inside a bar and the window cannot be isolated."
+}

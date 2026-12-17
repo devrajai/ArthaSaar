@@ -926,6 +926,21 @@ jobs:
       # continue-on-error because it parses HTML and a layout change should not stop the pipeline.
       # The two derived series, published with their provenance attached. Skipped when the source
       # files are absent, which they are unless someone has put them on the runner.
+      # THE BIG FILES NEVER REACH THE BROWSER. hourly_2y is 165 MB and the crypto pair is 72; GitHub will
+      # not host them and no reader should download them. This turns them into 4 MB of JSON the site can
+      # actually fetch. Skipped when the files are absent, which they are on a fresh runner unless
+      # something has fetched them first.
+      - name: "7ab8a8f7. Summarise the big files"
+        continue-on-error: true
+        run: |
+          H=data/intraday/hourly_2y.parquet
+          C=data/crypto/intraday_900.parquet
+          if [ -f "$H" ] || [ -f "$C" ]; then
+            python scripts/summarise_big_files.py --hourly "$H" --crypto "$C" --out-dir docs
+          else
+            echo "no big files on this runner, skipping"
+          fi
+
       - name: "7ab8a8f6. Bond and MCX proxies"
         continue-on-error: true
         run: python scripts/build_proxies.py --macro data/macro --out-dir docs || echo "proxy sources absent, skipping"

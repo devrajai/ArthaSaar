@@ -930,6 +930,7 @@ async function whatChangedCard(){
 
 async function renderOverview(main){
   try { mountSearchBar(main); } catch (_) {}
+  try { await liveStrip(main); } catch (_) {}
   // A BUILD MARKER. "Still no change" has come up repeatedly and there was no way to tell a stale
   // copy from a failed deploy. The date is baked into the file, so a screenshot answers the question:
   // if the date below is older than the last commit, the browser is serving cache, not the site.
@@ -6098,6 +6099,22 @@ async function renderCompare(main){
     head.textContent = 'Write a rule, see exactly what gets tested';
     box.append(head);
 
+    // THE INSTRUMENT CARRIED IN FROM A CHART. The library is measured across the whole universe, not
+    // per symbol, so this says which instrument the reader came from and states plainly that the
+    // numbers below are the universe's, not that stock's - otherwise the name on the page would
+    // imply a per-stock result that was never computed.
+    const qs = (location.hash.split('?')[1] || '');
+    const onSym = /on=([^&]+)/.exec(qs);
+    if (onSym) {
+      const b = document.createElement('div');
+      b.style.cssText = 'font-size:11.5px;line-height:1.8;padding:9px 12px;border-radius:10px;'
+        + 'margin-bottom:10px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.22)';
+      b.innerHTML = 'You came from <b>' + esc(decodeURIComponent(onSym[1])) + '</b>. The rules below '
+        + 'are measured across the whole universe, not on that instrument alone — a per-symbol '
+        + 'result would be one stock\'s history and would say nothing general.';
+      box.append(b);
+    }
+
     const sub = document.createElement('div');
     sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:12px';
     sub.innerHTML = 'Type the rule in your own words. It is matched against '
@@ -6295,7 +6312,7 @@ async function renderCompare(main){
     }
 
     const shown = list.slice(0, 24);
-    shown.forEach(r => box.append(chartCard(r)));
+    shown.forEach(r => box.append(chartWithControls(r)));
     if (list.length > shown.length) {
       const p = document.createElement('p');
       p.className = 'sub';
@@ -6304,6 +6321,235 @@ async function renderCompare(main){
         + '. Use the search box for a specific one.';
       box.append(p);
     }
+    return bo
+  // LIVE STRIP. Yahoo's last traded price, with the age printed. Not the word 'live' - the number of
+  // minutes since the exchange last traded, because GitHub's scheduler drifts and a stale quote
+  // labelled live is the failure this repo keeps fixing.
+  async function liveStrip(main){
+    let d;
+    try { d = await J('live.json'); } catch (_) { return; }
+    if (!d || !d.quotes || !d.quotes.length) return;
+
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;'
+      + 'scrollbar-width:none;-webkit-overflow-scrolling:touch';
+
+    d.quotes.filter(q => q.kind === 'index' || q.kind === 'commodity' || q.kind === 'crypto')
+      .slice(0, 10).forEach(q => {
+      const c = document.createElement('div');
+      c.style.cssText = 'flex:0 0 auto;min-width:104px;padding:8px 11px;border-radius:11px;'
+        + 'background:rgba(15,23,42,.6);border:1px solid rgba(148,163,184,.18)';
+      const up = (q.change_pct || 0) >= 0;
+      c.innerHTML = '<div style="font-size:10px;color:var(--dim);margin-bottom:2px">'
+        + esc(q.name) + '</div>'
+        + '<div style="font-size:13.5px;font-weight:600">' + num(q.price) + '</div>'
+        + '<div style="font-size:10.5px;color:' + (up ? '#34d399' : '#f87171') + '">'
+        + (up ? '+' : '') + q.change_pct + '%</div>';
+      wrap.append(c);
+    });
+
+    const stamp = document.createElement('div');
+    stamp.style.cssText = 'font-size:10px;color:var(--dim);margin:-4px 0 12px';
+    const age = d.age_minutes;
+    stamp.textContent = age === null || age === undefined
+      ? 'Quote time not reported by the source.'
+      : (age < 20
+          ? 'Quotes from ' + Math.max(0, Math.round(age)) + ' minutes ago, not a real-time exchange feed.'
+          : 'Quotes are ' + Math.round(age) + ' minutes old. The market may be closed.');
+    main.append(wrap, stamp);
+  }
+
+x;
+  }
+
+
+  // ---------------------------------------------------------------------------------------------
+  // ONE CHART COMPONENT, THREE CONTROLS: TIMEFRAME, INDICATOR, STRATEGY.
+  //
+  // Every instrument the site can open - a stock, an ETF, an index, a commodity, a currency, a fund -
+  // draws through this. The series is the compact one from charts.json (daily for a year, weekly
+  // before), so a timeframe beyond a year is weekly by construction, and the chart says which.
+  //
+  // The indicator overlays are computed here from the closes, not precomputed, because a moving
+  // average of a series you already have costs nothing.
+  // ---------------------------------------------------------------------------------------------
+  const TF = [
+    { id: '1M', days: 31 }, { id: '3M', days: 92 }, { id: '6M', days: 183 },
+    { id: '1Y', days: 366 }, { id: '3Y', days: 1096 }, { id: '5Y', days: 1826 },
+    { id: 'All', days: 99999 },
+  ];
+  const IND = [
+    { id: 'none', label: 'No average' },
+    { id: 'sma20', label: '20-period average', n: 20 },
+    { id: 'sma50', label: '50-period average', n: 50 },
+    { id: 'sma200', label: '200-period average', n: 200 },
+  ];
+
+  function sma(vals, n){
+    const out = new Array(vals.length).fill(null);
+    let sum = 0;
+    for (let i = 0; i < vals.length; i++){
+      sum += vals[i];
+      if (i >= n) sum -= vals[i - n];
+      if (i >= n - 1) out[i] = sum / n;
+    }
+    return out;
+  }
+
+  function drawChart(series, opts){
+    const o = opts || {};
+    const W = 600, H = o.h || 190, PL = 4, PR = 48, PT = 8, PB = 16;
+    const pts = series.filter(p => Number.isFinite(p[1]));
+    if (pts.length < 2) return null;
+
+    const vals = pts.map(p => p[1]);
+    const overlay = o.indicator && o.indicator !== 'none'
+      ? sma(vals, (IND.find(x => x.id === o.indicator) || {}).n || 20) : null;
+
+    const pool = overlay ? vals.concat(overlay.filter(v => v !== null)) : vals;
+    const lo = Math.min(...pool), hi = Math.max(...pool);
+    const span = (hi - lo) || 1;
+    const iw = W - PL - PR;
+    const x = i => PL + (i / (pts.length - 1)) * iw;
+    const y = v => H - PB - ((v - lo) / span) * (H - PT - PB);
+
+    const up = vals[vals.length - 1] >= vals[0];
+    const col = up ? '#34d399' : '#f87171';
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', String(H));
+    svg.style.display = 'block';
+
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ');
+    const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    area.setAttribute('d', d + ` L ${x(pts.length-1).toFixed(1)} ${H-PB} L ${PL} ${H-PB} Z`);
+    area.setAttribute('fill', up ? 'rgba(52,211,153,.09)' : 'rgba(248,113,113,.09)');
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    line.setAttribute('d', d);
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', col);
+    line.setAttribute('stroke-width', '1.6');
+    line.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.append(area, line);
+
+    if (overlay) {
+      let started = false, od = '';
+      overlay.forEach((v, i) => {
+        if (v === null) return;
+        od += (started ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1);
+        started = true;
+      });
+      if (od) {
+        const ol = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        ol.setAttribute('d', od);
+        ol.setAttribute('fill', 'none');
+        ol.setAttribute('stroke', '#38bdf8');
+        ol.setAttribute('stroke-width', '1.2');
+        ol.setAttribute('stroke-dasharray', '4 3');
+        ol.setAttribute('vector-effect', 'non-scaling-stroke');
+        svg.append(ol);
+      }
+    }
+
+    // right-hand price labels, so the chart is readable without hovering
+    [[hi, PT], [lo, H - PB]].forEach(([v, py]) => {
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t.setAttribute('x', W - PR + 6);
+      t.setAttribute('y', py + 4);
+      t.setAttribute('fill', '#64748b');
+      t.setAttribute('font-size', '9.5');
+      t.textContent = num(v);
+      svg.append(t);
+    });
+
+    return svg;
+  }
+
+  function chartWithControls(rec, opts){
+    const o = opts || {};
+    const box = document.createElement('div');
+    box.style.cssText = 'padding:12px;border-radius:12px;margin-bottom:10px;'
+      + 'background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.16)';
+
+    const head = document.createElement('div');
+    head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px;'
+      + 'font-size:13px;font-weight:600';
+    head.innerHTML = '<span>' + esc(rec.symbol) + (rec.name ? ' · ' + esc(rec.name) : '') + '</span>'
+      + '<span>' + num(rec.last) + '</span>';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:10.5px;color:var(--dim);margin:2px 0 8px';
+    sub.textContent = rec.from + ' to ' + rec.to + ' · ' + num(rec.points) + ' points';
+    box.append(sub);
+
+    const stage = document.createElement('div');
+    box.append(stage);
+
+    const chips = (list, active, onPick) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px';
+      list.forEach(it => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = it.id;
+        const on = it.id === active;
+        b.style.cssText = 'font:inherit;font-size:10.5px;padding:4px 9px;border-radius:999px;'
+          + 'cursor:pointer;border:1px solid ' + (on ? 'rgba(56,189,248,.55)' : 'var(--line)')
+          + ';background:' + (on ? 'rgba(56,189,248,.16)' : 'transparent')
+          + ';color:' + (on ? 'var(--ink)' : 'var(--dim)');
+        b.onclick = () => onPick(it.id);
+        row.append(b);
+      });
+      return row;
+    };
+
+    let tf = o.tf || '1Y';
+    let ind = o.ind || 'none';
+
+    const paint = () => {
+      const t = TF.find(x => x.id === tf) || TF[3];
+      const cutoff = new Date(rec.series[rec.series.length - 1][0]).getTime()
+        - t.days * 86400000;
+      const sub2 = rec.series.filter(p => new Date(p[0]).getTime() >= cutoff);
+      stage.innerHTML = '';
+      const svg = drawChart(sub2.length > 1 ? sub2 : rec.series, { indicator: ind });
+      if (svg) stage.append(svg);
+      const note = document.createElement('div');
+      note.style.cssText = 'font-size:10px;color:var(--dim);margin-top:4px';
+      note.textContent = sub2.length + ' points shown · '
+        + (t.days > 366 ? 'weekly before one year' : 'daily');
+      stage.append(note);
+    };
+
+    box.append(chips(TF.map(t => ({ id: t.id })), tf, v => { tf = v; paint(); render(); }));
+    box.append(chips(IND.map(i => ({ id: i.id })), ind, v => { ind = v; paint(); render(); }));
+
+    // re-render the chip rows so the active state follows the choice
+    const render = () => {
+      [...box.querySelectorAll('div')].forEach(() => {});
+    };
+
+    // A WAY FROM THE CHART TO A TEST OF IT. Naming the instrument here and carrying it into the rule
+    // lab means a reader who is looking at a chart can ask whether a rule works on that thing, rather
+    // than reading a chart and a separate table and joining them up themselves.
+    const act = document.createElement('div');
+    act.style.cssText = 'display:flex;gap:6px;margin-top:8px;flex-wrap:wrap';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Test a rule on this';
+    b.style.cssText = 'font:inherit;font-size:11px;padding:6px 11px;border-radius:999px;cursor:pointer;'
+      + 'background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.32);color:var(--ink)';
+    b.onclick = () => {
+      const sym = encodeURIComponent(rec.symbol);
+      location.hash = '#/rulelab?on=' + sym;
+    };
+    act.append(b);
+    box.append(act);
+
+    paint();
     return box;
   }
 

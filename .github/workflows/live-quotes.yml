@@ -1,0 +1,54 @@
+name: Live quotes
+
+# WHY A SEPARATE WORKFLOW AND A 15-MINUTE CLOCK.
+#
+# The nightly pipeline cannot carry this. A quote refreshed once at 23:00 is yesterday's price by the
+# time anyone reads it, and the whole point of the strip is that it is current. GitHub's minimum cron
+# interval is five minutes and standard runners are free on public repositories, so fifteen minutes
+# during market hours costs nothing.
+#
+# THE SCHEDULE IS WRITTEN IN UTC AND INDIA IS UTC+5:30. Indian cash market runs 09:15 to 15:30 IST,
+# which is 03:45 to 10:00 UTC. The cron below covers 03:30 to 10:15 UTC with a margin either side, so
+# the first fetch lands before the open and the last after the close, and nothing runs overnight.
+#
+# GitHub's scheduler is best effort and can drift by several minutes under load, which is why the page
+# prints the age of the quote rather than the word 'live'.
+
+on:
+  schedule:
+    - cron: "*/15 3-10 * * 1-5"    # 09:00 to 16:15 IST, Monday to Friday
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-quotes
+  cancel-in-progress: true
+
+jobs:
+  quotes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch quotes
+        run: python scripts/fetch_live_quotes.py --out docs/live.json
+
+      - name: Commit
+        run: |
+          git config user.name "ArthaSaar"
+          git config user.email "bot@arthasaar.invalid"
+          git add docs/live.json
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "Live quotes $(date -u +'%Y-%m-%dT%H:%MZ')"
+            git pull --rebase --quiet || true
+            git push --quiet
+          fi

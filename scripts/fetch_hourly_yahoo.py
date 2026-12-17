@@ -49,16 +49,22 @@ def fetch(sym, rng=RANGE, interval=INTERVAL, timeout=25):
         return json.loads(r.read())
 
 
-def main() -> int:
+def fetch_hourly_yahoo(universe="docs/universe.json", candles="data/stock_history",
+                       out="data/intraday/hourly_2y.parquet", limit=0, sleep=1.6):
+    """
+    Colab se seedha call karne ke liye. Yeh wahi kaam karta hai jo CLI karta hai.
+
+    UNIVERSE KAISE MILTA HAI. Pehle diya gaya path, phir docs/universe.json, phir GitHub se download,
+    phir data/stock_history ke file naam. Colab mein universe.json Drive par nahi hota - woh repo ke
+    docs/ mein hai - aur isi wajah se pehla run 0 symbols par ruk gaya.
+    """
+    return _run(universe, candles, out, limit, sleep)
+
+
+def _run(universe, candles, out, limit, sleep) -> int:
     ap = argparse.ArgumentParser(description="Two years of hourly bars for Indian stocks, from Yahoo.")
-    ap.add_argument("--universe", default="docs/universe.json",
-                    help="JSON with a list of symbols, or the stock_history folder")
-    ap.add_argument("--candles", default="data/stock_history")
-    ap.add_argument("--out", default="data/intraday/hourly_2y.parquet")
-    ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--sleep", type=float, default=1.6,
-                    help="seconds between calls - Yahoo rate-limits hard below about 1.2")
-    args = ap.parse_args()
+    args = type("A", (), {"universe": universe, "candles": candles, "out": out,
+                          "limit": limit, "sleep": sleep})()
 
     import pandas as pd
 
@@ -79,7 +85,27 @@ def main() -> int:
         except Exception:
             pass
     if not syms:
+        # THE UNIVERSE LIVES IN THE REPO, NOT ON DRIVE. In Colab the Drive path does not exist, so
+        # fetch it rather than silently ending up with zero symbols - which is exactly what the first
+        # run did: "symbols: 0" and an exit, with nothing saying why.
+        try:
+            req = urllib.request.Request(
+                "https://raw.githubusercontent.com/devrajai/ArthaSaar/main/docs/universe.json",
+                headers=UA)
+            with urllib.request.urlopen(req, timeout=40) as r:
+                raw = json.loads(r.read())
+            if isinstance(raw, dict) and isinstance(raw.get("rows"), list):
+                syms = [str(x.get("symbol", "")).replace(".NS", "")
+                        for x in raw["rows"] if isinstance(x, dict) and x.get("symbol")]
+            print(f"universe downloaded from GitHub: {len(syms):,} symbols")
+        except Exception as e:
+            print(f"universe download failed: {str(e)[:60]}")
+    if not syms:
         syms = sorted(p.stem.replace("_NS", "") for p in Path(args.candles).glob("*.parquet"))
+    if not syms:
+        print("No symbols. Pass universe= with a JSON path, or run from the repo root where "
+              "docs/universe.json exists.")
+        return 1
     syms = [s for s in dict.fromkeys(syms) if s]
     if args.limit:
         syms = syms[: args.limit]
@@ -160,6 +186,17 @@ def main() -> int:
         print("koi bar nahi mila")
         return 1
     return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Two years of hourly bars for Indian stocks, from Yahoo.")
+    ap.add_argument("--universe", default="docs/universe.json")
+    ap.add_argument("--candles", default="data/stock_history")
+    ap.add_argument("--out", default="data/intraday/hourly_2y.parquet")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--sleep", type=float, default=1.6)
+    a = ap.parse_args()
+    return _run(a.universe, a.candles, a.out, a.limit, a.sleep)
 
 
 if __name__ == "__main__":

@@ -944,6 +944,16 @@ jobs:
       # CHARTS. The data was always there and the file never was - charts.json and series.json were
       # both missing, so no page could draw a line for any asset class.
       # THE LEARN MODULE. The notebook outline is data; this enriches it and publishes it.
+      # A SECOND ROUTE TO THE BHAVCOPY. The direct NSE download failed from 14 December and took the
+      # whole pipeline with it, because one route was one point of failure. jugaad-data returns the
+      # same UDiFF file in about a second, and the direct route stays as the fallback so a broken
+      # dependency is not a broken pipeline either.
+      - name: "9t. Bhavcopy, two routes"
+        continue-on-error: true
+        run: |
+          pip install -q jugaad-data || echo "jugaad-data install failed, direct route only"
+          python scripts/fetch_bhavcopy_fallback.py || echo "both bhavcopy routes failed"
+
       - name: "9u. Learn module"
         continue-on-error: true
         run: python scripts/build_learn.py --base data/learn_my_first_trade.json --out docs/learn_mft.json || echo "learn build failed"

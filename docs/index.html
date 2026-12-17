@@ -5810,6 +5810,82 @@ async function renderCompare(main){
     return wrap;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // THE TWO SUMMARIES. 165 MB of hourly bars and 72 MB of crypto bars are summarised in the pipeline
+  // and never reach the browser; these two cards read the summaries. What they show is what a page
+  // needs - a range, a gap frequency, a recent series - not the whole archive.
+  // ---------------------------------------------------------------------------------------------
+  async function hourlySummaryCard(){
+    let d;
+    try { d = await J('hourly_summary.json'); } catch (_) { return null; }
+    if (!d || !d.stocks || !d.stocks.length) return null;
+
+    const box = document.createElement('div');
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+    hd.textContent = 'Daily range, from two years of hourly bars';
+    box.append(hd);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:12px';
+    sub.innerHTML = num(d.count) + ' stocks. The range is the average of the last 20 sessions; the gap '
+      + 'column is how often a session opened more than half a per cent away from the previous close. '
+      + 'The full two years stays in the pipeline \u2014 this is a summary, not the archive.';
+    box.append(sub);
+
+    const top = d.stocks.slice(0, 40);
+    box.append(makeTable(top.map(s => ({
+      sym: s.symbol, rng: s.avg_range_pct, gap: s.gap_up_days_pct,
+      close: s.last_close, sess: s.sessions,
+    })), [
+      {k:'sym', label:'Symbol'},
+      {k:'rng', label:'Avg daily range', r:1, html:v=>v+'%'},
+      {k:'gap', label:'Gap days', r:1, html:v=>v+'%'},
+      {k:'close', label:'Last close', r:2, html:v=>num(v)},
+      {k:'sess', label:'Sessions', r:1},
+    ], {noSearch:true}));
+
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:10px';
+    note.innerHTML = 'Sorted by range, so the top of the table is micro caps with 10 per cent daily '
+      + 'swings and closes under a rupee. That is a fact about them, not a suggestion \u2014 a 12 per '
+      + 'cent range on a 7 paise stock is a spread you cannot cross, not an opportunity.';
+    box.append(note);
+    return box;
+  }
+
+  async function cryptoSummaryCard(){
+    let d;
+    try { d = await J('crypto_intraday_summary.json'); } catch (_) { return null; }
+    if (!d || !d.coins || !d.coins.length) return null;
+
+    const box = document.createElement('div');
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+    hd.textContent = 'Crypto, from 15-minute bars';
+    box.append(hd);
+
+    box.append(makeTable(d.coins.map(c => ({
+      coin: c.coin, close: c.last_close, r30: c.ret_30d_pct, vol: c.vol_annual_pct,
+      bars: c.bars,
+    })), [
+      {k:'coin', label:'Coin'},
+      {k:'close', label:'Last', r:2, html:v=>num(v)},
+      {k:'r30', label:'30-day', r:1, html:v=>pct(v)},
+      {k:'vol', label:'Volatility (annual)', r:1, html:v=>v+'%'},
+      {k:'bars', label:'Bars', r:0},
+    ], {noSearch:true}));
+
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:10px';
+    note.innerHTML = 'Volatility is annualised from 15-minute returns on 96 bars a day and 365 days a '
+      + 'year \u2014 right for a market that never closes, wrong for an equity. The series behind this '
+      + 'is 2.46 million bars; what arrives here is the last 200 per coin.';
+    box.append(note);
+    return box;
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -10301,7 +10377,10 @@ async function route(){
     if (id === 'overview') await renderOverview(main);
     else if (id === 'market') { await renderVixRange(main); await renderMarket(main); }
     else if (id === 'sectors') await renderSectors(main);
-    else if (id === 'stocks') await renderStocks(main);
+    else if (id === 'stocks') {
+      const _hs = await hourlySummaryCard(); if (_hs) main.append(_hs);
+      await renderStocks(main);
+    }
     else if (id === 'compare') await renderCompare(main);
     else if (id === 'portfolio') await renderPortfolio(main);
     else if (id === 'corrections') await renderCorrections(main);
@@ -10370,6 +10449,7 @@ async function route(){
     else if (id === 'global') await renderGlobal(main);
     else if (id === 'commodities') await renderCommodities(main);
     else if (id === 'crypto') {
+      const _cs = await cryptoSummaryCard(); if (_cs) main.append(_cs);
       const _ct = await cryptoTestsCard(); if (_ct) main.append(_ct);
       await renderFunds(main, 'crypto.json', 'Crypto',
       {kind:'crypto', cols:[{k:'symbol',label:'Pair'},{k:'name',label:'Name'},{k:'close',label:'Price',r:1},

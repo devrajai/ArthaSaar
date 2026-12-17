@@ -1440,6 +1440,7 @@ async function moversRadarCard(){
 }
 
 async function renderEconomy(main){
+  try { const _bc = await bondProxyCard(); if (_bc) main.append(_bc); } catch (_) {}
   const [ec, mac] = await Promise.all([
     J('economy.json').catch(() => ({items:[]})),
     J('macro.json').catch(() => ({events:[]}))
@@ -8236,7 +8237,99 @@ async function renderGlobal(main){
   }
 }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // TWO SERIES THAT ARE NOT WHAT THEY LOOK LIKE.
+  //
+  // Both are useful and neither is the real thing. The India 10-year yield is reconstructed from gilt
+  // fund NAVs because RBI publishes no free daily series, and the MCX gold price is COMEX times the
+  // rupee times the import duty because MCX has no free endpoint. A site that printed either one
+  // without saying so would be lying by omission, and this is the page where that is easiest to do.
+  // ---------------------------------------------------------------------------------------------
+  function proxyBadge(){
+    const b = document.createElement('span');
+    b.style.cssText = 'display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;'
+      + 'padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:middle;'
+      + 'background:rgba(251,191,36,.14);color:#fbbf24;border:1px solid rgba(251,191,36,.35)';
+    b.textContent = 'estimated';
+    return b;
+  }
+
+  async function bondProxyCard(){
+    let d;
+    try { d = await J('india_bond.json'); } catch (_) { return null; }
+    if (!d || !d.series) return null;
+
+    const box = document.createElement('div');
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:8px;display:flex;align-items:center';
+    hd.textContent = 'India 10-year government yield';
+    hd.append(proxyBadge());
+    box.append(hd);
+
+    const last = d.series[d.series.length - 1];
+    const yr = d.annual_mean || {};
+    const yrs = Object.keys(yr).slice(-6);
+
+    box.append(tiles([
+      ['Latest', last[1] + '%'],
+      ['Range since 2013', d.low + '% to ' + d.high + '%'],
+      ['Points', num(d.count)],
+    ]));
+
+    box.append(makeTable(yrs.map(y => ({y: y, v: yr[y]})), [
+      {k:'y', label:'Year'}, {k:'v', label:'Average yield', r:1, html:v=>v+'%'},
+    ], {noSearch:true, limit:10}));
+
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:12px;'
+      + 'padding:12px;border-radius:12px;background:rgba(251,191,36,.06);'
+      + 'border:1px solid rgba(251,191,36,.22)';
+    note.innerHTML = '<b style="color:#fbbf24">This is not the RBI series.</b> '
+      + 'RBI publishes no free daily 10-year G-Sec series, so this is reconstructed: FRED\u2019s '
+      + 'monthly number sets the level, and gilt fund NAV returns set the day-to-day change. '
+      + 'The source file\u2019s own columns - gilt_tri_index and fund_count - are what give it away.<br><br>'
+      + 'It tracks direction and shape. It will not match the official yield to the basis point, and '
+      + 'it should never be quoted as if it were.';
+    box.append(note);
+    return box;
+  }
+
+  async function mcxProxyCard(){
+    let d;
+    try { d = await J('mcx_proxy.json'); } catch (_) { return null; }
+    if (!d || !d.gold_10g) return null;
+
+    const box = document.createElement('div');
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:8px;display:flex;align-items:center';
+    hd.textContent = 'Indian gold and silver, duty adjusted';
+    hd.append(proxyBadge());
+    box.append(hd);
+
+    box.append(tiles([
+      ['Gold per 10g', '\u20b9' + num(d.latest_gold_10g)],
+      ['Silver per kg', d.latest_silver_1kg ? '\u20b9' + num(d.latest_silver_1kg) : '—'],
+      ['Duty changes in series', String((d.duty_rates_seen || []).length)],
+    ]));
+
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:12px;'
+      + 'padding:12px;border-radius:12px;background:rgba(251,191,36,.06);'
+      + 'border:1px solid rgba(251,191,36,.22)';
+    note.innerHTML = '<b style="color:#fbbf24">This is not an MCX price.</b> '
+      + 'MCX has no free endpoint. What is here is COMEX in dollars, times USD/INR, times one plus '
+      + 'the customs duty in force that day - which is why the series carries '
+      + (d.duty_rates_seen || []).length + ' different duty rates across its length: '
+      + (d.duty_rates_seen || []).join(', ') + ' per cent, each a real change in Indian customs duty.'
+      + '<br><br>It misses the local premium, the basis between MCX and COMEX, and MCX\u2019s own open '
+      + 'interest. Use it for direction and for the duty effect; do not quote it as the MCX close.';
+    box.append(note);
+    return box;
+  }
+
 async function renderCommodities(main){
+  try { const _mc = await mcxProxyCard(); if (_mc) main.append(_mc); } catch (_) {}
   const [cm, mt] = await Promise.all([
     J('commodities.json').catch(()=>({})), J('metals.json').catch(()=>({}))
   ]);

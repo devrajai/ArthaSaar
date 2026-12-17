@@ -924,6 +924,12 @@ jobs:
       # which is not the Indian price - import duty and the rupee sit between them. The mcx-data
       # package reads MCX's own spot page and archive, so the real series exists. Kept on
       # continue-on-error because it parses HTML and a layout change should not stop the pipeline.
+      # The two derived series, published with their provenance attached. Skipped when the source
+      # files are absent, which they are unless someone has put them on the runner.
+      - name: "7ab8a8f6. Bond and MCX proxies"
+        continue-on-error: true
+        run: python scripts/build_proxies.py --macro data/macro --out-dir docs || echo "proxy sources absent, skipping"
+
       - name: "7ab8a8f5. MCX spot"
         continue-on-error: true
         run: |

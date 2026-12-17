@@ -8394,6 +8394,102 @@ async function fundamentalsHealthCard(){
     + 'consolidated group.');
 }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // WHAT THE CRYPTO TESTS FOUND. Four claims tested on 2.46 million 15-minute bars and 616,215
+  // hourly bars across ten coins, from 2016 where Coinbase has the history. Three fail, one is
+  // half-true, and the half that is true is the half nobody can trade.
+  // ---------------------------------------------------------------------------------------------
+  const CRYPTO_TESTS = [
+    { name: 'Hourly momentum', file: 'crypto_hourly.json',
+      what: 'Does an up hour predict the next hour?',
+      key: 'momentum', unit: 'pts', good: false },
+    { name: 'Weekend effect', file: 'crypto_hourly.json',
+      what: 'Are weekend hours different from weekday hours?',
+      key: 'weekend', unit: 'pts', good: false },
+    { name: 'Volume spike', file: 'crypto_volume.json',
+      what: 'Does 3x volume with price up precede a bigger move?',
+      key: 'vol', unit: 'pts', good: false },
+    { name: 'US open volatility', file: 'crypto_us_open.json',
+      what: 'Does crypto move more when the US market opens?',
+      key: 'usopen', unit: 'x', good: true },
+  ];
+
+  async function cryptoTestsCard(){
+    const box = document.createElement('div');
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+    head.textContent = 'Four crypto claims, measured';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:12px';
+    sub.innerHTML = '2.46 million 15-minute bars and 616,215 hourly bars, ten coins, back to 2016 '
+      + 'where Coinbase has the history. Every test compares against the coin\u2019s own baseline, '
+      + 'because crypto drifts upward and a positive number alone says nothing.';
+    box.append(sub);
+
+    const rows = [];
+
+    // hourly momentum and weekend live in one file
+    try {
+      const d = await J('crypto_hourly.json');
+      if (d && d.summary){
+        rows.push({ claim: 'Hourly momentum', measured: d.summary.momentum_mean_edge_pts + ' pts',
+                    base: 'vs each coin\u2019s mean', verdict: d.summary.momentum_survived + ' of '
+                      + d.summary.momentum_coins + ' coins survived' });
+        rows.push({ claim: 'Weekend effect', measured: d.summary.weekend_mean_spread_pts + ' pts',
+                    base: 'weekend vs weekday', verdict: d.summary.weekend_survived + ' of '
+                      + d.summary.weekend_coins + ' coins survived' });
+      }
+    } catch (_) {}
+
+    try {
+      const d = await J('crypto_volume.json');
+      if (d && d.horizons){
+        const h96 = d.horizons['96bars'] || d.horizons['96'];
+        if (h96) rows.push({ claim: 'Volume spike (1 day)', measured: (h96.edge_pts > 0 ? '+' : '')
+                              + h96.edge_pts + ' pts', base: 'vs all bars',
+                             verdict: 'net ' + h96.net_after_cost_pct + '% after 0.20% cost' });
+      }
+    } catch (_) {}
+
+    try {
+      const d = await J('crypto_us_open.json');
+      if (d && d.volatility){
+        rows.push({ claim: 'US open volatility', measured: d.volatility.ratio + 'x',
+                    base: 'window vs rest of day', verdict: d.volatility.verdict });
+        if (d.direction) rows.push({ claim: 'US open direction', measured:
+                    (d.direction.edge_pts > 0 ? '+' : '') + d.direction.edge_pts + ' pts',
+                    base: 'window vs rest of day', verdict: 'net '
+                      + d.direction.net_after_cost_pct + '% after cost' });
+      }
+    } catch (_) {}
+
+    if (!rows.length) return null;
+    box.append(makeTable(rows, [
+      {k:'claim', label:'Claim'},
+      {k:'measured', label:'Measured'},
+      {k:'base', label:'Against'},
+      {k:'verdict', label:'Verdict'},
+    ], {noSearch:true}));
+
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:12px;'
+      + 'padding:12px;border-radius:12px;background:rgba(14,165,233,.07);'
+      + 'border:1px solid rgba(14,165,233,.2)';
+    note.innerHTML = '<b style="color:var(--ink)">Three fail and one is half-true.</b> '
+      + 'Hourly momentum points the wrong way \u2014 an up hour is followed by a slightly worse one. '
+      + 'The weekend makes no difference. A volume spike does precede a bigger move, by 0.085 points '
+      + 'over a day, which is less than the 0.20 per cent a round trip costs.<br><br>'
+      + 'The one real effect is the US open: crypto moves <b>1.42 times</b> as much in the two hours '
+      + 'after 13:30 UTC. That is an observation, not a strategy \u2014 knowing a market will move '
+      + 'more does not say which way, and the direction test on the same window is negative. '
+      + 'A site that printed only the first half would be selling the second.';
+    box.append(note);
+    return box;
+  }
+
 async function renderFunds(main, file, title, opts){
   opts = opts || {};
   const d = await J(file);
@@ -10180,11 +10276,14 @@ async function route(){
              {k:'vol_x',label:'Vol x',r:1}], placeholder:'Search ETFs…'});
     else if (id === 'global') await renderGlobal(main);
     else if (id === 'commodities') await renderCommodities(main);
-    else if (id === 'crypto') await renderFunds(main, 'crypto.json', 'Crypto',
+    else if (id === 'crypto') {
+      const _ct = await cryptoTestsCard(); if (_ct) main.append(_ct);
+      await renderFunds(main, 'crypto.json', 'Crypto',
       {kind:'crypto', cols:[{k:'symbol',label:'Pair'},{k:'name',label:'Name'},{k:'close',label:'Price',r:1},
              {k:'chg_pct',label:'Change',r:1,html:v=>pct(v)},{k:'rsi_14',label:'RSI',r:1},
              {k:'trend',label:'Trend'},{k:'mcap',label:'Mcap',r:1}],
        placeholder:'Search coins…'});
+    }
     else if (id === 'backtest') await renderBacktest(main);
     else if (id === 'events') await renderEvents(main);
     else if (id === 'library') await renderGeneric(main, FILES, '');

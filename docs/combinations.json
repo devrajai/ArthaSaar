@@ -1,95 +1,28 @@
 {
  "signals": [
   "above_200",
-  "dii_high",
-  "fii_high",
   "vix_high"
  ],
- "pairs_tested": 6,
+ "pairs_tested": 1,
  "forward_sessions": 5,
  "cost_pct": 0.17,
  "redundant_pairs": 0,
- "additive_pairs": 1,
+ "additive_pairs": 0,
  "pairs_where_neither_is_best": 0,
  "combinations": [
   {
-   "pair": "dii_high + vix_high",
-   "overlap_pct": 57.0,
-   "n_both": 137,
-   "both_on_pct": 0.686,
-   "a_only_pct": 0.026,
-   "b_only_pct": -0.363,
-   "neither_pct": -0.698,
-   "best_state": "both_on",
-   "worst_state": "neither",
-   "adds_over_best_part_pts": 0.66,
-   "beats_shuffle_pct": 100.0
-  },
-  {
-   "pair": "fii_high + vix_high",
-   "overlap_pct": 35.0,
-   "n_both": 82,
-   "both_on_pct": 0.303,
-   "a_only_pct": -0.511,
-   "b_only_pct": 0.201,
-   "neither_pct": -0.122,
-   "best_state": "both_on",
-   "worst_state": "a_only",
-   "adds_over_best_part_pts": 0.102,
-   "beats_shuffle_pct": 96.5
-  },
-  {
    "pair": "above_200 + vix_high",
-   "overlap_pct": 44.0,
-   "n_both": 745,
-   "both_on_pct": 0.083,
-   "a_only_pct": -0.038,
+   "overlap_pct": 45.0,
+   "n_both": 751,
+   "both_on_pct": 0.081,
+   "a_only_pct": -0.042,
    "b_only_pct": 0.294,
    "neither_pct": -0.002,
    "best_state": "b_only",
    "worst_state": "a_only",
-   "adds_over_best_part_pts": -0.211,
-   "beats_shuffle_pct": 53.5
-  },
-  {
-   "pair": "above_200 + fii_high",
-   "overlap_pct": 82.0,
-   "n_both": 191,
-   "both_on_pct": -0.236,
-   "a_only_pct": 0.493,
-   "b_only_pct": -0.17,
-   "neither_pct": 0.001,
-   "best_state": "a_only",
-   "worst_state": "both_on",
-   "adds_over_best_part_pts": -0.729,
-   "beats_shuffle_pct": 9.5
-  },
-  {
-   "pair": "above_200 + dii_high",
-   "overlap_pct": 48.0,
-   "n_both": 112,
-   "both_on_pct": 0.004,
-   "a_only_pct": -0.199,
-   "b_only_pct": 0.751,
-   "neither_pct": -0.909,
-   "best_state": "b_only",
-   "worst_state": "neither",
-   "adds_over_best_part_pts": -0.747,
-   "beats_shuffle_pct": 69.0
-  },
-  {
-   "pair": "dii_high + fii_high",
-   "overlap_pct": 50.0,
-   "n_both": 120,
-   "both_on_pct": -0.047,
-   "a_only_pct": 0.853,
-   "b_only_pct": -0.405,
-   "neither_pct": -0.675,
-   "best_state": "a_only",
-   "worst_state": "neither",
-   "adds_over_best_part_pts": -0.901,
-   "beats_shuffle_pct": 54.0
+   "adds_over_best_part_pts": -0.213,
+   "beats_shuffle_pct": 61.5
   }
  ],
- "note": "6 PAIRS TESTE HUE, 4 SIGNALS SE. 0 pairs redundant hain (overlap 90% se zyada) - unme 'dono on' sirf ek signal ka dohrana hai, chahe number kuch bhi dikhaye. 1 PAIRS SACH MEIN JUDTE HAIN: dii_high + vix_high - dono on par +0.686%, jo uske behtar part (+0.026%) se +0.660 points zyada hai, aur shuffle ko 100% baar haraya."
+ "note": "1 PAIRS TESTE HUE, 2 SIGNALS SE. 0 pairs redundant hain (overlap 90% se zyada) - unme 'dono on' sirf ek signal ka dohrana hai, chahe number kuch bhi dikhaye. KOI PAIR SACH MEIN NAHI JUDTA. Har combination mein 'dono on' apne behtar part se aage nahi nikla, ya shuffle ko nahi haraya. Matlab signals ko alag rakhna hi sahi hai - do kamzor signals milkar ek strong signal nahi bante."
 }

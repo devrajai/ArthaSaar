@@ -930,15 +930,33 @@ async function renderOverview(main){
   try {
     const bm = document.createElement('div');
     bm.style.cssText = 'font-size:10px;color:#64748b;margin:0 0 10px;letter-spacing:.03em';
-    bm.textContent = 'build 16 Dec 12:05 UTC';
+    bm.textContent = 'build 17 Dec 11:06 UTC';
     main.append(bm);
   } catch (_) {}
-  const [facts, hist, br, idx, circ, scr, secs, vix] = await Promise.all([
-    J('home_facts.json').catch(()=>({})), J('history.json').catch(()=>({})),
-    J('breadth.json').catch(()=>({})), J('indices.json').catch(()=>({})),
-    J('circuits.json').catch(()=>({})), J('screener.json').catch(()=>({})),
-    J('sectors.json').catch(()=>({})), J('vix.json').catch(()=>({}))
+  // EIGHT FILES, AND ONE SLOW ONE USED TO HOLD THE WHOLE PAGE. Every load already had a catch, so a
+  // missing file left a blank card rather than a blank page - but a request that neither resolves nor
+  // fails stalls Promise.all forever, and the reader sees "Loading overview…" with nothing to explain
+  // it. A timeout turns that into a normal failure, which the catch already handles.
+  const withTimeout = (p, ms) => Promise.race([
+    p,
+    new Promise((_, rej) => setTimeout(() => rej(new Error('timed out')), ms)),
   ]);
+  const L = (f) => withTimeout(J(f), 6000).catch(() => ({}));
+
+  const [facts, hist, br, idx, circ, scr, secs, vix] = await Promise.all([
+    L('home_facts.json'), L('history.json'), L('breadth.json'), L('indices.json'),
+    L('circuits.json'), L('screener.json'), L('sectors.json'), L('vix.json')
+  ]);
+
+  // If every one of them failed the page would render as a set of empty cards, which reads as a broken
+  // site rather than a network problem. Say which it is.
+  if (!facts.facts && !hist.rows && !br.rows && !idx.rows) {
+    const e = document.createElement('p');
+    e.className = 'err';
+    e.textContent = 'None of the overview files loaded. That is a connection problem rather than a '
+      + 'missing page - reload, and if it persists the data files may not have been published yet.';
+    main.append(e);
+  }
   const F = facts.facts || {};
   const nifty = F.nifty || {};
   const closes = (hist.rows || []).slice(-30).map(r => r.c);

@@ -932,6 +932,12 @@ jobs:
       # something has fetched them first.
       # THE GRID. Instead of one hypothesis per script, every signal family against every asset at
       # three horizons, all in one table - including the ones that fail, which is the point.
+      # The build marker is stamped here rather than by hand, because a hand-written date goes stale -
+      # the file said 16 December while it was 17. Runs late so it reflects this build, not the last.
+      - name: "9z. Stamp the build date"
+        continue-on-error: true
+        run: python scripts/stamp_build.py --file docs/index.html || echo "stamp failed, marker keeps its old date"
+
       - name: "7ab8a8f8. Strategy grid"
         continue-on-error: true
         run: python scripts/strategy_grid.py --macro data/macro --etf data/etf --out docs/strategy_grid.json --stocks 200 || echo "grid failed"

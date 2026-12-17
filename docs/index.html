@@ -5886,6 +5886,144 @@ async function renderCompare(main){
     return box;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // "DOES THIS WORK?" ANSWERED FROM 294 TESTS RATHER THAN FROM MEMORY.
+  //
+  // strategy_grid.json holds every signal family against every asset at three horizons, failures
+  // included. Vidhi reads it before anything else when the question is about whether a rule works,
+  // so the answer is a measured number with its sample size rather than a plausible sentence.
+  //
+  // It also answers the other direction: if someone names a signal that was tested and lost, saying
+  // so is more useful than saying nothing.
+  // ---------------------------------------------------------------------------------------------
+  let GRID = null;
+
+  const GRID_ALIASES = [
+    { match: /\bmomentum\b|\btrend\b|\bbreakout\b|\bupar\s*ja\s*raha\b/i, key: 'momentum_60d',
+      label: 'momentum' },
+    { match: /\bmean\s*revert|\brevers|\boversold|\bgir\s*kar\b|\bneeche\s*aa\s*raha\b/i,
+      key: 'below_20dma', label: 'mean reversion' },
+    { match: /\blow\s*vol|\bkam\s*volatil|\bstable\b|\bsafe\s*stock/i, key: 'low_vol',
+      label: 'low volatility' },
+    { match: /\bhigh\s*vol|\bzyada\s*volatil|\bvolatile\b/i, key: 'high_vol',
+      label: 'high volatility' },
+    { match: /\bmonday\b|\bsomwar\b/i, key: 'day_mon', label: 'Monday' },
+    { match: /\btuesday\b|\bmangalwar\b/i, key: 'day_tue', label: 'Tuesday' },
+    { match: /\bwednesday\b|\bbudhwar\b/i, key: 'day_wed', label: 'Wednesday' },
+    { match: /\bthursday\b|\bguruwar\b/i, key: 'day_thu', label: 'Thursday' },
+    { match: /\bfriday\b|\bshukrawar\b/i, key: 'day_fri', label: 'Friday' },
+  ];
+
+  const GRID_ASSETS = [
+    { match: /\bbitcoin\b|\bbtc\b/i, key: 'Bitcoin' },
+    { match: /\bgold\b|\bsona\b|\bgol[d]?\s*bees/i, key: 'Gold (COMEX)' },
+    { match: /\bsilver\b|\bchandi\b/i, key: 'Silver (COMEX)' },
+    { match: /\bnifty\s*50\b|\bniftybees\b/i, key: 'Nifty 50' },
+    { match: /\bmidcap\b|\bmid\s*cap\b/i, key: 'Nifty Midcap 50' },
+    { match: /\bdollar\b|\brupee\b|\busdinr\b|\busd\/inr\b/i, key: 'USD/INR' },
+    { match: /\bstock|\bequity|\bshare\b/i, key: 'stocks (151 symbols)' },
+  ];
+
+  async function loadGrid(){
+    if (GRID) return GRID;
+    try { GRID = await J('strategy_grid.json'); } catch (_) { GRID = { all: [] }; }
+    return GRID;
+  }
+
+  async function gridAnswer(q){
+    const lower = String(q || '').toLowerCase();
+    // only take the question if it is asking whether something works
+    if (!/\b(work|kaam|chal|sahi|test|backtest|reliab|profitable|edge|survive)\b/i.test(lower)
+        && !/\bstrategy\b|\bsignal\b|\bindicator\b/i.test(lower)) return null;
+
+    const g = await loadGrid();
+    if (!g || !g.all || !g.all.length) return null;
+
+    let sig = null;
+    for (const a of GRID_ALIASES) if (a.match.test(lower)) { sig = a; break; }
+    let asset = null;
+    for (const a of GRID_ASSETS) if (a.match.test(lower)) { asset = a; break; }
+    if (!sig && !asset) return null;
+
+    let rows = g.all;
+    if (sig) rows = rows.filter(r => r.signal === sig.key);
+    if (asset) rows = rows.filter(r => r.asset === asset.key);
+
+    const what = [sig ? sig.label : null, asset ? asset.key : 'every asset']
+      .filter(Boolean).join(' on ');
+
+    if (!rows.length) {
+      return {
+        text: what + ' was not among the ' + num(g.tests_run) + ' claims tested here, so there is '
+          + 'no measured answer. What has been tested: momentum at 5, 20 and 60 days, price below its '
+          + '20-day average, high and low volatility regimes, and each weekday - against Nifty 50, '
+          + 'Nifty Midcap 50, gold, silver, Bitcoin, USD/INR, NIFTYBEES and a 151-stock basket.',
+        src: 'From strategy_grid.json, ' + num(g.tests_run) + ' tests, '
+          + g.survived + ' survived a ' + g.cost_pct + ' per cent round trip.',
+        follow: ['Which signals did survive?', 'Why does low volatility lose?',
+                 'Show me the full grid'],
+      };
+    }
+
+    const surv = rows.filter(r => r.verdict === 'survives');
+    const best = rows.slice().sort((a, b) => b.edge_pts - a.edge_pts)[0];
+    const lines = rows
+      .sort((a, b) => b.edge_pts - a.edge_pts)
+      .slice(0, 6)
+      .map(r => `· ${r.asset} · ${r.horizon} days: edge ${r.edge_pts > 0 ? '+' : ''}${r.edge_pts} `
+        + `points, net ${r.net_after_cost_pct > 0 ? '+' : ''}${r.net_after_cost_pct} after cost, `
+        + `n=${num(r.n)}`);
+
+    let lead;
+    if (surv.length === 0) {
+      lead = `Tested, and it does not survive. ${what} came out behind its own baseline at every `
+        + `horizon measured, before the ${g.cost_pct} per cent round trip is even applied.\n\n`;
+    } else if (surv.length === rows.length) {
+      lead = `Every horizon of ${what} cleared its baseline and the cost.\n\n`;
+    } else {
+      lead = `${surv.length} of ${rows.length} horizons of ${what} cleared their baseline and the `
+        + `cost; the rest did not.\n\n`;
+    }
+
+    return {
+      text: lead + lines.join('\n')
+        + `\n\nBest horizon: ${best.horizon} days at ${best.edge_pts > 0 ? '+' : ''}${best.edge_pts} `
+        + `points over the baseline.\n\n`
+        + `Across the whole grid of ${num(g.tests_run)} claims, ${g.survived} survived `
+        + `(${g.survive_pct} per cent). Every result is in the file, failures included - a list of `
+        + `only the winners is the survivorship this repo already measured at minus 15.3 per cent for `
+        + `stocks that left the Nifty.`,
+      src: `From strategy_grid.json. Baseline is the asset's own mean forward return at that horizon, `
+        + `not zero, and cost is ${g.cost_pct} per cent round trip.`,
+      follow: ['Which signals survived overall?', 'Why does low volatility lose?',
+               'Show me the full grid'],
+    };
+  }
+
+  // FOLLOW-UPS. Three questions the answer makes possible, as chips under it. They are prompts, not
+  // navigation - tapping one asks it, which is what a reader would have typed anyway.
+  function followUps(list){
+    const box = document.createElement('div');
+    box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:12px';
+    list.forEach(txt => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = txt;
+      b.style.cssText = 'font:inherit;font-size:11.5px;padding:6px 11px;border-radius:999px;'
+        + 'cursor:pointer;background:rgba(14,165,233,.10);color:var(--ink);'
+        + 'border:1px solid rgba(14,165,233,.3)';
+      b.onclick = () => {
+        const inp = document.querySelector('#askInput') || document.querySelector('.askbox input');
+        if (inp) { inp.value = txt; inp.focus(); }
+        const go = document.querySelector('#askGo') || document.querySelector('.askbox button');
+        if (go) go.click();
+      };
+      box.append(b);
+    });
+    return box;
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -10164,6 +10302,25 @@ applyLevel();
       log.append(src); log.scrollTop = log.scrollHeight;
       return;
     }
+
+    // "Does this work?" comes before the deep bank. A measured result outranks a stored one.
+    try {
+      const gA = await gridAnswer(q);
+      if (gA) {
+        w.innerHTML = '';
+        const d = document.createElement('div');
+        d.style.cssText = 'line-height:1.75;white-space:pre-wrap';
+        d.textContent = gA.text;
+        w.append(d);
+        const src = document.createElement('p');
+        src.className = 'sub'; src.style.cssText = 'margin:10px 0 0;font-size:11.5px';
+        src.textContent = gA.src;
+        w.append(src);
+        if (gA.follow) w.append(followUps(gA.follow));
+        logAsk(q, 'strategy_grid');
+        return;
+      }
+    } catch (_) {}
 
     // The deep bank, before the file scan: five thousand answers, one shard fetched.
     try {

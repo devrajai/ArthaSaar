@@ -6686,6 +6686,97 @@ x;
     return box;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // WHAT A CRYPTO GAIN ACTUALLY IS AFTER TAX.
+  //
+  // A price move on this page is not a return. The tax is 30 per cent flat, losses cannot be set off
+  // or carried forward, and 1 per cent is deducted on the transaction value rather than the profit -
+  // so a trader turning over ten lakh with five thousand of profit has ten thousand deducted. A
+  // reader who sees +2% and reads it as +2% is being misled by omission, and the omission is ours.
+  //
+  // The card also says, in its first line, that none of this has changed. The report is a
+  // recommendation and it has not even been tabled.
+  // ---------------------------------------------------------------------------------------------
+  async function cryptoTaxCard(){
+    let d;
+    try { d = await J('crypto_tax.json'); } catch (_) { return null; }
+    if (!d || !d.current_rules) return null;
+
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
+    head.textContent = 'Crypto tax: what is in force today';
+    box.append(head);
+
+    // THE STATUS LINE COMES FIRST. Headlines about a TDS cut will be read as a cut, and nothing has
+    // been cut. Saying it at the top is the only place it gets read.
+    const st = document.createElement('div');
+    st.style.cssText = 'font-size:12px;line-height:1.8;padding:9px 12px;border-radius:10px;'
+      + 'margin-bottom:12px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.26)';
+    st.innerHTML = '<b style="color:#fbbf24">' + esc(d.status) + '</b><br>' + esc(d.headline);
+    box.append(st);
+
+    box.append(makeTable(d.current_rules.map(r => ({
+      rule: r.rule, value: r.value, detail: r.detail, since: r.since,
+    })), [
+      {k:'rule', label:'Rule'},
+      {k:'value', label:'In force'},
+      {k:'since', label:'Since'},
+      {k:'detail', label:'What it means', cls:'wrap'},
+    ], {noSearch:true, hideCols:['detail']}));
+
+    const det = document.createElement('div');
+    det.style.cssText = 'margin-top:10px';
+    d.current_rules.forEach(r => {
+      const row = document.createElement('div');
+      row.style.cssText = 'font-size:11.5px;line-height:1.85;color:var(--dim);margin-bottom:8px;'
+        + 'padding-left:10px;border-left:2px solid rgba(148,163,184,.3)';
+      row.innerHTML = '<b style="color:var(--ink)">' + esc(r.rule) + ':</b> ' + esc(r.detail);
+      det.append(row);
+    });
+    box.append(det);
+
+    // the numbers, with the window on each - a figure without its window is the thing this site fixes
+    const nh = document.createElement('div');
+    nh.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
+      + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 8px';
+    nh.textContent = 'What the report put on record';
+    box.append(nh);
+
+    box.append(makeTable(d.the_numbers.map(n => ({
+      what: n.what,
+      from: n.from || null, to: n.to || null, value: n.value || null,
+      window: n.window || '',
+    })), [
+      {k:'what', label:'Item', cls:'wrap'},
+      {k:'value', label:'Figure'},
+      {k:'from', label:'From'},
+      {k:'to', label:'To'},
+      {k:'window', label:'Window'},
+    ], {noSearch:true, hideCols:['from','to']}));
+
+    const wl = document.createElement('div');
+    wl.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:12px';
+    wl.innerHTML = '<b style="color:var(--ink)">What the report does not say</b><br>'
+      + (d.what_it_does_not_say || []).map(x => '\u00b7 ' + esc(x)).join('<br>');
+    box.append(wl);
+
+    const why = document.createElement('div');
+    why.style.cssText = 'font-size:12px;line-height:1.9;margin-top:12px;padding:11px 12px;'
+      + 'border-radius:10px;background:rgba(14,165,233,.07);border:1px solid rgba(14,165,233,.24)';
+    why.innerHTML = '<b style="color:#38bdf8">Why this is on a price page</b><br>' + esc(d.why_this_matters_here);
+    box.append(why);
+
+    const src = document.createElement('div');
+    src.style.cssText = 'font-size:10.5px;color:var(--dim);margin-top:10px;line-height:1.8';
+    src.innerHTML = 'As of ' + esc(d.as_of) + '. Sources: ' + (d.sources || []).map(esc).join('; ') + '.';
+    box.append(src);
+
+    return box;
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -11255,6 +11346,7 @@ async function route(){
     else if (id === 'commodities') await renderCommodities(main);
     else if (id === 'crypto') {
       const _cs = await cryptoSummaryCard(); if (_cs) main.append(_cs);
+      const _ctx = await cryptoTaxCard(); if (_ctx) main.append(_ctx);
       const _ct = await cryptoTestsCard(); if (_ct) main.append(_ct);
       await renderFunds(main, 'crypto.json', 'Crypto',
       {kind:'crypto', cols:[{k:'symbol',label:'Pair'},{k:'name',label:'Name'},{k:'close',label:'Price',r:1},

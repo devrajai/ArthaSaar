@@ -723,6 +723,10 @@ function autoCols(records, max){
 /* ---------- sections ---------- */
 const SECTIONS = [
   // TODAY - what you open in the morning
+  // VIDHI WAS NOT IN THIS LIST, so typing its name into the search box returned 'nothing
+  // matched' for the one feature the site is named after in conversation. SECTIONS feeds the
+  // search index, and a page absent from SECTIONS is invisible to search no matter how it works.
+  ['Vidhi AI', 'vidhi', 'Today'], ['Write a rule', 'rulelab', 'Proof & tools'],
   ['Overview', 'overview', 'Today'],
   ['Channel claims', 'chclaims', 'Today'],
   ['Market', 'market', 'Today'], ['Screener', 'stocks', 'Today'], ['F&O', 'fno', 'Today'],

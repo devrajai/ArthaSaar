@@ -938,6 +938,13 @@ jobs:
       # preceded historically. No direction, no suggestion - the follow-through column is the point.
       # THE RULE LIBRARY. Twelve rules, each against three benchmarks, so the plain-words tool has
       # something measured to point at rather than a language model guessing what was meant.
+      # WALK-FORWARD SCORING FOR THE FORECAST. 1,432 forecasts had been made and none graded, so the
+      # only honest statement about the model was that it produced output. This measures it against
+      # persistence and a shuffled null at 1, 5 and 21 sessions.
+      - name: "9w. Forecast walk-forward"
+        continue-on-error: true
+        run: python scripts/forecast_walkforward.py --candles data/stock_history --out docs/forecast_walkforward.json --limit 300 || echo "walk-forward failed"
+
       - name: "9x. Rule library"
         continue-on-error: true
         run: python scripts/rule_library.py --candles data/stock_history --out docs/rule_library.json --limit 400 || echo "rule library failed"

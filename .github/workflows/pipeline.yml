@@ -936,6 +936,12 @@ jobs:
       # the file said 16 December while it was 17. Runs late so it reflects this build, not the last.
       # DESCRIPTIVE ALERTS. What was unusual on the latest session, and what that condition has
       # preceded historically. No direction, no suggestion - the follow-through column is the point.
+      # THE RULE LIBRARY. Twelve rules, each against three benchmarks, so the plain-words tool has
+      # something measured to point at rather than a language model guessing what was meant.
+      - name: "9x. Rule library"
+        continue-on-error: true
+        run: python scripts/rule_library.py --candles data/stock_history --out docs/rule_library.json --limit 400 || echo "rule library failed"
+
       - name: "9y. Descriptive alerts"
         continue-on-error: true
         run: python scripts/build_alerts.py --candles data/stock_history --out docs/alerts.json || echo "alerts failed"

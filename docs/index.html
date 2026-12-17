@@ -761,6 +761,7 @@ const SECTIONS = [
   // RESEARCH
   ['What survived', 'findings', 'Proof & tools'], ['Cross-sectional', 'xsec', 'Proof & tools'],
   ['Experiment Lab', 'experiments', 'Proof & tools'], ['Rule tests', 'rules', 'Proof & tools'],
+  ['Write a rule', 'rulelab', 'Proof & tools'],
   ['Daily board', 'board', 'Proof & tools'], ['Strategy ledger', 'ledger', 'Proof & tools'],
   ['Agar-toh levels', 'levels2', 'Proof & tools'],
   ['Conditions board', 'conditions', 'Proof & tools'],
@@ -6042,6 +6043,139 @@ async function renderCompare(main){
     return box;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // A RULE IN PLAIN WORDS, WITH THE PARSED FORM SHOWN BEFORE ANYTHING RUNS.
+  //
+  // The dangerous version of this tool takes a sentence, quietly decides what it meant, and returns a
+  // number. The reader then believes they tested the thing they typed. So the parser here is a fixed
+  // vocabulary, not a language model: it maps words to one of twelve precomputed rules or it says it
+  // cannot, and in both cases it shows exactly what will be measured before measuring it.
+  // ---------------------------------------------------------------------------------------------
+  let RULE_LIB = null;
+
+  const RULE_MATCHERS = [
+    { id: 'rsi_below_30', re: /\brsi\b.*\b(below|under|less|neeche|kam)\b.*\b30\b|\boversold\b/i },
+    { id: 'rsi_above_70', re: /\brsi\b.*\b(above|over|more|upar|zyada)\b.*\b70\b|\boverbought\b/i },
+    { id: 'near_52w_high', re: /\b52\s*(week|w|hafte)\b.*\bhigh\b|\bnear.*high\b|\bbreakout\b/i },
+    { id: 'gap_up_3', re: /\bgap\s*(up|upar)\b/i },
+    { id: 'gap_down_3', re: /\bgap\s*(down|neeche)\b/i },
+    { id: 'volume_3x', re: /\bvolume\b.*\b(3|three|spike|high|zyada)\b|\bspike\b/i },
+    { id: 'above_200dma', re: /\b200\s*(dma|day|din)\b.*\b(above|upar|over)\b|\babove.*200\b/i },
+    { id: 'below_200dma', re: /\b200\s*(dma|day|din)\b.*\b(below|neeche|under)\b|\bbelow.*200\b/i },
+    // ORDER AND BREADTH BOTH MATTER HERE. '60 day momentum' put the number BEFORE the word, so a
+    // pattern reading momentum-then-60 missed it and the plain /\bmomentum\b/ below claimed it as the
+    // 20-day rule. The 60-day entry now matches the number on either side of the word.
+    { id: 'momentum_60d', re: /\bmomentum\b.*\b(60|3\s*months?|teen\s*mahine)\b|\b60\s*(day|din|session)\b|\b3\s*months?\b/i },
+    { id: 'momentum_20d', re: /\bmomentum\b|\b20\s*(day|din|session)\b.*\b(positive|up)\b|\btrend\b/i },
+    { id: 'low_vol', re: /\blow\s*vol|\bkam\s*volatil|\bstable\b|\bsafe\b/i },
+    { id: 'high_vol', re: /\bhigh\s*vol|\bzyada\s*volatil|\bvolatile\b/i },
+  ];
+
+  async function loadRuleLib(){
+    if (RULE_LIB) return RULE_LIB;
+    try { RULE_LIB = await J('rule_library.json'); } catch (_) { RULE_LIB = { rules: [] }; }
+    return RULE_LIB;
+  }
+
+  function parseRule(text){
+    for (const m of RULE_MATCHERS) if (m.re.test(text)) return m.id;
+    return null;
+  }
+
+  async function renderRuleLab(main){
+    const lib = await loadRuleLib();
+    const rules = lib.rules || [];
+
+    const box = document.createElement('div');
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+    head.textContent = 'Write a rule, see exactly what gets tested';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:12px';
+    sub.innerHTML = 'Type the rule in your own words. It is matched against '
+      + num(rules.length) + ' precomputed rules on ' + num(lib.symbols || 0) + ' stocks, held '
+      + (lib.hold_sessions || 60) + ' sessions each, cost ' + (lib.cost_pct || 0.17)
+      + ' per cent round trip. <b>The parsed form is shown before anything runs</b> - if it is not what '
+      + 'you meant, you will see that first.';
+    box.append(sub);
+
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = 'e.g. buy when RSI is below 30, or price is near its 52 week high';
+    inp.style.cssText = 'width:100%;box-sizing:border-box;padding:11px;border-radius:10px;'
+      + 'border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px';
+    box.append(inp);
+
+    const out = document.createElement('div');
+    out.style.marginTop = '12px';
+    box.append(out);
+
+    const preview = () => {
+      out.innerHTML = '';
+      const q = inp.value.trim();
+      if (!q) return;
+
+      const id = parseRule(q);
+      if (!id) {
+        const p = document.createElement('p');
+        p.className = 'err';
+        p.textContent = 'I cannot turn that into a rule I have measured. This tool matches a fixed '
+          + 'list, it does not guess - guessing is how a tool tells you it tested one thing when it '
+          + 'tested another. Try: RSI below 30, RSI above 70, near 52 week high, gap up, gap down, '
+          + 'volume spike, above 200 DMA, below 200 DMA, momentum, low volatility, high volatility.';
+        out.append(p);
+        return;
+      }
+
+      const r = rules.find(x => x.id === id);
+      if (!r) { return; }
+
+      const pv = document.createElement('div');
+      pv.style.cssText = 'padding:12px;border-radius:12px;background:rgba(14,165,233,.07);'
+        + 'border:1px solid rgba(14,165,233,.25);font-size:12.5px;line-height:1.9';
+      pv.innerHTML = '<b>You wrote:</b> ' + esc(q) + '<br>'
+        + '<b>I will test:</b> ' + esc(r.description) + '<br>'
+        + '<b>Universe:</b> ' + num(lib.symbols || 0) + ' stocks, as of ' + esc(lib.as_of || '-') + '<br>'
+        + '<b>Benchmarks:</b> random entry on the same dates, buy-and-hold, and cash<br>'
+        + '<b>Cost:</b> ' + lib.cost_pct + ' per cent round trip, applied to every trade';
+      out.append(pv);
+
+      const res = document.createElement('div');
+      res.style.marginTop = '12px';
+      res.append(makeTable([{
+        what: r.description,
+        n: r.trades,
+        net: r.net_pct,
+        rnd: r.random_pct,
+        edge: r.edge_vs_random,
+        verdict: r.verdict,
+      }], [
+        {k:'n', label:'Trades', r:0},
+        {k:'net', label:'Net', r:2, html:v=>pct(v)},
+        {k:'rnd', label:'Random', r:2, html:v=>pct(v)},
+        {k:'edge', label:'vs random', r:2, html:v=>pct(v)},
+        {k:'verdict', label:'Verdict'},
+      ], {noSearch:true, hideCols:['what']}));
+      out.append(res);
+
+      const note = document.createElement('div');
+      note.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:10px';
+      note.innerHTML = r.verdict === 'survives'
+        ? 'It cleared random entry by ' + r.edge_vs_random + ' points after cost. That is the only '
+          + 'benchmark that isolates timing - but every number here is a survivor\u2019s, because the '
+          + 'universe is stocks still listed today.'
+        : 'It did not clear random entry after cost. Random is the control that matters: if a rule '
+          + 'cannot beat random draws from the same bars, the words in it are not doing any work.';
+      out.append(note);
+    };
+
+    inp.addEventListener('input', preview);
+    return box;
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -10632,6 +10766,7 @@ async function route(){
              {k:'trend',label:'Trend'},{k:'mcap',label:'Mcap',r:1}],
        placeholder:'Search coins…'});
     }
+    else if (id === 'rulelab') { main.append(await renderRuleLab(main)); }
     else if (id === 'backtest') await renderBacktest(main);
     else if (id === 'events') await renderEvents(main);
     else if (id === 'library') await renderGeneric(main, FILES, '');

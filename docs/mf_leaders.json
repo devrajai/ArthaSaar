@@ -8,7 +8,10 @@
    "best_10y": null,
    "category_median_5y": 14.76,
    "funds_in_category": 24,
-   "beat_nifty_pct": 89.5
+   "beat_nifty_pct": 89.5,
+   "benchmark": "Nifty 500",
+   "benchmark_5y": 9.32,
+   "vs_benchmark_5y": 11.96
   },
   {
    "category": "Mid Cap",
@@ -18,7 +21,10 @@
    "best_10y": 21.12,
    "category_median_5y": 14.06,
    "funds_in_category": 26,
-   "beat_nifty_pct": 100.0
+   "beat_nifty_pct": 100.0,
+   "benchmark": "Nifty Midcap 50",
+   "benchmark_5y": 15.29,
+   "vs_benchmark_5y": 5.43
   },
   {
    "category": "Value",
@@ -28,7 +34,10 @@
    "best_10y": null,
    "category_median_5y": 13.52,
    "funds_in_category": 17,
-   "beat_nifty_pct": 100.0
+   "beat_nifty_pct": 100.0,
+   "benchmark": "Nifty 500",
+   "benchmark_5y": 9.32,
+   "vs_benchmark_5y": 7.51
   },
   {
    "category": "Multi Cap",
@@ -38,7 +47,10 @@
    "best_10y": null,
    "category_median_5y": 13.12,
    "funds_in_category": 18,
-   "beat_nifty_pct": 100.0
+   "beat_nifty_pct": 100.0,
+   "benchmark": "Nifty 500",
+   "benchmark_5y": 9.32,
+   "vs_benchmark_5y": 10.31
   },
   {
    "category": "Large & Mid Cap",
@@ -48,7 +60,10 @@
    "best_10y": null,
    "category_median_5y": 13.09,
    "funds_in_category": 28,
-   "beat_nifty_pct": 100.0
+   "beat_nifty_pct": 100.0,
+   "benchmark": "Nifty Midcap 50",
+   "benchmark_5y": 15.29,
+   "vs_benchmark_5y": 4.99
   },
   {
    "category": "Thematic",
@@ -58,7 +73,10 @@
    "best_10y": null,
    "category_median_5y": 12.87,
    "funds_in_category": 101,
-   "beat_nifty_pct": 87.5
+   "beat_nifty_pct": 87.5,
+   "benchmark": "Nifty 500",
+   "benchmark_5y": 9.32,
+   "vs_benchmark_5y": 14.39
   },
   {
    "category": "Focused",
@@ -68,7 +86,10 @@
    "best_10y": 16.23,
    "category_median_5y": 12.52,
    "funds_in_category": 24,
-   "beat_nifty_pct": 100.0
+   "beat_nifty_pct": 100.0,
+   "benchmark": "Nifty 500",
+   "benchmark_5y": 9.32,
+   "vs_benchmark_5y": 9.95
   },
   {
    "category": "ELSS",
@@ -78,7 +99,10 @@
    "best_10y": null,
    "category_median_5y": 12.37,
    "funds_in_category": 39,
-   "beat_nifty_pct": 100.0
+   "beat_nifty_pct": 100.0,
+   "benchmark": "Nifty 500",
+   "benchmark_5y": 9.32,
+   "vs_benchmark_5y": 8.63
   },
   {
    "category": "Flexi Cap",
@@ -88,7 +112,10 @@
    "best_10y": 17.41,
    "category_median_5y": 11.99,
    "funds_in_category": 26,
-   "beat_nifty_pct": 94.7
+   "beat_nifty_pct": 94.7,
+   "benchmark": "Nifty 500",
+   "benchmark_5y": 9.32,
+   "vs_benchmark_5y": 9.45
   },
   {
    "category": "Large Cap",
@@ -98,7 +125,10 @@
    "best_10y": 15.75,
    "category_median_5y": 11.31,
    "funds_in_category": 32,
-   "beat_nifty_pct": 100.0
+   "beat_nifty_pct": 100.0,
+   "benchmark": "Nifty 100",
+   "benchmark_5y": 7.85,
+   "vs_benchmark_5y": 7.2
   },
   {
    "category": "Other Scheme - Index Funds",
@@ -108,7 +138,10 @@
    "best_10y": null,
    "category_median_5y": 10.09,
    "funds_in_category": 50,
-   "beat_nifty_pct": 88.0
+   "beat_nifty_pct": 88.0,
+   "benchmark": "Nifty 50",
+   "benchmark_5y": 7.5,
+   "vs_benchmark_5y": 8.78
   },
   {
    "category": "Hybrid Scheme - Equity Savings",
@@ -118,11 +151,36 @@
    "best_10y": null,
    "category_median_5y": 8.54,
    "funds_in_category": 17,
-   "beat_nifty_pct": 64.7
+   "beat_nifty_pct": 64.7,
+   "benchmark": "Nifty 500",
+   "benchmark_5y": 9.32,
+   "vs_benchmark_5y": 8.42
   }
  ],
  "nifty_5y": 7.5,
  "closed_series_excluded": 72,
  "categories_without_median": [],
- "caveat": "The top fund of a category is the one outcome least likely to repeat. Only 27.1 per cent of all funds beat the index over three years against 57.3 per cent over five, and funds that closed are absent from this file - so the winner you see is a survivor twice over. Closed-end series and fixed-term plans are excluded, because a fund you cannot buy is not a leader. Shown as 'best past five years', never as 'best'."
+ "caveat": "The top fund of a category is the one outcome least likely to repeat. Each row is measured against its own index now, not the Nifty 50 for all of them - and that changes the picture. The Nifty Midcap 50 returned 15.29 per cent over five years against the Nifty 50's 7.50, so a mid-cap fund at 20 per cent beat its own index by less than five points, and the category MEDIAN of 14.06 was behind it. Closed-end series and fixed-term plans are excluded, because a fund you cannot buy is not a leader. Shown as 'best past five years', never as 'best'.",
+ "benchmarks": {
+  "Nifty 50": {
+   "1y": -1.09,
+   "3y": 9.4,
+   "5y": 7.5
+  },
+  "Nifty 100": {
+   "1y": 0.0,
+   "3y": 10.11,
+   "5y": 7.85
+  },
+  "Nifty 500": {
+   "1y": 1.64,
+   "3y": 10.77,
+   "5y": 9.32
+  },
+  "Nifty Midcap 50": {
+   "1y": 4.46,
+   "3y": 14.54,
+   "5y": 15.29
+  }
+ }
 }

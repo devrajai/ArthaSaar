@@ -941,6 +941,14 @@ jobs:
       # WALK-FORWARD SCORING FOR THE FORECAST. 1,432 forecasts had been made and none graded, so the
       # only honest statement about the model was that it produced output. This measures it against
       # persistence and a shuffled null at 1, 5 and 21 sessions.
+      # CHARTS. The data was always there and the file never was - charts.json and series.json were
+      # both missing, so no page could draw a line for any asset class.
+      - name: "9v. Chart series"
+        continue-on-error: true
+        run: |
+          python scripts/build_charts.py --out-dir docs || echo "charts failed"
+          python scripts/build_charts_mf.py --out docs/charts_mf.json || echo "mf charts failed"
+
       - name: "9w. Forecast walk-forward"
         continue-on-error: true
         run: python scripts/forecast_walkforward.py --candles data/stock_history --out docs/forecast_walkforward.json --limit 300 || echo "walk-forward failed"

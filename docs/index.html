@@ -766,6 +766,7 @@ const SECTIONS = [
   ['What survived', 'findings', 'Proof & tools'], ['Cross-sectional', 'xsec', 'Proof & tools'],
   ['Experiment Lab', 'experiments', 'Proof & tools'], ['Rule tests', 'rules', 'Proof & tools'],
   ['Write a rule', 'rulelab', 'Proof & tools'],
+  ['Charts', 'charts?kind=stocks', 'Proof & tools'],
   ['Daily board', 'board', 'Proof & tools'], ['Strategy ledger', 'ledger', 'Proof & tools'],
   ['Agar-toh levels', 'levels2', 'Proof & tools'],
   ['Conditions board', 'conditions', 'Proof & tools'],
@@ -6180,6 +6181,132 @@ async function renderCompare(main){
     return box;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // CHARTS FROM HISTORY, NOT FROM A FEED.
+  //
+  // Every series here ends on a date, and the date is printed beside the chart. That is the whole
+  // honesty of the feature: an exchange-licensed feed or a broker's market-data API is needed for a
+  // live price and neither is free, so what is drawn is what happened, and the reader can see how
+  // old it is without asking.
+  //
+  // An inline SVG line, no library. A chart of 250 points does not need a dependency.
+  // ---------------------------------------------------------------------------------------------
+  let CHARTS = null, CHARTS_MF = null;
+
+  async function loadCharts(){
+    if (!CHARTS) { try { CHARTS = await J('charts.json'); } catch (_) { CHARTS = {}; } }
+    return CHARTS;
+  }
+  async function loadChartsMf(){
+    if (!CHARTS_MF) { try { CHARTS_MF = await J('charts_mf.json'); } catch (_) { CHARTS_MF = { funds: [] }; } }
+    return CHARTS_MF;
+  }
+
+  function drawLine(series, opts){
+    const o = opts || {};
+    const W = o.w || 560, H = o.h || 150, P = 6;
+    const pts = series.filter(p => Number.isFinite(p[1]));
+    if (pts.length < 2) return null;
+    const vals = pts.map(p => p[1]);
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    const span = (hi - lo) || 1;
+    const x = i => P + (i / (pts.length - 1)) * (W - P * 2);
+    const y = v => H - P - ((v - lo) / span) * (H - P * 2);
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ');
+    const up = vals[vals.length - 1] >= vals[0];
+    const col = up ? '#34d399' : '#f87171';
+
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', String(H));
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.style.display = 'block';
+    const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    area.setAttribute('d', d + ` L ${x(pts.length-1).toFixed(1)} ${H-P} L ${P} ${H-P} Z`);
+    area.setAttribute('fill', up ? 'rgba(52,211,153,.10)' : 'rgba(248,113,113,.10)');
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    line.setAttribute('d', d);
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', col);
+    line.setAttribute('stroke-width', '1.6');
+    line.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.append(area, line);
+    return svg;
+  }
+
+  function chartCard(rec, opts){
+    const o = opts || {};
+    const box = document.createElement('div');
+    box.style.cssText = 'padding:12px;border-radius:12px;margin-bottom:10px;'
+      + 'background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.16)';
+
+    const head = document.createElement('div');
+    head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;'
+      + 'gap:8px;margin-bottom:2px;font-size:13px;font-weight:600';
+    head.innerHTML = '<span>' + esc(rec.symbol) + (rec.name ? ' · ' + esc(rec.name) : '') + '</span>'
+      + '<span style="font-size:12px;font-weight:500">' + num(rec.last) + '</span>';
+    box.append(head);
+
+    // THE DATE IS THE FEATURE. Without it a reader assumes the last point is today.
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:10.5px;color:var(--dim);margin-bottom:8px;letter-spacing:.02em';
+    sub.textContent = 'history · ' + rec.from + ' to ' + rec.to + ' · ' + num(rec.points)
+      + ' points' + (rec.category ? ' · ' + rec.category : '');
+    box.append(sub);
+
+    const svg = drawLine(rec.series, o);
+    if (svg) box.append(svg);
+    return box;
+  }
+
+  async function renderCharts(main, kind){
+    const c = await loadCharts();
+    let list = [];
+    if (kind === 'mf') {
+      const m = await loadChartsMf();
+      list = m.funds || [];
+    } else {
+      list = c[kind] || [];
+    }
+
+    const box = document.createElement('div');
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
+    head.textContent = ({indices:'Index history', forex:'Currency history',
+      commodities:'Commodity history', etf:'ETF history', stocks:'Stock history',
+      mf:'Fund NAV history'})[kind] || 'History';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:12px';
+    sub.innerHTML = 'Daily closes for the last year, weekly before that. <b>Not live</b> - a live '
+      + 'price needs an exchange-licensed feed or a broker\u2019s market-data API and neither is free, '
+      + 'so each chart prints the date of its own last point.';
+    box.append(sub);
+
+    if (!list.length) {
+      const p = document.createElement('p');
+      p.className = 'sub';
+      p.textContent = 'No series in this file yet. The pipeline builds it from data/ on each run.';
+      box.append(p);
+      return box;
+    }
+
+    const shown = list.slice(0, 24);
+    shown.forEach(r => box.append(chartCard(r)));
+    if (list.length > shown.length) {
+      const p = document.createElement('p');
+      p.className = 'sub';
+      p.style.cssText = 'font-size:11.5px;margin-top:6px';
+      p.textContent = 'Showing ' + shown.length + ' of ' + num(list.length)
+        + '. Use the search box for a specific one.';
+      box.append(p);
+    }
+    return box;
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -10771,6 +10898,10 @@ async function route(){
        placeholder:'Search coins…'});
     }
     else if (id === 'rulelab') { main.append(await renderRuleLab(main)); }
+    else if (id === 'charts') {
+      const _k = (location.hash.split('?')[1] || 'stocks').replace('kind=', '');
+      main.append(await renderCharts(main, _k));
+    }
     else if (id === 'backtest') await renderBacktest(main);
     else if (id === 'events') await renderEvents(main);
     else if (id === 'library') await renderGeneric(main, FILES, '');

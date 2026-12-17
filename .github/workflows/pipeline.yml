@@ -943,6 +943,11 @@ jobs:
       # persistence and a shuffled null at 1, 5 and 21 sessions.
       # CHARTS. The data was always there and the file never was - charts.json and series.json were
       # both missing, so no page could draw a line for any asset class.
+      # THE LEARN MODULE. The notebook outline is data; this enriches it and publishes it.
+      - name: "9u. Learn module"
+        continue-on-error: true
+        run: python scripts/build_learn.py --base data/learn_my_first_trade.json --out docs/learn_mft.json || echo "learn build failed"
+
       - name: "9v. Chart series"
         continue-on-error: true
         run: |

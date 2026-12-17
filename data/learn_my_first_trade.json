@@ -1,0 +1,294 @@
+{
+  "module": "My First Trade (from the study notebook, enrolled 17/5/25)",
+  "note": "Education only. Nothing here says what to buy, sell or hold. Where a notebook topic is a claim without measured evidence, the lesson teaches how to test it, not whether to follow it.",
+  "sections": [
+    {
+      "id": "A", "title": "Language: how markets are talked about",
+      "lessons": [
+        {
+          "id": "A1", "title": "Trader language",
+          "concept": "Shorthand that traders use for positions and orders: long, short, BUY, SELL, SL (stop loss), SR (support and resistance), CE and PE (call and put options), OI (open interest).",
+          "how_it_works": "Each term has an exact meaning. 'Long' means you own the asset and gain if it rises. 'Short' means you sold first and gain if it falls. Knowing the words does not make a claim true.",
+          "common_mistake": "Treating a jargon-heavy message as more credible. Confident vocabulary is not evidence.",
+          "check_in_repo": "Glossary entries in learn.json for each term.",
+          "exercise": "Write one-line definitions for long, short, SL, OI and CE from memory, then compare them with the glossary."
+        },
+        {
+          "id": "A2", "title": "Market language",
+          "concept": "How the market itself is described: trend, range, breakout, volume, gap, circuit limit, advance and decline.",
+          "how_it_works": "A breakout is a close beyond a level that price stayed under. A gap is an opening outside the previous range. These are descriptions of what already happened.",
+          "common_mistake": "Using 'breakout' to mean 'will continue'. Whether a breakout continues is a measured question with a base rate, not a definition.",
+          "check_in_repo": "The gap-fill table: up-gaps filled 87.4% of the time within 10 sessions, against 84.1% for ordinary days.",
+          "exercise": "Find one day in the index history where price closed above its prior 20-session high. Then count how many of the next 10 sessions closed above that level, and compare with a random day."
+        },
+        {
+          "id": "A3", "title": "Media language: how to read market news",
+          "concept": "Headlines and TV segments use labels like 'market weather', 'blue channel analyst', 'breaking news', 'war situation' and 'pandemic situation'. These are framings, not measurements.",
+          "how_it_works": "Ask four questions: What is the measurable claim? Over what window? Against what baseline? Who gains from my reaction? A headline with no window and no baseline cannot be checked.",
+          "common_mistake": "Reacting to the first sentence of a headline, before the facts are in.",
+          "check_in_repo": "The claims tables show how often a stated move actually happened in past windows, which is the baseline a headline should be checked against.",
+          "exercise": "Take one news headline about the market. Rewrite it as a claim with a level, a window and a baseline. If you can't, note what's missing."
+        },
+        {
+          "id": "A4", "title": "Market weather, sentiment labels and 'blue channel' analysis",
+          "concept": "Informal labels for the mood of the market, such as 'market weather is bad' or 'blue channel is broken'. They summarise price action and have no fixed definition.",
+          "how_it_works": "A label is only useful if someone defines it in measurable terms, such as 'VIX above its 80th percentile'. Without that, the same label fits any outcome.",
+          "common_mistake": "Accepting a label as an explanation. 'Weather is bad' after a fall explains nothing about the next fall.",
+          "check_in_repo": "The VIX table: forward realised volatility by VIX bucket, with the share of days it exceeded VIX.",
+          "exercise": "Choose a label from your notebook and write the measurable definition you would need to test it."
+        },
+        {
+          "id": "A5", "title": "War and pandemic situations: how news events were measured",
+          "concept": "Major events such as war or a pandemic often come with a sharp market move. The question for a learner is how far prices moved, how long it lasted, and how it compared with other shocks.",
+          "how_it_works": "Measure the move from the close before the event to the next 5, 21 and 60 sessions. Compare it with the distribution of moves over the same window in normal times.",
+          "common_mistake": "Using one event as proof of a rule. One episode is one sample.",
+          "check_in_repo": "Drawdown episodes in the index history, with depth and recovery time.",
+          "exercise": "Pick a past shock in the index data. Measure the drawdown from peak to trough and the sessions to recover. Then find a second shock and compare."
+        },
+        {
+          "id": "A6", "title": "IPO versions and how to read IPO claims",
+          "concept": "The notebook lists IPO v1 and v3, referring to the stages in which information appears: the offer document, the subscription figures and the listing day.",
+          "how_it_works": "Each stage has its own measurable facts: issue price, subscription, listing price and the first closing price. A listing gain is the listing close divided by the issue price, minus one.",
+          "common_mistake": "Treating grey-market premium as a listing price. It is an expectation, not a traded price.",
+          "check_in_repo": "The IPO data on the site, once the listing-day closes are in the bhavcopy file.",
+          "exercise": "Take one recent listing. Compute its listing gain from the issue price and the first close, and state the sample size if you compare several listings."
+        },
+        {
+          "id": "A7", "title": "Result analysis (media version)",
+          "concept": "Post-result commentary, such as 'stock rose 10% after results'. The learner's job is to check the window, the baseline and the sample.",
+          "how_it_works": "For results, measure the price move from the day before the announcement to a fixed number of sessions after. Compare it with the same measure on days with no announcement.",
+          "common_mistake": "Picking the best results to quote and ignoring the rest.",
+          "check_in_repo": "Result-date data, once the announcement dates are complete. Until then, this test is incomplete.",
+          "exercise": "Write down how you would count every result announcement in one quarter, including the ones that fell, before quoting any average."
+        }
+      ]
+    },
+    {
+      "id": "B", "title": "Analysis methods, and how to test each one",
+      "lessons": [
+        {
+          "id": "B1", "title": "Seasonal forecast",
+          "concept": "The idea that prices behave in similar ways in certain months or weeks, such as the month before a holiday.",
+          "how_it_works": "Test it: compute the average and the share of positive windows for that period, across all years, with the count of years. Compare with the average window of any period.",
+          "common_mistake": "Quoting one good year, or an average with only 3 to 5 years behind it.",
+          "check_in_repo": "The expiry-week measure: last-Thursday-of-month sessions had a median +0.76% against +0.38% for all sessions, with no shuffled-null test applied yet.",
+          "exercise": "Pick one month, list each year's return for that month, and show the count and the spread, not just the average."
+        },
+        {
+          "id": "B2", "title": "Market sentiment",
+          "concept": "How participants feel about the market, measured through indicators such as VIX, put-call ratio (PCR), or surveys of investors.",
+          "how_it_works": "A sentiment measure becomes useful only with a stated definition and a historical distribution. You learn where today sits in its own history, not what it predicts.",
+          "common_mistake": "Calling a high reading 'bullish' or 'bearish' without testing what followed it before.",
+          "check_in_repo": "The PCR band and VIX tables show past follow-through with their baselines.",
+          "exercise": "Explain in two sentences what a PCR of 1.2 means, and what extra test would be needed before the reading meant anything."
+        },
+        {
+          "id": "B3", "title": "Demand and supply by numerology: what it is and how to test it",
+          "concept": "A claim that numbers linked to a date, a name or a stock price predict demand and supply. The notebook lists it as an analysis method.",
+          "how_it_works": "There is no measured evidence that numerology predicts market moves. The way to learn from it is to test it: assign the numbers to past dates, record the outcomes, and compare them with a baseline and a shuffled version. Most such tests show no pattern.",
+          "common_mistake": "Accepting a method because it gives a neat explanation after the event. Any outcome can be fitted to a number after the fact.",
+          "check_in_repo": "Not in the data. This page does not endorse numerology as market analysis.",
+          "exercise": "Assign a number to each day of one month, compare the 'high number' days with the others on next-day returns, and report what you found, including the sample size and the chance result."
+        },
+        {
+          "id": "B4", "title": "Market technical analysis: moving averages, breakouts, support and resistance",
+          "concept": "Technical analysis describes price with moving averages, breakouts and levels that price has held or failed at (support and resistance).",
+          "how_it_works": "Each tool is a rule. A rule tested on past data has a hit rate, a number of trades, and a result compared with buy-and-hold and random timing. Support and resistance are labels for past levels; their test is how often price reacted at them more than chance would produce.",
+          "common_mistake": "Drawing levels after the move and then finding that they 'worked'.",
+          "check_in_repo": "The preset rule suite: six rules on Nifty daily closes. Five of six returned less than buy-and-hold on total return, and none beat buy-and-hold on both return and drawdown together.",
+          "exercise": "Define a 200-session average rule in words, test it on the index history, and compare the result with buy-and-hold and random timing at the same share of days invested."
+        },
+        {
+          "id": "B5", "title": "Fundamental structure: what a company's numbers say",
+          "concept": "Fundamentals describe a business through its revenue, profit, debt and cash flow, and its valuation ratios (P/E, P/B, dividend yield).",
+          "how_it_works": "A ratio is a calculation, not a verdict. P/E is price divided by earnings per share. A low P/E can mean cheap or can mean the earnings will fall, and the data alone cannot say which.",
+          "common_mistake": "Calling a stock 'undervalued' based on one ratio, with no comparison against peers and its history.",
+          "check_in_repo": "The fundamentals snapshot on the site, with the date it was taken.",
+          "exercise": "Pick one company's last three annual results. Compute revenue growth, profit margin and debt to equity, and write what each number does and does not show."
+        },
+        {
+          "id": "B6", "title": "Books by fake gurus: how to spot them",
+          "concept": "Books and courses that promise guaranteed returns, secret formulas or a single indicator that never fails.",
+          "how_it_works": "Warning signs: a promised return, a missing baseline, no count of trades, testimonials instead of data, and a price for the secret. Check the author's record only through data you can verify.",
+          "common_mistake": "Buying the book because the author's returns look impressive without a sample size or a baseline.",
+          "check_in_repo": "Spot the baseline quiz on the learning site, with headlines drawn from our own tables.",
+          "exercise": "Take one claim from a book or video. List the four things it is missing: the window, the sample size, the baseline and the cost."
+        },
+        {
+          "id": "B7", "title": "Your own result analysis: a trading journal",
+          "concept": "A journal of every trade or paper trade, recording the reason, the time, the outcome and whether the plan was followed.",
+          "how_it_works": "Summary measures: number of trades, win rate, average win and loss, expectancy (average result per trade), and maximum drawdown. A small number of trades cannot separate skill from luck, so show the count.",
+          "common_mistake": "Reading a streak of wins as a method. Ten trades is not enough.",
+          "check_in_repo": "The paper-trading log is for practice only; it is not a track record.",
+          "exercise": "Create a journal template with ten fields. Record five paper trades and compute expectancy and the sample-size warning."
+        }
+      ]
+    },
+    {
+      "id": "C", "title": "Mechanics: brokers, orders and positions",
+      "lessons": [
+        {
+          "id": "C1", "title": "Broker",
+          "concept": "A broker is a registered intermediary that gives you access to the exchange and holds your funds and shares.",
+          "how_it_works": "Check that a broker is registered with SEBI before opening an account. Fees, margin rules and platform reliability differ, and this page does not compare or recommend brokers.",
+          "common_mistake": "Trusting an unregistered 'tips' group that asks you to send money or share your login.",
+          "check_in_repo": "Not in the data. The site does not rank brokers.",
+          "exercise": "Find the SEBI registration check for one broker and write what it confirms."
+        },
+        {
+          "id": "C2", "title": "Order punching (and why it is fraud)",
+          "concept": "Order punching is entering a trade on someone else's account, or placing orders without the account holder's authority.",
+          "how_it_works": "It is unauthorised trading. It is illegal and can cause real losses to the account holder. Legitimate automated tools need the account holder's own broker authorisation and do not run on another person's account.",
+          "common_mistake": "Giving your login, OTP or trading PIN to anyone who offers to trade for you.",
+          "check_in_repo": "Not applicable. This page does not describe, plan or build order placement.",
+          "exercise": "List the three things you should never share with anyone offering to trade for you, and why."
+        },
+        {
+          "id": "C3", "title": "Buy and sell orders",
+          "concept": "A buy order asks to acquire shares; a sell order asks to dispose of them. Order types include market (fill at the best available price) and limit (fill only at your price or better).",
+          "how_it_works": "A market order fills quickly but the price can differ from the last quote, especially in thin stocks. A limit order can go unfilled.",
+          "common_mistake": "Treating the last traded price as the price you will get.",
+          "check_in_repo": "Gap sessions show how far the open can differ from the previous close.",
+          "exercise": "Explain in two sentences why a limit order might not fill in a fast move."
+        },
+        {
+          "id": "C4", "title": "Stop loss (mechanics only)",
+          "concept": "A stop loss is an instruction to close a position if the price reaches a set level. It limits the loss on that position.",
+          "how_it_works": "A stop order becomes a market order when triggered, so the fill can be worse than the stop price. A stop does not guarantee a maximum loss in a gap.",
+          "common_mistake": "Assuming a stop caps the loss exactly. Gaps can skip past the stop.",
+          "check_in_repo": "Gap sessions in the index history show opens beyond the prior close.",
+          "exercise": "Explain how a gap can make a stop fill below the stop price. This page does not suggest where to place any stop."
+        },
+        {
+          "id": "C5", "title": "Short selling",
+          "concept": "Selling shares you don't own, by borrowing them, in the expectation of buying back later at a lower price.",
+          "how_it_works": "A short position's loss is not capped in theory, because the price can keep rising. Shorts also pay borrowing costs and can be forced to close.",
+          "common_mistake": "Shorting because a stock 'looks high' without a defined exit or a loss limit.",
+          "check_in_repo": "Not measured here. Short-selling data is not in the repo.",
+          "exercise": "Compute the loss on a short if a stock rises from 100 to 150, and compare it with the loss on a long from 100 to 50."
+        },
+        {
+          "id": "C6", "title": "MIS and intraday square-off",
+          "concept": "MIS (margin intraday square-off) lets you use borrowed margin for a trade that must close the same day. The broker closes open MIS positions near the end of the session if you have not.",
+          "how_it_works": "MIS gives more buying power but carries a forced close and extra charges if you hold past the cut-off. Rules are set by the broker and exchange.",
+          "common_mistake": "Holding an MIS position overnight by accident and paying penalties or getting a forced close at a bad price.",
+          "check_in_repo": "Not in the data. Intraday history on the site is too short for an intraday test.",
+          "exercise": "Write what happens to an open MIS position if you don't close it before the cut-off."
+        },
+        {
+          "id": "C7", "title": "CNC (cash and carry) and delivery",
+          "concept": "CNC means buying and holding shares for delivery, paying the full price with no borrowed margin.",
+          "how_it_works": "The shares are credited to your demat account after settlement. Delivery percentage (the share of volume taken for delivery) is a descriptive measure of this kind of trading.",
+          "common_mistake": "Confusing CNC with leverage. It has no margin loan, but the price can still fall.",
+          "check_in_repo": "Delivery percentage in the bhavcopy file, for the dates it is available.",
+          "exercise": "Explain how CNC differs from MIS in one sentence, and say what each one exposes you to."
+        },
+        {
+          "id": "C8", "title": "Short-selling penalty and settlement penalties",
+          "concept": "Penalties apply when a short position is not covered in time, or when delivery obligations are not met on settlement.",
+          "how_it_works": "Penalties are set by the exchange and broker. They are added on top of the trade's own gain or loss.",
+          "common_mistake": "Assuming a late settlement costs nothing extra.",
+          "check_in_repo": "Not in the data.",
+          "exercise": "Find the penalty rule for one settlement failure in your broker's published terms, and summarise it."
+        }
+      ]
+    },
+    {
+      "id": "D", "title": "Market behaviour: panic, baskets and breadth",
+      "lessons": [
+        {
+          "id": "D1", "title": "Panic selling",
+          "concept": "A rapid sell-off in which many participants sell at once, often after bad news or a sharp drop.",
+          "how_it_works": "Measure it: the number of sessions with large falls, the volume, and the share of stocks falling together. Recovery times vary, and a past panic is only identified after the fact.",
+          "common_mistake": "Assuming a panic has finished because it is 'extreme'. Extreme falls have continued before.",
+          "check_in_repo": "Drawdown episodes in the index history: depth and sessions to recover.",
+          "exercise": "Find the three largest one-day falls in the index history, and list what the next 21 sessions did in each case."
+        },
+        {
+          "id": "D2", "title": "Basket buying",
+          "concept": "Buying a group of stocks together, such as an index or a sector basket, rather than one stock.",
+          "how_it_works": "A basket spreads single-stock risk but still moves with its sector. Its result is measured against the index it resembles.",
+          "common_mistake": "Calling a basket diversified when all its stocks come from one sector.",
+          "check_in_repo": "The sector and index data, where available.",
+          "exercise": "Pick a basket of five stocks from one sector and list the risk it does not remove."
+        },
+        {
+          "id": "D3", "title": "Blood bath",
+          "concept": "An informal term for a day or week when most stocks fall sharply together.",
+          "how_it_works": "Measure it by the share of stocks in the index that fell, and the size of the fall. A blood bath is a description of breadth, not a forecast of what follows.",
+          "common_mistake": "Treating the term as a signal to act, instead of measuring what followed similar days.",
+          "check_in_repo": "The index and VIX history, for measured bad days.",
+          "exercise": "Define a blood-bath day with a number (for example, more than 80% of stocks down), then count how many such days occurred in ten years."
+        },
+        {
+          "id": "D4", "title": "Advance-decline ratio",
+          "concept": "The number of advancing stocks divided by declining stocks on a day or in a period. It describes breadth: how many stocks moved up versus down.",
+          "how_it_works": "A ratio above 1 means more stocks rose than fell. Breadth can diverge from the index level: a few large stocks can lift the index while most fall.",
+          "common_mistake": "Reading a ratio on one day as a trend. Use a rolling average and a baseline.",
+          "check_in_repo": "Not yet computed on the site. It needs the full bhavcopy history.",
+          "exercise": "Compute the advance-decline ratio for one week of data, and say how it compares with a typical week."
+        },
+        {
+          "id": "D5", "title": "Index guidance and index weightage",
+          "concept": "An index's movement depends on each stock's weight, which is set by its market capitalisation within the index rules.",
+          "how_it_works": "A stock with a larger weight moves the index more. Index rules define the weights and the rebalancing dates.",
+          "common_mistake": "Thinking the index moves evenly with its stocks. A few large stocks can drive it.",
+          "check_in_repo": "The index membership file, once the dated changes are complete.",
+          "exercise": "Take five stocks with weights of 30%, 20%, 20%, 15% and 15%. Explain which stock moves the index most if each falls 5%."
+        },
+        {
+          "id": "D6", "title": "Types of trends",
+          "concept": "A trend is a sustained direction of prices. Common labels: uptrend, downtrend and sideways (range-bound). The definition is a rule, such as price above its 200-session average.",
+          "how_it_works": "Classify trends with a stated rule and count how long each lasted. The classification is only as good as its definition, and trends are identified after they have started.",
+          "common_mistake": "Calling a trend over or 'reversed' based on one session.",
+          "check_in_repo": "The 200-session average rule in the preset rule suite.",
+          "exercise": "Classify each year of index history as up, down or sideways using one stated rule, and count the years in each group."
+        },
+        {
+          "id": "D7", "title": "Price behaviour",
+          "concept": "How price moves in a day or a period: range, volatility, gaps, and how it closes relative to its open and high.",
+          "how_it_works": "Describe price with measurable fields: open, high, low and close, the range (high minus low) and the close's position within the range.",
+          "common_mistake": "Reading a single candle's shape as a prediction of the next candle.",
+          "check_in_repo": "Daily bars for Nifty 50, Bank Nifty and Sensex.",
+          "exercise": "Compute the average daily range of the index for the past year and compare it with the decade's average."
+        },
+        {
+          "id": "D8", "title": "Total performance",
+          "concept": "The full return of an investment or strategy, including dividends, costs, taxes and the time it was held.",
+          "how_it_works": "Use total return, not price return, and report costs and drawdown alongside it. Compare with the baseline (buy-and-hold, or cash).",
+          "common_mistake": "Comparing a strategy's price return with an index's total return, which overstates the strategy.",
+          "check_in_repo": "The preset rule suite reports total return, drawdown, time invested and the baseline together.",
+          "exercise": "Compute the total return and drawdown of buy-and-hold on the index for the past five years, and state the baseline you used."
+        }
+      ]
+    },
+    {
+      "id": "E", "title": "Goal: option stock list and reporting",
+      "lessons": [
+        {
+          "id": "E1", "title": "Option stock list",
+          "concept": "A list of stocks that have listed options, which a learner might study to understand how options behave on different underlyings.",
+          "how_it_works": "Options have their own rules: lot size, expiry, strike and premium. Studying a list is education; it does not say which contract to trade.",
+          "common_mistake": "Turning the list into a list of picks.",
+          "check_in_repo": "Option-chain and open-interest data, for descriptive measures.",
+          "exercise": "Pick one option-listed stock, and explain its lot size and expiry cycle in words."
+        },
+        {
+          "id": "E2", "title": "Report with SL, SR and indicators",
+          "concept": "A written report that lists a stock's stop-loss rule, support and resistance levels, and indicator readings.",
+          "how_it_works": "A report is useful when each item has a definition, a window and a baseline. Levels are labels for past price reactions and need a test before they mean anything.",
+          "common_mistake": "Writing a report whose levels were chosen after the price moved.",
+          "check_in_repo": "The rule-suite template for testing any level or indicator rule with its baselines.",
+          "exercise": "Write a one-page template with four sections: definition, window, baseline, and result. Fill it in for one indicator."
+        }
+      ]
+    }
+  ],
+  "rules_for_every_lesson": [
+    "Show a baseline next to every rate.",
+    "Show the sample size and the window.",
+    "Report negative results in full.",
+    "No direction calls, targets or stop levels.",
+    "Numerology, astrology and similar claims are taught as claims to test, not as evidence."
+  ]
+}

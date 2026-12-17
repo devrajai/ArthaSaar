@@ -727,6 +727,7 @@ const SECTIONS = [
   // matched' for the one feature the site is named after in conversation. SECTIONS feeds the
   // search index, and a page absent from SECTIONS is invisible to search no matter how it works.
   ['Vidhi AI', 'vidhi', 'Today'], ['Write a rule', 'rulelab', 'Proof & tools'],
+  ['My First Trade', 'learnmft', 'Help & trust'],
   ['Overview', 'overview', 'Today'],
   ['Channel claims', 'chclaims', 'Today'],
   ['Market', 'market', 'Today'], ['Screener', 'stocks', 'Today'], ['F&O', 'fno', 'Today'],
@@ -6553,6 +6554,99 @@ x;
     return box;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // MY FIRST TRADE - 32 LESSONS FROM THE STUDY NOTEBOOK, EACH ONE FALSIFIABLE.
+  //
+  // The notebook lists topics; this renders them as lessons a learner can work through. Every lesson
+  // carries a worked example with real numbers where this repo has them, and the test that would
+  // prove it wrong. A lesson that cannot be falsified is a belief, and the card says so.
+  // ---------------------------------------------------------------------------------------------
+  let MFT = null;
+
+  async function loadMft(){
+    if (!MFT) { try { MFT = await J('learn_mft.json'); } catch (_) { MFT = { sections: [] }; } }
+    return MFT;
+  }
+
+  function lessonBlock(l){
+    const d = document.createElement('details');
+    d.style.cssText = 'margin-bottom:8px;border-radius:11px;padding:0;'
+      + 'background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.16)';
+
+    const s = document.createElement('summary');
+    s.style.cssText = 'cursor:pointer;padding:11px 13px;font-size:12.5px;font-weight:600;'
+      + 'list-style:none;display:flex;gap:8px;align-items:baseline';
+    s.innerHTML = '<span style="font-size:10px;color:#38bdf8;font-weight:700;min-width:22px">'
+      + esc(l.id) + '</span><span>' + esc(l.title) + '</span>';
+    d.append(s);
+
+    const body = document.createElement('div');
+    body.style.cssText = 'padding:0 13px 13px;font-size:12px;line-height:1.9;color:var(--dim)';
+
+    const add = (label, text, colour) => {
+      if (!text) return;
+      const b = document.createElement('div');
+      b.style.cssText = 'margin-bottom:9px' + (colour ? ';padding:8px 10px;border-radius:9px;'
+        + 'background:' + colour.bg + ';border:1px solid ' + colour.bd : '');
+      b.innerHTML = '<b style="color:' + (colour ? colour.fg : 'var(--ink)') + ';font-size:11px;'
+        + 'letter-spacing:.04em;text-transform:uppercase">' + label + '</b><br>' + esc(text);
+      body.append(b);
+    };
+
+    add('Concept', l.concept);
+    add('How it works', l.how_it_works);
+    add('Why it matters', l.why_it_matters);
+    add('Worked example', l.worked_example,
+        { bg: 'rgba(56,189,248,.07)', bd: 'rgba(56,189,248,.22)', fg: '#38bdf8' });
+    add('Common mistake', l.common_mistake,
+        { bg: 'rgba(248,113,113,.06)', bd: 'rgba(248,113,113,.2)', fg: '#f87171' });
+    add('What would prove this wrong', l.what_would_prove_it_wrong,
+        { bg: 'rgba(52,211,153,.06)', bd: 'rgba(52,211,153,.2)', fg: '#34d399' });
+    add('Exercise', l.exercise);
+
+    if (l.ask_this) {
+      const q = document.createElement('div');
+      q.style.cssText = 'margin-top:8px;padding:9px 10px;border-radius:9px;'
+        + 'background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2)';
+      q.innerHTML = '<b style="color:#fbbf24;font-size:11px;letter-spacing:.04em;'
+        + 'text-transform:uppercase">Ask this of any claim</b><br>'
+        + l.ask_this.map(x => '\u00b7 ' + esc(x)).join('<br>');
+      body.append(q);
+    }
+
+    d.append(body);
+    return d;
+  }
+
+  async function renderLearnMft(main){
+    const d = await loadMft();
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
+    head.textContent = 'My First Trade';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:12px';
+    sub.innerHTML = num(d.enriched || 0) + ' lessons from the study notebook, across '
+      + (d.sections || []).length + ' sections. Each carries a worked example and the test that would '
+      + 'prove it wrong \u2014 a lesson that cannot be falsified is a belief, and this module says so. '
+      + 'Nothing here says what to buy, sell or hold.';
+    box.append(sub);
+
+    (d.sections || []).forEach(sec => {
+      const sh = document.createElement('div');
+      sh.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
+        + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 8px';
+      sh.textContent = sec.id + ' \u00b7 ' + sec.title;
+      box.append(sh);
+      (sec.lessons || []).forEach(l => box.append(lessonBlock(l)));
+    });
+    return box;
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -11144,6 +11238,7 @@ async function route(){
        placeholder:'Search coins…'});
     }
     else if (id === 'rulelab') { main.append(await renderRuleLab(main)); }
+    else if (id === 'learnmft') { main.append(await renderLearnMft(main)); }
     else if (id === 'charts') {
       const _k = (location.hash.split('?')[1] || 'stocks').replace('kind=', '');
       main.append(await renderCharts(main, _k));

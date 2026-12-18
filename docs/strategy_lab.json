@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T18:18:15Z",
+ "updated": "2026-12-17T22:35:11Z",
  "history_from": "2016-12-19",
  "history_to": "2026-12-17",
  "tests": [
@@ -43,7 +43,7 @@
    "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
    "needs": "live bid and ask on four legs of one strike pair, captured at one instant",
    "testable": true,
-   "result": "15 strike pairs priced; median return 112% for the holding period, best 1,090%",
+   "result": "13 strike pairs priced; median return 59% for the holding period, best 3,900%",
    "comparison": "the repo rate is about 6.5% a year; a real box sits near it",
    "verdict": "the data cannot price it",
    "detail": "These figures are impossible, and that is the finding. A box needs four prices from the same moment; this repo stores one last-traded price per contract per day, and deep strikes trade under a rupee. The video's own first step is 'take the bid and ask', which is exactly what is missing."
@@ -61,10 +61,10 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "66,927 nights, 63.0% gapped up, median +0.302%, mean +0.499%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.132% on the median",
-   "verdict": "survives costs",
-   "detail": "The mean is 1.65 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
+   "result": "73,895 nights, 60.8% gapped up, median +0.226%, mean +0.444%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.056% on the median",
+   "verdict": "the costs take the edge",
+   "detail": "The mean is 1.97 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },
   {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",

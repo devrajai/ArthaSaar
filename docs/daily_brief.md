@@ -4,20 +4,20 @@ Data: 2026-12-17
 
 ## Market
 
-- **2,826** stocks scan hue
-- **1,212** 200-day average ke upar (42.9%)
-- **73** mein dono signals on
-- 20-day volatility ka average **153.0%**
+- **2,824** stocks scan hue
+- **1,210** 200-day average ke upar (42.8%)
+- **70** mein dono signals on
+- 20-day volatility ka average **46.6%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
+| LIQUIDADD | 1,159.83 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,135.68 | +0.0% | 100 | +1.9% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
-| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
-| TATASTLLP | 829.95 | +0.5% | 100 | +17.1% | -64% |
-| DSKULKARNI | 55.05 | +2.0% | 100 | +183.0% | -87% |
+| CHOICEIN | 789.85 | +1.5% | 100 | +8.0% | -56% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -42,7 +42,7 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 - Brokerage houses Anand Rathi, Centrum, others bullish on Shalimar Paints _(ET Markets)_
 - Aavishkaar India Micro Venture Capital Fund settles Sebi case; pays Rs 10.87 lakh _(ET Markets)_
 - Why US stocks are rising: Nasdaq, S&amp;P surge over 2% as chip stocks extend rally _(ET Markets)_
-- US Stock Market Live: Brent crude oil price climbs 3% to $89 as Iran attacks on ships threaten supplies _(ET Markets)_
+- US Stock Market Highlights: Nasdaq rockets 4%, S&amp;P 3% as tech leads market rebound _(ET Markets)_
 - India-EU FTA: Key concessions, safeguards &amp; opportunities for India from the ‘mother of all trade deals’ _(ET Markets)_
 - How the Government of India’s top 10 stock holdings performed in 2026 so far _(ET Markets)_
 - India-EU Trade Deal: 50+ Stocks That Could Win Big _(ET Markets)_

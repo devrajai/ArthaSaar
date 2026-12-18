@@ -189,6 +189,24 @@ jobs:
       # the gate refused to continue one step before the fix. That is what has been happening since
       # 14 December: the candles archives are current and the per-symbol folder is not, so every run
       # died at 5c and nothing downstream ran.
+      # THE BHAVCOPY FETCH RUNS HERE, NOT AT THE END. It used to sit at step 9t - eight hundred
+      # lines below the freshness gate that checks the archive it updates - so the gate was judging
+      # data the fetch had not touched yet, and the run died at 5d on every morning cron. That is the
+      # third time this pipeline has had a gate before its own fix: the sync ran below the gate in
+      # December, and now the fetch did. A step that feeds a check has to run before it.
+      # AND THEN IT HAS TO REACH THE ARCHIVE. The fetch alone was not enough: alerts and the rule
+      # library read data/stock_history and moved to 17 December, while recap and home_facts read
+      # data/candles/daily.parquet and stayed on 16 - so "Today in one line" was a session behind the
+      # data that already existed. The fetched file now merges in before anything reads the archive.
+      - name: "9t. Bhavcopy, two NSE endpoints"
+        continue-on-error: true
+        run: |
+          python scripts/nse_bhavcopy.py --date "$(date -u +%Y-%m-%d)" --out data/candles/today.parquet || echo "bhavcopy fetch failed on both endpoints"
+          if [ -f data/candles/today.parquet ]; then
+            python scripts/merge_bhavcopy_archive.py --new data/candles/today.parquet --archive data/candles/daily.parquet || echo "archive merge failed"
+          fi
+
+
       - name: "5c. Sync the per-symbol archive from the fresh candles"
         continue-on-error: true
         run: python scripts/sync_stock_history.py --source data/candles/daily.parquet --out data/stock_history
@@ -986,6 +1004,13 @@ jobs:
         continue-on-error: true
         run: python scripts/check_pipeline_coverage.py --docs docs || echo "coverage check failed"
 
+      # THE ORDERING GUARD. Three times this pipeline has run a step before the step that feeds it,
+      # in three different shapes. YAML cannot express "this step's input is that step's output", so
+      # the dependency has to be declared and checked.
+      - name: "9z8. Step order"
+        continue-on-error: true
+        run: python scripts/check_step_order.py --pipeline .github/workflows/pipeline.yml || echo "step order check failed"
+
       - name: "9z9. Data manifest"
         continue-on-error: true
         run: python scripts/build_manifest.py --docs docs --out docs/data_manifest.json || echo "manifest failed"
@@ -1007,18 +1032,6 @@ jobs:
         run: |
           python scripts/build_graveyard.py --grid docs/strategy_grid.json --out docs/graveyard.json || echo "graveyard failed"
           python scripts/build_delisted.py --out docs/delisted.json || echo "delisted failed"
-
-      # AND THEN IT HAS TO REACH THE ARCHIVE. The fetch alone was not enough: alerts and the rule
-      # library read data/stock_history and moved to 17 December, while recap and home_facts read
-      # data/candles/daily.parquet and stayed on 16 - so "Today in one line" was a session behind the
-      # data that already existed. The fetched file now merges in before anything reads the archive.
-      - name: "9t. Bhavcopy, two NSE endpoints"
-        continue-on-error: true
-        run: |
-          python scripts/nse_bhavcopy.py --date "$(date -u +%Y-%m-%d)" --out data/candles/today.parquet || echo "bhavcopy fetch failed on both endpoints"
-          if [ -f data/candles/today.parquet ]; then
-            python scripts/merge_bhavcopy_archive.py --new data/candles/today.parquet --archive data/candles/daily.parquet || echo "archive merge failed"
-          fi
 
       - name: "9u. Learn module"
         continue-on-error: true

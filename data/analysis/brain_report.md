@@ -1,6 +1,6 @@
 # YouTube Brain - market-channel digest
 
-Generated 2026-12-17T21:40:38Z  |  11 channels, 905 videos, window 2026-05-15 to 2026-12-17.
+Generated 2026-12-18T01:07:52Z  |  11 channels, 905 videos, window 2026-05-15 to 2026-12-17.
 
 **Total views across the window:** 16,588,096  |  **net bull-bear keyword score:** 463
 

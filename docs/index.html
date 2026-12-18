@@ -6931,6 +6931,49 @@ x;
     return box;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // A TOKEN OF APPRECIATION, THROTTLED.
+  //
+  // After a real answer about IPOs, equity, funds or salary planning, Vidhi adds one short line
+  // acknowledging that the reader bothered to ask. It is never a substitute for the answer, never
+  // names an instrument or an amount, and never implies anyone should invest.
+  //
+  // Throttled to once per session and never twice in a row, because the fastest way to make an
+  // encouragement worthless is to repeat it.
+  // ---------------------------------------------------------------------------------------------
+  let APPREC = null, APPREC_SHOWN = 0, APPREC_LAST = -1;
+
+  async function loadApprec(){
+    if (!APPREC) { try { APPREC = await J('vidhi_appreciation.json'); } catch (_) { APPREC = { lines: [] }; } }
+    return APPREC;
+  }
+
+  const APPREC_TOPICS = /\b(ipo|equity|stock|share|mutual\s*fund|\bmf\b|sip|salary|invest|portfolio|etf|fund)\b/i;
+  const APPREC_REFUSE = /\b(buy|sell|should i|kharidu|bechu|target|tip)\b/i;
+
+  async function appreciationLine(q){
+    if (!APPREC_TOPICS.test(q)) return null;
+    if (APPREC_REFUSE.test(q)) return null;      // never encourage a transaction question
+    const a = await loadApprec();
+    const lines = a.lines || [];
+    if (!lines.length) return null;
+    if (APPREC_SHOWN >= 1) return null;          // once per session
+    let i = Math.floor(Math.random() * lines.length);
+    if (i === APPREC_LAST) i = (i + 1) % lines.length;
+    APPREC_LAST = i; APPREC_SHOWN += 1;
+    return lines[i];
+  }
+
+  function appreciationNode(text){
+    const d = document.createElement('div');
+    d.style.cssText = 'margin-top:12px;padding:9px 12px;border-radius:10px;font-size:11.5px;'
+      + 'line-height:1.85;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.22);'
+      + 'color:var(--dim)';
+    d.textContent = text;
+    return d;
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -11210,6 +11253,7 @@ applyLevel();
         src.textContent = gA.src;
         w.append(src);
         if (gA.follow) w.append(followUps(gA.follow));
+        try { const _ap = await appreciationLine(q); if (_ap) w.append(appreciationNode(_ap)); } catch (_) {}
         logAsk(q, 'strategy_grid');
         return;
       }

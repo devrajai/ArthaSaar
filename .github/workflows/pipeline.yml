@@ -951,6 +951,12 @@ jobs:
       # the repo, so neither adds a source - they add a view.
       # THE 45-NAME LIST. Every one marked testable or not, with the reason - because a strategy that
       # needs an options chain this repo does not hold should say so rather than carry a number.
+      # THREE PRE-REGISTERED RULES. Parameters are printed beside each result and were fixed before
+      # the run, so a rule cannot be tuned to the data it is measured on.
+      - name: "9q. Pre-registered rules"
+        continue-on-error: true
+        run: python scripts/backtest_prereg.py --macro data/macro --out docs/prereg_results.json || echo "prereg failed"
+
       - name: "9r. The 45 strategies"
         continue-on-error: true
         run: python scripts/backtest_strategy_list.py --list data/arthasaar_all_45_strategies_master.csv --out docs/strategy_list_results.json || echo "strategy list failed"

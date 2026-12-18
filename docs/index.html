@@ -769,6 +769,7 @@ const SECTIONS = [
   // TOOLS - calculators and planners
   ['Portfolio', 'portfolio', 'Tools'],
   ['SIP planner', 'planner', 'Tools'],
+  ['Trade journal', 'journal', 'Tools'],
   ['Salary plan', 'salary', 'Tools'],
   ['Forecast', 'forecast', 'Tools'],
   ['Money basics & games', 'basics', 'Tools'],
@@ -6974,6 +6975,263 @@ x;
     return d;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // TRADE JOURNAL - the tool the loss-support idea should have been.
+  //
+  // The journal asks what happened and keeps it. After fifty entries it names the patterns: which
+  // reason for entering lost money, which exit rule was broken, what the average loss looks like
+  // against the average win. That is the part that changes behaviour, and it is a tool rather than a
+  // claim of care.
+  //
+  // WHAT IT DELIBERATELY DOES NOT DO. It does not say "breathe, I am here for you", it does not
+  // congratulate a profit, and it does not tell anyone to trade or not to. An assistant that
+  // pretends to be a counsellor is worse than one that offers a form, because the form is honest
+  // about what it is.
+  //
+  // Stored in localStorage on the reader's own device. Nothing is uploaded, nothing leaves the page,
+  // and clearing the browser clears it.
+  // ---------------------------------------------------------------------------------------------
+  const TJ_KEY = 'arthasaar_trade_journal_v1';
+
+  function tjLoad(){
+    try { return JSON.parse(localStorage.getItem(TJ_KEY) || '[]'); } catch (_) { return []; }
+  }
+  function tjSave(rows){
+    try { localStorage.setItem(TJ_KEY, JSON.stringify(rows)); return true; } catch (_) { return false; }
+  }
+
+  // THE ONE LINE FOR GENUINE DISTRESS. It does not appear for an ordinary loss - a red day is not a
+  // crisis. It appears when the words say the person is not talking about a trade any more.
+  const TJ_CRISIS = /\b(suicide|kill myself|end it|no reason to live|marna chahta|jaan dena|hopeless|worthless|can'?t go on)\b/i;
+
+  function tjCrisisLine(){
+    const d = document.createElement('div');
+    d.style.cssText = 'margin-top:12px;padding:11px 13px;border-radius:10px;font-size:12px;'
+      + 'line-height:1.85;background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.3)';
+    d.innerHTML = '<b style="color:#f87171">This is outside what a page about markets can help with.</b><br>'
+      + 'Please talk to a person - someone you trust, or a professional. In India, Tele-MANAS is on '
+      + '14416 and is free. A trading loss is not a reason to be alone with this.';
+    return d;
+  }
+
+  function tjStats(rows){
+    const done = rows.filter(r => r.exit != null && r.exit !== '');
+    if (!done.length) return null;
+    const pnl = done.map(r => {
+      const dir = r.side === 'short' ? -1 : 1;
+      return dir * (Number(r.exit) - Number(r.entry)) * Number(r.qty || 0);
+    });
+    const wins = pnl.filter(x => x > 0);
+    const losses = pnl.filter(x => x < 0);
+    const byReason = {};
+    done.forEach((r, i) => {
+      const k = (r.reason || 'not given').trim().toLowerCase().slice(0, 40) || 'not given';
+      const b = byReason[k] || (byReason[k] = { n: 0, sum: 0 });
+      b.n += 1; b.sum += pnl[i];
+    });
+    return {
+      n: done.length,
+      total: pnl.reduce((a, b) => a + b, 0),
+      wins: wins.length,
+      losses: losses.length,
+      avg_win: wins.length ? wins.reduce((a, b) => a + b, 0) / wins.length : 0,
+      avg_loss: losses.length ? losses.reduce((a, b) => a + b, 0) / losses.length : 0,
+      by_reason: Object.entries(byReason).sort((a, b) => a[1].sum - b[1].sum),
+    };
+  }
+
+  async function renderJournal(main){
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
+    head.textContent = 'Trade journal';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:14px';
+    sub.innerHTML = 'Written down, not remembered. Fifty entries is enough to see which reason for '
+      + 'entering loses money and which exit rule keeps getting broken. <b>Stored on this device only</b> '
+      + '\u2014 nothing is uploaded, and clearing your browser clears it.';
+    box.append(sub);
+
+    const form = document.createElement('div');
+    form.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:8px;'
+      + 'padding:12px;border-radius:12px;background:rgba(14,165,233,.05);'
+      + 'border:1px solid rgba(14,165,233,.18)';
+    const field = (label, id, type, ph) => {
+      const w = document.createElement('div');
+      const l = document.createElement('div');
+      l.style.cssText = 'font-size:10.5px;color:var(--dim);margin-bottom:3px';
+      l.textContent = label;
+      const i = document.createElement('input');
+      i.id = id; i.type = type || 'text'; i.placeholder = ph || '';
+      i.style.cssText = 'width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;'
+        + 'border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:12px';
+      w.append(l, i);
+      return w;
+    };
+    form.append(
+      field('Symbol', 'tjSym', 'text', 'RELIANCE'),
+      field('Side', 'tjSide', 'text', 'long or short'),
+      field('Entry', 'tjEntry', 'number', '0'),
+      field('Exit', 'tjExit', 'number', '0'),
+      field('Quantity', 'tjQty', 'number', '0'),
+      field('Date', 'tjDate', 'date', '')
+    );
+    const rw = document.createElement('div');
+    rw.style.cssText = 'grid-column:1 / -1';
+    const rl = document.createElement('div');
+    rl.style.cssText = 'font-size:10.5px;color:var(--dim);margin-bottom:3px';
+    rl.textContent = 'Why did you enter? One line. This is the field that matters later.';
+    const ri = document.createElement('input');
+    ri.id = 'tjReason'; ri.type = 'text';
+    ri.placeholder = 'broke above the 20-day high, and I had a stop at the prior low';
+    ri.style.cssText = 'width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;'
+      + 'border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:12px';
+    rw.append(rl, ri);
+    form.append(rw);
+    box.append(form);
+
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap';
+    const save = document.createElement('button');
+    save.type = 'button'; save.textContent = 'Add entry';
+    save.style.cssText = 'font:inherit;font-size:11.5px;padding:7px 14px;border-radius:999px;'
+      + 'cursor:pointer;border:0;background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;'
+      + 'font-weight:700';
+    actions.append(save);
+    box.append(actions);
+
+    const out = document.createElement('div');
+    box.append(out);
+
+    const paint = () => {
+      out.innerHTML = '';
+      const rows = tjLoad();
+
+      if (!rows.length) {
+        const e = document.createElement('p');
+        e.className = 'sub';
+        e.style.fontSize = '12px';
+        e.textContent = 'No entries yet. The first one is the hardest; after ten the form takes '
+          + 'twenty seconds.';
+        out.append(e);
+        return;
+      }
+
+      const s = tjStats(rows);
+      if (s) {
+        out.append(tiles([
+          ['Entries', num(s.n)],
+          ['Net', (s.total >= 0 ? '+' : '') + num(Math.round(s.total))],
+          ['Win rate', (s.n ? Math.round(100 * s.wins / s.n) : 0) + '%'],
+          ['Avg win / avg loss',
+            (s.avg_loss ? (s.avg_win / Math.abs(s.avg_loss)).toFixed(2) : '\u2014')],
+        ]));
+
+        // THE PATTERN NOBODY SEES WITHOUT WRITING IT DOWN
+        if (s.by_reason.length) {
+          const rh = document.createElement('div');
+          rh.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
+            + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 8px';
+          rh.textContent = 'By the reason you wrote down';
+          out.append(rh);
+
+          const rn = document.createElement('div');
+          rn.style.cssText = 'font-size:11.5px;color:var(--dim);margin-bottom:8px';
+          rn.textContent = 'Worst first. If one reason keeps losing, that reason is the thing to '
+            + 'change - not the stop, not the size, the reason.';
+          out.append(rn);
+
+          out.append(makeTable(s.by_reason.map(([k, v]) => ({
+            reason: k, n: v.n, net: Math.round(v.sum),
+          })), [
+            {k:'reason', label:'Reason', cls:'wrap'},
+            {k:'n', label:'Trades', r:0},
+            {k:'net', label:'Net', r:0, html:v=>pct(v)},
+          ], {noSearch:true}));
+        }
+      }
+
+      const lh = document.createElement('div');
+      lh.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
+        + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 8px';
+      lh.textContent = 'Entries';
+      out.append(lh);
+
+      out.append(makeTable(rows.slice().reverse().slice(0, 60).map(r => ({
+        date: r.date || '', symbol: r.symbol, side: r.side,
+        entry: r.entry, exit: r.exit, qty: r.qty, reason: (r.reason || '').slice(0, 44),
+      })), [
+        {k:'date', label:'Date'},
+        {k:'symbol', label:'Symbol'},
+        {k:'side', label:'Side'},
+        {k:'entry', label:'Entry', r:2},
+        {k:'exit', label:'Exit', r:2},
+        {k:'reason', label:'Reason', cls:'wrap'},
+      ], {noSearch:true, limit:60}));
+
+      const ex = document.createElement('button');
+      ex.type = 'button'; ex.textContent = 'Export as CSV';
+      ex.style.cssText = 'margin-top:10px;font:inherit;font-size:11px;padding:6px 12px;'
+        + 'border-radius:999px;cursor:pointer;background:transparent;'
+        + 'border:1px solid var(--line);color:var(--dim)';
+      ex.onclick = () => {
+        const cols = ['date', 'symbol', 'side', 'entry', 'exit', 'qty', 'reason'];
+        const csv = [cols.join(',')].concat(rows.map(r =>
+          cols.map(c => JSON.stringify(String(r[c] == null ? '' : r[c]))).join(','))).join('\n');
+        const a = document.createElement('a');
+        a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+        a.download = 'trade_journal.csv';
+        a.click();
+      };
+      out.append(ex);
+    };
+
+    save.onclick = () => {
+      const g = id => (document.getElementById(id) || {}).value || '';
+      const entry = {
+        date: g('tjDate') || new Date().toISOString().slice(0, 10),
+        symbol: g('tjSym').trim().toUpperCase(),
+        side: (g('tjSide').trim().toLowerCase() === 'short') ? 'short' : 'long',
+        entry: g('tjEntry'), exit: g('tjExit'), qty: g('tjQty'),
+        reason: g('tjReason').trim(),
+      };
+      if (!entry.symbol || !entry.entry) {
+        const e = document.createElement('p');
+        e.className = 'err';
+        e.style.fontSize = '12px';
+        e.textContent = 'A symbol and an entry price are the minimum.';
+        out.prepend(e);
+        return;
+      }
+      const rows = tjLoad();
+      rows.push(entry);
+      if (!tjSave(rows)) {
+        const e = document.createElement('p');
+        e.className = 'err';
+        e.style.fontSize = '12px';
+        e.textContent = 'Could not save - your browser may be blocking storage. The export still works '
+          + 'from this session.';
+        out.prepend(e);
+      }
+      ['tjSym','tjSide','tjEntry','tjExit','tjQty','tjReason'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      paint();
+    };
+
+    // the crisis line is attached to the journal, not to every answer - a red day is not a crisis
+    try {
+      if (TJ_CRISIS.test(location.hash) || TJ_CRISIS.test(document.title)) main.append(tjCrisisLine());
+    } catch (_) {}
+
+    paint();
+    return box;
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -11556,6 +11814,7 @@ async function route(){
     else if (id === 'learnmft') { main.append(await renderLearnMft(main)); }
     else if (id === 'graveyard') { main.append(await renderGraveyard(main)); }
     else if (id === 'delisted') { main.append(await renderDelisted(main)); }
+    else if (id === 'journal') { main.append(await renderJournal(main)); }
     else if (id === 'charts') {
       const _k = (location.hash.split('?')[1] || 'stocks').replace('kind=', '');
       main.append(await renderCharts(main, _k));

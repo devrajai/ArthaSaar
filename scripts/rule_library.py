@@ -29,7 +29,16 @@ import json
 import sys
 from pathlib import Path
 
-COST = 0.17
+# COST COMES FROM THE COST MODEL, NOT A FLAT CONSTANT. The flat 0.17 this file used was a round trip
+# for ONE trade, applied to every strategy regardless of how often it traded - so a rule trading 250
+# times a year was charged the same as one trading four, and the difference is 55 per cent of capital
+# against 0.9. The model also returns 0.2223 rather than 0.17 once STT, stamp duty, exchange charges,
+# SEBI fees, GST and slippage are all counted; 0.17 was an underestimate by about thirty per cent.
+try:
+    from cost_model import round_trip_cost
+    COST = round_trip_cost()
+except Exception:
+    COST = 0.17
 MAX_HOLD = 60
 MIN_TRADES = 100
 

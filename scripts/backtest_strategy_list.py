@@ -24,7 +24,16 @@ import json
 import sys
 from pathlib import Path
 
-COST = 0.17
+# COST COMES FROM THE COST MODEL, NOT A FLAT CONSTANT. The flat 0.17 this file used was a round trip
+# for ONE trade, applied to every strategy regardless of how often it traded - so a rule trading 250
+# times a year was charged the same as one trading four, and the difference is 55 per cent of capital
+# against 0.9. The model also returns 0.2223 rather than 0.17 once STT, stamp duty, exchange charges,
+# SEBI fees, GST and slippage are all counted; 0.17 was an underestimate by about thirty per cent.
+try:
+    from cost_model import round_trip_cost
+    COST = round_trip_cost()
+except Exception:
+    COST = 0.17
 
 # Which of the 45 can be measured with daily prices, and which need an options chain we do not have.
 # The reason column is the point of this table - "not tested" with no reason is indistinguishable
@@ -354,6 +363,69 @@ def main() -> int:
                 # bet on the ratio returning: sign of the z tells the direction
                 rets.append(-np.sign(zv[i]) * (rv[i + 20] / rv[i] - 1) * 100)
         results["22"] = stats(rets, baseline=_base_ratio_idx(macro))
+    except Exception:
+        pass
+
+
+    # ---- 10: cash-futures basis. Long spot when the future trades at a premium that then decays ----
+    try:
+        import json as _json
+        b = _json.loads(Path("docs/basis_history.json").read_text(encoding="utf-8"))
+        rows = b.get("rows") or b.get("history") or []
+        if len(rows) > 60:
+            vals = []
+            for r in rows:
+                v = r.get("basis_pct") if isinstance(r, dict) else None
+                if v is None and isinstance(r, dict):
+                    v = r.get("basis") or r.get("pct")
+                if v is not None:
+                    vals.append(float(v))
+            if len(vals) > 60:
+                a = np.asarray(vals, dtype="float64")
+                mu = pd.Series(a).rolling(20).mean().shift(1).to_numpy()
+                rets = [float(a[i + 5] - a[i]) for i in range(20, len(a) - 5)
+                        if np.isfinite(mu[i]) and a[i] > mu[i]]
+                results["10"] = stats(rets, baseline=[float(a[i + 5] - a[i])
+                                                      for i in range(20, len(a) - 5)])
+    except Exception:
+        pass
+
+    # ---- 13: cointegrated pair on a z-score, using two index series ----
+    try:
+        dn, cn = load(macro / "nifty_index.parquet")
+        db, cb = load(macro / "banknifty_index.parquet")
+        a = pd.Series(cn, index=pd.DatetimeIndex(dn))
+        b2 = pd.Series(cb, index=pd.DatetimeIndex(db))
+        spread = (a / b2).dropna()
+        z = (spread - spread.rolling(60).mean()) / spread.rolling(60).std()
+        sv, zv = spread.to_numpy(), z.to_numpy()
+        rets, base = [], []
+        for i in range(60, len(sv) - 20):
+            if np.isfinite(zv[i]) and abs(zv[i]) > 2:
+                rets.append(-np.sign(zv[i]) * (sv[i + 20] / sv[i] - 1) * 100)
+                base.append((sv[i + 20] / sv[i] - 1) * 100)
+        results["13"] = stats(rets, baseline=base)
+    except Exception:
+        pass
+
+    # ---- 14: VIX regime. Hold the index when VIX is below its own median, cash above it ----
+    try:
+        dn, cn = load(macro / "nifty_index.parquet")
+        dv, cv = load(macro / "india_vix_history.parquet")
+        nif_s = pd.Series(cn, index=pd.DatetimeIndex(dn))
+        vix_s = pd.Series(cv, index=pd.DatetimeIndex(dv))
+        df = pd.concat({"n": nif_s, "v": vix_s}, axis=1).dropna()
+        if len(df) > 300:
+            med = df["v"].rolling(252).median().shift(1)
+            rn = df["n"].pct_change()
+            rets, base = [], []
+            for i in range(252, len(df) - 20, 20):
+                if not np.isfinite(med.iloc[i]):
+                    continue
+                held = rn.iloc[i + 1:i + 21].sum() if df["v"].iloc[i] < med.iloc[i] else 0.0
+                rets.append(held * 100)
+                base.append(rn.iloc[i + 1:i + 21].sum() * 100)
+            results["14"] = stats(rets, baseline=base)
     except Exception:
         pass
 

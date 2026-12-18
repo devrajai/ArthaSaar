@@ -1,73 +1,147 @@
 #!/usr/bin/env python3
-"""Checksum manifest: a SHA-256 for every published data file.
-
-WHY THIS EXISTS
-Anyone can fork this repository. Once they do, their copy drifts - a nightly run rewrites
-files, a rebuild changes a number, a stray edit lands. Without a hash there is no way to say
-"my copy matches yours" without reading every file.
-
-This publishes, for each file, its SHA-256, its size and its last-modified time. A fork can
-run the same script and diff the result: identical hashes mean identical data, and a differing
-hash points at the exact file that diverged.
-
-It is also the cheapest honesty feature on the site. Every number on the page traces to a file;
-this says what that file actually was.
 """
-import hashlib, json, os, sys
-from datetime import datetime, timezone
+build_manifest.py - har published file ka session date, ek jagah.
 
-DOCS = "docs"
-OUT = os.path.join(DOCS, "manifest.json")
+KYUN. Do bugs is hafte isi wajah se aaye: pipeline ke do hisse alag files padh rahe the.
+
+  1. Freshness gate data/stock_history dekhta tha, aur usse sync karne wala step gate ke NEECHE tha
+  2. Bhavcopy data/candles/today.parquet mein likhta tha, aur recap data/candles/daily.parquet padhta tha
+
+Dono mein ek hissa aage tha aur doosra peeche, aur kisi ko pata nahi chala. 196 steps hain, 50
+workflows, aur har ek apni file padhta hai - teesri baar hoga.
+
+YEH KYA KARTA HAI. Har docs/*.json kholta hai, usme se session date nikaalta hai (kai field naam
+hain), aur sabko ek manifest mein likhta hai. Phir batata hai kaunse files baaki se peeche hain.
+
+FAIL KAB. --strict ke saath, agar koi file max_lag se zyada peeche ho to exit code 1. Pipeline usse
+loudly fail kar sakti hai instead of publishing a page where half the cards are from different days.
+
+Usage
+-----
+  python build_manifest.py --docs docs --out docs/data_manifest.json
+  python build_manifest.py --strict --max-lag 3
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from datetime import date, datetime
+from pathlib import Path
+
+# The field names different builders happened to use for "which session is this".
+DATE_KEYS = ("as_of", "asof", "session", "updated", "generated", "date", "market_date",
+             "latest_date", "data_asof", "last_session", "checked_at")
+
+# A file whose newest value is older than the newest file overall by more than this is behind.
+DEFAULT_LAG = 3
 
 
-def sha256(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def _as_date(v):
+    if v is None:
+        return None
+    s = str(v)[:10]
+    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d-%b-%Y", "%Y/%m/%d"):
+        try:
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            continue
+    return None
 
 
-def main():
-    if not os.path.isdir(DOCS):
-        print("no docs/")
+def _find_date(obj, depth=0):
+    """Look for a session date near the top of the document, not anywhere in it."""
+    if depth > 2 or not isinstance(obj, dict):
+        return None
+    for k in DATE_KEYS:
+        if k in obj:
+            d = _as_date(obj[k])
+            if d:
+                return d
+    # one level in, for files that wrap their payload
+    for v in obj.values():
+        if isinstance(v, dict):
+            d = _find_date(v, depth + 1)
+            if d:
+                return d
+    return None
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="One manifest of what session every published file covers.")
+    ap.add_argument("--docs", default="docs")
+    ap.add_argument("--out", default="docs/data_manifest.json")
+    ap.add_argument("--max-lag", type=int, default=DEFAULT_LAG)
+    ap.add_argument("--strict", action="store_true")
+    args = ap.parse_args()
+
+    docs = Path(args.docs)
+    files = sorted(docs.glob("*.json"))
+    if not files:
+        print(f"{docs} mein koi json nahi")
         return 1
-    files = {}
-    total = 0
-    for name in sorted(os.listdir(DOCS)):
-        if not name.endswith(".json") or name == "manifest.json":
+
+    rows = []
+    for f in files:
+        if f.name == "data_manifest.json":
             continue
-        p = os.path.join(DOCS, name)
-        if not os.path.isfile(p):
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
             continue
-        size = os.path.getsize(p)
-        total += size
-        files[name] = {
-            "sha256": sha256(p),
-            "bytes": size,
-            "mtime": datetime.fromtimestamp(os.path.getmtime(p), timezone.utc)
-                        .strftime("%Y-%m-%dT%H:%M:%SZ"),
-        }
+        dt = _find_date(d) if isinstance(d, dict) else None
+        size = f.stat().st_size
+        rows.append({"file": f.name, "session": dt.isoformat() if dt else None,
+                     "bytes": size})
+
+    dated = [r for r in rows if r["session"]]
+    undated = [r for r in rows if not r["session"]]
+    if not dated:
+        print("koi file apna session date nahi bata rahi")
+        return 1
+
+    newest = max(date.fromisoformat(r["session"]) for r in dated)
+    for r in dated:
+        lag = (newest - date.fromisoformat(r["session"])).days
+        r["lag_days"] = lag
+        r["behind"] = lag > args.max_lag
+
+    behind = [r for r in dated if r["behind"]]
+    behind.sort(key=lambda r: -r["lag_days"])
+
     out = {
-        "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "count": len(files),
-        "total_bytes": total,
-        "algorithm": "sha256",
-        "files": files,
-        "note": ("A SHA-256 for every published JSON file. Run this same script on a fork and "
-                 "compare: identical hashes mean identical data, and a differing hash names "
-                 "the exact file that diverged."),
-        "cautions": {
-            "not_signature": ("A hash proves two copies are identical, not that the data is "
-                              "correct or authentic. It detects drift, not dishonesty."),
-            "changes_daily": ("Every nightly run rewrites these files, so every hash changes. "
-                              "Compare two copies taken at the same time, or compare against "
-                              "the committed history."),
-        },
+        "checked_at": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "newest_session": newest.isoformat(),
+        "max_lag_days": args.max_lag,
+        "files": len(rows),
+        "dated": len(dated),
+        "undated": len(undated),
+        "behind": len(behind),
+        "behind_list": [{"file": r["file"], "session": r["session"], "lag_days": r["lag_days"]}
+                        for r in behind[:40]],
+        "undated_list": [r["file"] for r in undated][:60],
+        "what": ("The session date of every published JSON, in one place. Two parts of this pipeline "
+                 "have already read different files and disagreed about which day it was; this is the "
+                 "check that would have caught both."),
+        "note": ("A file counts as behind when its own session date is more than the allowed lag "
+                 "behind the newest file in the folder. Undated files are listed separately - a file "
+                 "that cannot say which session it covers cannot be checked at all."),
     }
-    json.dump(out, open(OUT, "w"), separators=(",", ":"))
-    print("-> %s  %.1f KB" % (OUT, os.path.getsize(OUT) / 1024))
-    print("   %d files hashed, %.1f MB of data" % (len(files), total / 1e6))
+    Path(args.out).write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+
+    print(f"{len(rows)} files | {len(dated)} dated | {len(undated)} undated | newest {newest}")
+    if behind:
+        print(f"\n{len(behind)} file(s) more than {args.max_lag} days behind:")
+        for r in behind[:12]:
+            print(f"  {r['file']:<38} {r['session']}  ({r['lag_days']}d)")
+    else:
+        print(f"\nevery dated file is within {args.max_lag} days of {newest}")
+
+    if args.strict and behind:
+        print(f"\nSTRICT: {len(behind)} file(s) behind - failing")
+        return 1
     return 0
 
 

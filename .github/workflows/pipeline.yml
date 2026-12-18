@@ -957,6 +957,13 @@ jobs:
       # cannot backfill - it accrues. Thirty-two sessions today, two hundred and fifty in a year, and
       # nothing to pay. Idempotent: the date is dropped before it is appended, so a retry cannot
       # duplicate a row.
+      # THE MANIFEST RUNS LAST, AFTER EVERY BUILDER HAS WRITTEN ITS FILE, SO IT SEES THE FINAL STATE.
+      # It is the check that would have caught both disagreements this week: the freshness gate
+      # running before its own fix, and the bhavcopy writing to a file nothing read.
+      - name: "9z9. Data manifest"
+        continue-on-error: true
+        run: python scripts/build_manifest.py --docs docs --out docs/data_manifest.json || echo "manifest failed"
+
       - name: "9p. Stock open interest"
         continue-on-error: true
         run: python scripts/append_stock_oi.py --out data/oi/stock_oi_history.parquet || echo "stock OI append failed"

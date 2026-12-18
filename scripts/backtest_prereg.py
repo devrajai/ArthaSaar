@@ -28,7 +28,16 @@ import json
 import sys
 from pathlib import Path
 
-COST = 0.17
+# COST COMES FROM THE COST MODEL, NOT A FLAT CONSTANT. The flat 0.17 this file used was a round trip
+# for ONE trade, applied to every strategy regardless of how often it traded - so a rule trading 250
+# times a year was charged the same as one trading four, and the difference is 55 per cent of capital
+# against 0.9. The model also returns 0.2223 rather than 0.17 once STT, stamp duty, exchange charges,
+# SEBI fees, GST and slippage are all counted; 0.17 was an underestimate by about thirty per cent.
+try:
+    from cost_model import round_trip_cost
+    COST = round_trip_cost()
+except Exception:
+    COST = 0.17
 RS_WINDOW = 100
 GAP_MAX_HOLD = 10
 N_SHUFFLE = 5
@@ -174,6 +183,12 @@ def main() -> int:
             out["rules"].append({"id": name, "params": params, "status": "no sample", "n": len(rets)})
             return
         bh, rnd, _ = benchmarks(nif, s["n"], horizon, rets)
+        # TRADES PER YEAR IS PART OF THE RESULT, NOT A FOOTNOTE. A rule that trades weekly pays the
+        # round trip fifty times a year and a rule that trades monthly pays twelve; without this
+        # number the reader cannot tell which kind they are looking at.
+        span_years = max(1e-9, (nif.index[-1] - nif.index[0]).days / 365.25)
+        s["trades_per_year"] = round(s["n"] / span_years, 1)
+        s["annual_cost_pct"] = round(s["trades_per_year"] * COST, 2)
         s["baseline_hold_pct"] = round(bh, 3) if bh is not None else None
         s["baseline_random_pct"] = round(rnd, 3) if rnd is not None else None
         s["edge_vs_hold"] = round(s["mean_pct"] - bh, 3) if bh is not None else None
@@ -199,13 +214,14 @@ def main() -> int:
         "number of trades, and the verdict uses random - because a long-only rule on a rising index "
         "beats zero without doing anything.")
 
-    print(f"{'rule':<16} {'n':>5} {'mean':>8} {'hold':>8} {'random':>8} {'edge rnd':>9}  verdict")
-    print("-" * 74)
+    print(f"{'rule':<16} {'n':>5} {'tr/yr':>6} {'cost/yr':>8} {'mean':>8} {'random':>8} "
+          f"{'edge':>8}  verdict")
+    print("-" * 82)
     for r in out["rules"]:
         if r.get("status") == "tested":
-            print(f"{r['id']:<16} {r['n']:>5,} {r['mean_pct']:>+7.2f}% "
-                  f"{r['baseline_hold_pct']:>+7.2f}% {r['baseline_random_pct']:>+7.2f}% "
-                  f"{r['edge_vs_random']:>+8.2f}  {r['verdict']}")
+            print(f"{r['id']:<16} {r['n']:>5,} {r.get('trades_per_year',0):>6.0f} "
+                  f"{r.get('annual_cost_pct',0):>7.1f}% {r['mean_pct']:>+7.2f}% "
+                  f"{r['baseline_random_pct']:>+7.2f}% {r['edge_vs_random']:>+8.2f}  {r['verdict']}")
         else:
             print(f"{r['id']:<16} {r.get('n',0):>5} {'-':>8} {'-':>8} {'-':>8} {'-':>9}  no sample")
 

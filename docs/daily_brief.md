@@ -1,23 +1,23 @@
 # Aaj ka brief
 
-Data: 2026-12-17
+Data: 2026-12-18
 
 ## Market
 
-- **2,824** stocks scan hue
-- **1,210** 200-day average ke upar (42.8%)
-- **70** mein dono signals on
-- 20-day volatility ka average **46.6%**
+- **2,823** stocks scan hue
+- **1,163** 200-day average ke upar (41.2%)
+- **85** mein dono signals on
+- 20-day volatility ka average **154.8%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDADD | 1,159.83 | +0.0% | 100 | +2.0% | -0% |
-| LIQUIDSHRI | 1,135.68 | +0.0% | 100 | +1.9% | -0% |
+| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
-| CHOICEIN | 789.85 | +1.5% | 100 | +8.0% | -56% |
+| ANANDRATHI | 2,549.0 | +1.8% | 100 | +0.2% | -63% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -25,10 +25,10 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 | Angle | Type | Reading |
 |---|---|---|
-|  |  | 25,410 to 25,930 tomorrow, 25,097 to 26,243 this week |
+|  |  | 25,424 to 25,896 tomorrow, 25,141 to 26,179 this week |
 |  |  | a low VIX precedes a tight range - median 5-day range 1.15%  |
 |  |  | high PCR was followed by +0.32% over five sessions |
-|  |  | 4 of 7 dated calls right |
+|  |  | 4 of 8 dated calls right |
 |  |  | 75.8% of gap-up days fill the same session; on heavy volume  |
 |  |  | a close in the top quarter on heavy volume gapped +0.47% at  |
 |  |  | a level touched seven or more times broke 4.2% of the time |
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- European Central Bank raises rates by a quarter point to contain inflation intensified by Iran war _(ET Markets)_
-- Brokerage houses Anand Rathi, Centrum, others bullish on Shalimar Paints _(ET Markets)_
-- Aavishkaar India Micro Venture Capital Fund settles Sebi case; pays Rs 10.87 lakh _(ET Markets)_
-- Why US stocks are rising: Nasdaq, S&amp;P surge over 2% as chip stocks extend rally _(ET Markets)_
-- US Stock Market Highlights: Nasdaq rockets 4%, S&amp;P 3% as tech leads market rebound _(ET Markets)_
-- India-EU FTA: Key concessions, safeguards &amp; opportunities for India from the ‘mother of all trade deals’ _(ET Markets)_
-- How the Government of India’s top 10 stock holdings performed in 2026 so far _(ET Markets)_
-- India-EU Trade Deal: 50+ Stocks That Could Win Big _(ET Markets)_
+- Rs 1 crore to over Rs 13 crore: India's 10 biggest wealth creators _(ET Markets)_
+- India bonds sink further on oil spike, supply glut _(ET Markets)_
+- Multibagger IPOs: 11 stocks deliver up to 200% gains in 2026; do you own any? _(ET Markets)_
+- Sumitomo Chemical India among 4 stocks showing RSI Trending Up _(ET Markets)_
+- Why did BlackBerry stock fall in after-hours trading despite earnings beat? _(ET Markets)_
+- Rupee rises 12 paise to 92.15 against US dollar in early trade _(ET Markets)_
+- ITC among 4 stocks closed above VWAP. Do you own any? _(ET Markets)_
+- APL Apollo Tubes among 5 stocks flashing White Marubozu signal _(ET Markets)_
 
 ## Astrology ka record
 
@@ -62,7 +62,7 @@ _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 
 ### Jo tikte hain
 
-- **VIX gives a usable expected range for tomorrow** — held 79.0% of 2,448 sessions against 83.6% for a random band of the same width
+- **VIX gives a usable expected range for tomorrow** — held 79.0% of 2,447 sessions against 83.6% for a random band of the same width
 - **VIX divided by the square root of the periods in a year contains the close** — VIX is the market's own forecast of the range, so the band is close to a definition rather
 - **When implied volatility sits above realised, the next week calms down** — This is the variance risk premium. If implied running high reliably preceded calmer weeks,
 - **A close above the last four weeks' high is an advance indication of higher prices** — edge +0.20 points on 6,077 cases

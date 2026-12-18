@@ -1,7 +1,7 @@
 {
- "run_at": "2026-12-18T01:24:05+00:00",
+ "run_at": "2026-12-18T11:28:07+00:00",
  "symbols": 150,
- "dataset_hash": "6e55964ea2e2f849",
+ "dataset_hash": "57f7f3b1fbde06fb",
  "cost_pct": 0.17,
  "is_fraction": 0.7,
  "rules_tested": 9,
@@ -13,87 +13,79 @@
   {
    "rule": "breakout_20_vol",
    "name": "20-day high breakout on 1.5x volume",
-   "trades": 4365,
+   "trades": 4207,
    "in_sample": {
-    "trades": 3055,
-    "mean_pct": -0.864,
-    "median_pct": -1.102,
-    "win_pct": 38.7,
-    "profit_factor": 0.66,
-    "cagr_pct": -93.23,
+    "trades": 2944,
+    "mean_pct": -0.838,
+    "median_pct": -1.091,
+    "win_pct": 39.3,
+    "profit_factor": 0.67,
+    "cagr_pct": -93.15,
     "max_drawdown_pct": -100.0
    },
    "out_of_sample": {
-    "trades": 1310,
-    "mean_pct": -0.886,
-    "median_pct": -0.93,
-    "win_pct": 40.5,
-    "profit_factor": 0.64,
-    "cagr_pct": -93.45,
+    "trades": 1263,
+    "mean_pct": -0.891,
+    "median_pct": -1.129,
+    "win_pct": 39.1,
+    "profit_factor": 0.65,
+    "cagr_pct": -93.37,
     "max_drawdown_pct": -100.0
    },
    "buy_and_hold": {
-    "trades": 150928,
-    "mean_pct": 0.08,
-    "median_pct": -0.015,
-    "win_pct": 46.4,
-    "profit_factor": 1.09,
-    "cagr_pct": 4.08,
+    "trades": 147077,
+    "mean_pct": 0.073,
+    "median_pct": -0.022,
+    "win_pct": 46.3,
+    "profit_factor": 1.08,
+    "cagr_pct": 1.86,
     "max_drawdown_pct": -100.0
    },
    "flipped": {
-    "trades": 146440,
-    "mean_pct": -0.411,
-    "median_pct": -0.553,
-    "win_pct": 39.3,
-    "profit_factor": 0.75,
-    "cagr_pct": -72.23,
+    "trades": 142748,
+    "mean_pct": -0.425,
+    "median_pct": -0.556,
+    "win_pct": 39.2,
+    "profit_factor": 0.74,
+    "cagr_pct": -73.13,
     "max_drawdown_pct": -100.0
    },
-   "oos_vs_bh_pts": -0.966,
+   "oos_vs_bh_pts": -0.964,
    "null_beat_pct": 0.0,
    "by_year": {
     "years": {
-     "2016": {
-      "n": 20,
-      "mean": 1.831
-     },
-     "2017": {
-      "n": 80,
-      "mean": -0.413
-     },
      "2019": {
-      "n": 3249,
-      "mean": -0.837
+      "n": 3137,
+      "mean": -0.752
      },
      "2020": {
-      "n": 53,
-      "mean": 0.925
+      "n": 106,
+      "mean": -1.763
      },
      "2021": {
-      "n": 226,
-      "mean": -0.846
+      "n": 263,
+      "mean": -0.85
      },
      "2022": {
-      "n": 354,
-      "mean": -1.292
+      "n": 331,
+      "mean": -1.24
      },
      "2023": {
-      "n": 258,
-      "mean": -1.443
+      "n": 216,
+      "mean": -1.15
      },
      "2024": {
-      "n": 79,
-      "mean": -1.144
+      "n": 94,
+      "mean": -1.632
      },
      "2025": {
-      "n": 46,
-      "mean": -0.475
+      "n": 60,
+      "mean": -0.199
      }
     },
-    "positive_years": 2,
-    "total_years": 9,
-    "share_positive_pct": 22.2
+    "positive_years": 0,
+    "total_years": 7,
+    "share_positive_pct": 0.0
    },
    "bonferroni_threshold_pct": 99.44,
    "survives": false
@@ -101,95 +93,83 @@
   {
    "rule": "ma_cross_20_50",
    "name": "20/50 average cross, hold while above",
-   "trades": 75331,
+   "trades": 72753,
    "in_sample": {
-    "trades": 52731,
-    "mean_pct": -0.347,
-    "median_pct": -0.535,
-    "win_pct": 39.6,
-    "profit_factor": 0.79,
-    "cagr_pct": -68.16,
+    "trades": 50927,
+    "mean_pct": -0.354,
+    "median_pct": -0.511,
+    "win_pct": 39.7,
+    "profit_factor": 0.78,
+    "cagr_pct": -68.66,
     "max_drawdown_pct": -100.0
    },
    "out_of_sample": {
-    "trades": 22600,
-    "mean_pct": -0.337,
-    "median_pct": -0.475,
-    "win_pct": 41.2,
-    "profit_factor": 0.79,
-    "cagr_pct": -67.67,
+    "trades": 21826,
+    "mean_pct": -0.332,
+    "median_pct": -0.518,
+    "win_pct": 41.0,
+    "profit_factor": 0.8,
+    "cagr_pct": -67.29,
     "max_drawdown_pct": -100.0
    },
    "buy_and_hold": {
-    "trades": 150928,
-    "mean_pct": 0.08,
-    "median_pct": -0.015,
-    "win_pct": 46.4,
-    "profit_factor": 1.09,
-    "cagr_pct": 4.08,
+    "trades": 147077,
+    "mean_pct": 0.073,
+    "median_pct": -0.022,
+    "win_pct": 46.3,
+    "profit_factor": 1.08,
+    "cagr_pct": 1.86,
     "max_drawdown_pct": -100.0
    },
    "flipped": {
-    "trades": 75474,
-    "mean_pct": -0.504,
-    "median_pct": -0.614,
-    "win_pct": 38.5,
-    "profit_factor": 0.71,
-    "cagr_pct": -78.7,
+    "trades": 74202,
+    "mean_pct": -0.525,
+    "median_pct": -0.627,
+    "win_pct": 38.4,
+    "profit_factor": 0.7,
+    "cagr_pct": -79.99,
     "max_drawdown_pct": -100.0
    },
-   "oos_vs_bh_pts": -0.417,
+   "oos_vs_bh_pts": -0.405,
    "null_beat_pct": 100.0,
    "by_year": {
     "years": {
-     "2016": {
-      "n": 20,
-      "mean": 1.903
-     },
-     "2017": {
-      "n": 249,
-      "mean": 1.3
-     },
-     "2018": {
-      "n": 246,
-      "mean": -0.579
-     },
      "2019": {
-      "n": 15070,
-      "mean": -0.367
+      "n": 14228,
+      "mean": -0.423
      },
      "2020": {
-      "n": 15007,
-      "mean": -0.256
+      "n": 14597,
+      "mean": -0.232
      },
      "2021": {
-      "n": 13551,
-      "mean": -0.27
+      "n": 13262,
+      "mean": -0.313
      },
      "2022": {
-      "n": 13829,
-      "mean": -0.34
+      "n": 13792,
+      "mean": -0.323
      },
      "2023": {
-      "n": 8106,
-      "mean": -0.417
+      "n": 8210,
+      "mean": -0.383
      },
      "2024": {
-      "n": 5761,
-      "mean": -0.537
+      "n": 5311,
+      "mean": -0.47
      },
      "2025": {
-      "n": 3215,
-      "mean": -0.579
+      "n": 2949,
+      "mean": -0.573
      },
      "2026": {
-      "n": 277,
-      "mean": -0.206
+      "n": 404,
+      "mean": 0.188
      }
     },
-    "positive_years": 2,
-    "total_years": 11,
-    "share_positive_pct": 18.2
+    "positive_years": 1,
+    "total_years": 8,
+    "share_positive_pct": 12.5
    },
    "bonferroni_threshold_pct": 99.44,
    "survives": false
@@ -197,83 +177,79 @@
   {
    "rule": "rsi_revert_30",
    "name": "RSI below 30 then back above",
-   "trades": 1992,
+   "trades": 1915,
    "in_sample": {
-    "trades": 1394,
-    "mean_pct": -0.168,
-    "median_pct": -0.561,
-    "win_pct": 42.3,
-    "profit_factor": 0.91,
-    "cagr_pct": -53.33,
-    "max_drawdown_pct": -98.87
+    "trades": 1340,
+    "mean_pct": -0.129,
+    "median_pct": -0.504,
+    "win_pct": 43.3,
+    "profit_factor": 0.93,
+    "cagr_pct": -47.29,
+    "max_drawdown_pct": -98.54
    },
    "out_of_sample": {
-    "trades": 598,
-    "mean_pct": -0.257,
-    "median_pct": -0.189,
-    "win_pct": 47.2,
-    "profit_factor": 0.86,
-    "cagr_pct": -62.78,
-    "max_drawdown_pct": -97.6
+    "trades": 575,
+    "mean_pct": -0.374,
+    "median_pct": -0.492,
+    "win_pct": 43.7,
+    "profit_factor": 0.81,
+    "cagr_pct": -73.07,
+    "max_drawdown_pct": -96.97
    },
    "buy_and_hold": {
-    "trades": 150928,
-    "mean_pct": 0.08,
-    "median_pct": -0.015,
-    "win_pct": 46.4,
-    "profit_factor": 1.09,
-    "cagr_pct": 4.08,
+    "trades": 147077,
+    "mean_pct": 0.073,
+    "median_pct": -0.022,
+    "win_pct": 46.3,
+    "profit_factor": 1.08,
+    "cagr_pct": 1.86,
     "max_drawdown_pct": -100.0
    },
    "flipped": {
-    "trades": 148813,
-    "mean_pct": -0.427,
-    "median_pct": -0.564,
-    "win_pct": 39.3,
+    "trades": 145040,
+    "mean_pct": -0.44,
+    "median_pct": -0.568,
+    "win_pct": 39.2,
     "profit_factor": 0.74,
     "cagr_pct": -100.0,
     "max_drawdown_pct": -100.0
    },
-   "oos_vs_bh_pts": -0.337,
+   "oos_vs_bh_pts": -0.447,
    "null_beat_pct": 0.0,
    "by_year": {
     "years": {
-     "2016": {
-      "n": 20,
-      "mean": 2.17
-     },
      "2019": {
-      "n": 1424,
-      "mean": -0.174
+      "n": 1336,
+      "mean": -0.112
      },
      "2020": {
-      "n": 21,
-      "mean": 0.831
+      "n": 32,
+      "mean": -0.628
      },
      "2021": {
-      "n": 116,
-      "mean": 0.219
+      "n": 125,
+      "mean": -0.121
      },
      "2022": {
-      "n": 191,
-      "mean": -0.958
+      "n": 200,
+      "mean": -0.83
      },
      "2023": {
-      "n": 100,
-      "mean": 0.115
+      "n": 90,
+      "mean": 0.604
      },
      "2024": {
-      "n": 78,
-      "mean": -0.663
+      "n": 102,
+      "mean": -0.97
      },
      "2025": {
-      "n": 31,
-      "mean": -0.689
+      "n": 30,
+      "mean": 0.255
      }
     },
-    "positive_years": 4,
-    "total_years": 8,
-    "share_positive_pct": 50.0
+    "positive_years": 2,
+    "total_years": 7,
+    "share_positive_pct": 28.6
    },
    "bonferroni_threshold_pct": 99.44,
    "survives": false
@@ -281,91 +257,83 @@
   {
    "rule": "momentum_60",
    "name": "60-day return above 10 per cent",
-   "trades": 46687,
+   "trades": 45163,
    "in_sample": {
-    "trades": 32680,
-    "mean_pct": -0.318,
-    "median_pct": -0.619,
+    "trades": 31614,
+    "mean_pct": -0.343,
+    "median_pct": -0.611,
     "win_pct": 41.6,
-    "profit_factor": 0.82,
-    "cagr_pct": -68.17,
+    "profit_factor": 0.81,
+    "cagr_pct": -70.13,
     "max_drawdown_pct": -100.0
    },
    "out_of_sample": {
-    "trades": 14007,
-    "mean_pct": -0.399,
-    "median_pct": -0.621,
-    "win_pct": 41.6,
+    "trades": 13549,
+    "mean_pct": -0.409,
+    "median_pct": -0.673,
+    "win_pct": 41.2,
     "profit_factor": 0.78,
-    "cagr_pct": -74.15,
+    "cagr_pct": -75.13,
     "max_drawdown_pct": -100.0
    },
    "buy_and_hold": {
-    "trades": 150928,
-    "mean_pct": 0.08,
-    "median_pct": -0.015,
-    "win_pct": 46.4,
-    "profit_factor": 1.09,
-    "cagr_pct": 4.08,
+    "trades": 147077,
+    "mean_pct": 0.073,
+    "median_pct": -0.022,
+    "win_pct": 46.3,
+    "profit_factor": 1.08,
+    "cagr_pct": 1.86,
     "max_drawdown_pct": -100.0
    },
    "flipped": {
-    "trades": 104118,
-    "mean_pct": -0.461,
-    "median_pct": -0.54,
-    "win_pct": 38.3,
+    "trades": 101792,
+    "mean_pct": -0.47,
+    "median_pct": -0.543,
+    "win_pct": 38.2,
     "profit_factor": 0.71,
-    "cagr_pct": -75.45,
+    "cagr_pct": -76.13,
     "max_drawdown_pct": -100.0
    },
-   "oos_vs_bh_pts": -0.479,
+   "oos_vs_bh_pts": -0.482,
    "null_beat_pct": 0.0,
    "by_year": {
     "years": {
-     "2016": {
-      "n": 20,
-      "mean": -0.273
-     },
-     "2017": {
-      "n": 249,
-      "mean": 1.761
-     },
-     "2018": {
-      "n": 246,
-      "mean": 0.067
-     },
      "2019": {
-      "n": 14584,
-      "mean": -0.318
+      "n": 13761,
+      "mean": -0.38
      },
      "2020": {
-      "n": 13406,
-      "mean": -0.34
+      "n": 13095,
+      "mean": -0.306
      },
      "2021": {
-      "n": 7397,
-      "mean": -0.287
+      "n": 7782,
+      "mean": -0.333
      },
      "2022": {
-      "n": 4285,
-      "mean": -0.432
+      "n": 4242,
+      "mean": -0.502
      },
      "2023": {
-      "n": 3437,
-      "mean": -0.497
+      "n": 3271,
+      "mean": -0.42
      },
      "2024": {
-      "n": 2139,
-      "mean": -0.577
+      "n": 1990,
+      "mean": -0.477
      },
      "2025": {
-      "n": 924,
-      "mean": -0.332
+      "n": 894,
+      "mean": -0.176
+     },
+     "2026": {
+      "n": 128,
+      "mean": 0.496
      }
     },
-    "positive_years": 2,
-    "total_years": 10,
-    "share_positive_pct": 20.0
+    "positive_years": 1,
+    "total_years": 8,
+    "share_positive_pct": 12.5
    },
    "bonferroni_threshold_pct": 99.44,
    "survives": false
@@ -373,95 +341,83 @@
   {
    "rule": "above_200dma",
    "name": "hold while above the 200-day average",
-   "trades": 69909,
+   "trades": 67606,
    "in_sample": {
-    "trades": 48936,
-    "mean_pct": -0.358,
-    "median_pct": -0.535,
-    "win_pct": 39.8,
+    "trades": 47324,
+    "mean_pct": -0.353,
+    "median_pct": -0.517,
+    "win_pct": 39.9,
     "profit_factor": 0.78,
-    "cagr_pct": -68.59,
+    "cagr_pct": -68.36,
     "max_drawdown_pct": -100.0
    },
    "out_of_sample": {
-    "trades": 20973,
-    "mean_pct": -0.364,
-    "median_pct": -0.472,
-    "win_pct": 41.1,
+    "trades": 20282,
+    "mean_pct": -0.376,
+    "median_pct": -0.516,
+    "win_pct": 40.7,
     "profit_factor": 0.77,
-    "cagr_pct": -69.58,
+    "cagr_pct": -70.75,
     "max_drawdown_pct": -100.0
    },
    "buy_and_hold": {
-    "trades": 150928,
-    "mean_pct": 0.08,
-    "median_pct": -0.015,
-    "win_pct": 46.4,
-    "profit_factor": 1.09,
-    "cagr_pct": 4.08,
+    "trades": 147077,
+    "mean_pct": 0.073,
+    "median_pct": -0.022,
+    "win_pct": 46.3,
+    "profit_factor": 1.08,
+    "cagr_pct": 1.86,
     "max_drawdown_pct": -100.0
    },
    "flipped": {
-    "trades": 80896,
-    "mean_pct": -0.48,
-    "median_pct": -0.606,
-    "win_pct": 38.6,
-    "profit_factor": 0.72,
-    "cagr_pct": -77.58,
+    "trades": 79349,
+    "mean_pct": -0.503,
+    "median_pct": -0.613,
+    "win_pct": 38.4,
+    "profit_factor": 0.71,
+    "cagr_pct": -78.91,
     "max_drawdown_pct": -100.0
    },
-   "oos_vs_bh_pts": -0.444,
+   "oos_vs_bh_pts": -0.449,
    "null_beat_pct": 0.0,
    "by_year": {
     "years": {
-     "2016": {
-      "n": 20,
-      "mean": 1.636
-     },
-     "2017": {
-      "n": 249,
-      "mean": 0.48
-     },
-     "2018": {
-      "n": 246,
-      "mean": 0.283
-     },
      "2019": {
-      "n": 14978,
-      "mean": -0.28
+      "n": 14197,
+      "mean": -0.311
      },
      "2020": {
-      "n": 14651,
-      "mean": -0.41
+      "n": 14321,
+      "mean": -0.399
      },
      "2021": {
-      "n": 12952,
-      "mean": -0.254
+      "n": 12762,
+      "mean": -0.269
      },
      "2022": {
-      "n": 12424,
-      "mean": -0.393
+      "n": 12291,
+      "mean": -0.378
      },
      "2023": {
-      "n": 7220,
-      "mean": -0.426
+      "n": 7451,
+      "mean": -0.433
      },
      "2024": {
-      "n": 4637,
-      "mean": -0.532
+      "n": 4340,
+      "mean": -0.42
      },
      "2025": {
-      "n": 2493,
-      "mean": -0.602
+      "n": 2174,
+      "mean": -0.553
      },
      "2026": {
-      "n": 39,
-      "mean": 1.27
+      "n": 70,
+      "mean": 1.808
      }
     },
-    "positive_years": 4,
-    "total_years": 11,
-    "share_positive_pct": 36.4
+    "positive_years": 1,
+    "total_years": 8,
+    "share_positive_pct": 12.5
    },
    "bonferroni_threshold_pct": 99.44,
    "survives": false
@@ -469,87 +425,79 @@
   {
    "rule": "gap_volume",
    "name": "gap up 1 per cent on 1.5x volume, close above open",
-   "trades": 3464,
+   "trades": 3408,
    "in_sample": {
-    "trades": 2424,
-    "mean_pct": -0.836,
-    "median_pct": -1.374,
-    "win_pct": 36.9,
-    "profit_factor": 0.69,
-    "cagr_pct": -93.21,
+    "trades": 2385,
+    "mean_pct": -0.717,
+    "median_pct": -1.294,
+    "win_pct": 38.0,
+    "profit_factor": 0.73,
+    "cagr_pct": -91.0,
     "max_drawdown_pct": -100.0
    },
    "out_of_sample": {
-    "trades": 1040,
-    "mean_pct": -0.675,
-    "median_pct": -0.991,
-    "win_pct": 41.3,
-    "profit_factor": 0.75,
-    "cagr_pct": -91.77,
+    "trades": 1023,
+    "mean_pct": -0.892,
+    "median_pct": -1.246,
+    "win_pct": 38.9,
+    "profit_factor": 0.68,
+    "cagr_pct": -95.25,
     "max_drawdown_pct": -100.0
    },
    "buy_and_hold": {
-    "trades": 150928,
-    "mean_pct": 0.08,
-    "median_pct": -0.015,
-    "win_pct": 46.4,
-    "profit_factor": 1.09,
-    "cagr_pct": 4.08,
+    "trades": 147077,
+    "mean_pct": 0.073,
+    "median_pct": -0.022,
+    "win_pct": 46.3,
+    "profit_factor": 1.08,
+    "cagr_pct": 1.86,
     "max_drawdown_pct": -100.0
    },
    "flipped": {
-    "trades": 147341,
-    "mean_pct": -0.416,
-    "median_pct": -0.552,
-    "win_pct": 39.3,
-    "profit_factor": 0.75,
-    "cagr_pct": -72.01,
+    "trades": 143547,
+    "mean_pct": -0.429,
+    "median_pct": -0.555,
+    "win_pct": 39.2,
+    "profit_factor": 0.74,
+    "cagr_pct": -72.93,
     "max_drawdown_pct": -100.0
    },
-   "oos_vs_bh_pts": -0.755,
-   "null_beat_pct": 100.0,
+   "oos_vs_bh_pts": -0.965,
+   "null_beat_pct": 0.0,
    "by_year": {
     "years": {
-     "2016": {
-      "n": 20,
-      "mean": 0.723
-     },
-     "2017": {
-      "n": 32,
-      "mean": -0.625
-     },
      "2019": {
-      "n": 2585,
-      "mean": -0.738
+      "n": 2514,
+      "mean": -0.702
      },
      "2020": {
-      "n": 29,
-      "mean": -0.153
+      "n": 65,
+      "mean": -2.064
      },
      "2021": {
-      "n": 182,
-      "mean": -0.644
+      "n": 197,
+      "mean": -0.6
      },
      "2022": {
-      "n": 280,
-      "mean": -1.184
+      "n": 293,
+      "mean": -1.099
      },
      "2023": {
-      "n": 240,
-      "mean": -1.224
+      "n": 200,
+      "mean": -0.83
      },
      "2024": {
-      "n": 67,
-      "mean": -1.395
+      "n": 90,
+      "mean": -1.771
      },
      "2025": {
-      "n": 29,
-      "mean": 0.856
+      "n": 49,
+      "mean": 0.886
      }
     },
-    "positive_years": 2,
-    "total_years": 9,
-    "share_positive_pct": 22.2
+    "positive_years": 1,
+    "total_years": 7,
+    "share_positive_pct": 14.3
    },
    "bonferroni_threshold_pct": 99.44,
    "survives": false
@@ -557,50 +505,50 @@
   {
    "rule": "level_defence",
    "name": "break of a level touched 5+ times in 60 sessions",
-   "trades": 64,
+   "trades": 68,
    "in_sample": {
-    "trades": 44,
-    "mean_pct": 0.774,
-    "median_pct": -0.162,
-    "win_pct": 47.7,
-    "profit_factor": 1.82,
-    "cagr_pct": 461.68,
-    "max_drawdown_pct": -10.42
+    "trades": 47,
+    "mean_pct": 0.987,
+    "median_pct": -0.186,
+    "win_pct": 46.8,
+    "profit_factor": 1.86,
+    "cagr_pct": 742.04,
+    "max_drawdown_pct": -12.25
    },
    "out_of_sample": {
-    "trades": 20,
-    "mean_pct": 0.035,
-    "median_pct": -0.392,
-    "win_pct": 40.0,
-    "profit_factor": 1.05,
-    "cagr_pct": 3.13,
-    "max_drawdown_pct": -6.71
+    "trades": 21,
+    "mean_pct": 0.322,
+    "median_pct": -0.26,
+    "win_pct": 42.9,
+    "profit_factor": 1.53,
+    "cagr_pct": 112.17,
+    "max_drawdown_pct": -4.84
    },
    "buy_and_hold": {
-    "trades": 150928,
-    "mean_pct": 0.08,
-    "median_pct": -0.015,
-    "win_pct": 46.4,
-    "profit_factor": 1.09,
-    "cagr_pct": 4.08,
+    "trades": 147077,
+    "mean_pct": 0.073,
+    "median_pct": -0.022,
+    "win_pct": 46.3,
+    "profit_factor": 1.08,
+    "cagr_pct": 1.86,
     "max_drawdown_pct": -100.0
    },
    "flipped": {
-    "trades": 150741,
-    "mean_pct": -0.425,
-    "median_pct": -0.563,
-    "win_pct": 39.3,
-    "profit_factor": 0.75,
+    "trades": 146887,
+    "mean_pct": -0.438,
+    "median_pct": -0.568,
+    "win_pct": 39.2,
+    "profit_factor": 0.74,
     "cagr_pct": -100.0,
     "max_drawdown_pct": -100.0
    },
-   "oos_vs_bh_pts": -0.045,
+   "oos_vs_bh_pts": 0.249,
    "null_beat_pct": 0.0,
    "by_year": {
     "years": {
      "2019": {
       "n": 46,
-      "mean": 0.486
+      "mean": 1.236
      }
     },
     "positive_years": 1,
@@ -613,87 +561,79 @@
   {
    "rule": "vol_contraction",
    "name": "range under 0.7x its own one-year median, then expansion",
-   "trades": 11424,
+   "trades": 10942,
    "in_sample": {
-    "trades": 7996,
-    "mean_pct": -0.333,
-    "median_pct": -0.587,
-    "win_pct": 38.3,
-    "profit_factor": 0.77,
-    "cagr_pct": -68.18,
+    "trades": 7659,
+    "mean_pct": -0.369,
+    "median_pct": -0.534,
+    "win_pct": 38.5,
+    "profit_factor": 0.75,
+    "cagr_pct": -72.86,
     "max_drawdown_pct": -100.0
    },
    "out_of_sample": {
-    "trades": 3428,
-    "mean_pct": -0.216,
-    "median_pct": -0.435,
-    "win_pct": 41.2,
-    "profit_factor": 0.84,
-    "cagr_pct": -51.53,
+    "trades": 3283,
+    "mean_pct": -0.327,
+    "median_pct": -0.563,
+    "win_pct": 39.8,
+    "profit_factor": 0.76,
+    "cagr_pct": -63.09,
     "max_drawdown_pct": -100.0
    },
    "buy_and_hold": {
-    "trades": 150928,
-    "mean_pct": 0.08,
-    "median_pct": -0.015,
-    "win_pct": 46.4,
-    "profit_factor": 1.09,
-    "cagr_pct": 4.08,
+    "trades": 147077,
+    "mean_pct": 0.073,
+    "median_pct": -0.022,
+    "win_pct": 46.3,
+    "profit_factor": 1.08,
+    "cagr_pct": 1.86,
     "max_drawdown_pct": -100.0
    },
    "flipped": {
-    "trades": 139381,
-    "mean_pct": -0.435,
-    "median_pct": -0.565,
-    "win_pct": 39.3,
+    "trades": 136013,
+    "mean_pct": -0.443,
+    "median_pct": -0.57,
+    "win_pct": 39.2,
     "profit_factor": 0.74,
-    "cagr_pct": -73.97,
+    "cagr_pct": -74.82,
     "max_drawdown_pct": -100.0
    },
-   "oos_vs_bh_pts": -0.296,
+   "oos_vs_bh_pts": -0.4,
    "null_beat_pct": 100.0,
    "by_year": {
     "years": {
-     "2016": {
-      "n": 20,
-      "mean": -0.277
-     },
-     "2017": {
-      "n": 198,
-      "mean": 0.015
-     },
      "2019": {
-      "n": 8270,
-      "mean": -0.283
+      "n": 7868,
+      "mean": -0.331
      },
      "2020": {
-      "n": 460,
-      "mean": 0.17
+      "n": 552,
+      "mean": 0.025
      },
      "2021": {
-      "n": 293,
-      "mean": 0.169
+      "n": 354,
+      "mean": -0.131
      },
      "2022": {
-      "n": 1231,
-      "mean": -0.373
+      "n": 1252,
+      "mean": -0.504
      },
      "2023": {
-      "n": 607,
-      "mean": -0.849
+      "n": 537,
+      "mean": -0.922
      },
      "2024": {
-      "n": 267,
-      "mean": -0.549
+      "n": 264,
+      "mean": -0.222
      },
      "2025": {
-      "n": 78,
-      "mean": -0.868
+      "n": 115,
+      "mean": -0.678
      }
     },
-    "positive_years": 3,
-    "total_years": 9,
-    "share_positive_pct": 33.3
+    "positive_years": 1,
+    "total_years": 7,
+    "share_positive_pct": 14.3
    },
    "bonferroni_threshold_pct": 99.44,
    "survives": false
@@ -701,97 +641,89 @@
   {
    "rule": "expiry_window",
    "name": "the last four sessions of the month",
-   "trades": 40416,
+   "trades": 39324,
    "in_sample": {
-    "trades": 28291,
-    "mean_pct": -0.087,
-    "median_pct": -0.3,
-    "win_pct": 42.8,
+    "trades": 27526,
+    "mean_pct": -0.092,
+    "median_pct": -0.274,
+    "win_pct": 42.9,
     "profit_factor": 0.94,
-    "cagr_pct": -37.76,
+    "cagr_pct": -39.54,
     "max_drawdown_pct": -100.0
    },
    "out_of_sample": {
-    "trades": 12125,
-    "mean_pct": -0.129,
-    "median_pct": -0.276,
-    "win_pct": 43.7,
-    "profit_factor": 0.91,
-    "cagr_pct": -45.55,
+    "trades": 11798,
+    "mean_pct": -0.158,
+    "median_pct": -0.325,
+    "win_pct": 43.2,
+    "profit_factor": 0.89,
+    "cagr_pct": -48.24,
     "max_drawdown_pct": -100.0
    },
    "buy_and_hold": {
-    "trades": 150928,
-    "mean_pct": 0.08,
-    "median_pct": -0.015,
-    "win_pct": 46.4,
-    "profit_factor": 1.09,
-    "cagr_pct": 4.08,
+    "trades": 147077,
+    "mean_pct": 0.073,
+    "median_pct": -0.022,
+    "win_pct": 46.3,
+    "profit_factor": 1.08,
+    "cagr_pct": 1.86,
     "max_drawdown_pct": -100.0
    },
    "flipped": {
-    "trades": 110389,
-    "mean_pct": -0.543,
-    "median_pct": -0.66,
-    "win_pct": 37.9,
-    "profit_factor": 0.69,
-    "cagr_pct": -80.74,
+    "trades": 107631,
+    "mean_pct": -0.556,
+    "median_pct": -0.668,
+    "win_pct": 37.8,
+    "profit_factor": 0.68,
+    "cagr_pct": -81.44,
     "max_drawdown_pct": -100.0
    },
-   "oos_vs_bh_pts": -0.209,
+   "oos_vs_bh_pts": -0.231,
    "null_beat_pct": 0.0,
    "by_year": {
     "years": {
-     "2016": {
-      "n": 20,
-      "mean": 1.109
-     },
-     "2017": {
-      "n": 249,
-      "mean": 0.357
-     },
-     "2018": {
-      "n": 246,
-      "mean": 0.866
-     },
      "2019": {
-      "n": 14682,
-      "mean": -0.097
+      "n": 14041,
+      "mean": -0.122
      },
      "2020": {
-      "n": 13093,
-      "mean": 0.039
+      "n": 12868,
+      "mean": 0.055
      },
      "2021": {
-      "n": 2156,
-      "mean": -0.08
+      "n": 2497,
+      "mean": -0.11
      },
      "2022": {
-      "n": 3630,
-      "mean": -0.205
+      "n": 3685,
+      "mean": -0.251
      },
      "2023": {
-      "n": 3409,
-      "mean": -0.371
+      "n": 3274,
+      "mean": -0.377
      },
      "2024": {
-      "n": 1991,
-      "mean": -0.507
+      "n": 1775,
+      "mean": -0.404
      },
      "2025": {
-      "n": 940,
-      "mean": -0.275
+      "n": 1159,
+      "mean": -0.232
+     },
+     "2026": {
+      "n": 25,
+      "mean": 1.401
      }
     },
-    "positive_years": 4,
-    "total_years": 10,
-    "share_positive_pct": 40.0
+    "positive_years": 2,
+    "total_years": 8,
+    "share_positive_pct": 25.0
    },
    "bonferroni_threshold_pct": 99.44,
    "survives": false
   }
  ],
  "note": "Every rule faces the same split, the same baselines and the same null, so two rules can be compared without wondering whether one was measured more kindly. The Bonferroni threshold is divided by the number of rules in this run - with many tries something clears a raw five per cent bar by arithmetic, not skill.",
- "trial_log_runs": 4,
- "trials_in_total": 36
+ "trial_log_runs": 5,
+ "trials_in_total": 45
 }

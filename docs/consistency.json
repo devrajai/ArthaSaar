@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2233,
-   "differing": 1783,
-   "share_pct": 79.8,
+   "differing": 1790,
+   "share_pct": 80.2,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,72 +29,90 @@
      "pct": 7712.94
     },
     {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 339.4,
+     "pct": 5097.55
+    },
+    {
+     "symbol": "SUPREMEENG",
+     "a": 1.05,
+     "b": 7.88,
+     "pct": 650.48
+    },
+    {
      "symbol": "BOSCHLTD",
-     "a": 11620.0,
+     "a": 11696.0,
      "b": 57950.0,
-     "pct": 398.71
+     "pct": 395.47
+    },
+    {
+     "symbol": "VIJIFIN",
+     "a": 3.18,
+     "b": 12.72,
+     "pct": 300.0
     },
     {
      "symbol": "CHOICEIN",
-     "a": 386.62,
+     "a": 389.65,
      "b": 773.25,
-     "pct": 100.0
+     "pct": 98.45
     },
     {
-     "symbol": "ROLLT",
-     "a": 2.1,
-     "b": 5.65,
-     "pct": 169.05
+     "symbol": "MEP",
+     "a": 10.95,
+     "b": 0.58,
+     "pct": 94.7
     },
     {
-     "symbol": "CHOICEIN",
-     "a": 394.92,
-     "b": 773.25,
-     "pct": 95.8
-    },
-    {
-     "symbol": "SANWARIA",
-     "a": 1.95,
-     "b": 0.18,
-     "pct": 90.77
-    },
-    {
-     "symbol": "SETUINFRA",
-     "a": 2.2,
-     "b": 0.34,
-     "pct": 84.55
-    },
-    {
-     "symbol": "RELINFRA",
-     "a": 380.6,
-     "b": 59.3,
-     "pct": 84.42
+     "symbol": "VERANDA",
+     "a": 212.76,
+     "b": 17.44,
+     "pct": 91.8
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2227,
-   "differing": 1618,
-   "share_pct": 72.7,
+   "differing": 1413,
+   "share_pct": 63.4,
    "worst": [
     {
-     "symbol": "MEP",
-     "a": 0.59,
-     "b": 10.95,
-     "pct": 1755.93
+     "symbol": "SANWARIA",
+     "a": 0.18,
+     "b": 1.95,
+     "pct": 983.33
     },
     {
-     "symbol": "VERANDA",
-     "a": 17.0,
-     "b": 212.76,
-     "pct": 1151.53
+     "symbol": "SETUINFRA",
+     "a": 0.33,
+     "b": 2.2,
+     "pct": 566.67
+    },
+    {
+     "symbol": "RELINFRA",
+     "a": 58.12,
+     "b": 380.6,
+     "pct": 554.85
+    },
+    {
+     "symbol": "PASHUPATI",
+     "a": 16.93,
+     "b": 104.31,
+     "pct": 516.13
+    },
+    {
+     "symbol": "SIMBHALS",
+     "a": 5.88,
+     "b": 34.97,
+     "pct": 494.73
     },
     {
      "symbol": "RAJESHEXPO",
-     "a": 39.13,
+     "a": 39.36,
      "b": 223.97,
-     "pct": 472.37
+     "pct": 469.03
     },
     {
      "symbol": "MTEDUCARE",
@@ -103,28 +121,10 @@
      "pct": 417.86
     },
     {
-     "symbol": "INTERARCH",
-     "a": 296.9,
-     "b": 1489.3,
-     "pct": 401.62
-    },
-    {
-     "symbol": "KMEW",
-     "a": 688.2,
-     "b": 3149.7,
-     "pct": 357.67
-    },
-    {
      "symbol": "OSIAHYPER",
-     "a": 1.32,
+     "a": 1.28,
      "b": 5.61,
-     "pct": 325.0
-    },
-    {
-     "symbol": "KAPSTON",
-     "a": 125.4,
-     "b": 508.1,
-     "pct": 305.18
+     "pct": 338.28
     }
    ]
   }

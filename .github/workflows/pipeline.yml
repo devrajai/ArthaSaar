@@ -960,6 +960,32 @@ jobs:
       # THE MANIFEST RUNS LAST, AFTER EVERY BUILDER HAS WRITTEN ITS FILE, SO IT SEES THE FINAL STATE.
       # It is the check that would have caught both disagreements this week: the freshness gate
       # running before its own fix, and the bhavcopy writing to a file nothing read.
+      # THE OPTION CHAIN. 34 of the 45 listed strategies are option structures and cannot be tested
+      # without one. NSE serves today's chain free; it accrues one session per run, and in a year the
+      # 34 become testable. Starting late means data that never exists.
+      - name: "9o. Option chain"
+        continue-on-error: true
+        run: python scripts/collect_option_chain.py --out data/fo/option_chain.parquet || echo "option chain failed"
+
+      # FORWARD TEST. Backward tests can be overfitted; a written signal cannot. Append-only ledger,
+      # graded once the horizon elapses.
+      - name: "9n. Forward test"
+        continue-on-error: true
+        run: |
+          python scripts/forward_test.py --signal || echo "forward signal failed"
+          python scripts/forward_test.py --grade || echo "forward grade failed"
+
+      # DO THE SURVIVING RULES FIRE TOGETHER? Four rules that move as one are one rule.
+      - name: "9m. Rule correlation"
+        continue-on-error: true
+        run: python scripts/rule_correlation.py --out docs/rule_correlation.json || echo "correlation failed"
+
+      # WHICH PUBLISHED FILE HAS A BUILDER THAT NEVER RUNS. The manifest found 58 stale files; this
+      # says why - 41 of them have a script the pipeline never calls.
+      - name: "9l. Pipeline coverage"
+        continue-on-error: true
+        run: python scripts/check_pipeline_coverage.py --docs docs || echo "coverage check failed"
+
       - name: "9z9. Data manifest"
         continue-on-error: true
         run: python scripts/build_manifest.py --docs docs --out docs/data_manifest.json || echo "manifest failed"

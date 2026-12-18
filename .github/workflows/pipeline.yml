@@ -953,6 +953,14 @@ jobs:
       # needs an options chain this repo does not hold should say so rather than carry a number.
       # THREE PRE-REGISTERED RULES. Parameters are printed beside each result and were fixed before
       # the run, so a rule cannot be tuned to the data it is measured on.
+      # STOCK OPEN INTEREST, ONE SESSION PER RUN. NSE serves only today's F&O bhavcopy, so this
+      # cannot backfill - it accrues. Thirty-two sessions today, two hundred and fifty in a year, and
+      # nothing to pay. Idempotent: the date is dropped before it is appended, so a retry cannot
+      # duplicate a row.
+      - name: "9p. Stock open interest"
+        continue-on-error: true
+        run: python scripts/append_stock_oi.py --out data/oi/stock_oi_history.parquet || echo "stock OI append failed"
+
       - name: "9q. Pre-registered rules"
         continue-on-error: true
         run: python scripts/backtest_prereg.py --macro data/macro --out docs/prereg_results.json || echo "prereg failed"

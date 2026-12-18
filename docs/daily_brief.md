@@ -4,10 +4,10 @@ Data: 2026-12-18
 
 ## Market
 
-- **2,823** stocks scan hue
-- **1,163** 200-day average ke upar (41.2%)
-- **85** mein dono signals on
-- 20-day volatility ka average **154.8%**
+- **2,804** stocks scan hue
+- **1,094** 200-day average ke upar (39.0%)
+- **79** mein dono signals on
+- 20-day volatility ka average **49.1%**
 
 ### Sabse saaf signals
 
@@ -15,9 +15,9 @@ Data: 2026-12-18
 |---|---|---|---|---|---|
 | LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
 | LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
+| HEALTHY | 19.83 | +1.1% | 100 | +20.1% | -18% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
-| ANANDRATHI | 2,549.0 | +1.8% | 100 | +0.2% | -63% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Rupee slips to one-week low on dollar rally, debt outflows _(ET Markets)_
+- BSE overhauls transaction and MPS charges from January 2027. All you need to know _(ET Markets)_
 - Rs 1 crore to over Rs 13 crore: India's 10 biggest wealth creators _(ET Markets)_
 - India bonds sink further on oil spike, supply glut _(ET Markets)_
 - Multibagger IPOs: 11 stocks deliver up to 200% gains in 2026; do you own any? _(ET Markets)_
 - Sumitomo Chemical India among 4 stocks showing RSI Trending Up _(ET Markets)_
 - Why did BlackBerry stock fall in after-hours trading despite earnings beat? _(ET Markets)_
 - Rupee rises 12 paise to 92.15 against US dollar in early trade _(ET Markets)_
-- ITC among 4 stocks closed above VWAP. Do you own any? _(ET Markets)_
-- APL Apollo Tubes among 5 stocks flashing White Marubozu signal _(ET Markets)_
 
 ## Astrology ka record
 

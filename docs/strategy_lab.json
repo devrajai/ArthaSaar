@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T08:19:36Z",
+ "updated": "2026-12-18T12:17:57Z",
  "history_from": "2016-12-19",
  "history_to": "2026-12-16",
  "tests": [
@@ -61,10 +61,10 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "68,381 nights, 60.8% gapped up, median +0.226%, mean +0.445%",
+   "result": "69,389 nights, 60.8% gapped up, median +0.226%, mean +0.436%",
    "comparison": "round-trip costs about 0.17%, leaving +0.056% on the median",
    "verdict": "the costs take the edge",
-   "detail": "The mean is 1.97 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
+   "detail": "The mean is 1.92 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },
   {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",

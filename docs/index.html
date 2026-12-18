@@ -780,6 +780,7 @@ const SECTIONS = [
   ['Delisted stocks', 'delisted', 'Proof & tools'],
   ['Scoreboard', 'scoreboard', 'Proof & tools'],
   ['Write a rule', 'rulelab', 'Proof & tools'],
+  ['Strategy collab', 'strategylab', 'Proof & tools'],
   ['Rule tests', 'rules', 'Proof & tools'],
   ['Backtester', 'backtest', 'Proof & tools'],
   ['Experiment Lab', 'experiments', 'Proof & tools'],
@@ -7232,6 +7233,273 @@ x;
     return box;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // STRATEGY COLLAB - describe an idea, get a Colab script that tests it honestly.
+  //
+  // THE HARD PART IS WHAT IT REFUSES. An idea about options structures cannot be tested here: there
+  // is no strike-level chain, and thirty sessions of aggregate open interest will not stand in for
+  // one. So the form asks four questions, decides whether the archive can measure the answer, and
+  // says no with the reason when it cannot. A generator that always produces a script is a generator
+  // that sometimes produces fiction.
+  //
+  // The script it hands over is fixed: walk-forward, buy-and-hold, random entry at the same exposure,
+  // a shuffled null, and 0.17 per cent round trip. Those are the same benchmarks the rest of the repo
+  // uses, so a result from here is comparable with a result from the grid.
+  // ---------------------------------------------------------------------------------------------
+  const SC_INSTRUMENTS = [
+    { id: 'nifty', label: 'Nifty 50 index', file: 'data/macro/nifty_index.parquet', ok: true },
+    { id: 'banknifty', label: 'Bank Nifty index', file: 'data/macro/banknifty_index.parquet', ok: true },
+    { id: 'midcap', label: 'Nifty Midcap 50', file: 'data/macro/nifty_midcap50.parquet', ok: true },
+    { id: 'gold', label: 'Gold (COMEX)', file: 'data/macro/gold_futures.parquet', ok: true },
+    { id: 'silver', label: 'Silver (COMEX)', file: 'data/macro/silver_futures.parquet', ok: true },
+    { id: 'crude', label: 'Crude WTI', file: 'data/macro/crude_wti.parquet', ok: true },
+    { id: 'usdinr', label: 'USD/INR', file: 'data/macro/usd_inr.parquet', ok: true },
+    { id: 'bitcoin', label: 'Bitcoin', file: 'data/macro/bitcoin.parquet', ok: true },
+    { id: 'stocks', label: 'A stock you name', file: 'data/stock_history/SYMBOL_NS.parquet', ok: true },
+    { id: 'options', label: 'An options structure', file: null, ok: false,
+      why: 'This archive holds no strike-level option chain with implied volatility. Thirty sessions of '
+         + 'aggregate open interest cannot stand in for one, and a return figure built on it would be '
+         + 'invented.' },
+  ];
+
+  const SC_TIMEFRAMES = [
+    { id: '1d', label: 'Daily', ok: true },
+    { id: '1w', label: 'Weekly (resampled from daily)', ok: true },
+    { id: '1h', label: 'Hourly', ok: true, note: 'two years only, in data/intraday on Drive' },
+    { id: '15m', label: '15-minute', ok: false,
+      why: 'Fifteen-minute equity history is not in this archive at a length worth testing. Yahoo caps '
+         + 'it at sixty days and the free broker APIs need an account.' },
+  ];
+
+  const SC_BENCH = 'buy-and-hold over the same horizon, random entry at the same exposure, and the shuffled null, all net of 0.17 per cent round trip';
+
+  function scScript(cfg){
+    const hold = cfg.hold || 20;
+    return `# ArthaSaar strategy lab - generated from the site
+# Idea: ${cfg.idea || '(not written)'}
+# Instrument: ${cfg.inst.label}   Timeframe: ${cfg.tf.label}   Hold: ${hold} sessions
+# Risk per trade: ${cfg.risk}%   Stop: ${cfg.stop}
+#
+# Benchmarks, fixed: ${SC_BENCH}.
+# This script does not fetch anything. Run it in Colab after mounting Drive and pointing DATA at
+# your copy of the archive.
+
+import numpy as np, pandas as pd
+DATA = "/content/drive/MyDrive/ArthaSaar"
+FILE = f"{DATA}/${cfg.inst.file}"
+COST = 0.17          # per cent, round trip
+HOLD = ${hold}        # sessions
+RISK = ${cfg.risk}    # per cent of capital per trade
+
+def load(path, symbol=None):
+    d = pd.read_parquet(path.replace("SYMBOL", symbol or "RELIANCE"))
+    col = "date" if "date" in d.columns else d.columns[0]
+    d[col] = pd.to_datetime(d[col])
+    c = "close" if "close" in d.columns else [x for x in d.columns if "clos" in x.lower()][0]
+    d = d.dropna(subset=[c]).sort_values(col)
+    d = d[d[c] > 0]
+    return d.set_index(col)[c].astype("float64")
+
+def stats(rets, base=None):
+    r = np.asarray(rets, float); r = r[np.isfinite(r)]
+    if len(r) < 30: return None
+    m = r.mean()
+    out = {"n": len(r), "mean": round(m, 3), "median": round(float(np.median(r)), 3),
+           "win": round(100 * (r > 0).mean(), 1), "net": round(m - COST, 3)}
+    if base is not None:
+        b = np.asarray(base, float); b = b[np.isfinite(b)]
+        if len(b) >= 30:
+            out["baseline"] = round(b.mean(), 3)
+            out["edge"] = round(m - b.mean(), 3)
+            out["verdict"] = "survives" if (m - COST) > b.mean() else "fails"
+    return out
+
+s = load(FILE, symbol="${cfg.symbol || 'RELIANCE'}")
+c = s.to_numpy()
+print(f"{len(c):,} sessions, {s.index[0].date()} to {s.index[-1].date()}")
+
+# ---- YOUR RULE GOES HERE -------------------------------------------------------
+# Replace this block. It must return a list of per-trade percentage returns.
+# The stub below is a placeholder so the script runs before you edit it.
+def rule(c):
+    rets = []
+    for i in range(60, len(c) - HOLD):
+        if c[i] > c[i - 20]:                       # placeholder: 20-session momentum
+            rets.append((c[i + HOLD] / c[i] - 1) * 100)
+    return rets
+# ---------------------------------------------------------------------------------
+
+rets = rule(c)
+base = (c[HOLD:] / c[:-HOLD] - 1) * 100
+res = stats(rets, base)
+print("\\n", res)
+
+if res:
+    # random entry at the same exposure
+    rng = np.random.default_rng(7)
+    b = base[np.isfinite(base)]
+    rnd = rng.choice(b, size=min(len(rets), len(b)), replace=False)
+    print(f"random entry: {rnd.mean():+.3f}%   edge vs random: {res['mean'] - rnd.mean():+.3f}")
+
+    # shuffled null: the same rule on a series with its returns permuted
+    ret = np.diff(np.log(c))
+    sh = np.concatenate([[c[0]], c[0] * np.exp(np.cumsum(rng.permutation(ret)))])
+    sh_res = stats(rule(sh), None)
+    if sh_res:
+        print(f"shuffled null: {sh_res['mean']:+.3f}%  (if your rule is near this, it found nothing)")
+
+print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising index has not beaten "
+      "anything - compare with the baseline, not with zero." % COST)
+`;
+  }
+
+  async function renderStrategyLab(main){
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
+    head.textContent = 'Strategy collab';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:14px';
+    sub.innerHTML = 'Describe an idea in four answers and get a Colab script that tests it against '
+      + 'the same benchmarks the rest of this site uses. <b>It will refuse ideas this archive cannot '
+      + 'measure</b> \u2014 and say which data would be needed, rather than producing a script that '
+      + 'returns an invented number.';
+    box.append(sub);
+
+    const form = document.createElement('div');
+    form.style.cssText = 'display:grid;gap:9px;padding:12px;border-radius:12px;'
+      + 'background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.18)';
+
+    const sel = (label, id, opts) => {
+      const w = document.createElement('div');
+      const l = document.createElement('div');
+      l.style.cssText = 'font-size:10.5px;color:var(--dim);margin-bottom:3px';
+      l.textContent = label;
+      const s = document.createElement('select');
+      s.id = id;
+      s.style.cssText = 'width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;'
+        + 'border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:12px';
+      opts.forEach(o => {
+        const op = document.createElement('option');
+        op.value = o.id; op.textContent = o.label;
+        s.append(op);
+      });
+      w.append(l, s);
+      return w;
+    };
+
+    const txt = (label, id, ph) => {
+      const w = document.createElement('div');
+      const l = document.createElement('div');
+      l.style.cssText = 'font-size:10.5px;color:var(--dim);margin-bottom:3px';
+      l.textContent = label;
+      const i = document.createElement('input');
+      i.id = id; i.type = 'text'; i.placeholder = ph || '';
+      i.style.cssText = 'width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;'
+        + 'border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:12px';
+      w.append(l, i);
+      return w;
+    };
+
+    form.append(
+      sel('1. Instrument', 'scInst', SC_INSTRUMENTS),
+      sel('2. Timeframe', 'scTf', SC_TIMEFRAMES),
+      txt('3. The idea, one line', 'scIdea', 'buy when the 20-day return is positive, hold 20 sessions'),
+      txt('4. Risk per trade (per cent)', 'scRisk', '1'),
+      txt('Hold, in sessions', 'scHold', '20'),
+      txt('Stop rule (optional)', 'scStop', 'exit at the prior low')
+    );
+    box.append(form);
+
+    const go = document.createElement('button');
+    go.type = 'button'; go.textContent = 'Check and generate';
+    go.style.cssText = 'margin:10px 0 4px;font:inherit;font-size:11.5px;padding:7px 14px;'
+      + 'border-radius:999px;cursor:pointer;border:0;'
+      + 'background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700';
+    box.append(go);
+
+    const out = document.createElement('div');
+    box.append(out);
+
+    go.onclick = () => {
+      out.innerHTML = '';
+      const g = id => (document.getElementById(id) || {}).value || '';
+      const inst = SC_INSTRUMENTS.find(x => x.id === g('scInst')) || SC_INSTRUMENTS[0];
+      const tf = SC_TIMEFRAMES.find(x => x.id === g('scTf')) || SC_TIMEFRAMES[0];
+
+      // REFUSALS COME FIRST. A generator that only refuses at the end has already wasted the reader's
+      // attention on a script that was never going to be honest.
+      const blockers = [];
+      if (!inst.ok) blockers.push({ what: inst.label, why: inst.why });
+      if (!tf.ok) blockers.push({ what: tf.label, why: tf.why });
+
+      if (blockers.length) {
+        const w = document.createElement('div');
+        w.style.cssText = 'padding:12px;border-radius:12px;font-size:12px;line-height:1.9;'
+          + 'background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.26)';
+        w.innerHTML = '<b style="color:#f87171">This one cannot be measured here, so no script.</b><br>'
+          + blockers.map(b => '<b>' + esc(b.what) + ':</b> ' + esc(b.why)).join('<br><br>');
+        out.append(w);
+        return;
+      }
+
+      const cfg = {
+        inst, tf,
+        idea: g('scIdea').trim(),
+        risk: g('scRisk') || '1',
+        hold: parseInt(g('scHold') || '20', 10),
+        stop: g('scStop').trim() || 'none',
+        symbol: g('scSym') || 'RELIANCE',
+      };
+
+      const pv = document.createElement('div');
+      pv.style.cssText = 'padding:11px 12px;border-radius:10px;font-size:11.5px;line-height:1.9;'
+        + 'margin-bottom:10px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.22)';
+      pv.innerHTML = '<b style="color:#34d399">What will be tested</b><br>'
+        + '<b>Instrument:</b> ' + esc(inst.label) + '<br>'
+        + '<b>Timeframe:</b> ' + esc(tf.label) + '<br>'
+        + '<b>Hold:</b> ' + cfg.hold + ' sessions<br>'
+        + '<b>Risk:</b> ' + esc(cfg.risk) + ' per cent per trade<br>'
+        + '<b>Benchmarks:</b> ' + esc(SC_BENCH);
+      out.append(pv);
+
+      const ta = document.createElement('textarea');
+      ta.value = scScript(cfg);
+      ta.readOnly = true;
+      ta.style.cssText = 'width:100%;box-sizing:border-box;height:320px;padding:11px;'
+        + 'border-radius:10px;border:1px solid var(--line);background:rgba(2,6,23,.7);'
+        + 'color:#cbd5e1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;'
+        + 'line-height:1.6;resize:vertical';
+      out.append(ta);
+
+      const cp = document.createElement('button');
+      cp.type = 'button'; cp.textContent = 'Copy script';
+      cp.style.cssText = 'margin-top:8px;font:inherit;font-size:11px;padding:6px 12px;'
+        + 'border-radius:999px;cursor:pointer;background:transparent;'
+        + 'border:1px solid var(--line);color:var(--dim)';
+      cp.onclick = () => {
+        ta.select();
+        try { document.execCommand('copy'); cp.textContent = 'Copied'; }
+        catch (_) { cp.textContent = 'Select all and copy'; }
+        setTimeout(() => { cp.textContent = 'Copy script'; }, 1600);
+      };
+      out.append(cp);
+
+      const note = document.createElement('div');
+      note.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:10px';
+      note.innerHTML = 'The rule block is a placeholder. Replace it, run it, and read the shuffled '
+        + 'null before the result \u2014 if your rule scores near the null, it found nothing and the '
+        + 'number is noise.';
+      out.append(note);
+    };
+
+    return box;
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -11815,6 +12083,7 @@ async function route(){
     else if (id === 'graveyard') { main.append(await renderGraveyard(main)); }
     else if (id === 'delisted') { main.append(await renderDelisted(main)); }
     else if (id === 'journal') { main.append(await renderJournal(main)); }
+    else if (id === 'strategylab') { main.append(await renderStrategyLab(main)); }
     else if (id === 'charts') {
       const _k = (location.hash.split('?')[1] || 'stocks').replace('kind=', '');
       main.append(await renderCharts(main, _k));

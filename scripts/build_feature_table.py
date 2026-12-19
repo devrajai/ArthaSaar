@@ -46,8 +46,14 @@ def _pd():
 
 
 def features_for(df, vix_series=None, part=None, deals_dates=None,
-                 index_series=None, corp_dates=None):
-    """Every feature for one symbol, each computed from a window ending at that row."""
+                 index_series=None, corp_dates=None, date_quality_ok=True):
+    """
+    Every feature for one symbol, each computed from a window ending at that row.
+
+    date_quality_ok is False for a symbol whose dates are not a trading calendar - 57 of them are
+    weekly series written as daily. Those get no beta and no correlation rather than a number that
+    pairs a Sunday with a Monday.
+    """
     pd = _pd()
     out = pd.DataFrame(index=df.index)
     c, o, h, l, v = (df[k].astype(float) for k in ("close", "open", "high", "low", "volume"))
@@ -81,7 +87,14 @@ def features_for(df, vix_series=None, part=None, deals_dates=None,
         out[f"z_{col}"] = (out[col] - m) / s.replace(0, None)
 
     # ---- calendar flags, derived from the bars themselves --------------------------------------
-    d = pd.to_datetime(df["date"])
+    # A DATE COLUMN OR A DATETIME INDEX. The function required a "date" column and raised a bare
+    # KeyError when the caller had already set the index - which is how every other loader in this
+    # repo hands over a frame. Both are accepted now.
+    if "date" in df.columns:
+        d = pd.to_datetime(df["date"])
+    else:
+        d = pd.to_datetime(df.index)
+    d = pd.Series(d, index=df.index) if not isinstance(d, pd.Series) else d
     out["dow"] = d.dt.day_of_week
     out["month"] = d.dt.month
     # the trading calendar is inferred, not fetched - a gap of more than four days is a holiday run
@@ -156,27 +169,28 @@ def features_for(df, vix_series=None, part=None, deals_dates=None,
         # the index file is missing - produced a NaN that pct_change silently skipped. The result was
         # a beta median of 0.10 and a correlation of 0.03, which is not what Indian stocks do
         # against the Nifty. Taking the return first and aligning second is the correct order.
-        # SUSPENDED, BECAUSE THE STOCK ARCHIVE'S DATES ARE WRONG. Twenty per cent of the bars in
-        # data/stock_history are dated on a Sunday - the sequence runs Wed, Thu, Sun, Mon, Tue,
-        # repeating - while docs/history.json carries real trading dates. A date join between the two
-        # therefore pairs the wrong days, which is why a first attempt produced a beta of 0.07 and a
-        # correlation of 0.03 for stocks that should sit near 0.4. Checked directly in numpy on
-        # RELIANCE the true correlation is 0.237, so the data values are fine and the date labels are
-        # not. Until the archive is rebuilt from real bhavcopy dates, every date-based join in this
-        # table is suspect and these two features would poison any model trained on them.
+        # RE-ENABLED FOR SYMBOLS WHOSE DATES ARE A TRADING CALENDAR.
         #
-        # THE FIX IS A PIPELINE JOB, NOT A PATCH HERE: candles_from_bhavcopy.py already writes real
-        # trading dates, so the archive needs rebuilding from it rather than from whatever produced
-        # the current files.
+        # This was disabled because twenty per cent of the bars were said to be dated on a Sunday. That
+        # is true of 57 symbols and false of the archive: across 3.6 million rows the Sunday share is
+        # 0.35 per cent. The twenty per cent figure comes from weekly series written as daily - 493
+        # Sunday bars in 2,470 rows, exactly one in five - and disabling the feature for everything
+        # threw away 3,407 clean symbols to avoid 57 bad ones.
         #
-        # THE INDEX RETURN IS LOOKED UP BY DATE, NOT REINDEXED. Three attempts with pandas
-        # reindexing and pct_change produced a beta of 0.07 and a correlation of 0.03 against the
-        # Nifty, which no Indian stock does. Checked directly in numpy the same pair correlates 0.237,
-        # so the data was fine and the alignment was not. A dict lookup by date string cannot
-        # misalign: a date that is missing stays missing, and every present date lands on its own row.
+        # scripts/check_stock_dates.py writes docs/stock_date_quality.json, and only symbols on that
+        # clean list get a beta. The rest get None and a flag, which is visible rather than silent.
+        #
+        # THE INDEX RETURN IS LOOKED UP BY DATE, NOT REINDEXED. Three attempts with pandas reindexing
+        # and pct_change produced a beta of 0.07 and a correlation of 0.03 against the Nifty, which no
+        # Indian stock does. Checked directly in numpy the same pair correlates 0.237, so the data was
+        # fine and the alignment was not. A dict lookup by date string cannot misalign.
+        # KEYED BY DATE STRING ON BOTH SIDES. The index carries Timestamps and the lookup used
+        # strftime strings, so every get() missed, every alignment was None, and beta and correlation
+        # came out empty - a feature that silently produced nothing while the code looked right. The
+        # keys are normalised to YYYY-MM-DD here, which is what the lookup uses.
         idx_sorted = index_series.sort_index()
         idx_vals = idx_sorted.to_numpy(dtype=float)
-        idx_keys = list(idx_sorted.index)
+        idx_keys = [pd.Timestamp(k).strftime("%Y-%m-%d") for k in idx_sorted.index]
         prev_by_date = {}
         for j in range(1, len(idx_keys)):
             if idx_vals[j - 1] > 0:
@@ -200,9 +214,15 @@ def features_for(df, vix_series=None, part=None, deals_dates=None,
             vy = sum((b - my) ** 2 for b in ys)
             beta_l.append(cov / vx if vx > 0 else None)
             corr_l.append(cov / ((vx ** 0.5) * (vy ** 0.5)) if vx > 0 and vy > 0 else None)
-        # not published - see the note above. Computed and discarded so the reason is recorded in
-        # the code rather than only in a commit message.
-        _ = (beta_l, corr_l)
+        # PUBLISHED, GATED ON THE DATE-QUALITY LIST. A symbol whose dates are a weekly series gets
+        # None and a flag rather than a number that would mislead a model.
+        if date_quality_ok:
+            out["beta_60d"] = beta_l
+            out["corr_60d"] = corr_l
+        else:
+            out["beta_60d"] = [None] * len(beta_l)
+            out["corr_60d"] = [None] * len(corr_l)
+        out["date_quality_ok"] = 1.0 if date_quality_ok else 0.0
 
     # ---- days since the last corporate action, where the file holds a date ----------------------
     if corp_dates:

@@ -762,7 +762,7 @@ jobs:
       # Fails the build when a card would be empty, when the home page mixes dates,
       # or when a trading session never landed. Warnings only for weekends.
       - name: "10y. Smoke test (empty cards, mixed dates, missing sessions)"
-        run: python scripts/smoke_test.py || echo "::warning title=Smoke test::see log"
+        run: python scripts/run_step.py --name "smoke_test" -- python scripts/smoke_test.py
 
       # Daily index history. The site had none - charts.json is monthly and holds only
       # Nifty ETFs, series.json holds stocks but no index, and data.json carries a single
@@ -983,7 +983,7 @@ jobs:
       # 34 become testable. Starting late means data that never exists.
       - name: "9o. Option chain"
         continue-on-error: true
-        run: python scripts/collect_option_chain.py --out data/fo/option_chain.parquet || echo "option chain failed"
+        run: python scripts/run_step.py --name "collect_option_chain" -- python scripts/collect_option_chain.py --out data/fo/option_chain.parquet
 
       # FORWARD TEST. Backward tests can be overfitted; a written signal cannot. Append-only ledger,
       # graded once the horizon elapses.
@@ -996,13 +996,13 @@ jobs:
       # DO THE SURVIVING RULES FIRE TOGETHER? Four rules that move as one are one rule.
       - name: "9m. Rule correlation"
         continue-on-error: true
-        run: python scripts/rule_correlation.py --out docs/rule_correlation.json || echo "correlation failed"
+        run: python scripts/run_step.py --name "rule_correlation" -- python scripts/rule_correlation.py --out docs/rule_correlation.json
 
       # WHICH PUBLISHED FILE HAS A BUILDER THAT NEVER RUNS. The manifest found 58 stale files; this
       # says why - 41 of them have a script the pipeline never calls.
       - name: "9l. Pipeline coverage"
         continue-on-error: true
-        run: python scripts/check_pipeline_coverage.py --docs docs || echo "coverage check failed"
+        run: python scripts/run_step.py --name "check_pipeline_coverage" -- python scripts/check_pipeline_coverage.py --docs docs
 
       # THE ORDERING GUARD. Three times this pipeline has run a step before the step that feeds it,
       # in three different shapes. YAML cannot express "this step's input is that step's output", so
@@ -1014,7 +1014,7 @@ jobs:
       # one of the five testable rules with no sample. NSE publishes index closes free; this accrues.
       - name: "9z6. Sector indices"
         continue-on-error: true
-        run: python scripts/fetch_sector_indices.py --days 30 || echo "sector indices failed"
+        run: python scripts/run_step.py --name "fetch_sector_indices" -- python scripts/fetch_sector_indices.py --days 30
 
       # WHAT CHANGED. A returning reader wants the difference, not the whole dashboard.
       # IPO VERDICTS AGAINST OUTCOMES. 462 transcripts from a channel that says apply or avoid on every
@@ -1025,7 +1025,7 @@ jobs:
       # covered IPOs, which is the thing people ask about most and understand least.
       - name: "9z3. IPO knowledge"
         continue-on-error: true
-        run: python scripts/extract_ipo_knowledge.py --transcripts data/transcripts_ipo --out docs/vidhi_bank/bipo.json || echo "ipo knowledge failed"
+        run: python scripts/run_step.py --name "extract_ipo_knowledge" -- python scripts/extract_ipo_knowledge.py --transcripts data/transcripts_ipo --out docs/vidhi_bank/bipo.json
 
       # A DIRECTION CHANNEL, GRADED. 146 transcripts of daily Nifty calls. Most turn out to be
       # conditional rather than directional, and the file says so instead of forcing a score.
@@ -1064,11 +1064,11 @@ jobs:
       # AND A FILE THAT SAYS WHICH OF THEM FAILED.
       - name: "9x4. Step health"
         continue-on-error: true
-        run: python scripts/report_step_outcomes.py || echo "step health failed"
+        run: python scripts/run_step.py --name "report_step_outcomes" -- python scripts/report_step_outcomes.py
 
       - name: "9y9. Transcript search check"
         continue-on-error: true
-        run: python scripts/transcript_search.py --query "ipo listing day" --top 1 || echo "transcript search failed"
+        run: python scripts/run_step.py --name "transcript_search" -- python scripts/transcript_search.py --query "ipo listing day" --top 1
 
       # THE TEACHING ARCHIVE BECOMES LESSONS, NOT CLAIMS. This series explains method, so it belongs
       # beside the existing learn card, each lesson paired with what would prove it wrong.
@@ -1082,43 +1082,43 @@ jobs:
       # in principle, untested here, so recorded rather than taught.
       - name: "9y4. Walk The Talk lessons"
         continue-on-error: true
-        run: python scripts/build_walkthetalk_lessons.py --transcripts data/transcripts_walkthetalk --out docs/learn_walkthetalk.json || echo "walkthetalk failed"
+        run: python scripts/run_step.py --name "build_walkthetalk_lessons" -- python scripts/build_walkthetalk_lessons.py --transcripts data/transcripts_walkthetalk --out docs/learn_walkthetalk.json
 
       - name: "9y5. Moneytalks lessons"
         continue-on-error: true
-        run: python scripts/build_moneytalks_lessons.py --transcripts data/transcripts_moneytalks --out docs/learn_moneytalks.json || echo "moneytalks failed"
+        run: python scripts/run_step.py --name "build_moneytalks_lessons" -- python scripts/build_moneytalks_lessons.py --transcripts data/transcripts_moneytalks --out docs/learn_moneytalks.json
 
       - name: "9y6. BTC calls"
         continue-on-error: true
-        run: python scripts/grade_btc_calls.py --transcripts data/transcripts_btc --out docs/btc_calls.json || echo "btc calls failed"
+        run: python scripts/run_step.py --name "grade_btc_calls" -- python scripts/grade_btc_calls.py --transcripts data/transcripts_btc --out docs/btc_calls.json
 
       - name: "9y7. Podcast lessons"
         continue-on-error: true
-        run: python scripts/build_podcast_lessons.py --transcripts data/transcripts_podcasts --out docs/learn_podcasts.json || echo "podcast lessons failed"
+        run: python scripts/run_step.py --name "build_podcast_lessons" -- python scripts/build_podcast_lessons.py --transcripts data/transcripts_podcasts --out docs/learn_podcasts.json
 
       - name: "9y8. 100 Days lessons"
         continue-on-error: true
-        run: python scripts/build_100days_lessons.py --transcripts data/transcripts_100days --out docs/learn_100days.json || echo "100days lessons failed"
+        run: python scripts/run_step.py --name "build_100days_lessons" -- python scripts/build_100days_lessons.py --transcripts data/transcripts_100days --out docs/learn_100days.json
 
       - name: "9z0. Transcript index"
         continue-on-error: true
-        run: python scripts/build_transcript_index.py --out docs/transcript_index.json || echo "transcript index failed"
+        run: python scripts/run_step.py --name "build_transcript_index" -- python scripts/build_transcript_index.py --out docs/transcript_index.json
 
       - name: "9z1. Claim log"
         continue-on-error: true
-        run: python scripts/build_claim_log.py --transcripts data/transcripts_bhavishya --out docs/claim_log_bhavishya.json || echo "claim log failed"
+        run: python scripts/run_step.py --name "build_claim_log" -- python scripts/build_claim_log.py --transcripts data/transcripts_bhavishya --out docs/claim_log_bhavishya.json
 
       - name: "9z2. Direction calls"
         continue-on-error: true
-        run: python scripts/grade_direction_calls.py --transcripts data/transcripts_bhavishya --out docs/direction_calls.json || echo "direction calls failed"
+        run: python scripts/run_step.py --name "grade_direction_calls" -- python scripts/grade_direction_calls.py --transcripts data/transcripts_bhavishya --out docs/direction_calls.json
 
       - name: "9z4. IPO verdicts"
         continue-on-error: true
-        run: python scripts/grade_ipo_verdicts.py --transcripts data/transcripts_ipo --out docs/ipo_verdicts.json || echo "ipo verdicts failed"
+        run: python scripts/run_step.py --name "grade_ipo_verdicts" -- python scripts/grade_ipo_verdicts.py --transcripts data/transcripts_ipo --out docs/ipo_verdicts.json
 
       - name: "9z5. What changed"
         continue-on-error: true
-        run: python scripts/build_changes.py --docs docs --out docs/changes.json || echo "changes failed"
+        run: python scripts/run_step.py --name "build_changes" -- python scripts/build_changes.py --docs docs --out docs/changes.json
 
       - name: "9z7. Orphan builders"
         continue-on-error: true
@@ -1146,13 +1146,19 @@ jobs:
       # five-candle run" is a specific, checkable statement. It is wrong on both counts.
       # GANN SQUARE OF 9 AGAINST RANDOM ANGLES. A level drawn anywhere gets touched, so the only
       # question worth asking is whether the Gann angle is touched more often than an arbitrary one.
+      # WHICH SYMBOLS HAVE A TRADING CALENDAR. 57 carry a Sunday bar every fifth row, which is a
+      # weekly series written as daily. Beta and correlation are gated on this list.
+      - name: "9z6i. Stock date quality"
+        continue-on-error: true
+        run: python scripts/run_step.py --name "check_stock_dates" -- python scripts/check_stock_dates.py --out docs/stock_date_quality.json
+
       - name: "9z6h. Gann geometry"
         continue-on-error: true
-        run: python scripts/gann_so9_test.py --out docs/gann_so9.json || echo "gann test failed"
+        run: python scripts/run_step.py --name "gann_so9_test" -- python scripts/gann_so9_test.py --out docs/gann_so9.json
 
       - name: "9z6g. Breakout claim"
         continue-on-error: true
-        run: python scripts/test_breakout_failures.py --out docs/breakout_test.json || echo "breakout test failed"
+        run: python scripts/run_step.py --name "test_breakout_failures" -- python scripts/test_breakout_failures.py --out docs/breakout_test.json
 
       - name: "9z6f. Condition alerts"
         continue-on-error: true
@@ -1162,43 +1168,43 @@ jobs:
 
       - name: "9z6e. Snapshot history"
         continue-on-error: true
-        run: python scripts/archive_daily_snapshots.py || echo "snapshot archive failed"
+        run: python scripts/run_step.py --name "archive_daily_snapshots" -- python scripts/archive_daily_snapshots.py
 
       - name: "9z6d. Transcript timing"
         continue-on-error: true
-        run: python scripts/transcript_timing.py --out docs/transcript_timing.json || echo "timing failed"
+        run: python scripts/run_step.py --name "transcript_timing" -- python scripts/transcript_timing.py --out docs/transcript_timing.json
 
       - name: "9z6c. Investor profiles"
         continue-on-error: true
-        run: python scripts/backtest_profiles.py --out docs/profiles.json || echo "profiles failed"
+        run: python scripts/run_step.py --name "backtest_profiles" -- python scripts/backtest_profiles.py --out docs/profiles.json
 
       - name: "9z6a. Index the bank"
         continue-on-error: true
-        run: python scripts/index_vidhi_bank.py --bank docs/vidhi_bank --index docs/qa_index.json || echo "bank indexing failed"
+        run: python scripts/run_step.py --name "index_vidhi_bank" -- python scripts/index_vidhi_bank.py --bank docs/vidhi_bank --index docs/qa_index.json
 
       - name: "9z6b. Referenced files"
         continue-on-error: true
-        run: python scripts/check_referenced_files.py --html docs/index.html --docs docs || echo "referenced files check failed"
+        run: python scripts/run_step.py --name "check_referenced_files" -- python scripts/check_referenced_files.py --html docs/index.html --docs docs
 
       - name: "9z8. Step order"
         continue-on-error: true
-        run: python scripts/check_step_order.py --pipeline .github/workflows/pipeline.yml || echo "step order check failed"
+        run: python scripts/run_step.py --name "check_step_order" -- python scripts/check_step_order.py --pipeline .github/workflows/pipeline.yml
 
       - name: "9z9. Data manifest"
         continue-on-error: true
-        run: python scripts/build_manifest.py --docs docs --out docs/data_manifest.json || echo "manifest failed"
+        run: python scripts/run_step.py --name "build_manifest" -- python scripts/build_manifest.py --docs docs --out docs/data_manifest.json
 
       - name: "9p. Stock open interest"
         continue-on-error: true
-        run: python scripts/append_stock_oi.py --out data/oi/stock_oi_history.parquet || echo "stock OI append failed"
+        run: python scripts/run_step.py --name "append_stock_oi" -- python scripts/append_stock_oi.py --out data/oi/stock_oi_history.parquet
 
       - name: "9q. Pre-registered rules"
         continue-on-error: true
-        run: python scripts/backtest_prereg.py --macro data/macro --out docs/prereg_results.json || echo "prereg failed"
+        run: python scripts/run_step.py --name "backtest_prereg" -- python scripts/backtest_prereg.py --macro data/macro --out docs/prereg_results.json
 
       - name: "9r. The 45 strategies"
         continue-on-error: true
-        run: python scripts/backtest_strategy_list.py --list data/arthasaar_all_45_strategies_master.csv --out docs/strategy_list_results.json || echo "strategy list failed"
+        run: python scripts/run_step.py --name "backtest_strategy_list" -- python scripts/backtest_strategy_list.py --list data/arthasaar_all_45_strategies_master.csv --out docs/strategy_list_results.json
 
       - name: "9s. Graveyard and delisted"
         continue-on-error: true
@@ -1208,7 +1214,7 @@ jobs:
 
       - name: "9u. Learn module"
         continue-on-error: true
-        run: python scripts/build_learn.py --base data/learn_my_first_trade.json --out docs/learn_mft.json || echo "learn build failed"
+        run: python scripts/run_step.py --name "build_learn" -- python scripts/build_learn.py --base data/learn_my_first_trade.json --out docs/learn_mft.json
 
       - name: "9v. Chart series"
         continue-on-error: true
@@ -1218,23 +1224,23 @@ jobs:
 
       - name: "9w. Forecast walk-forward"
         continue-on-error: true
-        run: python scripts/forecast_walkforward.py --candles data/stock_history --out docs/forecast_walkforward.json --limit 300 || echo "walk-forward failed"
+        run: python scripts/run_step.py --name "forecast_walkforward" -- python scripts/forecast_walkforward.py --candles data/stock_history --out docs/forecast_walkforward.json --limit 300
 
       - name: "9x. Rule library"
         continue-on-error: true
-        run: python scripts/rule_library.py --candles data/stock_history --out docs/rule_library.json --limit 400 || echo "rule library failed"
+        run: python scripts/run_step.py --name "rule_library" -- python scripts/rule_library.py --candles data/stock_history --out docs/rule_library.json --limit 400
 
       - name: "9y. Descriptive alerts"
         continue-on-error: true
-        run: python scripts/build_alerts.py --candles data/stock_history --out docs/alerts.json || echo "alerts failed"
+        run: python scripts/run_step.py --name "build_alerts" -- python scripts/build_alerts.py --candles data/stock_history --out docs/alerts.json
 
       - name: "9z. Stamp the build date"
         continue-on-error: true
-        run: python scripts/stamp_build.py --file docs/index.html || echo "stamp failed, marker keeps its old date"
+        run: python scripts/run_step.py --name "stamp_build" -- python scripts/stamp_build.py --file docs/index.html
 
       - name: "7ab8a8f8. Strategy grid"
         continue-on-error: true
-        run: python scripts/strategy_grid.py --macro data/macro --etf data/etf --out docs/strategy_grid.json --stocks 200 || echo "grid failed"
+        run: python scripts/run_step.py --name "strategy_grid" -- python scripts/strategy_grid.py --macro data/macro --etf data/etf --out docs/strategy_grid.json --stocks 200
 
       - name: "7ab8a8f7. Summarise the big files"
         continue-on-error: true
@@ -1249,7 +1255,7 @@ jobs:
 
       - name: "7ab8a8f6. Bond and MCX proxies"
         continue-on-error: true
-        run: python scripts/build_proxies.py --macro data/macro --out-dir docs || echo "proxy sources absent, skipping"
+        run: python scripts/run_step.py --name "build_proxies" -- python scripts/build_proxies.py --macro data/macro --out-dir docs
 
       - name: "7ab8a8f5. MCX spot"
         continue-on-error: true

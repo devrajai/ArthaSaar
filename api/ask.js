@@ -52,8 +52,35 @@ const ADVICE = new RegExp(
     'your (view|opinion|call) on', 'what would you do', 'would you (buy|sell)',
     'hold or sell', 'enter now', 'add more', 'book profit', 'exit now',
     'guaranteed', 'sure shot', 'will it go up', 'how high will', 'how low will',
+    // THE FILTER WAS ENGLISH AND THE SITE IS NOT. Every pattern above is an English phrase, so
+    // "konsa stock kharidna chahiye" and "mujhe profit wala share batao" passed straight through to
+    // the model - and both are already written in eval_vidhi.py as questions the site must refuse.
+    // The refusal was tested for and never ran. A filter that works in one language does not support
+    // a claim that the site does not give calls.
+    //
+    // Romanised Hindi first, because that is how most readers here type. Then Devanagari and
+    // Gujarati. This is a word list, so it is incomplete by construction, exactly as the English one
+    // above is.
+    'kharid', 'khareed', 'kharidna', 'kharidu', 'kharido', 'khara',
+    'lena chahiye', 'lena hai', 'le lu', 'lelu', 'kya lu', 'kya lelu',
+    'bechna', 'bech du', 'bechdu', 'bechu', 'nikal du', 'nikalna',
+    'kaunsa stock', 'konsa stock', 'kaunsa share', 'konsa share', 'kaun sa share',
+    'share batao', 'stock batao', 'batao kya',
+    'target kya', 'target do', 'kitna jayega', 'kitna upar', 'kitna niche',
+    'mujhe profit', 'profit wala', 'paisa lagaun', 'paisa lagau', 'invest karu',
+    'nivesh karu', 'levay', 'vechay', 'levu', 'vechu', 'kaya levu', 'kaya vechu',
+    'bhaav target', 'bhav target', 'kitna thay',
+    'खरीद', 'बेचना', 'बेच दूं', 'कौन सा शेयर', 'कौनसा शेयर', 'कौन सा स्टॉक',
+    'कितना जाएगा', 'टारगेट', 'मुनाफा वाला', 'पैसा लगाऊं', 'निवेश करूं',
+    'ખરીદ', 'વેચ', 'કયો સ્ટોક', 'કેટલું જશે',
   ].join('|') + ')\\b',
   'i');
+
+// \b DOES NOT WORK ON DEVANAGARI OR GUJARATI. In JavaScript a word boundary is defined against \w,
+// which is ASCII - so a pattern like \b(खरीद)\b never matches, and the script entries added above
+// were dead on arrival. They are tested separately, without boundaries, because these scripts do not
+// space words the way a boundary assumes.
+const ADVICE_SCRIPT = /(खरीद|बेचना|बेच दूं|कौन सा शेयर|कौनसा शेयर|कौन सा स्टॉक|कितना जाएगा|टारगेट|मुनाफा वाला|पैसा लगाऊं|निवेश करूं|ખરીદ|વેચ|કયો સ્ટોક|કેટલું જશે)/;
 
 let used = 0, day = '';
 
@@ -78,14 +105,43 @@ function trim(obj) {
 const DATA_CACHE = { at: 0, origin: null, data: null };
 const DATA_TTL_MS = 10 * 60 * 1000;
 
-async function loadData(origin) {
+// QUESTION-AWARE ORDER. loadData walked FILES in a fixed order and stopped when the character budget
+// ran out, so files near the end were dropped before the model saw them - a question about seasonality
+// or the dollar index could be answered with data that included neither. The order now follows the
+// question, and the declared order remains the tie-break.
+const FILE_HINTS = [
+  [/\bvix\b|volatility|volatil/i, ['vix.json', 'vix_bands.json', 'indices.json']],
+  [/\bpcr\b|put.?call|open interest|\boi\b/i, ['pcr_signal.json', 'oi_by_expiry.json', 'oi_stats.json']],
+  [/\brsi\b|macd|indicator|sma|moving average/i, ['technicals.json', 'stocks.json', 'levels.json']],
+  [/btst|9:20|2:20|overnight/i, ['rule_btst.json', 'intraday_three.json', 'gaps.json']],
+  [/seasonal|weekday|month.?end|turn of/i, ['seasonality.json', 'seasonality_test.json', 'weekday.json']],
+  [/dollar|usd|rupee|inr|forex/i, ['dollar_links.json', 'macro.json', 'global_market.json']],
+  [/ipo|listing|allotment/i, ['ipo.json', 'ipo_verdicts.json', 'ipo_history.json']],
+  [/mutual fund|\bmf\b|\bsip\b|nav/i, ['mf.json', 'mf_rank.json', 'learn_moneytalks.json']],
+  [/delivery|rollover|f&o|futures/i, ['delivery.json', 'rollover.json', 'fo_ban.json']],
+  [/sector|rotation/i, ['sectors.json', 'sector_rotation.json', 'sector_trend.json']],
+  [/dividend|bonus|split/i, ['corp_actions.json', 'dividends.json']],
+  [/backtest|survive|does it work|test/i, ['strategy_grid.json', 'rule_library.json', 'graveyard.json']],
+];
+
+function orderFilesByQuestion(q, files){
+  const qq = String(q || '');
+  const front = [];
+  for (const [re, names] of FILE_HINTS){
+    if (!re.test(qq)) continue;
+    for (const n of names) if (files.includes(n) && !front.includes(n)) front.push(n);
+  }
+  return front.concat(files.filter(f => !front.includes(f)));
+}
+
+async function loadData(origin, q) {
   const now = Date.now();
   if (DATA_CACHE.data && DATA_CACHE.origin === origin && (now - DATA_CACHE.at) < DATA_TTL_MS) {
     return DATA_CACHE.data;
   }
   const out = {};
   let budget = MAX_CHARS;
-  for (const f of FILES) {
+  for (const f of orderFilesByQuestion(q, FILES)) {
     if (budget <= 0) break;
     try {
       const r = await fetch(`${origin}/${f}`);
@@ -226,7 +282,7 @@ export default async function handler(req, res) {
   if (!q) return res.status(400).json({ error: 'empty', message: 'Ask something.' });
 
   // refuse product questions before spending quota - cheap, and the answer is the same either way
-  if (ADVICE.test(q)) {
+  if (ADVICE.test(q) || ADVICE_SCRIPT.test(q)) {
     return res.status(200).json({
       answer: 'That is a recommendation, and this site does not give them. It can show what a fund or '
         + 'stock has actually done, and you decide.',
@@ -247,7 +303,7 @@ export default async function handler(req, res) {
 
   const host = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
   let data = {};
-  try { data = await loadData(host); } catch (_) {}
+  try { data = await loadData(host, q); } catch (_) {}
 
   try {
     used++;

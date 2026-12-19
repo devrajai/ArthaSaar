@@ -73,6 +73,22 @@ TOPICS = [
      "position pays for.",
      "Measure the move on event days against the same weekday in non-event weeks. If the difference "
      "is inside the normal range, the event did not matter to price."),
+    ("psychology", "Trading psychology and the journal",
+     "The part of a trade that is decided before the order goes in: whether the position is sized to be "
+     "survivable, and whether the reason for entering was written down.",
+     "It matters because every other lesson is a rule, and a rule is worth nothing if the same mistake "
+     "is repeated under pressure. The journal is what turns that from advice into evidence.",
+     "Log fifty trades with the reason for each and compare the average outcome by reason. If the worst "
+     "reason keeps appearing, the problem is that reason and not the stop, the size or the market. If "
+     "no reason separates, the psychology was not the variable."),
+    ("selection", "Choosing which stock to trade",
+     "Narrowing a whole market to a short list using range, volume and how far price has already moved, "
+     "rather than picking a favourite.",
+     "It matters because most of an intraday result is decided before entry: the same rule on a quiet "
+     "stock and a moving one produce different outcomes, and the quiet one looks like a bad rule.",
+     "Take the day's shortlist and the day's full list, and compare the range of the chosen stocks "
+     "against the market's. If the shortlist is no wider than average, the selection did nothing and "
+     "the outcome came from the rule alone."),
     ("risk", "Position size and the cost of being wrong",
      "Sizing a position so that being wrong is survivable, rather than so that being right is "
      "spectacular.",
@@ -92,7 +108,9 @@ def pick(text):
                  "intraday": ["intraday", "opening", "first hour"],
                  "indicator": ["indicator", "without indicator"],
                  "budget": ["budget", "event"],
-                 "risk": ["risk", "position size", "sizing"]}[key]
+                 "risk": ["risk", "position size", "sizing"],
+                 "psychology": ["psychology", "discipline", "emotion", "journal"],
+                 "selection": ["select", "which stocks", "stock selection", "shortlist"]}[key]
         if any(w in low for w in words):
             return key, title, concept, why, wrong
     return None
@@ -109,6 +127,14 @@ def main() -> int:
         print(f"no transcripts in {args.transcripts}")
         return 1
 
+    # SORT BY DATE, NOT BY FILENAME. Part two restarts the episode numbers at 01, so sorting filenames
+    # puts a 2024 episode before a 2023 one and the "earliest video that covers this topic" rule picks
+    # the wrong source. The lesson is the same either way; the citation would be wrong.
+    def _dkey(path):
+        m = re.match(r"(\d+)\s*-\s*(\d{4}-\d{2}-\d{2})", path.stem)
+        return (m.group(2) if m else "9999", int(m.group(1)) if m else 999)
+
+    files = sorted(files, key=_dkey)
     used = {}
     for f in files:
         m = re.match(r"(\d+)\s*-\s*(\d{4}-\d{2}-\d{2})\s*-\s*(.+)", f.stem)

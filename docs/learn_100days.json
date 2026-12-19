@@ -14,6 +14,19 @@
       "lessons": [
         {
           "id": "H1",
+          "title": "Trading psychology and the journal",
+          "concept": "The part of a trade that is decided before the order goes in: whether the position is sized to be survivable, and whether the reason for entering was written down.",
+          "why_it_matters": "It matters because every other lesson is a rule, and a rule is worth nothing if the same mistake is repeated under pressure. The journal is what turns that from advice into evidence.",
+          "worked_example": "From the channel's episode of 2023-08-21: #005 7 Rules for STRONG Psychology [Part-2] _Secrets of Stockmarket _ #100dayschallenge #trading. The lesson is the technique; the episode is where it was explained.",
+          "what_would_prove_it_wrong": "Log fifty trades with the reason for each and compare the average outcome by reason. If the worst reason keeps appearing, the problem is that reason and not the stop, the size or the market. If no reason separates, the psychology was not the variable.",
+          "source": {
+            "date": "2023-08-21",
+            "video": "04",
+            "channel": "100 Days Challenge"
+          }
+        },
+        {
+          "id": "H2",
           "title": "Stop placement and stop hunting",
           "concept": "Where a stop sits relative to the crowd, and why price often trades through the obvious level before moving.",
           "why_it_matters": "It matters because the level everyone can see is the level everyone's stop sits at.",
@@ -26,7 +39,7 @@
           }
         },
         {
-          "id": "H2",
+          "id": "H3",
           "title": "Supply and demand zones",
           "concept": "A price area where buyers or sellers previously stepped in hard, treated as a place where the same thing may happen again.",
           "why_it_matters": "It matters because it is the most common way a chart is read without an indicator, and because it is testable: a zone either holds or it does not.",
@@ -39,7 +52,7 @@
           }
         },
         {
-          "id": "H3",
+          "id": "H4",
           "title": "Trend reversal and structure",
           "concept": "A change in the sequence of higher highs and higher lows, read as the point where a trend stops.",
           "why_it_matters": "It matters because most losses come from holding a position after the structure has already turned, not from entering badly.",
@@ -52,7 +65,7 @@
           }
         },
         {
-          "id": "H4",
+          "id": "H5",
           "title": "Reading price without indicators",
           "concept": "Using structure, volume and range instead of an oscillator to describe what the market is doing.",
           "why_it_matters": "It matters because an indicator is a transform of price, and a transform cannot add information that price did not carry.",
@@ -65,7 +78,7 @@
           }
         },
         {
-          "id": "H5",
+          "id": "H6",
           "title": "Intraday ranges and the opening move",
           "concept": "How the first part of the session sets the range the rest of the day trades in.",
           "why_it_matters": "It matters because intraday risk is decided in the first hour, and because the claim is measurable from open, high, low and close alone.",
@@ -78,7 +91,7 @@
           }
         },
         {
-          "id": "H6",
+          "id": "H7",
           "title": "Trading around a scheduled event",
           "concept": "How a known date - a budget, a policy decision - changes volatility before and after.",
           "why_it_matters": "It matters because the reaction is often larger than the change, and the reaction is what a position pays for.",
@@ -89,11 +102,24 @@
             "video": "23",
             "channel": "100 Days Challenge"
           }
+        },
+        {
+          "id": "H8",
+          "title": "Choosing which stock to trade",
+          "concept": "Narrowing a whole market to a short list using range, volume and how far price has already moved, rather than picking a favourite.",
+          "why_it_matters": "It matters because most of an intraday result is decided before entry: the same rule on a quiet stock and a moving one produce different outcomes, and the quiet one looks like a bad rule.",
+          "worked_example": "From the channel's episode of 2024-02-14: #01 How to Identify Share Price will Rise or Fall _Which Stocks to Buy Today_ _ #ShareMarket_Level-2. The lesson is the technique; the episode is where it was explained.",
+          "what_would_prove_it_wrong": "Take the day's shortlist and the day's full list, and compare the range of the chosen stocks against the market's. If the shortlist is no wider than average, the selection did nothing and the outcome came from the rule alone.",
+          "source": {
+            "date": "2024-02-14",
+            "video": "01",
+            "channel": "100 Days Challenge"
+          }
         }
       ]
     }
   ],
-  "count": 6,
+  "count": 8,
   "what": "Lessons taken from a teaching series, written in the same shape as the existing learn card so they sit beside it rather than replacing it.",
   "note_on_extraction": "Each lesson names the episode it came from. No prediction, level or target is reproduced, because this series teaches method and the method is what is worth keeping."
 }

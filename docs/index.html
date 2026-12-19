@@ -1355,7 +1355,202 @@ async function renderLearn(main){
       l.glossary_note || 'Every term here is one this site actually uses.'));
   }
 
-  // Then the lessons, one card per section so a phone is not one endless scroll.
+  // ---- every lesson source, in one place ------------------------------------------------
+  //
+  // FOUR FILES ARRIVED AT DIFFERENT TIMES AND NONE OF THEM WAS ON THIS PAGE. The learn card read
+  // learn.json and nothing else, so thirty-two notebook lessons, eight from a teaching series, six
+  // from podcast interviews and three from a finance channel sat in the repository unread. Loading
+  // them here is the whole job; the hard part is keeping the distinctions each one arrived with.
+  //
+  // THREE KINDS, KEPT APART ON PURPOSE:
+  //   lessons   a technique, with the measurement that would show it does not work
+  //   claims    content with no test behind it - recorded, never taught as method
+  //   stories   one person's outcome, with the note that the unsuccessful majority is not here
+  //
+  // Flattening those into one list of "lessons" would be the easiest thing to build and the worst
+  // thing to read, because a vastu episode and a balance-sheet lesson would sit side by side looking
+  // equally supported.
+  const srcs = await Promise.all([
+    J('learn_mft.json').catch(() => null),
+    J('learn_100days.json').catch(() => null),
+    J('learn_podcasts.json').catch(() => null),
+    J('learn_moneytalks.json').catch(() => null),
+  ]);
+
+  const lessons = [], claims = [], stories = [];
+
+  const pushLessons = (mod, arr) => {
+    (arr || []).forEach(x => {
+      if (!x || !x.title) return;
+      lessons.push({
+        module: mod,
+        id: x.id || '',
+        title: x.title,
+        concept: x.concept || x.body || '',
+        why: x.why_it_matters || '',
+        example: x.worked_example || '',
+        wrong: x.what_would_prove_it_wrong || '',
+        from: x.source?.date || '',
+        channel: x.source?.channel || '',
+      });
+    });
+  };
+
+  srcs.forEach(f => {
+    if (!f) return;
+    (f.sections || []).forEach(sec => pushLessons(f.module || sec.title || '', sec.lessons));
+    (f.claims_to_test || []).forEach(c => claims.push({...c, module: f.module || ''}));
+    (f.outcome_stories || []).forEach(s => stories.push({...s, module: f.module || ''}));
+  });
+
+  if (lessons.length) {
+    // group by module so a reader can tell where a lesson came from
+    const byMod = {};
+    lessons.forEach(x => { (byMod[x.module || 'Lessons'] = byMod[x.module || 'Lessons'] || []).push(x); });
+
+    const wrap = document.createElement('div');
+
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
+    hd.textContent = 'Lessons';
+    wrap.append(hd);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:12px';
+    sub.innerHTML = num(lessons.length) + ' lessons from ' + Object.keys(byMod).length
+      + ' sources. <b>Each one carries the measurement that would show it does not work</b> \u2014 that '
+      + 'line is the difference between a lesson and a tip.';
+    wrap.append(sub);
+
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.placeholder = 'Search a lesson - stoploss, balance sheet, mutual fund, drawdown\u2026';
+    search.style.cssText = 'width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;'
+      + 'border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;'
+      + 'font-size:12px;margin-bottom:12px';
+    wrap.append(search);
+
+    const list = document.createElement('div');
+    wrap.append(list);
+
+    const paint = () => {
+      const q = search.value.trim().toLowerCase();
+      list.innerHTML = '';
+      let shown = 0;
+
+      Object.keys(byMod).sort().forEach(mod => {
+        const items = byMod[mod].filter(x => !q ||
+          (x.title + ' ' + x.concept + ' ' + x.why + ' ' + x.wrong).toLowerCase().includes(q));
+        if (!items.length) return;
+
+        const mh = document.createElement('div');
+        mh.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+          + 'color:#38bdf8;margin:16px 0 6px';
+        mh.textContent = mod + ' \u00b7 ' + items.length;
+        list.append(mh);
+
+        items.forEach(x => {
+          shown++;
+          const d = document.createElement('div');
+          d.style.cssText = 'padding:11px 13px;border-radius:10px;margin-bottom:8px;'
+            + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.16)';
+
+          const t = document.createElement('div');
+          t.style.cssText = 'font-size:12.5px;font-weight:600;margin-bottom:5px';
+          t.textContent = (x.id ? x.id + '  ' : '') + x.title;
+          d.append(t);
+
+          if (x.concept) {
+            const c = document.createElement('div');
+            c.style.cssText = 'font-size:12px;line-height:1.85;color:var(--dim);margin-bottom:6px';
+            c.textContent = x.concept;
+            d.append(c);
+          }
+          if (x.why) {
+            const w = document.createElement('div');
+            w.style.cssText = 'font-size:12px;line-height:1.85;margin-bottom:6px';
+            w.textContent = x.why;
+            d.append(w);
+          }
+          if (x.wrong) {
+            const p2 = document.createElement('div');
+            p2.style.cssText = 'font-size:11.5px;line-height:1.85;padding:8px 10px;border-radius:8px;'
+              + 'background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2)';
+            p2.innerHTML = '<b style="color:#34d399">What would prove it wrong</b><br>'
+              + esc(x.wrong);
+            d.append(p2);
+          }
+          if (x.from) {
+            const s2 = document.createElement('div');
+            s2.style.cssText = 'font-size:10.5px;color:var(--dim);margin-top:6px';
+            s2.textContent = (x.channel ? x.channel + ' \u00b7 ' : '') + x.from;
+            d.append(s2);
+          }
+          list.append(d);
+        });
+      });
+
+      if (!shown) {
+        const e = document.createElement('p');
+        e.className = 'sub';
+        e.style.fontSize = '12px';
+        e.textContent = 'No lesson matches that. The glossary above covers terms; this covers techniques.';
+        list.append(e);
+      }
+    };
+    search.addEventListener('input', paint);
+    paint();
+    main.append(wrap);
+  }
+
+  // ---- content with no test behind it ----
+  if (claims.length) {
+    const w = document.createElement('div');
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
+    hd.textContent = 'Recorded, with no test behind them';
+    w.append(hd);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:10px';
+    sub.innerHTML = 'These episodes offer a practice with no stated mechanism that could be measured '
+      + 'against an alternative. They are listed because people ask about them, and marked here rather '
+      + 'than taught as method \u2014 <b>inventing a test would be worse than saying there is none.</b>';
+    w.append(sub);
+
+    w.append(makeTable(claims.map(c => ({
+      date: c.date || '', title: (c.title || '').slice(0, 90), status: c.status || 'no test exists',
+    })), [
+      {k:'date', label:'Date'}, {k:'title', label:'Episode', cls:'wrap'},
+      {k:'status', label:'Status'},
+    ], {noSearch:true}));
+    main.append(card('Claims with no test', claims.length + ' recorded', w, ''));
+  }
+
+  // ---- one person's outcome ----
+  if (stories.length) {
+    const w = document.createElement('div');
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
+    hd.textContent = 'One person\u2019s outcome';
+    w.append(hd);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:10px';
+    sub.innerHTML = 'Accounts of a result rather than a method. <b>The people who followed a similar '
+      + 'path and did not reach it are not in the archive, and they are the larger group.</b> What '
+      + 'transfers is the method described, not the number at the end.';
+    w.append(sub);
+
+    w.append(makeTable(stories.map(s => ({
+      date: s.date || '', title: (s.title || '').slice(0, 88),
+    })), [
+      {k:'date', label:'Date'}, {k:'title', label:'Episode', cls:'wrap'},
+    ], {noSearch:true}));
+    main.append(card('Survivorship', stories.length + ' accounts', w, ''));
+  }
+
+  // ---- the existing sections from learn.json ----
   (l.sections || []).forEach(sec => {
     const ls = sec.lessons || [];
     if (!ls.length) return;

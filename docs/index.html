@@ -1377,11 +1377,41 @@ async function renderMarket(main){
     { re: /mutual fund|fund|sip|nav/i, route: 'sip', label: 'Compare funds in the SIP planner' },
     { re: /balance sheet|fundamental|company|earning|revenue/i,
       route: 'stocks', label: 'Open a company\u2019s fundamentals' },
-    { re: /fall|crash|correction|volatil/i, route: 'history', label: 'See how past falls played out' },
+    { re: /fall|crash|correction|volatil/i, route: 'backtest', label: 'See how past falls played out' },
     { re: /salary|budget|allocat|save/i, route: 'salary', label: 'Try a salary split' },
     { re: /ipo|listing|allotment/i, route: 'ipo', label: 'Open the IPO record' },
-    { re: /intraday|opening|range|session/i, route: 'intraday', label: 'Read the intraday tests' },
+    { re: /intraday|opening|range|session/i, route: 'seasonality', label: 'Read the session tests' },
   ];
+
+// A TERM THAT HAS A PAGE. The glossary explains what PCR is; the F&O page shows today's. A reader
+  // who has just looked a word up is the reader most likely to want the number, and until now the
+  // definition was a dead end.
+  // EVERY ROUTE HERE MUST EXIST. The first version pointed four terms at pages that are not in the
+  // router - delivery, circuits, history and levels - so a reader who looked up "circuit" and tapped
+  // the link would have landed nowhere. A dead link inside the glossary is worse than no link,
+  // because it looks like the site has a page it does not.
+  const TERM_LIVE = [
+    [/\bpcr\b|put.?call/i, 'fno', 'See today\u2019s PCR'],
+    [/\bvix\b|volatility index/i, 'indices', 'See the VIX bands'],
+    [/delivery/i, 'stocks', 'See delivery on a stock'],
+    [/\bpe\b|p\/e|price.?to.?earnings/i, 'stocks', 'See P/E on a stock'],
+    [/circuit/i, 'market', 'See today\u2019s circuits'],
+    [/\bsip\b/i, 'sip', 'Try the SIP planner'],
+    [/\bipo\b|listing/i, 'ipo', 'Open the IPO record'],
+    [/drawdown/i, 'backtest', 'See tested drawdowns'],
+    [/rollover/i, 'fno', 'See rollover numbers'],
+    [/sector/i, 'sectors', 'See sector rotation'],
+    [/dividend/i, 'dividends', 'See dividend history'],
+    [/\brsi\b|macd/i, 'indicators', 'See the indicators'],
+    [/breadth/i, 'breadth', 'See market breadth'],
+    [/seasonal/i, 'seasonality', 'See the seasonality tests'],
+  ];
+
+  function termLive(term, meaning){
+    const t = term + ' ' + (meaning || '');
+    for (const [re, route, label] of TERM_LIVE) if (re.test(t)) return {route, label};
+    return null;
+  }
 
   function lessonTool(title){
     for (const t of LESSON_TOOLS) if (t.re.test(title || '')) return t;
@@ -1482,6 +1512,16 @@ async function renderLearn(main){
   }
 
   // ---- paths: a list of lessons, one reader at a time ----
+// GOAL TRACKS. Fifty-two lessons is a library, and a library is not a course. These are four short
+  // routes through it for a reader who came with a question rather than an interest in the index.
+  const TRACKS = [
+    { id: 'all', label: 'All', re: null },
+    { id: 'start', label: 'Start here', re: /mutual fund|sip|salary|balance sheet|allocat|expense|direct|regular/i },
+    { id: 'myth', label: 'Myth busters', re: /myth|actually|really|does it|prove|wrong|indicator|trend/i },
+    { id: 'risk', label: 'Risk and survival', re: /stop|risk|drawdown|position|discipline|psychology|journal|fall|crash/i },
+    { id: 'ipo', label: 'IPOs', re: /ipo|listing|allotment/i },
+  ];
+
   function pathsView(){
     const w = document.createElement('div');
     const search = document.createElement('input');
@@ -1490,15 +1530,39 @@ async function renderLearn(main){
     search.style.cssText = 'width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;'
       + 'border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;'
       + 'font-size:12px;margin-bottom:12px';
+    const pills = document.createElement('div');
+    pills.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px';
     const list = document.createElement('div');
-    w.append(search, list);
+    w.append(search, pills, list);
+
+    let track = 'all';
+    TRACKS.forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = t.label; b.dataset.track = t.id;
+      b.onclick = () => { track = t.id; stylePills(); paintList(); };
+      pills.append(b);
+    });
+    const stylePills = () => {
+      [...pills.children].forEach(b => {
+        const on = b.dataset.track === track;
+        b.style.cssText = 'font:inherit;font-size:10.5px;padding:4px 10px;border-radius:999px;'
+          + 'cursor:pointer;border:1px solid ' + (on ? 'rgba(56,189,248,.45)' : 'var(--line)') + ';'
+          + 'background:' + (on ? 'rgba(56,189,248,.14)' : 'transparent') + ';'
+          + 'color:' + (on ? '#38bdf8' : 'var(--dim)');
+      });
+    };
+    stylePills();
 
     const paintList = () => {
       const q = search.value.trim().toLowerCase();
+      const tk = TRACKS.find(t => t.id === track);
       list.innerHTML = '';
       const byMod = {};
-      lessons.filter(x => !q || (x.title + ' ' + x.concept + ' ' + x.why + ' ' + x.wrong)
-        .toLowerCase().includes(q))
+      lessons.filter(x => {
+        if (q && !(x.title + ' ' + x.concept + ' ' + x.why + ' ' + x.wrong).toLowerCase().includes(q)) return false;
+        if (tk && tk.re && !tk.re.test(x.title + ' ' + x.concept + ' ' + x.why)) return false;
+        return true;
+      })
         .forEach(x => { (byMod[x.module || 'Lessons'] = byMod[x.module || 'Lessons'] || []).push(x); });
 
       const done = read();
@@ -1635,6 +1699,17 @@ async function renderLearn(main){
         p.style.cssText = 'margin:6px 0 0;font-size:12px;line-height:1.9;color:var(--dim)';
         p.textContent = g.meaning;
         d.append(s, p);
+
+        const live = termLive(g.term, g.meaning);
+        if (live) {
+          const a = document.createElement('a');
+          a.href = '#/' + live.route;
+          a.textContent = live.label + ' \u2192';
+          a.style.cssText = 'display:inline-block;margin-top:6px;font-size:10.5px;padding:3px 9px;'
+            + 'border-radius:999px;text-decoration:none;background:rgba(56,189,248,.1);'
+            + 'border:1px solid rgba(56,189,248,.28);color:#38bdf8';
+          d.append(a);
+        }
         list.append(d);
       });
     };

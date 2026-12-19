@@ -1017,6 +1017,13 @@ jobs:
         run: python scripts/fetch_sector_indices.py --days 30 || echo "sector indices failed"
 
       # WHAT CHANGED. A returning reader wants the difference, not the whole dashboard.
+      # IPO VERDICTS AGAINST OUTCOMES. 462 transcripts from a channel that says apply or avoid on every
+      # IPO, matched to what the stock did after listing. Only clear verdicts are scored, and only when
+      # twenty cases sit on each side - the same rule the rest of the site follows.
+      - name: "9z4. IPO verdicts"
+        continue-on-error: true
+        run: python scripts/grade_ipo_verdicts.py --transcripts data/transcripts_ipo --out docs/ipo_verdicts.json || echo "ipo verdicts failed"
+
       - name: "9z5. What changed"
         continue-on-error: true
         run: python scripts/build_changes.py --docs docs --out docs/changes.json || echo "changes failed"

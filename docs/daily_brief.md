@@ -4,20 +4,20 @@ Data: 2026-12-19
 
 ## Market
 
-- **2,826** stocks scan hue
-- **1,214** 200-day average ke upar (43.0%)
-- **91** mein dono signals on
-- 20-day volatility ka average **46.0%**
+- **2,799** stocks scan hue
+- **1,091** 200-day average ke upar (39.0%)
+- **79** mein dono signals on
+- 20-day volatility ka average **49.1%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
+| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
 | GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
-| TATASTLLP | 829.95 | +0.5% | 100 | +17.1% | -64% |
-| MARICO | 972.0 | +1.5% | 100 | +17.4% | -39% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,21 +38,21 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Nifty stuck in 25,000-26,100 range; consolidation may likely continue _(ET Markets)_
+- India's future growth hinges on effective mobilisation of savings, investments: NSE CEO _(ET Markets)_
+- Bitcoin’s world of peril deepens as safe bonds offer nearly 5% _(ET Markets)_
+- Weight loss drug boom sends these 5 pharma stocks surging up to 145% in 2026. What lies ahead for the sector? _(ET Markets)_
 - Concurrent Gainers: 9 stocks gained for 5 days in a row _(ET Markets)_
 - Best smallcap stocks of 2026! HFCL, Honasa Consumer, and 8 others make the list. Own any? _(ET Markets)_
 - ​Radhakishan Damani’s portfolio: Top 5 laggards of 2026 and stocks that bucked the trend _(ET Markets)_
 - Weekly Winners! These 12 Nifty 500 stocks delivered double-digit returns of up to 22% _(ET Markets)_
-- Gold and Silver in 2026: From record highs to sharp corrections, what lies ahead in 2027? _(ET Markets)_
-- Bitcoin sell-offs attract more buyers than sellers. Should investors view this as a buying opportunity? _(ET Markets)_
-- Stocks to buy in 2027: ICICI Direct lists top 10 stock picks with up to 28% upside potential _(ET Markets)_
-- Yen lower after BOJ delivers expected hike, dollar on best run since 2023 _(ET Markets)_
 
 ## Astrology ka record
 
-- 31 predictions jama, 24 date ke saath
-- 2026-12-15: Education, FMCG, IT, publication, telecommunications and textile rise; → **down**
+- 32 predictions jama, 25 date ke saath
 - 2026-12-16:  → **down**
 - 2026-12-17:  → **down**
+- 2026-12-21:  → **pending**
 
 _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 

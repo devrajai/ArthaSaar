@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-19T09:11:38Z",
+ "updated": "2026-12-19T16:17:24Z",
  "history_from": "2016-12-19",
- "history_to": "2026-12-17",
+ "history_to": "2026-12-18",
  "tests": [
   {
    "claim": "Nifty rises in December, called the Santa Rally",
@@ -61,10 +61,10 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "74,171 nights, 61.7% gapped up, median +0.243%, mean +0.416%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.073% on the median",
+   "result": "73,480 nights, 61.8% gapped up, median +0.246%, mean +0.417%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.076% on the median",
    "verdict": "the costs take the edge",
-   "detail": "The mean is 1.71 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
+   "detail": "The mean is 1.70 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },
   {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",

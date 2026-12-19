@@ -137,7 +137,8 @@ def main() -> int:
     for s, d in hits:
         print(f"  [{s:>6.2f}] {d['date']}  {d['channel']}")
         print(f"           {d['title'][:88]}")
-        print(f"           {d['chars']:,} chars | episode {d['episode']} | shard {d['shard']}")
+        # the shard field went when the shards were deleted to get docs/ under the deploy limit
+        print(f"           {d['chars']:,} chars | episode {d['episode']}")
         print()
     print("These are opinions recorded on a date. Not predictions, not advice.")
     return 0

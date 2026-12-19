@@ -40,23 +40,42 @@ SOURCES = [
 ]
 
 
+# HINDI STOP WORDS. Without this the index fills its token budget with जय, है, और, एक, में, से, तो -
+# the ten most common words in any Hindi transcript - and a search for मोमेंटम finds nothing because
+# the word never survived the cap. The English side already drops words under three characters; this
+# is the same idea for a language where the common words are longer.
+DEV_STOP = {
+    "जय", "हिंद", "हिंद।", "है", "हैं", "और", "एक", "में", "से", "तो", "के", "का", "की", "को",
+    "पर", "यह", "ये", "वो", "वह", "था", "थी", "थे", "हो", "होता", "होती", "हुआ", "हुई", "कर",
+    "करने", "किया", "लिए", "साथ", "अब", "भी", "कुछ", "बहुत", "नहीं", "आप", "हम", "मैं", "जो",
+    "कि", "या", "तक", "जब", "तब", "क्यों", "कैसे", "क्या", "दो", "तीन", "आज", "कल", "बात",
+    "लोग", "गया", "गई", "दिया", "दी", "रहा", "रही", "रहे", "सकते", "सकता", "चाहिए", "पड़ेगा",
+}
+
+
 def tokens(text):
-    """Devanagari words, latin words, and numbers. Everything a reader might search for."""
+    """
+    Devanagari words, latin words, and numbers. Everything a reader might search for.
+
+    STOP WORDS GO FIRST, THEN THE CAP. The first version took latin then devanagari and stopped at
+    sixty, so Hindi content got whatever slots were left and those went to the most frequent words -
+    all of them stop words. A search for मोमेंटम returned nothing while the index held 2,121 distinct
+    Devanagari tokens.
+    """
     t = text.lower()
-    dev = re.findall(r"[\u0900-\u097F]{2,}", t)
+    dev = [w for w in re.findall(r"[\u0900-\u097F]{2,}", t) if w not in DEV_STOP and len(w) > 2]
     lat = re.findall(r"[a-z]{3,}", t)
     num = re.findall(r"\b\d{3,6}\b", t)
-    # dedupe, cap, and keep the most distinctive: rare-in-English words first is not available here,
-    # so the cap keeps latin words and numbers and a sample of Devanagari
+
     seen, out = set(), []
-    for w in lat + num + dev:
-        if w in seen:
-            continue
-        seen.add(w)
-        out.append(w)
-        if len(out) >= 60:
-            break
-    return out
+    # interleave so neither language can crowd the other out of the budget
+    for group in (lat, dev, num):
+        for w in group:
+            if w in seen:
+                continue
+            seen.add(w)
+            out.append(w)
+    return out[:120]          # was 60; a transcript is 11,000 characters, not a paragraph
 
 
 def main() -> int:

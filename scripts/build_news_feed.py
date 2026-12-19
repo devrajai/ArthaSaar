@@ -34,21 +34,85 @@ DATA = "docs/data.json"
 SCREENER = "docs/screener.json"
 OUT = "docs/news_feed.json"
 
+# ELEVEN BUCKETS, WORD BOUNDARIES, AND A PRIORITY ORDER.
+#
+# The first version had four categories and matched with `if w in t`, a plain substring. "us " matched
+# "plus ", "q1 " matched inside other words, and 62 per cent of the feed fell into general because the
+# specific buckets did not exist. A reader looking for an IPO or a dividend had no chip to press.
+#
+# The order matters: the first match wins, so the specific buckets come before the broad ones. A
+# headline about an IPO that also mentions the RBI is an IPO story.
 CATS = [
+    ("ipo", ["ipo", "initial public offer", "listing", "allotment", "gmp",
+             "grey market", "subscription", "anchor investor", "mainboard", "sme ipo"]),
+    ("corp_actions", ["dividend", "stock split", "split", "bonus", "buyback",
+                      "buy back", "rights issue", "record date", "ex-date", "demerger"]),
+    ("deals_orders", ["order win", "wins order", "bags order", "contract", "acquisition",
+                      "acquires", "stake", "merger", "joint venture", "block deal",
+                      "bulk deal", "open offer", "tie-up", "partnership", "partners with",
+                      "to build", "plans to invest", "investment in", "jointly develop",
+                      "signs", "inks pact", "mou"]),
     ("results", ["results", "earnings", "profit", "revenue", "margin", "guidance",
-                 "q1 ", "q2 ", "q3 ", "q4 ", "fy2", "net loss", "beats", "misses"]),
-    ("global", ["u.s.", "us ", "fed", "trump", "china", "global", "s&p", "nasdaq",
-                "wall street", "dollar", "oil", "opec", "europe", "japan"]),
+                 "q1", "q2", "q3", "q4", "fy2", "net loss", "beats", "misses",
+                 "ebitda", "topline", "bottomline"]),
+    ("fno_vix", ["f&o", "futures", "options", "open interest", "pcr", "vix",
+                 "expiry", "rollover", "max pain", "straddle", "strangle", "greeks"]),
+    ("fii_dii", ["fii", "dii", "foreign institutional", "domestic institutional",
+                 "fpis", "fpi", "net buying", "net selling"]),
+    ("mf_sip", ["mutual fund", "sip", "nav", "aum", "amc", "nfo", "elss", "index fund"]),
+    ("commodity", ["gold", "silver", "crude", "brent", "copper", "zinc", "aluminium",
+                   "natural gas", "mcx", "commodity", "bullion"]),
+    ("crypto", ["bitcoin", "ethereum", "crypto", "ether", "solana", "blockchain",
+                "stablecoin", "defi", "web3"]),
+    ("bonds", ["bond", "gilt", "yield", "treasury", "g-sec", "gsec", "coupon",
+               "duration fund", "debt fund", "liquidity"]),
+    ("sector", ["sector", "banking", "it sector", "pharma", "auto", "fmcg", "metal",
+                "realty", "energy", "power", "defence", "railway", "chemical",
+                "infra", "psu", "capital goods"]),
+    ("market", ["nifty", "sensex", "bank nifty", "gainers", "losers", "advances",
+                "declines", "market wrap", "closes", "ends", "rally", "selloff",
+                "sell-off", "correction", "all-time high", "record high", "bse", "nse"]),
     ("policy", ["sebi", "rbi", "regulator", "policy", "circular", "tax", "budget",
-                "tariff", "gst", "ipo approval"]),
+                "tariff", "gst", "monetary policy", "repo rate", "mpc"]),
+    ("global", ["u.s.", "us ", "fed", "trump", "china", "global", "s&p", "nasdaq",
+                "wall street", "dollar", "opec", "europe", "japan", "ecb", "boj"]),
 ]
+
+# OPINION, NOT NEWS. These are the phrasings that make a headline a view rather than an event. The
+# site's first live item was "Nifty stuck in 25,000-26,100 range; consolidation may likely continue" -
+# commentary, filed next to earnings releases with nothing to tell them apart.
+OPINION = ["may likely", "could hit", "experts say", "analysts say", "stocks to buy",
+           "stock to buy", "multibagger", "best stocks", "top picks", "should you",
+           "is it time", "what to do", "view", "outlook", "opinion", "why you should",
+           "smart money", "buzzing", "in focus", "stocks in news"]
+
+# A HARD EVENT has something that happened in it: a filing, a number, a decision.
+HARD_EVENT = ["q1", "q2", "q3", "q4", "results", "net profit", "net loss", "revenue",
+              "sebi", "rbi", "circular", "order", "contract", "acquires", "dividend",
+              "buyback", "ipo", "allotment", "listing", "split", "bonus", "block deal",
+              "bulk deal", "stake", "agm", "board approves"]
 
 
 def jload(p):
+    """Read a JSON file, returning {} when it is missing or unreadable.
+
+    THIS WAS DELETED BY ACCIDENT AND THE SCRIPT STILL IMPORTED. Replacing the classifier removed a
+    block that happened to contain this helper, so the module loaded fine and then failed at run time
+    with NameError on the first file it tried to read. A syntax check passes on a missing function;
+    only running it finds that.
+    """
     try:
         return json.loads(open(p).read())
     except Exception:
-        return None
+        return {}
+
+
+def _has(t, w):
+    """
+    Word-boundary match. A plain substring let "us " match "plus " and "q1 " match inside longer
+    tokens, which is how the feed filled with general.
+    """
+    return re.search(r"(?<![a-z0-9])" + re.escape(w.strip()) + r"(?![a-z0-9])", t) is not None
 
 
 def classify(title):
@@ -58,9 +122,18 @@ def classify(title):
     t = " " + html.unescape(str(title)).lower() + " "
     for name, words in CATS:
         for w in words:
-            if w in t:
+            if _has(t, w):
                 return name, w.strip()
     return "general", ""
+
+
+def flags(title):
+    """Opinion and hard-event tags. A headline can be an opinion and still carry an event."""
+    import html
+    t = " " + html.unescape(str(title)).lower() + " "
+    op = next((w for w in OPINION if _has(t, w)), None)
+    hard = next((w for w in HARD_EVENT if _has(t, w)), None)
+    return (op is not None), (hard is not None), op, hard
 
 
 # How old a headline may be and still appear in a feed called Live News. The pipeline runs nightly, so
@@ -155,10 +228,55 @@ def main() -> int:
                 if re.search(pat, raw, re.I):
                     comp = sym
                     break
+        is_op, is_hard, op_cue, hard_cue = flags(title)
         items.append({
             "title": title, "source": src, "link": link, "published": pub,
             "category": cat, "cue": cue, "company": comp,
+            "opinion": is_op, "hard_event": is_hard,
+            "opinion_cue": op_cue, "hard_cue": hard_cue,
+            "sources": [src],
         })
+
+    # ---- CROSS-FEED CLUSTERING ---------------------------------------------------------------
+    # The same story arrives from ET Markets and ET Stocks with a different headline, and showing it
+    # twice makes the feed look busier than the news is. Two headlines are the same story when their
+    # significant words overlap heavily - not when the strings match, because they never do.
+    import re as _re
+    STOP = {"the", "a", "an", "of", "to", "in", "on", "for", "and", "as", "at", "by", "is",
+            "are", "with", "from", "after", "before", "over", "into", "its", "it", "this",
+            "that", "amid", "says", "say", "will", "may", "can", "up", "down", "out", "new"}
+
+    def sig(t):
+        w = [x for x in _re.findall(r"[a-z0-9]+", str(t).lower()) if x not in STOP and len(x) > 2]
+        return set(w[:10])
+
+    clusters = []
+    for it in items:
+        sw = sig(it["title"])
+        if not sw:
+            clusters.append([it]); continue
+        placed = False
+        for cl in clusters:
+            other = sig(cl[0]["title"])
+            if not other:
+                continue
+            overlap = len(sw & other) / max(1, min(len(sw), len(other)))
+            if overlap >= 0.6:
+                cl.append(it)
+                placed = True
+                break
+        if not placed:
+            clusters.append([it])
+
+    merged = []
+    for cl in clusters:
+        head = dict(cl[0])
+        head["sources"] = sorted({x["source"] for x in cl})
+        head["source_count"] = len(head["sources"])
+        head["duplicate_titles"] = [x["title"] for x in cl[1:]][:4]
+        merged.append(head)
+    dedup_removed = len(items) - len(merged)
+    items = merged
 
     # ---- AGE FILTER -------------------------------------------------------------------------
     # Seventeen Moneycontrol items dated 23 April 2024 were sitting in a feed labelled Live News,
@@ -190,6 +308,9 @@ def main() -> int:
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "count": len(items),
         "dropped_stale": len(dropped),
+        "dedup_removed": dedup_removed,
+        "opinion_count": sum(1 for x in items if x.get("opinion")),
+        "hard_event_count": sum(1 for x in items if x.get("hard_event")),
         "dropped_sample": dropped[:12],
         "max_age_days": MAX_AGE_DAYS,
         "counts": counts,

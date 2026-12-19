@@ -11259,10 +11259,20 @@ async function renderNews(main){
     '<input id="nq" type="search" placeholder="Search by stock, company or keyword…"></label>' +
     '<div class="nchips" id="nchips">' +
       '<button class="on" data-cat="all">All ' + n.count + '</button>' +
+      chip('market','blue','Market',n.counts.market) +
       chip('results','blue','Results',n.counts.results) +
-      chip('general','amber','General',n.counts.general) +
-      chip('global','green','Global',n.counts.global) +
+      chip('ipo','green','IPO',n.counts.ipo) +
+      chip('corp_actions','amber','Dividends',n.counts.corp_actions) +
+      chip('deals_orders','blue','Deals',n.counts.deals_orders) +
+      chip('sector','green','Sectors',n.counts.sector) +
+      chip('commodity','amber','Commodity',n.counts.commodity) +
+      chip('fno_vix','red','F&amp;O',n.counts.fno_vix) +
       chip('policy','red','Policy',n.counts.policy) +
+      chip('crypto','amber','Crypto',n.counts.crypto) +
+      chip('bonds','blue','Bonds',n.counts.bonds) +
+      chip('global','green','Global',n.counts.global) +
+      chip('general','amber','General',n.counts.general) +
+      '<button data-opinion="1" id="nopinion" style="border-color:rgba(248,113,113,.35);color:#f87171">Hide opinion</button>' +
     '</div>' +
     '<div class="nchips" id="nage">' +
       '<button class="on" data-age="all">All</button>' +
@@ -11308,6 +11318,7 @@ async function renderNews(main){
       ageD = isFinite(t) ? Math.max(0, Math.floor((Date.now() - t) / 86400000)) : 0;
     }
     li.dataset.age = ageD;
+    li.dataset.opinion = it.opinion ? '1' : '0';
     li.innerHTML = '<span class="ns">' + esc(it.source) + ' · ' + esc(dshort(String(it.published).slice(0,10))) + '</span>' +
                    '<span class="nt">' + esc(unesc(it.title)) + badge + '</span>';
     ul.append(li);
@@ -11321,7 +11332,8 @@ async function renderNews(main){
     [].forEach.call(ul.children, li => {
       const ok = (cat === 'all' || li.dataset.cat === cat)
         && (!term || li.textContent.toLowerCase().includes(term))
-        && (maxAge == null || Number(li.dataset.age) <= maxAge);
+        && (maxAge == null || Number(li.dataset.age) <= maxAge)
+        && (!hideOpinion || li.dataset.opinion !== '1');
       li.style.display = ok ? '' : 'none'; if (ok) shown++;
     });
     empty.hidden = shown > 0;
@@ -11354,6 +11366,18 @@ async function renderNews(main){
     maxAge = (b.dataset.age === 'all') ? null : Number(b.dataset.age);
     apply();
   });
+  // HIDE OPINION. Twelve of the 164 headlines are a view rather than an event - "stocks to buy",
+  // "may likely continue", "top picks". They sit in the same list as an earnings release with nothing
+  // to tell them apart, so the reader who wants events can drop them in one tap.
+  let hideOpinion = false;
+  const opBtn = live.querySelector('#nopinion');
+  if (opBtn) opBtn.addEventListener('click', () => {
+    hideOpinion = !hideOpinion;
+    opBtn.classList.toggle('on', hideOpinion);
+    opBtn.textContent = hideOpinion ? 'Showing events only' : 'Hide opinion';
+    apply();
+  });
+
   q.addEventListener('input', apply);
 
   /* ---- events pane ---- */

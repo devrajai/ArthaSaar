@@ -1,0 +1,99 @@
+{
+  "module": "100 Days Challenge (a teaching series, 2023)",
+  "note": "Education only. Nothing here says what to buy, sell or hold. These are techniques the series explains, each paired with the measurement that would show it does not work.",
+  "rules_for_every_lesson": [
+    "Show a baseline next to every rate.",
+    "Show the sample size and the window.",
+    "Report negative results in full.",
+    "No direction calls, targets or stop levels."
+  ],
+  "sections": [
+    {
+      "id": "H",
+      "title": "Techniques from the 100 Days Challenge",
+      "lessons": [
+        {
+          "id": "H1",
+          "title": "Stop placement and stop hunting",
+          "concept": "Where a stop sits relative to the crowd, and why price often trades through the obvious level before moving.",
+          "why_it_matters": "It matters because the level everyone can see is the level everyone's stop sits at.",
+          "worked_example": "From the channel's episode of 2023-08-25: #007 Stoploss hit    _ Stockmarket 12 Secrets [Part-2] _#100dayschal. The lesson is the technique; the episode is where it was explained.",
+          "what_would_prove_it_wrong": "Record how often price touches the obvious stop level and then reverses, against how often it continues. A touch-and-reverse rate near the base rate means the effect is not there.",
+          "source": {
+            "date": "2023-08-25",
+            "video": "06",
+            "channel": "100 Days Challenge"
+          }
+        },
+        {
+          "id": "H2",
+          "title": "Supply and demand zones",
+          "concept": "A price area where buyers or sellers previously stepped in hard, treated as a place where the same thing may happen again.",
+          "why_it_matters": "It matters because it is the most common way a chart is read without an indicator, and because it is testable: a zone either holds or it does not.",
+          "worked_example": "From the channel's episode of 2023-08-30: The Ultimate Guide to Mastering Supply & Demand Trading,The Hidden Power of Trend Reversal -(Part-1). The lesson is the technique; the episode is where it was explained.",
+          "what_would_prove_it_wrong": "Measure how often price reverses at a marked zone against how often it passes straight through, over the same number of sessions. If the hold rate matches the pass rate, the zone adds nothing.",
+          "source": {
+            "date": "2023-08-30",
+            "video": "08",
+            "channel": "100 Days Challenge"
+          }
+        },
+        {
+          "id": "H3",
+          "title": "Trend reversal and structure",
+          "concept": "A change in the sequence of higher highs and higher lows, read as the point where a trend stops.",
+          "why_it_matters": "It matters because most losses come from holding a position after the structure has already turned, not from entering badly.",
+          "worked_example": "From the channel's episode of 2023-09-08: #013 How to predict Market Trend_ Must watch Video for every Trader_ #100dayschallenge #trading. The lesson is the technique; the episode is where it was explained.",
+          "what_would_prove_it_wrong": "Take every structural break and compare the forward return with a random entry on the same day. If the break does not beat random, the structure is a description, not a signal.",
+          "source": {
+            "date": "2023-09-08",
+            "video": "12",
+            "channel": "100 Days Challenge"
+          }
+        },
+        {
+          "id": "H4",
+          "title": "Reading price without indicators",
+          "concept": "Using structure, volume and range instead of an oscillator to describe what the market is doing.",
+          "why_it_matters": "It matters because an indicator is a transform of price, and a transform cannot add information that price did not carry.",
+          "worked_example": "From the channel's episode of 2023-09-11: #014 How to Predict NIFTY & BANKNIFTY Without Indicators!_ #100dayschallenge #trading. The lesson is the technique; the episode is where it was explained.",
+          "what_would_prove_it_wrong": "Run the same rule twice, once on price and once on a shuffled price series. If both score the same, the indicator was describing noise.",
+          "source": {
+            "date": "2023-09-11",
+            "video": "13",
+            "channel": "100 Days Challenge"
+          }
+        },
+        {
+          "id": "H5",
+          "title": "Intraday ranges and the opening move",
+          "concept": "How the first part of the session sets the range the rest of the day trades in.",
+          "why_it_matters": "It matters because intraday risk is decided in the first hour, and because the claim is measurable from open, high, low and close alone.",
+          "worked_example": "From the channel's episode of 2023-10-06: #022 Uncover the Secret Intraday Trading Strategy on the Internet     . The lesson is the technique; the episode is where it was explained.",
+          "what_would_prove_it_wrong": "Compare the day's range against the opening range across many sessions. If the ratio is no different from a shuffled series, the opening move carries no information.",
+          "source": {
+            "date": "2023-10-06",
+            "video": "17",
+            "channel": "100 Days Challenge"
+          }
+        },
+        {
+          "id": "H6",
+          "title": "Trading around a scheduled event",
+          "concept": "How a known date - a budget, a policy decision - changes volatility before and after.",
+          "why_it_matters": "It matters because the reaction is often larger than the change, and the reaction is what a position pays for.",
+          "worked_example": "From the channel's episode of 2023-10-26: #070 How to predict & Trade Stockmarket on Budget Day #100dayschallenge #daytrading #trading. The lesson is the technique; the episode is where it was explained.",
+          "what_would_prove_it_wrong": "Measure the move on event days against the same weekday in non-event weeks. If the difference is inside the normal range, the event did not matter to price.",
+          "source": {
+            "date": "2023-10-26",
+            "video": "23",
+            "channel": "100 Days Challenge"
+          }
+        }
+      ]
+    }
+  ],
+  "count": 6,
+  "what": "Lessons taken from a teaching series, written in the same shape as the existing learn card so they sit beside it rather than replacing it.",
+  "note_on_extraction": "Each lesson names the episode it came from. No prediction, level or target is reproduced, because this series teaches method and the method is what is worth keeping."
+}

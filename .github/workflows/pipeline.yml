@@ -1041,6 +1041,12 @@ jobs:
         continue-on-error: true
         run: python scripts/transcript_search.py --query "ipo listing day" --top 1 || echo "transcript search failed"
 
+      # THE TEACHING ARCHIVE BECOMES LESSONS, NOT CLAIMS. This series explains method, so it belongs
+      # beside the existing learn card, each lesson paired with what would prove it wrong.
+      - name: "9y8. 100 Days lessons"
+        continue-on-error: true
+        run: python scripts/build_100days_lessons.py --transcripts data/transcripts_100days --out docs/learn_100days.json || echo "100days lessons failed"
+
       - name: "9z0. Transcript index"
         continue-on-error: true
         run: python scripts/build_transcript_index.py --out docs/transcript_index.json || echo "transcript index failed"

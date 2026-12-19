@@ -32,8 +32,20 @@ on:
       - "docs/sw.js"
       - "vercel.json"
       - ".github/workflows/vercel-deploy.yml"
+  # THE SCHEDULE RAN BEFORE THE QUOTA RESET, SO IT ALWAYS FAILED.
+  #
+  # Vercel's free tier allows 100 deployments a day and resets at 00:00 UTC, which is 05:30 IST. The
+  # only scheduled run was at 01:00 IST - four and a half hours before the counter cleared - so on any
+  # day the quota was spent, the one deploy that was supposed to fix it was refused, every time, and
+  # the site stayed on an old build until someone pushed a page change.
+  #
+  # 02:00 UTC is 07:30 IST: two hours after the reset, and after the 23:00 pipeline has finished
+  # writing. A second run at 12:00 UTC is the backup for a morning that fails for any other reason.
+  # Two scheduled deploys a day out of a hundred is not what spends the quota - the nightly pipeline
+  # committing on every docs/ write was, and that trigger is already gone.
   schedule:
-    - cron: '30 19 * * *'      # 01:00 IST, after the 23:00 pipeline has finished writing
+    - cron: '0 2 * * *'        # 07:30 IST, two hours after the free-tier counter resets
+    - cron: '0 12 * * *'       # 17:30 IST, a second attempt if the morning one was refused
   workflow_dispatch: {}
 
 permissions:
@@ -291,6 +303,22 @@ jobs:
       #
       # This compares the live page against the file in the repo. If the hashes differ, the deploy
       # has not landed yet, whatever the API said.
+      # THE QUOTA REFUSAL IS CHECKED BEFORE THE WAIT, NOT DIAGNOSED AFTER IT.
+      #
+      # The old wait loop polled for five minutes and then failed with a note saying "if the logs show
+      # a free-tier message, that is the cause". It was right, and it took five minutes to say so. The
+      # refusal is visible immediately in the deploy response, so it is read there and the message
+      # names the reset time.
+      - name: Refuse to wait on a deployment that was never accepted
+        if: steps.hook.outputs.used == '1'
+        run: |
+          if grep -qiE 'api-deployments-free-per-day|more than 100|deployment.*limit' /tmp/hook.json 2>/dev/null; then
+            echo "::error::Vercel refused the deploy: the free tier's 100 deployments for today are spent."
+            echo "The counter resets at 00:00 UTC, which is 05:30 IST. The next scheduled attempt is 07:30 IST."
+            echo "Until then arthasaar.vercel.app serves an older build; GitHub Pages is current."
+            exit 1
+          fi
+
       - name: Wait until the live page matches this commit
         run: |
           LOCAL=$(sha256sum docs/index.html | cut -d' ' -f1)

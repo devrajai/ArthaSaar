@@ -35,7 +35,12 @@ ENTRY = 2.0        # |z| at which a signal fires
 
 RENAMES = {
     "BAJAJ_AUTO": "BAJAJ-AUTO", "M_M": "M&M", "NAM_INDIA": "NAM-INDIA", "GVT_D": "GVT&D",
-    "ADANISOL": "ADANIENT", "JJUVANSFB": "UJJIVANSFB", "PREMIERE": "PREMIERENE",
+    # ADANISOL IS ADANI ENERGY SOLUTIONS, NOT ADANI ENTERPRISES. The source abbreviates Adani Energy
+    # Solutions - formerly Adani Transmission - as ADANISOL, and this mapped it to ADANIENT, a
+    # different company. Both tickers exist and both have long histories, so the pairing silently
+    # resolved to a real stock: the test ran, produced numbers, and every one of them was about the
+    # wrong company.
+    "ADANISOL": "ADANIENSOL", "JJUVANSFB": "UJJIVANSFB", "PREMIERE": "PREMIERENE",
 }
 INDICES = {"NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY"}
 

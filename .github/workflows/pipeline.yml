@@ -1134,6 +1134,12 @@ jobs:
       # added to qa_index, so the retrieval path could not find it.
       # SEVEN PROFILES ON ONE SCORECARD. Four run; three say what they would need. Cost, tax and the
       # T-bill rate on cash are applied to all of them, so the numbers are comparable with each other.
+      # WHEN COULD EACH CALL HAVE BEEN ACTED ON. A video after the 15:30 close informs the next
+      # session, not that one. The manifests carry the real times; the matching is by sequence number.
+      - name: "9z6d. Transcript timing"
+        continue-on-error: true
+        run: python scripts/transcript_timing.py --out docs/transcript_timing.json || echo "timing failed"
+
       - name: "9z6c. Investor profiles"
         continue-on-error: true
         run: python scripts/backtest_profiles.py --out docs/profiles.json || echo "profiles failed"

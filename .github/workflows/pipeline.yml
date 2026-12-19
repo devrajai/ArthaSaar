@@ -1035,6 +1035,12 @@ jobs:
       # TRANSCRIPT SEARCH. 623 transcripts indexed by date and keyword, with the text in shards so the
       # page does not carry 33 MB. Answers "what did this channel say on this date" - never "what will
       # the market do".
+      # BM25 OVER THE INDEX. The keyword index says a term is present; this says how well a document
+      # answers the query. A missed query is logged for review, never turned into a card.
+      - name: "9y9. Transcript search check"
+        continue-on-error: true
+        run: python scripts/transcript_search.py --query "ipo listing day" --top 1 || echo "transcript search failed"
+
       - name: "9z0. Transcript index"
         continue-on-error: true
         run: python scripts/build_transcript_index.py --out docs/transcript_index.json || echo "transcript index failed"

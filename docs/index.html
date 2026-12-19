@@ -8086,7 +8086,49 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
   const FORECAST_RE = /\b(will|going to|tomorrow|next week|next month|target|predict|forecast|kya hoga|kal|aage)\b/i;
   const RECORD_RE = /\b(said|says|say|said about|kaha|kaha tha|record|episode|channel|what did|history of)\b/i;
 
-  async function transcriptAnswer(q){
+  // ---------------------------------------------------------------------------------------------
+  // THREE TURNS OF MEMORY, IN THE TAB. "What is RSI?" followed by "does it actually work?" is one
+  // conversation, and without memory the second question is answered as if the first never happened.
+  // sessionStorage holds the last three questions and whatever subject they were about, so "it" and
+  // "that" resolve to the thing the reader just asked about.
+  //
+  // IT IS NOT A CHAT HISTORY. Three turns, no content, cleared when the tab closes, and nothing is
+  // sent anywhere - the resolution happens in the browser before a question is ever dispatched.
+  // ---------------------------------------------------------------------------------------------
+  const MEM_KEY = 'arthasaar_ask_memory_v1';
+
+  function memLoad(){
+    try { return JSON.parse(sessionStorage.getItem(MEM_KEY) || '[]'); } catch (_) { return []; }
+  }
+
+  function memPush(q, topic){
+    try {
+      const m = memLoad();
+      m.push({q: String(q).slice(0, 160), topic: topic || null, at: Date.now()});
+      sessionStorage.setItem(MEM_KEY, JSON.stringify(m.slice(-3)));
+    } catch (_) {}
+  }
+
+  // What the last few questions were about. A topic is only kept when the question names one, so a
+  // vague question cannot become the subject of the next one.
+  function memTopic(){
+    const m = memLoad();
+    for (let i = m.length - 1; i >= 0; i--) if (m[i].topic) return m[i].topic;
+    return null;
+  }
+
+  const TOPIC_RE = /\b(rsi|macd|pcr|vix|sip|ipo|drawdown|delivery|rollover|sector|momentum|beta|alpha|pe ratio|p\/e|circuit|stoploss|stop loss)\b/i;
+
+  function memResolve(q){
+    const t = memTopic();
+    if (!t) return q;
+    // only rewrite a question that actually leans on the previous one
+    if (!/\b(it|that|this|those|them|iska|uska|iske|uske|woh|yeh)\b/i.test(q)) return q;
+    if (TOPIC_RE.test(q)) return q;      // the question names its own subject
+    return q.replace(/\b(it|that|this|those|them|iska|uska|iske|uske|woh|yeh)\b/i, t);
+  }
+
+async function transcriptAnswer(q){
     if (FORECAST_RE.test(q) && !RECORD_RE.test(q)) return null;
     if (!RECORD_RE.test(q) && !/\b(ipo|nifty|banknifty|bank nifty|supply|demand|stoploss|stop loss|psychology|intraday)\b/i.test(q)) return null;
 
@@ -12379,7 +12421,16 @@ applyLevel();
 
     // "Does this work?" comes before the deep bank. A measured result outranks a stored one.
     try {
-      const gA = await gridAnswer(q);
+      // resolve "does it work" to the subject of the previous question, in the browser
+      const qr = memResolve(q);
+      if (qr !== q) {
+        const note = document.createElement('div');
+        note.style.cssText = 'font-size:10.5px;color:var(--dim);margin-bottom:6px';
+        note.textContent = 'Reading this as: ' + qr;
+        w.append(note);
+      }
+
+      const gA = await gridAnswer(qr);
       if (gA) {
         w.innerHTML = '';
         const d = document.createElement('div');
@@ -12392,6 +12443,8 @@ applyLevel();
         w.append(src);
         if (gA.follow) w.append(followUps(gA.follow));
         try { const _ap = await appreciationLine(q); if (_ap) w.append(appreciationNode(_ap)); } catch (_) {}
+        const mt = (q.match(TOPIC_RE) || [])[0];
+        memPush(q, mt ? mt.toLowerCase() : null);
         logAsk(q, 'strategy_grid');
         return;
       }

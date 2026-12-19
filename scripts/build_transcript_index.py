@@ -117,32 +117,14 @@ def main() -> int:
     # keep the index small enough to ship: only tokens that appear in a handful of documents
     kw = {k: v for k, v in kw.items() if 1 <= len(v) <= 120}
 
-    # THE TEXT DOES NOT GO IN THE INDEX FILE. 623 transcripts are 33 MB, and a page that loads 33 MB
-    # to search a date range is a page nobody waits for. The index carries metadata and keywords -
-    # small enough to ship - and the text sits in shards that load only when a result is opened.
-    shard_dir = Path(args.out).parent / "transcript_shards"
-    shard_dir.mkdir(parents=True, exist_ok=True)
-    shard_size = 60
-    shard_files = []
-    for i in range(0, len(docs), shard_size):
-        chunk = docs[i:i + shard_size]
-        name = f"s{i // shard_size:03d}.json"
-        try:
-            from _jsonio import write as _write
-            _write(shard_dir / name, {"docs": [{"i": i + j, "text": d["text"]}
-                                               for j, d in enumerate(chunk)]})
-        except Exception:
-            (shard_dir / name).write_text(
-                json.dumps({"docs": [{"i": i + j, "text": d["text"]} for j, d in enumerate(chunk)]},
-                           ensure_ascii=False), encoding="utf-8")
-        shard_files.append({"file": name, "from": i, "to": i + len(chunk) - 1})
-
+    # NO SHARDS. The first version cut the transcripts into fourteen shard files totalling 67 MB,
+    # and no code ever fetched one - the index carried the metadata and the page never asked for the
+    # text. That 67 MB is what pushed docs/ past the Vercel build limit. The full transcripts are in
+    # the repository at data/transcripts_*, which is where anyone who wants the text can read it.
     # the index keeps everything except the text
     light = []
     for i, d in enumerate(docs):
-        e = {k: v for k, v in d.items() if k != "text"}
-        e["shard"] = f"s{i // shard_size:03d}.json"
-        light.append(e)
+        light.append({k: v for k, v in d.items() if k != "text"})
 
     out = {
         "generated": __import__("datetime").datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -151,7 +133,6 @@ def main() -> int:
         "date_range": [min(d["date"] for d in docs), max(d["date"] for d in docs)],
         "keyword_count": len(kw),
         "docs": light,
-        "shards": shard_files,
         "index": kw,
         "what": ("A search index over every transcript in both archives. It answers 'what did this "
                  "channel say on this date' - it does not answer 'what will the market do'."),

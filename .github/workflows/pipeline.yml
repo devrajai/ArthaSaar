@@ -1127,6 +1127,13 @@ jobs:
           python scripts/oi_by_expiry.py || echo "oi_by_expiry failed"
           python scripts/vidhi_daily_learn.py || echo "vidhi_daily_learn failed"
 
+      # EVERY JSON THE PAGE ASKS FOR, DOES IT EXIST. Two answer-bank files pointed at test fixtures for
+      # weeks and the page kept working, because the fallback was silent. This found one more on the
+      # first run.
+      - name: "9z6b. Referenced files"
+        continue-on-error: true
+        run: python scripts/check_referenced_files.py --html docs/index.html --docs docs || echo "referenced files check failed"
+
       - name: "9z8. Step order"
         continue-on-error: true
         run: python scripts/check_step_order.py --pipeline .github/workflows/pipeline.yml || echo "step order check failed"

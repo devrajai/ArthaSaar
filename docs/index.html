@@ -781,6 +781,7 @@ const SECTIONS = [
   ['Scoreboard', 'scoreboard', 'Proof & tools'],
   ['Write a rule', 'rulelab', 'Proof & tools'],
   ['Strategy collab', 'strategylab', 'Proof & tools'],
+  ['Channel record', 'channel', 'Proof & tools'],
   ['Rule tests', 'rules', 'Proof & tools'],
   ['Backtester', 'backtest', 'Proof & tools'],
   ['Experiment Lab', 'experiments', 'Proof & tools'],
@@ -7500,6 +7501,255 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
     return box;
   }
 
+
+  // ---------------------------------------------------------------------------------------------
+  // CHANNEL RECORD - what a channel said, and what happened.
+  //
+  // Three archives, one page. The IPO archive holds verdicts and the outcome of each; the direction
+  // archive holds daily calls and a measured record; the teaching archive holds method, which has no
+  // outcome to score. Putting them side by side answers the question a reader actually has - should
+  // I trust this voice - which none of the three answers alone.
+  //
+  // THE HONEST PARTS ARE THE ONES THAT DO NOT SCORE. The direction archive's two classifiers disagree
+  // about which way the channel leaned, so its section reports the disagreement rather than a hit
+  // rate. The teaching archive is marked unscoreable, because method is not a claim.
+  // ---------------------------------------------------------------------------------------------
+  async function renderChannelRecord(main){
+    const box = document.createElement('div');
+
+    const head = document.createElement('div');
+    head.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
+    head.textContent = 'Channel record';
+    box.append(head);
+
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:16px';
+    sub.innerHTML = 'What each channel said, and what the data shows. <b>These are opinions recorded on '
+      + 'a date, not recommendations.</b> Where a claim could be measured it is scored; where it could '
+      + 'not, it says so instead of scoring it.';
+    box.append(sub);
+
+    const [ipo, claims, idx] = await Promise.all([
+      J('ipo_verdicts.json').catch(() => null),
+      J('claim_log_bhavishya.json').catch(() => null),
+      J('transcript_index.json').catch(() => null),
+    ]);
+
+    // ---- IPO channel ----
+    if (ipo) {
+      const s = document.createElement('div');
+      s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+        + 'color:#38bdf8;margin:0 0 8px';
+      s.textContent = 'IPO reviews';
+      box.append(s);
+
+      box.append(tiles([
+        ['Transcripts', num(ipo.transcripts)],
+        ['Matched and clear', num(ipo.matched)],
+        ['Unclear verdict', num(ipo.unclear_verdict)],
+        ['No symbol match', num(ipo.unmatched)],
+      ]));
+
+      const n = document.createElement('div');
+      n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin:12px 0 0';
+      const enough = ipo.by_30d || ipo.by_250d;
+      n.innerHTML = enough
+        ? 'Outcome by verdict is shown below. Every figure is the stock\'s own move after listing, '
+          + 'not the channel\'s.'
+        : '<b style="color:#fbbf24">Not enough matched cases to score.</b> The avoid side holds '
+          + 'fewer than twenty observations, and this site hides any result below that. '
+          + 'Most of the unmatched titles are IPOs from the last eighteen months that have not '
+          + 'listed yet, so there is no outcome to grade. That number falls on its own as they list.';
+      box.append(n);
+
+      if (enough) {
+        box.append(makeTable([
+          {g: '30 sessions', v: ipo.by_30d}, {g: '250 sessions', v: ipo.by_250d},
+        ].filter(x => x.v).map(x => ({
+          window: x.g,
+          apply: x.v.apply_n + ' · ' + x.v.apply_mean_pct.toFixed(2) + '%',
+          avoid: x.v.avoid_n + ' · ' + x.v.avoid_mean_pct.toFixed(2) + '%',
+          gap: (x.v.gap_pts >= 0 ? '+' : '') + x.v.gap_pts.toFixed(2),
+        })), [
+          {k:'window', label:'Window'}, {k:'apply', label:'Said apply'},
+          {k:'avoid', label:'Said avoid'}, {k:'gap', label:'Gap (pts)', r:0},
+        ], {noSearch:true}));
+      }
+    }
+
+    // ---- direction channel ----
+    if (claims) {
+      const s = document.createElement('div');
+      s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+        + 'color:#38bdf8;margin:20px 0 8px';
+      s.textContent = 'Daily direction calls';
+      box.append(s);
+
+      box.append(tiles([
+        ['Episodes', num(claims.transcripts)],
+        ['Scored', num(claims.scored)],
+        ['Effective sample', num(claims.effective_sample)],
+        ['Base rate', (claims.base_rate?.mean_pct >= 0 ? '+' : '')
+          + claims.base_rate?.mean_pct?.toFixed(2) + '%'],
+      ]));
+
+      // THE DISAGREEMENT IS THE FINDING, SO IT GOES ON THE PAGE
+      const w = document.createElement('div');
+      w.style.cssText = 'margin-top:12px;padding:11px 13px;border-radius:10px;font-size:11.5px;'
+        + 'line-height:1.9;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.24)';
+      w.innerHTML = '<b style="color:#fbbf24">Two classifiers on the same transcripts disagree about '
+        + 'which way this channel leaned.</b><br>One found it bearish two times in three; the other '
+        + 'found it neutral two times in three, and their results point in opposite directions. If the '
+        + 'wording carried a signal, both would find it. The gap is in the classifier, not the channel.';
+      box.append(w);
+
+      const b = document.createElement('div');
+      b.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:10px';
+      b.innerHTML = 'An untagged day returns the market\'s own drift, <b>'
+        + (claims.base_rate?.mean_pct >= 0 ? '+' : '') + claims.base_rate?.mean_pct?.toFixed(2)
+        + '%</b> over ten sessions here. A call is only informative if it beats that. '
+        + 'The episodes also arrive two or three times a week against a ten-session window, so '
+        + '<b>' + claims.scored + ' files are worth ' + claims.effective_sample
+        + ' independent observations</b> — a quarter of the count.';
+      box.append(b);
+
+      if (claims.certainty_videos) {
+        const c = document.createElement('div');
+        c.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:10px;font-size:11.5px;'
+          + 'line-height:1.85;background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.22)';
+        c.innerHTML = '<b>' + claims.certainty_videos + ' episodes claim certainty</b> — "100 per cent", '
+          + 'a guarantee. A certainty claim about a market outcome cannot be scored, because none are '
+          + 'true. ' + claims.promotional_videos + ' episodes carry promotional language.';
+        box.append(c);
+      }
+    }
+
+    // ---- teaching archive ----
+    try {
+      const learn = await J('learn_100days.json');
+      if (learn && learn.sections) {
+        const s = document.createElement('div');
+        s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+          + 'color:#38bdf8;margin:20px 0 8px';
+        s.textContent = 'Teaching series';
+        box.append(s);
+
+        const n = document.createElement('div');
+        n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-bottom:10px';
+        n.innerHTML = '<b>Not scored, and cannot be.</b> This archive explains method rather than '
+          + 'predicting an outcome, so there is no call to grade. Each lesson carries the measurement '
+          + 'that would show it does not work — that is the part worth keeping.';
+        box.append(n);
+
+        const lessons = learn.sections[0]?.lessons || [];
+        box.append(makeTable(lessons.map(l => ({
+          id: l.id, title: l.title,
+          proof: (l.what_would_prove_it_wrong || '').slice(0, 120),
+          from: l.source?.date || '',
+        })), [
+          {k:'id', label:'', r:0}, {k:'title', label:'Lesson'},
+          {k:'from', label:'From'}, {k:'proof', label:'What would prove it wrong', cls:'wrap'},
+        ], {noSearch:true}));
+      }
+    } catch (_) {}
+
+    // ---- what is searchable ----
+    if (idx) {
+      const s = document.createElement('div');
+      s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+        + 'color:#38bdf8;margin:20px 0 8px';
+      s.textContent = 'Searchable';
+      box.append(s);
+
+      const n = document.createElement('div');
+      n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim)';
+      n.innerHTML = num(idx.documents) + ' transcripts across ' + (idx.channels || []).length
+        + ' channels, ' + (idx.date_range?.[0] || '') + ' to ' + (idx.date_range?.[1] || '')
+        + '. Ask what a channel said on a date; the answer is the record, not a prediction.';
+      box.append(n);
+    }
+
+    return box;
+  }
+
+
+  // ---------------------------------------------------------------------------------------------
+  // WHAT DID THIS CHANNEL SAY - BM25 over 653 transcripts.
+  //
+  // The index was built and nothing read it, which is the same shape as the bhavcopy writing a file
+  // no step opened. This is the reader.
+  //
+  // IT ANSWERS ONE KIND OF QUESTION AND REFUSES THE OTHER. "What did this channel say about X" is a
+  // lookup, and the answer is a record with a date. "What will the market do" is a forecast, and no
+  // amount of retrieval makes one. The guard below sits before the search, not after it, so a
+  // forecast question never reaches a transcript and never comes back wearing one as an answer.
+  // ---------------------------------------------------------------------------------------------
+  let TIDX = null;
+
+  async function transcriptIndex(){
+    if (TIDX) return TIDX;
+    try {
+      const d = await J('transcript_index.json');
+      const docs = d.docs || [];
+      const df = {};
+      docs.forEach(x => (x.tokens || []).forEach(t => { df[t] = (df[t] || 0) + 1; }));
+      const n = docs.length || 1;
+      const idf = {};
+      Object.keys(df).forEach(t => { idf[t] = Math.max(0.05, Math.log(1 + (n - df[t] + 0.5) / (df[t] + 0.5))); });
+      TIDX = { docs, idf, avg: docs.reduce((a, x) => a + (x.tokens || []).length, 0) / n };
+      return TIDX;
+    } catch (_) { TIDX = { docs: [], idf: {}, avg: 1 }; return TIDX; }
+  }
+
+  function bm25(q, ix, top){
+    const K1 = 1.5, B = 0.75;
+    const terms = (q.toLowerCase().match(/[\u0900-\u097F]{2,}|[a-z]{3,}|\b\d{3,6}\b/g) || []);
+    if (!terms.length) return [];
+    const scored = [];
+    ix.docs.forEach((d, i) => {
+      const toks = d.tokens || [];
+      const tf = {};
+      toks.forEach(t => { tf[t] = (tf[t] || 0) + 1; });
+      const dl = toks.length || 1;
+      let s = 0;
+      terms.forEach(t => {
+        const f = tf[t];
+        if (!f) return;
+        s += (ix.idf[t] || 0.05) * (f * (K1 + 1)) / (f + K1 * (1 - B + B * dl / ix.avg));
+      });
+      if (s > 0) scored.push({ s, d });
+    });
+    scored.sort((a, b) => b.s - a.s);
+    return scored.slice(0, top || 3);
+  }
+
+  // A forecast question must not be answered from a transcript. This runs before the search.
+  const FORECAST_RE = /\b(will|going to|tomorrow|next week|next month|target|predict|forecast|kya hoga|kal|aage)\b/i;
+  const RECORD_RE = /\b(said|says|say|said about|kaha|kaha tha|record|episode|channel|what did|history of)\b/i;
+
+  async function transcriptAnswer(q){
+    if (FORECAST_RE.test(q) && !RECORD_RE.test(q)) return null;
+    if (!RECORD_RE.test(q) && !/\b(ipo|nifty|banknifty|bank nifty|supply|demand|stoploss|stop loss|psychology|intraday)\b/i.test(q)) return null;
+
+    const ix = await transcriptIndex();
+    if (!ix.docs.length) return null;
+    const hits = bm25(q, ix, 3);
+    if (!hits.length || hits[0].s < 1.0) return null;
+
+    const lines = hits.map(h => {
+      const d = h.d;
+      return d.date + ' · ' + d.channel + '\n' + d.title;
+    });
+    return {
+      text: 'From the transcript archive, ' + ix.docs.length + ' recordings:\n\n'
+        + lines.join('\n\n')
+        + '\n\nThese are what was said, on those dates. They are not predictions and this site does '
+        + 'not repeat a level or a target from them as its own answer.',
+      src: 'Transcript archive · BM25 over ' + ix.docs.length + ' documents · opinions, not advice',
+      follow: ['What is the channel record?', 'Which IPO reviews are in the archive?'],
+    };
+  }
+
 async function renderStocks(main){
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
@@ -11785,6 +12035,27 @@ applyLevel();
       }
     } catch (_) {}
 
+    // WHAT DID THE CHANNEL SAY. A lookup over 653 transcripts, and the only path where a video is
+    // ever quoted. It refuses a forecast question before searching, so a prediction never comes back
+    // wearing a record's clothes.
+    try {
+      const tA = await transcriptAnswer(q);
+      if (tA) {
+        w.innerHTML = '';
+        const d = document.createElement('div');
+        d.style.cssText = 'line-height:1.85;white-space:pre-wrap';
+        d.textContent = tA.text;
+        w.append(d);
+        const src = document.createElement('p');
+        src.className = 'sub'; src.style.cssText = 'margin:10px 0 0;font-size:11.5px';
+        src.textContent = tA.src;
+        w.append(src);
+        if (tA.follow) w.append(followUps(tA.follow));
+        logAsk(q, 'transcript_index');
+        return;
+      }
+    } catch (_) {}
+
     // The deep bank, before the file scan: five thousand answers, one shard fetched.
     try {
       const hit = await deepMatch(q); 
@@ -12084,6 +12355,7 @@ async function route(){
     else if (id === 'delisted') { main.append(await renderDelisted(main)); }
     else if (id === 'journal') { main.append(await renderJournal(main)); }
     else if (id === 'strategylab') { main.append(await renderStrategyLab(main)); }
+    else if (id === 'channel') { main.append(await renderChannelRecord(main)); }
     else if (id === 'charts') {
       const _k = (location.hash.split('?')[1] || 'stocks').replace('kind=', '');
       main.append(await renderCharts(main, _k));

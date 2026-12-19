@@ -1037,6 +1037,35 @@ jobs:
       # the market do".
       # BM25 OVER THE INDEX. The keyword index says a term is present; this says how well a document
       # answers the query. A missed query is logged for review, never turned into a card.
+      # SIX BUILDERS THAT NEVER RAN. Each has a script in the repository and no step in this file, so
+      # the page kept showing whatever they last produced by hand - October in three cases. They run
+      # through run_step.py now, so a failure is recorded rather than swallowed.
+      - name: "9x6. Builders that were never wired"
+        continue-on-error: true
+        run: |
+          python scripts/run_step.py --name patterns_reference -- python scripts/build_patterns_reference.py
+          python scripts/run_step.py --name ipo_doc -- python scripts/build_ipo_from_doc.py
+          python scripts/run_step.py --name claims -- python scripts/astro_sector_score.py
+          python scripts/run_step.py --name premium_movers -- python scripts/build_contracts.py
+          python scripts/run_step.py --name volume_profile -- python scripts/build_volume_profile.py
+          python scripts/run_step.py --name gann_fib -- python scripts/build_levels.py
+
+      # STEPS THAT RUN AND STILL LEAVE A NOVEMBER FILE. These are already in the pipeline with a shell
+      # fallback, which reports success whether the step worked or not. Wrapping them in run_step
+      # records the truth without stopping the run.
+      - name: "9x5. Steps that fail quietly"
+        continue-on-error: true
+        run: |
+          python scripts/run_step.py --name audit -- python scripts/build_audit.py
+          python scripts/run_step.py --name report_cards -- python scripts/build_checklist.py
+          python scripts/run_step.py --name unusual -- python scripts/build_money_radar.py
+          python scripts/run_step.py --name learn -- python scripts/check_data.py
+
+      # AND A FILE THAT SAYS WHICH OF THEM FAILED.
+      - name: "9x4. Step health"
+        continue-on-error: true
+        run: python scripts/report_step_outcomes.py || echo "step health failed"
+
       - name: "9y9. Transcript search check"
         continue-on-error: true
         run: python scripts/transcript_search.py --query "ipo listing day" --top 1 || echo "transcript search failed"

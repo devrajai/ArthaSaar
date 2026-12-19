@@ -17,6 +17,10 @@ on:
     - cron: "0 22 * * *"   # 03:30 IST - after the evening uploads, before the morning message
   workflow_dispatch:
     inputs:
+      ids:
+        description: 'Video IDs to fetch, space separated (blank = use the normal source)'
+        required: false
+        default: ''
       limit:
         description: 'How many videos to try (blank = all)'
         required: false
@@ -48,9 +52,19 @@ jobs:
         continue-on-error: true
         run: |
           LIMIT="${{ github.event.inputs.limit }}"
+          IDS="${{ github.event.inputs.ids }}"
+          # A NAMED VIDEO, WHEN ONE IS GIVEN. Until now the only way to try a specific video was to
+          # edit the workflow, which means a commit for a test. The ids input takes a space-separated
+          # list and skips the predictions source entirely - useful for checking whether this runner
+          # is refused for a video you care about, without waiting for the nightly cron.
           ARGS=""
           if [ -n "$LIMIT" ]; then ARGS="--limit $LIMIT"; fi
-          python scripts/fetch_transcripts.py --from-predictions docs/astro_predictions.json $ARGS
+          if [ -n "$IDS" ]; then
+            echo "targeting named ids: $IDS"
+            python scripts/fetch_transcripts.py --ids $IDS $ARGS
+          else
+            python scripts/fetch_transcripts.py --from-predictions docs/astro_predictions.json $ARGS
+          fi
 
       # A transcript saved by hand is a source file, not generated data, so only the fetched ones are
       # committed and only when something was actually saved.

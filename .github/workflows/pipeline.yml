@@ -1029,6 +1029,13 @@ jobs:
 
       # A DIRECTION CHANNEL, GRADED. 146 transcripts of daily Nifty calls. Most turn out to be
       # conditional rather than directional, and the file says so instead of forcing a score.
+      # THE CLAIM LOG. Every episode tagged, with its outcome set against the all-days base rate and
+      # the effective sample counted rather than the file count. The certainty and promotional counts
+      # are recorded as untestable claims, not scored.
+      - name: "9z1. Claim log"
+        continue-on-error: true
+        run: python scripts/build_claim_log.py --transcripts data/transcripts_bhavishya --out docs/claim_log_bhavishya.json || echo "claim log failed"
+
       - name: "9z2. Direction calls"
         continue-on-error: true
         run: python scripts/grade_direction_calls.py --transcripts data/transcripts_bhavishya --out docs/direction_calls.json || echo "direction calls failed"

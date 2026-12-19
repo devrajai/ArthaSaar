@@ -1032,6 +1032,13 @@ jobs:
       # THE CLAIM LOG. Every episode tagged, with its outcome set against the all-days base rate and
       # the effective sample counted rather than the file count. The certainty and promotional counts
       # are recorded as untestable claims, not scored.
+      # TRANSCRIPT SEARCH. 623 transcripts indexed by date and keyword, with the text in shards so the
+      # page does not carry 33 MB. Answers "what did this channel say on this date" - never "what will
+      # the market do".
+      - name: "9z0. Transcript index"
+        continue-on-error: true
+        run: python scripts/build_transcript_index.py --out docs/transcript_index.json || echo "transcript index failed"
+
       - name: "9z1. Claim log"
         continue-on-error: true
         run: python scripts/build_claim_log.py --transcripts data/transcripts_bhavishya --out docs/claim_log_bhavishya.json || echo "claim log failed"

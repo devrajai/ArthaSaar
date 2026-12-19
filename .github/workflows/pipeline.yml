@@ -1139,6 +1139,15 @@ jobs:
       # SINGLE-DAY SNAPSHOTS BECOME HISTORY. delivery, fo_ban and rollover overwrite themselves every
       # run, so no delivery z-score, ban-entry test or rollover-vs-average is possible. History starts
       # with the first run of this step and nothing before it can be recovered.
+      # CONDITION TRIGGERS. Not buy or sell - what became true, edge-triggered so a condition that
+      # holds for forty sessions is one alert and not forty, and graded so an alert with no edge shows
+      # up as a zero instead of as silence.
+      - name: "9z6f. Condition alerts"
+        continue-on-error: true
+        run: |
+          python scripts/run_alerts.py || echo "alerts failed"
+          python scripts/run_alerts.py --grade || echo "alert grading failed"
+
       - name: "9z6e. Snapshot history"
         continue-on-error: true
         run: python scripts/archive_daily_snapshots.py || echo "snapshot archive failed"

@@ -1,0 +1,52 @@
+{
+  "what": "Condition triggers, not calls. Each rule says what became true, not what to do about it.",
+  "rules": [
+    {
+      "id": "nifty_below_200dma",
+      "label": "Nifty closed below its 200-day average",
+      "series": "nifty_index",
+      "op": "lt",
+      "left": "close",
+      "right": "sma200",
+      "cooldown_sessions": 20
+    },
+    {
+      "id": "nifty_above_200dma",
+      "label": "Nifty closed back above its 200-day average",
+      "series": "nifty_index",
+      "op": "gt",
+      "left": "close",
+      "right": "sma200",
+      "cooldown_sessions": 20
+    },
+    {
+      "id": "vix_above_22",
+      "label": "India VIX above 22",
+      "series": "india_vix_history",
+      "op": "gt",
+      "left": "close",
+      "right": 22,
+      "cooldown_sessions": 10
+    },
+    {
+      "id": "vix_zscore_high",
+      "label": "India VIX 60-day z-score above 2",
+      "series": "india_vix_history",
+      "op": "zscore_gt",
+      "left": "close",
+      "window": 60,
+      "right": 2.0,
+      "cooldown_sessions": 15
+    },
+    {
+      "id": "gold_silver_ratio_stretched",
+      "label": "Gold to silver ratio above 90",
+      "series": "gold_silver_ratio",
+      "op": "gt",
+      "left": "close",
+      "right": 90,
+      "cooldown_sessions": 30
+    }
+  ],
+  "note": "Operators are a fixed list - lt, gt, cross_above, cross_below, zscore_gt. Nothing is evaluated from a string, because a rule file that can run code is a rule file that can run anything."
+}

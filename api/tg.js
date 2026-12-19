@@ -159,7 +159,13 @@ export default async function handler(req, res) {
       });
     }
 
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'arthasaar.vercel.app';
+    // THE HOST COMES FROM AN ALLOWLIST. x-forwarded-host is set by the caller, so a spoofed value
+    // registered a webhook pointing at somebody else's server - which then received every message the
+    // bot handled.
+    const HOSTS = ['arthasaar.vercel.app', 'devrajai.github.io'];
+    const claimed = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+      .split(':')[0].toLowerCase();
+    const host = HOSTS.includes(claimed) ? claimed : HOSTS[0];
     const url = 'https://' + host + '/api/tg';
     const secret = process.env.TG_WEBHOOK_SECRET;
 
@@ -211,7 +217,14 @@ export default async function handler(req, res) {
   // Telegram echoes the secret set at registration. Without this check anyone can POST here and make
   // the bot speak, which is a free way to get a channel banned.
   const want = process.env.TG_WEBHOOK_SECRET;
-  if (want && req.headers['x-telegram-bot-api-secret-token'] !== want) {
+  // FAIL CLOSED. This was `if (want && ...)`, so an unset secret skipped the check entirely and anyone
+  // could POST here and make the bot speak - which is how a channel gets banned. A missing environment
+  // variable must stop the endpoint, not unlock it. Same bug as the Cloudflare worker, fixed there
+  // first and missed here.
+  if (!want) {
+    return res.status(503).json({ error: 'not_configured' });
+  }
+  if (req.headers['x-telegram-bot-api-secret-token'] !== want) {
     return res.status(403).json({ error: 'bad_secret' });
   }
 

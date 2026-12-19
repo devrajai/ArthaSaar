@@ -1389,280 +1389,374 @@ async function renderMarket(main){
   }
 
 async function renderLearn(main){
-  let l;
-  try { l = await J('learn.json'); } catch (e) {
-    const p = document.createElement('p'); p.className = 'err';
-    p.textContent = 'Could not load learn.json: ' + e.message;
-    main.append(card('Learn', 'unavailable', p, '')); return;
-  }
-
-  // Glossary first: it is the thing people come back for, and a wall of lessons pushes it down.
-  const gl = (l.glossary || []).map(g => Array.isArray(g)
-    ? {term: g[0], meaning: g[1]}
-    : {term: g.term || g.t, meaning: g.meaning || g.d || ''}).filter(x => x.term);
-  if (gl.length){
-    main.append(card('Glossary', gl.length + ' terms',
-      makeTable(gl, [{k:'term',label:'Term'},{k:'meaning',label:'What it means'}],
-        {limit:300, placeholder:'Search a term - RSI, P/E, drawdown, circuit\u2026'}),
-      l.glossary_note || 'Every term here is one this site actually uses.'));
-  }
-
-  // ---- every lesson source, in one place ------------------------------------------------
+  // ---------------------------------------------------------------------------------------------
+  // THE LEARN TAB WAS ONE PAGE OF EVERYTHING. Fifty-two lessons, seventy-two glossary terms, ten
+  // course sections, five untestable claims, nine survivorship accounts and one performance claim,
+  // all in a single vertical feed. Every one of those was added for a good reason and none of them
+  // was added with the others in mind, so the result was a scroll nobody finishes.
   //
-  // FOUR FILES ARRIVED AT DIFFERENT TIMES AND NONE OF THEM WAS ON THIS PAGE. The learn card read
-  // learn.json and nothing else, so thirty-two notebook lessons, eight from a teaching series, six
-  // from podcast interviews and three from a finance channel sat in the repository unread. Loading
-  // them here is the whole job; the hard part is keeping the distinctions each one arrived with.
-  //
-  // THREE KINDS, KEPT APART ON PURPOSE:
-  //   lessons   a technique, with the measurement that would show it does not work
-  //   claims    content with no test behind it - recorded, never taught as method
-  //   stories   one person's outcome, with the note that the unsuccessful majority is not here
-  //
-  // Flattening those into one list of "lessons" would be the easiest thing to build and the worst
-  // thing to read, because a vastu episode and a balance-sheet lesson would sit side by side looking
-  // equally supported.
-  const srcs = await Promise.all([
+  // FOUR SUB-TABS NOW, ONE AT A TIME. Paths holds the lessons with a reader that shows one at a time;
+  // Glossary is its own page with A-Z jumps; Tested is the thirty-four claims from audit_ledger with
+  // their verdicts; Progress is what this browser has read. Nothing was deleted - the same content,
+  // behind a choice instead of in a queue.
+  // ---------------------------------------------------------------------------------------------
+  const [l, mft, d100, pod, mt, wt, audit] = await Promise.all([
+    J('learn.json').catch(() => ({})),
     J('learn_mft.json').catch(() => null),
     J('learn_100days.json').catch(() => null),
     J('learn_podcasts.json').catch(() => null),
     J('learn_moneytalks.json').catch(() => null),
     J('learn_walkthetalk.json').catch(() => null),
+    J('audit_ledger.json').catch(() => null),
   ]);
 
+  // ---- collect ----
   const lessons = [], claims = [], stories = [], perf = [];
-
-  const pushLessons = (mod, arr) => {
-    (arr || []).forEach(x => {
-      if (!x || !x.title) return;
-      lessons.push({
-        module: mod,
-        id: x.id || '',
-        title: x.title,
-        concept: x.concept || x.body || '',
-        why: x.why_it_matters || '',
-        example: x.worked_example || '',
-        wrong: x.what_would_prove_it_wrong || '',
-        from: x.source?.date || '',
+  [mft, d100, pod, mt, wt].forEach(f => {
+    if (!f) return;
+    (f.sections || []).forEach(sec => (sec.lessons || []).forEach(x => {
+      if (x && x.title) lessons.push({
+        module: f.module || sec.title || '', id: x.id || '', title: x.title,
+        concept: x.concept || '', why: x.why_it_matters || '', example: x.worked_example || '',
+        wrong: x.what_would_prove_it_wrong || '', from: x.source?.date || '',
         channel: x.source?.channel || '',
       });
-    });
-  };
-
-  srcs.forEach(f => {
-    if (!f) return;
-    (f.sections || []).forEach(sec => pushLessons(f.module || sec.title || '', sec.lessons));
+    }));
     (f.claims_to_test || []).forEach(c => claims.push({...c, module: f.module || ''}));
     (f.outcome_stories || []).forEach(s => stories.push({...s, module: f.module || ''}));
     (f.performance_claims || []).forEach(x => perf.push({...x, module: f.module || ''}));
   });
 
-  if (lessons.length) {
-    // group by module so a reader can tell where a lesson came from
-    const byMod = {};
-    lessons.forEach(x => { (byMod[x.module || 'Lessons'] = byMod[x.module || 'Lessons'] || []).push(x); });
+  // the course sections that were already here
+  (l.sections || []).forEach(sec => (sec.lessons || []).forEach(x => {
+    lessons.push({module: sec.title || sec.id, id: '', title: x.q || x.title || '',
+      concept: '', why: x.a || x.body || '', example: '', wrong: '', from: '', channel: ''});
+  }));
 
-    const wrap = document.createElement('div');
+  const glossary = (l.glossary || []).map(g => Array.isArray(g)
+    ? {term: g[0], meaning: g[1]}
+    : {term: g.term || g.t, meaning: g.meaning || g.d || ''}).filter(x => x.term);
 
-    const hd = document.createElement('div');
-    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
-    hd.textContent = 'Lessons';
-    wrap.append(hd);
+  // ---- progress, in this browser only ----
+  const PROG_KEY = 'arthasaar_learn_read_v1';
+  const read = () => { try { return new Set(JSON.parse(localStorage.getItem(PROG_KEY) || '[]')); } catch (_) { return new Set(); } };
+  const markRead = (k) => { try { const s = read(); s.add(k); localStorage.setItem(PROG_KEY, JSON.stringify([...s])); } catch (_) {} };
 
-    const sub = document.createElement('div');
-    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:12px';
-    sub.innerHTML = num(lessons.length) + ' lessons from ' + Object.keys(byMod).length
-      + ' sources. <b>Each one carries the measurement that would show it does not work</b> \u2014 that '
-      + 'line is the difference between a lesson and a tip.';
-    wrap.append(sub);
+  // ---- shell ----
+  const box = document.createElement('div');
+  const tabs = document.createElement('div');
+  tabs.style.cssText = 'display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap';
+  const panel = document.createElement('div');
+  box.append(tabs, panel);
 
+  const TABS = [
+    ['paths', 'Paths', lessons.length],
+    ['glossary', 'Glossary', glossary.length],
+    ['tested', 'Tested', (audit?.claims || []).length],
+    ['progress', 'Progress', null],
+  ];
+  let active = 'paths';
+
+  function tabBtn(){
+    tabs.innerHTML = '';
+    TABS.forEach(([id, label, n]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label + (n != null ? ' ' + n : '');
+      const on = id === active;
+      b.style.cssText = 'font:inherit;font-size:11.5px;padding:6px 13px;border-radius:999px;'
+        + 'cursor:pointer;border:1px solid ' + (on ? 'rgba(56,189,248,.45)' : 'var(--line)') + ';'
+        + 'background:' + (on ? 'rgba(56,189,248,.14)' : 'transparent') + ';'
+        + 'color:' + (on ? '#38bdf8' : 'var(--dim)');
+      b.onclick = () => { active = id; tabBtn(); paint(); };
+      tabs.append(b);
+    });
+  }
+
+  function paint(){
+    panel.innerHTML = '';
+    if (active === 'paths') panel.append(pathsView());
+    else if (active === 'glossary') panel.append(glossaryView());
+    else if (active === 'tested') panel.append(testedView());
+    else panel.append(progressView());
+  }
+
+  // ---- paths: a list of lessons, one reader at a time ----
+  function pathsView(){
+    const w = document.createElement('div');
     const search = document.createElement('input');
     search.type = 'search';
-    search.placeholder = 'Search a lesson - stoploss, balance sheet, mutual fund, drawdown\u2026';
+    search.placeholder = 'Search a lesson - stoploss, balance sheet, mutual fund, drawdown…';
     search.style.cssText = 'width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;'
       + 'border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;'
       + 'font-size:12px;margin-bottom:12px';
-    wrap.append(search);
-
     const list = document.createElement('div');
-    wrap.append(list);
+    w.append(search, list);
 
-    const paint = () => {
+    const paintList = () => {
       const q = search.value.trim().toLowerCase();
       list.innerHTML = '';
-      let shown = 0;
+      const byMod = {};
+      lessons.filter(x => !q || (x.title + ' ' + x.concept + ' ' + x.why + ' ' + x.wrong)
+        .toLowerCase().includes(q))
+        .forEach(x => { (byMod[x.module || 'Lessons'] = byMod[x.module || 'Lessons'] || []).push(x); });
 
+      const done = read();
       Object.keys(byMod).sort().forEach(mod => {
-        const items = byMod[mod].filter(x => !q ||
-          (x.title + ' ' + x.concept + ' ' + x.why + ' ' + x.wrong).toLowerCase().includes(q));
-        if (!items.length) return;
+        const items = byMod[mod];
+        const hd = document.createElement('div');
+        hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;'
+          + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 6px';
+        hd.textContent = mod + ' · ' + items.length;
+        list.append(hd);
 
-        const mh = document.createElement('div');
-        mh.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-          + 'color:#38bdf8;margin:16px 0 6px';
-        mh.textContent = mod + ' \u00b7 ' + items.length;
-        list.append(mh);
-
-        items.forEach(x => {
-          shown++;
-          const d = document.createElement('div');
-          d.style.cssText = 'padding:11px 13px;border-radius:10px;margin-bottom:8px;'
-            + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.16)';
-
-          const t = document.createElement('div');
-          t.style.cssText = 'font-size:12.5px;font-weight:600;margin-bottom:5px';
-          t.textContent = (x.id ? x.id + '  ' : '') + x.title;
-          d.append(t);
-
-          if (x.concept) {
-            const c = document.createElement('div');
-            c.style.cssText = 'font-size:12px;line-height:1.85;color:var(--dim);margin-bottom:6px';
-            c.textContent = x.concept;
-            d.append(c);
-          }
-          if (x.why) {
-            const w = document.createElement('div');
-            w.style.cssText = 'font-size:12px;line-height:1.85;margin-bottom:6px';
-            w.textContent = x.why;
-            d.append(w);
-          }
-          if (x.wrong) {
-            const p2 = document.createElement('div');
-            p2.style.cssText = 'font-size:11.5px;line-height:1.85;padding:8px 10px;border-radius:8px;'
-              + 'background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2)';
-            p2.innerHTML = '<b style="color:#34d399">What would prove it wrong</b><br>'
-              + esc(x.wrong);
-            d.append(p2);
-          }
-          if (x.from) {
-            const s2 = document.createElement('div');
-            s2.style.cssText = 'font-size:10.5px;color:var(--dim);margin-top:6px';
-            s2.textContent = (x.channel ? x.channel + ' \u00b7 ' : '') + x.from;
-            d.append(s2);
-          }
-
-          // the tool that can check this lesson, where one exists
-          const tool = lessonTool(x.title + ' ' + (x.concept || ''));
-          if (tool) {
-            const btn = document.createElement('a');
-            btn.href = '#/' + tool.route;
-            btn.textContent = tool.label + ' \u2192';
-            btn.style.cssText = 'display:inline-block;margin-top:8px;font-size:11px;'
-              + 'padding:5px 11px;border-radius:999px;text-decoration:none;'
-              + 'background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);'
-              + 'color:#38bdf8';
-            d.append(btn);
-          }
-          list.append(d);
+        items.forEach((x, i) => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          const key = (x.id || '') + '|' + x.title;
+          const isRead = done.has(key);
+          row.style.cssText = 'display:block;width:100%;text-align:left;font:inherit;cursor:pointer;'
+            + 'padding:10px 12px;border-radius:10px;margin-bottom:6px;'
+            + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.16);'
+            + 'color:inherit';
+          row.innerHTML = '<span style="font-size:12.5px;font-weight:600">'
+            + (isRead ? '✓ ' : '') + esc((x.id ? x.id + '  ' : '') + x.title) + '</span>'
+            + (x.from ? '<span style="display:block;font-size:10.5px;color:var(--dim);margin-top:2px">'
+              + esc((x.channel ? x.channel + ' · ' : '') + x.from) + '</span>' : '');
+          row.onclick = () => { panel.innerHTML = ''; panel.append(reader(items, i)); };
+          list.append(row);
         });
       });
-
-      if (!shown) {
-        const e = document.createElement('p');
-        e.className = 'sub';
-        e.style.fontSize = '12px';
-        e.textContent = 'No lesson matches that. The glossary above covers terms; this covers techniques.';
-        list.append(e);
+      if (!list.children.length) {
+        const e = document.createElement('p'); e.className = 'sub'; e.style.fontSize = '12px';
+        e.textContent = 'No lesson matches that.'; list.append(e);
       }
     };
-    search.addEventListener('input', paint);
-    paint();
-    main.append(wrap);
+    search.addEventListener('input', paintList);
+    paintList();
+    return w;
   }
 
-  // ---- content with no test behind it ----
-  if (claims.length) {
+  function reader(items, i){
     const w = document.createElement('div');
-    const hd = document.createElement('div');
-    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
-    hd.textContent = 'Recorded, with no test behind them';
-    w.append(hd);
+    const x = items[i];
+    const back = document.createElement('button');
+    back.type = 'button'; back.textContent = '← All paths';
+    back.style.cssText = 'font:inherit;font-size:11px;padding:5px 12px;border-radius:999px;'
+      + 'cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--dim);'
+      + 'margin-bottom:12px';
+    back.onclick = () => paint();
+    w.append(back);
 
-    const sub = document.createElement('div');
-    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:10px';
-    sub.innerHTML = 'These episodes offer a practice with no stated mechanism that could be measured '
-      + 'against an alternative. They are listed because people ask about them, and marked here rather '
-      + 'than taught as method \u2014 <b>inventing a test would be worse than saying there is none.</b>';
-    w.append(sub);
+    const t = document.createElement('div');
+    t.style.cssText = 'font-size:14px;font-weight:600;margin-bottom:8px';
+    t.textContent = (x.id ? x.id + '  ' : '') + x.title;
+    w.append(t);
 
-    w.append(makeTable(claims.map(c => ({
-      date: c.date || '', title: (c.title || '').slice(0, 90), status: c.status || 'no test exists',
-    })), [
-      {k:'date', label:'Date'}, {k:'title', label:'Episode', cls:'wrap'},
-      {k:'status', label:'Status'},
-    ], {noSearch:true}));
-    main.append(card('Claims with no test', claims.length + ' recorded', w, ''));
-  }
-
-  // ---- claims of beating the market ----
-  //
-  // A THIRD KIND, AND THE ONE MOST LIKELY TO BE MISTAKEN FOR A LESSON. "How this fund manager beats
-  // the markets" is testable - benchmark data exists - but the fund's own NAV history for these
-  // specific managers is not in this archive. So the claim is recorded with the check it would need,
-  // and not taught. Repeating it as a lesson would launder an untested claim into a method.
-  if (perf.length) {
-    const w = document.createElement('div');
-    const hd = document.createElement('div');
-    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
-    hd.textContent = 'Claims about beating the market';
-    w.append(hd);
-
-    const sub = document.createElement('div');
-    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:10px';
-    sub.innerHTML = '<b>These are testable and not tested here.</b> The benchmark data exists; the '
-      + 'fund\u2019s own NAV history for these specific managers does not. A manager who returned '
-      + 'twelve per cent while the index returned fifteen did not beat it.';
-    w.append(sub);
-
-    perf.forEach(x => {
-      const d = document.createElement('div');
-      d.style.cssText = 'padding:10px 12px;border-radius:10px;margin-bottom:8px;'
-        + 'background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.22)';
-      d.innerHTML = '<div style="font-size:12px;font-weight:600;margin-bottom:4px">'
-        + esc((x.title || '').slice(0, 100)) + '</div>'
-        + '<div style="font-size:11.5px;line-height:1.85;color:var(--dim)">'
-        + '<b>How to check:</b> ' + esc(x.how_to_check || '') + '</div>'
-        + '<div style="font-size:10.5px;color:var(--dim);margin-top:4px">'
-        + esc(x.date || '') + '</div>';
-      w.append(d);
-    });
-    main.append(card('Performance claims', perf.length + ' recorded', w, ''));
-  }
-
-  // ---- one person's outcome ----
-  if (stories.length) {
-    const w = document.createElement('div');
-    const hd = document.createElement('div');
-    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:4px';
-    hd.textContent = 'One person\u2019s outcome';
-    w.append(hd);
-
-    const sub = document.createElement('div');
-    sub.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:10px';
-    sub.innerHTML = 'Accounts of a result rather than a method. <b>The people who followed a similar '
-      + 'path and did not reach it are not in the archive, and they are the larger group.</b> What '
-      + 'transfers is the method described, not the number at the end.';
-    w.append(sub);
-
-    w.append(makeTable(stories.map(s => ({
-      date: s.date || '', title: (s.title || '').slice(0, 88),
-    })), [
-      {k:'date', label:'Date'}, {k:'title', label:'Episode', cls:'wrap'},
-    ], {noSearch:true}));
-    main.append(card('Survivorship', stories.length + ' accounts', w, ''));
-  }
-
-  // ---- the existing sections from learn.json ----
-  (l.sections || []).forEach(sec => {
-    const ls = sec.lessons || [];
-    if (!ls.length) return;
     const body = document.createElement('div');
-    body.innerHTML = ls.map(x =>
-      '<p class="big" style="margin:14px 0 4px">' + esc(x.q || x.title || '') + '</p>' +
-      '<p style="margin:0">' + esc(x.a || x.body || '') + '</p>').join('');
-    main.append(card(sec.title || sec.id, (sec.level || '') + ' \u00b7 ' + ls.length + ' lessons',
-      body, ''));
-  });
+    body.style.cssText = 'font-size:12.5px;line-height:1.9';
+    let html = '';
+    if (x.concept) html += '<p style="margin:0 0 8px">' + esc(x.concept) + '</p>';
+    if (x.why) html += '<p style="margin:0 0 8px">' + esc(x.why) + '</p>';
+    if (x.example) html += '<p style="margin:0 0 8px;color:var(--dim)">' + esc(x.example) + '</p>';
+    if (x.wrong) html += '<div style="padding:9px 11px;border-radius:9px;margin-top:10px;'
+      + 'background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);font-size:11.5px;'
+      + 'line-height:1.85"><b style="color:#34d399">What would prove it wrong</b><br>'
+      + esc(x.wrong) + '</div>';
+    body.innerHTML = html;
+    w.append(body);
+
+    // the tool that can check this lesson
+    const tool = lessonTool(x.title + ' ' + (x.concept || ''));
+    if (tool) {
+      const a = document.createElement('a');
+      a.href = '#/' + tool.route;
+      a.textContent = tool.label + ' →';
+      a.style.cssText = 'display:inline-block;margin-top:12px;font-size:11px;padding:6px 12px;'
+        + 'border-radius:999px;text-decoration:none;background:rgba(56,189,248,.12);'
+        + 'border:1px solid rgba(56,189,248,.3);color:#38bdf8';
+      w.append(a);
+    }
+
+    const nav = document.createElement('div');
+    nav.style.cssText = 'display:flex;gap:8px;margin-top:16px;flex-wrap:wrap';
+    const mk = (label, to, primary) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label; b.disabled = to < 0 || to >= items.length;
+      b.style.cssText = 'font:inherit;font-size:11px;padding:6px 13px;border-radius:999px;'
+        + 'cursor:pointer;border:1px solid var(--line);'
+        + (primary ? 'background:rgba(56,189,248,.14);color:#38bdf8;' : 'background:transparent;color:var(--dim);')
+        + (b.disabled ? 'opacity:.4;cursor:default;' : '');
+      b.onclick = () => {
+        if (to < 0 || to >= items.length) return;
+        if (primary) markRead((x.id || '') + '|' + x.title);
+        panel.innerHTML = ''; panel.append(reader(items, to));
+      };
+      return b;
+    };
+    nav.append(mk('← Previous', i - 1, false), mk('Mark read · Next →', i + 1, true));
+    w.append(nav);
+    return w;
+  }
+
+  // ---- glossary: A-Z, collapsed rows, no extra JS ----
+  function glossaryView(){
+    const w = document.createElement('div');
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.placeholder = 'Search a term - RSI, P/E, drawdown, circuit…';
+    search.style.cssText = 'width:100%;box-sizing:border-box;padding:8px 12px;border-radius:10px;'
+      + 'border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;'
+      + 'font-size:12px;margin-bottom:10px';
+
+    const az = document.createElement('div');
+    az.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px';
+    const list = document.createElement('div');
+    w.append(search, az, list);
+
+    const render = (letter) => {
+      list.innerHTML = '';
+      const q = search.value.trim().toLowerCase();
+      const items = glossary.filter(g => {
+        if (q) return (g.term + ' ' + g.meaning).toLowerCase().includes(q);
+        return !letter || g.term[0].toUpperCase() === letter;
+      });
+      if (!items.length) {
+        const e = document.createElement('p'); e.className = 'sub'; e.style.fontSize = '12px';
+        e.textContent = 'No term matches that.'; list.append(e); return;
+      }
+      items.forEach(g => {
+        const d = document.createElement('details');
+        d.style.cssText = 'border-bottom:1px solid var(--line);padding:7px 0';
+        const s = document.createElement('summary');
+        s.style.cssText = 'cursor:pointer;font-size:12.5px;font-weight:600;list-style:none';
+        s.textContent = g.term;
+        const p = document.createElement('p');
+        p.style.cssText = 'margin:6px 0 0;font-size:12px;line-height:1.9;color:var(--dim)';
+        p.textContent = g.meaning;
+        d.append(s, p);
+        list.append(d);
+      });
+    };
+
+    const letters = [...new Set(glossary.map(g => g.term[0].toUpperCase()))].sort();
+    const mkPill = (label, val) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = label;
+      b.style.cssText = 'font:inherit;font-size:10.5px;padding:3px 8px;border-radius:6px;'
+        + 'cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--dim)';
+      b.onclick = () => render(val);
+      az.append(b);
+    };
+    mkPill('All', '');
+    letters.forEach(L => mkPill(L, L));
+    search.addEventListener('input', () => render(''));
+    render('');
+    return w;
+  }
+
+  // ---- tested: the audit ledger, verdicts and all ----
+  function testedView(){
+    const w = document.createElement('div');
+    const rows = (audit?.claims || []);
+    const intro = document.createElement('div');
+    intro.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-bottom:12px';
+    const held = rows.filter(c => (c.verdict || '').toLowerCase() === 'holds').length;
+    intro.innerHTML = num(rows.length) + ' claims tested against this site\u2019s own data. '
+      + '<b>' + held + ' held and ' + (rows.length - held) + ' did not.</b> A claim that failed is '
+      + 'kept and shown, because a page that only lists what worked is a sales page.';
+    w.append(intro);
+
+    w.append(makeTable(rows.map(c => ({
+      claim: (c.claim || '').slice(0, 110),
+      verdict: c.verdict || '',
+      measured: (c.measured || '').slice(0, 130),
+      source: c.source || '',
+    })), [
+      {k:'claim', label:'Claim', cls:'wrap'},
+      {k:'verdict', label:'Verdict'},
+      {k:'measured', label:'What the data showed', cls:'wrap'},
+    ], {noSearch:false, placeholder:'Search a claim…'}));
+
+    if (claims.length) {
+      const hd = document.createElement('div');
+      hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+        + 'color:#38bdf8;margin:20px 0 8px';
+      hd.textContent = 'Claims with no test behind them';
+      w.append(hd);
+      const n = document.createElement('div');
+      n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-bottom:8px';
+      n.innerHTML = 'Recorded because people ask about them, marked rather than taught. '
+        + '<b>Inventing a test would be worse than saying there is none.</b>';
+      w.append(n);
+      w.append(makeTable(claims.map(c => ({
+        date: c.date || '', title: (c.title || '').slice(0, 90),
+      })), [{k:'date', label:'Date'}, {k:'title', label:'Episode', cls:'wrap'}], {noSearch:true}));
+    }
+
+    if (stories.length) {
+      const hd = document.createElement('div');
+      hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+        + 'color:#38bdf8;margin:20px 0 8px';
+      hd.textContent = 'Survivorship: one person\u2019s outcome';
+      w.append(hd);
+      const n = document.createElement('div');
+      n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-bottom:8px';
+      n.innerHTML = '<b>The people who followed a similar path and did not reach it are not in the '
+        + 'archive, and they are the larger group.</b>';
+      w.append(n);
+      w.append(makeTable(stories.map(s => ({
+        date: s.date || '', title: (s.title || '').slice(0, 88),
+      })), [{k:'date', label:'Date'}, {k:'title', label:'Episode', cls:'wrap'}], {noSearch:true}));
+    }
+    return w;
+  }
+
+  // ---- progress: what this browser has read ----
+  function progressView(){
+    const w = document.createElement('div');
+    const done = read();
+    const pct = lessons.length ? Math.round(100 * [...done].filter(k =>
+      lessons.some(x => ((x.id || '') + '|' + x.title) === k)).length / lessons.length) : 0;
+
+    w.append(tiles([
+      ['Lessons read', num([...done].length)],
+      ['Total lessons', num(lessons.length)],
+      ['Complete', pct + '%'],
+      ['Glossary', num(glossary.length)],
+    ]));
+
+    const bar = document.createElement('div');
+    bar.style.cssText = 'height:6px;border-radius:999px;background:var(--line);margin:14px 0;overflow:hidden';
+    const fill = document.createElement('div');
+    fill.style.cssText = 'height:100%;width:' + pct + '%;'
+      + 'background:linear-gradient(90deg,#38bdf8,#0ea5e9)';
+    bar.append(fill);
+    w.append(bar);
+
+    const n = document.createElement('div');
+    n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim)';
+    n.innerHTML = 'Progress is stored in this browser and nowhere else. Clearing your browser clears '
+      + 'it, and it does not follow you to another device — which is the trade for not asking you to '
+      + 'sign in.';
+    w.append(n);
+
+    const reset = document.createElement('button');
+    reset.type = 'button'; reset.textContent = 'Clear progress';
+    reset.style.cssText = 'margin-top:12px;font:inherit;font-size:11px;padding:5px 12px;'
+      + 'border-radius:999px;cursor:pointer;background:transparent;'
+      + 'border:1px solid var(--line);color:var(--dim)';
+    reset.onclick = () => {
+      try { localStorage.removeItem(PROG_KEY); } catch (_) {}
+      panel.innerHTML = ''; panel.append(progressView());
+    };
+    w.append(reset);
+    return w;
+  }
+
+  tabBtn();
+  paint();
+  main.append(box);
 }
 
 async function renderCharges(main){

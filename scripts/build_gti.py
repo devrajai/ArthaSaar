@@ -115,7 +115,7 @@ def chaikin(highs, lows, closes, vols):
     return round(slope, 3), state
 
 
-def classify_candles(highs, lows, closes, opens, vols, n=20):
+def classify_candles(highs, lows, closes, opens, vols, n=20, dates=None):
     """GTI-style candle tags over the last n sessions.
 
     blue  - high demand: up close, heavy volume, closed in the top of its range
@@ -125,11 +125,22 @@ def classify_candles(highs, lows, closes, opens, vols, n=20):
     """
     if not closes or len(closes) < 22:
         return {"blue": 0, "black": 0, "yellow": 0, "last": None}
-    avg_vol = sum(v for v in vols[-21:-1] if v) / max(1, len([v for v in vols[-21:-1] if v]))
+    # THE AVERAGE VOLUME WAS LOOKING FORWARD. One number was computed from the last twenty bars of
+    # the whole series and then applied to every candle in the loop - including candles twenty
+    # sessions old. A heavy-volume tag on a candle from a month ago was being decided by the volume
+    # of the last month, which the trader could not have seen at the time. Every historical count in
+    # docs/gti.json was produced that way.
+    #
+    # The average is per candle now, over the twenty bars BEFORE it and nothing after.
+    def _avg(i):
+        window = [v for v in vols[max(0, i - 20):i] if v]
+        return (sum(window) / len(window)) if window else 0.0
+
     counts = {"blue": 0, "black": 0, "yellow": 0}
     last = None
     for i in range(max(0, len(closes) - n), len(closes)):
         o, h, l, c, v = opens[i], highs[i], lows[i], closes[i], vols[i]
+        avg_vol = _avg(i)
         if None in (o, h, l, c) or not v or not avg_vol or h == l:
             continue
         rng = h - l
@@ -147,7 +158,12 @@ def classify_candles(highs, lows, closes, opens, vols, n=20):
             tag = "yellow"
         if tag:
             counts[tag] += 1
-            last = {"tag": tag, "date": None, "index": i}
+            # THE MOST RECENT TAG WAS COMPUTED AND THROWN AWAY. It carried date None, so the page
+            # could only show counts - how many blue candles in twenty sessions - and never which
+            # candle fired last or how long ago. A reader looking at "3 blue" has no way to tell
+            # whether that was yesterday or three weeks ago.
+            last = {"tag": tag, "date": (dates[i] if dates and i < len(dates) else None),
+                    "index": i, "sessions_ago": len(closes) - 1 - i}
     return {"blue": counts["blue"], "black": counts["black"],
             "yellow": counts["yellow"], "last": last}
 
@@ -222,6 +238,7 @@ def main():
             continue
         h = g["high"].tolist(); l = g["low"].tolist()
         c = g["close"].tolist(); o = g["open"].tolist(); v = g["volume"].tolist()
+        dts = [str(x)[:10] for x in g["date"].tolist()]   # for the recency date, never for the maths
         spot = c[-1]
 
         # daily profile on the recent window, weekly on the last 5 sessions
@@ -237,7 +254,7 @@ def main():
         supply, demand = zones_from_nodes(znodes, spot, zpoc)
 
         ad_slope, ad_state = chaikin(h, l, c, v)
-        candles = classify_candles(h, l, c, o, v)
+        candles = classify_candles(h, l, c, o, v, dates=dts)
         ret20, vol20, strength = momentum_strength(c)
 
         out["stocks"][sym] = {
@@ -250,7 +267,12 @@ def main():
             "demand": demand,
             "ad_slope": ad_slope,
             "ad_state": ad_state,
+            # THE RECENCY WAS COMPUTED AND THEN DROPPED HERE. classify_candles returned `last` and
+            # this line kept only the three counts, so the page could say "3 blue candles in twenty
+            # sessions" and never which one fired, or when. A count without a date cannot be acted on
+            # or checked.
             "candles": {k: candles[k] for k in ("blue", "black", "yellow")},
+            "candle_last": candles.get("last"),
             "ret20": ret20,
             "vol20": vol20,
             "strength": strength,
@@ -284,4 +306,11 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # os._exit, NOT sys.exit. This script opens duckdb and pandas, and a normal interpreter shutdown
+    # in CI can hang on a background thread after main() has already returned - the step then times
+    # out with no error, which reads like a slow job rather than a finished one. AGENTS.md asks for
+    # the hard exit in exactly this case.
+    _rc = main()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(_rc if isinstance(_rc, int) else 0)

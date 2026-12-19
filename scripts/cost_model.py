@@ -74,6 +74,34 @@ def round_trip_cost(brokerage=None, stt=None, exchange=None, stamp=None, sebi=No
     return round(br * 2 + stt_total + ex * 2 + sp + sb * 2 + gst + sl * 2, 4)
 
 
+
+def self_test():
+    """
+    The components must add up to the total, and the total must contain STT twice.
+
+    WHY THIS EXISTS. A review this week reported "0.2229 per cent regulatory plus 0.10 per cent
+    slippage equals 0.3229" and called it a match against this file. It was not. 0.2229 was this
+    model's OLD all-in figure, which already contained the 0.10 of slippage - so the review counted
+    slippage twice and undercharged STT, and the two errors landed within 0.0006 of the right answer.
+
+    A number that is right because two mistakes cancel is the most dangerous kind of right: anyone who
+    corrects either one of them moves away from the truth. This function refuses to let the total drift
+    from its parts.
+    """
+    total = round_trip_cost()
+    # GST here is the amount on one side, not a rate. Adding it once is right: the model computes it
+    # from one side's brokerage, exchange and SEBI, then doubles those three separately.
+    parts = (BROKERAGE * 2 + STT_SELL * 2 + EXCHANGE * 2 + SEBI * 2
+             + STAMP_BUY + SLIPPAGE_PER_SIDE * 2 + GST)
+    assert abs(parts - total) < 1e-3, (round(parts, 6), total)
+
+    # STT is charged on both legs for delivery. One leg was the bug that started all of this.
+    assert STT_SELL * 2 > 0.19, "STT is not being charged on both sides"
+    assert total > 0.30, f"the round trip {total} is below the honest floor of 0.30"
+    return {"total": total, "parts": round(parts, 6), "gst": GST}
+
+
+
 def annual_cost(trades_per_year, per_trade=None, intraday=False):
     """
     What a year of trading this often costs, in per cent of capital, assuming full deployment per

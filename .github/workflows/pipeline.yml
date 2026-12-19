@@ -1148,6 +1148,11 @@ jobs:
       # question worth asking is whether the Gann angle is touched more often than an arbitrary one.
       # WHICH SYMBOLS HAVE A TRADING CALENDAR. 57 carry a Sunday bar every fifth row, which is a
       # weekly series written as daily. Beta and correlation are gated on this list.
+      # THE COST MODEL MUST ADD UP TO ITSELF. A review reported a figure that was right only because
+      # two errors cancelled, and called it a match. This refuses that.
+      - name: "9z6j. Cost model self-test"
+        run: python -c "import sys; sys.path.insert(0,'scripts'); from cost_model import self_test; print(self_test())"
+
       - name: "9z6i. Stock date quality"
         continue-on-error: true
         run: python scripts/run_step.py --name "check_stock_dates" -- python scripts/check_stock_dates.py --out docs/stock_date_quality.json

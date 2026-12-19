@@ -1142,6 +1142,12 @@ jobs:
       # CONDITION TRIGGERS. Not buy or sell - what became true, edge-triggered so a condition that
       # holds for forty sessions is one alert and not forty, and graded so an alert with no edge shows
       # up as a zero instead of as silence.
+      # THE CLAIM FROM THE TRANSCRIPTS, TESTED. "Eighty per cent of breakouts fail, worse after a
+      # five-candle run" is a specific, checkable statement. It is wrong on both counts.
+      - name: "9z6g. Breakout claim"
+        continue-on-error: true
+        run: python scripts/test_breakout_failures.py --out docs/breakout_test.json || echo "breakout test failed"
+
       - name: "9z6f. Condition alerts"
         continue-on-error: true
         run: |

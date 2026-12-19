@@ -1027,6 +1027,12 @@ jobs:
         continue-on-error: true
         run: python scripts/extract_ipo_knowledge.py --transcripts data/transcripts_ipo --out docs/vidhi_bank/bipo.json || echo "ipo knowledge failed"
 
+      # A DIRECTION CHANNEL, GRADED. 146 transcripts of daily Nifty calls. Most turn out to be
+      # conditional rather than directional, and the file says so instead of forcing a score.
+      - name: "9z2. Direction calls"
+        continue-on-error: true
+        run: python scripts/grade_direction_calls.py --transcripts data/transcripts_bhavishya --out docs/direction_calls.json || echo "direction calls failed"
+
       - name: "9z4. IPO verdicts"
         continue-on-error: true
         run: python scripts/grade_ipo_verdicts.py --transcripts data/transcripts_ipo --out docs/ipo_verdicts.json || echo "ipo verdicts failed"

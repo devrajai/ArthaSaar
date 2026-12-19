@@ -1144,6 +1144,12 @@ jobs:
       # up as a zero instead of as silence.
       # THE CLAIM FROM THE TRANSCRIPTS, TESTED. "Eighty per cent of breakouts fail, worse after a
       # five-candle run" is a specific, checkable statement. It is wrong on both counts.
+      # GANN SQUARE OF 9 AGAINST RANDOM ANGLES. A level drawn anywhere gets touched, so the only
+      # question worth asking is whether the Gann angle is touched more often than an arbitrary one.
+      - name: "9z6h. Gann geometry"
+        continue-on-error: true
+        run: python scripts/gann_so9_test.py --out docs/gann_so9.json || echo "gann test failed"
+
       - name: "9z6g. Breakout claim"
         continue-on-error: true
         run: python scripts/test_breakout_failures.py --out docs/breakout_test.json || echo "breakout test failed"

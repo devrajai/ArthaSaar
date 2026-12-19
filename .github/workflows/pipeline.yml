@@ -1136,6 +1136,13 @@ jobs:
       # T-bill rate on cash are applied to all of them, so the numbers are comparable with each other.
       # WHEN COULD EACH CALL HAVE BEEN ACTED ON. A video after the 15:30 close informs the next
       # session, not that one. The manifests carry the real times; the matching is by sequence number.
+      # SINGLE-DAY SNAPSHOTS BECOME HISTORY. delivery, fo_ban and rollover overwrite themselves every
+      # run, so no delivery z-score, ban-entry test or rollover-vs-average is possible. History starts
+      # with the first run of this step and nothing before it can be recovered.
+      - name: "9z6e. Snapshot history"
+        continue-on-error: true
+        run: python scripts/archive_daily_snapshots.py || echo "snapshot archive failed"
+
       - name: "9z6d. Transcript timing"
         continue-on-error: true
         run: python scripts/transcript_timing.py --out docs/transcript_timing.json || echo "timing failed"

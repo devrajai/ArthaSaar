@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2230,
-   "differing": 1965,
-   "share_pct": 88.1,
+   "differing": 1294,
+   "share_pct": 58.0,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,16 +29,10 @@
      "pct": 7478.82
     },
     {
-     "symbol": "MBECL",
-     "a": 6.53,
-     "b": 339.95,
-     "pct": 5105.97
-    },
-    {
      "symbol": "BOSCHLTD",
-     "a": 2897.5,
+     "a": 2955.0,
      "b": 59100.0,
-     "pct": 1939.69
+     "pct": 1900.0
     },
     {
      "symbol": "SUPREMEENG",
@@ -47,22 +41,10 @@
      "pct": 636.19
     },
     {
-     "symbol": "RAJRILTD",
-     "a": 4.25,
-     "b": 21.95,
-     "pct": 416.47
-    },
-    {
      "symbol": "VIJIFIN",
      "a": 3.18,
      "b": 12.09,
      "pct": 280.19
-    },
-    {
-     "symbol": "QUINTEGRA",
-     "a": 1.94,
-     "b": 5.96,
-     "pct": 207.22
     },
     {
      "symbol": "VERANDA",
@@ -71,72 +53,78 @@
      "pct": 92.11
     },
     {
-     "symbol": "SANWARIA",
-     "a": 1.95,
-     "b": 0.18,
-     "pct": 90.77
+     "symbol": "STYLEBAAZA",
+     "a": 368.1,
+     "b": 696.7,
+     "pct": 89.27
     },
     {
-     "symbol": "SETUINFRA",
-     "a": 2.2,
-     "b": 0.33,
-     "pct": 85.0
+     "symbol": "SIMBHALS",
+     "a": 34.97,
+     "b": 5.87,
+     "pct": 83.21
+    },
+    {
+     "symbol": "SHALPAINTS",
+     "a": 86.19,
+     "b": 150.6,
+     "pct": 74.73
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2227,
-   "differing": 948,
-   "share_pct": 42.6,
+   "differing": 1732,
+   "share_pct": 77.8,
    "worst": [
     {
-     "symbol": "OSIAHYPER",
-     "a": 1.3,
-     "b": 5.61,
-     "pct": 331.54
+     "symbol": "MEP",
+     "a": 0.58,
+     "b": 10.95,
+     "pct": 1787.93
     },
     {
-     "symbol": "BOSCHLTD",
-     "a": 2897.5,
-     "b": 11540.0,
-     "pct": 298.27
+     "symbol": "SANWARIA",
+     "a": 0.18,
+     "b": 1.95,
+     "pct": 983.33
     },
     {
-     "symbol": "SEYAIND",
-     "a": 11.37,
-     "b": 25.2,
-     "pct": 121.64
+     "symbol": "SETUINFRA",
+     "a": 0.34,
+     "b": 2.2,
+     "pct": 547.06
     },
     {
-     "symbol": "CHOICEIN",
-     "a": 386.62,
-     "b": 767.95,
-     "pct": 98.63
+     "symbol": "RELINFRA",
+     "a": 59.3,
+     "b": 380.6,
+     "pct": 541.82
     },
     {
-     "symbol": "SHANTIGOLD",
-     "a": 200.42,
-     "b": 368.5,
-     "pct": 83.86
+     "symbol": "RAJESHEXPO",
+     "a": 38.13,
+     "b": 223.97,
+     "pct": 487.39
     },
     {
-     "symbol": "MORARJEE",
-     "a": 30.5,
-     "b": 5.44,
-     "pct": 82.16
+     "symbol": "PASHUPATI",
+     "a": 17.82,
+     "b": 104.31,
+     "pct": 485.35
     },
     {
-     "symbol": "MODISONLTD",
-     "a": 294.9,
-     "b": 514.8,
-     "pct": 74.57
+     "symbol": "MTEDUCARE",
+     "a": 1.37,
+     "b": 7.25,
+     "pct": 429.2
     },
     {
-     "symbol": "SHAHALLOYS",
-     "a": 67.07,
-     "b": 112.46,
-     "pct": 67.68
+     "symbol": "INTERARCH",
+     "a": 297.85,
+     "b": 1489.3,
+     "pct": 400.02
     }
    ]
   }

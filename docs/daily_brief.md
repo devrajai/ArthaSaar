@@ -4,20 +4,20 @@ Data: 2026-12-19
 
 ## Market
 
-- **2,802** stocks scan hue
-- **1,218** 200-day average ke upar (43.5%)
-- **292** mein dono signals on
-- 20-day volatility ka average **62.9%**
+- **2,826** stocks scan hue
+- **1,214** 200-day average ke upar (43.0%)
+- **91** mein dono signals on
+- 20-day volatility ka average **46.0%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQGRWBEES | 1,070.04 | +0.8% | 100 | +2.7% | - |
-| LIQUIDPLUS | 1,118.69 | +0.8% | 100 | +2.8% | - |
-| HEALTHY | 19.83 | +1.1% | 100 | +20.1% | -18% |
-| MOHEALTH | 59.66 | +1.9% | 100 | +20.6% | -17% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
+| GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
+| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
+| TATASTLLP | 829.95 | +0.5% | 100 | +17.1% | -64% |
+| MARICO | 972.0 | +1.5% | 100 | +17.4% | -39% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -25,7 +25,7 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 | Angle | Type | Reading |
 |---|---|---|
-|  |  | 25,431 to 25,902 tomorrow, 25,148 to 26,186 this week |
+|  |  | 25,424 to 25,896 tomorrow, 25,141 to 26,179 this week |
 |  |  | a low VIX precedes a tight range - median 5-day range 1.15%  |
 |  |  | high PCR was followed by +0.32% over five sessions |
 |  |  | 4 of 8 dated calls right |
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- US stocks rise for third day but Micron stalls chip rally _(ET Markets)_
-- Aditya Birla Real Estate partners with Shipra Group to build Rs 5,300 cr housing project in Noida _(ET Markets)_
-- Celebrity endorsements in financial ads to require prior approval under Sebi's common code _(ET Markets)_
-- Jain Group plans Rs 900cr investment in real estate, hospitality in Bengal over four years _(ET Markets)_
-- Dow Jones Highlights: US stocks extend rally for third day as Micron drags on chipmakers _(ET Markets)_
-- India bonds end week flat as oil spike spooks bulls _(ET Markets)_
-- Sun Pharma among 5 stocks that hit 52-week highs and rallied up to 16% in a month _(ET Markets)_
-- Rupee slips to one-week low on dollar rally, debt outflows _(ET Markets)_
+- Concurrent Gainers: 9 stocks gained for 5 days in a row _(ET Markets)_
+- Best smallcap stocks of 2026! HFCL, Honasa Consumer, and 8 others make the list. Own any? _(ET Markets)_
+- ​Radhakishan Damani’s portfolio: Top 5 laggards of 2026 and stocks that bucked the trend _(ET Markets)_
+- Weekly Winners! These 12 Nifty 500 stocks delivered double-digit returns of up to 22% _(ET Markets)_
+- Gold and Silver in 2026: From record highs to sharp corrections, what lies ahead in 2027? _(ET Markets)_
+- Bitcoin sell-offs attract more buyers than sellers. Should investors view this as a buying opportunity? _(ET Markets)_
+- Stocks to buy in 2027: ICICI Direct lists top 10 stock picks with up to 28% upside potential _(ET Markets)_
+- Yen lower after BOJ delivers expected hike, dollar on best run since 2023 _(ET Markets)_
 
 ## Astrology ka record
 

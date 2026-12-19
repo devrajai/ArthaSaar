@@ -45,7 +45,14 @@ def main() -> int:
 
     pipeline_text = pipe.read_text(encoding="utf-8") if pipe.exists() else ""
 
-    # map: json file name -> script that mentions writing it
+    # A MENTION IS NOT A BUILD. The first version counted any script that named a file, so
+    # conditions_screen.json was attributed to vidhi_daily_learn.py because that script READS it, and
+    # charges.json to check_data.py for the same reason. That inflated the orphan list with files
+    # that were fine and would have sent someone wiring readers into a pipeline.
+    #
+    # A builder is a script that writes: json.dump / to_json / write_text / open(...,'w') within a
+    # short window of the filename.
+    WRITE = re.compile(r"json\.dump|to_json|write_text|open\s*\([^)]*['\"]w")
     builders = {}
     for sp in sorted(scripts_dir.glob("*.py")):
         try:
@@ -53,7 +60,11 @@ def main() -> int:
         except Exception:
             continue
         for m in re.finditer(r"['\"]([a-z0-9_]+\.json)['\"]", text):
-            builders.setdefault(m.group(1), set()).add(sp.name)
+            fname = m.group(1)
+            # look for a write call in the 400 characters around the mention
+            lo, hi = max(0, m.start() - 400), min(len(text), m.end() + 400)
+            if WRITE.search(text[lo:hi]):
+                builders.setdefault(fname, set()).add(sp.name)
 
     rows = []
     for f in sorted(docs.glob("*.json")):

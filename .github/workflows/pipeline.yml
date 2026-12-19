@@ -1007,6 +1007,27 @@ jobs:
       # THE ORDERING GUARD. Three times this pipeline has run a step before the step that feeds it,
       # in three different shapes. YAML cannot express "this step's input is that step's output", so
       # the dependency has to be declared and checked.
+      # THE FOUR CONFIRMED ORPHANS. A stricter detector - one that requires a write call near the
+      # filename rather than a mention - cut the list from 41 to 4. The other 37 were files a script
+      # READ, and wiring a reader into a pipeline would have been worse than leaving it alone.
+      # SECTOR INDICES. data/sectors/ did not exist, which is why strategy 28 - sector rotation - was
+      # one of the five testable rules with no sample. NSE publishes index closes free; this accrues.
+      - name: "9z6. Sector indices"
+        continue-on-error: true
+        run: python scripts/fetch_sector_indices.py --days 30 || echo "sector indices failed"
+
+      # WHAT CHANGED. A returning reader wants the difference, not the whole dashboard.
+      - name: "9z5. What changed"
+        continue-on-error: true
+        run: python scripts/build_changes.py --docs docs --out docs/changes.json || echo "changes failed"
+
+      - name: "9z7. Orphan builders"
+        continue-on-error: true
+        run: |
+          python scripts/check_data.py || echo "check_data failed"
+          python scripts/oi_by_expiry.py || echo "oi_by_expiry failed"
+          python scripts/vidhi_daily_learn.py || echo "vidhi_daily_learn failed"
+
       - name: "9z8. Step order"
         continue-on-error: true
         run: python scripts/check_step_order.py --pipeline .github/workflows/pipeline.yml || echo "step order check failed"

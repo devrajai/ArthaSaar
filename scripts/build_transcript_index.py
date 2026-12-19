@@ -36,6 +36,7 @@ SOURCES = [
     ("100 Days Challenge", "data/transcripts_100days", "teaching"),
     ("Podcasts", "data/transcripts_podcasts", "interview"),
     ("Moneytalks by Groww", "data/transcripts_moneytalks", "interview"),
+    ("Walk The Talk", "data/transcripts_walkthetalk", "interview"),
 ]
 
 

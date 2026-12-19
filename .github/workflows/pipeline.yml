@@ -1078,6 +1078,12 @@ jobs:
       # number. The machinery is here for when the archive grows.
       # MONEYTALKS. Method episodes become lessons; episodes describing one person's outcome are kept
       # separately with the caveat that the unsuccessful majority is not in the archive.
+      # WALK THE TALK. Three kinds again, plus a third card for claims of beating the market - testable
+      # in principle, untested here, so recorded rather than taught.
+      - name: "9y4. Walk The Talk lessons"
+        continue-on-error: true
+        run: python scripts/build_walkthetalk_lessons.py --transcripts data/transcripts_walkthetalk --out docs/learn_walkthetalk.json || echo "walkthetalk failed"
+
       - name: "9y5. Moneytalks lessons"
         continue-on-error: true
         run: python scripts/build_moneytalks_lessons.py --transcripts data/transcripts_moneytalks --out docs/learn_moneytalks.json || echo "moneytalks failed"

@@ -11213,7 +11213,38 @@ async function renderIpo(main){
 }
 
 async function renderNews(main){
-  const [n, cal] = await Promise.all([J('news_feed.json'), J('calendar.json')]);
+  // STOCKS ARE LOADED FOR ONE REASON: a headline that names a company can carry what that company
+  // actually did. A feed that tells you the news and not the move leaves the reader to guess whether
+  // it mattered, which is the guess this site exists to remove.
+  const [n, cal, st] = await Promise.all([
+    J('news_feed.json'), J('calendar.json'), J('stocks.json').catch(() => null)]);
+
+  const MOVE = {};
+  if (st && st.screener) st.screener.forEach(r => {
+    if (r && r.symbol) MOVE[r.symbol] = {chg: r.chg_pct, close: r.close, trend: r.trend, name: r.name};
+  });
+
+  // A TICKER THAT IS ALSO AN ORDINARY WORD WILL MATCH THE WRONG HEADLINE. The feed tagged "Yen lower
+  // after BOJ delivers expected hike, dollar on best run" with DOLLAR, which is Dollar Industries; and
+  // "Bank of England holds rates" with BANKINDIA, which is Bank of India. Putting a stock's move next
+  // to a headline about the US dollar is worse than showing nothing - it is a confident wrong answer.
+  //
+  // The badge appears only when the headline contains the company's own name, not just a word that
+  // happens to be its ticker.
+  const AMBIGUOUS = new Set(['DOLLAR','FEL','ITC','M_M','IDEA','POWER','INDIA','BANK','GOLD','SILVER','OIL','GAS','MEDIA','TECH','AUTO','FIN']);
+
+  function nameInHeadline(it){
+    const mv = MOVE[it.company];
+    if (!mv || !mv.name) return false;
+    const t = String(it.title).toLowerCase();
+    // the first two words of the registered name, which is the part people actually write
+    const words = String(mv.name).toLowerCase()
+      .replace(/\b(limited|ltd|the|of|and|&)\b/g, ' ')
+      .split(/\s+/).filter(w => w.length > 2);
+    if (!words.length) return false;
+    const head = words.slice(0, 2).join(' ');
+    return t.includes(head) || t.includes(words[0]);
+  }
 
   const tabs = document.createElement('div'); tabs.className = 'ntabs2';
   tabs.innerHTML = '<button class="on" data-tab="live">Live News</button>' +
@@ -11232,7 +11263,14 @@ async function renderNews(main){
       chip('general','amber','General',n.counts.general) +
       chip('global','green','Global',n.counts.global) +
       chip('policy','red','Policy',n.counts.policy) +
-    '</div><ul class="nlist" id="nlist"></ul><p class="nempty" id="nempty" hidden>No updates matching your criteria.</p>';
+    '</div>' +
+    '<div class="nchips" id="nage">' +
+      '<button class="on" data-age="all">All</button>' +
+      '<button data-age="1">Today</button>' +
+      '<button data-age="3">3 days</button>' +
+      '<button data-age="7">This week</button>' +
+    '</div>' +
+    '<ul class="nlist" id="nlist"></ul><p class="nempty" id="nempty" hidden>No updates matching your criteria.</p>';
 
   // A chip showing 0 used to be clickable, and tapping it produced "No updates matching your
   // criteria" with no way back except guessing. A filter that can only ever return nothing is
@@ -11247,17 +11285,43 @@ async function renderNews(main){
   n.items.forEach(it => {
     const li = document.createElement('li');
     li.dataset.cat = it.category;
+    const mv = it.company && MOVE[it.company];
+    let badge = '';
+    const trusted = mv && !AMBIGUOUS.has(it.company) && nameInHeadline(it);
+    if (mv && mv.chg != null && trusted) {
+      const v = Number(mv.chg);
+      if (isFinite(v)) {
+        const col = v > 0 ? '#34d399' : (v < 0 ? '#f87171' : 'var(--dim)');
+        badge = '<span style="display:inline-block;margin-left:6px;font-size:10.5px;font-weight:600;'
+          + 'padding:1px 7px;border-radius:999px;vertical-align:middle;color:' + col + ';'
+          + 'background:' + (v > 0 ? 'rgba(52,211,153,.1)' : (v < 0 ? 'rgba(248,113,113,.1)' : 'transparent'))
+          + ';border:1px solid ' + (v > 0 ? 'rgba(52,211,153,.3)' : (v < 0 ? 'rgba(248,113,113,.3)' : 'var(--line)'))
+          + '">' + esc(it.company) + ' ' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>';
+      }
+    }
+    // THE AGE IS COMPUTED HERE, NOT READ FROM THE FILE. The builder started writing age_days today,
+    // and every feed produced before that has no such field - so trusting it would make the filter
+    // silently useless until the next pipeline run. Parsing the published string works on both.
+    let ageD = it.age_days;
+    if (ageD == null) {
+      const t = Date.parse(it.published);
+      ageD = isFinite(t) ? Math.max(0, Math.floor((Date.now() - t) / 86400000)) : 0;
+    }
+    li.dataset.age = ageD;
     li.innerHTML = '<span class="ns">' + esc(it.source) + ' · ' + esc(dshort(String(it.published).slice(0,10))) + '</span>' +
-                   '<span class="nt">' + esc(unesc(it.title)) + '</span>';
+                   '<span class="nt">' + esc(unesc(it.title)) + badge + '</span>';
     ul.append(li);
   });
 
   const chips = live.querySelector('#nchips'), q = live.querySelector('#nq'), empty = live.querySelector('#nempty');
-  let cat = 'all';
+  const ageRow = live.querySelector('#nage');
+  let cat = 'all', maxAge = null;
   function apply(){
     const term = q.value.trim().toLowerCase(); let shown = 0;
     [].forEach.call(ul.children, li => {
-      const ok = (cat === 'all' || li.dataset.cat === cat) && (!term || li.textContent.toLowerCase().includes(term));
+      const ok = (cat === 'all' || li.dataset.cat === cat)
+        && (!term || li.textContent.toLowerCase().includes(term))
+        && (maxAge == null || Number(li.dataset.age) <= maxAge);
       li.style.display = ok ? '' : 'none'; if (ok) shown++;
     });
     empty.hidden = shown > 0;
@@ -11281,6 +11345,13 @@ async function renderNews(main){
     if (!e.target.closest('.nreset')) return;
     q.value = ''; cat = 'all';
     [].forEach.call(chips.querySelectorAll('button'), x => x.classList.toggle('on', x.dataset.cat === 'all'));
+    apply();
+  });
+  ageRow.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    [].forEach.call(ageRow.querySelectorAll('button'), x => x.classList.remove('on'));
+    b.classList.add('on');
+    maxAge = (b.dataset.age === 'all') ? null : Number(b.dataset.age);
     apply();
   });
   q.addEventListener('input', apply);

@@ -63,6 +63,10 @@ def classify(title):
     return "general", ""
 
 
+# How old a headline may be and still appear in a feed called Live News. The pipeline runs nightly, so
+# a weekend plus a holiday is four days; anything past a week is not live by any reading.
+MAX_AGE_DAYS = 7
+
 def main() -> int:
     # READ THE FULL FEED, NOT THE 30 ROWS IN data.json.
     #
@@ -156,6 +160,28 @@ def main() -> int:
             "category": cat, "cue": cue, "company": comp,
         })
 
+    # ---- AGE FILTER -------------------------------------------------------------------------
+    # Seventeen Moneycontrol items dated 23 April 2024 were sitting in a feed labelled Live News,
+    # because nothing ever checked how old an item was. A reader scrolling past yesterday's headlines
+    # would reach a two-year-old one with no way to tell.
+    #
+    # Nothing is deleted silently: the count of dropped items is published beside the feed.
+    from email.utils import parsedate_to_datetime
+    now = datetime.now(timezone.utc)
+    kept, dropped = [], []
+    for it in items:
+        try:
+            age_days = (now - parsedate_to_datetime(it["published"]).astimezone(timezone.utc)).days
+        except Exception:
+            age_days = None
+        if age_days is not None and age_days > MAX_AGE_DAYS:
+            dropped.append({"title": it["title"][:90], "published": it["published"],
+                            "age_days": age_days})
+            continue
+        it["age_days"] = age_days
+        kept.append(it)
+    items = kept
+
     counts = {}
     for it in items:
         counts[it["category"]] = counts.get(it["category"], 0) + 1
@@ -163,9 +189,14 @@ def main() -> int:
     out = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "count": len(items),
+        "dropped_stale": len(dropped),
+        "dropped_sample": dropped[:12],
+        "max_age_days": MAX_AGE_DAYS,
         "counts": counts,
         "items": items,
         "note": ("Headlines from the sources the pipeline already collects, tagged by keyword. "
+                 f"Anything older than {MAX_AGE_DAYS} days is dropped rather than shown as live, and "
+                 "the number dropped is published beside the feed. "
                  "A tag is a description of the words in the headline, not an editorial "
                  "judgement, and each item keeps the word that triggered it."),
         "cautions": {

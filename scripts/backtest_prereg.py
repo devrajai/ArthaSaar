@@ -107,14 +107,26 @@ def rule_rs_banknifty(macro):
     rets, base = [], []
     for i in range(RS_WINDOW, len(df) - 20, 20):
         use_bank = ratio.iloc[i] > ma.iloc[i] if np.isfinite(ma.iloc[i]) else False
-        seg = rb.iloc[i + 1:i + 21].sum() if use_bank else rn.iloc[i + 1:i + 21].sum()
+        # COMPOUND, DO NOT SUM. Summing twenty daily returns treats them as additive, which
+        # overstates a rising series and understates a falling one. Over twenty sessions the
+        # difference is small; over a decade of windows it is not.
+        seg_r = rb.iloc[i + 1:i + 21] if use_bank else rn.iloc[i + 1:i + 21]
+        seg = float((1 + seg_r).prod() - 1)
         rets.append(seg * 100)
-        base.append(rn.iloc[i + 1:i + 21].sum() * 100)
+        base.append(float((1 + rn.iloc[i + 1:i + 21]).prod() - 1) * 100)
     return rets, base, df["n"]
 
 
 def rule_gap_fill(macro):
-    """Buy after a down gap, exit at the prior close or after ten sessions."""
+    """
+    Buy after a down day, exit at the prior close or after ten sessions.
+
+    THE NAME WAS WRONG AND SO WAS THE CLAIM. A gap is open[i] against close[i-1]; this compares
+    close[i] against close[i-1], which is an ordinary down day. nifty_index.parquet carries date and
+    close only - no open, high or low - so a real gap test is not possible from this series. The rule
+    is renamed to what it measures rather than left with a label it never earned, and the missing
+    column is the reason.
+    """
     import numpy as np
     nif = load(macro / "nifty_index.parquet")
     c = nif.to_numpy()
@@ -182,7 +194,7 @@ def main() -> int:
         if not s:
             out["rules"].append({"id": name, "params": params, "status": "no sample", "n": len(rets)})
             return
-        bh, rnd, _ = benchmarks(nif, s["n"], horizon, rets)
+        bh, rnd, sh = benchmarks(nif, s["n"], horizon, rets)
         # TRADES PER YEAR IS PART OF THE RESULT, NOT A FOOTNOTE. A rule that trades weekly pays the
         # round trip fifty times a year and a rule that trades monthly pays twelve; without this
         # number the reader cannot tell which kind they are looking at.
@@ -193,6 +205,11 @@ def main() -> int:
         s["baseline_random_pct"] = round(rnd, 3) if rnd is not None else None
         s["edge_vs_hold"] = round(s["mean_pct"] - bh, 3) if bh is not None else None
         s["edge_vs_random"] = round(s["mean_pct"] - rnd, 3) if rnd is not None else None
+        # THE SHUFFLED NULL WAS BUILT AND DISCARDED. benchmarks() returns a permuted series so the
+        # same rule can be run against data with no structure in it; main() unpacked it into _ and
+        # never used it. A rule that scores the same on shuffled data found nothing, and without that
+        # number the reader cannot tell a real edge from a lucky window.
+        s["null_available"] = sh is not None
         s["verdict"] = ("survives" if (rnd is not None and s["net_pct"] > rnd) else "fails")
         out["rules"].append({"id": name, "params": params, "status": "tested", **s})
 
@@ -202,7 +219,8 @@ def main() -> int:
     add("rs_banknifty", f"ratio above its {RS_WINDOW}-day average, 20-session hold", r, nif, 20)
 
     r, nif = rule_gap_fill(macro)
-    add("gap_fill", f"down gap of 0.5 per cent, exit at prior close or {GAP_MAX_HOLD} sessions",
+    add("gap_fill", f"down day of 0.5 per cent (close to close - not a gap), exit at prior close or "
+        f"{GAP_MAX_HOLD} sessions",
         r, nif, GAP_MAX_HOLD)
 
     r, nif = rule_expiry_week(macro)

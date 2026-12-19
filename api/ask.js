@@ -88,7 +88,11 @@ function allowed(req) {
   const list = (process.env.ALLOWED_ORIGINS
     || 'https://arthasaar.vercel.app,https://devrajai.github.io').split(',').map(s => s.trim());
   const o = req.headers.origin || '';
-  return list.includes(o) || list.some(a => o.startsWith(a));
+  // EXACT MATCH ONLY. This was list.includes(o) || list.some(a => o.startsWith(a)), and a prefix
+  // check accepts https://arthasaar.vercel.app.evil.com - an origin that begins with the allowed one
+  // and belongs to somebody else. A prefix is not a match, it is a guess that the string ends where
+  // the attacker wants it to.
+  return list.includes(o);
 }
 
 function numbersIn(t) { return new Set(String(t).match(/-?\d+(?:\.\d+)?/g) || []); }
@@ -301,7 +305,13 @@ export default async function handler(req, res) {
   const model = await pickModel(key);
   if (!model) return res.status(503).json({ error: 'model', message: 'No model is available to this key.' });
 
-  const host = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
+  // THE HOST COMES FROM AN ALLOWLIST, NOT FROM A HEADER. x-forwarded-host is set by the caller, so
+  // a spoofed value sent loadData to a host of the attacker's choosing - and that response was then
+  // cached for ten minutes, feeding invented JSON into the number guard. The guard checks that a
+  // figure appears in the data; it cannot tell whose data.
+  const HOSTS = ['arthasaar.vercel.app', 'devrajai.github.io'];
+  const claimed = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(':')[0].toLowerCase();
+  const host = 'https://' + (HOSTS.includes(claimed) ? claimed : HOSTS[0]);
   let data = {};
   try { data = await loadData(host, q); } catch (_) {}
 

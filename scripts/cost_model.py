@@ -63,7 +63,15 @@ def round_trip_cost(brokerage=None, stt=None, exchange=None, stamp=None, sebi=No
         br = 0.03           # most discount brokers charge on intraday
 
     gst = 0.18 * (br + ex + sb)
-    return round(br * 2 + st + ex * 2 + sp + sb * 2 + gst + sl * 2, 4)
+    # STT IS CHARGED ON BOTH SIDES, AND THIS LINE CHARGED IT ONCE. The docstring above already said
+    # "buy + sell par, dono taraf" while the arithmetic added st a single time - so every published
+    # number understated the round trip by 0.10 percentage points, which is 0.2223 where the honest
+    # figure is 0.3223. That is a 31 per cent understatement applied to 294 grid tests, 12 rules,
+    # 45 strategies and three pre-registered rules.
+    #
+    # Intraday is the exception and is handled below: there STT really is sell-side only, at 0.025.
+    stt_total = st * 2 if not intraday else st
+    return round(br * 2 + stt_total + ex * 2 + sp + sb * 2 + gst + sl * 2, 4)
 
 
 def annual_cost(trades_per_year, per_trade=None, intraday=False):

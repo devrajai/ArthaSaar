@@ -107,12 +107,16 @@ async function youtubeHook(request, env) {
   if (secret) {
     const sent = (request.headers.get("X-Hub-Signature") || "").replace(/^sha1=/, "").toLowerCase();
     const want = await hmacSha1Hex(secret, raw);
-    if (sent !== want) {
+    if (!timingSafeEqual(sent, want)) {
       console.log("youtube-hook: bad signature");
       return new Response("bad signature", { status: 401 });
     }
   } else {
-    console.log("youtube-hook: YT_HUB_SECRET not set - accepting unverified POST");
+    // FAIL CLOSED. An unset secret used to mean "accept anything", which turns a missing environment
+    // variable into an open endpoint that dispatches GitHub Actions. A misconfiguration must stop the
+    // thing, not unlock it.
+    console.log("youtube-hook: YT_HUB_SECRET not set - refusing");
+    return cors(json({ error: "not configured" }, 503));
   }
 
   const body = new TextDecoder().decode(raw);
@@ -168,6 +172,16 @@ async function youtubeHook(request, env) {
   }
   console.log("youtube-hook: dispatched", videoId, title.slice(0, 60));
   return new Response("ok", { status: 200 });
+}
+
+// CONSTANT-TIME COMPARE. sent !== want returns as soon as two characters differ, and the time it
+// takes is a signal an attacker can measure. This walks the whole string either way.
+function timingSafeEqual(a, b){
+  const x = String(a || ''), y = String(b || '');
+  if (x.length !== y.length) return false;
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return diff === 0;
 }
 
 export default {

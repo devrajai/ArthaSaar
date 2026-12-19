@@ -1074,6 +1074,12 @@ jobs:
       # beside the existing learn card, each lesson paired with what would prove it wrong.
       # PODCAST INTERVIEWS, SPLIT. Trading episodes become lessons; vastu, astrology and numerology
       # episodes are recorded as claims with no test rather than taught as method.
+      # BTC STREAMS. Five episodes, no clear call, and the script says both rather than publishing a
+      # number. The machinery is here for when the archive grows.
+      - name: "9y6. BTC calls"
+        continue-on-error: true
+        run: python scripts/grade_btc_calls.py --transcripts data/transcripts_btc --out docs/btc_calls.json || echo "btc calls failed"
+
       - name: "9y7. Podcast lessons"
         continue-on-error: true
         run: python scripts/build_podcast_lessons.py --transcripts data/transcripts_podcasts --out docs/learn_podcasts.json || echo "podcast lessons failed"

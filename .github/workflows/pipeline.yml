@@ -1130,6 +1130,12 @@ jobs:
       # EVERY JSON THE PAGE ASKS FOR, DOES IT EXIST. Two answer-bank files pointed at test fixtures for
       # weeks and the page kept working, because the fallback was silent. This found one more on the
       # first run.
+      # A BANK SHARD NOBODY INDEXED IS A SHARD NOBODY READS. bipo held 315 IPO answers and was never
+      # added to qa_index, so the retrieval path could not find it.
+      - name: "9z6a. Index the bank"
+        continue-on-error: true
+        run: python scripts/index_vidhi_bank.py --bank docs/vidhi_bank --index docs/qa_index.json || echo "bank indexing failed"
+
       - name: "9z6b. Referenced files"
         continue-on-error: true
         run: python scripts/check_referenced_files.py --html docs/index.html --docs docs || echo "referenced files check failed"

@@ -1361,6 +1361,33 @@ async function renderMarket(main){
   })();
 }
 
+// ---------------------------------------------------------------------------------------------
+  // WHAT TESTS THIS LESSON. Fifty lessons teach and none of them lets the reader do anything, while
+  // the tools that would test each one already exist three clicks away. This maps a lesson to the
+  // page that can check it, by the words in its title.
+  //
+  // IT LINKS, IT DOES NOT CLAIM. The button says "test this", not "this works" - the lesson has
+  // already stated what would prove it wrong, and the link is where a reader goes to find out.
+  // ---------------------------------------------------------------------------------------------
+  const LESSON_TOOLS = [
+    { re: /stop|risk|drawdown|position size|sizing|discipline|psychology|journal/i,
+      route: 'journal', label: 'Log a trade in the journal' },
+    { re: /supply|demand|reversal|structure|trend|indicator|breakout|momentum/i,
+      route: 'rulelab', label: 'Test a rule on this' },
+    { re: /mutual fund|fund|sip|nav/i, route: 'sip', label: 'Compare funds in the SIP planner' },
+    { re: /balance sheet|fundamental|company|earning|revenue/i,
+      route: 'stocks', label: 'Open a company\u2019s fundamentals' },
+    { re: /fall|crash|correction|volatil/i, route: 'history', label: 'See how past falls played out' },
+    { re: /salary|budget|allocat|save/i, route: 'salary', label: 'Try a salary split' },
+    { re: /ipo|listing|allotment/i, route: 'ipo', label: 'Open the IPO record' },
+    { re: /intraday|opening|range|session/i, route: 'intraday', label: 'Read the intraday tests' },
+  ];
+
+  function lessonTool(title){
+    for (const t of LESSON_TOOLS) if (t.re.test(title || '')) return t;
+    return null;
+  }
+
 async function renderLearn(main){
   let l;
   try { l = await J('learn.json'); } catch (e) {
@@ -1512,6 +1539,19 @@ async function renderLearn(main){
             s2.style.cssText = 'font-size:10.5px;color:var(--dim);margin-top:6px';
             s2.textContent = (x.channel ? x.channel + ' \u00b7 ' : '') + x.from;
             d.append(s2);
+          }
+
+          // the tool that can check this lesson, where one exists
+          const tool = lessonTool(x.title + ' ' + (x.concept || ''));
+          if (tool) {
+            const btn = document.createElement('a');
+            btn.href = '#/' + tool.route;
+            btn.textContent = tool.label + ' \u2192';
+            btn.style.cssText = 'display:inline-block;margin-top:8px;font-size:11px;'
+              + 'padding:5px 11px;border-radius:999px;text-decoration:none;'
+              + 'background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);'
+              + 'color:#38bdf8';
+            d.append(btn);
           }
           list.append(d);
         });
@@ -7880,6 +7920,68 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
         box.append(c);
       }
     }
+
+    // ---- BTC streams: recorded, not scored ----
+    try {
+      const btc = await J('btc_calls.json');
+      if (btc && btc.transcripts) {
+        const s = document.createElement('div');
+        s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
+          + 'text-transform:uppercase;color:#38bdf8;margin:20px 0 8px';
+        s.textContent = 'BTC live streams';
+        box.append(s);
+
+        box.append(tiles([
+          ['Transcripts', num(btc.transcripts)],
+          ['Clear calls', num(btc.clear_calls)],
+          ['Unclear', num(btc.unclear)],
+          ['Minimum', num(btc.minimum_for_publication)],
+        ]));
+
+        const n = document.createElement('div');
+        n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:10px';
+        n.innerHTML = btc.published
+          ? 'Scored. ' + num(btc.clear_calls) + ' clear calls against a minimum of '
+            + btc.minimum_for_publication + '.'
+          : '<b style="color:#fbbf24">Not published.</b> ' + num(btc.clear_calls)
+            + ' clear calls against a minimum of ' + btc.minimum_for_publication
+            + '. These are live streams that argue both directions across an hour, so a single '
+            + 'direction is a choice about which sentence to weigh rather than a measurement.';
+        box.append(n);
+
+        if (btc.date_conflicts && btc.date_conflicts.length) {
+          const c = document.createElement('div');
+          c.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:10px;font-size:11.5px;'
+            + 'line-height:1.85;background:rgba(251,191,36,.05);'
+            + 'border:1px solid rgba(251,191,36,.22)';
+          c.innerHTML = '<b>' + btc.date_conflicts.length + ' date conflict</b> \u2014 the filename and '
+            + 'the title disagree about which session the call was for. Grading against the wrong '
+            + 'session would produce a wrong number with no error.';
+          box.append(c);
+        }
+      }
+    } catch (_) {}
+
+    // ---- direction calls: the raw grader, published beside the claim log ----
+    try {
+      const dc = await J('direction_calls.json');
+      if (dc && dc.transcripts) {
+        const s = document.createElement('div');
+        s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
+          + 'text-transform:uppercase;color:#38bdf8;margin:20px 0 8px';
+        s.textContent = 'Direction grader';
+        box.append(s);
+
+        const n = document.createElement('div');
+        n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim)';
+        n.innerHTML = num(dc.transcripts) + ' transcripts, ' + num(dc.calls) + ' clear calls, '
+          + num(dc.unclear) + ' unclear. '
+          + '<b>The unclear count is the finding</b> \u2014 a channel that names levels is not making a '
+          + 'directional call, and forcing one out of it would measure the transcript rather than the '
+          + 'market.';
+        box.append(n);
+      }
+    } catch (_) {}
 
     // ---- teaching archive ----
     try {

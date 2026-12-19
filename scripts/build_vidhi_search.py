@@ -62,7 +62,18 @@ def main() -> int:
     # back to 1, and the keyword filter below (len(v) < 1 * 0.6) then dropped every single keyword
     # and produced an empty index that looked like a success.
     bank = Path(args.bank)
-    have = {f.stem for f in bank.glob("*.json")} if bank.exists() else set()
+    # BOTH .json AND .json.gz. The shards were gzipped to get docs/ under the deploy limit, and this
+    # glob kept looking for *.json - so `have` came back empty, n_shards fell to 1, and the keyword
+    # filter dropped everything. An empty index that reports success is the exact failure the comment
+    # below was written about, reproduced by a change made after it.
+    have = set()
+    if bank.exists():
+        for f in bank.iterdir():
+            if f.name.endswith(".json.gz"):
+                have.add(f.name[:-3])          # strip .gz, keep .json so the stem matches
+            elif f.name.endswith(".json"):
+                have.add(f.stem)
+        have = {Path(x).stem for x in have}
     if not have and args.bank_list:
         bl = Path(args.bank_list)
         if bl.exists():

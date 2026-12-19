@@ -27,6 +27,7 @@ import argparse
 import datetime as dt
 import json
 import subprocess
+import os
 import sys
 from pathlib import Path
 
@@ -78,4 +79,12 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # THE WRAPPER THAT ENFORCES THE HARD-EXIT RULE WAS NOT FOLLOWING IT. AGENTS.md asks scripts that
+    # pull in pandas, pyarrow or duckdb to end with os._exit, because a normal interpreter shutdown can
+    # hang on a background thread after main() has returned - the step then times out with no error,
+    # which reads like a slow job rather than a finished one. run_step.py runs those scripts and used
+    # sys.exit itself.
+    _rc = main()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(_rc if isinstance(_rc, int) else 0)

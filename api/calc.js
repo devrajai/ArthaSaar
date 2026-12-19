@@ -158,7 +158,18 @@ export default async function handler(req, res) {
 
   let p = {};
   if (req.method === 'POST') {
-    p = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    // AN UNGUARDED JSON.parse ANSWERS MALFORMED INPUT WITH A 500. A client sending a truncated body
+    // got a server error, which reads as this endpoint being broken rather than the request being
+    // wrong. It is a 400 with the reason now.
+    if (typeof req.body === 'string') {
+      try {
+        p = JSON.parse(req.body || '{}');
+      } catch (e) {
+        return res.status(400).json({ error: 'bad_json', message: 'The body is not valid JSON.' });
+      }
+    } else {
+      p = req.body || {};
+    }
   } else {
     p = req.query || {};
   }

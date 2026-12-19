@@ -29,7 +29,16 @@ from pathlib import Path
 
 SYMBOLS = 80
 FWD = 5
-COST = 0.17
+# THE ROUND TRIP IS 0.3223, NOT 0.17. cost_model.py charged STT on one side only, and every figure in
+# docs/gann_rules.json was computed at the understated number. The import keeps the two in step from
+# here on - a hard-coded cost in a second file is how they drifted apart in the first place.
+try:
+    import sys as _s, pathlib as _p
+    _s.path.insert(0, str(_p.Path(__file__).parent))
+    from cost_model import round_trip_cost as _rtc
+    COST = _rtc()
+except Exception:
+    COST = 0.3223
 
 
 def main() -> int:

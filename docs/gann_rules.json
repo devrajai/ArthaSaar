@@ -7,7 +7,7 @@
   "mean_fwd_pct": 0.536,
   "median_fwd_pct": -0.077,
   "up_pct": 47.1,
-  "after_cost_pct": 0.366
+  "after_cost_pct": 0.214
  },
  "rules": {
   "r5_four_week_high": {
@@ -15,7 +15,7 @@
    "mean_fwd_pct": 0.738,
    "median_fwd_pct": -0.264,
    "up_pct": 47.9,
-   "after_cost_pct": 0.568,
+   "after_cost_pct": 0.416,
    "claim": "A close above the last four weeks' high is an advance indication of higher prices",
    "expected_direction": "up",
    "edge_vs_base_pts": 0.202,
@@ -26,7 +26,7 @@
    "mean_fwd_pct": 0.645,
    "median_fwd_pct": 0.349,
    "up_pct": 53.1,
-   "after_cost_pct": 0.475,
+   "after_cost_pct": 0.323,
    "claim": "A break of the last four weeks' low is an advance indication of lower prices",
    "expected_direction": "down",
    "edge_vs_base_pts": -0.109,
@@ -37,7 +37,7 @@
    "mean_fwd_pct": 0.41,
    "median_fwd_pct": 0.0,
    "up_pct": 48.6,
-   "after_cost_pct": 0.24,
+   "after_cost_pct": 0.088,
    "claim": "Breaking the 30-day average and staying below two sessions signals a greater correction",
    "expected_direction": "down",
    "edge_vs_base_pts": 0.126,
@@ -48,7 +48,7 @@
    "mean_fwd_pct": 0.834,
    "median_fwd_pct": 0.0,
    "up_pct": 49.8,
-   "after_cost_pct": 0.664,
+   "after_cost_pct": 0.512,
    "claim": "Five consecutive up days are followed by a three-day correction (5:3)",
    "expected_direction": "down",
    "edge_vs_base_pts": -0.298,
@@ -59,7 +59,7 @@
    "mean_fwd_pct": 0.832,
    "median_fwd_pct": -0.169,
    "up_pct": 48.3,
-   "after_cost_pct": 0.662,
+   "after_cost_pct": 0.51,
    "claim": "Crossing the last three days' high indicates higher prices on the fourth day",
    "expected_direction": "up",
    "edge_vs_base_pts": 0.296,
@@ -70,7 +70,7 @@
    "mean_fwd_pct": 1.844,
    "median_fwd_pct": 1.063,
    "up_pct": 56.4,
-   "after_cost_pct": 1.674,
+   "after_cost_pct": 1.522,
    "claim": "Nine consecutive up days are followed by a five-day correction (9:5)",
    "expected_direction": "down",
    "edge_vs_base_pts": -1.308,
@@ -81,7 +81,7 @@
    "mean_fwd_pct": 0.662,
    "median_fwd_pct": -0.263,
    "up_pct": 47.0,
-   "after_cost_pct": 0.492,
+   "after_cost_pct": 0.34,
    "claim": "Fifty per cent of the highest price is strong support",
    "expected_direction": "up",
    "edge_vs_base_pts": 0.126,
@@ -96,5 +96,6 @@
   "45-degree angle lines on a chart - the aspect ratio is a choice, not a constant.",
   "The Benner panic-year cycle - the years listed are 1927, 1945, 1965, 1981, 1999, 2019, 2035. Six of the eight are in the past and the gaps between them run 18, 20, 16, 18, 20, 16, 18 - a pattern fitted after the fact to a century of panics, with one forward test still 9 years away."
  ],
- "note": "4 of 7 testable Gann rules cleared the base rate by more than a tenth of a point over 5 sessions. The base rate itself is +0.536 per cent with 47.1 per cent of sessions up, which is why every rule is measured against it rather than against zero - this market rises most of the time and a rule that fires on an up day will look predictive without the comparison.\n\nTHE RULES THAT CANNOT BE TESTED ARE LISTED, NOT DROPPED. The Square of Nine, the Master 12 chart and 45-degree angles all need a price-to-angle scaling Gann never fixed in writing. Two practitioners drawing the same chart place the same level differently, so there is no single condition to check. The Benner panic-year cycle is in a different position: it is testable and it is fitted - six of its eight dates are in the past and the intervals run 18, 20, 16, 18, 20, 16, 18, a sequence chosen after seeing the panics it describes."
+ "note": "4 of 7 testable Gann rules cleared the base rate by more than a tenth of a point over 5 sessions. The base rate itself is +0.536 per cent with 47.1 per cent of sessions up, which is why every rule is measured against it rather than against zero - this market rises most of the time. After the round trip of 0.3223 per cent, the base is +0.214 and four rules still sit above it. The edge column is unchanged by the cost correction because it is a difference between two gross means, and the same cost applies to both sides.",
+ "cost_pct": 0.3223
 }

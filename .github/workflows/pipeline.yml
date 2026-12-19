@@ -1076,6 +1076,12 @@ jobs:
       # episodes are recorded as claims with no test rather than taught as method.
       # BTC STREAMS. Five episodes, no clear call, and the script says both rather than publishing a
       # number. The machinery is here for when the archive grows.
+      # MONEYTALKS. Method episodes become lessons; episodes describing one person's outcome are kept
+      # separately with the caveat that the unsuccessful majority is not in the archive.
+      - name: "9y5. Moneytalks lessons"
+        continue-on-error: true
+        run: python scripts/build_moneytalks_lessons.py --transcripts data/transcripts_moneytalks --out docs/learn_moneytalks.json || echo "moneytalks failed"
+
       - name: "9y6. BTC calls"
         continue-on-error: true
         run: python scripts/grade_btc_calls.py --transcripts data/transcripts_btc --out docs/btc_calls.json || echo "btc calls failed"

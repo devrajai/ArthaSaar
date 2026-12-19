@@ -34,6 +34,7 @@ SOURCES = [
     ("IPO Analysis by Vibhor Varshney", "data/transcripts_ipo", "ipo_review"),
     ("MARKET BHAVISHYA", "data/transcripts_bhavishya", "nifty_levels"),
     ("100 Days Challenge", "data/transcripts_100days", "teaching"),
+    ("Podcasts", "data/transcripts_podcasts", "interview"),
 ]
 
 

@@ -1,20 +1,20 @@
 # Aaj ka brief
 
-Data: 2026-12-18
+Data: 2026-12-19
 
 ## Market
 
-- **2,825** stocks scan hue
-- **1,245** 200-day average ke upar (44.1%)
-- **157** mein dono signals on
-- 20-day volatility ka average **51.0%**
+- **2,802** stocks scan hue
+- **1,218** 200-day average ke upar (43.5%)
+- **292** mein dono signals on
+- 20-day volatility ka average **62.9%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDADD | 1,160.56 | +0.1% | 100 | +2.0% | -0% |
-| MOIPO | 49.86 | +1.1% | 100 | +9.8% | - |
+| LIQGRWBEES | 1,070.04 | +0.8% | 100 | +2.7% | - |
+| LIQUIDPLUS | 1,118.69 | +0.8% | 100 | +2.8% | - |
 | HEALTHY | 19.83 | +1.1% | 100 | +20.1% | -18% |
 | MOHEALTH | 59.66 | +1.9% | 100 | +20.6% | -17% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- US stocks rise for third day but Micron stalls chip rally _(ET Markets)_
 - Aditya Birla Real Estate partners with Shipra Group to build Rs 5,300 cr housing project in Noida _(ET Markets)_
 - Celebrity endorsements in financial ads to require prior approval under Sebi's common code _(ET Markets)_
 - Jain Group plans Rs 900cr investment in real estate, hospitality in Bengal over four years _(ET Markets)_
-- Dow Jones Live Updates: US stocks edge higher after Wall Street's blockbuster rally; S&amp;P 500 eyes weekly g _(ET Markets)_
+- Dow Jones Highlights: US stocks extend rally for third day as Micron drags on chipmakers _(ET Markets)_
 - India bonds end week flat as oil spike spooks bulls _(ET Markets)_
 - Sun Pharma among 5 stocks that hit 52-week highs and rallied up to 16% in a month _(ET Markets)_
 - Rupee slips to one-week low on dollar rally, debt outflows _(ET Markets)_
-- BSE overhauls transaction and MPS charges from January 2027. All you need to know _(ET Markets)_
 
 ## Astrology ka record
 

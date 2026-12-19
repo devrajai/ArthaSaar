@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-18",
+ "checked_at": "2026-12-19",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2230,
-   "differing": 1814,
-   "share_pct": 81.3,
+   "differing": 1965,
+   "share_pct": 88.1,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,10 +29,22 @@
      "pct": 7478.82
     },
     {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 339.95,
+     "pct": 5105.97
+    },
+    {
      "symbol": "BOSCHLTD",
      "a": 2897.5,
      "b": 59100.0,
      "pct": 1939.69
+    },
+    {
+     "symbol": "SUPREMEENG",
+     "a": 1.05,
+     "b": 7.73,
+     "pct": 636.19
     },
     {
      "symbol": "RAJRILTD",
@@ -75,45 +87,9 @@
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2227,
-   "differing": 1622,
-   "share_pct": 72.8,
+   "differing": 948,
+   "share_pct": 42.6,
    "worst": [
-    {
-     "symbol": "MEP",
-     "a": 0.58,
-     "b": 10.95,
-     "pct": 1787.93
-    },
-    {
-     "symbol": "RELINFRA",
-     "a": 59.3,
-     "b": 380.6,
-     "pct": 541.82
-    },
-    {
-     "symbol": "PASHUPATI",
-     "a": 17.82,
-     "b": 104.31,
-     "pct": 485.35
-    },
-    {
-     "symbol": "MTEDUCARE",
-     "a": 1.37,
-     "b": 7.25,
-     "pct": 429.2
-    },
-    {
-     "symbol": "INTERARCH",
-     "a": 297.85,
-     "b": 1489.3,
-     "pct": 400.02
-    },
-    {
-     "symbol": "KMEW",
-     "a": 688.05,
-     "b": 3149.7,
-     "pct": 357.77
-    },
     {
      "symbol": "OSIAHYPER",
      "a": 1.3,
@@ -121,10 +97,46 @@
      "pct": 331.54
     },
     {
-     "symbol": "PARSVNATH",
-     "a": 2.07,
-     "b": 8.62,
-     "pct": 316.43
+     "symbol": "BOSCHLTD",
+     "a": 2897.5,
+     "b": 11540.0,
+     "pct": 298.27
+    },
+    {
+     "symbol": "SEYAIND",
+     "a": 11.37,
+     "b": 25.2,
+     "pct": 121.64
+    },
+    {
+     "symbol": "CHOICEIN",
+     "a": 386.62,
+     "b": 767.95,
+     "pct": 98.63
+    },
+    {
+     "symbol": "SHANTIGOLD",
+     "a": 200.42,
+     "b": 368.5,
+     "pct": 83.86
+    },
+    {
+     "symbol": "MORARJEE",
+     "a": 30.5,
+     "b": 5.44,
+     "pct": 82.16
+    },
+    {
+     "symbol": "MODISONLTD",
+     "a": 294.9,
+     "b": 514.8,
+     "pct": 74.57
+    },
+    {
+     "symbol": "SHAHALLOYS",
+     "a": 67.07,
+     "b": 112.46,
+     "pct": 67.68
     }
    ]
   }

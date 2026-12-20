@@ -27,7 +27,11 @@
 // sub-tabs, the news card gained twelve category chips and an age row - and a returning visitor with
 // the old service worker would keep the old shell until the cache was cleared by hand. Bumping the
 // name is what makes activate delete the previous one.
-const CACHE = 'arthasaar-v4';
+// v5. v4 was committed but never deployed - Vercel has been serving a build from 19 December, and a
+// dashboard redeploy re-runs that same old deployment rather than the newest commit. The name is
+// bumped so the deploy check can tell the difference between "the file changed" and "the site is
+// actually serving it".
+const CACHE = 'arthasaar-v5';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {

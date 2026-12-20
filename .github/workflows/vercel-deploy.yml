@@ -343,6 +343,21 @@ jobs:
             exit 1
           fi
 
+      # WHY IS THE JOB STUCK IN PENDING? This step asks Vercel instead of guessing.
+      #
+      # The project lookup below is gated on the hook NOT having been used, so when the hook answers
+      # 201 - which it always does - nothing ever asks what state the project is in. Two different
+      # hooks, two different job ids, both PENDING: the hook is fine and the project is not.
+      #
+      # Read-only. It creates nothing and changes nothing.
+      - name: Ask Vercel why nothing is building
+        if: always()
+        continue-on-error: true
+        env:
+          VERCEL_TOKEN: ${{ steps.tok.outputs.tok }}
+          PINNED: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: python scripts/check_vercel_state.py "$PINNED"
+
       # A BYTE HASH CANNOT PROVE A DEPLOY LANDED, AND THIS CHECK NEVER PASSED ONCE.
       #
       # It compared sha256 of docs/index.html against the served page. Across thirty runs the two

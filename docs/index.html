@@ -801,11 +801,13 @@ const SECTIONS = [
   ['Money basics & games', 'basics', 'Tools'],
 
   // THE EVIDENCE - why any of the above should be believed
+  ['What changed today', 'whatchanged', 'Overview'],
   ['What survived', 'findings', 'Proof & tools'],
   ['What failed', 'graveyard', 'Proof & tools'],
   ['Delisted stocks', 'delisted', 'Proof & tools'],
   ['Scoreboard', 'scoreboard', 'Proof & tools'],
   ['Write a rule', 'rulelab', 'Proof & tools'],
+  ['Strategy record', 'strategyrecord', 'Proof & tools'],
   ['Strategy collab', 'strategylab', 'Proof & tools'],
   ['Channel record', 'channel', 'Proof & tools'],
   ['Rule tests', 'rules', 'Proof & tools'],
@@ -9441,6 +9443,174 @@ async function renderFindings(main){
   }
 }
 
+// ---------------------------------------------------------------------------------------------------
+// STRATEGY RECORD. Not a recommendation - a record.
+//
+// The question a reader actually has is "if I follow this approach, what has it done?" Every strategy
+// on this page was run against the same ten years of data, with the same round-trip cost, and the same
+// post-tax treatment. A rule that trades twelve times a year pays 3.9 per cent in cost before it earns
+// anything, and that is shown beside the return rather than left out.
+//
+// Nothing here says buy or sell. A number and a name is not advice.
+// ---------------------------------------------------------------------------------------------------
+async function renderStrategyRecord(main){
+  const [prof, list, pre] = await Promise.all([
+    J('profiles.json').catch(() => null),
+    J('strategy_list_results.json').catch(() => null),
+    J('prereg_results.json').catch(() => null),
+  ]);
+
+  const w = document.createElement('div');
+
+  const intro = document.createElement('div');
+  intro.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-bottom:14px';
+  intro.innerHTML = 'If you use a particular approach, this is what it did over the same ten years of '
+    + 'data, with the same costs. <b>Not a recommendation - a record.</b> Every figure below carries '
+    + 'the round trip and, where the approach switches holdings, the tax that switching attracts.';
+  w.append(intro);
+
+  // ---- the four profiles, measured on one scorecard ----
+  if (prof && prof.profiles && prof.profiles.length) {
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+      + 'color:#38bdf8;margin:16px 0 8px';
+    hd.textContent = 'Four approaches, one scorecard';
+    w.append(hd);
+
+    const rows = [];
+    if (prof.benchmark) rows.push({...prof.benchmark, id: 'buy and hold'});
+    rows.push(...prof.profiles);
+
+    w.append(makeTable(rows.map(s => ({
+      strategy: s.id.replace(/_/g, ' '),
+      net: (s.net_cagr > 0 ? '+' : '') + s.net_cagr + '%',
+      tax: (s.post_tax_cagr > 0 ? '+' : '') + s.post_tax_cagr + '%',
+      dd: s.max_dd + '%',
+      under: s.longest_recovery_months + ' mo',
+      trades: s.trades_per_year + '/yr',
+      cost: s.cost_per_year_pct + '%',
+    })), [
+      {k:'strategy', label:'Approach', cls:'wrap'},
+      {k:'net', label:'Net a year'},
+      {k:'tax', label:'After tax'},
+      {k:'dd', label:'Worst fall'},
+      {k:'under', label:'Underwater'},
+      {k:'trades', label:'Trades'},
+      {k:'cost', label:'Cost a year'},
+    ], {noSearch:true}));
+
+    const n = document.createElement('div');
+    n.style.cssText = 'font-size:11px;line-height:1.9;color:var(--dim);margin-top:10px';
+    n.innerHTML = 'Cost is the round trip with STT on both sides. Tax is STCG for the approaches that '
+      + 'switch holdings and LTCG for the ones that do not. Cash parked outside equity earns the '
+      + '91-day bill rate rather than nothing, because a defensive approach that is scored at zero '
+      + 'for its cash looks worse than it is.';
+    w.append(n);
+  }
+
+  // ---- the 45-strategy list ----
+  if (list && list.strategies) {
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+      + 'color:#38bdf8;margin:22px 0 8px';
+    hd.textContent = 'Forty-five approaches, and what happened to each';
+    w.append(hd);
+
+    const n = document.createElement('div');
+    n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-bottom:10px';
+    n.innerHTML = '<b>' + (list.tested || 0) + ' of ' + (list.total || 0) + ' could be tested on this '
+      + 'data and ' + (list.survived || 0) + ' survived.</b> The rest are listed with the data they '
+      + 'would need, because "we could not test this" and "this does not work" are different answers '
+      + 'and only one of them is honest to publish.';
+    w.append(n);
+
+    w.append(makeTable(list.strategies.map(s => ({
+      name: s.name || s.id,
+      status: s.status || '',
+      result: (s.result == null ? (s.why || '') : String(s.result)).slice(0, 90),
+    })), [
+      {k:'name', label:'Approach', cls:'wrap'},
+      {k:'status', label:'Result'},
+      {k:'result', label:'Detail', cls:'wrap'},
+    ], {placeholder:'Search an approach…'}));
+  }
+
+  // ---- pre-registered rules ----
+  if (pre && pre.rules) {
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+      + 'color:#38bdf8;margin:22px 0 8px';
+    hd.textContent = 'Rules written down before the test';
+    w.append(hd);
+
+    const n = document.createElement('div');
+    n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-bottom:10px';
+    n.innerHTML = 'Each of these was stated in full before it was run - entry, exit, horizon - so the '
+      + 'result cannot be a rule chosen after seeing the answer. <b>All three failed against a random '
+      + 'baseline.</b>';
+    w.append(n);
+
+    w.append(makeTable(pre.rules.map(r => ({
+      rule: (r.id || '').replace(/_/g, ' '),
+      mean: (r.mean_pct > 0 ? '+' : '') + r.mean_pct + '%',
+      random: (r.baseline_random_pct > 0 ? '+' : '') + r.baseline_random_pct + '%',
+      edge: (r.edge_vs_random > 0 ? '+' : '') + r.edge_vs_random,
+      verdict: r.verdict || '',
+    })), [
+      {k:'rule', label:'Rule'},
+      {k:'mean', label:'Rule return'},
+      {k:'random', label:'Random baseline'},
+      {k:'edge', label:'Edge'},
+      {k:'verdict', label:'Verdict'},
+    ], {noSearch:true}));
+  }
+
+  main.append(w);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// WHAT CHANGED TODAY. The pipeline runs 231 steps every night and nothing said what came out of them.
+// A reader who visited yesterday and today had no way to see the difference.
+// ---------------------------------------------------------------------------------------------------
+async function renderWhatChanged(main){
+  const c = await J('changes.json').catch(() => null);
+  if (!c || !c.changes) {
+    const p = document.createElement('p');
+    p.className = 'sub';
+    p.textContent = 'No snapshot comparison yet. It is written by the nightly pipeline.';
+    main.append(p);
+    return;
+  }
+
+  const w = document.createElement('div');
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:12px;line-height:1.9;margin-bottom:12px';
+  head.innerHTML = 'Comparing <b>' + esc(c.today || '') + '</b> against <b>'
+    + esc(c.previous_snapshot || '') + '</b>. ' + num(c.count || 0) + ' thing(s) moved.';
+  w.append(head);
+
+  const list = document.createElement('ul');
+  list.style.cssText = 'list-style:none;padding:0;margin:0';
+  (c.changes || []).forEach(x => {
+    const li = document.createElement('li');
+    li.style.cssText = 'padding:9px 12px;border-radius:10px;margin-bottom:6px;font-size:12px;'
+      + 'line-height:1.8;background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.16)';
+    li.textContent = String(x);
+    list.append(li);
+  });
+  w.append(list);
+
+  if (c.note) {
+    const n = document.createElement('div');
+    n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:12px';
+    n.textContent = String(c.note);
+    w.append(n);
+  }
+
+  main.append(w);
+}
+
 async function renderExperiments(main){
   let d;
   try { d = await J('experiments.json'); } catch (e) {
@@ -11714,7 +11884,10 @@ applyLevel();
 
   const loadQaIndex = async () => {
     if (QA_INDEX) return QA_INDEX;
-    QA_INDEX = await J('qa_index.json');
+    // 26 MB is the largest thing this site ever asks a browser to download, and it is JSON, which
+    // compresses to about a tenth. fetchGz asks for the .gz first and falls back to the plain file,
+    // so a browser without DecompressionStream still works.
+    QA_INDEX = await fetchGz('qa_index.json');
     return QA_INDEX;
   };
 
@@ -12960,6 +13133,8 @@ async function route(){
     else if (id === 'planner') await renderPlanner(main);
     else if (id === 'astro') await renderAstro(main);
     else if (id === 'seasonality') await renderSeasonality(main);
+    else if (id === 'strategyrecord') await renderStrategyRecord(main);
+    else if (id === 'whatchanged') await renderWhatChanged(main);
     else if (id === 'experiments') await renderExperiments(main);
     else if (id === 'findings') await renderFindings(main);
     else if (id === 'xsec') await renderXsec(main);

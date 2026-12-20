@@ -11,7 +11,14 @@ pyproject.toml
 Pipfile
 setup.py
 runtime.txt
-api/
+# api/ IS NO LONGER IGNORED. It holds ask.js, calc.js and tg.js - the Vidhi AI endpoint, the
+# calculators and the Telegram bot - and docs/index.html calls /api/ask and /api/calc. Ignoring the
+# folder meant those endpoints were never uploaded, so the two features that call them returned 404
+# on Vercel.
+#
+# It was ignored to stop Vercel's zero-config picking the Python runtime from requirements.txt. That
+# is now handled by "framework": null in vercel.json and by the requirements entries below, so the
+# folder can be deployed without that side effect.
 
 # pipeline data - hundreds of MB, not part of the site
 data/

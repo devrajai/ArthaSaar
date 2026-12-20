@@ -9511,6 +9511,8 @@ async function renderSmcBacktest(main){
       mean: r.mean == null ? '—' : (r.mean > 0 ? '+' : '') + r.mean + '%',
       random: r.random == null ? '—' : (r.random > 0 ? '+' : '') + r.random + '%',
       edge: r.edge == null ? '—' : (r.edge > 0 ? '+' : '') + r.edge,
+      t: r.t == null ? '—' : r.t,
+      ci: r.ci95 ? '[' + r.ci95[0] + ', ' + r.ci95[1] + ']' : '—',
       net: r.net == null ? '—' : (r.net > 0 ? '+' : '') + r.net + '%',
       fill: r.fill_pct == null ? '—' : r.fill_pct + '%',
       verdict: r.verdict || '',
@@ -9523,6 +9525,8 @@ async function renderSmcBacktest(main){
     {k:'mean', label:'Average'},
     {k:'random', label:'Random entry'},
     {k:'edge', label:'Edge'},
+    {k:'t', label:'t'},
+    {k:'ci', label:'95% band'},
     {k:'net', label:'After cost'},
     {k:'verdict', label:'Verdict'},
   ], {noSearch:true}));
@@ -9534,7 +9538,12 @@ async function renderSmcBacktest(main){
     + 'is measuring the market, not the shape. <b>Gap up</b> is a fill rate, not a return - it has no '
     + 'cost and no horizon return, so it carries no edge.<br><br>'
     + 'A row marked <b>failed</b> is published as failed. The failures are the useful part: they are '
-    + 'the shapes that look like signals in a chart and are not.';
+    + 'the shapes that look like signals in a chart and are not.<br><br>'
+    + '<b>t</b> is the edge divided by its own standard error, with both samples counted because the '
+    + 'baseline is an estimate too. Below 2 the edge is inside the noise of the sample that produced '
+    + 'it, and the row says <b>unproven</b> rather than kept - a positive number on its own is not a '
+    + 'result. <b>95% band</b> is where the true average most likely sits, and it is the reason a '
+    + 'shape that fired 156 times should be read with care however good its edge looks.';
   w.append(n);
 
   main.append(w);

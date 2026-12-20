@@ -53,24 +53,65 @@ def cost_pct() -> float:
         return 0.3223
 
 
+def _mean(xs):
+    return sum(xs) / len(xs) if xs else 0.0
+
+
+def _sd(xs):
+    if len(xs) < 2:
+        return 0.0
+    m = _mean(xs)
+    return (sum((x - m) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5
+
+
 def stats(returns: list[float], random_returns: list[float], cost: float) -> dict:
+    """
+    The verdict has to survive a second question: is this edge larger than the noise in its own sample?
+
+    A shape that fired 156 times with a 1.41 point edge looks impressive until the standard error is
+    printed beside it. With a spread of a few points over 156 observations the standard error alone is
+    several tenths, and a 1.41 edge is then two or three standard errors - real - or it is not. Either
+    way the reader should see the number that decides it rather than the verdict alone.
+
+    The t statistic here is edge divided by its own standard error, where the standard error combines
+    both samples because the baseline is an estimate too. Two is the usual line, and it is stated in
+    the output so nobody has to guess which one was used.
+    """
     if not returns:
         return {"n": 0, "mean": None, "random": None, "edge": None, "net": None, "verdict": "too few"}
+
     n = len(returns)
-    mean = sum(returns) / n
-    rand = (sum(random_returns) / len(random_returns)) if random_returns else None
+    nr = len(random_returns)
+    mean = _mean(returns)
+    rand = _mean(random_returns) if nr else None
     edge = (mean - rand) if rand is not None else None
     net = mean - cost
     wins = sum(1 for r in returns if r > 0) / n * 100
+
+    sd_r = _sd(returns)
+    se = sd_r / (n ** 0.5) if n > 1 else None
+
+    t = None
+    if rand is not None and nr > 1 and se:
+        se_combined = (sd_r ** 2 / n + _sd(random_returns) ** 2 / nr) ** 0.5
+        if se_combined > 0:
+            t = edge / se_combined
+
+    # a 95 per cent band on the mean, which is what the edge is built from
+    lo = mean - 1.96 * se if se else None
+    hi = mean + 1.96 * se if se else None
 
     if n < MIN_N:
         verdict = "too few"
     elif edge is None:
         verdict = "no baseline"
-    elif net > 0 and edge > 0:
-        verdict = "kept"
-    else:
+    elif net <= 0 or edge <= 0:
         verdict = "failed"
+    elif t is None or abs(t) < 2.0:
+        # positive on paper, indistinguishable from the noise in its own sample
+        verdict = "unproven"
+    else:
+        verdict = "kept"
 
     return {
         "n": n,
@@ -79,6 +120,9 @@ def stats(returns: list[float], random_returns: list[float], cost: float) -> dic
         "edge": round(edge, 3) if edge is not None else None,
         "net": round(net, 3),
         "win_pct": round(wins, 1),
+        "se": round(se, 3) if se else None,
+        "t": round(t, 2) if t is not None else None,
+        "ci95": [round(lo, 3), round(hi, 3)] if lo is not None else None,
         "verdict": verdict,
     }
 
@@ -255,8 +299,8 @@ def main() -> int:
     for k, (ret, rnd) in buckets.items():
         results[k] = stats(ret, rnd, cost)
         s = results[k]
-        print("  %-18s n=%-6s mean=%-8s edge=%-8s net=%-8s %s"
-              % (k, s["n"], s["mean"], s["edge"], s["net"], s["verdict"]))
+        print("  %-18s n=%-6s mean=%-8s edge=%-8s t=%-6s net=%-8s %s"
+              % (k, s["n"], s["mean"], s["edge"], s.get("t"), s["net"], s["verdict"]))
 
     if gap_fills:
         rate = sum(gap_fills) / len(gap_fills) * 100
@@ -271,6 +315,8 @@ def main() -> int:
         "cost_pct": round(cost, 4),
         "universe": len(syms),
         "min_n": MIN_N,
+        "verdict_rule": "kept needs net > 0, edge > 0 and |t| >= 2; positive but unproven is shown "
+                        "as unproven rather than kept",
         "results": results,
         "note": "Each rule is stated once and tested once. A row that failed is shown as failed. "
                 "Nothing here says buy or sell.",

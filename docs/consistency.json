@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-19",
+ "checked_at": "2026-12-20",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2230,
-   "differing": 1209,
-   "share_pct": 54.2,
+   "differing": 1225,
+   "share_pct": 54.9,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -75,14 +75,20 @@
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2227,
-   "differing": 930,
-   "share_pct": 41.8,
+   "differing": 921,
+   "share_pct": 41.4,
    "worst": [
     {
-     "symbol": "MTEDUCARE",
-     "a": 1.36,
-     "b": 7.25,
-     "pct": 433.09
+     "symbol": "RELINFRA",
+     "a": 58.12,
+     "b": 380.6,
+     "pct": 554.85
+    },
+    {
+     "symbol": "KMEW",
+     "a": 710.95,
+     "b": 3149.7,
+     "pct": 343.03
     },
     {
      "symbol": "BOSCHLTD",
@@ -91,16 +97,16 @@
      "pct": 290.52
     },
     {
+     "symbol": "VGL",
+     "a": 19.17,
+     "b": 50.03,
+     "pct": 160.98
+    },
+    {
      "symbol": "CHOICEIN",
      "a": 390.75,
      "b": 767.95,
      "pct": 96.53
-    },
-    {
-     "symbol": "PREMIER",
-     "a": 2.52,
-     "b": 4.75,
-     "pct": 88.49
     },
     {
      "symbol": "MORARJEE",
@@ -109,22 +115,16 @@
      "pct": 82.16
     },
     {
+     "symbol": "REPL",
+     "a": 45.86,
+     "b": 72.41,
+     "pct": 57.89
+    },
+    {
      "symbol": "HUBTOWN",
      "a": 278.54,
      "b": 140.15,
      "pct": 49.68
-    },
-    {
-     "symbol": "UNIVAFOODS",
-     "a": 10.44,
-     "b": 5.7,
-     "pct": 45.4
-    },
-    {
-     "symbol": "ICIL",
-     "a": 707.9,
-     "b": 394.15,
-     "pct": 44.32
     }
    ]
   }

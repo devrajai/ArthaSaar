@@ -1,23 +1,23 @@
 # Aaj ka brief
 
-Data: 2026-12-19
+Data: 2026-12-20
 
 ## Market
 
-- **2,801** stocks scan hue
-- **1,086** 200-day average ke upar (38.8%)
+- **2,802** stocks scan hue
+- **1,095** 200-day average ke upar (39.1%)
 - **78** mein dono signals on
-- 20-day volatility ka average **49.1%**
+- 20-day volatility ka average **48.9%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
 | LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
 | GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
-| TATASTLLP | 829.95 | +0.5% | 100 | +17.1% | -64% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,18 +38,18 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Crypto outlook 2027: Four structural shifts that could redefine the digital asset ecosystem _(ET Markets)_
+- 5 penny stocks plunge up to 66% in the last 1 year _(ET Markets)_
 - Nifty stuck in 25,000-26,100 range; consolidation may likely continue _(ET Markets)_
 - India's future growth hinges on effective mobilisation of savings, investments: NSE CEO _(ET Markets)_
 - Bitcoin’s world of peril deepens as safe bonds offer nearly 5% _(ET Markets)_
 - Weight loss drug boom sends these 5 pharma stocks surging up to 145% in 2026. What lies ahead for the sector? _(ET Markets)_
 - Concurrent Gainers: 9 stocks gained for 5 days in a row _(ET Markets)_
 - Best smallcap stocks of 2026! HFCL, Honasa Consumer, and 8 others make the list. Own any? _(ET Markets)_
-- ​Radhakishan Damani’s portfolio: Top 5 laggards of 2026 and stocks that bucked the trend _(ET Markets)_
-- Weekly Winners! These 12 Nifty 500 stocks delivered double-digit returns of up to 22% _(ET Markets)_
 
 ## Astrology ka record
 
-- 32 predictions jama, 25 date ke saath
+- 33 predictions jama, 25 date ke saath
 - 2026-12-16:  → **down**
 - 2026-12-17:  → **down**
 - 2026-12-21:  → **pending**

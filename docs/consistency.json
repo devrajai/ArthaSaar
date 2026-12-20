@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2230,
-   "differing": 1225,
-   "share_pct": 54.9,
+   "differing": 1231,
+   "share_pct": 55.2,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -75,21 +75,9 @@
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2227,
-   "differing": 921,
-   "share_pct": 41.4,
+   "differing": 929,
+   "share_pct": 41.7,
    "worst": [
-    {
-     "symbol": "RELINFRA",
-     "a": 58.12,
-     "b": 380.6,
-     "pct": 554.85
-    },
-    {
-     "symbol": "KMEW",
-     "a": 710.95,
-     "b": 3149.7,
-     "pct": 343.03
-    },
     {
      "symbol": "BOSCHLTD",
      "a": 2955.0,
@@ -97,10 +85,10 @@
      "pct": 290.52
     },
     {
-     "symbol": "VGL",
-     "a": 19.17,
-     "b": 50.03,
-     "pct": 160.98
+     "symbol": "MOLDTECH",
+     "a": 73.48,
+     "b": 192.09,
+     "pct": 161.42
     },
     {
      "symbol": "CHOICEIN",
@@ -109,22 +97,34 @@
      "pct": 96.53
     },
     {
+     "symbol": "SHANTIGOLD",
+     "a": 199.39,
+     "b": 368.5,
+     "pct": 84.81
+    },
+    {
      "symbol": "MORARJEE",
      "a": 30.5,
      "b": 5.44,
      "pct": 82.16
     },
     {
-     "symbol": "REPL",
-     "a": 45.86,
-     "b": 72.41,
-     "pct": 57.89
+     "symbol": "NRL",
+     "a": 209.63,
+     "b": 76.61,
+     "pct": 63.45
     },
     {
-     "symbol": "HUBTOWN",
-     "a": 278.54,
-     "b": 140.15,
-     "pct": 49.68
+     "symbol": "ICIL",
+     "a": 707.9,
+     "b": 394.15,
+     "pct": 44.32
+    },
+    {
+     "symbol": "MOTILALOFS",
+     "a": 925.8,
+     "b": 1309.5,
+     "pct": 41.45
     }
    ]
   }

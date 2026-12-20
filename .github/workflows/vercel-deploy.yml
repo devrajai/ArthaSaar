@@ -87,6 +87,20 @@ jobs:
           CODE=$(curl -s -o /tmp/hook.json -w "%{http_code}" -X POST "$HOOK")
           echo "hook responded http $CODE"
           head -c 300 /tmp/hook.json 2>/dev/null; echo
+          # THE HOOK ACCEPTS AND THE BUILD NEVER STARTS. The response carries a job with a state, and
+          # every run today came back PENDING - accepted, queued, and never picked up. Recording the
+          # id here means the Vercel dashboard can be searched for it directly instead of guessing
+          # which deploy is the stuck one.
+          JOB=$(python3 -c "import json;d=json.load(open('/tmp/hook.json'));j=d.get('job') or {};print(j.get('id',''),j.get('state',''))" 2>/dev/null || echo "")
+          if [ -n "$JOB" ]; then
+            echo "vercel job: $JOB"
+            echo "job=$JOB" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Vercel job"
+              echo ""
+              echo "\`$JOB\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo "used=1" >> "$GITHUB_OUTPUT"
           if [ "$CODE" != "200" ] && [ "$CODE" != "201" ]; then
             echo "::error::Deploy hook returned HTTP $CODE"; exit 1
@@ -359,6 +373,10 @@ jobs:
             sleep 15
           done
           echo "::error::the live site still serves ${GOT:-nothing} after 7.5 minutes, this build is $WANT."
+          echo "Vercel accepted the deploy - the hook answered 201 - but the site never changed."
+          echo "The job id above can be looked up in the Vercel dashboard; a job stuck in PENDING"
+          echo "means the build was queued and never picked up, which is a project or quota problem"
+          echo "on Vercel's side and not something this workflow can fix."
           echo "The hook answered 201, so the deploy was accepted. A build this size can still be"
           echo "running, or it can have failed on Vercel's side - this check cannot see which."
           echo "GitHub Pages is serving this commit regardless."

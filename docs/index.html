@@ -808,6 +808,7 @@ const SECTIONS = [
   ['Scoreboard', 'scoreboard', 'Proof & tools'],
   ['Write a rule', 'rulelab', 'Proof & tools'],
   ['Smart money shapes', 'smc', 'Proof & tools'],
+  ['Shape backtest', 'smcbacktest', 'Proof & tools'],
   ['Strategy record', 'strategyrecord', 'Proof & tools'],
   ['Strategy collab', 'strategylab', 'Proof & tools'],
   ['Channel record', 'channel', 'Proof & tools'],
@@ -9462,6 +9463,83 @@ async function renderFindings(main){
 // known. A fair value gap is a comparison of three numbers. A break of structure is a close beyond an
 // extreme. Nothing here is a signal and nothing here says buy or sell - it says what the candles did.
 // ---------------------------------------------------------------------------------------------------
+// ---------------------------------------------------------------------------------------------------
+// SHAPE BACKTEST. Every shape on the previous page, measured the same way, over the same years, with
+// the same round trip - and a random entry as the baseline.
+//
+// The point of a baseline is that most candle patterns do not beat one. A gap up looks like a signal
+// until you notice that any random day on the same stock returns about the same amount. The edge
+// column is the whole page: if it is not positive after the cost, the shape is decoration.
+// ---------------------------------------------------------------------------------------------------
+async function renderSmcBacktest(main){
+  const d = await J('smc_backtest.json').catch(() => null);
+  if (!d || !d.results) {
+    const p = document.createElement('p');
+    p.className = 'sub';
+    p.textContent = 'No backtest yet. This is written by the nightly pipeline.';
+    main.append(p);
+    return;
+  }
+
+  const w = document.createElement('div');
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:12px;line-height:1.9;margin-bottom:12px';
+  head.innerHTML = 'Horizon <b>' + num(d.horizon_days || 0) + ' sessions</b> · '
+    + 'round trip <b>' + d.cost_pct + '%</b> · '
+    + 'universe <b>' + num(d.universe || 0) + ' symbols</b> · '
+    + 'a result on fewer than ' + num(d.min_n || 0) + ' firings is not published as a result.';
+  w.append(head);
+
+  const NAMES = {
+    fvg_up: 'Fair value gap, up',
+    fvg_down: 'Fair value gap, down',
+    sweep_up: 'Liquidity sweep, up',
+    sweep_down: 'Liquidity sweep, down',
+    bos_up: 'Break of structure, up',
+    bos_down: 'Break of structure, down',
+    high_52w_lowvol: '52-week high, low volatility',
+    delivery_surge: 'Delivery surge, flat price',
+    gap_up_fill: 'Gap up, filled within horizon',
+  };
+
+  const rows = Object.keys(d.results).map(k => {
+    const r = d.results[k] || {};
+    return {
+      shape: NAMES[k] || k,
+      n: r.n == null ? '—' : num(r.n),
+      mean: r.mean == null ? '—' : (r.mean > 0 ? '+' : '') + r.mean + '%',
+      random: r.random == null ? '—' : (r.random > 0 ? '+' : '') + r.random + '%',
+      edge: r.edge == null ? '—' : (r.edge > 0 ? '+' : '') + r.edge,
+      net: r.net == null ? '—' : (r.net > 0 ? '+' : '') + r.net + '%',
+      fill: r.fill_pct == null ? '—' : r.fill_pct + '%',
+      verdict: r.verdict || '',
+    };
+  });
+
+  w.append(makeTable(rows, [
+    {k:'shape', label:'Shape', cls:'wrap'},
+    {k:'n', label:'Times fired'},
+    {k:'mean', label:'Average'},
+    {k:'random', label:'Random entry'},
+    {k:'edge', label:'Edge'},
+    {k:'net', label:'After cost'},
+    {k:'verdict', label:'Verdict'},
+  ], {noSearch:true}));
+
+  const n = document.createElement('div');
+  n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:12px';
+  n.innerHTML = '<b>Edge</b> is the average return of the shape minus the average return of a random '
+    + 'entry on the same symbols over the same years. A shape with a positive average and a zero edge '
+    + 'is measuring the market, not the shape. <b>Gap up</b> is a fill rate, not a return - it has no '
+    + 'cost and no horizon return, so it carries no edge.<br><br>'
+    + 'A row marked <b>failed</b> is published as failed. The failures are the useful part: they are '
+    + 'the shapes that look like signals in a chart and are not.';
+  w.append(n);
+
+  main.append(w);
+}
+
 async function renderSmc(main){
   const d = await J('smc.json').catch(() => null);
   if (!d || !d.events) {
@@ -13208,6 +13286,7 @@ async function route(){
     else if (id === 'astro') await renderAstro(main);
     else if (id === 'seasonality') await renderSeasonality(main);
     else if (id === 'smc') await renderSmc(main);
+    else if (id === 'smcbacktest') await renderSmcBacktest(main);
     else if (id === 'strategyrecord') await renderStrategyRecord(main);
     else if (id === 'whatchanged') await renderWhatChanged(main);
     else if (id === 'experiments') await renderExperiments(main);

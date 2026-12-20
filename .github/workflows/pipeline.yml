@@ -1156,6 +1156,11 @@ jobs:
       # lie about what is live; a comment inside index.html cannot.
       # SMART MONEY CONCEPTS, from the candles already on disk. Four shapes with definitions that are
       # decided by the numbers and cannot be adjusted after seeing the outcome.
+      # SEVEN SHAPES, TEN YEARS, ONE COST MODEL. Each rule stated once and tested once, with a random
+      # entry as the baseline. A row that fails is published as failed.
+      - name: "9z6n. Shape backtest"
+        run: python scripts/run_step.py --name "smc_backtest" -- python scripts/backtest_smc_strategies.py
+
       - name: "9z6m. Smart money concepts"
         run: python scripts/run_step.py --name "smc" -- python scripts/build_smc.py
 

@@ -80,9 +80,19 @@ jobs:
       - name: Deploy via hook (if configured)
         id: hook
         env:
-          HOOK: ${{ secrets.DEPLOY_HOOK || secrets.VERCEL_DEPLOY_HOOK || secrets.vercel_hook }}
+          # A SECRET NAME THAT DOES NOT MATCH READS AS AN EMPTY STRING, WITH NO WARNING ANYWHERE.
+          # Every name the hook might have been saved under is listed, because the difference between
+          # DEPLOY_HOOK and DEPLOYHOOK is one underscore and one silently skipped deploy.
+          HOOK: ${{ secrets.DEPLOYHOOK || secrets.DEPLOY_HOOK || secrets.VERCEL_DEPLOY_HOOK || secrets.vercel_hook || secrets.DEPLOY_HOOK_URL || secrets.VERCEL_HOOK }}
         run: |
-          if [ -z "$HOOK" ]; then echo "no deploy hook configured"; echo "used=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$HOOK" ]; then
+            echo "no deploy hook configured - looked for DEPLOYHOOK, DEPLOY_HOOK, VERCEL_DEPLOY_HOOK, vercel_hook, DEPLOY_HOOK_URL and VERCEL_HOOK"
+            echo "used=0" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # length only, never the value - a hook URL carries its project id
+          echo "hook found, length ${#HOOK}"
+          echo "hook host: $(printf '%s' "$HOOK" | sed -E 's#https?://([^/]+).*#\1#')"
+
           echo "::add-mask::$HOOK"
           CODE=$(curl -s -o /tmp/hook.json -w "%{http_code}" -X POST "$HOOK")
           echo "hook responded http $CODE"

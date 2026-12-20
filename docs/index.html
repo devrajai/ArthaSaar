@@ -807,6 +807,7 @@ const SECTIONS = [
   ['Delisted stocks', 'delisted', 'Proof & tools'],
   ['Scoreboard', 'scoreboard', 'Proof & tools'],
   ['Write a rule', 'rulelab', 'Proof & tools'],
+  ['Smart money shapes', 'smc', 'Proof & tools'],
   ['Strategy record', 'strategyrecord', 'Proof & tools'],
   ['Strategy collab', 'strategylab', 'Proof & tools'],
   ['Channel record', 'channel', 'Proof & tools'],
@@ -9453,6 +9454,79 @@ async function renderFindings(main){
 //
 // Nothing here says buy or sell. A number and a name is not advice.
 // ---------------------------------------------------------------------------------------------------
+// ---------------------------------------------------------------------------------------------------
+// SMART MONEY SHAPES. Four candle patterns with definitions decided by the numbers.
+//
+// SMC has a large vocabulary and most of it is a story told after the fact. These four are kept because
+// each one is fully determined by three or four candles and cannot be adjusted once the outcome is
+// known. A fair value gap is a comparison of three numbers. A break of structure is a close beyond an
+// extreme. Nothing here is a signal and nothing here says buy or sell - it says what the candles did.
+// ---------------------------------------------------------------------------------------------------
+async function renderSmc(main){
+  const d = await J('smc.json').catch(() => null);
+  if (!d || !d.events) {
+    const p = document.createElement('p');
+    p.className = 'sub';
+    p.textContent = 'Nothing scanned yet. This is written by the nightly pipeline.';
+    main.append(p);
+    return;
+  }
+
+  const w = document.createElement('div');
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:12px;line-height:1.9;margin-bottom:10px';
+  head.innerHTML = 'Session <b>' + esc(d.session || '') + '</b> · '
+    + num(d.symbols_scanned || 0) + ' symbols scanned · '
+    + 'fvg ' + num((d.counts||{}).fvg || 0) + ' · '
+    + 'order blocks ' + num((d.counts||{}).ob || 0) + ' · '
+    + 'sweeps ' + num((d.counts||{}).sweep || 0) + ' · '
+    + 'breaks ' + num((d.counts||{}).bos || 0);
+  w.append(head);
+
+  // the definitions, before the events, so a reader knows what each word means
+  const defs = document.createElement('div');
+  defs.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-bottom:14px;'
+    + 'padding:10px 12px;border-radius:10px;background:rgba(14,165,233,.04);'
+    + 'border:1px solid rgba(14,165,233,.16)';
+  defs.innerHTML =
+      '<b>Fair value gap</b> — three consecutive candles where the first and third do not overlap.<br>'
+    + '<b>Order block</b> — the last candle against the move, immediately before an impulse that '
+    + 'breaks structure.<br>'
+    + '<b>Liquidity sweep</b> — a wick beyond a confirmed swing whose close returns inside.<br>'
+    + '<b>Break of structure</b> — a close beyond the ten-candle extreme.';
+  w.append(defs);
+
+  const rows = [];
+  Object.keys(d.events).sort().forEach(sym => {
+    (d.events[sym] || []).forEach(e => rows.push({
+      symbol: sym,
+      kind: e.kind,
+      dir: e.dir === 'up' ? 'up' : 'down',
+      date: e.date,
+      note: e.note || '',
+    }));
+  });
+  rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
+  w.append(makeTable(rows, [
+    {k:'symbol', label:'Symbol'},
+    {k:'kind', label:'Shape'},
+    {k:'dir', label:'Side'},
+    {k:'date', label:'Date'},
+    {k:'note', label:'What the candles did', cls:'wrap'},
+  ], {placeholder:'Search a symbol…', limit: 60}));
+
+  const n = document.createElement('div');
+  n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:12px';
+  n.innerHTML = 'These describe candles. They do not say buy or sell, and no entry or exit is implied. '
+    + 'Whether price respects a gap or a block is a separate question, and one that deserves its own '
+    + 'test rather than a claim.';
+  w.append(n);
+
+  main.append(w);
+}
+
 async function renderStrategyRecord(main){
   const [prof, list, pre] = await Promise.all([
     J('profiles.json').catch(() => null),
@@ -13133,6 +13207,7 @@ async function route(){
     else if (id === 'planner') await renderPlanner(main);
     else if (id === 'astro') await renderAstro(main);
     else if (id === 'seasonality') await renderSeasonality(main);
+    else if (id === 'smc') await renderSmc(main);
     else if (id === 'strategyrecord') await renderStrategyRecord(main);
     else if (id === 'whatchanged') await renderWhatChanged(main);
     else if (id === 'experiments') await renderExperiments(main);

@@ -1154,6 +1154,11 @@ jobs:
       # of deploys and produced no log line anywhere. This refuses it at the source.
       # THE PAGE CARRIES ITS OWN BUILD STAMP. sw.js is cached by the browser, so the cache marker can
       # lie about what is live; a comment inside index.html cannot.
+      # SMART MONEY CONCEPTS, from the candles already on disk. Four shapes with definitions that are
+      # decided by the numbers and cannot be adjusted after seeing the outcome.
+      - name: "9z6m. Smart money concepts"
+        run: python scripts/run_step.py --name "smc" -- python scripts/build_smc.py
+
       - name: "9z6l. Stamp the build"
         continue-on-error: true
         run: python scripts/run_step.py --name "stamp_build" -- python scripts/stamp_build.py

@@ -87,7 +87,12 @@ jobs:
       # a real state. It used to be skipped whenever the hook answered - which was always.
       - name: Deploy via hook (only if the API path is unavailable)
         id: hook
-        if: env.HOOK != '' && vars.VERCEL_USE_HOOK == '1'
+        # Runs when the API path could not deploy. The API needs a token that can see the project;
+        # the one in this repository answers 403 on /v2/teams and cannot upload anything, so in
+        # practice the hook is still what creates a deployment - even though that deployment sits in
+        # PENDING. Both are broken until the token is replaced; this keeps the fallback alive rather
+        # than removing the only path that produces anything.
+        if: steps.api.outcome != 'success'
         env:
           # A SECRET NAME THAT DOES NOT MATCH READS AS AN EMPTY STRING, WITH NO WARNING ANYWHERE.
           # Every name the hook might have been saved under is listed, because the difference between
@@ -250,6 +255,7 @@ jobs:
 
       - name: Deploy docs/ to production (REST API)
         id: api
+        continue-on-error: true
         env:
           VERCEL_TOKEN: ${{ steps.tok.outputs.tok }}
           TEAM: ${{ steps.proj.outputs.tid || secrets.VERCEL_ORG_ID }}

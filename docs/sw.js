@@ -23,7 +23,11 @@
    Bump CACHE when the shell changes shape; old caches are deleted on activate.
 --------------------------------------------------------------------------- */
 
-const CACHE = 'arthasaar-v3';
+// BUMPED WITH THE LEARN AND NEWS REBUILD. The shell changed shape - the learn tab became four
+// sub-tabs, the news card gained twelve category chips and an age row - and a returning visitor with
+// the old service worker would keep the old shell until the cache was cleared by hand. Bumping the
+// name is what makes activate delete the previous one.
+const CACHE = 'arthasaar-v4';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {

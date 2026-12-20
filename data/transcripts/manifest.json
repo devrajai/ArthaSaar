@@ -1,9 +1,15 @@
 {
-  "when": "2026-12-19T01:02:27Z",
-  "asked": 31,
+  "when": "2026-12-20T00:27:45Z",
+  "asked": 32,
   "saved": 10,
-  "failed": 21,
+  "failed": 22,
   "items": [
+    {
+      "video_id": "C02dwEEV2M4",
+      "ok": false,
+      "how": null,
+      "reason": "no saved transcript"
+    },
     {
       "video_id": "qmhOk1EqiFQ",
       "ok": false,
@@ -43,7 +49,7 @@
     {
       "video_id": "9dOx2i1MVGA",
       "ok": true,
-      "how": "manual",
+      "how": "api",
       "reason": ""
     },
     {

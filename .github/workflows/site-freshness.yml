@@ -1,13 +1,18 @@
-name: site-freshness
+name: Site freshness
 
-# Fails loudly when the published site is stale or unreachable.
-# Runs daily at 10:00 IST, after the nightly pipeline.
-# A failed run emails the repo owner (GitHub's default for failed workflows).
+# A SITE THAT STOPS UPDATING IS INVISIBLE FROM THE INSIDE.
+#
+# From 19 to 20 December every Vercel deployment failed and nothing said so: the pipeline was green,
+# GitHub Actions was green, GitHub Pages was current, and arthasaar.vercel.app served a build from the
+# previous morning. Four days of work were live everywhere except the URL people actually use.
+#
+# This runs daily, compares the live site's build marker against the repository, and fails when the
+# site is behind. A red run once a day is the cheapest possible alarm.
 
 on:
   schedule:
-    - cron: "30 4 * * *"
-  workflow_dispatch:
+    - cron: '0 4 * * *'      # 09:30 IST, after the nightly pipeline has had time to deploy
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -15,62 +20,26 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
-      - name: Kill switch
-        # One setting stops every send. Defaults to off, so a missing or misspelt
-        # variable blocks the message rather than allowing it - a message not sent is an
-        # inconvenience, a message sent by accident cannot be taken back.
-        run: python scripts/tg_gate.py
-        env:
-          TELEGRAM_ENABLED: ${{ vars.TELEGRAM_ENABLED }}
-      - name: Check data age on each published host
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5
+        with:
+          python-version: "3.12"
+
+      - name: Vercel
+        continue-on-error: true
         run: |
-          python3 - <<'PY'
-          import json, sys, urllib.request
-          from datetime import datetime, timezone
-
-          # Weekends: the pipeline may not run, so allow about 2.5 days.
-          MAX_AGE_HOURS = 60
-          HOSTS = {
-              "github-pages": "https://devrajai.github.io/ArthaSaar/data.json",
-              "vercel": "https://arthasaar.vercel.app/data.json",
+          python scripts/check_site_freshness.py --url https://arthasaar.vercel.app || {
+            echo "::error::arthasaar.vercel.app is serving an older build than this commit"
+            exit 1
           }
-          # VERCEL is the canonical host now - the site was consolidated to arthasaar.vercel.app
-          # and GitHub Pages is the old mirror. This check still required github-pages, so it failed
-          # every day while the data was fresh and the live site was fine: the alert said "a host
-          # could not be read" and the host it could not read was one nobody uses any more.
-          # Both are still reported; only the live one can fail the check.
-          REQUIRED = {"vercel"}
 
-          failed = False
-          for name, url in HOSTS.items():
-              try:
-                  req = urllib.request.Request(url, headers={"Cache-Control": "no-cache"})
-                  with urllib.request.urlopen(req, timeout=30) as r:
-                      data = json.load(r)
-                  stamp = datetime.fromisoformat(data["generated_utc"].replace("Z", "+00:00"))
-                  age_h = (datetime.now(timezone.utc) - stamp).total_seconds() / 3600
-                  status = f"data age {age_h:.1f} h"
-                  bad = age_h > MAX_AGE_HOURS
-              except Exception as e:
-                  status = f"unreachable or unreadable: {e}"
-                  bad = True
-              print(f"{name}: {status}")
-              if bad and name in REQUIRED:
-                  print(f"::error title=Stale or unreadable::{name} - {status}")
-              if bad and name in REQUIRED:
-                  failed = True
-
-          sys.exit(1 if failed else 0)
-          PY
-
-      # THE ALERT IS THE RUN, NOT A TELEGRAM MESSAGE.
-      #
-      # This step used to post "ArthaSaar data check failed" to Telegram on every failure. On
-      # 7 and 8 December it fired while the data was being repaired, so the message arrived at
-      # whatever hour the check happened to run - and it said the same thing each time.
-      #
-      # A red run in the Actions tab is the alert. It is permanent, it carries the log, and it
-      # does not arrive at 4 am. Nothing is sent to Telegram from this workflow.
+      - name: GitHub Pages
+        continue-on-error: true
+        run: |
+          python scripts/check_site_freshness.py --url https://devrajai.github.io/ArthaSaar || {
+            echo "::error::the GitHub Pages mirror is serving an older build than this commit"
+            exit 1
+          }

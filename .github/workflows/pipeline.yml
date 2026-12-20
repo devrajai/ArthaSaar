@@ -1150,6 +1150,11 @@ jobs:
       # weekly series written as daily. Beta and correlation are gated on this list.
       # THE COST MODEL MUST ADD UP TO ITSELF. A review reported a figure that was right only because
       # two errors cancelled, and called it a match. This refuses that.
+      # A CONFIG THAT BREAKS THE DEPLOY SILENTLY. vercel.json with "buildCommand": null cost four days
+      # of deploys and produced no log line anywhere. This refuses it at the source.
+      - name: "9z6k. Vercel config gate"
+        run: python scripts/run_step.py --name "vercel_config" -- python scripts/check_vercel_config.py
+
       - name: "9z6j. Cost model self-test"
         run: python -c "import sys; sys.path.insert(0,'scripts'); from cost_model import self_test; print(self_test())"
 

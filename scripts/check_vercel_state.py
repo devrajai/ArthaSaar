@@ -50,7 +50,29 @@ def main() -> int:
     me = api(tok, "/v2/user")
     print("token belongs to:", (me.get("user") or {}).get("username") or me.get("_http") or me.get("_err"))
 
+    # A TOKEN CAN SEE NOTHING AND STILL BE VALID. Zero projects usually means the token was created
+    # for a team scope the request is not naming, so the teams are listed and each is retried.
+    tm = api(tok, "/v2/teams?limit=20")
+    teams = tm.get("teams") or []
+    if teams:
+        print("teams visible to this token:", len(teams))
+        for t in teams[:8]:
+            print("   %-24s id=%s" % (t.get("slug") or t.get("name"), t.get("id")))
+    else:
+        print("teams visible: 0", tm.get("_http", ""))
+
     pid = pinned
+    if not pid and teams:
+        for t in teams[:4]:
+            ps = api(tok, "/v9/projects?limit=20&teamId=" + str(t.get("id")))
+            got = ps.get("projects") or []
+            print("  team %s -> %d projects" % (t.get("slug") or t.get("name"), len(got)))
+            hit = [x for x in got if "artha" in str(x.get("name", "")).lower()]
+            if hit:
+                pid = hit[0]["id"]
+                print("  using project:", hit[0].get("name"), "in that team")
+                break
+
     if not pid:
         ps = api(tok, "/v9/projects?limit=20")
         projs = ps.get("projects") or []

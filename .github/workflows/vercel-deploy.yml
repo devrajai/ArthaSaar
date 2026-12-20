@@ -77,8 +77,17 @@ jobs:
       # starts a production deploy of that project. It carries the project id inside the URL,
       # so it works even when the API token cannot list projects - which is exactly the
       # situation here: the token reads /v2/user but sees zero projects in every scope.
-      - name: Deploy via hook (if configured)
+      # THE HOOK IS THE FALLBACK NOW, NOT THE PRIMARY PATH.
+      #
+      # It answers 201 in under a second and the job then sits in PENDING and never builds. Every
+      # deployment since 19 December was created that way. A 201 from a hook means accepted, not
+      # built, and nothing about it can be inspected afterwards.
+      #
+      # The REST API path below uploads the files and creates the deployment directly, which reports
+      # a real state. It used to be skipped whenever the hook answered - which was always.
+      - name: Deploy via hook (only if the API path is unavailable)
         id: hook
+        if: env.HOOK != '' && vars.VERCEL_USE_HOOK == '1'
         env:
           # A SECRET NAME THAT DOES NOT MATCH READS AS AN EMPTY STRING, WITH NO WARNING ANYWHERE.
           # Every name the hook might have been saved under is listed, because the difference between
@@ -122,7 +131,6 @@ jobs:
 
       - name: Find the token
         id: tok
-        if: steps.hook.outputs.used != '1'
         env:
           # Secrets first, then Variables. GitHub puts both on the same settings page under
           # two tabs, and a value added to the Variables tab is invisible to secrets.* - which
@@ -170,7 +178,6 @@ jobs:
       # the project id in a meta tag or an insights script, so look there before giving up.
       - name: Recover the project id from the live site
         id: live
-        if: steps.hook.outputs.used != '1'
         run: |
           for HOST in https://arthasaar.vercel.app https://artha-saar.vercel.app; do
             echo "--- $HOST ---"
@@ -188,7 +195,6 @@ jobs:
 
       - name: Find the project
         id: proj
-        if: steps.hook.outputs.used != '1'
         env:
           VERCEL_TOKEN: ${{ steps.tok.outputs.tok }}
           PINNED: ${{ secrets.VERCEL_PROJECT_ID }}
@@ -243,7 +249,7 @@ jobs:
           grep '^tid=' /tmp/pick.txt >> "$GITHUB_OUTPUT" || true
 
       - name: Deploy docs/ to production (REST API)
-        if: steps.hook.outputs.used != '1'
+        id: api
         env:
           VERCEL_TOKEN: ${{ steps.tok.outputs.tok }}
           TEAM: ${{ steps.proj.outputs.tid || secrets.VERCEL_ORG_ID }}
@@ -334,7 +340,7 @@ jobs:
       # refusal is visible immediately in the deploy response, so it is read there and the message
       # names the reset time.
       - name: Refuse to wait on a deployment that was never accepted
-        if: steps.hook.outputs.used == '1'
+        if: steps.api.outcome != 'success' && steps.hook.outputs.used == '1'
         run: |
           if grep -qiE 'api-deployments-free-per-day|more than 100|deployment.*limit' /tmp/hook.json 2>/dev/null; then
             echo "::error::Vercel refused the deploy: the free tier's 100 deployments for today are spent."

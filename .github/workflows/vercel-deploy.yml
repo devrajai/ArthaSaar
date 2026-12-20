@@ -354,9 +354,32 @@ jobs:
         if: always()
         continue-on-error: true
         env:
-          VERCEL_TOKEN: ${{ steps.tok.outputs.tok }}
+          # THE TOKEN IS READ HERE, NOT FROM THE EARLIER STEP. "Find the token" is also gated on the
+          # hook not having been used, so on every run where the hook answered 201 - which is all of
+          # them - steps.tok.outputs.tok was empty and the diagnostic printed "no VERCEL_TOKEN" and
+          # stopped. Reading the same secret names directly makes this step independent.
+          T9: ${{ secrets.vercel }}
+          T10: ${{ secrets.VERCEL }}
+          T1: ${{ secrets.VERCEL_TOKEN }}
+          T2: ${{ secrets.VERCEL_API_KEY }}
+          T3: ${{ secrets.VERCEL_API_TOKEN }}
+          T4: ${{ secrets.VERCEL_KEY }}
+          V5: ${{ vars.VERCEL_TOKEN }}
+          V6: ${{ vars.VERCEL_API_KEY }}
           PINNED: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: python scripts/check_vercel_state.py "$PINNED"
+        run: |
+          T=""
+          for N in T9 T10 T1 T2 T3 T4 V5 V6; do
+            eval "V=\$$N"
+            if [ -n "$V" ]; then T="$V"; echo "using token from $N"; break; fi
+          done
+          T="$(printf '%s' "$T" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+          if [ -z "$T" ]; then
+            echo "no API token in any of the names checked - cannot ask Vercel anything"
+            exit 0
+          fi
+          echo "::add-mask::$T"
+          VERCEL_TOKEN="$T" python scripts/check_vercel_state.py "$PINNED"
 
       # A BYTE HASH CANNOT PROVE A DEPLOY LANDED, AND THIS CHECK NEVER PASSED ONCE.
       #

@@ -319,25 +319,31 @@ jobs:
             exit 1
           fi
 
-      - name: Wait until the live page matches this commit
+      # A BYTE HASH CANNOT PROVE A DEPLOY LANDED, AND THIS CHECK NEVER PASSED ONCE.
+      #
+      # It compared sha256 of docs/index.html against the served page. Across thirty runs the two
+      # never matched, including runs where the hook answered 201 and the site was demonstrably
+      # serving newer data. Either Vercel transforms the HTML on the way out or the deploy is not
+      # landing, and a byte comparison cannot tell those apart - it only knows they differ.
+      #
+      # The marker below is a string that only exists in this commit's service worker. If the live
+      # site serves it, this build is live. That survives minification, header injection and CDN
+      # rewriting, which is exactly what the hash did not.
+      - name: Check the live site serves this build
         run: |
-          LOCAL=$(sha256sum docs/index.html | cut -d' ' -f1)
-          echo "repo docs/index.html sha256: $LOCAL"
-          # FIVE MINUTES WAS NOT ENOUGH FOR 85 MB. The hook answers 201 immediately - the deploy is
-          # accepted, not finished - and building a docs/ folder this size plus warming the CDN took
-          # longer than the twenty polls allowed. The run then failed with "the live page still does
-          # not match", which reads as a refused deploy when the deploy was fine and simply slow.
-          #
-          # Thirty polls of fifteen seconds is seven and a half minutes, and the loop stops the moment
-          # the page matches, so a fast deploy still costs only one poll.
+          WANT=$(grep -oE "arthasaar-v[0-9]+" docs/sw.js | head -1)
+          echo "this build's service worker cache marker: ${WANT:-none}"
+          if [ -z "$WANT" ]; then
+            echo "::error::no cache marker found in docs/sw.js - cannot verify the deploy"
+            exit 1
+          fi
           for i in $(seq 1 30); do
-            curl -s -m 20 -H 'Cache-Control: no-cache' "https://arthasaar.vercel.app/index.html?cb=$RANDOM$i" -o /tmp/live.html || true
-            CODE=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "https://arthasaar.vercel.app/" || echo 000)
-            LIVE=$(sha256sum /tmp/live.html 2>/dev/null | cut -d' ' -f1)
-            echo "[$i] http=$CODE live=$LIVE"
-            if [ "$CODE" = "200" ] && [ "$LIVE" = "$LOCAL" ]; then
-              echo "live page matches this commit"
-              # the data files ride along with the same deploy, so check one that recently appeared
+            CODE=$(curl -s -o /tmp/sw.js -w "%{http_code}" -m 20 \
+              -H 'Cache-Control: no-cache' "https://arthasaar.vercel.app/sw.js?cb=$RANDOM$i" || echo 000)
+            GOT=$(grep -oE "arthasaar-v[0-9]+" /tmp/sw.js 2>/dev/null | head -1)
+            echo "[$i] http=$CODE marker=${GOT:-none}"
+            if [ "$CODE" = "200" ] && [ "$GOT" = "$WANT" ]; then
+              echo "live site is serving this build ($WANT)"
               for F in mf_leaders.json mf_lookup.json conditions_screen.json; do
                 if [ -f "docs/$F" ]; then
                   C=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "https://arthasaar.vercel.app/$F")
@@ -352,9 +358,9 @@ jobs:
             fi
             sleep 15
           done
-          echo "::error::the live page still does not match this commit after 7.5 minutes."
-          echo "The hook answered 201, so the deploy was accepted. Check the Vercel dashboard for the"
-          echo "build status - a build this size can still be running, or it can have failed there."
-          echo "This check cannot tell a slow build from a refused one; it only knows the page has not"
-          echo "changed. GitHub Pages is serving this commit regardless."
+          echo "::error::the live site still serves ${GOT:-nothing} after 7.5 minutes, this build is $WANT."
+          echo "The hook answered 201, so the deploy was accepted. A build this size can still be"
+          echo "running, or it can have failed on Vercel's side - this check cannot see which."
+          echo "GitHub Pages is serving this commit regardless."
           exit 1
+

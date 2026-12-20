@@ -323,7 +323,14 @@ jobs:
         run: |
           LOCAL=$(sha256sum docs/index.html | cut -d' ' -f1)
           echo "repo docs/index.html sha256: $LOCAL"
-          for i in $(seq 1 20); do
+          # FIVE MINUTES WAS NOT ENOUGH FOR 85 MB. The hook answers 201 immediately - the deploy is
+          # accepted, not finished - and building a docs/ folder this size plus warming the CDN took
+          # longer than the twenty polls allowed. The run then failed with "the live page still does
+          # not match", which reads as a refused deploy when the deploy was fine and simply slow.
+          #
+          # Thirty polls of fifteen seconds is seven and a half minutes, and the loop stops the moment
+          # the page matches, so a fast deploy still costs only one poll.
+          for i in $(seq 1 30); do
             curl -s -m 20 -H 'Cache-Control: no-cache' "https://arthasaar.vercel.app/index.html?cb=$RANDOM$i" -o /tmp/live.html || true
             CODE=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "https://arthasaar.vercel.app/" || echo 000)
             LIVE=$(sha256sum /tmp/live.html 2>/dev/null | cut -d' ' -f1)
@@ -345,5 +352,9 @@ jobs:
             fi
             sleep 15
           done
-          echo "::error::the live page still does not match this commit after 5 minutes. If the logs above show a Vercel free-tier message about 100 deployments per day, the deploy was refused and the site is serving an older build - that is the cause, not a build failure."
+          echo "::error::the live page still does not match this commit after 7.5 minutes."
+          echo "The hook answered 201, so the deploy was accepted. Check the Vercel dashboard for the"
+          echo "build status - a build this size can still be running, or it can have failed there."
+          echo "This check cannot tell a slow build from a refused one; it only knows the page has not"
+          echo "changed. GitHub Pages is serving this commit regardless."
           exit 1

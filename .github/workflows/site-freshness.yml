@@ -30,6 +30,16 @@ jobs:
 
       # GITHUB PAGES FIRST, because it is the mirror that has never broken. If this one fails, the
       # problem is in the repository. If only Vercel fails, the problem is Vercel.
+      # THE DAILY AUDIT. Not just "is the site current" but "what number is drifting toward a limit" -
+      # repository size, file count, deploy count, days since a successful deploy. The 19 December
+      # outage gave no warning; these numbers would have.
+      - name: Deploy health
+        id: health
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/deploy_health.py
+
       - name: Smoke test GitHub Pages
         run: |
           python scripts/smoke_test_site.py \

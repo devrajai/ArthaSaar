@@ -1,30 +1,10 @@
 name: Deploy to Vercel
 
-# Vercel's own GitHub integration stopped posting a status on any commit after 23 Nov, so
-# arthasaar.vercel.app froze on an old build while GitHub Pages kept updating. This deploys
-# explicitly on every push instead of relying on that integration being healthy.
-#
-# The token can live under any of the usual names - VERCEL_TOKEN, VERCEL_API_KEY,
-# VERCEL_API_TOKEN or VERCEL_KEY. A secret whose name does not match the workflow reads as
-# empty and fails here, which is exactly what happened on the first two runs, so the check
-# below names every name it looked for instead of just one.
-
-# THE 100-DEPLOYMENT LIMIT WAS BEING SPENT BY THE PIPELINE ITSELF.
-#
-# This used to trigger on every push that touched docs/**, and the nightly pipeline commits many
-# times as each step writes its JSON. On 16 December the account hit "more than 100,
-# code: api-deployments-free-per-day" and every deployment after that was refused - so the site
-# served a build from an earlier commit while the workflow reported success, because its check only
-# asked whether the homepage answered, not whether it was the new one.
-#
-# Deploying on a schedule instead: once after the pipeline finishes, and by hand when a page changes.
-# A deploy picks up the whole docs/ folder, so one run covers every file that landed that night.
+# Deploy a prebuilt artifact from GitHub Actions. The previous REST API + deploy-hook
+# fallback could report success when Vercel had only queued a job, not built or served it.
+# Building the static output here and uploading it with the Vercel CLI makes the deploy
+# result observable, then the smoke test proves the expected commit is live.
 on:
-  # A PAGE CHANGE DEPLOYS AT ONCE. A DATA COMMIT WAITS FOR THE NIGHTLY RUN.
-  #
-  # The two are different sizes of event. Editing index.html is rare and someone is waiting to see
-  # it. The pipeline writes dozens of JSON files every night, and deploying each one is what spent
-  # the free tier's 100 deployments in a day and left the site frozen on an old build.
   push:
     branches: [main]
     paths:
@@ -32,413 +12,71 @@ on:
       - "docs/sw.js"
       - "vercel.json"
       - ".github/workflows/vercel-deploy.yml"
-  # THE SCHEDULE RAN BEFORE THE QUOTA RESET, SO IT ALWAYS FAILED.
-  #
-  # Vercel's free tier allows 100 deployments a day and resets at 00:00 UTC, which is 05:30 IST. The
-  # only scheduled run was at 01:00 IST - four and a half hours before the counter cleared - so on any
-  # day the quota was spent, the one deploy that was supposed to fix it was refused, every time, and
-  # the site stayed on an old build until someone pushed a page change.
-  #
-  # 02:00 UTC is 07:30 IST: two hours after the reset, and after the 23:00 pipeline has finished
-  # writing. A second run at 12:00 UTC is the backup for a morning that fails for any other reason.
-  # Two scheduled deploys a day out of a hundred is not what spends the quota - the nightly pipeline
-  # committing on every docs/ write was, and that trigger is already gone.
+  # The pipeline writes many JSON files in one run. A small fixed schedule avoids spending
+  # the deployment quota on every intermediate data commit while still refreshing the site.
   schedule:
-    - cron: '0 2 * * *'        # 07:30 IST, two hours after the free-tier counter resets
-    - cron: '0 12 * * *'       # 17:30 IST, a second attempt if the morning one was refused
+    - cron: "0 2 * * *" # after the nightly pipeline
+    - cron: "0 15 * * *" # after the day's news refreshes
   workflow_dispatch: {}
 
 permissions:
   contents: read
 
 concurrency:
-  group: vercel-deploy
+  group: vercel-production-deploy
   cancel-in-progress: true
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_BOHDpEGftIUHCaDQbn1xsxoo
+      VERCEL_PROJECT_ID: prj_z7hs8tNYbGMnQF1PkPUz28uoSf4S
+      VERCEL_SCOPE: devwebsites
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: "20"
+          node-version: "22"
 
-      # A page that does not parse renders a header and nothing else, and every other check
-      # passes - the HTML is valid, the deploy succeeds, the file exists. Only a parser sees it.
-      # This runs BEFORE the deploy hook, so a broken page cannot reach anyone.
-      - name: Refuse to deploy a page that cannot run
-        run: python scripts/check_html_js.py
-
-      # DEPLOY HOOK PATH - no token, no scopes, no project lookup.
-      # A Vercel deploy hook is a URL you create once in the project settings. Hitting it
-      # starts a production deploy of that project. It carries the project id inside the URL,
-      # so it works even when the API token cannot list projects - which is exactly the
-      # situation here: the token reads /v2/user but sees zero projects in every scope.
-      # THE HOOK IS THE FALLBACK NOW, NOT THE PRIMARY PATH.
-      #
-      # It answers 201 in under a second and the job then sits in PENDING and never builds. Every
-      # deployment since 19 December was created that way. A 201 from a hook means accepted, not
-      # built, and nothing about it can be inspected afterwards.
-      #
-      # The REST API path below uploads the files and creates the deployment directly, which reports
-      # a real state. It used to be skipped whenever the hook answered - which was always.
-      - name: Deploy via hook (only if the API path is unavailable)
-        id: hook
-        # Runs when the API path could not deploy. The API needs a token that can see the project;
-        # the one in this repository answers 403 on /v2/teams and cannot upload anything, so in
-        # practice the hook is still what creates a deployment - even though that deployment sits in
-        # PENDING. Both are broken until the token is replaced; this keeps the fallback alive rather
-        # than removing the only path that produces anything.
-        if: steps.api.outcome != 'success'
-        env:
-          # A SECRET NAME THAT DOES NOT MATCH READS AS AN EMPTY STRING, WITH NO WARNING ANYWHERE.
-          # Every name the hook might have been saved under is listed, because the difference between
-          # DEPLOY_HOOK and DEPLOYHOOK is one underscore and one silently skipped deploy.
-          HOOK: ${{ secrets.DEPLOYHOOK || secrets.DEPLOY_HOOK || secrets.VERCEL_DEPLOY_HOOK || secrets.vercel_hook || secrets.DEPLOY_HOOK_URL || secrets.VERCEL_HOOK }}
+      - name: Require a Vercel team token
         run: |
-          if [ -z "$HOOK" ]; then
-            echo "no deploy hook configured - looked for DEPLOYHOOK, DEPLOY_HOOK, VERCEL_DEPLOY_HOOK, vercel_hook, DEPLOY_HOOK_URL and VERCEL_HOOK"
-            echo "used=0" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          # length only, never the value - a hook URL carries its project id
-          echo "hook found, length ${#HOOK}"
-          echo "hook host: $(printf '%s' "$HOOK" | sed -E 's#https?://([^/]+).*#\1#')"
-
-          echo "::add-mask::$HOOK"
-          CODE=$(curl -s -o /tmp/hook.json -w "%{http_code}" -X POST "$HOOK")
-          echo "hook responded http $CODE"
-          head -c 300 /tmp/hook.json 2>/dev/null; echo
-          # THE HOOK ACCEPTS AND THE BUILD NEVER STARTS. The response carries a job with a state, and
-          # every run today came back PENDING - accepted, queued, and never picked up. Recording the
-          # id here means the Vercel dashboard can be searched for it directly instead of guessing
-          # which deploy is the stuck one.
-          JOB=$(python3 -c "import json;d=json.load(open('/tmp/hook.json'));j=d.get('job') or {};print(j.get('id',''),j.get('state',''))" 2>/dev/null || echo "")
-          if [ -n "$JOB" ]; then
-            echo "vercel job: $JOB"
-            echo "job=$JOB" >> "$GITHUB_OUTPUT"
-            {
-              echo "### Vercel job"
-              echo ""
-              echo "\`$JOB\`"
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-          echo "used=1" >> "$GITHUB_OUTPUT"
-          if [ "$CODE" != "200" ] && [ "$CODE" != "201" ]; then
-            echo "::error::Deploy hook returned HTTP $CODE"; exit 1
-          fi
-          echo "### Vercel deploy (hook)" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "- commit: \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- triggered via deploy hook, http $CODE" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Find the token
-        id: tok
-        env:
-          # Secrets first, then Variables. GitHub puts both on the same settings page under
-          # two tabs, and a value added to the Variables tab is invisible to secrets.* - which
-          # reads as an empty string with no error at all.
-          T1: ${{ secrets.VERCEL_TOKEN }}
-          T2: ${{ secrets.VERCEL_API_KEY }}
-          T3: ${{ secrets.VERCEL_API_TOKEN }}
-          T4: ${{ secrets.VERCEL_KEY }}
-          # The repository secret is actually named "vercel" - not VERCEL_TOKEN. A secret
-          # whose name the workflow does not reference reads as an empty string, with no
-          # warning anywhere, which is why three runs failed with a token that did exist.
-          T9: ${{ secrets.vercel }}
-          T10: ${{ secrets.VERCEL }}
-          T5: ${{ vars.VERCEL_TOKEN }}
-          T6: ${{ vars.VERCEL_API_KEY }}
-          T7: ${{ vars.VERCEL_API_TOKEN }}
-          T8: ${{ vars.VERCEL_KEY }}
-        run: |
-          FOUND=""
-          for NAME in T9 T10 T1 T2 T3 T4 T5 T6 T7 T8; do
-            eval "V=\$$NAME"
-            if [ -n "$V" ]; then FOUND="$V"; echo "using $NAME"; break; fi
-          done
-          if [ -z "$FOUND" ]; then
-            echo "::error::No Vercel token found. Looked for vercel, VERCEL, VERCEL_TOKEN, VERCEL_API_KEY, VERCEL_API_TOKEN and VERCEL_KEY, as both Secrets and Variables. Add one at Settings > Secrets and variables > Actions > New repository secret. The name must match exactly and it must be a Secret, not a Variable."
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Add a Vercel access token as the VERCEL_TOKEN repository secret. Do not paste it into chat."
             exit 1
           fi
-          # Trim surrounding whitespace and any stray newline. A token pasted with a trailing
-          # space or line break is rejected by the Vercel CLI with "not valid", which reads
-          # like a wrong token rather than a formatting problem.
-          FOUND="$(printf '%s' "$FOUND" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
-          echo "::add-mask::$FOUND"
-          # Length only - never the value. A Vercel token is about 24 characters; a much longer
-          # or much shorter string means the wrong thing was pasted.
-          echo "token length: ${#FOUND}"
-          echo "first 4 chars: $(printf '%s' "$FOUND" | cut -c1-4)"
-          {
-            echo "tok<<__EOF__"
-            echo "$FOUND"
-            echo "__EOF__"
-          } >> "$GITHUB_OUTPUT"
+          echo "Vercel token is configured; its value will not be printed."
 
-      # The token may be scoped to a single project, in which case it can deploy to that
-      # project but cannot enumerate projects or teams. The deployed page itself often carries
-      # the project id in a meta tag or an insights script, so look there before giving up.
-      - name: Recover the project id from the live site
-        id: live
+      - name: Install Vercel CLI
+        run: npm install --global vercel@69.6.0
+
+      - name: Link the exact Vercel project
         run: |
-          for HOST in https://arthasaar.vercel.app https://artha-saar.vercel.app; do
-            echo "--- $HOST ---"
-            curl -s -m 20 "$HOST" -o /tmp/page.html -w "http %{http_code}\n" || true
-            grep -oE 'prj_[A-Za-z0-9]{10,}' /tmp/page.html 2>/dev/null | sort -u | head -3
-            grep -oE 'team_[A-Za-z0-9]{10,}' /tmp/page.html 2>/dev/null | sort -u | head -3
-            grep -oE '/_vercel/[a-z]+' /tmp/page.html 2>/dev/null | sort -u | head -3
-          done
-          # Vercel exposes the project id on the deployment's own JSON metadata endpoint
-          for HOST in https://arthasaar.vercel.app https://artha-saar.vercel.app; do
-            echo "--- $HOST/_vercel/insights ---"
-            curl -s -m 15 "$HOST/_vercel/insights/script.js" -o /tmp/i.js -w "http %{http_code}\n" || true
-            grep -oE 'prj_[A-Za-z0-9]{10,}' /tmp/i.js 2>/dev/null | sort -u | head -3
-          done
+          mkdir -p .vercel
+          printf '{"orgId":"%s","projectId":"%s"}\n' "$VERCEL_ORG_ID" "$VERCEL_PROJECT_ID" > .vercel/project.json
 
-      - name: Find the project
-        id: proj
-        env:
-          VERCEL_TOKEN: ${{ steps.tok.outputs.tok }}
-          PINNED: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Validate and stamp this commit
         run: |
-          if [ -n "$PINNED" ]; then
-            echo "using pinned VERCEL_PROJECT_ID"; echo "pid=$PINNED" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          python3 - <<'PY' > /tmp/pick.txt
-          import json, os, urllib.request
+          python scripts/check_html_js.py
+          python scripts/check_page.py
+          python scripts/stamp_build.py --commit "$GITHUB_SHA"
 
-          TOK = os.environ["VERCEL_TOKEN"]
-          def api(path):
-              req = urllib.request.Request("https://api.vercel.com" + path,
-                                           headers={"Authorization": "Bearer " + TOK})
-              try:
-                  with urllib.request.urlopen(req, timeout=30) as r:
-                      return json.load(r)
-              except Exception as e:
-                  print("# api %s failed: %s" % (path, e))
-                  return {}
-
-          # The token's defaultTeamId returned zero projects, so the site is somewhere else -
-          # a different team, or the personal scope. Look in every scope the token can see and
-          # log all of them, so a wrong pick is obvious.
-          scopes = [("personal", None)]
-          for t in (api("/v2/teams").get("teams") or []):
-              scopes.append((t.get("slug") or t.get("name"), t.get("id")))
-
-          best = None
-          for name, tid in scopes:
-              q = "/v9/projects?limit=100" + (("&teamId=" + tid) if tid else "")
-              d = api(q)
-              ps = d.get("projects") or []
-              print("# scope %-22s %d project(s)" % (name, len(ps)))
-              for pr in ps:
-                  link = pr.get("link") or {}
-                  print("#    %-28s repo=%s id=%s" % (pr.get("name"), link.get("repo"), pr.get("id")))
-                  repo = (link.get("repo") or "").lower()
-                  nm = (pr.get("name") or "").lower()
-                  if best is None and (repo == "arthasaar" or "arthasaar" in nm):
-                      best = (pr.get("id"), tid, name, pr.get("name"))
-          if best:
-              print("# picked %s in %s" % (best[3], best[2]))
-              print("pid=" + best[0])
-              if best[1]:
-                  print("tid=" + best[1])
-          else:
-              print("# nothing matched arthasaar")
-          PY
-          cat /tmp/pick.txt
-          grep '^pid=' /tmp/pick.txt >> "$GITHUB_OUTPUT" || true
-          grep '^tid=' /tmp/pick.txt >> "$GITHUB_OUTPUT" || true
-
-      - name: Deploy docs/ to production (REST API)
-        id: api
-        continue-on-error: true
-        env:
-          VERCEL_TOKEN: ${{ steps.tok.outputs.tok }}
-          TEAM: ${{ steps.proj.outputs.tid || secrets.VERCEL_ORG_ID }}
-          PROJECT: ${{ steps.proj.outputs.pid || secrets.VERCEL_PROJECT_ID }}
+      - name: Pull production settings
         run: |
-          # Sending every file inside the deployment JSON hits Vercel's 10 MB request limit -
-          # docs/ is 23.7 MB across 2,376 files. So upload each file first via /v2/files
-          # (keyed by its sha1) and then send the deployment as a manifest of hashes. That is
-          # the documented flow for larger sites and has no total-size ceiling.
-          python3 - <<'PY'
-          import base64, hashlib, json, os, sys, urllib.request, urllib.error
-          from concurrent.futures import ThreadPoolExecutor
-          from pathlib import Path
-
-          TOK = os.environ["VERCEL_TOKEN"]
-          TEAM = os.environ.get("TEAM") or ""
-          PROJ = os.environ.get("PROJECT") or ""
-          NAME = "arthasaar"
-          Q = ("?teamId=" + TEAM) if TEAM else ""
-
-          def post_file(path, blob):
-              sha = hashlib.sha1(blob).hexdigest()
-              req = urllib.request.Request("https://api.vercel.com/v2/files" + Q, data=blob, method="POST")
-              req.add_header("Authorization", "Bearer " + TOK)
-              req.add_header("x-vercel-digest", sha)
-              req.add_header("Content-Type", "application/octet-stream")
-              try:
-                  with urllib.request.urlopen(req, timeout=120) as r:
-                      r.read()
-                  return (path, sha, len(blob), None)
-              except urllib.error.HTTPError as e:
-                  return (path, sha, len(blob), "%s %s" % (e.code, e.read().decode("utf-8","replace")[:160]))
-
-          root = Path("docs")
-          items = [(str(f.relative_to(root)).replace(os.sep,"/"), f.read_bytes())
-                   for f in sorted(root.rglob("*")) if f.is_file()]
-          total = sum(len(b) for _, b in items)
-          print("files: %d, %.1f MB" % (len(items), total/1024/1024))
-
-          manifest, errors = [], []
-          with ThreadPoolExecutor(max_workers=8) as ex:
-              for path, sha, size, err in ex.map(lambda it: post_file(*it), items):
-                  if err: errors.append((path, err))
-                  manifest.append({"file": path, "sha": sha, "size": size})
-          print("uploaded: %d, errors: %d" % (len(manifest)-len(errors), len(errors)))
-          for p_, e_ in errors[:5]: print("  upload error", p_, e_)
-          if len(errors) > len(items) * 0.02:
-              print("::error::too many upload failures (%d of %d)" % (len(errors), len(items)))
-              sys.exit(1)
-
-          payload = {"name": NAME, "files": manifest, "target": "production",
-                     "projectSettings": {"framework": None, "buildCommand": None,
-                                         "installCommand": None, "outputDirectory": None}}
-          q = Q + (("&" if Q else "?") + "projectId=" + PROJ if PROJ else "")
-          req = urllib.request.Request("https://api.vercel.com/v13/deployments" + q,
-                                       data=json.dumps(payload).encode(), method="POST")
-          req.add_header("Authorization", "Bearer " + TOK)
-          req.add_header("Content-Type", "application/json")
-          try:
-              with urllib.request.urlopen(req, timeout=300) as r:
-                  code, resp = r.status, json.loads(r.read() or b"{}")
-          except urllib.error.HTTPError as e:
-              code = e.code; resp = {"error": e.read().decode("utf-8","replace")[:400]}
-          print("POST /v13/deployments ->", code)
-          if code not in (200, 201):
-              print(json.dumps(resp)[:600])
-              print("::error::Vercel rejected the deployment (http %s)" % code)
-              sys.exit(1)
-          url = resp.get("url") or "not reported"
-          print("deployment:", url, "| state:", resp.get("readyState"), "| id:", resp.get("id"))
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as fh:
-              fh.write("### Vercel deploy\n\n- commit: `%s`\n- url: %s\n- state: %s\n- files: %d (%.1f MB)\n"
-                       % (os.environ.get("GITHUB_SHA","")[:8], url, resp.get("readyState"), len(items), total/1024/1024))
-          PY
-
-      # THE OLD CHECK COULD NOT FAIL. It looked for "openStock" and "Has the model been right" in the
-      # live page - two strings that have been in the HTML for weeks, so an eight-day-old build
-      # passed and the workflow printed "LIVE and current" over a stale site. On 16 December that
-      # is exactly what happened: the domain served a build from before mf_leaders.json existed,
-      # the file 404'd, and every run reported success.
-      #
-      # This compares the live page against the file in the repo. If the hashes differ, the deploy
-      # has not landed yet, whatever the API said.
-      # THE QUOTA REFUSAL IS CHECKED BEFORE THE WAIT, NOT DIAGNOSED AFTER IT.
-      #
-      # The old wait loop polled for five minutes and then failed with a note saying "if the logs show
-      # a free-tier message, that is the cause". It was right, and it took five minutes to say so. The
-      # refusal is visible immediately in the deploy response, so it is read there and the message
-      # names the reset time.
-      - name: Refuse to wait on a deployment that was never accepted
-        if: steps.api.outcome != 'success' && steps.hook.outputs.used == '1'
-        run: |
-          if grep -qiE 'api-deployments-free-per-day|more than 100|deployment.*limit' /tmp/hook.json 2>/dev/null; then
-            echo "::error::Vercel refused the deploy: the free tier's 100 deployments for today are spent."
-            echo "The counter resets at 00:00 UTC, which is 05:30 IST. The next scheduled attempt is 07:30 IST."
-            echo "Until then arthasaar.vercel.app serves an older build; GitHub Pages is current."
+          if ! vercel pull --yes --environment=production --token="$VERCEL_TOKEN" --scope="$VERCEL_SCOPE"; then
+            echo "::error::The VERCEL_TOKEN cannot access the configured project in the devwebsites team. Use a token created with access to that team; never paste it into chat."
             exit 1
           fi
 
-      # WHY IS THE JOB STUCK IN PENDING? This step asks Vercel instead of guessing.
-      #
-      # The project lookup below is gated on the hook NOT having been used, so when the hook answers
-      # 201 - which it always does - nothing ever asks what state the project is in. Two different
-      # hooks, two different job ids, both PENDING: the hook is fine and the project is not.
-      #
-      # Read-only. It creates nothing and changes nothing.
-      - name: Ask Vercel why nothing is building
-        if: always()
-        continue-on-error: true
-        env:
-          # THE TOKEN IS READ HERE, NOT FROM THE EARLIER STEP. "Find the token" is also gated on the
-          # hook not having been used, so on every run where the hook answered 201 - which is all of
-          # them - steps.tok.outputs.tok was empty and the diagnostic printed "no VERCEL_TOKEN" and
-          # stopped. Reading the same secret names directly makes this step independent.
-          T9: ${{ secrets.vercel }}
-          T10: ${{ secrets.VERCEL }}
-          T1: ${{ secrets.VERCEL_TOKEN }}
-          T2: ${{ secrets.VERCEL_API_KEY }}
-          T3: ${{ secrets.VERCEL_API_TOKEN }}
-          T4: ${{ secrets.VERCEL_KEY }}
-          V5: ${{ vars.VERCEL_TOKEN }}
-          V6: ${{ vars.VERCEL_API_KEY }}
-          PINNED: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: |
-          T=""
-          for N in T9 T10 T1 T2 T3 T4 V5 V6; do
-            eval "V=\$$N"
-            if [ -n "$V" ]; then T="$V"; echo "using token from $N"; break; fi
-          done
-          T="$(printf '%s' "$T" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
-          if [ -z "$T" ]; then
-            echo "no API token in any of the names checked - cannot ask Vercel anything"
-            exit 0
-          fi
-          echo "::add-mask::$T"
-          VERCEL_TOKEN="$T" python scripts/check_vercel_state.py "$PINNED"
+      - name: Build production output
+        run: vercel build --prod --yes --token="$VERCEL_TOKEN" --scope="$VERCEL_SCOPE"
 
-      # A BYTE HASH CANNOT PROVE A DEPLOY LANDED, AND THIS CHECK NEVER PASSED ONCE.
-      #
-      # It compared sha256 of docs/index.html against the served page. Across thirty runs the two
-      # never matched, including runs where the hook answered 201 and the site was demonstrably
-      # serving newer data. Either Vercel transforms the HTML on the way out or the deploy is not
-      # landing, and a byte comparison cannot tell those apart - it only knows they differ.
-      #
-      # The marker below is a string that only exists in this commit's service worker. If the live
-      # site serves it, this build is live. That survives minification, header injection and CDN
-      # rewriting, which is exactly what the hash did not.
-      - name: Check the live site serves this build
-        run: |
-          WANT=$(grep -oE "arthasaar-v[0-9]+" docs/sw.js | head -1)
-          echo "this build's service worker cache marker: ${WANT:-none}"
-          if [ -z "$WANT" ]; then
-            echo "::error::no cache marker found in docs/sw.js - cannot verify the deploy"
-            exit 1
-          fi
-          for i in $(seq 1 30); do
-            CODE=$(curl -s -o /tmp/sw.js -w "%{http_code}" -m 20 \
-              -H 'Cache-Control: no-cache' "https://arthasaar.vercel.app/sw.js?cb=$RANDOM$i" || echo 000)
-            GOT=$(grep -oE "arthasaar-v[0-9]+" /tmp/sw.js 2>/dev/null | head -1)
-            echo "[$i] http=$CODE marker=${GOT:-none}"
-            if [ "$CODE" = "200" ] && [ "$GOT" = "$WANT" ]; then
-              echo "live site is serving this build ($WANT)"
-              for F in mf_leaders.json mf_lookup.json conditions_screen.json; do
-                if [ -f "docs/$F" ]; then
-                  C=$(curl -s -o /dev/null -w "%{http_code}" -m 15 "https://arthasaar.vercel.app/$F")
-                  echo "  $F -> http $C"
-                  if [ "$C" != "200" ]; then
-                    echo "::error::$F exists in the repo but the site returns $C - the deploy did not pick up docs/"
-                    exit 1
-                  fi
-                fi
-              done
-              exit 0
-            fi
-            sleep 15
-          done
-          echo "::error::the live site still serves ${GOT:-nothing} after 7.5 minutes, this build is $WANT."
-          echo "Vercel accepted the deploy - the hook answered 201 - but the site never changed."
-          echo "The job id above can be looked up in the Vercel dashboard; a job stuck in PENDING"
-          echo "means the build was queued and never picked up, which is a project or quota problem"
-          echo "on Vercel's side and not something this workflow can fix."
-          echo "The hook answered 201, so the deploy was accepted. A build this size can still be"
-          echo "running, or it can have failed on Vercel's side - this check cannot see which."
-          echo "GitHub Pages is serving this commit regardless."
-          exit 1
+      - name: Deploy prebuilt output to production
+        run: vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN" --scope="$VERCEL_SCOPE"
 
+      - name: Verify the deployed site serves this commit
+        run: python scripts/smoke_test_site.py --url https://arthasaar.vercel.app --commit "$GITHUB_SHA"

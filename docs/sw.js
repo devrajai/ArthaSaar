@@ -31,7 +31,11 @@
 // dashboard redeploy re-runs that same old deployment rather than the newest commit. The name is
 // bumped so the deploy check can tell the difference between "the file changed" and "the site is
 // actually serving it".
-const CACHE = 'arthasaar-v5';
+// v6. v5 went out with the Node 22.x pin and produced no failure email, which is the only signal
+// Vercel gives for a build that worked - every email today was a failure. The name is bumped so the
+// deploy check can say whether the site is actually serving the newest build rather than inferring it
+// from the absence of a complaint.
+const CACHE = 'arthasaar-v6';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {

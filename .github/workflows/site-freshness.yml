@@ -6,8 +6,8 @@ name: Site freshness
 # GitHub Actions was green, GitHub Pages was current, and arthasaar.vercel.app served a build from the
 # previous morning. Four days of work were live everywhere except the URL people actually use.
 #
-# This runs daily, compares the live site's build marker against the repository, and fails when the
-# site is behind. A red run once a day is the cheapest possible alarm.
+# This runs daily, smoke-tests both URLs, and records which commit is actually serving. A red run once
+# a day is the cheapest alarm there is.
 
 on:
   schedule:
@@ -28,18 +28,35 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Vercel
-        continue-on-error: true
+      # GITHUB PAGES FIRST, because it is the mirror that has never broken. If this one fails, the
+      # problem is in the repository. If only Vercel fails, the problem is Vercel.
+      - name: Smoke test GitHub Pages
         run: |
-          python scripts/check_site_freshness.py --url https://arthasaar.vercel.app || {
-            echo "::error::arthasaar.vercel.app is serving an older build than this commit"
-            exit 1
-          }
+          python scripts/smoke_test_site.py \
+            --url https://devrajai.github.io/ArthaSaar \
+            --commit "$(git rev-parse --short=7 HEAD)"
 
-      - name: GitHub Pages
+      - name: Smoke test Vercel
         continue-on-error: true
+        id: vercel
         run: |
-          python scripts/check_site_freshness.py --url https://devrajai.github.io/ArthaSaar || {
-            echo "::error::the GitHub Pages mirror is serving an older build than this commit"
-            exit 1
-          }
+          python scripts/smoke_test_site.py \
+            --url https://arthasaar.vercel.app \
+            --commit "$(git rev-parse --short=7 HEAD)"
+
+      - name: Record which build is live
+        if: steps.vercel.outcome == 'success'
+        run: |
+          python scripts/record_deploy.py \
+            --url https://arthasaar.vercel.app \
+            --commit "$(git rev-parse --short=7 HEAD)"
+
+      - name: Say plainly what is wrong
+        if: steps.vercel.outcome != 'success'
+        run: |
+          echo "::error::arthasaar.vercel.app is not serving this commit."
+          echo "GitHub Pages passed, so the repository is fine and the deploy path is not."
+          echo "Open the Vercel dashboard, Deployments tab, and read the newest deployment's state."
+          echo "A failure with an empty build log means the build never started - check vercel.json"
+          echo "first, then the project's Node version and root directory."
+          exit 1

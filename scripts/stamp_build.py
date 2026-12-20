@@ -1,55 +1,75 @@
 #!/usr/bin/env python3
 """
-stamp_build.py - home page par build ki taareekh likhta hai, har deploy par.
+stamp_build.py - index.html mein build ka commit likho.
 
-KYUN. "Still no change" baar baar aaya, aur purani copy ko failed deploy se alag karna namumkin tha.
-Marker add kiya, par woh haath se likha tha - isliye woh khud purana ho gaya: file par 16 December
-likha tha jab 17 thi.
+KYUN. Freshness check abhi sw.js ke cache marker se compare karta hai. Par sw.js ek service worker file
+hai - browser usse cache karta hai, aur ek purana cache purana marker dikhata hai. Ek build stamp jo
+HTML ke andar ho cache-proof hota hai, kyunki HTML har baar fresh aata hai.
 
-Yeh script usse pipeline se jodta hai. Jab bhi docs/index.html badalta hai, taareekh aaj ki ho jati hai,
-aur screenshot se turant pata chal jata hai ki browser cache de raha hai ya site purani hai.
+YEH SCRIPT. docs/index.html mein ek comment line likhti hai:
+
+    <!-- build: <commit> <timestamp> -->
+
+Aur pehle se maujood stamp ko replace karti hai, toh file har run par sirf ek line se badalti hai.
 
 Usage
 -----
-  python stamp_build.py --file docs/index.html
+  python stamp_build.py --commit abc1234
 """
 
 from __future__ import annotations
 
 import argparse
-import datetime as dt
+import os
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
-PATTERN = re.compile(r"bm\.textContent = 'build [^']*';")
+STAMP = re.compile(r"<!-- build: [^>]*-->")
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Stamp the build date into the home page.")
+    ap = argparse.ArgumentParser(description="Write the commit into index.html so the page can be checked.")
     ap.add_argument("--file", default="docs/index.html")
+    ap.add_argument("--commit", default=os.environ.get("GITHUB_SHA", "")[:7])
+    ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
     p = Path(args.file)
     if not p.exists():
-        print(f"{p} nahi mila")
+        print(f"{p} not found")
         return 1
 
-    h = p.read_text(encoding="utf-8")
-    if not PATTERN.search(h):
-        print("build marker not found - the line was renamed or removed")
-        return 1
+    commit = (args.commit or "unknown").strip()[:7]
+    when = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    line = f"<!-- build: {commit} {when} -->"
 
-    now = dt.datetime.now(dt.timezone.utc)
-    stamp = f"bm.textContent = 'build {now:%d %b %H:%M} UTC';"
-    h2 = PATTERN.sub(stamp, h, count=1)
-    if h2 == h:
-        print("already stamped for this minute")
+    html = p.read_text(encoding="utf-8")
+    if STAMP.search(html):
+        new = STAMP.sub(line, html, count=1)
+    else:
+        # after <head> so it is inside the document and before anything that could be deferred
+        if "<head>" in html:
+            new = html.replace("<head>", "<head>\n" + line, 1)
+        else:
+            new = line + "\n" + html
+
+    if new == html:
+        print(f"stamp already current: {commit}")
         return 0
-    p.write_text(h2, encoding="utf-8")
-    print(f"stamped: {now:%d %b %H:%M} UTC")
+
+    if args.dry_run:
+        print(f"would write: {line}")
+        return 0
+
+    p.write_text(new, encoding="utf-8")
+    print(f"stamped {p}: {line}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _rc = main()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(_rc if isinstance(_rc, int) else 0)

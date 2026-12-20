@@ -1,53 +1,56 @@
-# Vercel deploy status
+# Vercel deploy status and what now guards it
 
 Last updated: 2026-12-20
 
-## What is true right now
+## What happened
 
-- **Domain `arthasaar.vercel.app` IS attached to this project.** Confirmed from the project's
-  Production Deployment panel, which shows the domain under Domains with Status: Ready.
-- **The last successful production deploy is `a5a13b4`, 19 December 2026 06:24 UTC.** It is one day
-  old and still serving.
-- **Every commit after `a5a13b4` has failed to build.** Thirty failure emails on 20 December alone,
-  no success.
-- The failure is not a refused deploy and not the free-tier quota. Vercel accepts the job and the
-  build fails.
+`vercel.json` was created in commit `965089a` on 19 December at 07:06 with:
 
-## The build log, as far as it is visible
-
-```
-17:40:51  Running build in Washington, D.C.
-17:40:51  Build machine configuration: 2 cores, 8GB Memory
-17:40:51  Cloning github.com/devrajai/ArthaSaar (Branch: main)
-17:40:51  Previous build caches not available
-17:41:23  Cloning completed: 32.254s
-          <-- the error is below this line, and has not been read yet
+```json
+"buildCommand": null,
+"installCommand": null
 ```
 
-The Clone step is marked failed with a duration of 1m 8s, so it fails about 36 seconds AFTER the
-clone completes. That rules out the repository size: 779 MB cloned in 32 seconds without trouble.
+Those fields take a string, or the key must be absent. `null` is neither. Every deployment after that
+commit exited before the build started, produced **no log line at all**, and left
+`arthasaar.vercel.app` serving the previous morning's build. Vercel reported
+`BUILD_CONTAINER_EXITED_WITH_ERROR` and nothing else.
 
-## Ruled out, with the reason
+The file did not exist before that commit. Vercel's zero-config had been doing the right thing on its
+own for months.
 
-- **Node version.** The project was on 26.x, which Vercel does not build. Changed to 22.x and pinned
-  in package.json. Builds still fail, so Node was not the cause - though 26.x was wrong and would
-  have failed on its own.
-- **Repository size.** Cloning completed in 32 seconds on a 2-core, 8 GB machine.
-- **Free-tier deployment quota.** 27 commits in 24 hours, against a limit of 100. The quota message
-  never appeared in any log.
-- **Domain pointing elsewhere.** It does not; the domain is on this project.
+It took four days and three wrong diagnoses - the free-tier quota, the repository size, then the Node
+version - each of which cost a deployment to test.
 
-## What is needed to go further
+## What now prevents a repeat
 
-The Deploy Logs panel shows five lines and stops. The lines below `Cloning completed: 32.254s` carry
-the actual error. Without them the remaining candidates are guesses:
+| Guard | File | What it catches |
+|---|---|---|
+| Config gate | `scripts/check_vercel_config.py` | `null` in any string field, unknown keys, a missing output directory |
+| Build stamp | `scripts/stamp_build.py` | Writes `<!-- build: <commit> -->` into `index.html` so the live build can be named |
+| Smoke test | `scripts/smoke_test_site.py` | Homepage, `sw.js`, a data file, and the build stamp |
+| Deploy record | `scripts/record_deploy.py` | Writes `docs/_ops/last-good-deploy.json` when the site really changed |
+| Daily alarm | `.github/workflows/site-freshness.yml` | Runs the smoke test against both URLs every morning |
 
-1. The 86 MB `data/nse/delivery_adjusted.parquet`, which is the only file over 50 MB.
-2. Something in the 300-file commit `965089a` (67 MB of shards removed, 303 JSON files gzipped).
-3. A Vercel-side failure that has nothing to do with this repository.
+The config gate runs in the pipeline, so a `vercel.json` that would break the deploy now breaks the
+commit instead. Run against the file from `965089a` it reports both nulls.
 
-Guessing between those three means changing the repository to test a theory, and this repository
-runs a 229-step pipeline that must not be broken to test one.
+## Still needed, and only you can do it
+
+**The Vercel token in this repository sees zero projects.**
+
+```
+token belongs to: devrajresume-8214
+projects visible to this token: 0
+```
+
+The project lives under the team **"Dev's websites"**, and the token is personal-scoped, so the API
+cannot see it. That is why every check in the deploy workflow had to infer the result from the live
+page rather than ask Vercel directly.
+
+**Fix:** Vercel > Account Settings > Tokens > Create Token, with the team scope. Save it as the `vercel`
+secret. Then `scripts/check_vercel_state.py` can report the project's paused state and the state of
+each deployment, instead of guessing.
 
 ## Working URL meanwhile
 

@@ -1152,6 +1152,12 @@ jobs:
       # two errors cancelled, and called it a match. This refuses that.
       # A CONFIG THAT BREAKS THE DEPLOY SILENTLY. vercel.json with "buildCommand": null cost four days
       # of deploys and produced no log line anywhere. This refuses it at the source.
+      # THE PAGE CARRIES ITS OWN BUILD STAMP. sw.js is cached by the browser, so the cache marker can
+      # lie about what is live; a comment inside index.html cannot.
+      - name: "9z6l. Stamp the build"
+        continue-on-error: true
+        run: python scripts/run_step.py --name "stamp_build" -- python scripts/stamp_build.py
+
       - name: "9z6k. Vercel config gate"
         run: python scripts/run_step.py --name "vercel_config" -- python scripts/check_vercel_config.py
 

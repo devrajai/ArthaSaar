@@ -10,7 +10,7 @@
   {
    "claim": "VIX gives a usable expected range for tomorrow",
    "verdict": "holds",
-   "measured": "held 79.0% of 2,448 sessions against 83.6% for a random band of the same width",
+   "measured": "held 78.9% of 2,446 sessions against 83.6% for a random band of the same width",
    "source": "vix_range.json"
   },
   {
@@ -52,7 +52,7 @@
   {
    "claim": "Buy at the close, sell at the next open",
    "verdict": "fails",
-   "measured": "The mean is 1.70 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge.",
+   "measured": "The mean is 1.71 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge.",
    "source": "strategy_lab.json"
   },
   {

@@ -4,24 +4,24 @@
  "archives": [
   {
    "path": "data/candles/daily.parquet",
-   "newest": null,
-   "note": "file missing",
-   "lag_days": null,
-   "stale": true
+   "newest": "2026-12-21",
+   "note": null,
+   "lag_days": 0,
+   "stale": false
   },
   {
    "path": "data/candles/daily_adj.parquet",
-   "newest": null,
-   "note": "file missing",
-   "lag_days": null,
-   "stale": true
+   "newest": "2026-12-21",
+   "note": null,
+   "lag_days": 0,
+   "stale": false
   },
   {
    "path": "data/candles/cm_daily.parquet",
-   "newest": null,
-   "note": "file missing",
-   "lag_days": null,
-   "stale": true
+   "newest": "2026-12-21",
+   "note": null,
+   "lag_days": 0,
+   "stale": false
   },
   {
    "path": "data/stock_history",
@@ -33,9 +33,5 @@
  ],
  "stale": false,
  "worst_lag_days": 0,
- "optional_absent": [
-  "data/candles/cm_daily.parquet",
-  "data/candles/daily.parquet",
-  "data/candles/daily_adj.parquet"
- ]
+ "optional_absent": []
 }

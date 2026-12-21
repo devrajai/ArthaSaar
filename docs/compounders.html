@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hidden Compounders Storyboard — ArthaSaar</title>
+<meta name="description" content="6-beat factual research cards pairing quarterly revenue/profit growth, margins, drawdown from 52-week high, delivery %, and honest survivorship/staleness caveats.">
+<style>
+:root{--bg:#181b20;--card:#21252c;--line:rgba(148,163,184,.18);--ink:#e5e9f0;--dim:#94a3b8;--accent:#38bdf8;--red:#ef4444;--green:#22c55e;--amber:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:20;background:#1f242b;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px}
+header a{color:var(--accent);text-decoration:none;font-weight:600;font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:8px}
+header h1{margin:0;font-size:15px;font-weight:700}
+main{max-width:980px;margin:0 auto;padding:16px}
+.warn{background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.38);color:#fde68a;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--dim);padding:7px 14px;border-radius:999px;font:600 12.5px/1 system-ui,sans-serif;cursor:pointer}
+.tab.on{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.5);color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sym{font:700 16px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#fff}
+.sub{font-size:12px;color:var(--dim)}
+.pill{font:700 10px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.pill.stale{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45);color:#fde68a}
+.pill.reel{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.5);color:#7dd3fc}
+.beats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:10px}
+.beat{background:rgba(15,23,42,.38);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.beat .st{font:700 10.5px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.beat .bt{font-weight:700;font-size:13px;margin:4px 0 3px;color:var(--ink)}
+.beat .tx{font-size:12px;color:var(--dim);line-height:1.4}
+.note{font-size:11.5px;color:var(--dim);margin-top:14px;line-height:1.5;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <a href="./index.html#/overview">&larr; Home</a>
+  <h1>Hidden Compounders</h1>
+  <a href="./contagion.html" style="margin-left:auto">Contagion</a>
+</header>
+<main id="app"><p style="color:#94a3b8">Loading multibagger_cards.json&hellip;</p></main>
+<script>
+(function(){
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  var fmt = function(v, d){ return (v == null || !isFinite(v)) ? '—' : Number(v).toFixed(d); };
+  var state = { tab: 'auto', data: null };
+
+  function qSvg(quarters){
+    if (!quarters || !quarters.length) return '';
+    var vals = quarters.map(function(q){ return Number(q.pat || 0); });
+    var maxV = Math.max(1, Math.max.apply(null, vals.map(Math.abs)));
+    var w = 260, h = 64, bw = Math.max(14, Math.floor(220 / quarters.length) - 8);
+    var bars = quarters.map(function(q, i){
+      var v = vals[i];
+      var bh = Math.max(3, Math.round((Math.abs(v) / maxV) * 38));
+      var x = 14 + i * (232 / quarters.length);
+      var y = 44 - bh;
+      var col = v >= 0 ? '#22c55e' : '#ef4444';
+      var lbl = String(q.p || '').slice(2, 7);
+      return '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + bw + '" height="' + bh + '" rx="2" fill="' + col + '" opacity=".85"/>'
+        + '<text x="' + (x + bw / 2).toFixed(1) + '" y="58" text-anchor="middle" fill="#94a3b8" font-size="8.5">' + esc(lbl) + '</text>';
+    }).join('');
+    return '<div style="margin-top:8px"><div style="font-size:10.5px;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em">Quarterly PAT (₹ Cr)</div>'
+      + '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;max-width:280px;height:auto;display:block">' + bars + '</svg></div>';
+  }
+
+  function renderBeats(beats){
+    return '<div class="beats">' + (beats || []).map(function(b){
+      return '<div class="beat"><div class="st">' + esc(b.step) + '</div>'
+        + '<div class="bt">' + esc(b.title) + '</div>'
+        + '<div class="tx">' + esc(b.text) + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function render(){
+    var d = state.data, app = document.getElementById('app');
+    if (!d) return;
+    var warn = '<div class="warn"><b>Honest note:</b> High past growth screens carry severe survivorship bias — many fast growers later fall 50%+. '
+      + 'Fundamentals shown are standalone filings from the repo; always verify consolidated results, debt, cash flow &amp; newer quarters. Not buy/sell advice.</div>';
+
+    var tabs = '<div class="tabs">'
+      + '<button class="tab' + (state.tab === 'auto' ? ' on' : '') + '" data-t="auto">Auto-Screened Cards (' + (d.cards || []).length + ')</button>'
+      + '<button class="tab' + (state.tab === 'reel' ? ' on' : '') + '" data-t="reel">Reel Storyboards (' + (d.reel_studies || []).length + ')</button>'
+      + '</div>';
+
+    var body = '';
+    if (state.tab === 'auto') {
+      body = (d.cards || []).map(function(c){
+        return '<section class="card">'
+          + '<div class="head"><div><span class="sym">' + esc(c.symbol) + '</span> <span class="sub">' + esc(c.name) + '</span></div>'
+          + '<div>' + (c.stale_fundamentals ? '<span class="pill stale">Filing ' + esc(c.latest_period) + '</span>' : '<span class="pill">' + esc(c.latest_period) + '</span>') + '</div></div>'
+          + '<div class="sub">Close: <b style="color:#e5e9f0">' + (c.close != null ? '₹' + fmt(c.close, 2) : '—') + '</b>'
+          + ' &middot; 52w DD: <b style="color:#e5e9f0">' + (c.from_52w_high != null ? fmt(c.from_52w_high, 1) + '%' : '—') + '</b>'
+          + ' &middot; Delivery: <b style="color:#e5e9f0">' + (c.delivery_pct != null ? fmt(c.delivery_pct, 1) + '%' : '—') + '</b></div>'
+          + qSvg(c.quarters)
+          + renderBeats(c.beats)
+          + '</section>';
+      }).join('');
+    } else {
+      body = (d.reel_studies || []).map(function(rs){
+        var lv = rs.live || {};
+        return '<section class="card">'
+          + '<div class="head"><div><span class="sym">' + esc(rs.symbol) + '</span> <span class="sub">' + esc(rs.name) + '</span></div>'
+          + '<span class="pill reel">Reel Study</span></div>'
+          + '<div class="sub">' + esc(rs.source) + ' &middot; Live close: <b style="color:#e5e9f0">' + (lv.close != null ? '₹' + fmt(lv.close, 2) : '—') + '</b>'
+          + ' &middot; 52w DD: <b style="color:#e5e9f0">' + (lv.from_52w_high != null ? fmt(lv.from_52w_high, 1) + '%' : '—') + '</b>'
+          + ' &middot; Delivery: <b style="color:#e5e9f0">' + (lv.delivery_pct != null ? fmt(lv.delivery_pct, 1) + '%' : '—') + '</b></div>'
+          + '<div class="sub" style="margin-top:6px;color:#fde68a">' + esc(rs.verify_warning) + '</div>'
+          + renderBeats(rs.beats)
+          + '</section>';
+      }).join('');
+    }
+
+    app.innerHTML = warn + tabs + body
+      + '<p class="note">' + esc(d.note || '') + ' Screened ' + esc(d.qualifying_count) + ' of ' + esc(d.fundamentals_count)
+      + ' companies (skipped ' + esc(d.skipped_data_quality) + ' data-quality glitches).</p>';
+
+    app.querySelectorAll('.tab').forEach(function(b){
+      b.onclick = function(){ state.tab = b.getAttribute('data-t'); render(); };
+    });
+  }
+
+  fetch('multibagger_cards.json', { cache: 'no-cache' })
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(d){ state.data = d; render(); })
+    .catch(function(e){ document.getElementById('app').innerHTML = '<p style="color:#f87171">Could not load multibagger_cards.json: ' + esc(e.message) + '</p>'; });
+})();
+</script>
+</body>
+</html>

@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2230,
-   "differing": 611,
-   "share_pct": 27.4,
+   "differing": 2031,
+   "share_pct": 91.1,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,10 +29,28 @@
      "pct": 7478.82
     },
     {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 339.95,
+     "pct": 5105.97
+    },
+    {
      "symbol": "BOSCHLTD",
-     "a": 2955.0,
+     "a": 2831.0,
      "b": 59100.0,
-     "pct": 1900.0
+     "pct": 1987.6
+    },
+    {
+     "symbol": "SUPREMEENG",
+     "a": 1.05,
+     "b": 7.73,
+     "pct": 636.19
+    },
+    {
+     "symbol": "RAJRILTD",
+     "a": 4.25,
+     "b": 21.95,
+     "pct": 416.47
     },
     {
      "symbol": "VIJIFIN",
@@ -41,90 +59,72 @@
      "pct": 280.19
     },
     {
+     "symbol": "ONELIFECAP",
+     "a": 23.91,
+     "b": 74.59,
+     "pct": 211.96
+    },
+    {
      "symbol": "ROLLT",
      "a": 2.1,
      "b": 5.76,
      "pct": 174.29
-    },
-    {
-     "symbol": "NRL",
-     "a": 76.61,
-     "b": 209.63,
-     "pct": 173.63
-    },
-    {
-     "symbol": "QUICKHEAL",
-     "a": 138.38,
-     "b": 301.6,
-     "pct": 117.95
-    },
-    {
-     "symbol": "PANACHE",
-     "a": 439.4,
-     "b": 863.5,
-     "pct": 96.52
-    },
-    {
-     "symbol": "SANWARIA",
-     "a": 1.95,
-     "b": 0.18,
-     "pct": 90.77
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2227,
-   "differing": 1498,
-   "share_pct": 67.3,
+   "differing": 999,
+   "share_pct": 44.9,
    "worst": [
     {
-     "symbol": "MEP",
-     "a": 0.57,
-     "b": 10.95,
-     "pct": 1821.05
-    },
-    {
-     "symbol": "VERANDA",
-     "a": 16.78,
-     "b": 212.76,
-     "pct": 1167.94
-    },
-    {
-     "symbol": "RELINFRA",
-     "a": 58.12,
-     "b": 380.6,
-     "pct": 554.85
-    },
-    {
-     "symbol": "MTEDUCARE",
-     "a": 1.36,
-     "b": 7.25,
-     "pct": 433.09
-    },
-    {
-     "symbol": "INTERARCH",
-     "a": 298.2,
-     "b": 1489.3,
-     "pct": 399.43
-    },
-    {
-     "symbol": "KMEW",
-     "a": 710.95,
-     "b": 3149.7,
-     "pct": 343.03
-    },
-    {
-     "symbol": "KAPSTON",
-     "a": 127.15,
-     "b": 508.1,
-     "pct": 299.61
-    },
-    {
      "symbol": "BOSCHLTD",
-     "a": 2955.0,
+     "a": 2831.0,
      "b": 11540.0,
-     "pct": 290.52
+     "pct": 307.63
+    },
+    {
+     "symbol": "CHOICEIN",
+     "a": 390.0,
+     "b": 767.95,
+     "pct": 96.91
+    },
+    {
+     "symbol": "TECHM",
+     "a": 949.25,
+     "b": 1790.0,
+     "pct": 88.57
+    },
+    {
+     "symbol": "INTENTECH",
+     "a": 45.0,
+     "b": 82.08,
+     "pct": 82.4
+    },
+    {
+     "symbol": "MORARJEE",
+     "a": 30.5,
+     "b": 5.44,
+     "pct": 82.16
+    },
+    {
+     "symbol": "QUINTEGRA",
+     "a": 6.07,
+     "b": 1.94,
+     "pct": 68.04
+    },
+    {
+     "symbol": "HMAAGRO",
+     "a": 23.42,
+     "b": 38.09,
+     "pct": 62.64
+    },
+    {
+     "symbol": "NATCAPSUQ",
+     "a": 140.0,
+     "b": 216.18,
+     "pct": 54.41
     }
    ]
   }

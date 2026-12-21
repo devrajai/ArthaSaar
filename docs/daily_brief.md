@@ -4,20 +4,20 @@ Data: 2026-12-21
 
 ## Market
 
-- **2,823** stocks scan hue
-- **1,183** 200-day average ke upar (41.9%)
-- **90** mein dono signals on
-- 20-day volatility ka average **47.0%**
+- **2,803** stocks scan hue
+- **1,081** 200-day average ke upar (38.6%)
+- **59** mein dono signals on
+- 20-day volatility ka average **48.9%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
+| LIQGRWBEES | 1,070.21 | +0.1% | 100 | +2.0% | - |
+| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| HITECHCORP | 421.5 | +1.3% | 100 | +99.5% | -66% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
-| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
-| TATASTLLP | 829.95 | +0.5% | 100 | +17.1% | -64% |
-| MARICO | 972.0 | +1.5% | 100 | +17.4% | -39% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- Inflation cools, but Fed’s rate hikes on track _(ET Markets)_
-- Pernod Ricard's Indian subsidiary confidentially files for IPO: Reports _(ET Markets)_
-- Global Market Today: Asian stocks open higher following Wall Street gains _(ET Markets)_
-- Crypto outlook 2027: Four structural shifts that could redefine the digital asset ecosystem _(ET Markets)_
-- 5 penny stocks plunge up to 66% in the last 1 year _(ET Markets)_
-- Nifty stuck in 25,000-26,100 range; consolidation may likely continue _(ET Markets)_
-- India's future growth hinges on effective mobilisation of savings, investments: NSE CEO _(ET Markets)_
-- Bitcoin’s world of peril deepens as safe bonds offer nearly 5% _(ET Markets)_
+- Stocks to buy: Jefferies lists HDFC Bank, Groww among its 10 top stock picks for 2027 _(ET Markets)_
+- Stocks to buy in 2027: HDFC Bank, Nestle, and 4 others with up to 36% upside potential. Own any? _(ET Markets)_
+- India bonds tread water; oil rally keeps traders wary _(ET Markets)_
+- General Mills Stock: Is the worst behind? Analysts see value despite four years of losses _(ET Markets)_
+- Global markets brace for volatile 2027: 5 key themes investors should watch _(ET Markets)_
+- Rupee rises 14 paise to 92.24 against US dollar in early trade _(ET Markets)_
+- Raymond, KSH International among 5 smallcap stocks that turned every Rs 1 lakh into over Rs 2 lakh in 2026 _(ET Markets)_
+- Yes Bank among 5 stocks showing RSI trending up. Do you own any? _(ET Markets)_
 
 ## Astrology ka record
 

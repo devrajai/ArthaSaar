@@ -1,0 +1,137 @@
+{
+ "generated_at": "2026-12-21T05:27:50Z",
+ "session": "2026-12-18",
+ "horizon_days": 10,
+ "cost_pct": 0.3223,
+ "universe": 300,
+ "min_n": 20,
+ "verdict_rule": "kept needs net > 0, edge > 0 and |t| >= 2; positive but unproven is shown as unproven rather than kept",
+ "results": {
+  "fvg_up": {
+   "n": 65163,
+   "mean": 1.045,
+   "random": 0.926,
+   "edge": 0.119,
+   "net": 0.723,
+   "win_pct": 52.8,
+   "se": 0.037,
+   "t": 2.31,
+   "ci95": [
+    0.973,
+    1.118
+   ],
+   "verdict": "kept"
+  },
+  "fvg_down": {
+   "n": 56462,
+   "mean": 0.549,
+   "random": 0.891,
+   "edge": -0.342,
+   "net": 0.227,
+   "win_pct": 52.6,
+   "se": 0.04,
+   "t": -6.09,
+   "ci95": [
+    0.47,
+    0.628
+   ],
+   "verdict": "failed"
+  },
+  "sweep_up": {
+   "n": 6458,
+   "mean": 0.465,
+   "random": 0.784,
+   "edge": -0.319,
+   "net": 0.142,
+   "win_pct": 45.8,
+   "se": 0.092,
+   "t": -2.23,
+   "ci95": [
+    0.285,
+    0.644
+   ],
+   "verdict": "failed"
+  },
+  "sweep_down": {
+   "n": 5310,
+   "mean": 0.984,
+   "random": 0.587,
+   "edge": 0.397,
+   "net": 0.662,
+   "win_pct": 54.3,
+   "se": 0.103,
+   "t": 2.63,
+   "ci95": [
+    0.783,
+    1.185
+   ],
+   "verdict": "kept"
+  },
+  "bos_up": {
+   "n": 44517,
+   "mean": 1.017,
+   "random": 0.878,
+   "edge": 0.139,
+   "net": 0.695,
+   "win_pct": 52.8,
+   "se": 0.045,
+   "t": 2.26,
+   "ci95": [
+    0.93,
+    1.105
+   ],
+   "verdict": "kept"
+  },
+  "bos_down": {
+   "n": 40704,
+   "mean": 0.602,
+   "random": 0.871,
+   "edge": -0.269,
+   "net": 0.28,
+   "win_pct": 53.4,
+   "se": 0.049,
+   "t": -4.03,
+   "ci95": [
+    0.506,
+    0.698
+   ],
+   "verdict": "failed"
+  },
+  "high_52w_lowvol": {
+   "n": 4796,
+   "mean": 0.598,
+   "random": 0.416,
+   "edge": 0.183,
+   "net": 0.276,
+   "win_pct": 51.7,
+   "se": 0.084,
+   "t": 1.42,
+   "ci95": [
+    0.433,
+    0.764
+   ],
+   "verdict": "unproven"
+  },
+  "delivery_surge": {
+   "n": 15854,
+   "mean": 0.992,
+   "random": 0.992,
+   "edge": 0.0,
+   "net": 0.67,
+   "win_pct": 50.6,
+   "se": 0.089,
+   "t": 0.0,
+   "ci95": [
+    0.817,
+    1.167
+   ],
+   "verdict": "failed"
+  },
+  "gap_up_fill": {
+   "n": 57989,
+   "fill_pct": 92.7,
+   "verdict": "measured"
+  }
+ },
+ "note": "Each rule is stated once and tested once. A row that failed is shown as failed. Nothing here says buy or sell."
+}

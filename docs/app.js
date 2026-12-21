@@ -399,6 +399,7 @@ const SECTIONS = [
 
   // DEPTH - the same market seen through derivatives
   ['Levels', 'levels', 'Derivatives'],
+  ['Level map', 'levelmap', 'Derivatives'],
   ['Patterns', 'patterns', 'Derivatives'],
   ['Gaps', 'gaps', 'Derivatives'],
   ['Seasonality', 'seasonality', 'Derivatives'],
@@ -13245,6 +13246,228 @@ async function renderFoLab(main){
   } catch (_) {}
 }
 
+/* ============================================================ Level map ============================================================
+
+   Three questions about levels, on one page, each answered from a file this hub already
+   publishes. Nothing here is a new data source and nothing is fetched from a third party.
+
+     1. Every symbol, and how far it is from the level above and below it. levels.json used to
+        carry 300 rows out of 3,491 - the page looked complete and was not.
+     2. Contagion: when this name moves, what moves with it. From correlation.json, which is a
+        real matrix over daily returns, not a guess about sectors.
+     3. The levels that only exist inside a session - yesterday's high and low, the opening
+        range, VWAP, and where the last price sits between them.
+
+   A LEVEL IS NOT SUPPORT. Every card says so in its own note, because the honest version of
+   this page is a ruler, not a prediction.
+   ================================================================================================================================ */
+
+const LVM_PAGE = 120;          // rows rendered at a time - 3,491 rows of DOM is a slow page
+
+function lvPct(v, dp){
+  const n = Number(v);
+  if (!isFinite(n)) return '—';
+  return (n > 0 ? '+' : '') + n.toFixed(dp === undefined ? 2 : dp) + '%';
+}
+
+function lvNum(v, dp){
+  const n = Number(v);
+  if (!isFinite(n)) return '—';
+  return n.toLocaleString('en-IN', {minimumFractionDigits: dp === undefined ? 2 : dp,
+                                    maximumFractionDigits: dp === undefined ? 2 : dp});
+}
+
+/* A 0-100 bar with the value marked. Used for "where in yesterday's range is it" - a number
+   alone does not show at a glance whether a stock is pinned to support or already through it. */
+function lvBar(pos){
+  const n = Number(pos);
+  if (!isFinite(n)) return '<span class="lv-dim">—</span>';
+  const clamped = Math.max(0, Math.min(100, n));
+  const tone = n < 20 ? 'lv-low' : (n > 80 ? 'lv-high' : 'lv-mid');
+  const out = n < 0 ? 'below' : (n > 100 ? 'above' : '');
+  return '<div class="lv-barwrap"><div class="lv-bar ' + tone + '"><i style="width:' + clamped.toFixed(1)
+    + '%"></i></div><span class="lv-pos">' + n.toFixed(0) + (out ? ' (' + out + ')' : '') + '</span></div>';
+}
+
+async function renderLevelMap(main){
+  /* ---------------------------------------------------------------- 1. every symbol */
+  let lv = null;
+  try { lv = await J('levels.json'); } catch (_) { lv = null; }
+
+  if (!lv || !(lv.rows || []).length){
+    const p = document.createElement('p');
+    p.className = 'note';
+    p.textContent = 'No level file is published yet, so there is nothing to map.';
+    main.append(card('Level map', 'Levels', p, 'Pivot, Camarilla and Fibonacci levels.',
+                     'levels.json', 24));
+    return;
+  }
+
+  const rows = lv.rows;
+  const box = document.createElement('div');
+  box.className = 'lv';
+  box.innerHTML =
+    '<div class="lv-row">'
+    + '<input id="lvq" class="lv-input" type="search" placeholder="Search a symbol…" autocomplete="off">'
+    + '<button type="button" class="lv-btn" id="lvNear">Within 0.5% of a level</button>'
+    + '<span class="lv-dim" id="lvCount"></span>'
+    + '</div>'
+    + '<div class="lv-scroll"><table class="lv-tbl"><thead><tr>'
+    + '<th>Symbol</th><th>Close</th><th>Nearest above</th><th>Nearest below</th>'
+    + '<th>52-week range</th></tr></thead><tbody id="lvBody"></tbody></table></div>';
+
+  main.append(card('Every symbol, and the level either side of it', 'Levels', box,
+    'Pivot, Camarilla (H3/H4/L3/L4) and 52-week Fibonacci levels from the previous session\'s '
+    + 'range, for all ' + num(rows.length, 0) + ' symbols in the archive. The two middle columns name '
+    + 'the closest level above and below the last close, with the distance. These are prices other '
+    + 'people watch, not predictions - price has no obligation to respect any of them.',
+    'levels.json', 24));
+
+  let nearOnly = false;
+  const body = box.querySelector('#lvBody');
+  const countEl = box.querySelector('#lvCount');
+  const q = box.querySelector('#lvq');
+
+  function paint(){
+    const term = (q.value || '').trim().toUpperCase();
+    let list = rows;
+    if (term) list = list.filter(r => String(r.symbol).toUpperCase().includes(term));
+    if (nearOnly) list = list.filter(r =>
+      (r.up_pct != null && Math.abs(r.up_pct) <= 0.5) || (r.dn_pct != null && Math.abs(r.dn_pct) <= 0.5));
+    const shown = list.slice(0, LVM_PAGE);
+    body.innerHTML = shown.length ? shown.map(r => {
+      const upTxt = r.up_level
+        ? '<b>' + esc(r.up_level) + '</b> <span class="lv-pos-pct">' + lvPct(r.up_pct) + '</span>'
+        : '<span class="lv-dim">none</span>';
+      const dnTxt = r.dn_level
+        ? '<b>' + esc(r.dn_level) + '</b> <span class="lv-neg-pct">' + lvPct(r.dn_pct) + '</span>'
+        : '<span class="lv-dim">none</span>';
+      return '<tr><td><b>' + esc(r.symbol) + '</b></td><td>' + lvNum(r.close) + '</td>'
+        + '<td>' + upTxt + '</td><td>' + dnTxt + '</td>'
+        + '<td class="lv-dim">' + lvNum(r.lo52) + ' – ' + lvNum(r.hi52) + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="lv-dim">Nothing matches that.</td></tr>';
+    countEl.textContent = term || nearOnly
+      ? num(list.length, 0) + ' of ' + num(rows.length, 0)
+        + (list.length > LVM_PAGE ? ' · showing first ' + LVM_PAGE : '')
+      : num(rows.length, 0) + ' symbols';
+  }
+  q.addEventListener('input', paint);
+  box.querySelector('#lvNear').addEventListener('click', (e) => {
+    nearOnly = !nearOnly;
+    e.currentTarget.classList.toggle('active', nearOnly);
+    paint();
+  });
+  paint();
+
+  /* ---------------------------------------------------------------- 2. contagion */
+  let corr = null;
+  try { corr = await J('correlation.json'); } catch (_) { corr = null; }
+
+  if (corr && (corr.symbols || []).length && corr.matrix){
+    const syms = corr.symbols;
+    const byLevels = {};
+    rows.forEach(r => { byLevels[r.symbol] = r; });
+
+    let stocks = null;
+    try { stocks = await J('stocks.json'); } catch (_) { stocks = null; }
+    const stockMap = (stocks && stocks.stocks) || {};
+
+    const cbox = document.createElement('div');
+    cbox.className = 'lv';
+    cbox.innerHTML =
+      '<div class="lv-row"><span class="lv-lbl">If this moves, what moves with it</span>'
+      + '<select id="lvSym" class="lv-input">'
+      + syms.map((s, i) => '<option value="' + i + '"' + (i === 0 ? ' selected' : '') + '>'
+          + esc(s) + '</option>').join('')
+      + '</select><span class="lv-dim">correlation of daily returns, 1 year</span></div>'
+      + '<div class="lv-scroll"><table class="lv-tbl"><thead><tr><th>Symbol</th><th>Correlation</th>'
+      + '<th>Day change</th><th>Nearest support below</th></tr></thead>'
+      + '<tbody id="lvCorrBody"></tbody></table></div>';
+
+    main.append(card('Contagion: what moves with what', 'Levels', cbox,
+      'Daily-return correlation from the published matrix, highest first. Correlation is not '
+      + 'causation and it is not stable - two names that moved together for a year can separate '
+      + 'the week it matters, which is exactly when a contagion read is most tempting. The matrix '
+      + 'covers the ' + num(syms.length, 0) + ' most complete names; the full pair list lives in '
+      + 'correlation.json.', 'correlation.json', 30));
+
+    function paintCorr(){
+      const i = Number(cbox.querySelector('#lvSym').value) || 0;
+      const base = syms[i];
+      const line = corr.matrix[i] || [];
+      const ranked = line.map((v, j) => ({sym: syms[j], r: Number(v)}))
+        .filter(x => x.sym !== base && isFinite(x.r))
+        .sort((a, b) => b.r - a.r)
+        .slice(0, 10);
+      const tb = cbox.querySelector('#lvCorrBody');
+      tb.innerHTML = ranked.length ? ranked.map(x => {
+        const key = x.sym + '.NS';
+        const st = stockMap[key] || stockMap[x.sym] || null;
+        const chg = st && st.chg_pct != null ? Number(st.chg_pct) : null;
+        const lrow = byLevels[x.sym];
+        const sup = lrow && lrow.dn_level
+          ? '<b>' + esc(lrow.dn_level) + '</b> ' + lvPct(lrow.dn_pct)
+          : '<span class="lv-dim">—</span>';
+        return '<tr><td><b>' + esc(x.sym) + '</b></td>'
+          + '<td>' + x.r.toFixed(2) + '</td>'
+          + '<td class="' + (chg == null ? 'lv-dim' : (chg >= 0 ? 'lv-pos-pct' : 'lv-neg-pct')) + '">'
+          + (chg == null ? '—' : lvPct(chg)) + '</td>'
+          + '<td>' + sup + '</td></tr>';
+      }).join('') : '<tr><td colspan="4" class="lv-dim">No matrix row for that symbol.</td></tr>';
+    }
+    cbox.querySelector('#lvSym').addEventListener('change', paintCorr);
+    paintCorr();
+  }
+
+  /* ---------------------------------------------------------------- 3. inside the session */
+  let intra = null;
+  try { intra = await J('intraday_levels.json'); } catch (_) { intra = null; }
+
+  if (intra && (intra.rows || []).length){
+    const ibox = document.createElement('div');
+    ibox.className = 'lv';
+    ibox.innerHTML =
+      '<div class="lv-row"><span class="lv-lbl">Session ' + esc(intra.session) + '</span>'
+      + '<button type="button" class="lv-btn" id="lvEdge">At the edge of yesterday\'s range</button>'
+      + '<span class="lv-dim" id="lvICount"></span></div>'
+      + '<div class="lv-scroll"><table class="lv-tbl"><thead><tr>'
+      + '<th>Symbol</th><th>Last</th><th>Prev high</th><th>Prev low</th>'
+      + '<th>Opening range 15m</th><th>VWAP</th><th>Position in prev range</th>'
+      + '</tr></thead><tbody id="lvIBody"></tbody></table></div>';
+
+    main.append(card('Inside the session: yesterday\'s range and today\'s position', 'Levels', ibox,
+      'Built from the 1-minute archive for the last completed session (' + esc(intra.session)
+      + ', previous session ' + esc(intra.previous_session) + '): the previous day\'s actual high '
+      + 'and low, the first fifteen minutes, and the volume-weighted average price. The bar shows '
+      + 'where the last price sits between yesterday\'s low (0) and high (100); outside that band it '
+      + 'says below or above rather than clamping. Covers the ' + num(intra.rows.length, 0)
+      + ' symbols in the 1-minute archive, not the whole market.', 'intraday_levels.json', 30));
+
+    let edge = false;
+    function paintIntra(){
+      let list = intra.rows.slice();
+      if (edge) list = list.filter(r => r.pos_in_prev_range != null
+        && (r.pos_in_prev_range < 20 || r.pos_in_prev_range > 80));
+      const tb = ibox.querySelector('#lvIBody');
+      tb.innerHTML = list.length ? list.map(r =>
+        '<tr><td><b>' + esc(r.symbol) + '</b></td><td>' + lvNum(r.last) + '</td>'
+        + '<td>' + lvNum(r.prev_high) + '</td><td>' + lvNum(r.prev_low) + '</td>'
+        + '<td>' + (r.orb15_low != null ? lvNum(r.orb15_low) + ' – ' + lvNum(r.orb15_high) : '—') + '</td>'
+        + '<td>' + lvNum(r.vwap) + '</td>'
+        + '<td>' + lvBar(r.pos_in_prev_range) + '</td></tr>').join('')
+        : '<tr><td colspan="7" class="lv-dim">Nothing at the edge of its range.</td></tr>';
+      ibox.querySelector('#lvICount').textContent =
+        (edge ? num(list.length, 0) + ' at the edge' : num(list.length, 0) + ' symbols');
+    }
+    ibox.querySelector('#lvEdge').addEventListener('click', (e) => {
+      edge = !edge;
+      e.currentTarget.classList.toggle('active', edge);
+      paintIntra();
+    });
+    paintIntra();
+  }
+}
+
 async function route(){
   try { await glossary(); } catch (_) {}   // so ? markers resolve on the first paint
   // a route may carry a query - #/compare?symbols=A,B - so the id is everything before the ?
@@ -13301,6 +13524,7 @@ async function route(){
       await renderOverview(main);
     }
     else if (id === 'fno') await renderFno(main);
+    else if (id === 'levelmap') await renderLevelMap(main);
     else if (id === 'folab') await renderFoLab(main);
     else if (id === 'deals') { await renderMoneyFlow(main); await renderBasis(main); await renderDeals(main); }
     else if (id === 'forecast') await renderForecast(main);

@@ -34,7 +34,9 @@ alternatives already failed in production. Please do not undo them.
 2. **No external requests from the page** except to files in `docs/`. No CDN fonts, no
    chart libraries. Charts are hand-drawn inline SVG.
 3. **Generated files are off-limits to hand editing**: `docs/stock/*.html` and
-   `docs/sitemap.xml` (from `build_seo_pages.py`), `docs/arthasaar_fo_dashboard_data.json`
+   `docs/sitemap.xml` (from `build_seo_pages.py`), `docs/levels.json` and
+   `docs/intraday_levels.json` (from `build_scan.py` and `build_intraday_levels.py`),
+   `docs/arthasaar_fo_dashboard_data.json`
    (copied from `data/` by `publish_fo_lab.py` — the site is served from `docs/` only, so a
    file left in `data/` is invisible to the page), `docs/data.json`, `stocks.json`,
    `universe.json`, `screener.json`, `crypto.json`, `global.json`, `indices.json`,

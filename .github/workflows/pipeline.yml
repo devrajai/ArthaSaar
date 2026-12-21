@@ -343,6 +343,12 @@ jobs:
       - name: "7g5. Breadth, gaps and support/resistance"
         run: python scripts/build_scan.py || true
 
+      - name: "7g2. Session levels from the 1-minute archive"
+        # Yesterday's high and low, the first fifteen minutes and VWAP - the levels that only
+        # exist inside a session, which the pivot table cannot show. Reads data/intraday/, so it
+        # prints and exits 0 when there is no session archived yet.
+        run: python scripts/build_intraday_levels.py || true
+
       - name: "7g4. Correlation matrix"
         run: python scripts/build_correlation.py || true
 

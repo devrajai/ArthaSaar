@@ -404,6 +404,36 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 .fo-pos{color:var(--up);font-weight:600}
 .fo-neg{color:var(--down);font-weight:600}
 @media (max-width:640px){.fo-val{font-size:20px}.fo-hm td{padding:7px 3px}}
+/* ---- Level map ----
+   Plain properties only (rule 1). The position bar is a div width, not a canvas, so it
+   costs nothing and prints. */
+.lv{display:flex;flex-direction:column;gap:10px}
+.lv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lv-lbl{font:600 10px/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--dimmer)}
+.lv-dim{font-size:11.5px;color:var(--dimmer)}
+.lv-input{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:7px 11px;font:400 13px/1.2 var(--sans);font-family:inherit;min-width:190px}
+.lv-input:focus{outline:none;border-color:var(--accent)}
+.lv-btn{background:var(--card2);color:var(--ink);border:1px solid var(--line);padding:6px 11px;
+  border-radius:8px;font-size:11.5px;cursor:pointer;font-family:inherit}
+.lv-btn:hover{border-color:var(--line2)}
+.lv-btn.active{background:var(--accent);color:#08243d;border-color:var(--accent);font-weight:700}
+.lv-scroll{overflow-x:auto;max-height:520px;overflow-y:auto}
+.lv-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.lv-tbl th,.lv-tbl td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.lv-tbl th{color:var(--dimmer);font:600 9px/1.2 var(--mono);letter-spacing:.07em;
+  text-transform:uppercase;position:sticky;top:0;background:var(--card2);z-index:1}
+.lv-tbl tbody tr:hover{background:rgba(255,255,255,.03)}
+.lv-pos-pct{color:var(--up)}
+.lv-neg-pct{color:var(--down)}
+.lv-barwrap{display:flex;align-items:center;gap:7px;min-width:150px}
+.lv-bar{position:relative;flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.lv-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;display:block}
+.lv-bar.lv-low i{background:var(--down)}
+.lv-bar.lv-high i{background:var(--up)}
+.lv-bar.lv-mid i{background:var(--accent)}
+.lv-pos{font:600 10.5px/1 var(--mono);color:var(--dim);min-width:38px;text-align:right}
+@media (max-width:640px){.lv-input{min-width:140px}.lv-tbl{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -434,7 +464,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.js?v=20261221b"></script>
+<script src="app.js?v=20261221c"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

@@ -21,7 +21,11 @@ OUT_GAPS = "docs/gaps.json"
 OUT_LEVELS = "docs/levels.json"
 GAP_LOOKBACK = 120          # sessions to look back over for gaps
 FILL_WINDOW = 10            # sessions a gap has to close within to count as filled
-LEVEL_SYMBOLS = 300         # keep the file small; the deepened names
+# 0 means every symbol the archive can compute a level for. It used to be 300 "to keep the
+# file small", which left 1,952 of 2,252 stocks without a levels row - the page looked complete
+# and was not. The file is fetched only when the Levels or Level map route opens, never on
+# first paint, so the size costs nothing until someone asks for it.
+LEVEL_SYMBOLS = 0
 
 
 def _now():
@@ -152,6 +156,56 @@ def gaps():
 
 
 # ---------------------------------------------------------------- 3. levels
+def _level_row(sym, g):
+    """One stock's pivot, Camarilla, Fibonacci and nearest-level rows. None if too short."""
+    sortcol = "date" if "date" in g.columns else ("ts" if "ts" in g.columns else None)
+    if sortcol:
+        g = g.sort_values(sortcol)
+    if len(g) < 30:
+        return None
+    last, prev = g.iloc[-1], g.iloc[-2]
+    c = float(last["close"])
+    ph, pl, pc = float(prev["high"]), float(prev["low"]), float(prev["close"])
+    pivot = (ph + pl + pc) / 3.0
+    rng = ph - pl
+    # classic pivot
+    r1, s1 = 2 * pivot - pl, 2 * pivot - ph
+    r2, s2 = pivot + rng, pivot - rng
+    # Camarilla
+    cam = {"h3": pc + rng * 1.1 / 4, "h4": pc + rng * 1.1 / 2,
+           "l3": pc - rng * 1.1 / 4, "l4": pc - rng * 1.1 / 2}
+    # Fibonacci retracement of the 52-week range
+    win = g.tail(252)
+    hi, lo = float(win["high"].max()), float(win["low"].min())
+    fib = {k: round(hi - (hi - lo) * f, 2) for k, f in
+           (("23.6", 0.236), ("38.2", 0.382), ("50", 0.5), ("61.8", 0.618))}
+    # The nearest level in each direction. A table of nine numbers per stock is a reference;
+    # "the nearest thing above you is R1 at +0.4%" is the answer to the question someone
+    # actually has. Both directions are kept so a stock above every level still reports the
+    # one below it rather than nothing.
+    # 52H and 52L are deliberately NOT candidates for "nearest": a stock 270% below its
+    # 52-week high is not near a level, it is far from one, and naming the high as the nearest
+    # thing above says nothing useful. The 52-week range is shown as its own column instead.
+    lv = {"P": pivot, "R1": r1, "R2": r2, "S1": s1, "S2": s2,
+          "H3": cam["h3"], "H4": cam["h4"], "L3": cam["l3"], "L4": cam["l4"]}
+    above = [(k, v) for k, v in lv.items() if v > c]
+    below = [(k, v) for k, v in lv.items() if v <= c]
+    up = min(above, key=lambda kv: kv[1]) if above else None
+    dn = max(below, key=lambda kv: kv[1]) if below else None
+    return {
+        "symbol": sym, "close": round(c, 2),
+        "pivot": round(pivot, 2), "r1": round(r1, 2), "r2": round(r2, 2),
+        "s1": round(s1, 2), "s2": round(s2, 2),
+        "cam_h3": round(cam["h3"], 2), "cam_h4": round(cam["h4"], 2),
+        "cam_l3": round(cam["l3"], 2), "cam_l4": round(cam["l4"], 2),
+        "fib": fib, "hi52": round(hi, 2), "lo52": round(lo, 2),
+        "up_level": up[0] if up else None,
+        "up_pct": round((up[1] - c) / c * 100.0, 2) if up and c else None,
+        "dn_level": dn[0] if dn else None,
+        "dn_pct": round((dn[1] - c) / c * 100.0, 2) if dn and c else None,
+    }
+
+
 def levels():
     out = {"updated": _now(), "rows": [], "count": 0, "note": ""}
     try:
@@ -161,59 +215,64 @@ def levels():
     except Exception as e:
         out["note"] = "Candle reader unavailable (%s)." % type(e).__name__
         return out
-    src = pick_candles()
-    if not src:
-        out["note"] = "No candle archive yet, so levels cannot be computed."
-        return out
-    try:
-        df = read_candles(src, 260)
-    except Exception as e:
-        out["note"] = "Could not read the archive (%s)." % type(e).__name__
-        return out
 
-    sortcol = "date" if "date" in df.columns else "ts"
     rows = []
-    for sym, g in df.groupby("symbol", sort=False):
-        g = g.sort_values(sortcol)
-        if len(g) < 30:
-            continue
-        last = g.iloc[-1]
-        h, l, c = float(last["high"]), float(last["low"]), float(last["close"])
-        prev = g.iloc[-2]
-        ph, pl, pc = float(prev["high"]), float(prev["low"]), float(prev["close"])
-        pivot = (ph + pl + pc) / 3.0
-        rng = ph - pl
-        # classic pivot
-        r1, s1 = 2 * pivot - pl, 2 * pivot - ph
-        r2, s2 = pivot + rng, pivot - rng
-        # Camarilla
-        cam = {
-            "h3": pc + rng * 1.1 / 4, "h4": pc + rng * 1.1 / 2,
-            "l3": pc - rng * 1.1 / 4, "l4": pc - rng * 1.1 / 2,
-        }
-        # Fibonacci retracement of the 52-week range
-        win = g.tail(252)
-        hi, lo = float(win["high"].max()), float(win["low"].min())
-        fib = {k: round(hi - (hi - lo) * f, 2) for k, f in
-               (("23.6", 0.236), ("38.2", 0.382), ("50", 0.5), ("61.8", 0.618))}
-        rows.append({
-            "symbol": sym, "close": round(c, 2),
-            "pivot": round(pivot, 2), "r1": round(r1, 2), "r2": round(r2, 2),
-            "s1": round(s1, 2), "s2": round(s2, 2),
-            "cam_h3": round(cam["h3"], 2), "cam_h4": round(cam["h4"], 2),
-            "cam_l3": round(cam["l3"], 2), "cam_l4": round(cam["l4"], 2),
-            "fib": fib, "hi52": round(hi, 2), "lo52": round(lo, 2),
-        })
+    src = pick_candles()
+    df = None
+    if src:
+        try:
+            df = read_candles(src, 260)
+        except Exception as e:
+            out["note"] = "Could not read the archive (%s)." % type(e).__name__
+            df = None
+
+    if df is not None and len(df):
+        for sym, g in df.groupby("symbol", sort=False):
+            r = _level_row(sym, g)
+            if r:
+                rows.append(r)
+    else:
+        # NO CANDLE ARCHIVE ON THIS CHECKOUT. data/candles/ is git-ignored, so a fresh CI run
+        # has nothing for pick_candles() to return and every level here used to be skipped -
+        # the file kept its 300 rows from whenever it was last built on a machine that had the
+        # archive, and the pipeline rewrote it empty every night. data/stock_history IS
+        # committed, one parquet per symbol, so it is always there.
+        #
+        # One file at a time, trimmed to its last 260 rows. Concatenating the folder first is
+        # 6.4 million rows and ran the runner out of memory.
+        import glob
+
+        import pandas as pd
+
+        files = sorted(glob.glob("data/stock_history/*.parquet"))
+        if not files:
+            out["note"] = "No candle archive and no data/stock_history, so levels cannot be computed."
+            return out
+        for path in files:
+            sym = os.path.basename(path).replace("_NS.parquet", "").replace(".parquet", "")
+            try:
+                g = pd.read_parquet(path).tail(260)
+            except Exception:
+                continue
+            if not {"high", "low", "close"}.issubset(g.columns):
+                continue
+            r = _level_row(sym, g)
+            if r:
+                rows.append(r)
+
     rows.sort(key=lambda r: r["symbol"])
-    out["rows"] = rows[:LEVEL_SYMBOLS]
+    out["rows"] = rows[:LEVEL_SYMBOLS] if LEVEL_SYMBOLS else rows
     out["count"] = len(out["rows"])
     if not out["count"]:
         out["note"] = "No stock had the 30 sessions needed to compute levels."
     else:
         out["note"] = ("Pivot, Camarilla and 52-week Fibonacci levels from the previous "
-                       "session's range. These are arithmetic reference points that many "
-                       "traders watch, not predictions - price has no obligation to respect "
-                       "any of them.")
+                       "session's range, for every symbol in the archive with enough "
+                       "history (stocks and ETFs). up_level and "
+                       "dn_level name the nearest level above and below the last close, with "
+                       "the distance as a percentage. These are arithmetic reference points "
+                       "that many traders watch, not predictions - price has no obligation to "
+                       "respect any of them.")
     return out
 
 
@@ -227,6 +286,15 @@ def main():
         except Exception as e:
             data = {"updated": _now(), "count": 0,
                     "note": "Failed: %s: %s" % (type(e).__name__, str(e)[:120])}
+        # KEEP THE LAST GOOD FILE. On a fresh CI checkout the candle archive is absent, so
+        # gaps and levels compute zero rows - and this used to write that zero over a good
+        # file, blanking two pages whose data was still correct. An empty result is a
+        # statement about this run, not about the data, so it must not overwrite.
+        old = load(path) or {}
+        if not data.get("count") and old.get("count"):
+            print("%-8s -> %s  (kept the existing %s rows; this run produced none)"
+                  % (label, path, old.get("count")))
+            continue
         json.dump(data, open(path, "w"), ensure_ascii=False)
         print("%-8s -> %s  (%s)" % (label, path, data.get("note", "")[:60]))
     return 0

@@ -1883,8 +1883,34 @@ async function renderBreadth(main){
 
 async function renderSectors(main){
   const s = await J('sectors.json');
-  const rows = s.sectors.map(x => ({name: x.name, stocks: x.count, advances: x.advances,
-    declines: x.declines, avg_chg: x.avg_chg, best: x.best, worst: x.worst}));
+
+  // THE CONTAGION READ, INSIDE THE SECTOR ROW IT DESCRIBES.
+  // It used to be a separate page hanging off the top of the drawer, which meant two lists of
+  // the same 29 sectors that could disagree on screen and had to be read side by side by hand.
+  // The names match exactly - all 29 - so the columns simply join. A sector is one row: how
+  // many moved, how far, and whether they moved together.
+  let con = {};
+  let conMeta = null;
+  try {
+    const c = await J('contagion.json');
+    (c.sectors || []).forEach(x => { con[x.sector] = x; });
+    conMeta = { as_of: c.sectors_as_of, delivery: c.delivery_date,
+                alerts: c.contagion_count, selloffs: c.selloff_count };
+  } catch (_) { /* no contagion file: the sector table still works, without those columns */ }
+
+  const label = st => ({ broad_selloff: 'Sell-off', broad_rally: 'Rally',
+                         contagion_alert: 'Contagion', overreaction: 'Overreaction',
+                         mixed: 'Mixed' })[st] || (st ? String(st).replace(/_/g, ' ') : '—');
+  const tone = st => st === 'broad_selloff' ? 'var(--down)'
+    : (st === 'broad_rally' ? 'var(--up)' : (st === 'contagion_alert' ? '#f0a13c' : 'var(--dim)'));
+
+  const rows = s.sectors.map(x => {
+    const c = con[x.name] || {};
+    return { name: x.name, stocks: x.count, advances: x.advances,
+             declines: x.declines, avg_chg: x.avg_chg, best: x.best, worst: x.worst,
+             status: c.status, severity: c.severity,
+             gap: c.outlier_gap_pts, red: c.red_pct, bets: c.eff_indep_bets };
+  });
 
   // The heat map was missing from this page entirely - the numbers were in a table and the
   // shape of the market was not visible at a glance. Built from the same rows, sorted by move.
@@ -1892,10 +1918,26 @@ async function renderSectors(main){
                    .map(r => ({name: r.name, chg_pct: r.avg_chg}));
   main.append(card('Sector heat map', hm.length + ' sectors', heatMap(hm),
     'Colour is the size of the average move across each sector. Deeper colour, bigger move.'));
-  main.append(card('Sectors', s.count + ' sectors',
-    makeTable(rows, [{k:'name',label:'Sector'},{k:'advances',label:'Adv',r:1},{k:'declines',label:'Dec',r:1},
-      {k:'avg_chg',label:'Avg change',r:1,html:v=>pct(v)},{k:'best',label:'Best'},{k:'worst',label:'Worst'}], {limit:40}),
-    'sectors.json · every sector, unweighted average.'));
+  const cols = [{k:'name',label:'Sector'},{k:'advances',label:'Adv',r:1},{k:'declines',label:'Dec',r:1},
+    {k:'avg_chg',label:'Avg change',r:1,html:v=>pct(v)}];
+  if (conMeta){
+    cols.push({k:'status',label:'Contagion',r:1,
+      html:(v)=>'<span style="color:' + tone(v) + ';font-weight:600">' + esc(label(v)) + '</span>'});
+    cols.push({k:'gap',label:'Outlier gap',r:1,html:v=>v==null?'—':fmt(v,1)+' pp'});
+    cols.push({k:'bets',label:'Indep. bets',r:1,html:v=>v==null?'—':fmt(v,1)});
+  }
+  cols.push({k:'best',label:'Best'},{k:'worst',label:'Worst'});
+  main.append(card('Sectors · with the contagion read', s.count + ' sectors',
+    makeTable(rows, cols, {limit:40}),
+    (conMeta
+      ? 'One row per sector, both datasets joined on the sector name. Adv/Dec and the average '
+        + 'change come from sectors.json (' + esc(conMeta.as_of || '-') + '); the Contagion column, '
+        + 'the outlier gap and the independent-bet count come from contagion.json. A sector is '
+        + 'flagged when 70% or more of its stocks move together - the independent-bet count is how '
+        + 'many genuinely separate bets the sector really holds once that correlation is counted. '
+        + (conMeta.selloffs ? conMeta.selloffs + ' sector(s) are in a broad sell-off today. ' : '')
+        + 'Moving together is a description of today, not a forecast.'
+      : 'sectors.json · every sector, unweighted average.')));
   const big = s.sectors.slice().sort((a,b)=>b.count-a.count)[0];
   const cons = big.constituents || big.stocks || [];
   if (cons.length){
@@ -13610,7 +13652,13 @@ async function renderCompounder(main){
 async function route(){
   try { await glossary(); } catch (_) {}   // so ? markers resolve on the first paint
   // a route may carry a query - #/compare?symbols=A,B - so the id is everything before the ?
-  const id = ((location.hash.replace('#/','') || 'overview').split('?')[0] || 'overview');
+  // THE FIRST PATH SEGMENT IS THE ROUTE, not the whole path. This read the entire hash, so
+  // '#/stock/TCS' produced the id 'stock/TCS', matched no branch, and fell through to the
+  // default renderer - which is why the shareable stock link showed a card headed
+  // "stock/TCS" with nothing in it. The branch below has always parsed the symbol out of
+  // location.hash.split('/')[2]; it simply could never be reached.
+  const path = (location.hash.replace('#/', '') || 'overview').split('?')[0] || 'overview';
+  const id = path.split('/')[0] || 'overview';
   const main = $('#main');
   main.innerHTML = '<p class="loading">Loading ' + esc(id) + '…</p>';
   main.innerHTML = '';
@@ -14806,6 +14854,48 @@ async function openStock(sym){
       out += '<h5>Five-quarter trend</h5><div id="qtrSlot"></div>';
     }
   }
+
+  // ---- the compounder screen's read on this company ----
+  // Same file the "Hidden Compounders" page was built from, shown where it belongs: on the
+  // company it is about. It pairs the quarterly revenue and profit with the price structure and
+  // the delivery percentage, which is the part fundamentals.json does not carry.
+  try {
+    const mc = await J('multibagger_cards.json');
+    const key = String(sym).replace(/\.NS$/, '');
+    const cr = (mc.cards || []).find(x => x.symbol === key);
+    if (cr){
+      const q = Array.isArray(cr.quarters) ? cr.quarters : [];
+      out += '<h5>Hidden-compounder read</h5>' + rowKV([
+        ['Score', cr.sort_score == null ? '-' : fmt(cr.sort_score, 1)],
+        ['Accumulation', esc(cr.ad_state || '-')],
+        ['Delivery %', cr.delivery_pct == null ? '-' : fmt(cr.delivery_pct, 1) + '%'],
+        ['Turnover', cr.turnover_cr == null ? '-' : '\u20b9' + fmt(cr.turnover_cr, 1) + ' cr'],
+        ['From 52w high', cr.from_52w_high == null ? '-' : fmt(cr.from_52w_high, 1) + '%'],
+        ['20-session move', cr.chg_20d == null ? '-' : fmt(cr.chg_20d, 1) + '%'],
+        ['RSI', cr.rsi == null ? '-' : fmt(cr.rsi, 1)],
+        ['Trend', esc(cr.trend || '-')]
+      ]);
+      if (q.length > 1){
+        const maxV = Math.max.apply(null, q.map(x => Math.max(x.rev || 0, x.pat || 0))) || 1;
+        out += '<h5>Revenue and profit, last ' + q.length + ' quarters</h5>'
+          + '<div style="display:flex;gap:6px;align-items:flex-end;height:76px;margin:4px 0 2px">'
+          + q.map(x => '<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px" '
+              + 'title="' + esc(x.p) + ' · rev \u20b9' + fmt(x.rev, 1) + ' cr · PAT \u20b9' + fmt(x.pat, 1) + ' cr">'
+              + '<div style="height:' + Math.max(2, (x.rev || 0) / maxV * 52).toFixed(0) + 'px;background:rgba(110,168,254,.55);border-radius:2px"></div>'
+              + '<div style="height:' + Math.max(2, (x.pat || 0) / maxV * 52).toFixed(0) + 'px;background:#4ec9a0;border-radius:2px"></div>'
+              + '</div>').join('')
+          + '</div>'
+          + '<p class="sub" style="margin:2px 0 0">Blue is revenue, green is profit, to the same scale. '
+          + 'Oldest on the left.</p>';
+      }
+      if (cr.stale_fundamentals){
+        out += '<p class="sub" style="margin-top:6px"><b>Stale:</b> the newest period in this card is '
+          + esc(cr.latest_period || '-') + ', so read the growth as history.</p>';
+      }
+      out += '<p class="sub" style="margin-top:6px">From the compounder screen - a study of '
+        + 'quarterly growth, price structure and delivery, not a reason to buy anything.</p>';
+    }
+  } catch (_) { /* no card for this symbol is the normal case - 18 of 168 */ }
 
   body.innerHTML = out;
   const slot = body.querySelector('#chartSlot');

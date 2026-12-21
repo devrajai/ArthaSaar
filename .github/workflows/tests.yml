@@ -39,6 +39,12 @@ jobs:
       - name: Mutual fund maths (stub NAV history, no network)
         run: python scripts/test_mf.py
 
+      # The null test in the backtest harness is a measurement, and a measurement that drifts
+      # silently is worse than none. This runs it on random walks, where no rule can have an
+      # edge, and fails if the null share is not about 0.50.
+      - name: Backtest null calibration
+        run: python scripts/rule_backtest.py --self-test
+
       - name: Every script compiles
         run: python -m compileall -q scripts
 

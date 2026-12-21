@@ -70,10 +70,11 @@ def main() -> int:
     m = re.search(r"<!-- build: ([0-9a-f]{7})", html)
     live = m.group(1) if m else None
     if args.commit:
-        ok = live == args.commit
-        print(f"  {'ok  ' if ok else 'FAIL'}  build stamp            live {live or 'none'} vs {args.commit}")
+        expected = args.commit.strip()[:7]
+        ok = live == expected
+        print(f"  {'ok  ' if ok else 'FAIL'}  build stamp            live {live or 'none'} vs {expected}")
         if not ok:
-            failures.append(f"site serves build {live or 'none'}, expected {args.commit}")
+            failures.append(f"site serves build {live or 'none'}, expected {expected}")
     else:
         print(f"  info  build stamp            live {live or 'none'}")
 

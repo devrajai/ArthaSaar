@@ -15,6 +15,7 @@ permissions:
 jobs:
   send:
     runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'   # a data commit is not a code change
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4

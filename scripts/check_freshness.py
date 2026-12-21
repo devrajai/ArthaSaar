@@ -29,6 +29,17 @@ import json
 import sys
 from pathlib import Path
 
+# THESE THREE ARE GIT-IGNORED BY DESIGN, so they can never exist on a fresh CI checkout. The
+# watchdog used to treat that as fatal and went red on every single run - which is worse than no
+# watchdog, because a check that is always red cannot tell you when something actually breaks.
+# They are watched when present, and their absence is expected rather than an alarm; the
+# per-symbol archive below is the one that has to be current.
+OPTIONAL_ARCHIVES = {
+    "data/candles/daily.parquet",
+    "data/candles/daily_adj.parquet",
+    "data/candles/cm_daily.parquet",
+}
+
 ARCHIVES = [
     "data/candles/daily.parquet",
     "data/candles/daily_adj.parquet",
@@ -131,8 +142,13 @@ def main() -> int:
             stale.append(row)
         report["archives"].append(row)
 
-    report["stale"] = bool(stale)
+    # THE VERDICT IS ABOUT THE ARCHIVES THAT MUST BE THERE. A git-ignored file being absent is not
+    # staleness, and treating it as such is what kept this check red every single run.
+    required_stale = [r for r in stale if r.get("path") not in OPTIONAL_ARCHIVES]
+    report["stale"] = bool(required_stale)
     report["worst_lag_days"] = worst
+    report["optional_absent"] = sorted(r["path"] for r in stale
+                                       if r.get("path") in OPTIONAL_ARCHIVES and not r["newest"])
 
     # Written even when healthy, so the site can show it and a reader can see the date the prices
     # actually reach - not the date the file was written.
@@ -150,8 +166,8 @@ def main() -> int:
             else:
                 print(f"  MISS   {r['path']:<34} {r['note']}")
 
-    if stale:
-        missing = [r for r in stale if not r["newest"]]
+    if required_stale:
+        missing = [r for r in required_stale if not r["newest"]]
         if missing:
             print(f"\nFATAL: {len(missing)} archive(s) could not be read at all, so freshness "
                   f"cannot be established.")

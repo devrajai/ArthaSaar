@@ -51,6 +51,49 @@ def compact(dates, closes, daily_days=DAILY_DAYS):
     return out
 
 
+def _split_actions():
+    """{SYMBOL: [(ex_date, factor), ...]} from the corporate-actions file.
+
+    WHY THE CHART SERIES ARE ADJUSTED. The archive these are built from is RAW. EICHERMOT starts at
+    Rs 20,103 in 2019 and ends at Rs 8,411 because of a split, so its ten-year "path" reads as a
+    collapse. 59 of 250 stocks show a split-sized single step. Anything that reads a return off
+    this file - the screener, the pattern tests, the compounder screen - inherits the error, so it
+    is corrected here, once, at the point the series is written.
+    """
+    import csv
+    from datetime import datetime as _dt
+
+    path = Path("data/corporate_actions/splits_bonuses.csv")
+    out = {}
+    if not path.exists():
+        return out
+    try:
+        for r in csv.DictReader(path.open(encoding="utf-8")):
+            sym = (r.get("symbol") or "").strip().upper()
+            try:
+                f = float(r.get("factor") or "")
+                d = _dt.fromisoformat(str(r.get("ex_date"))[:10])
+            except Exception:
+                continue
+            if sym and 0 < f < 1.5:
+                out.setdefault(sym, []).append((d, f))
+    except Exception:
+        return {}
+    return out
+
+
+def _apply_splits(dates, closes, acts):
+    """Multiply every point before an ex-date by that action's factor, cumulatively."""
+    if not acts:
+        return closes
+    import numpy as np
+
+    out = closes.copy()
+    for ex_date, factor in acts:
+        out[dates < np.datetime64(ex_date)] *= factor
+    return out
+
+
 def read_parquet_series(p: Path):
     import pandas as pd
     d = pd.read_parquet(p)
@@ -136,18 +179,37 @@ def main() -> int:
             except Exception:
                 continue
         cand.sort(key=lambda x: -x[0])
+        acts_all = _split_actions()
+        suspect = 0
         for _, f, dt, cl in cand[: args.max_stocks]:
+            cl = _apply_splits(dt, cl, acts_all.get(f.stem.replace("_NS", "").upper()) or [])
             ser = compact(dt, cl)
             if not ser:
                 continue
-            stocks.append({"symbol": f.stem.replace("_NS", ""), "points": len(ser),
-                           "last": ser[-1][1], "from": ser[0][0], "to": ser[-1][0],
-                           "series": ser})
+            # A STEP THIS BIG IS NOT A MARKET MOVE. It is a split, a bonus or a demerger whose
+            # record is missing from data/corporate_actions/splits_bonuses.csv, so the adjustment
+            # above could not be applied - EICHERMOT is one, its 1:10 split is not in that file.
+            # The series is published with a flag rather than dropped (the chart is still the only
+            # one we have) or silently drawn as a collapse that never happened.
+            worst = 0.0
+            for i in range(1, len(ser)):
+                if ser[i - 1][1]:
+                    worst = min(worst, ser[i][1] / ser[i - 1][1] - 1)
+            row = {"symbol": f.stem.replace("_NS", ""), "points": len(ser),
+                   "last": ser[-1][1], "from": ser[0][0], "to": ser[-1][0], "series": ser}
+            if worst < -0.5:
+                row["unadjusted_step"] = round(worst * 100, 1)
+                suspect += 1
+            stocks.append(row)
 
     # Mutual funds are built by build_charts_mf.py into their own file. Trying to hold 4.77 million
     # NAV rows alongside the stocks, ETFs and macro series exhausted a 1.6 GB sandbox every time, and
     # a 5 MB chart file that loads on demand is better than one that never gets written at all.
     mfs = []
+
+    if suspect:
+        print("  %d series carry an unexplained step over 50%% - a split or demerger missing from "
+              "the corporate-actions file; they are flagged, not adjusted" % suspect)
 
     payload = {
         "indices": groups["indices"],

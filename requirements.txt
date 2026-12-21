@@ -11,3 +11,8 @@ google-auth>=2.20
 # One-pass queries over the candle archive (series backfill, breadth). Optional in code,
 # but without it the series backfill falls back to pandas and runs much slower.
 duckdb>=1.0
+
+# Imported by build_astro_predictions.py (the Excel write) and panchak.py. Both failed
+# silently under the pipeline's `|| true` until the import was checked.
+openpyxl>=3.1
+ephem>=4.1

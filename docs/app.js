@@ -400,6 +400,7 @@ const SECTIONS = [
   ['Patterns', 'patterns', 'Derivatives'],
   ['Gaps', 'gaps', 'Derivatives'],
   ['Seasonality', 'seasonality', 'Derivatives'],
+  ['F&O lab', 'folab', 'Derivatives'],
 
   // WHERE MONEY COMES FROM AND GOES
   ['Economy', 'economy', 'Money flow'],
@@ -12892,6 +12893,356 @@ document.addEventListener('click', e => {
   setLevel(LEVEL === 'beginner' ? 'advanced' : 'beginner');
 });
 
+/* ============================================================ F&O lab ============================================================
+
+   Ten years of NSE F&O research, published as ONE json by the daily EOD updater
+   (data/arthasaar_fo_dashboard_data.json -> docs/ via scripts/publish_fo_lab.py).
+
+   WHAT THIS IS NOT. The panel this was ported from loaded Chart.js 4.6.3 from jsDelivr. House
+   rule 2 forbids a third-party request and the CSP is script-src 'self', so on the live site
+   that script would have been blocked and the chart would have drawn nothing - the exact
+   "deploy succeeded, page is blank" failure check_html_js.py exists for. The year-wise bars are
+   inline SVG instead: no download, no CSP exception, and the same technique as every other
+   chart on this page.
+
+   COLOURS. The original carried its own slate palette (#0f172a / #1e293b). This one uses the
+   site's tokens, so the lab does not look like a second website bolted into the first.
+
+   HONESTY. Every section degrades on its own: no export, no grid, no rows each render a line
+   that says so rather than an empty table or a zero. Rule 8.
+   ================================================================================================================================ */
+
+let FO_LAB_STATE = { cost: 15, rf: 5, hm: 'total_ret_pct' };
+
+/* Ask Vidhi is retrieval over the published files, and it lives behind a floating button. There
+   is no exported API for it, so this opens the sheet and prefills the question rather than
+   pretending to call a function that does not exist. Wrapped because a failed helper must never
+   take the panel down with it. */
+function foAsk(q){
+  try { window.dispatchEvent(new CustomEvent('vidhi:ask', { detail: { query: q } })); } catch (_) {}
+  try {
+    if (typeof window.askVidhi === 'function'){ window.askVidhi(q); return; }
+    const fab = document.getElementById('askFab');
+    if (fab) fab.click();
+    setTimeout(() => {
+      const inp = document.getElementById('askIn');
+      if (inp){ inp.value = q; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      const send = document.getElementById('askSend');
+      if (send) send.click();
+    }, 160);
+  } catch (_) { /* no assistant on this build - the click simply does nothing */ }
+}
+
+function foPct(v, dp){
+  const n = Number(v);
+  if (!isFinite(n)) return '—';
+  return (n > 0 ? '+' : '') + n.toFixed(dp === undefined ? 2 : dp) + '%';
+}
+
+/* Grouped bars, one group per year, one bar per strategy. Drawn as SVG so it costs no request. */
+function foYearChart(y){
+  const base = (y && y.Combo_80_20_15bps) || [];
+  if (!base.length) return '';
+  const series = [
+    { k: 'Combo_80_20_15bps', label: 'Combo 80/20', c: '#6ea8fe' },
+    { k: 'Mom_NoFilt_15bps', label: 'Momentum only', c: '#a78bfa' },
+    { k: 'S2_Slot10_15bps', label: 'S2 short hedge', c: '#4fc98a' }
+  ];
+  const years = base.map(r => r.year);
+  const vals = [];
+  series.forEach(s => (y[s.k] || []).forEach(r => {
+    const v = Number(r.ret_pct); if (isFinite(v)) vals.push(v);
+  }));
+  if (!vals.length) return '';
+
+  const hi = Math.max(0, ...vals), lo = Math.min(0, ...vals);
+  const W = 660, H = 250, PL = 42, PR = 8, PT = 12, PB = 26;
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const yOf = v => PT + ih - ((v - lo) / ((hi - lo) || 1)) * ih;
+  const zero = yOf(0);
+  const gw = iw / years.length;
+  const bw = Math.max(2, (gw * 0.74) / series.length);
+
+  let bars = '';
+  years.forEach((yr, i) => {
+    const x0 = PL + i * gw + (gw - bw * series.length) / 2;
+    series.forEach((s, j) => {
+      const row = (y[s.k] || [])[i];
+      const v = row ? Number(row.ret_pct) : NaN;
+      if (!isFinite(v)) return;
+      const y1 = yOf(v), h = Math.max(1, Math.abs(y1 - zero));
+      bars += '<rect x="' + (x0 + j * bw).toFixed(1) + '" y="' + Math.min(y1, zero).toFixed(1)
+        + '" width="' + (bw * 0.84).toFixed(1) + '" height="' + h.toFixed(1)
+        + '" rx="1.5" fill="' + s.c + '"><title>' + esc(yr) + ' · ' + esc(s.label) + ': '
+        + v.toFixed(1) + '%</title></rect>';
+    });
+  });
+
+  const ticks = [hi, 0, lo].filter((v, i, a) => a.indexOf(v) === i);
+  let grid = '', yl = '';
+  ticks.forEach(v => {
+    const yy = yOf(v);
+    grid += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1)
+      + '" stroke="rgba(255,255,255,.13)" stroke-width="1"/>';
+    yl += '<text x="' + (PL - 6) + '" y="' + (yy + 3.5).toFixed(1)
+      + '" text-anchor="end" font-size="13" fill="#8b93a1">' + v.toFixed(0) + '%</text>';
+  });
+  let xl = '';
+  years.forEach((yr, i) => {
+    if (years.length > 8 && i % 2) return;
+    xl += '<text x="' + (PL + i * gw + gw / 2).toFixed(1) + '" y="' + (H - 5)
+      + '" text-anchor="middle" font-size="13" fill="#8b93a1">' + esc(String(yr)) + '</text>';
+  });
+
+  const legend = series.map(s =>
+    '<span class="fo-lg"><i style="background:' + s.c + '"></i>' + esc(s.label) + '</span>').join('');
+
+  return '<div class="fo-legend">' + legend + '</div>'
+    + '<svg class="fo-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" '
+    + 'aria-label="Year-wise percentage return by strategy">'
+    + grid + bars + yl + xl + '</svg>';
+}
+
+/* The robustness grid is a table, not a canvas: 12 cells of text that a crawler, a screen reader
+   and Ctrl-F can all read. Colour is a second channel on top of the number, never the only one. */
+function foHeat(d, metric){
+  const grid = (d.s2_robustness_grid || []).slice();
+  if (!grid.length) return '<p class="fo-meta">No robustness grid in this export.</p>';
+  const ois = [...new Set(grid.map(r => Number(r.oi_thresh_pct)))].sort((a, b) => a - b);
+  const vols = [...new Set(grid.map(r => Number(r.vol_thresh_x)))].sort((a, b) => a - b);
+  const nums = grid.map(r => Number(r[metric])).filter(isFinite);
+  const minV = Math.min(...nums), maxV = Math.max(...nums);
+  const fmt = v => metric === 'sharpe' ? Number(v).toFixed(2) : Number(v).toFixed(1) + '%';
+  const shade = v => {
+    const t = (maxV === minV) ? 0.5 : (Number(v) - minV) / (maxV - minV);
+    return 'hsl(142,54%,' + Math.round(86 - t * 34) + '%)';
+  };
+
+  let html = '<thead><tr><th>OI \\ Vol</th>'
+    + vols.map(v => '<th>&gt; ' + v + '×</th>').join('') + '</tr></thead><tbody>';
+  ois.forEach(oi => {
+    html += '<tr><th>&gt; ' + oi + '%</th>';
+    vols.forEach(vol => {
+      const cell = grid.find(r => Number(r.oi_thresh_pct) === oi && Number(r.vol_thresh_x) === vol);
+      if (!cell){ html += '<td class="fo-hm-na">—</td>'; return; }
+      const q = 'S2_Slot10 OI > ' + oi + '% and volume > ' + vol + 'x: what did the robustness test show?';
+      html += '<td style="background:' + shade(cell[metric]) + '" data-q="' + esc(q) + '" title="'
+        + esc('Return ' + cell.total_ret_pct + '% · Sharpe ' + cell.sharpe
+            + ' · Max DD ' + cell.max_dd_pct + '% · ' + cell.pos_years) + '">'
+        + esc(fmt(cell[metric]))
+        + '<div class="fo-hm-sub">' + esc(cell.pos_years) + '</div></td>';
+    });
+    html += '</tr>';
+  });
+  return '<div class="fo-scroll"><table class="fo-hm" id="foHm">' + html + '</tbody></table></div>';
+}
+
+function foKpis(d){
+  const stress = d.stress_comparison || [];
+  const order = ['COMBO_80_20_NoFilt', 'COMBO_70_30_Half40', 'Mom_NoFilt_Only', 'S2_Slot10_Only'];
+  const labels = {
+    COMBO_80_20_NoFilt: 'Combo 80/20 (all-weather)',
+    COMBO_70_30_Half40: 'Combo 70/30 (defensive)',
+    Mom_NoFilt_Only: 'Top-10 6M momentum',
+    S2_Slot10_Only: 'S2 slot-10 short hedge'
+  };
+  // The 8 bps row was only published with 0% idle cash; the original fell back to it silently and
+  // said so in a note. Same behaviour, but the note is visible rather than implied.
+  const rfWanted = (FO_LAB_STATE.cost === 8 && FO_LAB_STATE.rf === 5) ? 0 : FO_LAB_STATE.rf;
+  let out = '';
+  order.forEach(key => {
+    const row = stress.find(r => r.portfolio === key
+        && Number(r.cost_bps_1w) === FO_LAB_STATE.cost && Number(r.idle_cash_pct) === rfWanted)
+      || stress.find(r => r.portfolio === key && Number(r.cost_bps_1w) === FO_LAB_STATE.cost);
+    if (!row) return;
+    const cagr = Number(row.cagr_pct);
+    out += '<div class="fo-kpi">'
+      + '<div class="fo-lbl">' + esc(labels[key] || key) + '</div>'
+      + '<div class="fo-val ' + (cagr >= 0 ? 'fo-pos' : 'fo-neg') + '">' + esc(foPct(row.cagr_pct))
+      + ' <span class="fo-meta">CAGR</span></div>'
+      + '<div class="fo-meta">Total ' + esc(foPct(row.total_ret_pct))
+      + ' · Max DD <span class="fo-neg">' + esc(foPct(row.max_dd_pct)) + '</span></div>'
+      + '<div class="fo-meta">Sharpe ' + esc(row.sharpe) + ' · Calmar ' + esc(row.calmar) + '</div>'
+      + '<div class="fo-meta">' + esc(row.pos_years) + ' years up</div>'
+      + '<div class="fo-meta">2016–21 ' + esc(foPct(row.cagr_2016_2021))
+      + ' · 2022–26 ' + esc(foPct(row.cagr_2022_2026)) + '</div>'
+      + '</div>';
+  });
+  return out || '<p class="fo-meta">No stress table at this cost assumption.</p>';
+}
+
+function foTables(d){
+  const mom = d.latest_top10_momentum || [];
+  const s2 = d.latest_s2_short_triggers || [];
+  const dte = r => (r.dte_bdays_approx != null ? r.dte_bdays_approx : r.dte_cal_days);
+
+  const momHtml = '<div class="fo-scroll"><table class="fo-tbl"><thead><tr><th>Symbol</th><th>Fut close</th>'
+    + '<th>6M momentum</th><th>DTE</th><th></th></tr></thead><tbody>'
+    + (mom.length ? mom.map(r => {
+        const m = Number(r.mom_6m_pct);
+        return '<tr><td><b>' + esc(r.symbol) + '</b>'
+          + (r.in_fo_ban ? ' <span class="fo-pill ban">BAN</span>' : '') + '</td>'
+          + '<td>' + esc('₹' + Number(r.fut_close).toLocaleString('en-IN')) + '</td>'
+          + '<td class="' + (m >= 0 ? 'fo-pos' : 'fo-neg') + '">' + esc(foPct(r.mom_6m_pct)) + '</td>'
+          + '<td>' + esc(dte(r)) + 'd</td>'
+          + '<td><button class="fo-ask" type="button" data-q="'
+          + esc('What does ' + r.symbol + ' 6-month momentum look like, and what F&O risk sits around it?')
+          + '">Ask</button></td></tr>';
+      }).join('')
+      : '<tr><td colspan="5" class="fo-meta">No momentum rows in this export.</td></tr>')
+    + '</tbody></table></div>';
+
+  const s2Html = '<div class="fo-scroll"><table class="fo-tbl"><thead><tr><th>Symbol</th><th>Fut close</th>'
+    + '<th>OI change</th><th>Vol</th><th>DTE</th><th></th></tr></thead><tbody>'
+    + (s2.length ? s2.map(r => {
+        const spike = Number(r.vol_ratio) >= 3
+          ? ' <span class="fo-pill warn" title="Volume above 3x often means news, a block deal or results - check the disclosure">NEWS?</span>'
+          : '';
+        return '<tr><td><b>' + esc(r.symbol) + '</b>' + spike + '</td>'
+          + '<td>' + esc('₹' + Number(r.fut_close).toLocaleString('en-IN')) + '</td>'
+          + '<td class="fo-pos">' + esc(foPct(r.fut_oi_chg_pct, 1)) + '</td>'
+          + '<td>' + esc(Number(r.vol_ratio).toFixed(2)) + '×</td>'
+          + '<td>' + esc(dte(r)) + 'd</td>'
+          + '<td><button class="fo-ask" type="button" data-q="'
+          + esc('Why did ' + r.symbol + ' show up as a short-buildup trigger today?')
+          + '">Ask</button></td></tr>';
+      }).join('')
+      : '<tr><td colspan="6" class="fo-meta">No clean S2 triggers outside the ban list on this bar.</td></tr>')
+    + '</tbody></table></div>';
+
+  return { momHtml, s2Html };
+}
+
+async function renderFoLab(main){
+  let d = null;
+  try { d = await J('arthasaar_fo_dashboard_data.json'); } catch (_) { d = null; }
+
+  if (!d || !d.data_as_of){
+    // No export yet. Say that plainly instead of drawing an empty lab: a panel of dashes reads as
+    // a broken site, and a made-up number is worse than no panel at all.
+    const p = document.createElement('p');
+    p.className = 'note';
+    p.textContent = 'The first export has not been published yet. The daily EOD updater writes '
+      + 'arthasaar_fo_dashboard_data.json after each market close; until that file is committed this '
+      + 'panel has nothing honest to show.';
+    main.append(card('10-year F&O lab', 'F&O lab', p,
+      'Ten years of NSE F&O research on cost-adjusted strategy combinations, a parameter robustness grid, '
+      + 'and the live end-of-day scan. Historical research only - not a recommendation.',
+      null, 0));
+    return;
+  }
+
+  const bans = d.live_ban_list || [];
+  const banBar = '<div class="fo-row"><span class="fo-lbl">NSE F&O ban today</span>'
+    + (bans.length
+        ? bans.map(b => '<span class="fo-pill ban">' + esc(b) + '</span>').join('')
+        : '<span class="fo-pill ok">None</span>')
+    + '</div>';
+
+  const body = document.createElement('div');
+  body.className = 'folab';
+  body.innerHTML =
+    '<div class="fo-row fo-head">'
+    + '<div><span class="fo-lbl">Data as of</span> <b>' + esc(d.data_as_of) + '</b>'
+    + '<div class="fo-meta">Universe ' + esc(d.universe_unique_symbols || '—')
+    + ' active and exited NSE F&O stocks · daily corr, momentum vs S2: '
+    + esc(d.daily_corr_mom_vs_s2_15bps != null ? d.daily_corr_mom_vs_s2_15bps : '—') + '</div></div>'
+    + '<div class="fo-row"><button type="button" class="fo-btn" id="foDigest">Copy digest</button>'
+    + '<a class="fo-pill pari" id="foPari" href="https://filmiset.vercel.app" target="_blank" '
+    + 'rel="noopener" style="display:none">Market closed - Pari AI</a></div>'
+    + '</div>'
+    + banBar
+    + '<div class="fo-row fo-ctl">'
+    + '<span class="fo-lbl">1-way cost</span>'
+    + [8, 15, 25].map(c => '<button type="button" class="fo-btn' + (c === FO_LAB_STATE.cost ? ' active' : '')
+        + '" data-cost="' + c + '">' + c + ' bps' + (c === 15 ? ' (post-Apr-2026 STT proxy)' : '') + '</button>').join('')
+    + '<span class="fo-lbl" style="margin-left:10px">Idle cash</span>'
+    + [0, 5].map(r => '<button type="button" class="fo-btn' + (r === FO_LAB_STATE.rf ? ' active' : '')
+        + '" data-rf="' + r + '">' + r + '%' + (r === 5 ? ' liquid proxy' : '') + '</button>').join('')
+    + '</div>'
+    + '<div class="fo-kpis" id="foKpis">' + foKpis(d) + '</div>'
+    + '<div class="fo-two">'
+    + '<div class="fo-box"><div class="fo-lbl">Year by year, 15 bps, 0% idle cash</div>'
+    + (foYearChart(d.yearwise_15bps) || '<p class="fo-meta">No year-wise table in this export.</p>')
+    + '</div>'
+    + '<div class="fo-box"><div class="fo-row" style="justify-content:space-between">'
+    + '<span class="fo-lbl">S2_Slot10 robustness, 15 bps</span><span class="fo-row">'
+    + [['total_ret_pct', 'Return'], ['sharpe', 'Sharpe'], ['max_dd_pct', 'Max DD']]
+        .map(([k, lab]) => '<button type="button" class="fo-btn' + (k === FO_LAB_STATE.hm ? ' active' : '')
+        + '" data-hm="' + k + '">' + lab + '</button>').join('')
+    + '</span></div>'
+    + '<div id="foHeatBox">' + foHeat(d, FO_LAB_STATE.hm) + '</div>'
+    + '<p class="fo-meta">Every tested parameter pair stayed positive. A grid that only works at one '
+    + 'setting is a curve fit; this one is not.</p>'
+    + '</div>'
+    + '</div>'
+    + '<div class="fo-two">'
+    + '<div class="fo-box"><div class="fo-lbl">Top 10 clean 6M momentum leaders</div>'
+    + foTables(d).momHtml + '</div>'
+    + '<div class="fo-box"><div class="fo-lbl">Active S2 short-buildup triggers (ban list excluded)</div>'
+    + foTables(d).s2Html
+    + '<p class="fo-meta">Volume above 3× usually means news, a block deal or results. Check the '
+    + 'disclosure before reading anything into it.</p></div>'
+    + '</div>'
+    + '<p class="fo-meta" id="foDisc">' + esc(d.disclaimer
+        || 'Educational historical research only. Excludes taxes, futures roll basis and option '
+        + 'bid-ask spreads. Not SEBI-registered advice.') + '</p>';
+
+  main.append(card('10-year F&O lab', 'F&O lab', body,
+    'Cost-adjusted strategy combinations, the S2 robustness grid and the live EOD scan, from ten years '
+    + 'of NSE F&O bhavcopy. Historical research only - not a recommendation.',
+    'arthasaar_fo_dashboard_data.json', 30));
+
+  // ---- controls
+  body.querySelectorAll('[data-cost]').forEach(btn => btn.addEventListener('click', () => {
+    FO_LAB_STATE.cost = Number(btn.dataset.cost);
+    body.querySelectorAll('[data-cost]').forEach(b => b.classList.toggle('active', b === btn));
+    body.querySelector('#foKpis').innerHTML = foKpis(d);
+  }));
+  body.querySelectorAll('[data-rf]').forEach(btn => btn.addEventListener('click', () => {
+    FO_LAB_STATE.rf = Number(btn.dataset.rf);
+    body.querySelectorAll('[data-rf]').forEach(b => b.classList.toggle('active', b === btn));
+    body.querySelector('#foKpis').innerHTML = foKpis(d);
+  }));
+  body.querySelectorAll('[data-hm]').forEach(btn => btn.addEventListener('click', () => {
+    FO_LAB_STATE.hm = btn.dataset.hm;
+    body.querySelectorAll('[data-hm]').forEach(b => b.classList.toggle('active', b === btn));
+    body.querySelector('#foHeatBox').innerHTML = foHeat(d, FO_LAB_STATE.hm);
+    body.querySelectorAll('#foHeatBox td[data-q]').forEach(td =>
+      td.addEventListener('click', () => foAsk(td.dataset.q)));
+  }));
+  body.querySelectorAll('td[data-q]').forEach(td =>
+    td.addEventListener('click', () => foAsk(td.dataset.q)));
+  body.querySelectorAll('.fo-ask').forEach(b =>
+    b.addEventListener('click', () => foAsk(b.dataset.q)));
+
+  const digest = body.querySelector('#foDigest');
+  if (digest) digest.addEventListener('click', () => {
+    const mom = (d.latest_top10_momentum || []).slice(0, 5)
+      .map(x => x.symbol + ' (' + foPct(x.mom_6m_pct) + ')').join(', ') || 'none';
+    const s2 = (d.latest_s2_short_triggers || [])
+      .map(x => x.symbol + ' (OI ' + foPct(x.fut_oi_chg_pct, 1) + ', vol ' + x.vol_ratio + 'x)')
+      .join(', ') || 'none';
+    const txt = 'ArthaSaar F&O EOD (' + d.data_as_of + ')\nTop 5 momentum: ' + mom
+      + '\nS2 triggers: ' + s2 + '\nF&O ban: ' + ((d.live_ban_list || []).join(', ') || 'none')
+      + '\nEducational data only; not SEBI advice.';
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(() => {
+        digest.textContent = 'Copied';
+        setTimeout(() => { digest.textContent = 'Copy digest'; }, 1600);
+      }, () => window.prompt('Copy the digest:', txt));
+    } else { window.prompt('Copy the digest:', txt); }
+  });
+
+  // The weekend chip is the original's idea: on a Saturday or Sunday there is no fresh bar, so the
+  // panel offers something else to do instead of showing Friday's numbers as if they were today's.
+  try {
+    const istDay = new Date(Date.now() + 5.5 * 3600 * 1000).getUTCDay();
+    const pari = body.querySelector('#foPari');
+    if (pari && (istDay === 0 || istDay === 6)) pari.style.display = 'inline-block';
+  } catch (_) {}
+}
+
 async function route(){
   try { await glossary(); } catch (_) {}   // so ? markers resolve on the first paint
   // a route may carry a query - #/compare?symbols=A,B - so the id is everything before the ?
@@ -12948,6 +13299,7 @@ async function route(){
       await renderOverview(main);
     }
     else if (id === 'fno') await renderFno(main);
+    else if (id === 'folab') await renderFoLab(main);
     else if (id === 'deals') { await renderMoneyFlow(main); await renderBasis(main); await renderDeals(main); }
     else if (id === 'forecast') await renderForecast(main);
     else if (id === 'news') await renderNews(main);

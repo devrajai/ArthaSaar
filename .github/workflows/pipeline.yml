@@ -669,6 +669,11 @@ jobs:
       - name: "7n2c. Option chain with OI action labels"
         run: python scripts/build_option_chain.py || true
 
+      - name: "7n0. Publish the F&O lab export to docs/ (no-op until the updater runs)"
+        # The page reads docs/arthasaar_fo_dashboard_data.json, not data/ - the site is served
+        # from docs/ only. Copied, never generated: with no export this prints and exits 0.
+        run: python scripts/publish_fo_lab.py || true
+
       - name: "7n. Build the website data (docs/data.json)"
         run: python scripts/build_site_data.py
 

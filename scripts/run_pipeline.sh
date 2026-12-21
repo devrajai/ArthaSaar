@@ -155,6 +155,7 @@ run python scripts/fetch_watchlists.py || true
 run python scripts/fetch_deals.py || true
 run python scripts/fetch_insider.py || true
 run python scripts/build_market_status.py || true
+run python scripts/publish_fo_lab.py || true
 run python scripts/build_site_data.py || true
 run python scripts/build_daily_brief.py || true
 run python scripts/build_calendar.py || true

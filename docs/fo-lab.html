@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArthaSaar — 10Y F&amp;O Lab, Option Chain Radar &amp; Vidhi/Pari AI</title>
+  <meta name="description" content="Zero-API 10-year NSE F&O backtest lab, option chain & rollover radar, 371 stitched stock profiles, April 2026 STT calculator, paper-trade journal, and Vidhi/Pari AI companion." />
+  <style>
+    :root {
+      --bg-page: #060b16;
+      --bg-shell: #0f172a;
+      --card: #1e293b;
+      --line: #334155;
+      --txt: #f8fafc;
+      --mut: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --acc: #38bdf8;
+      --pari: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 0 0 92px;
+      background: radial-gradient(circle at top right, #0f1d38 0%, var(--bg-page) 52%);
+      color: var(--txt);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    /* Top Sticky Unified Navigation */
+    .as-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(6, 11, 22, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .as-topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 16px 8px;
+    }
+    .as-brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .as-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .as-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #082f49;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .as-brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .as-brand-sub {
+      font-size: 0.74rem;
+      color: var(--mut);
+    }
+    .as-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .as-chip {
+      font-size: 0.73rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #0b1220;
+      color: var(--txt);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .as-chip.open { border-color: #14532d; background: #052e16; color: #bbf7d0; }
+    .as-chip.closed { border-color: #7e22ce; background: #3b0764; color: #f3e8ff; cursor: pointer; }
+    .as-chip.home { text-decoration: none; color: var(--acc); border-color: #0369a1; }
+    .as-chip.home:hover { background: #0c4a6e; }
+
+    .as-nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+    .as-tab {
+      flex: 0 0 auto;
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .as-tab:hover { border-color: var(--acc); color: var(--txt); }
+    .as-tab.active {
+      background: var(--acc);
+      color: #082f49;
+      border-color: var(--acc);
+      font-weight: 700;
+    }
+    .as-tab.all-btn {
+      margin-left: auto;
+      border-style: dashed;
+    }
+
+    /* Layout Container */
+    .as-main {
+      max-width: 1200px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+    }
+    .as-main .fo-lab {
+      max-width: 100% !important;
+      margin: 0 0 18px !important;
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.35);
+    }
+    .as-hidden { display: none !important; }
+    /* Hide duplicate inner tab bars while browsing via unified top tabs; show them in All View */
+    body.as-tabbed .fo-exp-tabs,
+    body.as-tabbed .fo-rj-tabs {
+      display: none !important;
+    }
+
+    .as-footer {
+      max-width: 1200px;
+      margin: 22px auto 0;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      color: var(--mut);
+      font-size: 0.76rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .as-footer a { color: var(--acc); text-decoration: none; }
+
+    /* Floating Vidhi AI / Pari AI Launcher & Drawer */
+    .vp-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 1200;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #f8fafc;
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.45);
+    }
+    .vp-fab.pari-mode {
+      background: linear-gradient(135deg, #7e22ce, #a855f7);
+      border-color: rgba(233, 213, 255, 0.5);
+      box-shadow: 0 10px 26px rgba(126, 34, 206, 0.45);
+    }
+    .vp-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.2);
+    }
+    .vp-fab.closed-dot .vp-dot {
+      background: #f0abfc;
+      box-shadow: 0 0 0 3px rgba(240, 171, 252, 0.25);
+    }
+
+    .vp-drawer {
+      position: fixed;
+      right: 18px;
+      bottom: 72px;
+      z-index: 1250;
+      width: min(410px, calc(100vw - 24px));
+      height: min(600px, calc(100vh - 100px));
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 16px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .vp-drawer.open { display: flex; }
+    .vp-head {
+      background: #0b1220;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .vp-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vp-persona-grp {
+      display: inline-flex;
+      background: #1e293b;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      gap: 3px;
+    }
+    .vp-ptab {
+      border: none;
+      background: transparent;
+      color: var(--mut);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vp-ptab.active[data-persona="vidhi"] { background: var(--acc); color: #082f49; }
+    .vp-ptab.active[data-persona="pari"] { background: var(--pari); color: #fff; }
+    .vp-close {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--mut);
+      border-radius: 7px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .vp-close:hover { color: var(--txt); border-color: var(--acc); }
+    .vp-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--mut);
+      gap: 6px;
+    }
+    .vp-exp-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: #cbd5e1;
+      font-size: 0.7rem;
+      border-radius: 6px;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+    .vp-exp-btn:hover { border-color: var(--acc); color: var(--txt); }
+
+    .vp-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vp-msg {
+      max-width: 90%;
+      padding: 9px 11px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .vp-msg.user {
+      align-self: flex-end;
+      background: #0284c7;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .vp-msg.bot {
+      align-self: flex-start;
+      background: #1e293b;
+      border: 1px solid var(--line);
+      color: var(--txt);
+      border-bottom-left-radius: 4px;
+    }
+    .vp-msg.bot.pari {
+      background: #2e1065;
+      border-color: #7e22ce;
+    }
+    .vp-tag {
+      display: inline-block;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #7dd3fc;
+      margin-bottom: 3px;
+      font-weight: 700;
+    }
+    .vp-msg.bot.pari .vp-tag { color: #d8b4fe; }
+    .vp-picks {
+      margin-top: 6px;
+      display: grid;
+      gap: 5px;
+    }
+    .vp-pick {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid #6b21a8;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+    }
+    .vp-fb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .vp-fb button, .vp-fb a {
+      background: #0b1220;
+      border: 1px solid var(--line);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .vp-fb button.voted { border-color: var(--ok); color: #bbf7d0; }
+    .vp-fb button.voted-down { border-color: var(--bad); color: #fecaca; }
+    .vp-fb a.vp-pari-jump { border-color: #a855f7; color: #f3e8ff; background: #3b0764; }
+
+    .vp-chips {
+      padding: 6px 10px 4px;
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      border-top: 1px solid var(--line);
+      background: #0b1220;
+    }
+    .vp-chip {
+      flex: 0 0 auto;
+      background: #1e293b;
+      border: 1px solid var(--line);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .vp-chip:hover { border-color: var(--acc); color: var(--txt); }
+
+    .vp-form {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px 10px;
+      background: #0b1220;
+    }
+    .vp-input {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid var(--line);
+      color: var(--txt);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-family: inherit;
+    }
+    .vp-send {
+      background: var(--acc);
+      color: #082f49;
+      border: none;
+      border-radius: 9px;
+      padding: 0 13px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .vp-send.pari { background: var(--pari); color: #fff; }
+
+    @media (max-width: 640px) {
+      .as-topbar-inner { padding: 8px 10px 6px; }
+      .as-main { padding: 0 8px; }
+      .vp-drawer { right: 10px; bottom: 68px; width: calc(100vw - 20px); height: calc(100vh - 90px); }
+      .vp-fab { right: 12px; bottom: 12px; padding: 10px 14px; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body class="as-tabbed">
+
+  <!-- Shared Cached Data Loader (loads each JSON once across all 3 panels + Vidhi AI) -->
+  <script>
+  window.__arthaData = (function () {
+    let dashP = null, profP = null, qaP = null, pariQaP = null;
+    const fetchJson = (url, required) =>
+      fetch(url, { cache: "no-store" }).then(r => {
+        if (!r.ok) {
+          if (required) throw new Error(`HTTP ${r.status} loading ${url}`);
+          return null;
+        }
+        return r.json();
+      }).catch(err => {
+        if (required) throw err;
+        return null;
+      });
+    return {
+      getDash: () => (dashP ||= fetchJson("arthasaar_fo_dashboard_data.json", true)),
+      getProf: () => (profP ||= fetchJson("fo_stock_profiles.json", false)),
+      getVidhiQA: () => (qaP ||= fetchJson("vidhi_fo_master_qa_shard.json", false)),
+      getPariQA: () => (pariQaP ||= fetchJson("pari_ai_starter_qa.json", false))
+    };
+  })();
+  </script>
+
+  <!-- Unified Sticky Header & Top Tab Bar -->
+  <header class="as-topbar">
+    <div class="as-topbar-inner">
+      <div class="as-brand-row">
+        <div class="as-brand">
+          <div class="as-logo" aria-hidden="true">AS</div>
+          <div>
+            <h1>ArthaSaar — 10Y F&amp;O Lab</h1>
+            <div class="as-brand-sub">Zero-API Research · 2016–2026 NSE Bhavcopy · Daily EOD GitHub Actions</div>
+          </div>
+        </div>
+        <div class="as-status-row">
+          <span class="as-chip" id="as-top-asof">As of —</span>
+          <span class="as-chip" id="as-market-pill">IST —</span>
+          <a class="as-chip home" href="https://devrajai.github.io/ArthaSaar/" rel="noopener">Main Site</a>
+        </div>
+      </div>
+
+      <nav class="as-nav-tabs" aria-label="F&amp;O Lab Modules">
+        <button type="button" class="as-tab active" data-topview="overview">Overview &amp; Signals</button>
+        <button type="button" class="as-tab" data-topview="radar">1. Chain &amp; Rollover</button>
+        <button type="button" class="as-tab" data-topview="explorer">2. 10Y Stock Explorer</button>
+        <button type="button" class="as-tab" data-topview="reality">3. Reality &amp; STT</button>
+        <button type="button" class="as-tab" data-topview="corp">4. Splits &amp; Lots</button>
+        <button type="button" class="as-tab" data-topview="journal">5. Paper Journal</button>
+        <button type="button" class="as-tab all-btn" data-topview="all">Show All Stacked</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="as-main">
+    <!-- ==================== PANEL A: OVERVIEW & LIVE SIGNALS ==================== -->
+    <section id="arthasaar-fo-panel" class="fo-lab" aria-label="ArthaSaar F&amp;O 10-Year Lab">
+      <style>
+        .fo-lab{--bg:#0f172a;--card:#1e293b;--line:#334155;--txt:#f8fafc;--mut:#94a3b8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--acc:#38bdf8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);padding:20px;border-radius:14px;max-width:1180px;margin:16px auto;line-height:1.45}
+        .fo-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
+        .fo-head h2{margin:0;font-size:1.26rem}.fo-sub{color:var(--mut);font-size:.84rem;margin-top:3px}
+        .fo-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+        .fo-pill{font-size:.76rem;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:#0b1220;color:var(--txt);white-space:nowrap}
+        .fo-pill.ban{border-color:#7f1d1d;background:#450a0a;color:#fecaca}
+        .fo-pill.ok{border-color:#14532d;background:#052e16;color:#bbf7d0}
+        .fo-pill.warn{border-color:#78350f;background:#451a03;color:#fde68a}
+        .fo-pill.pari{border-color:#7e22ce;background:#3b0764;color:#f3e8ff;text-decoration:none;font-weight:600;cursor:pointer}
+        .fo-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+        .fo-btn-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+        .fo-btn{background:var(--card);color:var(--txt);border:1px solid var(--line);padding:6px 11px;border-radius:8px;font-size:.8rem;cursor:pointer}
+        .fo-btn.active{background:var(--acc);color:#082f49;border-color:var(--acc);font-weight:700}
+        .fo-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
+        .fo-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+        .fo-kpi-lbl{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+        .fo-kpi-val{font-size:1.55rem;font-weight:700;margin:4px 0}
+        .fo-kpi-meta{font-size:.78rem;color:var(--mut)}
+        .fo-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:18px}
+        .fo-chart-wrap{position:relative;height:270px;width:100%}
+        .fo-hm{width:100%;border-collapse:separate;border-spacing:5px;font-size:.8rem}
+        .fo-hm th{color:var(--mut);font-weight:600;padding:4px}
+        .fo-hm td{text-align:center;border-radius:8px;padding:10px 6px;font-weight:600;color:#052e16}
+        .fo-tbl-wrap{overflow-x:auto}
+        .fo-tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+        .fo-tbl th,.fo-tbl td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+        .fo-tbl th{color:var(--mut);font-size:.75rem;text-transform:uppercase}
+        .fo-ask{background:transparent;border:1px solid var(--acc);color:var(--acc);padding:3px 8px;border-radius:6px;font-size:.74rem;cursor:pointer}
+        .fo-ask:hover{background:var(--acc);color:#082f49}
+        .fo-pos{color:var(--ok);font-weight:600}.fo-neg{color:var(--bad);font-weight:600}
+        .fo-disc{font-size:.76rem;color:var(--mut);margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+        .fo-err{color:#fecaca;background:#450a0a;border:1px solid #7f1d1d;padding:10px;border-radius:8px;font-size:.85rem;margin-bottom:12px}
+      </style>
+
+      <div class="fo-head">
+        <div>
+          <h2>10Y F&amp;O Strategy Lab &amp; Daily EOD Signals</h2>
+          <div class="fo-sub">Data as of <strong id="fo-asof">—</strong> · Universe: <span id="fo-univ">371</span> stitched active + exited NSE F&amp;O stocks · Mom vs. S2 daily corr: <strong id="fo-corr">—</strong></div>
+        </div>
+        <div class="fo-pills">
+          <button type="button" class="fo-btn" id="fo-copy-digest">Copy Digest</button>
+          <a class="fo-pill pari" id="fo-pari-link" href="https://filmiset.vercel.app" target="_blank" rel="noopener" style="display:none">Market Closed? Reset with Pari AI →</a>
+        </div>
+      </div>
+
+      <div id="fo-ban-bar" class="fo-pills" style="margin-bottom:14px"></div>
+
+      <div class="fo-controls">
+        <div class="fo-btn-grp" role="group" aria-label="One-way friction assumption">
+          <span class="fo-sub" style="margin-right:4px">1-way cost:</span>
+          <button type="button" class="fo-btn" data-cost="8">8 bps</button>
+          <button type="button" class="fo-btn active" data-cost="15">15 bps (Post-Apr 2026 STT proxy)</button>
+          <button type="button" class="fo-btn" data-cost="25">25 bps (Stress)</button>
+        </div>
+        <div class="fo-btn-grp" role="group" aria-label="Idle cash yield">
+          <span class="fo-sub" style="margin-right:4px">Idle cash:</span>
+          <button type="button" class="fo-btn" data-rf="0">0%</button>
+          <button type="button" class="fo-btn active" data-rf="5">5% Liquid Proxy</button>
+        </div>
+      </div>
+
+      <div id="fo-error" class="fo-err" style="display:none"></div>
+      <div id="fo-kpis" class="fo-kpis"></div>
+
+      <div class="fo-grid2">
+        <div class="fo-card">
+          <strong style="font-size:.95rem;display:block;margin-bottom:8px">Year-by-Year % Returns (15 bps, 0% idle cash)</strong>
+          <div class="fo-chart-wrap"><canvas id="fo-yr-chart"></canvas></div>
+        </div>
+        <div class="fo-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+            <strong style="font-size:.95rem">S2_Slot10 Robustness Grid (15 bps)</strong>
+            <div class="fo-btn-grp">
+              <button type="button" class="fo-btn active" data-hm="total_ret_pct">Return %</button>
+              <button type="button" class="fo-btn" data-hm="sharpe">Sharpe</button>
+              <button type="button" class="fo-btn" data-hm="max_dd_pct">Max DD %</button>
+            </div>
+          </div>
+          <div class="fo-tbl-wrap"><table class="fo-hm" id="fo-hm-table"></table></div>
+          <div class="fo-sub" style="margin-top:8px">12/12 tested parameter pairs finished positive — click any cell to ask Vidhi AI.</div>
+        </div>
+      </div>
+
+      <div class="fo-grid2">
+        <div class="fo-card">
+          <strong style="font-size:.95rem;display:block;margin-bottom:8px">Top 10 Clean 6M Momentum Leaders</strong>
+          <div class="fo-tbl-wrap"><table class="fo-tbl" id="fo-mom-table"></table></div>
+        </div>
+        <div class="fo-card">
+          <strong style="font-size:.95rem;display:block;margin-bottom:8px">Active S2 Short-Buildup Triggers (excl. Ban List)</strong>
+          <div class="fo-tbl-wrap"><table class="fo-tbl" id="fo-s2-table"></table></div>
+          <div class="fo-sub" style="margin-top:8px">Vol &gt; 3× triggers often reflect news, block deals, or earnings — verify disclosures first.</div>
+        </div>
+      </div>
+
+      <div class="fo-disc" id="fo-disc"></div>
+    </section>
+
+    <!-- ==================== PANEL B: FEATURES 1, 2 & 4 ==================== -->
+    <!-- ArthaSaar — Features 1, 2 & 4 Extension Panel -->
+<!-- Requires: data/arthasaar_fo_dashboard_data.json (v2) + data/fo_stock_profiles.json -->
+<section id="arthasaar-fo-explorer" class="fo-lab" aria-label="ArthaSaar Option Chain Radar and 10Y Stock Explorer">
+  <style>
+    .fo-exp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--line,#334155);padding-bottom:10px}
+    .fo-exp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .fo-exp-input{background:#0b1220;color:var(--txt,#f8fafc);border:1px solid var(--line,#334155);border-radius:8px;padding:6px 10px;font-size:.82rem;min-width:210px}
+    .fo-mini-stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+    .fo-wall-wrap{position:relative;width:130px;height:10px;background:#0b1220;border:1px solid var(--line,#334155);border-radius:999px;display:inline-block;vertical-align:middle}
+    .fo-wall-dot{position:absolute;top:-2px;width:6px;height:12px;background:#38bdf8;border-radius:3px;transform:translateX(-50%)}
+    .fo-prog{width:76px;height:7px;background:#0b1220;border-radius:999px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px;border:1px solid var(--line,#334155)}
+    .fo-prog > span{display:block;height:100%;background:#22c55e}
+    .fo-det-row td{background:#0b1220;white-space:normal !important;padding:12px !important}
+    .fo-det-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:.8rem}
+    .fo-det-box{border:1px solid var(--line,#334155);border-radius:8px;padding:9px;background:#111827}
+  </style>
+
+  <div class="fo-head">
+    <div>
+      <h2 style="margin:0;font-size:1.18rem">Option Chain Radar, 10Y Stock Explorer &amp; Corporate Actions</h2>
+      <div class="fo-sub" id="fo-exp-meta">Loading daily radar &amp; 10Y stock profiles…</div>
+    </div>
+    <div class="fo-pills" id="fo-exp-alerts"></div>
+  </div>
+
+  <div class="fo-exp-tabs" role="tablist">
+    <button type="button" class="fo-btn active" data-etab="radar" role="tab">1. Option Chain &amp; Rollover Radar</button>
+    <button type="button" class="fo-btn" data-etab="explorer" role="tab">2. 10Y Stock Explorer</button>
+    <button type="button" class="fo-btn" data-etab="corp" role="tab">4. Splits/Jumps &amp; Lot Revisions</button>
+  </div>
+
+  <div id="fo-exp-err" class="fo-err" style="display:none"></div>
+
+  <div id="fo-exp-controls" class="fo-exp-bar">
+    <input type="search" id="fo-exp-search" class="fo-exp-input" placeholder="Search symbol or company (e.g., RELIANCE, LTIM)…" />
+    <div class="fo-btn-grp" id="fo-exp-filters"></div>
+  </div>
+
+  <div id="fo-exp-stats" class="fo-mini-stats"></div>
+  <div class="fo-card">
+    <div class="fo-tbl-wrap"><table class="fo-tbl" id="fo-exp-table"></table></div>
+    <div class="fo-sub" id="fo-exp-foot" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<script>
+(function () {
+  const DASH_URL = "arthasaar_fo_dashboard_data.json";
+  const PROF_URL = "fo_stock_profiles.json";
+
+  let dashData = null, profData = null, expandedSym = null;
+  const st = { tab: "radar", q: "", filter: "all", sortCol: "symbol", sortDir: 1 };
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const num = (v, d = 2) => (v == null || isNaN(v)) ? "—" : Number(v).toFixed(d);
+  const askVidhi = q => {
+    if (typeof window.askVidhi === "function") window.askVidhi(q);
+    else window.dispatchEvent(new CustomEvent("vidhi:ask", { detail: { query: q } }));
+  };
+
+  function wallBarHtml(r) {
+    if (r.pe_wall_dist_pct == null || r.ce_wall_dist_pct == null) return "—";
+    const lo = Math.min(r.pe_wall_dist_pct, 0), hi = Math.max(r.ce_wall_dist_pct, 0);
+    const span = hi - lo;
+    const pos = span > 0 ? Math.max(5, Math.min(95, ((0 - lo) / span) * 100)) : 50;
+    return `<span class="fo-wall-wrap" title="Put wall ${num(r.pe_wall_dist_pct,1)}% | Call wall +${num(r.ce_wall_dist_pct,1)}%"><span class="fo-wall-dot" style="left:${pos.toFixed(1)}%"></span></span>`;
+  }
+
+  function pcrPill(r) {
+    if (r.pcr_oi == null) return "—";
+    const p = r.pcr_pct_252d;
+    let cls = "", tag = "";
+    if (p != null && p <= 10) { cls = "ok"; tag = " OS"; }
+    else if (p != null && p >= 90) { cls = "ban"; tag = " OB"; }
+    const pTxt = p != null ? ` (${p.toFixed(0)}p${tag})` : "";
+    return `<span class="fo-pill ${cls}">${num(r.pcr_oi, 2)}${pTxt}</span>`;
+  }
+
+  function setAlertBadge(a) {
+    if (a === "HIGH") return '<span class="fo-pill ban">E-2 HIGH</span>';
+    if (a === "WATCH") return '<span class="fo-pill warn">E-4 WATCH</span>';
+    return '<span class="fo-pill ok">OK</span>';
+  }
+
+  function renderFilters() {
+    const grp = document.getElementById("fo-exp-filters");
+    const defs = {
+      radar: [["all","All Active"],["oversold","PCR ≤10p"],["overbought","PCR ≥90p"],["highroll","Rollover ≥50%"],["expiry","E-4 Watch/High"],["s2","S2 Trigger"]],
+      explorer: [["all","All Profiles"],["active","Active Only"],["exited","Exited Hist."],["renamed","Renamed"],["banned","Banned Today"]],
+      corp: [["all","All Flagged"],["lotchg","Lot Revisions"],["jumps","Masked >20% Jumps"]]
+    };
+    const items = defs[st.tab] || [];
+    grp.innerHTML = items.map(([k, lbl]) =>
+      `<button type="button" class="fo-btn ${st.filter === k ? "active" : ""}" data-ef="${k}">${esc(lbl)}</button>`
+    ).join("");
+    grp.querySelectorAll("[data-ef]").forEach(btn => btn.addEventListener("click", () => {
+      st.filter = btn.dataset.ef;
+      expandedSym = null;
+      renderFilters();
+      renderView();
+    }));
+  }
+
+  function renderHeader() {
+    const rs = dashData?.radar_summary || {};
+    const ps = profData?.summary || {};
+    const lotLbl = (rs.lot_month_cols || profData?.lot_month_cols || []).join(" → ");
+    document.getElementById("fo-exp-meta").textContent =
+      `Radar as of ${dashData?.data_as_of || "—"} (${rs.stocks_tracked ?? 0} active) · Profiles: ${ps.total_symbols ?? 0} total (${ps.active_count ?? 0} active, ${ps.exited_count ?? 0} exited)${lotLbl ? " · Lots: " + lotLbl : ""}`;
+    document.getElementById("fo-exp-alerts").innerHTML = [
+      rs.avg_pcr_oi != null ? `<span class="fo-pill">Avg PCR ${rs.avg_pcr_oi}</span>` : "",
+      rs.expiry_high_alert_count ? `<span class="fo-pill ban">E-2 High: ${rs.expiry_high_alert_count}</span>` : "",
+      rs.lot_changes_count ? `<span class="fo-pill warn">Lot Changes: ${rs.lot_changes_count}</span>` : ""
+    ].join("");
+  }
+
+  function renderRadar(tbl, stats, foot) {
+    let rows = (dashData?.option_chain_radar || []).slice();
+    const q = st.q.toLowerCase();
+    if (q) rows = rows.filter(r => r.symbol.toLowerCase().includes(q));
+    if (st.filter === "oversold") rows = rows.filter(r => r.pcr_pct_252d != null && r.pcr_pct_252d <= 10);
+    else if (st.filter === "overbought") rows = rows.filter(r => r.pcr_pct_252d != null && r.pcr_pct_252d >= 90);
+    else if (st.filter === "highroll") rows = rows.filter(r => (r.rollover_pct || 0) >= 50);
+    else if (st.filter === "expiry") rows = rows.filter(r => r.physical_settlement_alert !== "NORMAL");
+    else if (st.filter === "s2") rows = rows.filter(r => r.s2_short_trigger);
+
+    rows.sort((a, b) => (b.s2_short_trigger - a.s2_short_trigger) || ((b.rollover_pct ?? -1) - (a.rollover_pct ?? -1)));
+    const rs = dashData?.radar_summary || {};
+    stats.innerHTML = [
+      `<span class="fo-pill">Showing ${rows.length} stocks</span>`,
+      `<span class="fo-pill ok">PCR ≤10p: ${(rs.pcr_oversold_extreme || []).length}</span>`,
+      `<span class="fo-pill ban">PCR ≥90p: ${(rs.pcr_overbought_extreme || []).length}</span>`,
+      `<span class="fo-pill warn">E-4 Watch: ${rs.expiry_watch_count ?? 0}</span>`
+    ].join("");
+
+    const shown = rows.slice(0, 60);
+    tbl.innerHTML = `<thead><tr><th>Symbol</th><th>Close</th><th>PCR (252D)</th><th>PE Wall ↔ CE Wall</th><th>Rollover %</th><th>DTE / Alert</th><th></th></tr></thead><tbody>` +
+      (shown.length ? shown.map(r => {
+        const ban = r.in_fo_ban ? ' <span class="fo-pill ban">BAN</span>' : "";
+        const lot = r.lot_changed ? ` <span class="fo-pill warn" title="Lot ${r.lot_current}→${r.lot_next}">LOT</span>` : "";
+        const rv = r.rollover_pct ?? 0;
+        const rvs = r.rollover_vs_med_pp != null ? ` (${r.rollover_vs_med_pp >= 0 ? "+" : ""}${r.rollover_vs_med_pp}pp)` : "";
+        return `<tr>
+          <td><strong>${esc(r.symbol)}</strong>${ban}${lot}</td>
+          <td>₹${Number(r.fut_close || 0).toLocaleString("en-IN")}</td>
+          <td>${pcrPill(r)}</td>
+          <td><span class="fo-sub">₹${num(r.pe_oi_wall,0)}</span> ${wallBarHtml(r)} <span class="fo-sub">₹${num(r.ce_oi_wall,0)}</span></td>
+          <td><span class="fo-prog"><span style="width:${Math.min(100, Math.max(0, rv))}%"></span></span>${r.rollover_pct != null ? r.rollover_pct + "%" : "—"}${esc(rvs)}</td>
+          <td>${r.dte_bdays_approx}bd ${setAlertBadge(r.physical_settlement_alert)}</td>
+          <td><button type="button" class="fo-ask" data-q="Explain ${esc(r.symbol)} PCR, OI walls, and rollover status">Ask Vidhi</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="7" style="color:var(--mut)">No rows match current filter.</td></tr>`) + `</tbody>`;
+    foot.textContent = `Showing top ${shown.length} of ${rows.length} rows. PCR percentile is trailing 252 trading days (min 60 obs). Rollover % = next-month OI / (near + next). Educational EOD data only.`;
+  }
+
+  function detailRowHtml(p, colspan) {
+    const stratHtml = ["S1","S2","S3","S4"].map(k => {
+      const s = p.st?.[k];
+      if (!s) return `<div class="fo-det-box"><strong>${k}</strong><div class="fo-sub">No V1 trades</div></div>`;
+      return `<div class="fo-det-box"><strong>${k}</strong> (${s.tr} tr)<div class="${(s.ret || 0) >= 0 ? "fo-pos" : "fo-neg"}">${s.ret >= 0 ? "+" : ""}${s.ret}% ret</div><div class="fo-sub">DD ${s.dd}% · Sharpe ${s.sh}</div></div>`;
+    }).join("");
+    const jumpHtml = (p.j || []).length
+      ? p.j.map(j => `<span class="fo-pill warn">${esc(j.d)}: ₹${j.prev}→₹${j.close} (${j.chg}%)</span>`).join(" ")
+      : `<span class="fo-sub">No &gt;20% unadjusted jumps logged.</span>`;
+    return `<tr class="fo-det-row"><td colspan="${colspan}">
+      <div class="fo-det-grid">${stratHtml}</div>
+      <div style="margin-top:8px"><strong style="font-size:.78rem">Masked &gt;20% Jumps:</strong> ${jumpHtml}</div>
+    </td></tr>`;
+  }
+
+  function renderExplorer(tbl, stats, foot) {
+    let rows = (profData?.profiles || []).slice();
+    const q = st.q.toLowerCase();
+    if (q) rows = rows.filter(p => p.s.toLowerCase().includes(q) || (p.nm || "").toLowerCase().includes(q) || (p.al || []).some(a => a.toLowerCase().includes(q)));
+    if (st.filter === "active") rows = rows.filter(p => p.act);
+    else if (st.filter === "exited") rows = rows.filter(p => !p.act);
+    else if (st.filter === "renamed") rows = rows.filter(p => (p.al || []).length > 0);
+    else if (st.filter === "banned") rows = rows.filter(p => p.ban);
+
+    const ps = profData?.summary || {};
+    stats.innerHTML = [
+      `<span class="fo-pill">Showing ${rows.length}</span>`,
+      `<span class="fo-pill ok">Active: ${ps.active_count ?? 0}</span>`,
+      `<span class="fo-pill">Exited: ${ps.exited_count ?? 0}</span>`,
+      `<span class="fo-pill warn">Renamed: ${ps.renamed_count ?? 0}</span>`
+    ].join("");
+
+    const shown = rows.slice(0, 75);
+    tbl.innerHTML = `<thead><tr><th>Symbol</th><th>Status</th><th>Coverage</th><th>S2 10Y (V1)</th><th>Jumps</th><th>Lot</th><th></th></tr></thead><tbody>` +
+      (shown.length ? shown.map(p => {
+        const s2 = p.st?.S2;
+        const s2Txt = s2 ? `<span class="${s2.ret >= 0 ? "fo-pos" : "fo-neg"}">${s2.ret >= 0 ? "+" : ""}${s2.ret}%</span> <span class="fo-sub">(Sh ${s2.sh})</span>` : "—";
+        const alTxt = (p.al || []).length ? ` <span class="fo-pill" title="Prev ticker(s): ${esc(p.al.join(', '))}">← ${esc(p.al[0])}</span>` : "";
+        const stBadge = p.act ? '<span class="fo-pill ok">ACTIVE</span>' : '<span class="fo-pill">EXITED</span>';
+        const ban = p.ban ? ' <span class="fo-pill ban">BAN</span>' : "";
+        const lotTxt = p.lc ? (p.lchg ? `${p.lc}→${p.ln}` : `${p.lc}`) : "—";
+        return `<tr data-expand="${esc(p.s)}" style="cursor:pointer">
+          <td><strong>${esc(p.s)}</strong>${alTxt}${ban}</td>
+          <td>${stBadge}</td>
+          <td class="fo-sub">${esc(p.f)} → ${esc(p.l)} (${p.td}d)</td>
+          <td>${s2Txt}</td>
+          <td>${p.jn > 0 ? `<span class="fo-pill warn">${p.jn}</span>` : "0"}</td>
+          <td>${esc(lotTxt)}</td>
+          <td><button type="button" class="fo-ask" data-q="10Y F&O profile for ${esc(p.s)}">Ask Vidhi</button></td>
+        </tr>` + (expandedSym === p.s ? detailRowHtml(p, 7) : "");
+      }).join("") : `<tr><td colspan="7" style="color:var(--mut)">No stocks match filter.</td></tr>`) + `</tbody>`;
+    foot.textContent = `Showing ${shown.length} of ${rows.length} profiles. Click any row to expand S1–S4 V1 metrics & masked corporate-action jumps.`;
+  }
+
+  function renderCorp(tbl, stats, foot) {
+    let rows = (profData?.profiles || []).filter(p => p.jn > 0 || p.lchg);
+    const q = st.q.toLowerCase();
+    if (q) rows = rows.filter(p => p.s.toLowerCase().includes(q) || (p.nm || "").toLowerCase().includes(q));
+    if (st.filter === "lotchg") rows = rows.filter(p => p.lchg);
+    else if (st.filter === "jumps") rows = rows.filter(p => p.jn > 0);
+    rows.sort((a, b) => (b.lchg - a.lchg) || (b.jn - a.jn));
+
+    const ps = profData?.summary || {};
+    stats.innerHTML = [
+      `<span class="fo-pill">Showing ${rows.length}</span>`,
+      `<span class="fo-pill warn">Lot Up: ${ps.lot_up_count ?? 0}</span>`,
+      `<span class="fo-pill ban">Lot Down: ${ps.lot_down_count ?? 0}</span>`,
+      `<span class="fo-pill">With &gt;20% Jumps: ${ps.symbols_with_jumps ?? 0}</span>`
+    ].join("");
+
+    const shown = rows.slice(0, 75);
+    tbl.innerHTML = `<thead><tr><th>Symbol</th><th>Lot Revision</th><th>Jump Count</th><th>Latest Masked Event (&gt;20%)</th><th></th></tr></thead><tbody>` +
+      (shown.length ? shown.map(p => {
+        const lotCls = p.ldir === "up" ? "ok" : (p.ldir === "down" ? "ban" : "");
+        const lotBadge = p.lchg ? `<span class="fo-pill ${lotCls}">${p.lc} → ${p.ln}</span>` : (p.lc ? `${p.lc} (same)` : "—");
+        const j0 = (p.j || [])[0];
+        const jTxt = j0 ? `${esc(j0.d)}: ₹${j0.prev} → ₹${j0.close} (${j0.chg}%)` : "—";
+        return `<tr>
+          <td><strong>${esc(p.s)}</strong></td>
+          <td>${lotBadge}</td>
+          <td>${p.jn}</td>
+          <td class="fo-sub">${jTxt}</td>
+          <td><button type="button" class="fo-ask" data-q="Corporate actions and lot size revision for ${esc(p.s)}">Ask Vidhi</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="5" style="color:var(--mut)">No flagged entries match filter.</td></tr>`) + `</tbody>`;
+    foot.textContent = "Unadjusted split/bonus/demerger bars (>20%) are masked in Phase 3–5 clean backtests so Momentum & Short metrics aren't distorted. Confirm exact ratios against exchange filings.";
+  }
+
+  function renderView() {
+    const tbl = document.getElementById("fo-exp-table");
+    const stats = document.getElementById("fo-exp-stats");
+    const foot = document.getElementById("fo-exp-foot");
+    if (st.tab === "radar") renderRadar(tbl, stats, foot);
+    else if (st.tab === "explorer") renderExplorer(tbl, stats, foot);
+    else renderCorp(tbl, stats, foot);
+
+    tbl.querySelectorAll(".fo-ask").forEach(btn => btn.addEventListener("click", e => {
+      e.stopPropagation();
+      askVidhi(btn.dataset.q);
+    }));
+    tbl.querySelectorAll("tr[data-expand]").forEach(tr => tr.addEventListener("click", () => {
+      expandedSym = expandedSym === tr.dataset.expand ? null : tr.dataset.expand;
+      renderView();
+    }));
+  }
+
+  document.querySelectorAll("#arthasaar-fo-explorer [data-etab]").forEach(btn => btn.addEventListener("click", () => {
+    st.tab = btn.dataset.etab;
+    st.filter = "all";
+    expandedSym = null;
+    document.querySelectorAll("#arthasaar-fo-explorer [data-etab]").forEach(b => b.classList.toggle("active", b === btn));
+    renderFilters();
+    renderView();
+  }));
+  document.getElementById("fo-exp-search").addEventListener("input", e => {
+    st.q = e.target.value.trim();
+    renderView();
+  });
+
+  renderFilters();
+  Promise.all([
+    window.__arthaData.getDash(),
+    window.__arthaData.getProf()
+  ])
+    .then(([d, p]) => {
+      dashData = d;
+      profData = p;
+      if (!p) {
+        const err = document.getElementById("fo-exp-err");
+        err.style.display = "block";
+        err.textContent = "Note: data/fo_stock_profiles.json not found yet — Tab 1 (Radar) is live; upload fo_stock_profiles.json to enable Tabs 2 & 4.";
+      }
+      renderHeader();
+      renderView();
+    })
+    .catch(err => {
+      const e = document.getElementById("fo-exp-err");
+      e.style.display = "block";
+      e.textContent = `Could not load radar JSON: ${err.message}`;
+    });
+})();
+</script>
+
+    <!-- ==================== PANEL C: FEATURES 3 & 5 ==================== -->
+    <!-- ArthaSaar — Features 3 & 5 Panel -->
+<!-- Feature 3: "Why Naive F&O Strategies Fail" Reality Widget + April 2026 STT Calculator -->
+<!-- Feature 5: Paper-Trade Learning Journal (localStorage) + Tilted-Day Emotional Guardrail -->
+<!-- Drop directly below #arthasaar-fo-explorer (reuses .fo-lab theme tokens, standalone fallbacks included). -->
+<section id="arthasaar-fo-reality-journal" class="fo-lab" aria-label="F&O Reality Check and Paper-Trade Learning Journal">
+  <style>
+    #arthasaar-fo-reality-journal{--bg:#0f172a;--card:#1e293b;--line:#334155;--txt:#f8fafc;--mut:#94a3b8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--acc:#38bdf8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);padding:20px;border-radius:14px;max-width:1180px;margin:16px auto;line-height:1.45}
+    #arthasaar-fo-reality-journal .fo-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
+    #arthasaar-fo-reality-journal .fo-sub{color:var(--mut);font-size:.84rem;margin-top:3px}
+    #arthasaar-fo-reality-journal .fo-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    #arthasaar-fo-reality-journal .fo-pill{font-size:.76rem;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:#0b1220;color:var(--txt);white-space:nowrap}
+    #arthasaar-fo-reality-journal .fo-pill.ban{border-color:#7f1d1d;background:#450a0a;color:#fecaca}
+    #arthasaar-fo-reality-journal .fo-pill.ok{border-color:#14532d;background:#052e16;color:#bbf7d0}
+    #arthasaar-fo-reality-journal .fo-pill.warn{border-color:#78350f;background:#451a03;color:#fde68a}
+    #arthasaar-fo-reality-journal .fo-btn-grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    #arthasaar-fo-reality-journal .fo-btn{background:var(--card);color:var(--txt);border:1px solid var(--line);padding:6px 11px;border-radius:8px;font-size:.8rem;cursor:pointer}
+    #arthasaar-fo-reality-journal .fo-btn.active{background:var(--acc);color:#082f49;border-color:var(--acc);font-weight:700}
+    #arthasaar-fo-reality-journal .fo-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+    #arthasaar-fo-reality-journal .fo-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+    #arthasaar-fo-reality-journal .fo-kpi-lbl{font-size:.76rem;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+    #arthasaar-fo-reality-journal .fo-kpi-val{font-size:1.45rem;font-weight:700;margin:4px 0}
+    #arthasaar-fo-reality-journal .fo-kpi-meta{font-size:.78rem;color:var(--mut)}
+    #arthasaar-fo-reality-journal .fo-tbl-wrap{overflow-x:auto}
+    #arthasaar-fo-reality-journal .fo-tbl{width:100%;border-collapse:collapse;font-size:.83rem}
+    #arthasaar-fo-reality-journal .fo-tbl th,#arthasaar-fo-reality-journal .fo-tbl td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+    #arthasaar-fo-reality-journal .fo-tbl th{color:var(--mut);font-size:.74rem;text-transform:uppercase}
+    #arthasaar-fo-reality-journal .fo-ask{background:transparent;border:1px solid var(--acc);color:var(--acc);padding:5px 10px;border-radius:6px;font-size:.76rem;cursor:pointer}
+    #arthasaar-fo-reality-journal .fo-ask:hover{background:var(--acc);color:#082f49}
+    #arthasaar-fo-reality-journal .fo-pos{color:var(--ok);font-weight:600}
+    #arthasaar-fo-reality-journal .fo-neg{color:var(--bad);font-weight:600}
+    #arthasaar-fo-reality-journal .fo-rj-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:10px}
+    #arthasaar-fo-reality-journal .fo-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-bottom:10px}
+    #arthasaar-fo-reality-journal .fo-field{display:flex;flex-direction:column;gap:4px}
+    #arthasaar-fo-reality-journal .fo-field label{font-size:.73rem;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+    #arthasaar-fo-reality-journal .fo-input,#arthasaar-fo-reality-journal select,#arthasaar-fo-reality-journal textarea{background:#0b1220;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:.83rem;font-family:inherit;width:100%;box-sizing:border-box}
+    #arthasaar-fo-reality-journal textarea{min-height:40px;resize:vertical}
+    #arthasaar-fo-reality-journal .fo-calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+    #arthasaar-fo-reality-journal .fo-kpi-box{background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:12px}
+    #arthasaar-fo-reality-journal .fo-tilt-banner{display:none;background:linear-gradient(135deg,#3b0764,#450a0a);border:1px solid #a855f7;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+    #arthasaar-fo-reality-journal .fo-tilt-banner.show{display:block}
+    #arthasaar-fo-reality-journal .fo-emo-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+    #arthasaar-fo-reality-journal .fo-emo-chip{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.8rem}
+    #arthasaar-fo-reality-journal .fo-note-ok{background:#052e16;border:1px solid #14532d;color:#bbf7d0;padding:8px 11px;border-radius:8px;font-size:.8rem;margin-top:8px;display:none}
+    #arthasaar-fo-reality-journal .fo-note-warn{background:#451a03;border:1px solid #78350f;color:#fde68a;padding:8px 11px;border-radius:8px;font-size:.8rem;margin-top:8px;display:none}
+    #arthasaar-fo-reality-journal .fo-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+    #arthasaar-fo-reality-journal .fo-btn.danger{border-color:#7f1d1d;color:#fecaca;background:#450a0a}
+    #arthasaar-fo-reality-journal .fo-btn.primary{background:var(--acc);color:#082f49;border-color:var(--acc);font-weight:700}
+    #arthasaar-fo-reality-journal .fo-sebi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+    #arthasaar-fo-reality-journal .fo-del-btn{background:transparent;border:1px solid #7f1d1d;color:#fca5a5;border-radius:6px;padding:2px 7px;font-size:.73rem;cursor:pointer}
+    #arthasaar-fo-reality-journal .fo-tbl-note{max-width:210px;white-space:normal !important;color:var(--mut);font-size:.78rem}
+    #arthasaar-fo-reality-journal .fo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  </style>
+
+  <div class="fo-head">
+    <div>
+      <h2 style="margin:0;font-size:1.22rem">F&amp;O Reality Check &amp; Paper-Trade Learning Journal</h2>
+      <div class="fo-sub">Tab 3: SEBI FY26 benchmark + Post-April 2026 STT drag calculator · Tab 5: Offline simulated trade log &amp; Vidhi AI tilted-day guardrail</div>
+    </div>
+    <div class="fo-pills">
+      <span class="fo-pill ok">100% Zero-API · LocalStorage</span>
+    </div>
+  </div>
+
+  <div class="fo-rj-tabs" role="tablist">
+    <button type="button" class="fo-btn active" data-rjtab="reality" role="tab">3. Why Naive F&amp;O Fails &amp; STT Calculator</button>
+    <button type="button" class="fo-btn" data-rjtab="journal" role="tab">5. Paper-Trade Learning Journal</button>
+  </div>
+
+  <!-- ===================== TAB 3: REALITY WIDGET + STT CALCULATOR ===================== -->
+  <div id="rj-pane-reality">
+    <div class="fo-sub" style="margin-bottom:8px"><strong>SEBI FY26 Reality Check</strong> (Study dated 20 Aug 2026, Press Release No. 50/2026 — individual F&amp;O traders):</div>
+    <div class="fo-sebi-strip">
+      <div class="fo-card">
+        <div class="fo-kpi-lbl">Loss-Making Traders (FY26)</div>
+        <div class="fo-kpi-val fo-neg">87.7%</div>
+        <div class="fo-kpi-meta">Overall individual F&amp;O</div>
+      </div>
+      <div class="fo-card">
+        <div class="fo-kpi-lbl">Futures vs. Options Incidence</div>
+        <div class="fo-kpi-val" style="font-size:1.3rem">66.0% <span class="fo-sub">vs</span> <span class="fo-neg">87.7%</span></div>
+        <div class="fo-kpi-meta">Futures vs. Options loss rate</div>
+      </div>
+      <div class="fo-card">
+        <div class="fo-kpi-lbl">Avg. Net Loss (FY26)</div>
+        <div class="fo-kpi-val fo-neg">~₹1.17L</div>
+        <div class="fo-kpi-meta">Per losing individual trader</div>
+      </div>
+      <div class="fo-card">
+        <div class="fo-kpi-lbl">Aggregate Net Losses</div>
+        <div class="fo-kpi-val fo-neg">~₹91,685 Cr</div>
+        <div class="fo-kpi-meta">~92% derived from options</div>
+      </div>
+    </div>
+
+    <div class="fo-card" style="margin-bottom:14px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <strong style="font-size:.96rem">April 1, 2026 STT &amp; Round-Trip Drag Calculator</strong>
+        <span class="fo-pill warn">Finance Act 2026 · NSE/FATAX/73524</span>
+      </div>
+
+      <div class="fo-form-grid">
+        <div class="fo-field">
+          <label for="stt-inst">Instrument Type</label>
+          <select id="stt-inst">
+            <option value="fut">Futures (Sell leg: 0.02% → 0.05%)</option>
+            <option value="opt">Options Premium (Sell leg: 0.10% → 0.15%)</option>
+            <option value="opt_ex">Option Exercised ITM (Intrinsic: 0.125% → 0.15%)</option>
+          </select>
+        </div>
+        <div class="fo-field">
+          <label for="stt-dir">Side</label>
+          <select id="stt-dir">
+            <option value="long">Long (Buy → Sell)</option>
+            <option value="short">Short (Sell → Buy)</option>
+          </select>
+        </div>
+        <div class="fo-field">
+          <label for="stt-entry">Entry Price / Prem. (₹)</label>
+          <input type="number" id="stt-entry" class="fo-input" value="1250" min="0" step="0.05" />
+        </div>
+        <div class="fo-field">
+          <label for="stt-exit">Exit Price / Prem. (₹)</label>
+          <input type="number" id="stt-exit" class="fo-input" value="1250" min="0" step="0.05" />
+        </div>
+        <div class="fo-field">
+          <label for="stt-qty">Quantity (Shares / Units)</label>
+          <input type="number" id="stt-qty" class="fo-input" value="500" min="1" step="1" />
+        </div>
+        <div class="fo-field">
+          <label for="stt-trades">Round-Trips / Month</label>
+          <input type="number" id="stt-trades" class="fo-input" value="12" min="1" step="1" />
+        </div>
+        <div class="fo-field">
+          <label for="stt-other-bps" title="Brokerage, exchange txn fee, stamp duty, GST, SEBI fee & estimated slippage">Other Charges + Slip (bps 1-way)</label>
+          <input type="number" id="stt-other-bps" class="fo-input" value="5" min="0" step="0.5" />
+        </div>
+        <div class="fo-field">
+          <label for="stt-cap">Capital Base (₹)</label>
+          <input type="number" id="stt-cap" class="fo-input" value="200000" min="1000" step="10000" />
+        </div>
+      </div>
+
+      <div id="stt-ex-note" class="fo-note-warn">For Exercised ITM Options, enter <strong>Intrinsic Value per share</strong> in Exit Price (e.g., |Spot − Strike|), while Entry Price is the option premium paid.</div>
+      <div class="fo-calc-grid" id="stt-results"></div>
+      <div class="fo-sub" style="margin-top:8px">STT uses statutory rates effective <strong>1 Apr 2026</strong> (Futures sell 0.05%; Options premium sell 0.15%; Exercised ITM intrinsic 0.15%). Non-STT fees (brokerage, exchange fee, stamp duty, GST, SEBI fee) &amp; slippage vary by broker/state and are approximated via the editable <em>Other Charges + Slip</em> input.</div>
+    </div>
+
+    <div class="fo-card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <strong style="font-size:.96rem">ArthaSaar 10Y Empirical Evidence (375 Raw / 371 Stitched NSE F&amp;O Stocks, 2016–2026)</strong>
+        <div class="fo-btn-grp">
+          <button type="button" class="fo-btn active" data-rview="v1">V1 Naive (20 bps)</button>
+          <button type="button" class="fo-btn" data-rview="v23">V2/V3 Clean (0/8/20 bps)</button>
+          <button type="button" class="fo-btn" data-rview="p5">Phase 5 Combos (15 bps)</button>
+        </div>
+      </div>
+      <div class="fo-tbl-wrap"><table class="fo-tbl" id="rj-evidence-tbl"></table></div>
+      <div class="fo-actions">
+        <button type="button" class="fo-ask" id="rj-ask-why">Ask Vidhi: Why do naive F&amp;O breakouts lose money?</button>
+      </div>
+      <div class="fo-sub" style="margin-top:8px">Educational historical backtest summary; excludes income/capital-gains taxes, monthly futures roll basis, and intraday option bid-ask spreads. Not SEBI-registered investment advice.</div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB 5: PAPER-TRADE LEARNING JOURNAL ===================== -->
+  <div id="rj-pane-journal" style="display:none">
+    <!-- Tilted-Day Emotional Guardrail Banner -->
+    <div id="pj-tilt-banner" class="fo-tilt-banner" role="alert">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div>
+          <strong style="font-size:.98rem;color:#f3e8ff">Vidhi AI Check-In — Pause &amp; Breathe Before Next Simulated Trade</strong>
+          <p id="pj-tilt-msg" style="margin:6px 0;font-size:.86rem;color:#fde68a"></p>
+          <ul style="margin:6px 0 0 18px;padding:0;font-size:.8rem;color:#e2e8f0">
+            <li>Step away for 15 minutes — hydrate, close charts, avoid revenge entries.</li>
+            <li>Write 1 honest lesson line for what triggered the entry or missed stop-loss.</li>
+            <li>Market kal bhi khulega; learning phase mein process &gt; P&amp;L.</li>
+          </ul>
+        </div>
+        <div class="fo-btn-grp" style="flex-direction:column;align-items:stretch">
+          <button type="button" class="fo-btn primary" id="pj-talk-vidhi">Talk to Vidhi AI</button>
+          <a class="fo-pill pari" href="https://filmiset.vercel.app" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;border-color:#a855f7;background:#3b0764;color:#f3e8ff;padding:6px 10px">Take a Break with Pari AI →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trade Logger Form -->
+    <div class="fo-card" style="margin-bottom:14px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <strong style="font-size:.96rem">Log Paper / Simulated Trade (Auto-Applies Post-Apr 2026 STT)</strong>
+        <div style="display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--mut)">
+          <label for="pj-loss-limit">Daily Loss Alert (₹):</label>
+          <input type="number" id="pj-loss-limit" class="fo-input" style="width:98px;padding:4px 7px" value="10000" min="500" step="500" />
+        </div>
+      </div>
+
+      <form id="pj-form">
+        <div class="fo-form-grid">
+          <div class="fo-field">
+            <label for="pj-date">Date</label>
+            <input type="date" id="pj-date" class="fo-input" required />
+          </div>
+          <div class="fo-field">
+            <label for="pj-sym">Symbol</label>
+            <input type="text" id="pj-sym" class="fo-input" list="pj-sym-list" placeholder="e.g., RELIANCE" required />
+            <datalist id="pj-sym-list"></datalist>
+          </div>
+          <div class="fo-field">
+            <label for="pj-inst">Instrument</label>
+            <select id="pj-inst">
+              <option value="fut_long">Futures Long</option>
+              <option value="fut_short">Futures Short</option>
+              <option value="opt_buy">Option Buy (Prem.)</option>
+              <option value="opt_sell">Option Sell (Prem.)</option>
+            </select>
+          </div>
+          <div class="fo-field">
+            <label for="pj-strat">Strategy</label>
+            <select id="pj-strat">
+              <option value="S2 Short Buildup">S2 Short Buildup</option>
+              <option value="Top-10 6M Mom">Top-10 6M Mom</option>
+              <option value="OI Wall / PCR">OI Wall / PCR</option>
+              <option value="Breakout (V1)">Breakout (V1)</option>
+              <option value="Discretionary">Discretionary</option>
+            </select>
+          </div>
+          <div class="fo-field">
+            <label for="pj-entry">Entry Price (₹)</label>
+            <input type="number" id="pj-entry" class="fo-input" min="0.05" step="0.05" placeholder="1250" required />
+          </div>
+          <div class="fo-field">
+            <label for="pj-exit">Exit Price (₹)</label>
+            <input type="number" id="pj-exit" class="fo-input" min="0" step="0.05" placeholder="1220" required />
+          </div>
+          <div class="fo-field">
+            <label for="pj-qty">Qty (Shares)</label>
+            <input type="number" id="pj-qty" class="fo-input" min="1" step="1" placeholder="500" required />
+          </div>
+          <div class="fo-field">
+            <label for="pj-other">Other Fee/Slip (₹)</label>
+            <input type="number" id="pj-other" class="fo-input" min="0" step="10" value="0" title="Leave 0 to auto-estimate ~5 bps 1-way non-STT charges" />
+          </div>
+          <div class="fo-field">
+            <label for="pj-emo">Emotion</label>
+            <select id="pj-emo">
+              <option value="Calm">Calm</option>
+              <option value="Confident">Confident</option>
+              <option value="FOMO">FOMO</option>
+              <option value="Revenge">Revenge</option>
+              <option value="Anxious">Anxious</option>
+              <option value="Bored">Bored</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="pj-sym-hint" class="fo-note-warn"></div>
+        <div class="fo-field" style="margin-bottom:8px">
+          <label for="pj-note">Reason / Learning-Phase Lesson</label>
+          <textarea id="pj-note" placeholder="Why did you take this setup? Was SL respected? What did you learn?"></textarea>
+        </div>
+
+        <div class="fo-actions">
+          <button type="submit" class="fo-btn primary">+ Log Simulated Trade</button>
+          <button type="button" class="fo-btn" id="pj-export-csv">Export CSV</button>
+          <button type="button" class="fo-btn" id="pj-export-json">Export JSON</button>
+          <label class="fo-btn" style="display:inline-flex;align-items:center;cursor:pointer">Import JSON<input type="file" id="pj-import-file" accept=".json,application/json" class="fo-sr" /></label>
+          <button type="button" class="fo-btn danger" id="pj-clear-all">Clear Log</button>
+        </div>
+        <div id="pj-status" class="fo-note-ok"></div>
+      </form>
+    </div>
+
+    <!-- Learning-Phase KPIs & Emotion Analytics -->
+    <div id="pj-kpis" class="fo-kpis" style="margin-bottom:14px"></div>
+    <div class="fo-card" style="margin-bottom:14px">
+      <strong style="font-size:.9rem">Net P&amp;L by Emotion (Spot Your Hidden Cost!)</strong>
+      <div id="pj-emo-grid" class="fo-emo-bars"></div>
+    </div>
+
+    <!-- Journal History Table -->
+    <div class="fo-card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <strong style="font-size:.95rem">Simulated Trade History</strong>
+        <div class="fo-btn-grp" id="pj-filters">
+          <button type="button" class="fo-btn active" data-pf="all">All</button>
+          <button type="button" class="fo-btn" data-pf="today">Today</button>
+          <button type="button" class="fo-btn" data-pf="wins">Wins</button>
+          <button type="button" class="fo-btn" data-pf="losses">Losses</button>
+          <button type="button" class="fo-btn" data-pf="tilt">FOMO/Revenge</button>
+        </div>
+      </div>
+      <div class="fo-tbl-wrap"><table class="fo-tbl" id="pj-table"></table></div>
+      <div class="fo-sub" style="margin-top:8px">Stored only in this browser (<code>localStorage</code>). Leave <em>Other Fee/Slip</em> at 0 to auto-estimate 5 bps 1-way non-STT charges on turnover; enter exact broker charges if known. Simulated educational log only.</div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  const JOURNAL_KEY = "arthasaar_paper_journal_v1";
+  const PREFS_KEY = "arthasaar_paper_prefs_v1";
+  const DASH_URL = "arthasaar_fo_dashboard_data.json";
+  const PROF_URL = "fo_stock_profiles.json";
+
+  const STT_PRE = { fut: 0.0002, opt: 0.0010, opt_ex: 0.00125 };
+  const STT_POST = { fut: 0.0005, opt: 0.0015, opt_ex: 0.0015 };
+
+  const EVIDENCE_DATA = {
+    v1: {
+      cols: ["Strategy (V1 Naive, 20 bps 1-way, E-2 exit)", "Stocks", "Med. Trades", "Med. Net Ret", "Med. Max DD", "Med. Sharpe", "% Profitable"],
+      rows: [
+        ["S1_LongBuildup_Breakout", "313", "6.0", "-3.48%", "-10.34%", "-0.17", "35.8%"],
+        ["S2_ShortBuildup_Breakdown", "311", "3.0", "-0.69%", "-6.98%", "-0.02", "47.6%"],
+        ["S3_ShortCovering_Squeeze", "267", "2.0", "-1.46%", "-4.86%", "-0.15", "38.6%"],
+        ["S4_TrappedCallWriter", "357", "12.0", "-4.96%", "-15.13%", "-0.17", "35.3%"]
+      ]
+    },
+    v23: {
+      cols: ["Strategy (Jump-Masked & Stitched)", "Cost (1-way)", "Stocks", "Med. Trades", "Med. Net Ret", "Med. Max DD", "% Profitable"],
+      rows: [
+        ["S1_V2_CLEAN_LongBuildup", "0 bps / 8 bps / 20 bps", "326", "7.0", "-3.19% / -4.04% / -4.78%", "-16.06% to -17.16%", "40.8% → 35.0%"],
+        ["S2_V2_CLEAN_ShortBuildup", "0 bps / 8 bps / 20 bps", "308", "4.0", "+1.85% / +1.45% / +0.56%", "-10.04% to -10.71%", "57.5% → 52.9%"],
+        ["S5_PCR_Oversold_Reversal (raw V2)", "0 bps / 8 bps / 20 bps", "349", "12.0", "-6.49% / -8.56% / -10.92%", "-22.72% to -24.45%", "30.9% → 22.6%"],
+        ["S6_Rollover_Carry_Uptrend (raw V2)", "0 bps / 8 bps / 20 bps", "332", "8.0", "-0.04% / -1.27% / -2.71%", "-12.71% to -13.68%", "50.0% → 38.3%"]
+      ]
+    },
+    p5: {
+      cols: ["Validated Portfolio (15 bps 1-way)", "Idle Cash", "Total Return", "CAGR", "Max DD", "Sharpe / Calmar", "Pos. Years"],
+      rows: [
+        ["COMBO_80_20_NoFilt", "5% proxy", "+272.79%", "+12.75%", "-39.89%", "0.74 / 0.32", "9/11"],
+        ["COMBO_70_30_Half40", "5% proxy", "+191.68%", "+10.26%", "-25.29%", "0.76 / 0.41", "8/11"],
+        ["S2_Slot10_Only (short hedge)", "5% proxy", "+135.32%", "+8.12%", "-17.76%", "0.69 / 0.46", "8/11"],
+        ["S2_Slot10_Only (no cash yield)", "0%", "+66.36%", "+4.75%", "-20.98%", "0.44 / 0.23", "7/11"],
+        ["S2_Slot10_Only (25 bps stress)", "0%", "+31.86%", "+2.55%", "-26.39%", "0.27 / 0.10", "5/11"]
+      ]
+    }
+  };
+
+  let trades = [];
+  let prefs = { dailyLossLimit: 10000 };
+  let activeFilter = "all";
+  let clearArmed = false;
+  let clearTimer = null;
+  let profIndex = {}; // symbol -> { act, ban, lc, ln, lchg }
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const inr = v => {
+    const n = Number(v || 0);
+    const sign = n < 0 ? "-" : (n > 0 ? "+" : "");
+    return `${sign}₹${Math.abs(n).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+  };
+  const inrPlain = v => `₹${Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+  const todayIST = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+  const askVidhi = q => {
+    if (typeof window.askVidhi === "function") window.askVidhi(q);
+    else window.dispatchEvent(new CustomEvent("vidhi:ask", { detail: { query: q } }));
+  };
+
+  // Safe CSV cell (prevents spreadsheet formula injection)
+  const csvCell = v => {
+    let s = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+
+  function loadStorage() {
+    try {
+      const raw = localStorage.getItem(JOURNAL_KEY);
+      if (raw) trades = JSON.parse(raw);
+      if (!Array.isArray(trades)) trades = [];
+    } catch (_) { trades = []; }
+    try {
+      const p = localStorage.getItem(PREFS_KEY);
+      if (p) prefs = { ...prefs, ...JSON.parse(p) };
+    } catch (_) {}
+  }
+
+  function saveStorage() {
+    try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(trades)); } catch (_) {}
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (_) {}
+  }
+
+  function showStatus(msg, isWarn = false) {
+    const el = document.getElementById("pj-status");
+    el.className = isWarn ? "fo-note-warn" : "fo-note-ok";
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = "none"; }, 3800);
+  }
+
+  // ---- TAB 3: STT & DRAG CALCULATOR ----
+  function calcSTT() {
+    const inst = document.getElementById("stt-inst").value;
+        const entry = Math.max(0, Number(document.getElementById("stt-entry").value) || 0);
+    const exit = Math.max(0, Number(document.getElementById("stt-exit").value) || 0);
+    const qty = Math.max(1, Number(document.getElementById("stt-qty").value) || 1);
+    const tpm = Math.max(1, Number(document.getElementById("stt-trades").value) || 1);
+    const otherBps1w = Math.max(0, Number(document.getElementById("stt-other-bps").value) || 0);
+    const cap = Math.max(1000, Number(document.getElementById("stt-cap").value) || 1000);
+
+    const dirEl = document.getElementById("stt-dir");
+    if (inst === "opt_ex") { dirEl.value = "long"; dirEl.disabled = true; }
+    else { dirEl.disabled = false; }
+    const effectiveDir = dirEl.value;
+    document.getElementById("stt-ex-note").style.display = inst === "opt_ex" ? "block" : "none";
+
+    const buyVal = (effectiveDir === "long" ? entry : exit) * qty;
+    const sellVal = (effectiveDir === "long" ? exit : entry) * qty;
+    const totalTurnover = buyVal + sellVal;
+    const entryVal = entry * qty;
+    const grossPnl = (effectiveDir === "long" ? (exit - entry) : (entry - exit)) * qty;
+
+    // For exercised ITM options, STT applies on intrinsic value (entered in exit field)
+    const sttBase = inst === "opt_ex" ? (exit * qty) : sellVal;
+    const sttPre = sttBase * STT_PRE[inst];
+    const sttPost = sttBase * STT_POST[inst];
+    const sttExtra = sttPost - sttPre;
+
+    const otherEst = totalTurnover * (otherBps1w / 10000);
+    const totalCostPost = sttPost + otherEst;
+    const netPnlPost = grossPnl - totalCostPost;
+    const bePts = qty > 0 ? totalCostPost / qty : 0;
+    const bePct = entryVal > 0 ? (totalCostPost / entryVal) * 100 : 0;
+    const annualDrag = totalCostPost * tpm * 12;
+    const annualDragCapPct = (annualDrag / cap) * 100;
+
+    document.getElementById("stt-results").innerHTML = `
+      <div class="fo-kpi-box">
+        <div class="fo-kpi-lbl">Gross → Net P&amp;L (1 RT)</div>
+        <div class="fo-kpi-val ${netPnlPost >= 0 ? "fo-pos" : "fo-neg"}" style="font-size:1.3rem">${inr(netPnlPost)}</div>
+        <div class="fo-kpi-meta">Gross: ${inr(grossPnl)} · Total Cost: -${inrPlain(totalCostPost)}</div>
+      </div>
+      <div class="fo-kpi-box">
+        <div class="fo-kpi-lbl">STT: Pre vs. Post Apr 2026</div>
+        <div class="fo-kpi-val" style="font-size:1.2rem">${inrPlain(sttPre)} → <span class="fo-neg">${inrPlain(sttPost)}</span></div>
+        <div class="fo-kpi-meta">Extra STT hike: <strong>+${inrPlain(sttExtra)}</strong> per trade</div>
+      </div>
+      <div class="fo-kpi-box">
+        <div class="fo-kpi-lbl">Breakeven Move Required</div>
+        <div class="fo-kpi-val" style="font-size:1.25rem">₹${bePts.toFixed(2)} <span class="fo-sub">(${bePct.toFixed(2)}%)</span></div>
+        <div class="fo-kpi-meta">Non-STT est. (${otherBps1w} bps 1-way): ${inrPlain(otherEst)}</div>
+      </div>
+      <div class="fo-kpi-box">
+        <div class="fo-kpi-lbl">Annualized Drag (${tpm} tr/mo)</div>
+        <div class="fo-kpi-val fo-neg" style="font-size:1.25rem">${inrPlain(annualDrag)}/yr</div>
+        <div class="fo-kpi-meta"><strong>${annualDragCapPct.toFixed(1)}%</strong> of ₹${(cap / 100000).toFixed(2)}L capital/yr</div>
+      </div>`;
+  }
+
+  function renderEvidence(viewKey) {
+    const d = EVIDENCE_DATA[viewKey] || EVIDENCE_DATA.v1;
+    const tbl = document.getElementById("rj-evidence-tbl");
+    let html = `<thead><tr>${d.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`;
+    html += d.rows.map(row => `<tr>${row.map((cell, i) => {
+      const cls = (i >= 2 && String(cell).startsWith("+")) ? "fo-pos" : ((i >= 2 && String(cell).startsWith("-")) ? "fo-neg" : "");
+      return `<td class="${cls}">${i === 0 ? `<strong>${esc(cell)}</strong>` : esc(cell)}</td>`;
+    }).join("")}</tr>`).join("");
+    tbl.innerHTML = html + "</tbody>";
+  }
+
+  // ---- TAB 5: PAPER-TRADE JOURNAL ----
+  function computeTradeEconomics(inst, entry, exit, qty, manualOther) {
+    const isLong = inst === "fut_long" || inst === "opt_buy";
+    const sttRate = (inst === "fut_long" || inst === "fut_short") ? STT_POST.fut : STT_POST.opt;
+    const buyVal = (isLong ? entry : exit) * qty;
+    const sellVal = (isLong ? exit : entry) * qty;
+    const gross = (isLong ? (exit - entry) : (entry - exit)) * qty;
+    const stt = sellVal * sttRate;
+    // If user leaves manualOther as 0, estimate 5 bps 1-way non-STT fees + slippage
+    const other = manualOther > 0 ? manualOther : (buyVal + sellVal) * (5 / 10000);
+    const net = gross - stt - other;
+    return {
+      gross: Math.round(gross * 100) / 100,
+      stt: Math.round(stt * 100) / 100,
+      other: Math.round(other * 100) / 100,
+      net: Math.round(net * 100) / 100
+    };
+  }
+
+  function evaluateTiltGuardrail() {
+    const td = todayIST();
+    const todayRows = trades.filter(t => t.date === td);
+    const todayNet = todayRows.reduce((s, t) => s + Number(t.net || 0), 0);
+    const tiltCount = todayRows.filter(t => t.emotion === "FOMO" || t.emotion === "Revenge").length;
+
+    // Trailing consecutive losses today (sorted newest last)
+    let lossStreak = 0;
+    for (let i = todayRows.length - 1; i >= 0; i--) {
+      if (Number(todayRows[i].net) < 0) lossStreak++;
+      else break;
+    }
+
+    const limit = Math.max(500, Number(prefs.dailyLossLimit) || 10000);
+    const triggers = [];
+    if (todayNet <= -limit) triggers.push(`today's net loss (${inr(todayNet)}) crossed your ₹${limit.toLocaleString("en-IN")} alert limit`);
+    if (lossStreak >= 2) triggers.push(`${lossStreak} consecutive losing trades today`);
+    if (tiltCount >= 2) triggers.push(`${tiltCount} FOMO/Revenge-tagged trades today`);
+
+    const banner = document.getElementById("pj-tilt-banner");
+    const msg = document.getElementById("pj-tilt-msg");
+    if (triggers.length) {
+      banner.classList.add("show");
+      msg.textContent = `Arey, saans lo pehle — ${triggers.join(" & ")}. Loss ho jaana learning phase ka normal part hai, par revenge trade bilkul nahi. Main sunne ke liye yahin hoon.`;
+      banner.dataset.context = `Loss ho gya today (${inr(todayNet)}), ${todayRows.length} trades logged, triggers: ${triggers.join("; ")}. Need calm learning-phase review.`;
+    } else {
+      banner.classList.remove("show");
+    }
+  }
+
+  function renderJournal() {
+    const n = trades.length;
+    const wins = trades.filter(t => t.net > 0);
+    const losses = trades.filter(t => t.net < 0);
+    const totGross = trades.reduce((s, t) => s + Number(t.gross || 0), 0);
+    const totStt = trades.reduce((s, t) => s + Number(t.stt || 0), 0);
+    const totOther = trades.reduce((s, t) => s + Number(t.other || 0), 0);
+    const totNet = trades.reduce((s, t) => s + Number(t.net || 0), 0);
+    const winRate = n ? ((wins.length / n) * 100).toFixed(1) : "—";
+    const avgWin = wins.length ? wins.reduce((s, t) => s + t.net, 0) / wins.length : 0;
+    const avgLoss = losses.length ? losses.reduce((s, t) => s + t.net, 0) / losses.length : 0;
+    const exp = n ? totNet / n : 0;
+
+    document.getElementById("pj-kpis").innerHTML = `
+      <div class="fo-card">
+        <div class="fo-kpi-lbl">Net Simulated P&amp;L</div>
+        <div class="fo-kpi-val ${totNet >= 0 ? "fo-pos" : "fo-neg"}">${inr(totNet)}</div>
+        <div class="fo-kpi-meta">Gross: ${inr(totGross)} · ${n} trades</div>
+      </div>
+      <div class="fo-card">
+        <div class="fo-kpi-lbl">Win Rate &amp; Expectancy</div>
+        <div class="fo-kpi-val">${winRate}${n ? "%" : ""}</div>
+        <div class="fo-kpi-meta">Avg/Trade: <strong class="${exp >= 0 ? "fo-pos" : "fo-neg"}">${inr(exp)}</strong></div>
+      </div>
+      <div class="fo-card">
+        <div class="fo-kpi-lbl">Avg Win vs. Avg Loss</div>
+        <div class="fo-kpi-val" style="font-size:1.15rem"><span class="fo-pos">${inr(avgWin)}</span> / <span class="fo-neg">${inr(avgLoss)}</span></div>
+        <div class="fo-kpi-meta">${wins.length}W · ${losses.length}L</div>
+      </div>
+      <div class="fo-card">
+        <div class="fo-kpi-lbl">Friction Drag (STT + Other)</div>
+        <div class="fo-kpi-val fo-neg">-${inrPlain(totStt + totOther)}</div>
+        <div class="fo-kpi-meta">STT: ${inrPlain(totStt)} · Est. Other: ${inrPlain(totOther)}</div>
+      </div>`;
+
+    // Emotion breakdown
+    const emos = ["Calm", "Confident", "FOMO", "Revenge", "Anxious", "Bored"];
+    document.getElementById("pj-emo-grid").innerHTML = emos.map(e => {
+      const sub = trades.filter(t => t.emotion === e);
+      if (!sub.length) return `<div class="fo-emo-chip"><span class="fo-sub">${e}</span><div class="fo-sub">0 trades</div></div>`;
+      const sum = sub.reduce((s, t) => s + t.net, 0);
+      return `<div class="fo-emo-chip"><strong>${e}</strong> <span class="fo-sub">(${sub.length})</span><div class="${sum >= 0 ? "fo-pos" : "fo-neg"}">${inr(sum)}</div></div>`;
+    }).join("");
+
+    // Filtered history table
+    const td = todayIST();
+    let shown = trades.slice().reverse();
+    if (activeFilter === "today") shown = shown.filter(t => t.date === td);
+    else if (activeFilter === "wins") shown = shown.filter(t => t.net > 0);
+    else if (activeFilter === "losses") shown = shown.filter(t => t.net < 0);
+    else if (activeFilter === "tilt") shown = shown.filter(t => t.emotion === "FOMO" || t.emotion === "Revenge");
+
+    const instLbl = { fut_long: "FUT L", fut_short: "FUT S", opt_buy: "OPT B", opt_sell: "OPT S" };
+    document.getElementById("pj-table").innerHTML =
+      `<thead><tr><th>Date</th><th>Symbol</th><th>Type / Strategy</th><th>Entry → Exit (Qty)</th><th>Gross</th><th>STT + Fee</th><th>Net P&amp;L</th><th>Emotion</th><th>Lesson</th><th></th></tr></thead><tbody>` +
+      (shown.length ? shown.map(t => {
+        const eCls = (t.emotion === "FOMO" || t.emotion === "Revenge") ? "ban" : (t.emotion === "Calm" ? "ok" : "warn");
+        return `<tr>
+          <td class="fo-sub">${esc(t.date)}</td>
+          <td><strong>${esc(t.symbol)}</strong></td>
+          <td><span class="fo-pill">${esc(instLbl[t.inst] || t.inst)}</span> <span class="fo-sub">${esc(t.strategy)}</span></td>
+          <td>₹${Number(t.entry).toFixed(2)} → ₹${Number(t.exit).toFixed(2)} <span class="fo-sub">(${t.qty})</span></td>
+          <td class="${t.gross >= 0 ? "fo-pos" : "fo-neg"}">${inr(t.gross)}</td>
+          <td class="fo-sub">-${inrPlain(Number(t.stt) + Number(t.other))}</td>
+          <td class="${t.net >= 0 ? "fo-pos" : "fo-neg"}"><strong>${inr(t.net)}</strong></td>
+          <td><span class="fo-pill ${eCls}">${esc(t.emotion)}</span></td>
+          <td class="fo-tbl-note">${esc(t.note || "—")}</td>
+          <td><button type="button" class="fo-del-btn" data-del="${esc(t.id)}" title="Delete entry">✕</button></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="10" style="color:var(--mut)">No simulated trades logged yet. Use the form above to start tracking your learning phase!</td></tr>`) + `</tbody>`;
+
+    document.querySelectorAll("#pj-table [data-del]").forEach(btn => btn.addEventListener("click", () => {
+      trades = trades.filter(t => t.id !== btn.dataset.del);
+      saveStorage();
+      renderJournal();
+    }));
+
+    evaluateTiltGuardrail();
+  }
+
+  function updateSymHint() {
+    const sym = document.getElementById("pj-sym").value.trim().toUpperCase();
+    const hint = document.getElementById("pj-sym-hint");
+    const qtyEl = document.getElementById("pj-qty");
+    const info = profIndex[sym];
+    if (!info) { hint.style.display = "none"; return; }
+    const bits = [];
+    if (info.ban) bits.push(`BAN LIST WARNING: ${sym} is currently in NSE F&O ban (fresh entries disallowed in live market).`);
+    if (info.lc) bits.push(`Current lot: ${info.lc}${info.lchg ? ` → Next contract: ${info.ln}` : ""}`);
+    if (!info.act) bits.push(`Historical exited F&O symbol.`);
+    if (bits.length) {
+      hint.textContent = bits.join(" · ");
+      hint.style.display = "block";
+    } else {
+      hint.style.display = "none";
+    }
+    if (!qtyEl.value && info.lc) qtyEl.value = info.lc;
+  }
+
+  function downloadFile(name, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // ---- WIRE EVENTS ----
+  document.querySelectorAll("#arthasaar-fo-reality-journal [data-rjtab]").forEach(btn => btn.addEventListener("click", () => {
+    const tab = btn.dataset.rjtab;
+    document.querySelectorAll("#arthasaar-fo-reality-journal [data-rjtab]").forEach(b => b.classList.toggle("active", b === btn));
+    document.getElementById("rj-pane-reality").style.display = tab === "reality" ? "block" : "none";
+    document.getElementById("rj-pane-journal").style.display = tab === "journal" ? "block" : "none";
+  }));
+
+  document.querySelectorAll("#arthasaar-fo-reality-journal [data-rview]").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll("#arthasaar-fo-reality-journal [data-rview]").forEach(b => b.classList.toggle("active", b === btn));
+    renderEvidence(btn.dataset.rview);
+  }));
+
+  document.getElementById("rj-ask-why").addEventListener("click", () =>
+    askVidhi("Why do naive F&O breakout rules lose money after April 2026 STT and SEBI FY26 findings?")
+  );
+
+  ["stt-inst","stt-dir","stt-entry","stt-exit","stt-qty","stt-trades","stt-other-bps","stt-cap"].forEach(id => {
+    document.getElementById(id).addEventListener("input", calcSTT);
+    document.getElementById(id).addEventListener("change", calcSTT);
+  });
+
+  document.getElementById("pj-sym").addEventListener("input", updateSymHint);
+  document.getElementById("pj-sym").addEventListener("change", updateSymHint);
+
+  document.getElementById("pj-loss-limit").addEventListener("input", e => {
+    prefs.dailyLossLimit = Math.max(500, Number(e.target.value) || 10000);
+    saveStorage();
+    evaluateTiltGuardrail();
+  });
+
+  document.getElementById("pj-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const sym = document.getElementById("pj-sym").value.trim().toUpperCase();
+    const inst = document.getElementById("pj-inst").value;
+    const entry = Number(document.getElementById("pj-entry").value);
+    const exit = Number(document.getElementById("pj-exit").value);
+    const qty = Math.max(1, Math.round(Number(document.getElementById("pj-qty").value)));
+    const manualOther = Math.max(0, Number(document.getElementById("pj-other").value) || 0);
+    if (!sym || isNaN(entry) || isNaN(exit) || entry <= 0) {
+      showStatus("Enter a valid symbol, entry price, and exit price.", true);
+      return;
+    }
+    const econ = computeTradeEconomics(inst, entry, exit, qty, manualOther);
+    trades.push({
+      id: `pt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      date: document.getElementById("pj-date").value || todayIST(),
+      symbol: sym,
+      inst,
+      strategy: document.getElementById("pj-strat").value,
+      entry,
+      exit,
+      qty,
+      emotion: document.getElementById("pj-emo").value,
+      note: document.getElementById("pj-note").value.trim(),
+      ...econ
+    });
+    saveStorage();
+    document.getElementById("pj-note").value = "";
+    renderJournal();
+    showStatus(`Logged ${sym}: Net ${inr(econ.net)} (STT -${inrPlain(econ.stt)}, Other -${inrPlain(econ.other)})`);
+  });
+
+  document.querySelectorAll("#pj-filters [data-pf]").forEach(btn => btn.addEventListener("click", () => {
+    activeFilter = btn.dataset.pf;
+    document.querySelectorAll("#pj-filters [data-pf]").forEach(b => b.classList.toggle("active", b === btn));
+    renderJournal();
+  }));
+
+  document.getElementById("pj-talk-vidhi").addEventListener("click", () => {
+    const ctx = document.getElementById("pj-tilt-banner").dataset.context || "Loss ho gya in paper trading, need emotional support and learning phase review.";
+    askVidhi(ctx);
+  });
+
+  document.getElementById("pj-export-json").addEventListener("click", () => {
+    downloadFile(`arthasaar_paper_journal_${todayIST()}.json`, JSON.stringify({ exported_at: new Date().toISOString(), trades }, null, 2), "application/json");
+  });
+
+  document.getElementById("pj-export-csv").addEventListener("click", () => {
+    const header = ["date","symbol","inst","strategy","entry","exit","qty","gross","stt","other","net","emotion","note"];
+    const lines = [header.map(csvCell).join(",")];
+    for (const t of trades) lines.push(header.map(k => csvCell(t[k])).join(","));
+    downloadFile(`arthasaar_paper_journal_${todayIST()}.csv`, lines.join("\n"), "text/csv;charset=utf-8");
+  });
+
+  document.getElementById("pj-import-file").addEventListener("change", e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        const list = Array.isArray(parsed) ? parsed : (parsed.trades || []);
+        if (!Array.isArray(list)) throw new Error("Expected JSON array or { trades: [...] }");
+        const existingIds = new Set(trades.map(t => t.id));
+        let added = 0;
+        for (const item of list) {
+          if (!item || !item.symbol) continue;
+          const id = item.id || `imp-${Date.now()}-${added}`;
+          if (existingIds.has(id)) continue;
+          trades.push({ ...item, id });
+          existingIds.add(id);
+          added++;
+        }
+        saveStorage();
+        renderJournal();
+        showStatus(`Imported ${added} simulated trade(s).`);
+      } catch (err) {
+        showStatus(`Import failed: ${err.message}`, true);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("pj-clear-all").addEventListener("click", () => {
+    const btn = document.getElementById("pj-clear-all");
+    if (!clearArmed) {
+      clearArmed = true;
+      btn.textContent = "Click Again to Wipe";
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => { clearArmed = false; btn.textContent = "Clear Log"; }, 3500);
+      return;
+    }
+    clearArmed = false;
+    clearTimeout(clearTimer);
+    btn.textContent = "Clear Log";
+    trades = [];
+    saveStorage();
+    renderJournal();
+    showStatus("Paper-trade journal cleared.", true);
+  });
+
+  // Load optional symbol metadata (autocomplete, lot sizes, live ban warnings)
+  Promise.all([
+    window.__arthaData.getProf(),
+    window.__arthaData.getDash()
+  ]).then(([prof, dash]) => {
+    const bans = new Set((dash?.live_ban_list || []).map(x => String(x).toUpperCase()));
+    const dl = document.getElementById("pj-sym-list");
+    const opts = [];
+    if (prof?.profiles) {
+      for (const p of prof.profiles) {
+        profIndex[p.s] = { act: p.act, ban: p.ban || bans.has(p.s), lc: p.lc, ln: p.ln, lchg: p.lchg };
+        if (p.act) opts.push(`<option value="${esc(p.s)}">${esc(p.nm || p.s)}</option>`);
+      }
+    } else if (dash?.option_chain_radar) {
+      for (const r of dash.option_chain_radar) {
+        profIndex[r.symbol] = { act: true, ban: r.in_fo_ban || bans.has(r.symbol), lc: r.lot_current, ln: r.lot_next, lchg: r.lot_changed };
+        opts.push(`<option value="${esc(r.symbol)}"></option>`);
+      }
+    }
+    if (opts.length) dl.innerHTML = opts.join("");
+  });
+
+  // Init
+  loadStorage();
+  document.getElementById("pj-date").value = todayIST();
+  document.getElementById("pj-loss-limit").value = prefs.dailyLossLimit;
+  calcSTT();
+  renderEvidence("v1");
+  renderJournal();
+})();
+</script>
+
+  </main>
+
+  <footer class="as-footer">
+    <span>ArthaSaar Zero-API Research Lab · Educational data only; excludes taxes, roll basis &amp; option bid-ask spreads. Not SEBI-registered investment advice.</span>
+    <span>Off-hours reset: <a href="https://filmiset.vercel.app" target="_blank" rel="noopener">FilmiSet (Pari AI)</a></span>
+  </footer>
+
+  <!-- Floating Vidhi AI / Pari AI Companion Launcher & Drawer -->
+  <button type="button" id="vp-fab" class="vp-fab" aria-haspopup="dialog" aria-expanded="false" aria-controls="vp-drawer">
+    <span class="vp-dot" aria-hidden="true"></span>
+    <span id="vp-fab-label">Ask Vidhi AI</span>
+  </button>
+
+  <aside id="vp-drawer" class="vp-drawer" role="dialog" aria-label="Vidhi AI and Pari AI Companion">
+    <div class="vp-head">
+      <div class="vp-head-top">
+        <div class="vp-persona-grp" role="tablist" aria-label="Choose AI Companion">
+          <button type="button" class="vp-ptab active" data-persona="vidhi" role="tab">Vidhi AI</button>
+          <button type="button" class="vp-ptab" data-persona="pari" role="tab">Pari AI</button>
+        </div>
+        <button type="button" id="vp-close" class="vp-close" aria-label="Close chat drawer">✕</button>
+      </div>
+      <div class="vp-meta">
+        <span id="vp-bank-status">Zero-API engine ready</span>
+        <button type="button" id="vp-export-learn" class="vp-exp-btn" title="Export thumbs feedback & missed queries JSON for nightly GitHub Actions/Colab updates">Export Learning JSON</button>
+      </div>
+    </div>
+
+    <div id="vp-msgs" class="vp-msgs" aria-live="polite"></div>
+    <div id="vp-chips" class="vp-chips"></div>
+    <form id="vp-form" class="vp-form">
+      <input type="text" id="vp-input" class="vp-input" placeholder="Ask Vidhi about F&amp;O, stocks, P&amp;L, strategy…" autocomplete="off" />
+      <button type="submit" id="vp-send" class="vp-send">Send</button>
+    </form>
+  </aside>
+
+  <!-- Chart.js for Overview Year-by-Year Bar Chart -->
+  <script>
+/* ---------------------------------------------------------------------------------------------
+   NO CDN. The page arrived loading Chart.js 4.6.3 from jsDelivr. AGENTS rule 2 forbids a
+   third-party request and the page's own CSP is script-src 'self', so on the live site that
+   script would have been blocked and the year-by-year chart would have drawn nothing - the
+   "deploy succeeded, page is blank" failure check_html_js.py exists for.
+
+   This implements the one chart the page actually uses - a grouped bar chart - as inline SVG,
+   with the same constructor and the same destroy()/resize() calls, so the panel's own code runs
+   unchanged. Tooltips carry the exact figure for every bar.
+   --------------------------------------------------------------------------------------------- */
+(function () {
+  function Chart(el, cfg) {
+    if (!el) return { destroy: function () {}, resize: function () {} };
+    var host = el.parentNode || el;
+    var svg = null;
+    function draw() {
+      var labels = (cfg.data && cfg.data.labels) || [];
+      var ds = (cfg.data && cfg.data.datasets) || [];
+      if (!labels.length || !ds.length) return;
+      var vals = [];
+      ds.forEach(function (d) { (d.data || []).forEach(function (v) {
+        var n = Number(v); if (isFinite(n)) vals.push(n); }); });
+      if (!vals.length) return;
+
+      var hi = Math.max(0, Math.max.apply(null, vals));
+      var lo = Math.min(0, Math.min.apply(null, vals));
+      var W = 660, H = 250, PL = 44, PR = 8, PT = 12, PB = 26;
+      var iw = W - PL - PR, ih = H - PT - PB;
+      var yOf = function (v) { return PT + ih - ((v - lo) / ((hi - lo) || 1)) * ih; };
+      var zero = yOf(0), gw = iw / labels.length;
+      var bw = Math.max(2, (gw * 0.74) / ds.length);
+      var out = '';
+
+      labels.forEach(function (lab, i) {
+        var x0 = PL + i * gw + (gw - bw * ds.length) / 2;
+        ds.forEach(function (d, j) {
+          var v = Number((d.data || [])[i]);
+          if (!isFinite(v)) return;
+          var y1 = yOf(v), h = Math.max(1, Math.abs(y1 - zero));
+          out += '<rect x="' + (x0 + j * bw).toFixed(1) + '" y="' + Math.min(y1, zero).toFixed(1)
+            + '" width="' + (bw * 0.84).toFixed(1) + '" height="' + h.toFixed(1)
+            + '" rx="1.5" fill="' + (d.backgroundColor || '#38bdf8') + '">'
+            + '<title>' + String(lab) + ' · ' + (d.label || '') + ': ' + v.toFixed(1) + '%</title></rect>';
+        });
+      });
+
+      [hi, 0, lo].filter(function (v, i, a) { return a.indexOf(v) === i; }).forEach(function (v) {
+        var yy = yOf(v);
+        out += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + yy.toFixed(1) + '" y2="'
+          + yy.toFixed(1) + '" stroke="rgba(148,163,184,.28)" stroke-width="1"/>'
+          + '<text x="' + (PL - 6) + '" y="' + (yy + 3.5).toFixed(1)
+          + '" text-anchor="end" font-size="11" fill="#94a3b8">' + v.toFixed(0) + '%</text>';
+      });
+
+      labels.forEach(function (lab, i) {
+        if (labels.length > 9 && i % 2) return;
+        out += '<text x="' + (PL + i * gw + gw / 2).toFixed(1) + '" y="' + (H - 6)
+          + '" text-anchor="middle" font-size="11" fill="#94a3b8">' + String(lab) + '</text>';
+      });
+
+      var legend = ds.map(function (d) {
+        return '<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#cbd5e1">'
+          + '<i style="width:9px;height:9px;border-radius:2px;background:' + (d.backgroundColor || '#38bdf8')
+          + ';display:inline-block"></i>' + (d.label || '') + '</span>';
+      }).join('');
+
+      var wrap = document.createElement('div');
+      wrap.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:6px">' + legend + '</div>'
+        + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" '
+        + 'role="img" aria-label="Year-wise return by strategy">' + out + '</svg>';
+      if (svg && svg.parentNode) svg.parentNode.removeChild(svg);
+      svg = wrap;
+      el.style.display = 'none';
+      host.appendChild(svg);
+    }
+    draw();
+    return { destroy: function () { if (svg && svg.parentNode) svg.parentNode.removeChild(svg); svg = null; },
+             resize: function () {} };
+  }
+  window.Chart = Chart;
+})();
+</script>
+
+  <!-- Panel A Script (Overview & Signals — uses shared cached __arthaData) -->
+  <script>
+  (function () {
+    const LABEL_MAP = {
+      COMBO_80_20_NoFilt: "Combo 80/20 (All-Weather)",
+      COMBO_70_30_Half40: "Combo 70/30 (Defensive)",
+      Mom_NoFilt_Only: "Top-10 6M Momentum",
+      S2_Slot10_Only: "S2 Slot-10 Short Hedge"
+    };
+
+    let payload = null, yrChart = null;
+    const state = { cost: 15, rf: 5, hmMetric: "total_ret_pct" };
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const pct = v => (v == null || isNaN(v)) ? "—" : `${v > 0 ? "+" : ""}${Number(v).toFixed(2)}%`;
+    const triggerVidhi = q => {
+      if (typeof window.askVidhi === "function") window.askVidhi(q);
+      else window.dispatchEvent(new CustomEvent("vidhi:ask", { detail: { query: q } }));
+    };
+
+    function showWeekendChip() {
+      const istNow = new Date(Date.now() + 5.5 * 3600 * 1000);
+      const dayIST = istNow.getUTCDay();
+      const minsIST = istNow.getUTCHours() * 60 + istNow.getUTCMinutes();
+      const isWeekend = dayIST === 0 || dayIST === 6;
+      const isClosed = isWeekend || minsIST < (9 * 60 + 15) || minsIST > (15 * 60 + 45);
+      if (isClosed) {
+        const el = document.getElementById("fo-pari-link");
+        if (el) {
+          el.style.display = "inline-flex";
+          if (!isWeekend) el.textContent = "After Hours? Reset with Pari AI →";
+        }
+      }
+    }
+
+    function renderKPIs() {
+      const box = document.getElementById("fo-kpis");
+      const stress = payload.stress_comparison || [];
+      const order = ["COMBO_80_20_NoFilt", "COMBO_70_30_Half40", "Mom_NoFilt_Only", "S2_Slot10_Only"];
+      const rfActual = (state.cost === 8 && state.rf === 5) ? 0 : state.rf;
+      box.innerHTML = order.map(key => {
+        const row = stress.find(r => r.portfolio === key && Number(r.cost_bps_1w) === state.cost && Number(r.idle_cash_pct) === rfActual)
+          || stress.find(r => r.portfolio === key && Number(r.cost_bps_1w) === state.cost);
+        if (!row) return "";
+        const note = (state.cost === 8 && state.rf === 5) ? " (0% cash row)" : "";
+        return `
+          <div class="fo-card">
+            <div class="fo-kpi-lbl">${esc(LABEL_MAP[key] || key)}${note}</div>
+            <div class="fo-kpi-val ${row.cagr_pct >= 0 ? "fo-pos" : "fo-neg"}">${pct(row.cagr_pct)} <span style="font-size:.82rem;color:var(--mut)">CAGR</span></div>
+            <div class="fo-kpi-meta">Total ${pct(row.total_ret_pct)} · Max DD <span class="fo-neg">${pct(row.max_dd_pct)}</span></div>
+            <div class="fo-kpi-meta">Sharpe <strong>${row.sharpe}</strong> · Calmar ${row.calmar} · Pos ${esc(row.pos_years)}</div>
+            <div class="fo-kpi-meta">2016–21: ${pct(row.cagr_2016_2021)} | 2022–26: ${pct(row.cagr_2022_2026)}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderYearChart() {
+      const y = payload.yearwise_15bps || {};
+      const base = y.Combo_80_20_15bps || [];
+      if (!base.length || typeof Chart === "undefined") return;
+      const series = [
+        { key: "Combo_80_20_15bps", label: "Combo 80/20", color: "#38bdf8" },
+        { key: "Mom_NoFilt_15bps", label: "Momentum Only", color: "#a78bfa" },
+        { key: "S2_Slot10_15bps", label: "S2 Short Hedge", color: "#22c55e" }
+      ];
+      if (yrChart) yrChart.destroy();
+      yrChart = new Chart(document.getElementById("fo-yr-chart"), {
+        type: "bar",
+        data: {
+          labels: base.map(x => x.year),
+          datasets: series.map(s => ({
+            label: s.label,
+            data: (y[s.key] || []).map(p => p.ret_pct),
+            backgroundColor: s.color,
+            borderRadius: 4
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1", font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(51,65,85,.35)" } },
+            y: { ticks: { color: "#94a3b8", callback: v => v + "%" }, grid: { color: "rgba(51,65,85,.35)" } }
+          }
+        }
+      });
+      window.__foYrChart = yrChart;
+    }
+
+    function renderHeatmap() {
+      const grid = payload.s2_robustness_grid || [];
+      const ois = [...new Set(grid.map(r => r.oi_thresh_pct))].sort((a, b) => a - b);
+      const vols = [...new Set(grid.map(r => r.vol_thresh_x))].sort((a, b) => a - b);
+      const metric = state.hmMetric;
+      const vals = grid.map(r => Number(r[metric]));
+      const minV = Math.min(...vals), maxV = Math.max(...vals);
+      const colorOf = v => `hsl(142, 62%, ${Math.round(84 - (maxV === minV ? 0.6 : (v - minV) / (maxV - minV)) * 34)}%)`;
+      const fmt = v => metric === "sharpe" ? Number(v).toFixed(2) : `${Number(v).toFixed(1)}%`;
+
+      let html = `<thead><tr><th>OI / Vol</th>${vols.map(v => `<th>&gt; ${v}×</th>`).join("")}</tr></thead><tbody>`;
+      for (const oi of ois) {
+        html += `<tr><th>&gt; ${oi}%</th>`;
+        for (const vol of vols) {
+          const cell = grid.find(r => r.oi_thresh_pct === oi && r.vol_thresh_x === vol);
+          if (!cell) { html += "<td>—</td>"; continue; }
+          const q = `S2_Slot10 OI > ${oi}% Vol > ${vol}x robustness`;
+          html += `<td style="background:${colorOf(Number(cell[metric]))};cursor:pointer" data-q="${esc(q)}" title="Return ${cell.total_ret_pct}% | Sharpe ${cell.sharpe} | MaxDD ${cell.max_dd_pct}% | ${cell.pos_years}">${fmt(cell[metric])}<div style="font-size:.66rem;font-weight:500">${esc(cell.pos_years)} yrs</div></td>`;
+        }
+        html += "</tr>";
+      }
+      const tbl = document.getElementById("fo-hm-table");
+      tbl.innerHTML = html + "</tbody>";
+      tbl.querySelectorAll("td[data-q]").forEach(td => td.addEventListener("click", () => triggerVidhi(td.dataset.q)));
+    }
+
+    function renderTables() {
+      const mom = payload.latest_top10_momentum || [];
+      const s2 = payload.latest_s2_short_triggers || [];
+      document.getElementById("fo-mom-table").innerHTML =
+        `<thead><tr><th>Symbol</th><th>Close</th><th>6M Mom</th><th title="Approx. trading days if available">DTE</th><th></th></tr></thead><tbody>` +
+        (mom.length ? mom.map(r => {
+          const dte = r.dte_bdays_approx ?? r.dte_cal_days;
+          const ban = r.in_fo_ban ? ' <span class="fo-pill ban">BAN</span>' : "";
+          return `<tr><td><strong>${esc(r.symbol)}</strong>${ban}</td><td>₹${Number(r.fut_close).toLocaleString("en-IN")}</td><td class="${r.mom_6m_pct >= 0 ? "fo-pos" : "fo-neg"}">${pct(r.mom_6m_pct)}</td><td>${dte}d</td><td><button type="button" class="fo-ask" data-q="Explain ${esc(r.symbol)} 6M momentum and F&amp;O risk context">Ask Vidhi</button></td></tr>`;
+        }).join("") : `<tr><td colspan="5" style="color:var(--mut)">No momentum rows yet.</td></tr>`) + `</tbody>`;
+
+      document.getElementById("fo-s2-table").innerHTML =
+        `<thead><tr><th>Symbol</th><th>Close</th><th>OI Δ%</th><th>Vol</th><th>DTE</th><th></th></tr></thead><tbody>` +
+        (s2.length ? s2.map(r => {
+          const dte = r.dte_bdays_approx ?? r.dte_cal_days;
+          const spike = Number(r.vol_ratio) >= 3 ? ' <span class="fo-pill warn" title="Check earnings/block deals/news">NEWS?</span>' : "";
+          return `<tr><td><strong>${esc(r.symbol)}</strong>${spike}</td><td>₹${Number(r.fut_close).toLocaleString("en-IN")}</td><td class="fo-pos">+${Number(r.fut_oi_chg_pct).toFixed(1)}%</td><td>${Number(r.vol_ratio).toFixed(2)}×</td><td>${dte}d</td><td><button type="button" class="fo-ask" data-q="Why did ${esc(r.symbol)} trigger S2 Short Buildup?">Ask Vidhi</button></td></tr>`;
+        }).join("") : `<tr><td colspan="6" style="color:var(--mut)">No clean S2 triggers (outside ban list) on this bar.</td></tr>`) + `</tbody>`;
+
+      document.querySelectorAll("#arthasaar-fo-panel .fo-ask").forEach(btn =>
+        btn.addEventListener("click", () => triggerVidhi(btn.dataset.q))
+      );
+    }
+
+    function renderHeader() {
+      const asof = payload.data_as_of || "—";
+      document.getElementById("fo-asof").textContent = asof;
+      document.getElementById("as-top-asof").textContent = `As of ${asof}`;
+      document.getElementById("fo-univ").textContent = payload.universe_unique_symbols || 371;
+      document.getElementById("fo-corr").textContent = payload.daily_corr_mom_vs_s2_15bps ?? "—";
+      document.getElementById("fo-disc").textContent = payload.disclaimer ||
+        "Educational historical research only; excludes taxes, futures roll basis, and option bid-ask spreads. Not SEBI-registered advice.";
+      const bans = payload.live_ban_list || [];
+      document.getElementById("fo-ban-bar").innerHTML = `<span class="fo-sub">NSE F&amp;O Ban Today:</span> ` +
+        (bans.length ? bans.map(b => `<span class="fo-pill ban">${esc(b)}</span>`).join("") : `<span class="fo-pill ok">None</span>`);
+    }
+
+    document.querySelectorAll("#arthasaar-fo-panel [data-cost]").forEach(btn => btn.addEventListener("click", () => {
+      state.cost = Number(btn.dataset.cost);
+      document.querySelectorAll("#arthasaar-fo-panel [data-cost]").forEach(b => b.classList.toggle("active", b === btn));
+      renderKPIs();
+    }));
+    document.querySelectorAll("#arthasaar-fo-panel [data-rf]").forEach(btn => btn.addEventListener("click", () => {
+      state.rf = Number(btn.dataset.rf);
+      document.querySelectorAll("#arthasaar-fo-panel [data-rf]").forEach(b => b.classList.toggle("active", b === btn));
+      renderKPIs();
+    }));
+    document.querySelectorAll("#arthasaar-fo-panel [data-hm]").forEach(btn => btn.addEventListener("click", () => {
+      state.hmMetric = btn.dataset.hm;
+      document.querySelectorAll("#arthasaar-fo-panel [data-hm]").forEach(b => b.classList.toggle("active", b === btn));
+      renderHeatmap();
+    }));
+    document.getElementById("fo-copy-digest").addEventListener("click", () => {
+      if (!payload) return;
+      const mom = (payload.latest_top10_momentum || []).slice(0, 5).map(x => `${x.symbol} (+${x.mom_6m_pct}%)`).join(", ");
+      const s2 = (payload.latest_s2_short_triggers || []).map(x => `${x.symbol} (OI +${x.fut_oi_chg_pct}%, Vol ${x.vol_ratio}x)`).join(", ") || "None";
+      const bans = (payload.live_ban_list || []).join(", ") || "None";
+      navigator.clipboard?.writeText(`ArthaSaar F&O EOD (${payload.data_as_of})\nTop 5 Mom: ${mom}\nS2 Triggers: ${s2}\nF&O Ban: ${bans}\nEducational data only; not SEBI advice.`)
+        .then(() => { const b = document.getElementById("fo-copy-digest"); b.textContent = "Copied!"; setTimeout(() => b.textContent = "Copy Digest", 1600); });
+    });
+
+    showWeekendChip();
+    window.__arthaData.getDash()
+      .then(d => { payload = d; renderHeader(); renderKPIs(); renderYearChart(); renderHeatmap(); renderTables(); })
+      .catch(err => {
+        const e = document.getElementById("fo-error");
+        e.style.display = "block";
+        e.textContent = `Could not load data/arthasaar_fo_dashboard_data.json: ${err.message}. Confirm it is committed under data/.`;
+      });
+  })();
+  </script>
+
+  <!-- Unified Top-Level Navigation Controller -->
+  <script>
+  (function () {
+    const secOverview = document.getElementById("arthasaar-fo-panel");
+    const secExplorer = document.getElementById("arthasaar-fo-explorer");
+    const secRJ = document.getElementById("arthasaar-fo-reality-journal");
+    const topTabs = Array.from(document.querySelectorAll(".as-tab[data-topview]"));
+    const VALID_VIEWS = new Set(["overview", "radar", "explorer", "reality", "corp", "journal", "all"]);
+
+    function setActiveTopBtn(view) {
+      topTabs.forEach(b => b.classList.toggle("active", b.dataset.topview === view));
+    }
+
+    function switchTopView(view, updateHash = true) {
+      const v = VALID_VIEWS.has(view) ? view : "overview";
+      setActiveTopBtn(v);
+      document.body.classList.toggle("as-tabbed", v !== "all");
+
+      if (v === "all") {
+        secOverview.classList.remove("as-hidden");
+        secExplorer.classList.remove("as-hidden");
+        secRJ.classList.remove("as-hidden");
+      } else if (v === "overview") {
+        secOverview.classList.remove("as-hidden");
+        secExplorer.classList.add("as-hidden");
+        secRJ.classList.add("as-hidden");
+        setTimeout(() => { try { window.__foYrChart?.resize(); } catch (_) {} }, 60);
+      } else if (v === "radar" || v === "explorer" || v === "corp") {
+        secOverview.classList.add("as-hidden");
+        secExplorer.classList.remove("as-hidden");
+        secRJ.classList.add("as-hidden");
+        const inner = secExplorer.querySelector(`[data-etab="${v}"]`);
+        if (inner && !inner.classList.contains("active")) inner.click();
+      } else if (v === "reality" || v === "journal") {
+        secOverview.classList.add("as-hidden");
+        secExplorer.classList.add("as-hidden");
+        secRJ.classList.remove("as-hidden");
+        const inner = secRJ.querySelector(`[data-rjtab="${v}"]`);
+        if (inner && !inner.classList.contains("active")) inner.click();
+      }
+
+      if (updateHash && location.hash !== `#${v}`) {
+        history.replaceState(null, "", `#${v}`);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    topTabs.forEach(btn => btn.addEventListener("click", () => switchTopView(btn.dataset.topview, true)));
+    window.addEventListener("hashchange", () => {
+      const h = location.hash.replace(/^#/, "").toLowerCase();
+      if (VALID_VIEWS.has(h)) switchTopView(h, false);
+    });
+
+    // Live IST market session indicator (NSE stock derivatives close 3:45 PM IST eff. Dec 7, 2026)
+    const pill = document.getElementById("as-market-pill");
+    const istNow = new Date(Date.now() + 5.5 * 3600 * 1000);
+    const dayIST = istNow.getUTCDay();
+    const minsIST = istNow.getUTCHours() * 60 + istNow.getUTCMinutes();
+    const isWeekend = dayIST === 0 || dayIST === 6;
+    const isOpen = !isWeekend && minsIST >= (9 * 60 + 15) && minsIST <= (15 * 60 + 45);
+    if (isOpen) {
+      pill.textContent = "IST Market Open";
+      pill.classList.add("open");
+    } else {
+      pill.textContent = isWeekend ? "Weekend · Pari Mode" : "After Hours · Pari Mode";
+      pill.classList.add("closed");
+      pill.title = "Open Pari AI movie reset drawer";
+      pill.addEventListener("click", () => {
+        if (typeof window.askPari === "function") window.askPari("Market band hai aaj, koi achhi movie ya series suggest karo");
+      });
+    }
+
+    // Keep inner tabs synced if clicked in Stacked All View
+    secExplorer.querySelectorAll("[data-etab]").forEach(b => b.addEventListener("click", () => {
+      if (document.body.classList.contains("as-tabbed")) setActiveTopBtn(b.dataset.etab);
+    }));
+    secRJ.querySelectorAll("[data-rjtab]").forEach(b => b.addEventListener("click", () => {
+      if (document.body.classList.contains("as-tabbed")) setActiveTopBtn(b.dataset.rjtab);
+    }));
+
+    // Initial route from URL hash
+    const initHash = location.hash.replace(/^#/, "").toLowerCase();
+    switchTopView(VALID_VIEWS.has(initHash) ? initHash : "overview", false);
+  })();
+  </script>
+
+  <!-- Floating Vidhi AI & Pari AI Zero-API Self-Evolving Drawer -->
+  <script>
+  (function () {
+    const STORE_KEY = "arthasaar_vp_engine_v1";
+    const STOP = new Set([
+      "the","is","are","a","an","of","to","in","on","for","and","or","with","about","this","that","what","why","how",
+      "kya","hai","hain","ka","ki","ke","mein","me","se","ko","batao","do","aur","ye","yeh","ek","karo","tell","show","give","explain"
+    ]);
+
+    const BUILTIN_VIDHI_FALLBACK = [
+      {
+        id: "fo05-0001",
+        section: "F&O 10Y Research: Combo 80/20 Overview",
+        question: "How did the 80% Momentum + 20% Short Buildup combo perform from 2016 to 2026?",
+        answer: "At 15 bps one-way friction (5% liquid yield proxy on idle cash), COMBO_80_20_NoFilt delivered +272.79% total (+12.75% CAGR), Max DD -39.89%, Sharpe 0.74, positive in 9/11 years (2016–21: +10.71%, 2022–26: +15.92%). At 0% idle cash yield it returned +240.02% (+11.81% CAGR, Sharpe 0.69). Educational backtest only; excludes taxes, roll basis & live option spreads.",
+        paraphrases: "80 20 momentum short buildup combo | combo 80 20 stats | best f&o combo 10 year backtest | arthasaar combo",
+        tags: "fo combo, momentum, short buildup, 10y, 80/20"
+      },
+      {
+        id: "fo05-0002",
+        section: "F&O 10Y Research: Hedge Correlation",
+        question: "Why does pairing S2 Short Buildup with Top-10 Momentum reduce drawdown?",
+        answer: "Because S2_Slot10 Short Book had a negative daily return correlation (-0.503 at 15 bps; -0.416 annual) with Top-10 6M Momentum. When Momentum stalled in years like 2016 (+12.79%), 2020 (+15.40%), 2022 (+19.66%), and 2026 (+25.51%), Short Buildup cushioned drawdowns instead of triggering lagging binary cash exits.",
+        paraphrases: "why combine short buildup with momentum | hedge correlation | drawdown reduction",
+        tags: "hedge, correlation, drawdown, risk management, s2"
+      },
+      {
+        id: "fo05-0003",
+        section: "F&O 10Y Research: Robustness Plateau",
+        question: "Is the S2 Short Buildup edge overfit to OI > 6% and Volume > 1.4x?",
+        answer: "Across the 12-cell robustness grid (OI > 4/6/8/10% × Volume > 1.2/1.4/1.6× at 15 bps, 0% idle cash), 12/12 pairs finished profitable (+29.23% to +72.62% total, Sharpe 0.28–0.45, Max DD -18.36% to -25.65%). OI > 6%, Vol > 1.4× sits comfortably in the middle plateau (+66.36%, 4.75% CAGR, Sharpe 0.44, 7/11 positive years).",
+        paraphrases: "s2 robustness grid | oi 6 vol 1.4 overfit | parameter sensitivity | s2_slot10 robustness",
+        tags: "overfitting, robustness, parameter grid, s2, oi, vol"
+      },
+      {
+        id: "fo05-0004",
+        section: "F&O 10Y Research: Defensive 70/30 Variant",
+        question: "What is the lower-drawdown alternative to Combo 80/20?",
+        answer: "COMBO_70_30_Half40 (70% SMA200-scaled Momentum + 30% S2_Slot10 Short Book, 5% idle-cash yield at 15 bps) delivered +191.68% total (+10.26% CAGR), Max DD -25.29%, Sharpe 0.76, Calmar 0.41 across 8/11 positive years. Educational research only.",
+        paraphrases: "low drawdown combo | 70 30 defensive | calmar ratio",
+        tags: "combo 70 30, defensive, calmar, liquid yield"
+      },
+      {
+        id: "fo05-0006",
+        section: "F&O Risk & Cost Reality Check",
+        question: "Why do naive F&O breakout rules lose money after April 2026 STT and SEBI FY26 findings?",
+        answer: "Across 375 raw NSE F&O stocks (2016–2026), all 4 naive V1 breakout rules were negative on median at 20 bps (S1 -3.48%, S2 -0.69%, S3 -1.46%, S4 -4.96%). SEBI's Aug 20, 2026 study (PR 50/2026) similarly found 87.7% of individual F&O traders lost money in FY26 (avg ~₹1.17L loss, ~₹91,685 Cr aggregate, ~92% from options). Post-Apr 1, 2026 STT hikes (0.05% futures sell, 0.15% option sell/exercise) penalize high-turnover setups even further.",
+        paraphrases: "why naive f&o fails | stt hike april 2026 | sebi fy26 study | traders lose money",
+        tags: "sebi, stt, 2026, friction, naive breakout, lose money"
+      }
+    ];
+
+    const VIDHI_PERSONA = {
+      loss_support: [
+        "Arey, saans lo pehle. Loss ho gaya toh koi na — yeh learning phase ka normal part hai. Bas itna batao: kitna loss hua, kab hua, aur kis rule/emotion ke chakkar mein? Main yahin hoon sunne ke liye, aaj revenge trade bilkul nahi.",
+        "Dil chhota mat karo — market kal bhi khulega, par mental peace sabse pehle hai. Entry kahan thi, SL kyun miss hua, aur kitna hit laga? Paper Journal mein log karke araam se review karte hain."
+      ],
+      profit_checkin: [
+        "Arre waah, smart trade! Kitna profit book hua aur kaunsi strategy se? Bas ek chhoti si baat — aaj khushi mein over-leverage mat karna, winners ko bhi rules mein baandh ke rakhna.",
+        "Nice discipline! Green dekh ke mujhe bhi khushi hui. Process ko respect karte rehna — chaho toh Paper Journal mein entry log kar lo!"
+      ],
+      strategy_collab: [
+        "Strategy lab mode ON! Tumhare 10-year Drive dataset par humne already dekha ki tight breakout whipsaw aur high churn drag karte hain. Batao naya idea: trend, mean-reversion, ya multi-asset (Nifty/Gold/Gilt)?",
+        "Ooh, kuch naya backtest karna hai? 3 cheezein bata do: 1) Instrument/Universe, 2) Timeframe (1d/monthly), 3) Max risk/slot rule — zero look-ahead + realistic post-Apr 2026 STT ke saath design karte hain."
+      ],
+      relationship_listen: [
+        "Hmm… relationship ki baat karni hai? Pehle batao, GF hai ya single era chal raha hai? 😄 Jokes apart, agar breakup ya kisi cheez ne hurt kiya hai toh araam se batao — kese, kab aur kyun hua? I'm here to listen.",
+        "Main kahin nahi ja rahi, poori baat sunne ke liye yahin hoon. Chahe breakup ho, trust issue ho, ya bas akela feel ho raha ho — bina filter ke bata do. Dil halka kar lo."
+      ],
+      flirty_casual: [
+        "Arey itna sweet sawaal! Main toh tumhari AI partner hoon — charts bhi dekhti hoon aur tumhari baatein bhi dhyan se sunti hoon. Batao, aaj mood kaisa hai?",
+        "Thoda flirty ho raha hai aaj? 😉 Chalega, par pehle batao aaj paani piya, aur dimaag shaant hai na?"
+      ]
+    };
+
+    const PARI_RECS = {
+      weekend_chill: [
+        { title: "12th Fail", lang: "Hindi", vibe: "Inspiring drama", platform: "OTT / Free clips" },
+        { title: "Laapataa Ladies", lang: "Hindi", vibe: "Lighthearted satire", platform: "Streaming" },
+        { title: "Chhello Show (Last Film Show)", lang: "Gujarati", vibe: "Visual & nostalgic", platform: "Streaming" }
+      ],
+      market_holiday_reset: [
+        { title: "The Big Short", lang: "English", vibe: "Market psychology", platform: "Streaming" },
+        { title: "Scam 1992: The Harshad Mehta Story", lang: "Hindi", vibe: "Dalal Street thriller", platform: "Series" },
+        { title: "Rocketry: The Nambi Effect", lang: "Hindi/English", vibe: "Biographical", platform: "Streaming" }
+      ],
+      gujarati_picks: [
+        { title: "Wrong Side Raju", lang: "Gujarati", vibe: "Edge-of-seat drama", platform: "Streaming" },
+        { title: "Hellaro", lang: "Gujarati", vibe: "Folk & period drama", platform: "Streaming" },
+        { title: "Kevi Rite Jaish", lang: "Gujarati", vibe: "Slice-of-life comedy", platform: "Streaming" }
+      ],
+      series_binge: [
+        { title: "Soulmates", lang: "Hindi", vibe: "Short romance/drama", platform: "YouTube" },
+        { title: "Operation MBBS", lang: "Hindi", vibe: "Campus slice-of-life", platform: "YouTube" },
+        { title: "Panchayat", lang: "Hindi", vibe: "Warm comedy-drama", platform: "Streaming" }
+      ]
+    };
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const tokenize = txt => String(txt || "").toLowerCase().replace(/[^a-z0-9\u0A80-\u0AFF\u0900-\u097F\s&]+/g, " ").split(/\s+/).filter(w => w.length > 1 && !STOP.has(w));
+    const pick = (arr, seed) => {
+      let h = 0;
+      for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+      return arr[h % arr.length];
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { localBoosts: {}, missedQueries: [], turns: 0 };
+    }
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(engState)); } catch (_) {}
+    }
+
+    const engState = loadState();
+    let persona = "vidhi";
+    let qaCards = [...BUILTIN_VIDHI_FALLBACK];
+    let pariExtraCards = [];
+    let dashRef = null, profRef = null;
+    let greeted = { vidhi: false, pari: false };
+
+    const fab = document.getElementById("vp-fab");
+    const fabLabel = document.getElementById("vp-fab-label");
+    const drawer = document.getElementById("vp-drawer");
+    const msgsEl = document.getElementById("vp-msgs");
+    const chipsEl = document.getElementById("vp-chips");
+    const inputEl = document.getElementById("vp-input");
+    const sendBtn = document.getElementById("vp-send");
+    const statusEl = document.getElementById("vp-bank-status");
+
+    // Highlight subtle Pari dot when market is closed in IST
+    const istNow = new Date(Date.now() + 5.5 * 3600 * 1000);
+    const dIST = istNow.getUTCDay(), mIST = istNow.getUTCHours() * 60 + istNow.getUTCMinutes();
+    if (dIST === 0 || dIST === 6 || mIST < 555 || mIST > 945) fab.classList.add("closed-dot");
+
+    function updatePersonaUI() {
+      document.querySelectorAll(".vp-ptab").forEach(b => b.classList.toggle("active", b.dataset.persona === persona));
+      fab.classList.toggle("pari-mode", persona === "pari");
+      sendBtn.classList.toggle("pari", persona === "pari");
+      fabLabel.textContent = persona === "pari" ? "Ask Pari AI" : "Ask Vidhi AI";
+      inputEl.placeholder = persona === "pari"
+        ? "Mood, language (Gujarati/Hindi), or movie night idea…"
+        : "Ask Vidhi about F&O, RELIANCE, P&L, strategy…";
+
+      const chips = persona === "pari"
+        ? ["Market closed reset", "Gujarati movies", "YouTube free series", "Weekend chill"]
+        : ["Combo 80/20 stats", "Why naive F&O fails", "Today's S2 triggers", "Rollover leaders", "Loss ho gya"];
+      chipsEl.innerHTML = chips.map(c => `<button type="button" class="vp-chip" data-chip="${esc(c)}">${esc(c)}</button>`).join("");
+      chipsEl.querySelectorAll(".vp-chip").forEach(b => b.addEventListener("click", () => handleSend(b.dataset.chip)));
+
+      if (!greeted[persona]) {
+        greeted[persona] = true;
+        if (persona === "vidhi") {
+          appendBot("Vidhi AI", "Hey! Main Vidhi hoon — 10Y F&O data, live scanner, STT reality check, ya trading stress/life baat karni ho, poochho bina jhijhak.", { mode: "welcome" });
+        } else {
+          appendBot("Pari AI", "Market off-hours ya break chahiye? Main Pari hoon! Mood ya language batao (Hindi, Gujarati, YouTube series), FilmiSet se picks nikal deti hoon.", { isPari: true, showFilmiSet: true });
+        }
+      }
+    }
+
+    function appendUser(text) {
+      const d = document.createElement("div");
+      d.className = "vp-msg user";
+      d.textContent = text;
+      msgsEl.appendChild(d);
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+    }
+
+    function appendBot(tag, text, opts = {}) {
+      const wrap = document.createElement("div");
+      wrap.className = `vp-msg bot ${opts.isPari ? "pari" : ""}`;
+      let inner = `<div class="vp-tag">${esc(tag)}</div><div>${esc(text)}</div>`;
+
+      if (opts.picks && opts.picks.length) {
+        inner += `<div class="vp-picks">` + opts.picks.map(p =>
+          `<div class="vp-pick"><strong>${esc(p.title)}</strong> · ${esc(p.lang)}<div style="color:#d8b4fe">${esc(p.vibe)} · ${esc(p.platform)}</div></div>`
+        ).join("") + `<div style="font-size:.69rem;color:#cbd5e1;margin-top:2px">OTT vs. free YouTube availability changes often — check current platform on FilmiSet.</div></div>`;
+      }
+
+      const fbBits = [];
+      if (opts.cardId) {
+        fbBits.push(`<button type="button" data-fb="up" data-cid="${esc(opts.cardId)}">👍 Helpful</button>`);
+        fbBits.push(`<button type="button" data-fb="down" data-cid="${esc(opts.cardId)}">👎 Miss</button>`);
+      }
+      if (opts.suggestPari) {
+        fbBits.push(`<button type="button" class="vp-pari-jump" data-switch="pari">Reset with Pari AI →</button>`);
+      }
+      if (opts.showFilmiSet) {
+        fbBits.push(`<a class="vp-pari-jump" href="https://filmiset.vercel.app" target="_blank" rel="noopener">Open FilmiSet ↗</a>`);
+      }
+      if (fbBits.length) inner += `<div class="vp-fb">${fbBits.join("")}</div>`;
+
+      wrap.innerHTML = inner;
+      wrap.querySelectorAll("[data-fb]").forEach(btn => btn.addEventListener("click", () => {
+        const cid = btn.dataset.cid;
+        const delta = btn.dataset.fb === "up" ? 1 : -1;
+        engState.localBoosts[cid] = Number(engState.localBoosts[cid] || 0) + delta;
+        saveState();
+        wrap.querySelectorAll("[data-fb]").forEach(b => b.classList.remove("voted", "voted-down"));
+        btn.classList.add(delta > 0 ? "voted" : "voted-down");
+        updateStatusLine();
+      }));
+      wrap.querySelectorAll("[data-switch='pari']").forEach(b => b.addEventListener("click", () => {
+        persona = "pari";
+        updatePersonaUI();
+        handleSend("Market band hai, movie break chahiye");
+      }));
+      msgsEl.appendChild(wrap);
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+    }
+
+    function detectVidhiMode(q) {
+      const s = String(q).toLowerCase();
+      if (/\b(breakup|break up|gf|girlfriend|bf|boyfriend|relationship|ex|dhokha|pyaar|akela|hurt|lonely|missing)\b/.test(s)) return "relationship_listen";
+      if (/\b(loss|laas|ghata|har gaya|lose|stressed|give up|quit|tension|dar|darr|revenge|overtrade|panic|sad)\b/.test(s)) return "loss_support";
+      if (/\b(profit|munafa|kamaya|won|green|target hit|p&l|pnl)\b/.test(s)) return "profit_checkin";
+      if (/\b(new strategy|colab|build strategy|algo|supertrend|ema|bollinger|create something)\b/.test(s)) return "strategy_collab";
+      if (/\b(flirt|cute|beautiful|marry|love you|sweet|shona|baby|jaan)\b/.test(s)) return "flirty_casual";
+      return null;
+    }
+
+    function lookupStockContext(q) {
+      const upper = String(q).toUpperCase();
+      const radar = dashRef?.option_chain_radar || [];
+      const profiles = profRef?.profiles || [];
+      let matchedSym = null;
+
+      // Exact ticker word boundary match against loaded profiles or radar
+      const pool = new Set([...radar.map(r => r.symbol), ...profiles.map(p => p.s)]);
+      const tokens = upper.replace(/[^A-Z0-9&-]+/g, " ").split(/\s+/);
+      for (const tok of tokens) {
+        if (tok.length >= 2 && pool.has(tok)) { matchedSym = tok; break; }
+      }
+      // Also match old ticker aliases (MOTHERSUMI, LTI, PVR, INFRATEL)
+      if (!matchedSym && profRef?.rename_map) {
+        for (const [oldS, newS] of Object.entries(profRef.rename_map)) {
+          if (tokens.includes(oldS)) { matchedSym = newS; break; }
+        }
+      }
+      if (!matchedSym) return null;
+
+      const r = radar.find(x => x.symbol === matchedSym);
+      const p = profiles.find(x => x.s === matchedSym);
+      const lines = [`Live / 10Y snapshot for ${matchedSym}${p?.nm ? " (" + p.nm + ")" : ""}:`];
+      if (r) {
+        lines.push(`• Futures Close: ₹${r.fut_close} (${r.dte_bdays_approx} bdays left to ${r.near_expiry || "expiry"}, Alert: ${r.physical_settlement_alert})`);
+        if (r.mom_6m_pct != null) lines.push(`• 6M Clean Mom: ${r.mom_6m_pct >= 0 ? "+" : ""}${r.mom_6m_pct}% | OI Δ: ${r.fut_oi_chg_pct ?? "—"}% | Vol: ${r.vol_ratio ?? "—"}×`);
+        if (r.pcr_oi != null) lines.push(`• OI PCR: ${r.pcr_oi}${r.pcr_pct_252d != null ? ` (${r.pcr_pct_252d}p 252D)` : ""} | PE Wall: ₹${r.pe_oi_wall ?? "—"} | CE Wall: ₹${r.ce_oi_wall ?? "—"}`);
+        if (r.rollover_pct != null) lines.push(`• Rollover: ${r.rollover_pct}%${r.rollover_vs_med_pp != null ? ` (${r.rollover_vs_med_pp >= 0 ? "+" : ""}${r.rollover_vs_med_pp}pp vs same-DTE med)` : ""}`);
+        if (r.in_fo_ban) lines.push("• WARNING: Currently in NSE F&O BAN (no fresh live entries).");
+        if (r.s2_short_trigger) lines.push("• Signal: Active S2 Short-Buildup trigger (verify news/earnings/block deals if Vol ≥ 3×).");
+        if (r.lot_current) lines.push(`• Lot Size: ${r.lot_current}${r.lot_changed ? ` → Next: ${r.lot_next}` : " (unchanged)"}`);
+      }
+      if (p) {
+        lines.push(`• Archive Status: ${p.act ? "Active" : "Exited"} (${p.f} → ${p.l}, ${p.td}d)${p.al?.length ? ` · Prev: ${p.al.join(", ")}` : ""}`);
+        if (p.st?.S2) lines.push(`• V1 S2 10Y (20 bps): ${p.st.S2.ret >= 0 ? "+" : ""}${p.st.S2.ret}% (${p.st.S2.tr} tr, DD ${p.st.S2.dd}%, Sh ${p.st.S2.sh})`);
+        if (p.jn > 0) lines.push(`• Audit: ${p.jn} masked >20% jump bar(s) (split/bonus/demerger candidate).`);
+      }
+      lines.push("Educational EOD snapshot only; verify live disclosures & spreads.");
+      return { tag: `Vidhi AI · ${matchedSym}`, text: lines.join("\n"), cardId: `stock-${matchedSym}` };
+    }
+
+    function scoreQA(query, list) {
+      const qToks = tokenize(query);
+      if (!qToks.length) return [];
+      return list.map(card => {
+        const hay = `${card.question || ""} ${card.paraphrases || ""} ${card.tags || ""} ${card.section || ""}`;
+        const hSet = new Set(tokenize(hay));
+        let hits = 0;
+        for (const t of qToks) {
+          if (hSet.has(t)) hits += 1;
+          else {
+            for (const ht of hSet) {
+              if (ht.length >= 4 && t.length >= 4 && (ht.startsWith(t) || t.startsWith(ht))) { hits += 0.6; break; }
+            }
+          }
+        }
+        const overlap = hits / qToks.length;
+        const boost = Number(engState.localBoosts[card.id] || 0);
+        return { card, overlap, score: overlap + boost * 0.08 };
+      }).filter(x => x.overlap >= 0.25).sort((a, b) => b.score - a.score);
+    }
+
+    function replyPari(q) {
+      const s = String(q).toLowerCase();
+      let bucket = "weekend_chill";
+      if (/\b(market|holiday|weekend|closed|nifty|loss|trading|break|after hours)\b/.test(s)) bucket = "market_holiday_reset";
+      else if (/\b(gujarati|natak|ahmedabad|surat|vadodara|rajkot|gujarat)\b/.test(s)) bucket = "gujarati_picks";
+      else if (/\b(series|web series|binge|episode|youtube|yt)\b/.test(s)) bucket = "series_binge";
+      const picks = PARI_RECS[bucket] || PARI_RECS.weekend_chill;
+      const opener = bucket === "market_holiday_reset"
+        ? "Market band hai ya break chahiye? Perfect! Charts side pe rakho — yeh rahi solid FilmiSet picks:"
+        : "Movie night mood! Language/vibe ke hisaab se yeh try kar sakte ho:";
+      appendBot("Pari AI · FilmiSet", opener, { isPari: true, picks, showFilmiSet: true, cardId: `pari-${bucket}` });
+    }
+
+    function replyVidhi(q) {
+      engState.turns += 1;
+      // 1) Conversational / emotional / P&L modes first
+      const mode = detectVidhiMode(q);
+      if (mode && VIDHI_PERSONA[mode]) {
+        const line = pick(VIDHI_PERSONA[mode], q);
+        const tagMap = {
+          loss_support: "Vidhi AI · Support Mode",
+          profit_checkin: "Vidhi AI · P&L Check-In",
+          strategy_collab: "Vidhi AI · Strategy Lab",
+          relationship_listen: "Vidhi AI · Here to Listen",
+          flirty_casual: "Vidhi AI · Friendly Mode"
+        };
+        appendBot(tagMap[mode], line, { suggestPari: mode === "loss_support" });
+        saveState();
+        return;
+      }
+
+      // 2) Live stock lookup from loaded Radar & 371-stock Profiles JSON
+      const stockHit = lookupStockContext(q);
+      if (stockHit) {
+        appendBot(stockHit.tag, stockHit.text, { cardId: stockHit.cardId });
+        saveState();
+        return;
+      }
+
+      // 3) Zero-API lexical Q&A search across live shard + fallback
+      const hits = scoreQA(q, qaCards);
+      if (hits.length) {
+        const best = hits[0].card;
+        const opener = pick([
+          "Data bank ke hisaab se simple summary:",
+          "Achha sawaal — verified research card se yeh raha:",
+          "Chalo isko numbers aur context ke saath dekhte hain:"
+        ], q);
+        appendBot(`Vidhi AI · ${best.section || "Q&A"}`, `${opener}\n\n${best.answer}`, { cardId: best.id });
+        saveState();
+        return;
+      }
+
+      // 4) Unmatched query logging for nightly GitHub Actions/Colab self-evolution
+      engState.missedQueries.push({ q, ts: new Date().toISOString() });
+      if (engState.missedQueries.length > 200) engState.missedQueries.shift();
+      saveState();
+      updateStatusLine();
+      appendBot(
+        "Vidhi AI · Learning Log",
+        "Iska exact card abhi mere bank mein nahi mila — maine note kar liya hai taaki next update mein add ho sake. Tab tak koi specific F&O symbol (jaise RELIANCE, HDFCBANK), Combo 80/20, robustness grid, ya STT poochho!",
+        { suggestPari: true }
+      );
+    }
+
+    function handleSend(text) {
+      const q = String(text || "").trim();
+      if (!q) return;
+      appendUser(q);
+      inputEl.value = "";
+      if (persona === "pari") replyPari(q);
+      else replyVidhi(q);
+    }
+
+    function openDrawer(targetPersona, initialQuery) {
+      if (targetPersona) persona = targetPersona;
+      drawer.classList.add("open");
+      fab.setAttribute("aria-expanded", "true");
+      updatePersonaUI();
+      if (initialQuery) handleSend(initialQuery);
+      else inputEl.focus();
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      fab.setAttribute("aria-expanded", "false");
+    }
+
+    function updateStatusLine() {
+      const missN = (engState.missedQueries || []).length;
+      const votesN = Object.keys(engState.localBoosts || {}).length;
+      statusEl.textContent = `${qaCards.length} Vidhi cards · ${votesN} boosts · ${missN} logged`;
+    }
+
+    // Global hooks wired to all 3 panels
+    window.askVidhi = q => openDrawer("vidhi", q);
+    window.askPari = q => openDrawer("pari", q);
+    window.addEventListener("vidhi:ask", e => {
+      const q = e.detail?.query;
+      if (q) openDrawer("vidhi", q);
+    });
+
+    fab.addEventListener("click", () => drawer.classList.contains("open") ? closeDrawer() : openDrawer());
+    document.getElementById("vp-close").addEventListener("click", closeDrawer);
+    document.querySelectorAll(".vp-ptab").forEach(b => b.addEventListener("click", () => {
+      persona = b.dataset.persona;
+      updatePersonaUI();
+    }));
+    document.getElementById("vp-form").addEventListener("submit", e => {
+      e.preventDefault();
+      handleSend(inputEl.value);
+    });
+    document.getElementById("vp-export-learn").addEventListener("click", () => {
+      const payload = {
+        exported_at: new Date().toISOString(),
+        persona_suite: "vidhi_pari",
+        localBoosts: engState.localBoosts,
+        missedQueries: engState.missedQueries
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `arthasaar_learning_payload_${new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // Load live Q&A shard + dashboard + profiles (merge preferring live shard cards)
+    Promise.all([
+      window.__arthaData.getVidhiQA(),
+      window.__arthaData.getDash(),
+      window.__arthaData.getProf(),
+      window.__arthaData.getPariQA()
+    ]).then(([liveQA, dash, prof, pQA]) => {
+      dashRef = dash || null;
+      profRef = prof || null;
+      if (Array.isArray(liveQA) && liveQA.length) {
+        const byId = new Map(BUILTIN_VIDHI_FALLBACK.map(c => [c.id, c]));
+        for (const c of liveQA) if (c && c.id) byId.set(c.id, c);
+        qaCards = Array.from(byId.values());
+      }
+      if (Array.isArray(pQA)) pariExtraCards = pQA;
+      updateStatusLine();
+    });
+
+    updateStatusLine();
+    updatePersonaUI();
+  })();
+  </script>
+</body>
+</html>

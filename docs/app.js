@@ -13818,6 +13818,11 @@ function buildDrawer(){
     return '<details class="dg" data-g="' + esc(key) + '">'
       + '<summary><span>' + esc(g) + '</span><span class="dg-n">' + groups[g].length + '</span></summary>'
       + groups[g].map(s => '<a href="#/' + s[1] + '">' + esc(s[0]) + '</a>').join('')
+      // ONE PAGE IS NOT AN APP ROUTE. fo-lab.html carries the five F&O panels in one file, so it
+      // is a plain link rather than a #/ route - and it belongs inside the group it describes,
+      // not above the groups where the two standalone pages used to sit.
+      + (g === 'Derivatives'
+          ? '<a href="fo-lab.html" class="dg-ext">F&amp;O lab · all five panels</a>' : '')
       + '</details>';
   }).join('');
 

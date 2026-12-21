@@ -34,7 +34,7 @@ jobs:
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: team_BOHDpEGftIUHCaDQbn1xsxoo
-      VERCEL_PROJECT_ID: prj_z7hs8tNYbGMnQF1PkPUz28uoSf4S
+      VERCEL_PROJECT_ID: prj_TBeammNI6kiQNF19LampnHuReYcP
       VERCEL_SCOPE: devwebsites
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

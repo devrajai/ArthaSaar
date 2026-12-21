@@ -434,6 +434,22 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 .lv-bar.lv-mid i{background:var(--accent)}
 .lv-pos{font:600 10.5px/1 var(--mono);color:var(--dim);min-width:38px;text-align:right}
 @media (max-width:640px){.lv-input{min-width:140px}.lv-tbl{font-size:11.5px}}
+/* ---- Compounder screen ---- */
+.cm-rules{font:400 11px/1.6 var(--mono);color:var(--dimmer);margin:0 0 4px}
+.cm-row{cursor:pointer}
+.cm-row.on{background:rgba(110,168,254,.10)}
+.cm-path{width:110px}
+.cm-spark{width:100%;height:22px;display:block}
+.cm-detail .cm-spark{height:150px}
+.cm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.cm-name{font-size:15px;font-weight:700}
+.cm-last{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.cm-chart{margin:10px 0 12px;background:var(--card2);border:1px solid var(--line);
+  border-radius:10px;padding:8px}
+.cm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.cm-f{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.cm-f span{display:block;font:600 9px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dimmer)}
+.cm-f b{display:block;font-size:13px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -466,7 +482,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.js?v=20261221c"></script>
+<script src="app.js?v=20261221d"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

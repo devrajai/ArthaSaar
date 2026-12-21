@@ -385,6 +385,7 @@ const SECTIONS = [
   ['Channel claims', 'chclaims', 'Today'],
   ['Market', 'market', 'Today'],
   ['Screener', 'stocks', 'Today'],
+  ['Compounder screen', 'compounder', 'Today'],
   ['F&O', 'fno', 'Today'],
   ['IPOs', 'ipo', 'Today'],
   ['Repo rate', 'repo', 'Today'],
@@ -13468,6 +13469,144 @@ async function renderLevelMap(main){
   }
 }
 
+/* ============================================================ Compounder screen ============================================================
+
+   The arithmetic from a 70-second "hidden multibagger" reel, run over our own archive:
+   a long record, a real climb, and a price now well below its own high.
+
+   WHAT THIS IS NOT. It is not a shortlist and the page never calls it one. It cannot know why
+   a stock fell, whether the business still earns what it did, or whether it recovers - and a
+   drawdown is a fact, not a discount. api/ask.js refuses the word "multibagger" for the same
+   reason: a screen that hands you a name is a tip. Every rule that produced the list is
+   printed above the list, so it can be argued with.
+   ================================================================================================================================ */
+
+function cmSpark(points, w, h){
+  const n = (points || []).length;
+  if (n < 3) return '';
+  const lo = Math.min(...points), hi = Math.max(...points);
+  const span = (hi - lo) || 1;
+  const step = w / (n - 1);
+  const pts = points.map((c, i) =>
+    (i * step).toFixed(1) + ',' + (h - 3 - ((c - lo) / span) * (h - 6)).toFixed(1)).join(' ');
+  const up = points[n - 1] >= points[0];
+  return '<svg class="cm-spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" '
+    + 'role="img" aria-label="price path"><polyline fill="none" stroke="'
+    + (up ? '#4fc98a' : '#ea6b62') + '" stroke-width="1.4" points="' + pts + '"/></svg>';
+}
+
+async function renderCompounder(main){
+  let d = null;
+  try { d = await J('compounder.json'); } catch (_) { d = null; }
+
+  if (!d || !(d.rows || []).length){
+    const p = document.createElement('p');
+    p.className = 'note';
+    p.textContent = 'The screen has not been published yet - it is rebuilt with the nightly '
+      + 'pipeline from the ten-year chart archive.';
+    main.append(card('Compounders in a drawdown', 'Screen', p,
+      'Long record, real five-year compounding, and a price below its own high.',
+      'compounder.json', 30));
+    return;
+  }
+
+  const rows = d.rows;
+  const r0 = d.rules || {};
+  const ruleLine = 'History ≥ ' + (r0.history_years_min || 4) + 'y · 5y CAGR ≥ '
+    + (r0.cagr_5y_min || 12) + '% · profitable (P/E > 0) · price ≥ ₹'
+    + (r0.price_min_at_window_start || 20) + ' at the start of the window and now · between '
+    + Math.abs(r0.from_ath_min || 15) + '% and ' + Math.abs(r0.from_ath_max || 75)
+    + '% below its high';
+
+  /* ---------------------------------------------------------------- the list */
+  const box = document.createElement('div');
+  box.className = 'lv';
+  box.innerHTML =
+    '<div class="lv-row"><input id="cmq" class="lv-input" type="search" '
+    + 'placeholder="Search a symbol or sector…" autocomplete="off">'
+    + '<span class="lv-dim">' + num(rows.length, 0) + ' stocks pass</span></div>'
+    + '<p class="cm-rules">' + esc(ruleLine) + '</p>'
+    + '<div class="lv-scroll"><table class="lv-tbl"><thead><tr>'
+    + '<th>Symbol</th><th>5y CAGR</th><th>1y</th><th>From high</th><th>P/E</th>'
+    + '<th>Path</th></tr></thead><tbody id="cmBody"></tbody></table></div>';
+
+  main.append(card('Compounders in a drawdown', 'Screen', box,
+    'Every stock in the ten-year archive that compounded above the floor for five years and '
+    + 'now trades well below its own high. Arithmetic on our data, not a view: it does not '
+    + 'know why a stock fell or whether it recovers, and a drawdown is not a discount. A '
+    + 'screen, never a recommendation.', 'compounder.json', 30));
+
+  /* ---------------------------------------------------------------- the detail */
+  const dbox = document.createElement('div');
+  dbox.className = 'cm-detail';
+  main.append(card('The path behind one of them', 'Screen', dbox,
+    'One row, opened up: where it started, where the high was, how far it is from that high '
+    + 'now, and how many of the ten channels we track have been talking about it. Nothing '
+    + 'here is a reason to buy anything - it is the same arithmetic with the dates attached.',
+    'compounder.json', 30));
+
+  function detail(r){
+    const fund = [
+      ['P/E', r.pe], ['P/B', r.pb], ['ROE %', r.roe], ['Dividend yield %', r.div_yield]
+    ].filter(x => x[1] != null && x[1] !== '')
+     .map(x => '<div class="cm-f"><span>' + esc(x[0]) + '</span><b>' + num(x[1]) + '</b></div>')
+     .join('');
+    const buzz = (r.mentions == null)
+      ? '<span class="lv-dim">not in the channel-buzz sample</span>'
+      : '<b>' + num(r.mentions, 0) + '</b> mentions across <b>' + num(r.channels, 0)
+        + '</b> channels';
+    dbox.innerHTML =
+      '<div class="cm-head"><div><div class="cm-name">' + esc(r.name || r.symbol) + '</div>'
+      + '<div class="lv-dim">' + esc(r.symbol) + (r.sector ? ' · ' + esc(r.sector) : '') + '</div></div>'
+      + '<div class="cm-last">₹' + num(r.last) + '</div></div>'
+      + '<div class="cm-chart">' + cmSpark(r.spark, 620, 150) + '</div>'
+      + '<div class="cm-grid">'
+      + '<div class="cm-f"><span>5y CAGR</span><b class="lv-pos-pct">' + lvPct(r.cagr_5y, 1) + '</b></div>'
+      + '<div class="cm-f"><span>5y total</span><b>' + lvPct(r.ret_5y, 1) + '</b></div>'
+      + '<div class="cm-f"><span>3y</span><b>' + lvPct(r.ret_3y, 1) + '</b></div>'
+      + '<div class="cm-f"><span>1y</span><b>' + lvPct(r.ret_1y, 1) + '</b></div>'
+      + '<div class="cm-f"><span>High</span><b>₹' + num(r.ath) + '</b></div>'
+      + '<div class="cm-f"><span>High on</span><b>' + esc(r.ath_date) + '</b></div>'
+      + '<div class="cm-f"><span>From high</span><b class="lv-neg-pct">' + lvPct(r.from_ath_pct, 1) + '</b></div>'
+      + '<div class="cm-f"><span>Record</span><b>' + esc(r.years) + ' years</b></div>'
+      + fund
+      + '</div>'
+      + '<p class="lv-dim" style="margin-top:10px">Channels talking about it: ' + buzz + '</p>';
+  }
+
+  const body = box.querySelector('#cmBody');
+  const q = box.querySelector('#cmq');
+  let picked = 0;
+
+  function paint(){
+    const term = (q.value || '').trim().toUpperCase();
+    const list = term
+      ? rows.filter(r => (String(r.symbol) + ' ' + String(r.name || '') + ' ' + String(r.sector || ''))
+          .toUpperCase().includes(term))
+      : rows;
+    body.innerHTML = list.length ? list.map(r => {
+      const i = rows.indexOf(r);
+      return '<tr data-i="' + i + '" class="cm-row' + (i === picked ? ' on' : '') + '">'
+        + '<td><b>' + esc(r.symbol) + '</b></td>'
+        + '<td class="lv-pos-pct">' + lvPct(r.cagr_5y, 1) + '</td>'
+        + '<td>' + lvPct(r.ret_1y, 1) + '</td>'
+        + '<td class="lv-neg-pct">' + lvPct(r.from_ath_pct, 1) + '</td>'
+        + '<td>' + (r.pe == null ? '—' : num(r.pe)) + '</td>'
+        + '<td class="cm-path">' + cmSpark(r.spark, 90, 22) + '</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="lv-dim">Nothing matches that.</td></tr>';
+
+    body.querySelectorAll('tr[data-i]').forEach(tr =>
+      tr.addEventListener('click', () => {
+        picked = Number(tr.dataset.i);
+        body.querySelectorAll('tr').forEach(x => x.classList.toggle('on', x === tr));
+        detail(rows[picked]);
+      }));
+  }
+  q.addEventListener('input', paint);
+  paint();
+  detail(rows[0]);
+}
+
 async function route(){
   try { await glossary(); } catch (_) {}   // so ? markers resolve on the first paint
   // a route may carry a query - #/compare?symbols=A,B - so the id is everything before the ?
@@ -13525,6 +13664,7 @@ async function route(){
     }
     else if (id === 'fno') await renderFno(main);
     else if (id === 'levelmap') await renderLevelMap(main);
+    else if (id === 'compounder') await renderCompounder(main);
     else if (id === 'folab') await renderFoLab(main);
     else if (id === 'deals') { await renderMoneyFlow(main); await renderBasis(main); await renderDeals(main); }
     else if (id === 'forecast') await renderForecast(main);

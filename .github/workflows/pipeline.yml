@@ -349,6 +349,12 @@ jobs:
         # prints and exits 0 when there is no session archived yet.
         run: python scripts/build_intraday_levels.py || true
 
+      - name: "7g3. Compounder screen from the ten-year charts"
+        # The arithmetic behind the "hidden multibagger" format: long record, real five-year
+        # compounding, and a price below its own high. Reads docs/charts.json, writes nothing
+        # it cannot compute - it prints and exits 0 when the archive is missing.
+        run: python scripts/build_multibag.py || true
+
       - name: "7g4. Correlation matrix"
         run: python scripts/build_correlation.py || true
 

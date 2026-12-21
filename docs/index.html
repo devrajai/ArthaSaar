@@ -350,6 +350,14 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 }
 #drawerItems details.dg>a{display:block;padding:7px 12px 7px 22px;border-radius:8px}
 #drawerItems details.dg>a.on{background:rgba(14,165,233,.16);color:#e2e8f0}
+/* Top-level Home button directly above the "Today" group in the menu drawer */
+#drawer .d-home{
+  display:flex;align-items:center;gap:8px;margin:2px 10px 6px;padding:9px 12px;
+  border-radius:8px;border:1px solid rgba(148,163,184,.18);
+  background:rgba(14,165,233,.08);color:#e2e8f0;text-decoration:none;
+  font:600 12.5px Inter,system-ui,sans-serif;letter-spacing:.02em;
+}
+#drawer .d-home:hover,#drawer .d-home.on{background:rgba(14,165,233,.16);color:#fff}
 </style>
 </head>
 <body>
@@ -370,6 +378,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
     <span class="sub" style="font-size:11.5px">Detail level</span>
     <button id="levelBtn" style="cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--accent);padding:5px 12px;border-radius:999px;font:600 11.5px/1 var(--sans)">Beginner</button>
   </div>
+  <a class="d-home" id="dHome" href="#/overview">⌂ Home</a>
   <div id="drawerItems"></div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -13386,7 +13395,7 @@ async function route(){
   } catch (e){
     main.innerHTML = '<p class="err">Could not load ' + esc(id) + ': ' + esc(e.message) + '</p>';
   }
-  document.querySelectorAll('.dg a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + id));
+  document.querySelectorAll('.dg a, #dHome').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + id));
   // openGroupFor removed: it opened the card for the current page on every navigation.
 
   // THE ASSISTANT BUTTON BELONGS ON THE OVERVIEW AND NOWHERE ELSE. It sat fixed to the body, so it

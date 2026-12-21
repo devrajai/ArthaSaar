@@ -1,8 +1,8 @@
 {
-  "when": "2026-12-20T00:27:45Z",
-  "asked": 32,
+  "when": "2026-12-21T00:56:50Z",
+  "asked": 33,
   "saved": 10,
-  "failed": 22,
+  "failed": 23,
   "items": [
     {
       "video_id": "C02dwEEV2M4",
@@ -49,7 +49,7 @@
     {
       "video_id": "9dOx2i1MVGA",
       "ok": true,
-      "how": "api",
+      "how": "manual",
       "reason": ""
     },
     {
@@ -150,6 +150,12 @@
     },
     {
       "video_id": "btP3bgsGxQ4",
+      "ok": false,
+      "how": null,
+      "reason": "no saved transcript"
+    },
+    {
+      "video_id": "_kIdRLPQB5o",
       "ok": false,
       "how": null,
       "reason": "no saved transcript"

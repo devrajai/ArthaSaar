@@ -379,7 +379,9 @@ const SECTIONS = [
   // 'Help & trust' held one row while 'Help' held five; they are one group now.
 
   // TODAY - what you open in the morning
-  ['Overview', 'overview', 'Today'],
+  // HOME sits on its own, above the groups. It is the page you return to, not one option
+  // among the day's options, so it is not a fold-out card with a count next to it.
+  ['Home', 'overview', 'Home'],
   ['Channel claims', 'chclaims', 'Today'],
   ['Market', 'market', 'Today'],
   ['Screener', 'stocks', 'Today'],
@@ -6459,7 +6461,7 @@ async function renderCompare(main){
         + '. Use the search box for a specific one.';
       box.append(p);
     }
-    return bo
+    return box;
   // LIVE STRIP. Yahoo's last traded price, with the age printed. Not the word 'live' - the number of
   // minutes since the exchange last traded, because GitHub's scheduler drifts and a stale quote
   // labelled live is the failure this repo keeps fixing.
@@ -13388,6 +13390,11 @@ function buildDrawer(){
   });
 
   box.innerHTML = order.map(g => {
+    // A group called Home is a single destination, not a folder: one link, no summary, no count.
+    // The .d-home style for exactly this has been sitting in the stylesheet unused.
+    if (g === 'Home' && groups[g].length === 1) {
+      return '<a class="d-home" href="#/' + groups[g][0][1] + '">' + esc(groups[g][0][0]) + '</a>';
+    }
     const key = 'dg_' + g.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
     // ALWAYS CLOSED, EVERY TIME THE DRAWER OPENS. Two things used to open a card uninvited: a saved
     // localStorage choice from a previous visit, and openGroupFor() below, which opened the group
@@ -13411,6 +13418,9 @@ function openGroupFor(route){
   if (!link) return;
   const d = link.closest('details.dg');
   if (d && !d.open) d.open = true;
+  // the Home link has no card around it, so it carries the active state itself
+  const home = box.querySelector('a.d-home');
+  if (home) home.classList.toggle('on', route === 'overview');
 }
 
 /* =====================================================================================

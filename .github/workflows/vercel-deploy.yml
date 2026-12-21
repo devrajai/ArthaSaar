@@ -7,9 +7,27 @@ name: Deploy to Vercel
 on:
   push:
     branches: [main]
+    # ONLY THE FILES A HUMAN EDITS.
+    #
+    # This used to be "docs/**.html", which also matches the 2,252 generated stock pages and
+    # every other HTML file the pipeline rewrites. On a repo that commits its own data ~40
+    # times a day that fired dozens of deploys a day, and Vercel's free tier allows 100
+    # deployments per 24 hours. The quota was spent by mid-morning, so a real change pushed in
+    # the afternoon could not ship at all - which is why the live site has sat on an old build
+    # for weeks while every run reported "api-deployments-free-per-day".
+    #
+    # A failed deploy still consumes one of the 100. That is what made it self-defeating: the
+    # noisier the repo got, the less of it could be published.
+    #
+    # Generated content does not need an immediate deploy - the two scheduled runs below pick
+    # it up, and the data inside it changes once a night anyway. Hand-edited shell files deploy
+    # on push, because those are the ones a person is waiting to see.
     paths:
-      - "docs/**.html"
+      - "docs/index.html"
+      - "docs/app.js"
       - "docs/sw.js"
+      - "docs/manifest.webmanifest"
+      - "docs/404.html"
       - "vercel.json"
       - ".github/workflows/vercel-deploy.yml"
   # The pipeline writes many JSON files in one run. A small fixed schedule avoids spending

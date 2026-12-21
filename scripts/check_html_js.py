@@ -28,6 +28,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+from _pagesrc import local_scripts  # noqa: E402
+
 PAGES = ["docs/index.html"]
 REQUIRED = ["async function J(", "const SECTIONS", "function renderOverview", "applyLevel()"]
 
@@ -46,10 +49,13 @@ def main() -> int:
             print(f"MISSING {page}")
             failures += 1
             continue
-        html = p.read_text(encoding="utf-8")
+        html, ext = local_scripts(p)
         bl = blocks(html)
-        if not bl:
-            print(f"{page}: no inline script found - the page cannot work")
+        # The app used to be inline, so "no inline block" meant "the page is empty". It now
+        # lives in docs/app.js, so an empty inline list is fine PROVIDED an external script
+        # carries the code - and that script gets the same parse treatment below.
+        if not bl and not ext:
+            print(f"{page}: no script at all, inline or external - the page cannot work")
             failures += 1
             continue
 
@@ -68,8 +74,26 @@ def main() -> int:
             elif verbose:
                 print(f"  {page} block {i}: parses ({len(src)} chars)")
 
+        # an external app script must parse too - it is now where the page's code lives
+        for src, body in ext:
+            if not body.strip():
+                continue
+            with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+                f.write(body)
+                tmp = f.name
+            r = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
+            if r.returncode != 0:
+                failures += 1
+                print(f"SYNTAX ERROR in {page} -> {src}:")
+                for line in (r.stderr or "").splitlines()[:6]:
+                    print("   " + line)
+            elif verbose:
+                print(f"  {page} {src}: parses ({len(body)} chars)")
+
+        # entry points may now live in the external script, so search everything the page runs
+        haystack = html + "\n" + "\n".join(b for _, b in ext)
         for need in REQUIRED:
-            if need not in html:
+            if need not in haystack:
                 failures += 1
                 print(f"MISSING from {page}: {need!r} - the page will not render")
 

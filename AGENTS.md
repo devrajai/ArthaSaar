@@ -8,8 +8,22 @@ alternatives already failed in production. Please do not undo them.
 
 - A GitHub Actions pipeline (`/.github/workflows/pipeline.yml`) collects free market data,
   writes JSON, and commits it.
-- The website is **one file**: `docs/index.html`. It is served by GitHub Pages from
-  `docs/`. There is no build step, no bundler, no framework, no CDN, and no server.
+- The website is **two files**: `docs/index.html` (markup, styles, the CSP) and
+  `docs/app.js` (the application, ~711 KB). It is served from `docs/` by Vercel
+  (arthasaar.vercel.app) and GitHub Pages. There is no build step, no bundler, no
+  framework, no CDN, and no server.
+
+  **The app used to be inline in index.html.** It moved out so the browser can cache it:
+  as one 739 KB file every visit re-downloaded the whole program even when only a JSON
+  number had changed. If you edit the app, edit `docs/app.js` and bump `?v=` on its
+  `<script>` tag in index.html, or a returning visitor keeps the old copy. If you add a
+  script, keep it in `docs/` - a third-party script is still banned (rule 2).
+
+  **Four checkers read the page's code, not just its HTML**: `check_html_js.py`,
+  `check_page.py`, `check_site.py` and `check_referenced_files.py` all go through
+  `scripts/_pagesrc.py`, which appends every local `<script src>` file to the HTML. That
+  is not a convenience - before it, moving the app out made them report "0 JSON
+  referenced" and pass, which is exactly the silent breakage they exist to catch.
 - `docs/*.json` are **generated**. Never hand-edit them. Change the script that writes them.
 
 ## Hard rules
@@ -19,7 +33,8 @@ alternatives already failed in production. Please do not undo them.
    properties.
 2. **No external requests from the page** except to files in `docs/`. No CDN fonts, no
    chart libraries. Charts are hand-drawn inline SVG.
-3. **Generated files are off-limits to hand editing**: `docs/data.json`, `stocks.json`,
+3. **Generated files are off-limits to hand editing**: `docs/stock/*.html` and
+   `docs/sitemap.xml` (from `build_seo_pages.py`), `docs/data.json`, `stocks.json`,
    `universe.json`, `screener.json`, `crypto.json`, `global.json`, `indices.json`,
    `sectors.json`, `etf.json`, `mf.json`, `search.json`. Each is written by a script.
 4. **Every new pipeline step ends with `|| true`** so one flaky source cannot fail the
@@ -61,6 +76,8 @@ alternatives already failed in production. Please do not undo them.
     the columns array in order.
 
 ## How the site loads (do not regress this)
+
+This loader lives in `docs/app.js` now, not inline in the HTML.
 
 The page used to fetch ~2.3 MB before showing anything, which looked like a hang. Now:
 

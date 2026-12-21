@@ -23,6 +23,9 @@ It reads, it does not run. No browser, no network, no 200 MB of JSON in memory.
 """
 import json, os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _pagesrc import page_source  # noqa: E402
+
 DOCS = "docs"
 INDEX = os.path.join(DOCS, "index.html")
 
@@ -41,7 +44,7 @@ def main():
     if not os.path.exists(INDEX):
         print("FATAL: no docs/index.html")
         return 1
-    html = open(INDEX, encoding="utf-8").read()
+    html = page_source(INDEX)   # html + docs/app.js - the code is no longer all inline
     hard, warn = [], []
 
     # ---------------------------------------------------------------- 1. bindings

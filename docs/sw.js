@@ -35,7 +35,11 @@
 // Vercel gives for a build that worked - every email today was a failure. The name is bumped so the
 // deploy check can say whether the site is actually serving the newest build rather than inferring it
 // from the absence of a complaint.
-const CACHE = 'arthasaar-v6';
+// v7. The shell changed shape: the 712 KB inline app script moved out to app.js so the
+// browser can cache it, the CDN font stylesheet is gone, and the page gained a manifest
+// link. A returning visitor with the v6 worker would pair the old HTML with the new
+// app.js, so the name is bumped and activate deletes v6.
+const CACHE = 'arthasaar-v7';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {

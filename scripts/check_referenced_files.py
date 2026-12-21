@@ -29,6 +29,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+from _pagesrc import page_source  # noqa: E402
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Every JSON the page asks for, does it exist?")
@@ -42,7 +45,7 @@ def main() -> int:
     if not html.exists():
         print(f"{html} nahi mila")
         return 1
-    text = html.read_text(encoding="utf-8", errors="replace")
+    text = page_source(html)   # html + every local script it loads
 
     # every J('name.json') and every fetch of a json
     refs = set(re.findall(r"J\(\s*['\"]([a-z0-9_]+\.json)['\"]", text, re.I))

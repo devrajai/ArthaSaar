@@ -18,6 +18,9 @@ Two kinds of check:
 import json, os, re, sys
 from datetime import datetime, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _pagesrc import page_source  # noqa: E402
+
 DOCS = "docs"
 INDEX = os.path.join(DOCS, "index.html")
 
@@ -110,7 +113,7 @@ def main():
 
     # 2. anything the page asks for but that does not exist
     if os.path.exists(INDEX):
-        html = open(INDEX, encoding="utf-8", errors="replace").read()
+        html = page_source(INDEX)   # html + docs/app.js
         wanted = set(re.findall(r'"([a-z0-9_]+\.json)"', html))
         for name in sorted(wanted):
             if not os.path.exists(os.path.join(DOCS, name)):

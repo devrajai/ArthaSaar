@@ -13393,7 +13393,10 @@ function buildDrawer(){
     // A group called Home is a single destination, not a folder: one link, no summary, no count.
     // The .d-home style for exactly this has been sitting in the stylesheet unused.
     if (g === 'Home' && groups[g].length === 1) {
-      return '<a class="d-home" href="#/' + groups[g][0][1] + '">' + esc(groups[g][0][0]) + '</a>';
+      // id="dHome" is what the route handler looks for when it marks the current page, and the
+      // glyph is the one the old static markup used, so nothing about the button changes.
+      return '<a class="d-home" id="dHome" href="#/' + groups[g][0][1] + '">\u2302 '
+        + esc(groups[g][0][0]) + '</a>';
     }
     const key = 'dg_' + g.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
     // ALWAYS CLOSED, EVERY TIME THE DRAWER OPENS. Two things used to open a card uninvited: a saved
@@ -13418,9 +13421,6 @@ function openGroupFor(route){
   if (!link) return;
   const d = link.closest('details.dg');
   if (d && !d.open) d.open = true;
-  // the Home link has no card around it, so it carries the active state itself
-  const home = box.querySelector('a.d-home');
-  if (home) home.classList.toggle('on', route === 'overview');
 }
 
 /* =====================================================================================

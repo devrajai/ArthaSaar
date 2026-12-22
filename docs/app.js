@@ -51,7 +51,7 @@ async function fetchJson(p, url){
 const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily.json",
   "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json",
   "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
-  "rs.json"]);
+  "rs.json", "pf_risk.json"]);
 
 async function fetchGz(path){
   try {
@@ -5276,6 +5276,111 @@ async function renderPortfolio(main){
 
   const host = document.createElement('div');
   main.append(host);
+  const xrayHost = document.createElement('div');
+  main.append(xrayHost);
+
+  /* =====================================================================================
+     PORTFOLIO X-RAY.
+
+     Holdings ka weight batata hai paisa kahan hai, par yeh nahi batata ki woh paisa kitne alag
+     faislon par khada hai. 10 stocks jo 0.8 correlated hain, wo 10 bets nahi hain - wo lagbhag
+     1.2 bets hain. Isliye N_eff: (sum w)^2 / (w' C w), jahan C correlation matrix hai.
+
+     Aur 2020/2022 ke asli numbers: yeh simulation nahi hai, us hafte ka actual move hai.
+     ===================================================================================== */
+  let RISK = null, RISK_TRIED = false;
+  async function paintXray(rows, total){
+    if (!rows || rows.length < 2){ xrayHost.innerHTML = ''; return; }
+    if (!RISK_TRIED){
+      RISK_TRIED = true;
+      try { RISK = await J('pf_risk.json'); } catch (_) { RISK = null; }
+    }
+    if (!RISK || !RISK.symbols){ xrayHost.innerHTML = ''; return; }
+    const S = RISK.symbols;
+    const held = rows.filter(r => r.val > 0);
+    if (held.length < 2){ xrayHost.innerHTML = ''; return; }
+
+    // weights
+    const w = {};
+    let wtot = 0;
+    held.forEach(r => { const k = r.symbol; w[k] = (w[k] || 0) + r.val; wtot += r.val; });
+    Object.keys(w).forEach(k => { w[k] = w[k] / (wtot || 1); });
+    const syms = Object.keys(w);
+
+    // sector weights
+    const sec = {};
+    syms.forEach(k => {
+      const sc = (S[k] && S[k].sector) || 'Unknown';
+      sec[sc] = (sec[sc] || 0) + w[k];
+    });
+
+    // beta, vol, drawdowns
+    let beta = 0, betaW = 0, dd20 = 0, dd22 = 0, ddW = 0, vol = 0, volW = 0;
+    syms.forEach(k => {
+      const m = S[k] || {};
+      if (m.beta != null){ beta += m.beta * w[k]; betaW += w[k]; }
+      if (m.vol != null){ vol += m.vol * w[k]; volW += w[k]; }
+      if (m.dd2020 != null){ dd20 += m.dd2020 * w[k]; ddW += w[k]; }
+      if (m.dd2022 != null) dd22 += m.dd2022 * w[k];
+    });
+    beta = betaW ? beta / betaW : null;
+    vol = volW ? vol / volW : null;
+    dd20 = ddW ? dd20 / ddW : null;
+    dd22 = ddW ? dd22 / ddW : null;
+
+    // N_eff = (sum w)^2 / (w' C w). Corr matrix sirf 250 symbols ke liye hai; jo bahar hain unhe
+    // 0.5 correlation maan liya jata hai aur card wahi batata hai.
+    const C = RISK.corr || {};
+    const idx = {};
+    (C.symbols || []).forEach((k, i) => { idx[k] = i; });
+    const ASSUMED = 0.5;
+    let quad = 0, covered = 0;
+    syms.forEach(a => {
+      syms.forEach(b => {
+        const wa = w[a], wb = w[b];
+        let c;
+        if (a === b) c = 1;
+        else if (idx[a] != null && idx[b] != null) c = C.matrix[idx[a]][idx[b]];
+        else c = ASSUMED;
+        quad += wa * wb * c;
+      });
+      if (idx[a] != null) covered += w[a];
+    });
+    const nEff = quad > 0 ? 1 / quad : null;
+    const nRaw = syms.length;
+
+    const secRows = Object.keys(sec).sort((a, b) => sec[b] - sec[a])
+      .map(k => ({sector: k, wt: sec[k] * 100}));
+
+    const hb = document.createElement('div');
+    hb.append(tiles([
+      ['Holdings', String(nRaw), 'positions'],
+      ['Independent bets', nEff == null ? '—' : num(nEff, 1),
+        nEff == null ? '' : ('asli mein ' + num(nEff, 1) + ' alag bets, ' + nRaw + ' nahi')],
+      ['Beta', beta == null ? '—' : num(beta, 2), 'Nifty ke against'],
+      ['Vol', vol == null ? '—' : num(vol, 0) + '%', 'annualised'],
+    ]));
+
+    const ddBox = document.createElement('div');
+    ddBox.append(tiles([
+      ['Mar 2020', dd20 == null ? '—' : pct(dd20), 'us hafte ka asli move'],
+      ['H1 2022', dd22 == null ? '—' : pct(dd22), 'us chhah maheene ka asli move'],
+    ]));
+
+    const wrap = document.createElement('div');
+    wrap.append(hb, ddBox);
+    xrayHost.innerHTML = '';
+    xrayHost.append(card('Portfolio X-Ray', nRaw + ' holdings', wrap,
+      'Independent bets = (sum w)² ÷ (wᵀ C w), jahan C pichhle 120 session ka correlation matrix '
+      + 'hai. Agar aapke ' + nRaw + ' stocks aapas mein 0.8 correlated hain, to yeh number 1-2 ke '
+      + 'paas aayega - matlab aapne ' + nRaw + ' bets nahi liye. '
+      + (covered < 0.999 ? 'Jo symbols matrix mein nahi hain ('
+         + num((1 - covered) * 100, 0) + '% weight) unke liye 0.5 correlation maana gaya hai. ' : '')
+      + 'Mar 2020 aur H1 2022 ke numbers us hafte ke asli move hain, simulation nahi. Yeh past hai - '
+      + 'aage bhi aisa ho sakta hai, par guarantee nahi.'));
+
+    // sector weights ka apna card page par pehle se hai ("Sector mix"), isliye yahan nahi
+  }
 
   const paint = () => {
     host.innerHTML = '';
@@ -5296,6 +5401,7 @@ async function renderPortfolio(main){
         sector: rec ? rec.sector : null };
     });
     const total = rows.reduce((s, r) => s + (r.val || 0), 0);
+    try { paintXray(rows, total); } catch (_) { /* X-Ray na bane to holdings theek chalte hain */ }
     const invested = rows.reduce((s, r) => s + ((r.avg || 0) * (r.qty || 0)), 0);
 
     const tb = document.createElement('div');

@@ -37,6 +37,7 @@ FILES = [
     "behaviour.json",
     "checklist.json",
     "rs.json",
+    "pf_risk.json",
 ]
 
 

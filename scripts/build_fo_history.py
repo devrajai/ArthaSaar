@@ -274,6 +274,78 @@ def build_oi(d):
             "label": "ever in F&O 2019-2026, %d still reporting" % len(active)}
 
 
+# ---------------------------------------------------------------- delivery (10 saal)
+
+def build_delivery(oi_rows):
+    """Delivery ka 10-saal trend, OI ke saath join.
+
+    KYUN. Colab ne delivery ka sirf 120 din nikala tha yeh soch kar ki NSE purana data nahi deta.
+    Galat: data/nse/delivery_adjusted.parquet mein 2016-01-01 se 2026-12-15 tak 47 lakh rows
+    padi hain - date, symbol, close, vwap, traded_qty, deliv_qty, delivery_pct.
+
+    Isse woh sawaal banta hai jo price aur OI dono se nahi banta: "delivery badh rahi hai AUR
+    open interest badh raha hai" - yaani log shares actually le rahe hain aur futures mein naye
+    position bhi bana rahe hain. Yeh dono ek saath kam dikhta hai.
+    """
+    src = Path("data/nse/delivery_adjusted.parquet")
+    if not src.exists() or not oi_rows:
+        return None
+    try:
+        import pandas as pd
+    except ImportError:
+        return None
+
+    want = {r["symbol"] for r in oi_rows}
+    df = pd.read_parquet(src, columns=["date", "symbol", "delivery_pct"])
+    df = df.dropna(subset=["delivery_pct"])
+    df = df[df["symbol"].isin(want)]
+    if df.empty:
+        return None
+    df["date"] = pd.to_datetime(df["date"])
+    df = df.sort_values(["symbol", "date"])
+
+    oi_by = {r["symbol"]: r for r in oi_rows}
+    out = []
+    for sym, g in df.groupby("symbol", sort=False):
+        v = g["delivery_pct"].to_numpy("float64")
+        if len(v) < 60:
+            continue
+        last = float(v[-1])
+        avg20 = float(v[-20:].mean())
+        avg1y = float(v[-252:].mean()) if len(v) >= 252 else float(v.mean())
+        rank = float((v < last).mean() * 100)
+        o = oi_by.get(sym) or {}
+        rising = avg20 > avg1y * 1.05          # 5% se zyada, noise se bachne ke liye
+        oi_up = (o.get("oi_pct") or 0) >= 2
+        out.append({
+            "symbol": sym,
+            "dlv": round(last, 1),
+            "dlv20": round(avg20, 1),
+            "dlv1y": round(avg1y, 1),
+            "rank": round(rank, 0),
+            "days": int(len(v)),
+            "first": g["date"].iloc[0].date().isoformat(),
+            "oi_pct": o.get("oi_pct"),
+            "px_pct": o.get("px_pct"),
+            "quadrant": o.get("quadrant"),
+            "rising": bool(rising),
+            "combo": bool(rising and oi_up),
+        })
+    out.sort(key=lambda x: -x["dlv20"])
+    combo = [r for r in out if r["combo"]]
+    return {
+        "rows": out,
+        "count": len(out),
+        "combo_count": len(combo),
+        "from": out[0]["first"] if out else None,
+        "note": ("Delivery % = delivered quantity / traded quantity. dlv20 us stock ka pichhle 20 "
+                 "session ka average hai, dlv1y pichhle saal ka. Rank batata hai aaj ka delivery "
+                 "apni 10-saal history mein kahan hai. Combo = delivery 1-saal average se 5%+ upar "
+                 "AUR futures OI 20 session mein 2%+ upar. Delivery zyada hone ka matlab yeh nahi "
+                 "ki price jayega upar - yeh sirf batata hai ki log shares le rahe hain."),
+    }
+
+
 # ---------------------------------------------------------------- ban aftermath
 
 def build_ban(d):
@@ -337,6 +409,7 @@ def main() -> int:
     for name, d in (("pcr", pcr), ("maxpain", mp), ("ban", ban), ("oi", oi)):
         print("  %-8s %s" % (name, ("%d rows" % len(d.get("rows") or [])) if d else "MISSING"))
 
+    payload_oi = build_oi(oi)
     payload = {
         "updated": now(),
         "note": ("Chaar history files se bana panel. PCR ka percentile batata hai aaj ka reading "
@@ -345,8 +418,9 @@ def main() -> int:
                  "price ke badlav se bante hain, direction ka pata nahi dete."),
         "pcr": build_pcr(pcr),
         "maxpain": build_maxpain(mp, weekly_index_closes()),
-        "oi": build_oi(oi),
+        "oi": payload_oi,
         "ban": build_ban(ban),
+        "delivery": build_delivery((payload_oi or {}).get("rows") or []),
     }
     DOCS.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

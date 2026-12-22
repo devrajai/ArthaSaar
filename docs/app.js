@@ -14087,6 +14087,52 @@ async function renderFoHistory(main){
       ], {limit:120, placeholder:'Search a stock…'}), ''));
   }
 
+
+  // ---- 5. Delivery 10 saal + OI combo ----
+  if (d.delivery && d.delivery.rows.length){
+    const dv = d.delivery;
+    const combos = dv.rows.filter(r => r.combo);
+    const hb = document.createElement('div');
+    hb.append(tiles([
+      ['Stocks', num(dv.count, 0), 'delivery data hai'],
+      ['Delivery up', String(dv.rows.filter(r => r.rising).length), '1-saal average se 5%+ upar'],
+      ['Combo', String(dv.combo_count), 'delivery up + OI up'],
+      ['History', (dv.from || '').slice(0, 4) + ' se', 'aaj tak'],
+    ]));
+    main.append(card('Delivery badh rahi hai, OI bhi', dv.count + ' stocks', hb,
+      'Delivery % = delivered qty ÷ traded qty. Yeh 2016 se hai, Colab ke 120 din se nahi - '
+      + 'data/nse/delivery_adjusted.parquet mein 47 lakh rows padi thi. Combo matlab delivery '
+      + 'pichhle saal ke average se 5%+ upar AUR futures OI 20 session mein 2%+ upar: log shares '
+      + 'le rahe hain aur naye futures position bhi bana rahe hain. Yeh dono ek saath kam dikhta '
+      + 'hai. Par yeh batata hai ki log kya kar rahe hain - price kahan jayega, nahi.'));
+    if (combos.length){
+      main.append(card('Combo: delivery up + OI up', combos.length + ' stocks',
+        makeTable(combos.map(r => ({symbol:r.symbol, dlv:r.dlv, dlv20:r.dlv20, dlv1y:r.dlv1y,
+          rank:r.rank, oi:r.oi_pct, px:r.px_pct, q:r.quadrant})), [
+          {k:'symbol', label:'Symbol'},
+          {k:'dlv', label:'Delivery', r:1, html:v => num(v, 1) + '%'},
+          {k:'dlv20', label:'20d avg', r:1, html:v => num(v, 1) + '%'},
+          {k:'dlv1y', label:'1y avg', r:1, html:v => num(v, 1) + '%'},
+          {k:'rank', label:'10y rank', r:1, html:v => num(v, 0)},
+          {k:'oi', label:'OI 20d', r:1, html:v => pct(v)},
+          {k:'px', label:'Price 20d', r:1, html:v => pct(v)},
+          {k:'q', label:'Quadrant'},
+        ], {limit:60, placeholder:'Search a stock…'}), ''));
+    }
+    main.append(card('Delivery, saare stocks', '', makeTable(dv.rows.map(r => ({
+        symbol:r.symbol, dlv:r.dlv, dlv20:r.dlv20, dlv1y:r.dlv1y, rank:r.rank,
+        oi:r.oi_pct, combo:r.combo ? 'yes' : '',
+      })), [
+        {k:'symbol', label:'Symbol'},
+        {k:'dlv', label:'Delivery', r:1, html:v => num(v, 1) + '%'},
+        {k:'dlv20', label:'20d avg', r:1, html:v => num(v, 1) + '%'},
+        {k:'dlv1y', label:'1y avg', r:1, html:v => num(v, 1) + '%'},
+        {k:'rank', label:'10y rank', r:1, html:v => num(v, 0)},
+        {k:'oi', label:'OI 20d', r:1, html:v => pct(v)},
+        {k:'combo', label:'Combo'},
+      ], {limit:150, placeholder:'Search a stock…'}), ''));
+  }
+
   // ---- 4. Ban aftermath ----
   if (d.ban && d.ban.fwd5){
     const f5 = d.ban.fwd5, f20 = d.ban.fwd20 || {};

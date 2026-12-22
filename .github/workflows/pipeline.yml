@@ -355,6 +355,11 @@ jobs:
         # it cannot compute - it prints and exits 0 when the archive is missing.
         run: python scripts/build_multibag.py || true
 
+      - name: "7z. Gzip the heavy JSON files"
+        # Mobile par pehla page 12 MB se 2 MB par - browser native DecompressionStream se kholta
+        # hai, koi library nahi. .gz na mile to fetchGz plain .json maang leta hai.
+        run: python scripts/gzip_docs.py || true
+
       - name: "7g4. Correlation matrix"
         run: python scripts/build_correlation.py || true
 

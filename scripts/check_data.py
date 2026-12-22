@@ -51,19 +51,27 @@ OPTIONAL = {"ipo_doc.json", "patterns_reference.json", "whatif.json", "cases.jso
 
 
 def app_file_lists():
-    """Pull CORE and HEAVY arrays straight out of the app."""
-    try:
-        s = INDEX.read_text(encoding="utf-8", errors="replace")
-    except Exception as e:  # noqa: BLE001
-        print("cannot read index.html:", e)
-        return []
+    """Har JSON jo app load karta hai - app khud se.
+
+    CORE aur HEAVY pehle index.html ke andar inline the. App docs/app.js mein chala gaya, par yeh
+    function sirf HTML padhta raha - isliye "checking 0 files" chhap kar pass ho jata tha, aur
+    vix_bands.json teen hafte purana pada raha. Ab dono files padhi jaati hain, aur FILES manifest
+    fallback hai, to list kabhi khaali nahi ho sakti jab tak app apni data files naam se nahi
+    batati.
+    """
+    text = ""
+    for f in (INDEX, DOCS / "app.js"):
+        try:
+            text += f.read_text(encoding="utf-8", errors="replace") + "\n"
+        except Exception as e:  # noqa: BLE001
+            print("cannot read", f.name, ":", e)
     names = set()
-    for arr in ("CORE", "HEAVY"):
-        m = re.search(arr + r"\s*=\s*\[([^\]]{0,6000})\]", s)
+    for arr in ("CORE", "HEAVY", "FILES"):
+        m = re.search(arr + r"\s*=\s*\[([^\]]{0,20000})\]", text)
         if m:
             names.update(re.findall(r'"([a-z0-9_]+\.json)"', m.group(1)))
-    if not names:  # fallback: every .json the page mentions
-        names.update(re.findall(r'"([a-z0-9_]+\.json)"', s))
+    if not names:
+        names.update(re.findall(r'"([a-z0-9_]+\.json)"', text))
     return sorted(names)
 
 

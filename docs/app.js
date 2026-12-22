@@ -46,6 +46,11 @@ async function fetchJson(p, url){
 // asks for the uncompressed path and behaves exactly as before. A build fix must never be the reason
 // a feature stops working in an older browser.
 // ---------------------------------------------------------------------------------------------
+// Jo files gzipped publish hoti hain - yahi list scripts/gzip_docs.py mein hai. Sirf inhi ke liye
+// .gz maanga jata hai; baaki ke liye plain .json, warna har chhoti file do request leti hai.
+const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily.json",
+  "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json"]);
+
 async function fetchGz(path){
   try {
     const r = await fetch(path + '.gz', {cache: 'default'});
@@ -71,7 +76,9 @@ async function J(p){
     // uploaded or hangs before the fallback runs, and either way the first render waits on it.
     // The repository is fast enough and always complete. A CDN is an optimisation; it must never be
     // in the path that decides whether the page shows anything at all.
-    const d = await fetchJson(p, p);
+    // gzipped files go through fetchGz, which falls back to the plain path when there is no .gz
+    // or the browser has no DecompressionStream. Everything else is fetched as before.
+    const d = GZ_FILES.has(p) ? await fetchGz(p) : await fetchJson(p, p);
     try { if (d && typeof d === 'object' && d.updated) FILE_AGE[p] = d.updated; } catch (_) {}
     cache[p] = d;
     delete inflight[p];
@@ -425,25 +432,15 @@ const SECTIONS = [
   ['Money basics & games', 'basics', 'Tools'],
 
   // THE EVIDENCE - why any of the above should be believed
-  ['What changed today', 'whatchanged', 'Overview'],
-  ['What survived', 'findings', 'Proof & tools'],
-  ['What failed', 'graveyard', 'Proof & tools'],
-  ['Delisted stocks', 'delisted', 'Proof & tools'],
-  ['Scoreboard', 'scoreboard', 'Proof & tools'],
-  ['Write a rule', 'rulelab', 'Proof & tools'],
-  ['Smart money shapes', 'smc', 'Proof & tools'],
-  ['Shape backtest', 'smcbacktest', 'Proof & tools'],
-  ['Strategy record', 'strategyrecord', 'Proof & tools'],
-  ['Strategy collab', 'strategylab', 'Proof & tools'],
-  ['Channel record', 'channel', 'Proof & tools'],
-  ['Rule tests', 'rules', 'Proof & tools'],
+  // 21 naam the, teen-teen ek hi sawaal ke. Ab har group ek naam hai aur andar tabs hain.
+  ['Evidence', 'evidence', 'Proof & tools'],
+  ['Strategies', 'strategies', 'Proof & tools'],
+  ['Rule lab', 'rulelab', 'Proof & tools'],
+  ['Conditions', 'conditions', 'Proof & tools'],
+  ['Smart money', 'smc', 'Proof & tools'],
   ['Backtester', 'backtest', 'Proof & tools'],
-  ['Experiment Lab', 'experiments', 'Proof & tools'],
-  ['Cross-sectional', 'xsec', 'Proof & tools'],
-  ['Daily board', 'board', 'Proof & tools'],
-  ['Strategy ledger', 'ledger', 'Proof & tools'],
-  ['Agar-toh levels', 'levels2', 'Proof & tools'],
-  ['Conditions board', 'conditions', 'Proof & tools'],
+  ['Delisted stocks', 'delisted', 'Proof & tools'],
+  ['Channel record', 'channel', 'Proof & tools'],
   ['Results & membership', 'corporates', 'Proof & tools'],
   ['Charts', 'charts?kind=stocks', 'Proof & tools'],
   ['History', 'history', 'Proof & tools'],
@@ -13829,6 +13826,75 @@ async function renderCompounder(main){
   detail(rows[0]);
 }
 
+/* =====================================================================================
+   TABBED SECTION - ek naam, teen page.
+
+   "Proof & tools" mein 21 naam the aur unme se teen-teen ek hi sawaal ke jawab de rahe the:
+   What survived / What failed / Scoreboard; Strategy collab / record / ledger; Rule tests /
+   Write a rule / Experiment Lab; Daily board / Conditions board / Agar-toh levels. User ko
+   pata nahi kaunsa khole, aur teen jagah ek hi cheez thi. Ab har group ek naam hai aur andar
+   tabs hain - wahi pattern jo Learn card mein pehle se hai.
+
+   Purane #/findings, #/graveyard jaise links tode nahi gaye: unke route abhi bhi kaam karte
+   hain, bas menu mein naam nahi hai.
+   ===================================================================================== */
+async function renderSub(host, id){
+  // kuch renderer khud host par append karte hain, kuch card return karte hain - dono sambhalo
+  const call = async fn => { const r = await fn(host); if (r && r.nodeType === 1) host.append(r); };
+  switch (id){
+    case 'findings': await call(renderFindings); break;
+    case 'graveyard': await call(renderGraveyard); break;
+    case 'scoreboard': await call(renderScoreboard); break;
+    case 'strategylab': await call(renderStrategyLab); break;
+    case 'strategyrecord': await call(renderStrategyRecord); break;
+    case 'ledger': await call(renderStrategyLedger); break;
+    case 'rulelab': await call(renderRuleLab); break;
+    case 'rules': await call(renderRules); break;
+    case 'experiments': await call(renderExperiments); break;
+    case 'board': await call(renderBoard); break;
+    case 'conditions': await call(renderConditions); break;
+    case 'levels2': await call(renderConditional); break;
+    case 'smc': await call(renderSmc); break;
+    case 'smcbacktest': await call(renderSmcBacktest); break;
+    case 'backtest': await call(renderBacktest); break;
+    case 'xsec': await call(renderXsec); break;
+    default:
+      host.innerHTML = '<p class="err">No renderer for ' + esc(id) + '.</p>';
+  }
+}
+
+async function tabbedSection(main, tabs, note){
+  const wrap = document.createElement('div');
+  const bar = document.createElement('div');
+  bar.className = 'nchips lv-tabs';
+  const host = document.createElement('div');
+  wrap.append(bar, host);
+  main.append(wrap);
+
+  async function paint(id){
+    [].forEach.call(bar.querySelectorAll('button'), b => b.classList.toggle('on', b.dataset.t === id));
+    host.innerHTML = '<p class="loading">Loading ' + esc(id) + '\u2026</p>';
+    host.innerHTML = '';
+    try { await renderSub(host, id); }
+    catch (e){
+      const p0 = document.createElement('p'); p0.className = 'err';
+      p0.textContent = 'Could not load this tab: ' + e.message;
+      host.append(p0);
+    }
+  }
+  bar.innerHTML = tabs.map(([label, id], i) =>
+    '<button data-t="' + esc(id) + '"' + (i === 0 ? ' class="on"' : '') + '>' + esc(label) + '</button>').join('');
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b && b.dataset.t) paint(b.dataset.t);
+  });
+  if (note){
+    const p1 = document.createElement('p'); p1.className = 'note'; p1.textContent = note;
+    wrap.insertBefore(p1, host);
+  }
+  await paint(tabs[0][1]);
+}
+
 async function route(){
   try { await glossary(); } catch (_) {}   // so ? markers resolve on the first paint
   // a route may carry a query - #/compare?symbols=A,B - so the id is everything before the ?
@@ -13862,11 +13928,19 @@ async function route(){
     else if (id === 'planner') await renderPlanner(main);
     else if (id === 'astro') await renderAstro(main);
     else if (id === 'seasonality') await renderSeasonality(main);
-    else if (id === 'smc') await renderSmc(main);
+    else if (id === 'smc') await tabbedSection(main,
+      [['Shapes', 'smc'], ['Backtest', 'smcbacktest']],
+      'Smart money shapes, aur unka apna record.');
     else if (id === 'smcbacktest') await renderSmcBacktest(main);
     else if (id === 'strategyrecord') await renderStrategyRecord(main);
     else if (id === 'whatchanged') await renderWhatChanged(main);
     else if (id === 'experiments') await renderExperiments(main);
+    else if (id === 'evidence') await tabbedSection(main,
+      [['What survived', 'findings'], ['What failed', 'graveyard'], ['Scoreboard', 'scoreboard']],
+      'Teen sawaal ek jagah: rule kis data par chala, kahan fail hua, aur poora hisaab.');
+    else if (id === 'strategies') await tabbedSection(main,
+      [['Collab', 'strategylab'], ['Record', 'strategyrecord'], ['Ledger', 'ledger']],
+      'Strategy banti kahan hai, chali kaisi, aur uska hisaab kahan likha hai.');
     else if (id === 'findings') await renderFindings(main);
     else if (id === 'xsec') await renderXsec(main);
     else if (id === 'behaviour') await renderBehaviour(main);
@@ -13875,7 +13949,9 @@ async function route(){
     else if (id === 'board') await renderBoard(main);
     else if (id === 'ledger') await renderStrategyLedger(main);
     else if (id === 'levels2') await renderConditional(main);
-    else if (id === 'conditions') await renderConditions(main);
+    else if (id === 'conditions') await tabbedSection(main,
+      [['Daily board', 'board'], ['Conditions board', 'conditions'], ['Agar-toh levels', 'levels2']],
+      'Aaj market kaisa hai - teen tarah se dekha hua.');
     else if (id === 'corporates') await renderCorporates(main);
     else if (id === 'scoreboard') await renderScoreboard(main);
     else if (id === 'salary') await renderSalaryPlan(main);
@@ -13938,7 +14014,9 @@ async function route(){
              {k:'trend',label:'Trend'},{k:'mcap',label:'Mcap',r:1}],
        placeholder:'Search coins…'});
     }
-    else if (id === 'rulelab') { main.append(await renderRuleLab(main)); }
+    else if (id === 'rulelab') await tabbedSection(main,
+      [['Write a rule', 'rulelab'], ['Rule tests', 'rules'], ['Experiment Lab', 'experiments']],
+      'Ek hi kaam ke teen hisse: rule likho, test karo, experiment chalao.');
     else if (id === 'learnmft') { main.append(await renderLearnMft(main)); }
     else if (id === 'graveyard') { main.append(await renderGraveyard(main)); }
     else if (id === 'delisted') { main.append(await renderDelisted(main)); }
@@ -13949,7 +14027,9 @@ async function route(){
       const _k = (location.hash.split('?')[1] || 'stocks').replace('kind=', '');
       main.append(await renderCharts(main, _k));
     }
-    else if (id === 'backtest') await renderBacktest(main);
+    else if (id === 'backtest') await tabbedSection(main,
+      [['Time series', 'backtest'], ['Cross-sectional', 'xsec']],
+      'Do tarah ke backtest: ek stock ka samay, ya poore market ke aar-paar.');
     else if (id === 'events') await renderEvents(main);
     else if (id === 'library') await renderGeneric(main, FILES, '');
     else if (MAP[id]) await renderGeneric(main, MAP[id], null);

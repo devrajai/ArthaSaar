@@ -18,113 +18,113 @@
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
-   "compared": 2232,
-   "differing": 1938,
-   "share_pct": 86.8,
+   "compared": 2231,
+   "differing": 1154,
+   "share_pct": 51.7,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
-     "b": 315.55,
-     "pct": 7324.71
+     "b": 302.0,
+     "pct": 7005.88
     },
     {
      "symbol": "MBECL",
      "a": 6.53,
-     "b": 341.4,
-     "pct": 5128.18
+     "b": 337.75,
+     "pct": 5072.28
     },
     {
      "symbol": "BOSCHLTD",
-     "a": 2955.0,
-     "b": 56600.0,
-     "pct": 1815.4
+     "a": 2736.75,
+     "b": 54735.0,
+     "pct": 1900.0
+    },
+    {
+     "symbol": "SUPREMEENG",
+     "a": 1.05,
+     "b": 7.43,
+     "pct": 607.62
     },
     {
      "symbol": "RAJRILTD",
      "a": 4.25,
-     "b": 21.9,
-     "pct": 415.29
+     "b": 21.47,
+     "pct": 405.18
     },
     {
-     "symbol": "ONELIFECAP",
-     "a": 23.91,
-     "b": 74.95,
-     "pct": 213.47
+     "symbol": "SBCL",
+     "a": 300.93,
+     "b": 1128.7,
+     "pct": 275.07
+    },
+    {
+     "symbol": "VIJIFIN",
+     "a": 3.18,
+     "b": 11.62,
+     "pct": 265.41
     },
     {
      "symbol": "QUINTEGRA",
      "a": 1.94,
-     "b": 6.07,
-     "pct": 212.89
-    },
-    {
-     "symbol": "SBCL",
-     "a": 419.97,
-     "b": 1134.0,
-     "pct": 170.02
-    },
-    {
-     "symbol": "NRL",
-     "a": 76.61,
-     "b": 203.03,
-     "pct": 165.02
+     "b": 6.19,
+     "pct": 219.07
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2227,
-   "differing": 1513,
-   "share_pct": 67.9,
+   "differing": 1054,
+   "share_pct": 47.3,
    "worst": [
     {
-     "symbol": "VERANDA",
-     "a": 16.78,
-     "b": 212.76,
-     "pct": 1167.94
-    },
-    {
-     "symbol": "SANWARIA",
-     "a": 0.18,
-     "b": 1.95,
-     "pct": 983.33
-    },
-    {
-     "symbol": "SETUINFRA",
-     "a": 0.33,
-     "b": 2.2,
-     "pct": 566.67
-    },
-    {
-     "symbol": "SIMBHALS",
-     "a": 5.87,
-     "b": 34.97,
-     "pct": 495.74
-    },
-    {
      "symbol": "INTERARCH",
-     "a": 298.2,
+     "a": 293.7,
      "b": 1489.3,
-     "pct": 399.43
+     "pct": 407.08
     },
     {
      "symbol": "BOSCHLTD",
-     "a": 2955.0,
+     "a": 2736.75,
      "b": 11540.0,
-     "pct": 290.52
+     "pct": 321.67
     },
     {
-     "symbol": "RCOM",
-     "a": 0.71,
-     "b": 2.6,
-     "pct": 266.2
+     "symbol": "IL&FSTRANS",
+     "a": 1.61,
+     "b": 5.55,
+     "pct": 244.72
     },
     {
-     "symbol": "SKIL",
-     "a": 0.87,
-     "b": 3.15,
-     "pct": 262.07
+     "symbol": "SBCL",
+     "a": 300.93,
+     "b": 902.8,
+     "pct": 200.0
+    },
+    {
+     "symbol": "CHOICEIN",
+     "a": 379.5,
+     "b": 767.95,
+     "pct": 102.36
+    },
+    {
+     "symbol": "MORARJEE",
+     "a": 30.5,
+     "b": 5.44,
+     "pct": 82.16
+    },
+    {
+     "symbol": "INTENTECH",
+     "a": 46.16,
+     "b": 82.08,
+     "pct": 77.82
+    },
+    {
+     "symbol": "MOREPENLAB",
+     "a": 72.35,
+     "b": 127.83,
+     "pct": 76.68
     }
    ]
   }

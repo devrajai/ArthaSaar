@@ -3,18 +3,18 @@
  "sectors": 28,
  "ranked": [
   {
-   "sector": "Consumer Services",
-   "members": 23,
-   "budgets_measured": 7,
-   "budget_day_mean_pct": 0.5,
-   "budget_day_up_share": 57.0
-  },
-  {
    "sector": "Construction Materials",
    "members": 11,
    "budgets_measured": 7,
    "budget_day_mean_pct": 0.5,
    "budget_day_up_share": 29.0
+  },
+  {
+   "sector": "Consumer Services",
+   "members": 23,
+   "budgets_measured": 7,
+   "budget_day_mean_pct": 0.5,
+   "budget_day_up_share": 57.0
   },
   {
    "sector": "Automobile and Auto Components",
@@ -74,9 +74,9 @@
   },
   {
    "sector": "Unclassified",
-   "members": 418,
+   "members": 419,
    "budgets_measured": 7,
-   "budget_day_mean_pct": -0.37,
+   "budget_day_mean_pct": -0.35,
    "budget_day_up_share": 43.0
   },
   {
@@ -172,7 +172,7 @@
   },
   {
    "sector": "Basic Materials",
-   "members": 307,
+   "members": 306,
    "budgets_measured": 7,
    "budget_day_mean_pct": -0.94,
    "budget_day_up_share": 29.0
@@ -199,7 +199,7 @@
    "budget_day_up_share": 29.0
   }
  ],
- "best": "Consumer Services",
+ "best": "Construction Materials",
  "worst": "Energy",
- "note": "BUDGET DIN PAR SABSE ZYADA Consumer Services chala (+0.50% average, 57% baar upar), aur sabse kam Energy (-1.23%). 28 sectors 10 budget din par.\n\nBUDGET ALLOCATION SE COMPARE NAHI HUA, aur wajah saaf hai: kis sector ko kitna paisa mila iska structured data repo mein nahi hai - budget speech PDF se parse karna padega. Bina allocation data ke 'allocation ke hisaab se sector chala' kehna jhooth hoga.\n\nSAAF BAAT: 10 budget din hain, aur sector ka average 5-25 stocks ka hai. Yeh ranking ek observation hai, finding nahi."
+ "note": "BUDGET DIN PAR SABSE ZYADA Construction Materials chala (+0.50% average, 29% baar upar), aur sabse kam Energy (-1.23%). 28 sectors 10 budget din par.\n\nBUDGET ALLOCATION SE COMPARE NAHI HUA, aur wajah saaf hai: kis sector ko kitna paisa mila iska structured data repo mein nahi hai - budget speech PDF se parse karna padega. Bina allocation data ke 'allocation ke hisaab se sector chala' kehna jhooth hoga.\n\nSAAF BAAT: 10 budget din hain, aur sector ka average 5-25 stocks ka hai. Yeh ranking ek observation hai, finding nahi."
 }

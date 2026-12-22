@@ -4,17 +4,17 @@ Data: 2026-12-22
 
 ## Market
 
-- **2,822** stocks scan hue
-- **1,210** 200-day average ke upar (42.9%)
-- **171** mein dono signals on
-- 20-day volatility ka average **54.3%**
+- **2,805** stocks scan hue
+- **1,145** 200-day average ke upar (40.8%)
+- **230** mein dono signals on
+- 20-day volatility ka average **61.9%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQGRWBEES | 1,070.2 | +0.9% | 100 | +2.7% | - |
-| ANURAS | 1,440.7 | +0.6% | 100 | +13.9% | -48% |
+| LIQGRWBEES | 1,070.37 | +0.9% | 100 | +2.7% | - |
+| LIQUIDPLUS | 1,119.03 | +0.9% | 100 | +2.9% | - |
 | HITECHCORP | 420.2 | +1.0% | 100 | +98.9% | -66% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
@@ -38,21 +38,21 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- From Fed rates to quantum fears: 5 forces hitting crypto _(ET Markets)_
-- US Stock Market Highlights: US stocks post fourth day of gains as Alphabet, Meta climb _(ET Markets)_
-- 6 IPOs to open for subscription this week to collectively raise Rs 4,089 crore. Check the list _(ET Markets)_
-- Patanjali Foods among 7 stocks that hit 52-week low and slipped up to 24% in a month _(ET Markets)_
-- Rupee falls 4 paise to close at 92.42 against US dollar _(ET Markets)_
-- Stocks to buy: Jefferies lists HDFC Bank, Groww among its 10 top stock picks for 2027 _(ET Markets)_
-- Stocks to buy in 2027: HDFC Bank, Nestle, and 4 others with up to 36% upside potential. Own any? _(ET Markets)_
-- India bonds tread water; oil rally keeps traders wary _(ET Markets)_
+- Market Trading Guide: Cyient, BEML among 4 stocks to buy on Wednesday for strong returns _(ET Markets)_
+- US stocks fall as chip export bill revives AI trade concerns, Nasdaq drops 1.4% _(ET Markets)_
+- Sebi to probe SpiceJet auditors resignation, Chairman Tuhin Kanta Pandey says _(ET Markets)_
+- US Stock Market live: US stocks fall as chip export curbs trigger AI trade selloff _(ET Markets)_
+- Waaree Energies among 11 stocks that hit 52-week lows and slipped up to 22% in a month _(ET Markets)_
+- BSE, NSE trading holidays 2027: Markets to be shut on 10 weekdays; check full list _(ET Markets)_
+- Vedanta Aluminium announces Rs 3,400 crore share buyback; fixes December 29 as record date _(ET Markets)_
+- Rupee logs 5th straight session of loss, slips 39 paise to 92.79 as Brent spikes, firm dollar weighs _(ET Markets)_
 
 ## Astrology ka record
 
-- 34 predictions jama, 26 date ke saath
-- 2026-12-17:  → **down**
+- 35 predictions jama, 27 date ke saath
 - 2026-12-21:  → **down**
 - 2026-12-22:  → **pending**
+- 2026-12-23:  → **pending**
 
 _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 

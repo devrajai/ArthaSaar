@@ -54,20 +54,29 @@ SPARK_POINTS = 72      # what the page draws; charts.json itself is 4.8 MB
 
 
 def load_splits():
-    """{SYMBOL: [(ex_date, factor), ...]} from the corporate-actions file.
+    """{SYMBOL: [(ex_date, factor), ...]} - haath se bhara file AUR price se inferred file.
 
     WHY THIS IS NOT OPTIONAL. docs/charts.json is RAW, not adjusted: EICHERMOT starts at
     ₹20,103 in 2019 and ends at ₹8,411 today because of a 1:10 split, so its ten-year "path"
-    reads as a collapse and its five-year return is fiction. 59 of the 250 stocks show a
-    split-sized single step. Every return below is computed on the adjusted series.
+    reads as a collapse and its five-year return is fiction.
+
+    DO SOURCE. splits_bonuses.csv haath se bhara hua hai (495 actions, 396 symbols). Par
+    archive ke 899 symbols mein split-sized jumps hain, matlab wo file adhoori hai. Isliye
+    scripts/infer_splits.py price data se missing actions infer karta hai (391 actions, 300
+    symbols) aur unhe yahan mila diya jata hai. Warna un 300 symbols ka har return galat rehta.
     """
     from datetime import datetime as dt
 
     out = {}
-    if not os.path.exists(SPLITS):
-        return out
-    try:
-        for r in csv.DictReader(open(SPLITS, encoding="utf-8")):
+    base = os.path.dirname(SPLITS)
+    for src in (SPLITS, os.path.join(base, "splits_inferred.csv")):
+        if not os.path.exists(src):
+            continue
+        try:
+            rows = list(csv.DictReader(open(src, encoding="utf-8")))
+        except Exception:
+            continue
+        for r in rows:
             sym = (r.get("symbol") or "").strip().upper()
             try:
                 f = float(r.get("factor") or "")
@@ -78,8 +87,7 @@ def load_splits():
             if not sym or not (0 < f < 1.5):
                 continue
             out.setdefault(sym, []).append((d, f))
-    except Exception:
-        return {}
+
     for v in out.values():
         v.sort()
     return out

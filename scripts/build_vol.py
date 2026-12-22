@@ -34,6 +34,44 @@ OUT = DOCS / "volatility.json"
 
 MIN_ROWS = 260          # 1 saal se kam history par hv252 ka koi matlab nahi
 ANNUAL = math.sqrt(252)
+SPLIT_DIR = Path("data/corporate_actions")
+
+
+def load_splits():
+    """{SYMBOL: [(ex_date, factor), ...]} - dono files se.
+
+    Pehle HV un symbols ko chhod deta tha jinka ek din ka move 50% se zyada tha (856 symbols,
+    archive ka 24%). Wajah split adjustment ka toota hona tha, aur uska ilaaj symbol ko chhodna
+    nahi - usse theek karna hai. Ab splits_inferred.csv se adjustment lagta hai, to wo symbols
+    wapas aa jate hain.
+    """
+    import csv
+    from datetime import datetime as dt
+
+    out = {}
+    for src in (SPLIT_DIR / "splits_bonuses.csv", SPLIT_DIR / "splits_inferred.csv"):
+        if not src.exists():
+            continue
+        try:
+            rows = list(csv.DictReader(open(src, encoding="utf-8")))
+        except Exception:
+            continue
+        for r in rows:
+            sym = (r.get("symbol") or "").strip().upper()
+            try:
+                f = float(r.get("factor") or "")
+                d = dt.fromisoformat(str(r.get("ex_date"))[:10])
+            except Exception:
+                continue
+            if not sym or not (0 < f < 1.5):
+                continue
+            out.setdefault(sym, []).append((d, f))
+    for v in out.values():
+        v.sort()
+    return out
+
+
+SPLITS = load_splits()
 
 
 def main() -> int:
@@ -60,7 +98,20 @@ def main() -> int:
         if len(df) < MIN_ROWS:
             continue
         df = df.sort_values("date")
+        sym0 = f.stem.replace("_NS", "").upper()
         c = df["close"].to_numpy("float64")
+        # ADJUST PEHLE, PHIR RETURN. Split ke din price aadha ho jata hai; bina adjustment
+        # wahi din poore saal ki volatility 1,520% bana deta hai (MELSTAR).
+        acts = SPLITS.get(sym0) or []
+        if acts:
+            import math as _m
+            dd = df["date"].astype(str).str[:10].to_numpy()
+            for ex, fac in acts:
+                exs = ex.isoformat()
+                mask = dd < exs
+                if mask.any():
+                    c = c.copy()
+                    c[mask] = c[mask] * fac
         if (c <= 0).any():
             continue
         r = np.diff(np.log(c))            # log returns
@@ -71,6 +122,8 @@ def main() -> int:
         # poore saal ki volatility 1,520% bana deta hai. Aise symbol par koi bhi HV ka number
         # jhooth hoga, isliye usse chhod dete hain aur gin ke batate hain.
         if np.abs(r).max() > 0.5:
+            # adjustment ke BAAD bhi 50%+ ka step bacha hai - matlab wo split nahi tha, ya
+            # inferred factor galat hai. Aise symbol par HV ka number jhooth hoga.
             skipped += 1
             continue
 

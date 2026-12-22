@@ -15089,6 +15089,69 @@ async function companyBlocks(sym){
   return out;
 }
 
+/* =====================================================================================
+   STOCK SHEET KO TABS MEIN. Ek symbol kholne par 4 screen lamba scroll aata tha - price,
+   chart, technicals, fundamentals, P/E context, results, 5-quarter trend, compounder read,
+   behaviour, base rates, session timeline, company blocks. Sab ek ke neeche ek, aur jo chahiye
+   woh kabhi 3 scroll neeche hota tha.
+
+   String building ko chheda nahi - jo HTML banta hai use DOM mein tod kar panes mein daal diya.
+   Isse risk kam hai: agar koi section add hota hai to wo apne aap apne pane mein chala jayega,
+   aur kuch bhi gum nahi hoga.
+   ===================================================================================== */
+function sheetTabs(body){
+  const PANES = ['Overview', 'Fundamentals', 'Technicals', 'History'];
+  const rule = t => {
+    const x = (t || '').toLowerCase();
+    if (/^technicals$/.test(x)) return 'Technicals';
+    if (/fundamental|p\/e|reported results|quarter|compounder|revenue and profit|52-week range|sector/.test(x))
+      return 'Fundamentals';
+    if (/behaviour|base rate|session|timeline|history|company|founder|peer|takeover/.test(x))
+      return 'History';
+    return null;
+  };
+
+  const kids = [].slice.call(body.children);
+  if (kids.length < 6) return;              // chhota sheet hai, tabs ki zarurat nahi
+
+  const panes = {};
+  PANES.forEach(n => {
+    const d = document.createElement('div');
+    d.className = 'stab-pane';
+    d.dataset.pane = n;
+    panes[n] = d;
+  });
+
+  let cur = 'Overview';
+  kids.forEach(el => {
+    if (el.tagName === 'H5'){
+      const want = rule(el.textContent);
+      if (want) cur = want;
+    }
+    panes[cur].append(el);
+  });
+
+  // khaali pane ko tab bhi mat do
+  const tabs = PANES.filter(n => panes[n].children.length);
+
+  body.innerHTML = '';
+  const bar = document.createElement('div');
+  bar.className = 'nchips stab-bar';
+  bar.innerHTML = tabs.map((n, i) =>
+    '<button data-p="' + esc(n) + '"' + (i === 0 ? ' class="on"' : '') + '>' + esc(n) + '</button>').join('');
+  body.append(bar);
+  tabs.forEach(n => body.append(panes[n]));
+  const show = n => {
+    [].forEach.call(bar.querySelectorAll('button'), b => b.classList.toggle('on', b.dataset.p === n));
+    tabs.forEach(k => { panes[k].style.display = (k === n) ? '' : 'none'; });
+  };
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b && b.dataset.p) show(b.dataset.p);
+  });
+  show(tabs[0]);
+}
+
 async function openStock(sym){
   const box = $('#sheet'), body = $('#sheetBody');
   box.classList.add('on'); box.setAttribute('aria-hidden','false');
@@ -15299,6 +15362,8 @@ async function openStock(sym){
   } catch (_) { /* no card for this symbol is the normal case - 18 of 168 */ }
 
   body.innerHTML = out;
+  // tabs sabse pehle, phir chart slot bharo - warna chart ek hidden pane mein ban jata hai
+  try { sheetTabs(body); } catch (_) { /* tabs na bane to poora sheet jaisa hai waisa hi rahega */ }
   const slot = body.querySelector('#chartSlot');
   if (slot){
     // the timeframe bar

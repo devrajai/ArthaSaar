@@ -479,6 +479,9 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
   padding:7px 13px;border-radius:999px;font:600 12px/1 var(--sans);cursor:pointer;font-family:inherit}
 .lv-tabs button:hover{border-color:var(--line2);color:var(--ink)}
 .lv-tabs button.on{background:var(--accent);color:#08243d;border-color:var(--accent)}
+/* ---- stock sheet tabs ---- */
+.stab-bar{position:sticky;top:0;z-index:5;background:var(--card);padding:8px 0 6px;margin:-4px 0 8px}
+.stab-pane{animation:none}
 </style>
 </head>
 <body>
@@ -509,7 +512,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.js?v=20261222e"></script>
+<script src="app.js?v=20261222f"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

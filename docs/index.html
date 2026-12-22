@@ -457,6 +457,22 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 .sec-pick tbody tr.sel{background:rgba(110,168,254,.12)}
 #main tr.nopage{opacity:.45}
 #main tr.nopage td{cursor:default}
+/* ---- option chain ---- */
+.oc-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.oc-sel{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:7px 11px;font:400 13px/1.2 var(--sans);font-family:inherit;min-width:190px}
+.oc-head{font-size:12px;color:var(--dim)}
+.oc-head b{color:var(--ink)}
+.oc-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.oc-tbl th,.oc-tbl td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.oc-tbl thead th{color:var(--dimmer);font:600 9px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.oc-tbl thead th[colspan]{text-align:center;color:var(--dim)}
+.oc-tbl td.oc-k{text-align:center;font-weight:700;color:var(--ink);background:rgba(255,255,255,.03)}
+.oc-tbl td.oc-na{color:var(--dimmer)}
+.oc-tbl tr.oc-atm td{background:rgba(110,168,254,.13)}
+.oc-tbl td.oc-wall{font-weight:700;color:var(--accent)}
+.oc-acts{font-size:11.5px;color:var(--dim);margin:8px 0 0;line-height:1.7}
+@media (max-width:640px){.oc-tbl{font-size:11px}.oc-tbl th,.oc-tbl td{padding:5px 5px}}
 </style>
 </head>
 <body>
@@ -487,7 +503,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.js?v=20261222b"></script>
+<script src="app.js?v=20261222c"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

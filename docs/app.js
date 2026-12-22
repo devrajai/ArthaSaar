@@ -10025,6 +10025,125 @@ async function renderDividends(main){
   })(), ''));
 }
 
+/* =====================================================================================
+   OPTION CHAIN - the strike ladder that has been sitting in option_chain.json unread.
+
+   build_option_chain.py has been writing this file every night from the F&O bhavcopy: five
+   indices and thirty stocks, each with its nearest expiry, spot, lot size, PCR and both legs at
+   every strike (LTP, change, OI, OI change, and an action label). Nothing ever drew it. It was in
+   the prefetch list and on no page - the same way mf.json was once generated and never fetched.
+
+   WHAT IT IS NOT. One snapshot per day from the exchange's end-of-day file, not a live feed. The
+   action label reads OI against premium, which is a description of the day's positioning and not
+   a signal: a strike that saw short covering can unwind again tomorrow.
+   ===================================================================================== */
+async function optionChainCard(){
+  let d = null;
+  try { d = await J('option_chain.json'); } catch (_) { return null; }
+  if (!d || (!d.indices && !d.stocks)) return null;
+
+  const box = document.createElement('div');
+  const bar = document.createElement('div');
+  bar.className = 'oc-bar';
+  const sel = document.createElement('select');
+  sel.className = 'oc-sel';
+  const names = [];
+  Object.keys(d.indices || {}).forEach(k => names.push(['i:' + k, k + ' · index']));
+  Object.keys(d.stocks || {}).forEach(k => names.push(['s:' + k, k + ' · stock']));
+  if (!names.length) return null;
+  sel.innerHTML = names.map(([v, label], i) =>
+    '<option value="' + esc(v) + '"' + (i === 0 ? ' selected' : '') + '>' + esc(label) + '</option>').join('');
+  const head = document.createElement('span');
+  head.className = 'oc-head';
+  bar.append(sel, head);
+  box.append(bar);
+
+  const tblBox = document.createElement('div');
+  tblBox.className = 'tbl';
+  box.append(tblBox);
+
+  const tone = a => a === 'long buildup' ? 'var(--up)'
+    : a === 'short buildup' ? 'var(--down)'
+    : a === 'short covering' ? '#f0a13c'
+    : a === 'long unwinding' ? '#9aa6b8' : 'var(--dimmer)';
+
+  function paint(){
+    const [kind, key] = sel.value.split(':');
+    const chain = (kind === 'i' ? d.indices : d.stocks)[key];
+    if (!chain || !(chain.strikes || []).length){
+      tblBox.innerHTML = '<p class="note">No strikes in this export.</p>';
+      head.textContent = '';
+      return;
+    }
+    const strikes = chain.strikes.slice().sort((a, b) => a.strike - b.strike);
+    const spot = Number(chain.spot);
+    let atm = strikes[0].strike, best = Infinity;
+    strikes.forEach(s => { const dd = Math.abs(Number(s.strike) - spot); if (dd < best){ best = dd; atm = s.strike; } });
+    const maxCe = Math.max(...strikes.map(s => Number((s.ce || {}).oi) || 0));
+    const maxPe = Math.max(...strikes.map(s => Number((s.pe || {}).oi) || 0));
+
+    head.innerHTML = 'Expiry <b>' + esc(chain.expiry || '—') + '</b> · Spot <b>'
+      + (isFinite(spot) ? num(spot) : '—') + '</b> · Lot <b>' + esc(chain.lot || '—')
+      + '</b> · PCR <b>' + (chain.pcr == null ? '—' : num(chain.pcr)) + '</b>';
+
+    const cell = (leg, field) => {
+      if (!leg) return '<td class="oc-na">—</td>';
+      const v = leg[field];
+      if (v == null) return '<td class="oc-na">—</td>';
+      if (field === 'oi' || field === 'vol') return '<td>' + num(v, 0) + '</td>';
+      if (field === 'oi_chg'){
+        const n = Number(v);
+        return '<td class="' + (n > 0 ? 'up' : n < 0 ? 'dn' : '') + '">'
+          + (n > 0 ? '+' : '') + num(n, 0) + '</td>';
+      }
+      return '<td>' + num(v) + '</td>';
+    };
+
+    let html = '<table class="oc-tbl"><thead><tr>'
+      + '<th colspan="3">CALLS</th><th></th><th colspan="3">PUTS</th></tr>'
+      + '<tr><th>OI</th><th>OI chg</th><th>LTP</th><th>Strike</th>'
+      + '<th>LTP</th><th>OI chg</th><th>OI</th></tr></thead><tbody>';
+
+    strikes.forEach(st => {
+      const ce = st.ce || {}, pe = st.pe || {};
+      const isAtm = Number(st.strike) === atm;
+      const ceWall = Number(ce.oi) && Number(ce.oi) === maxCe;
+      const peWall = Number(pe.oi) && Number(pe.oi) === maxPe;
+      html += '<tr class="' + (isAtm ? 'oc-atm' : '') + '">'
+        + '<td class="' + (ceWall ? 'oc-wall' : '') + '" title="' + esc(ce.action || '') + '">'
+        + (ce.oi == null ? '—' : num(ce.oi, 0)) + '</td>'
+        + cell(ce, 'oi_chg') + cell(ce, 'ltp')
+        + '<td class="oc-k">' + num(st.strike, 0) + '</td>'
+        + cell(pe, 'ltp') + cell(pe, 'oi_chg')
+        + '<td class="' + (peWall ? 'oc-wall' : '') + '" title="' + esc(pe.action || '') + '">'
+        + (pe.oi == null ? '—' : num(pe.oi, 0)) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+
+    const acts = [];
+    strikes.forEach(st => {
+      if ((st.ce || {}).action) acts.push([st.strike, 'CE', st.ce.action]);
+      if ((st.pe || {}).action) acts.push([st.strike, 'PE', st.pe.action]);
+    });
+    const interesting = acts.filter(a => /buildup|covering|unwinding/.test(a[2])).slice(0, 6);
+    if (interesting.length){
+      html += '<p class="oc-acts">' + interesting.map(a =>
+        '<span style="color:' + tone(a[2]) + '">' + num(a[0], 0) + ' ' + esc(a[1]) + ' '
+        + esc(a[2]) + '</span>').join(' · ') + '</p>';
+    }
+    tblBox.innerHTML = html;
+  }
+
+  sel.addEventListener('change', paint);
+  paint();
+  return card('Option chain · nearest expiry', (names.length) + ' instruments', box,
+    'Both legs at every strike, from the exchange end-of-day F&O file: open interest, its change, '
+    + 'last price and an action label. The bold open-interest figure on each side is that chain\'s '
+    + 'largest - the call wall on the left, the put wall on the right. The shaded row is the strike '
+    + 'nearest spot. One snapshot per day, not a live feed, and a positioning label is not a signal.',
+    'option_chain.json', 30);
+}
+
 async function renderFno(main){
   const [exp, walls, roll, stats] = await Promise.all([
     J('oi_by_expiry.json'), J('oi_walls.json'), J('rollover.json'), J('oi_stats.json')]);
@@ -10037,6 +10156,7 @@ async function renderFno(main){
   if (pCard) main.append(pCard);
   if (heatCard) main.append(heatCard);
   if (expCard) main.append(expCard);
+  const ocCard = await optionChainCard(); if (ocCard) main.append(ocCard);
 
   const rows = [];
   Object.keys(exp.indices || {}).forEach(k => {

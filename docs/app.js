@@ -51,7 +51,7 @@ async function fetchJson(p, url){
 const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily.json",
   "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json",
   "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
-  "rs.json", "pf_risk.json", "delivery_scan.json"]);
+  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json"]);
 
 async function fetchGz(path){
   try {
@@ -14328,6 +14328,10 @@ async function renderFoHistory(main){
     p0.textContent = 'F&O history abhi publish nahi hui.';
     main.append(card('F&O history', 'unavailable', p0, '')); return;
   }
+  // Stock-level file alag hai aur cards use SABSE PEHLE padhte hain (stock walls section ban
+  // section se upar hai), isliye load yahin - neeche rakhne par d.stockfo undefined aata tha
+  // aur cards chup-chaap skip ho jate the.
+  try { d.stockfo = await J('stock_fo.json'); } catch (_) { d.stockfo = null; }
 
   // ---- 1. PCR ----
   if (d.pcr && d.pcr.rows.length){
@@ -14530,6 +14534,72 @@ async function renderFoHistory(main){
     main.append(card('Aaj ka ladder', 'top 10 strikes', box,
       'Nearest expiry ke top 10 strikes, open interest ke hisaab se. Bold figure us taraf ka sabse '
       + 'bada wall hai.'));
+  }
+
+
+  // ---- 7. Stock-level walls, PCR, rollover ----
+  if (d.stockfo && d.stockfo.walls && d.stockfo.walls.length){
+    const sf = d.stockfo;
+    const same = sf.walls.map(r => r.wall_same_pct).filter(v => v != null);
+    const shift = sf.walls.map(r => r.wall_shift_median_pct).filter(v => v != null);
+    const med = a => { const b = a.slice().sort((x,y)=>x-y); return b.length ? (b.length%2 ? b[(b.length-1)/2] : (b[b.length/2-1]+b[b.length/2])/2) : null; };
+    const hb = document.createElement('div');
+    hb.append(tiles([
+      ['Stocks', num(sf.symbols, 0), 'F&O, as of ' + (sf.as_of || '')],
+      ['Wall shift', med(shift) == null ? '—' : num(med(shift), 1) + '%', 'median, ek expiry ke andar'],
+      ['Same strike', med(same) == null ? '—' : num(med(same), 0) + '%', 'kitni baar wall wahin raha'],
+      // 99.7 ko num(v,0) 100 bana deta tha, aur "100th percentile" galat lagta hai
+      ['Top PCR', sf.pcr.length ? esc(sf.pcr[0].symbol) + ' ' + num(sf.pcr[0].pcr, 2) : '—',
+       sf.pcr.length ? num(sf.pcr[0].pct, 1) + 'th percentile' : ''],
+    ]));
+    main.append(card('Stock-level walls aur PCR', sf.symbols + ' stocks', hb,
+      'Abhi tak yeh sirf 4 indices ka tha. Yeh 375 F&O stocks ke archive se bana hai, jisme '
+      + sf.symbols + ' abhi bhi trade kar rahe hain - 2016 se. '
+      + 'DILCHASP: index ki wall ek expiry ke andar sirf 2-7% baar apni jagah rehti hai, par '
+      + 'stock ki wall ' + (med(same) == null ? '—' : num(med(same), 0)) + '% baar wahin rehti hai. '
+      + 'Yaani stock ka wall zyada tikta hai. Par phir bhi wo support/resistance nahi - '
+      + 'yeh position ka record hai, price ka forecast nahi.'));
+
+    main.append(card('Har stock ka wall', sf.walls.length + ' stocks',
+      makeTable(sf.walls.map(r => ({symbol:r.symbol, close:r.close, ce:r.ce_wall, ced:r.ce_dist_pct,
+        pe:r.pe_wall, ped:r.pe_dist_pct, shift:r.wall_shift_median_pct, same:r.wall_same_pct,
+        dte:r.dte})), [
+        {k:'symbol', label:'Symbol'},
+        {k:'close', label:'Futures', r:1, html:v => num(v)},
+        {k:'ce', label:'Call wall', r:1, html:v => v == null ? '—' : num(v, 0)},
+        {k:'ced', label:'CE dist', r:1, html:v => v == null ? '—' : pct(v)},
+        {k:'pe', label:'Put wall', r:1, html:v => v == null ? '—' : num(v, 0)},
+        {k:'ped', label:'PE dist', r:1, html:v => v == null ? '—' : pct(v)},
+        {k:'shift', label:'Shift', r:1, html:v => v == null ? '—' : num(v, 1) + '%'},
+        {k:'same', label:'Same', r:1, html:v => v == null ? '—' : num(v, 0) + '%'},
+      ], {limit:120, placeholder:'Search a stock…'}), ''));
+
+    main.append(card('Stock PCR - 10 saal ka percentile', sf.pcr.length + ' stocks',
+      makeTable(sf.pcr.map(r => ({symbol:r.symbol, pcr:r.pcr, pct:r.pct, med:r.median,
+        lo:r.lo, hi:r.hi, days:r.days})), [
+        {k:'symbol', label:'Symbol'},
+        {k:'pcr', label:'PCR', r:1, html:v => num(v, 2)},
+        {k:'pct', label:'Percentile', r:1, html:v => '<b style="color:' +
+          (v > 80 ? 'var(--down)' : v < 20 ? 'var(--up)' : 'var(--dim)') + '">' + num(v, 0) + '</b>'},
+        {k:'med', label:'Median', r:1, html:v => num(v, 2)},
+        {k:'lo', label:'Low', r:1, html:v => num(v, 2)},
+        {k:'hi', label:'High', r:1, html:v => num(v, 2)},
+      ], {limit:120, placeholder:'Search a stock…'}),
+      'PCR = put OI / call OI us stock ke options ka. Percentile batata hai aaj ka reading apni '
+      + '10-saal history mein kahan hai. SAIL 99.7th percentile par hai - matlab uski poori history '
+      + 'mein sirf 0.3% din isse zyada PCR tha.'));
+
+    main.append(card('Rollover', sf.rollover.length + ' stocks',
+      makeTable(sf.rollover.map(r => ({symbol:r.symbol, roll:r.roll_pct, oi:r.fut_oi,
+        next:r.next_oi, chg:r.oi_chg_20d, dte:r.dte})), [
+        {k:'symbol', label:'Symbol'},
+        {k:'roll', label:'Rolled', r:1, html:v => v == null ? '—' : num(v, 1) + '%'},
+        {k:'oi', label:'Futures OI', r:1, html:v => num(v, 0)},
+        {k:'chg', label:'OI 20d', r:1, html:v => pct(v)},
+        {k:'dte', label:'Days to expiry', r:1},
+      ], {limit:100, placeholder:'Search a stock…'}),
+      'Rollover = agle expiry ke OI ka hissa, total futures OI mein. Zyada rollover matlab position '
+      + 'aage le jaayi ja rahi hai; kam matlab band ki ja rahi hai.'));
   }
 
   // ---- 4. Ban aftermath ----

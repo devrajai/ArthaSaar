@@ -14032,6 +14032,7 @@ async function renderFoHistory(main){
   }
 
   // ---- 2. Max pain ----
+  const nt = (d.maxpain && d.maxpain.null_test) || null;
   if (d.maxpain && d.maxpain.rows.length){
     const rows = d.maxpain.rows.map(r => ({
       symbol:r.symbol, mp:r.max_pain, expiry:r.expiry, gap:r.test ? r.test.median_gap_pct : null,
@@ -14046,12 +14047,17 @@ async function renderFoHistory(main){
         {k:'gap', label:'Median gap', r:1, html:v => v == null ? '—' : num(v, 2) + '%'},
         {k:'w1', label:'Within 1%', r:1, html:v => v == null ? '—' : num(v, 0) + '%'},
         {k:'w2', label:'Within 2%', r:1, html:v => v == null ? '—' : num(v, 0) + '%'},
-        {k:'n', label:'Expiries', r:1, html:v => v == null ? '—' : num(v, 0)},
+        {k:'n', label:'Readings', r:1, html:v => v == null ? '—' : num(v, 0)},
       ], {limit:10, noSearch:true}),
       'Max pain wo strike hai jahan option sellers ko sabse kam payout hota hai. Test: expiry ki '
-      + 'date ke sabse kareeb wali weekly close max pain se kitni door thi. Nifty 59% baar 1% ke '
-      + 'andar raha - yani price wahan khinchta zaroor hai, par har baar nahi. Weekly close par '
-      + 'test hai, expiry-day close par nahi.'));
+      + 'date ke sabse kareeb wali weekly close max pain se kitni door thi - weekly close par, '
+      + 'expiry-day close par nahi.'
+      + (nt ? (' LEKIN YEH NUMBER AKELA NAHI DEKHA JA SAKTA: ek random strike bhi '
+               + nt.null_random_strike_pct + '% baar 1% ke andar girta hai, aur site ka null ke '
+               + 'saath chala hua test (200 nulls, ' + (nt.expiries || 0) + ' expiries) kehta hai '
+               + 'holds = ' + String(nt.holds) + ', null se behtar ' + nt.beats_null_pct + '% baar. '
+               + 'Yaani max pain random strike se sirf thoda behtar hai - ise signal mat samajho.')
+           : '')));
   }
 
   // ---- 3. OI divergence ----
@@ -14065,9 +14071,11 @@ async function renderFoHistory(main){
       ['Long unwinding', String(q['long unwinding'] || 0), 'OI neeche, price neeche'],
     ]));
     main.append(card('OI badla, price badla', d.oi.count + ' stocks', hb,
-      '20 session mein futures OI aur price, dono ka badlav. Short buildup (OI upar, price neeche) '
-      + 'sabse zyada hai - matlab log naye short bana rahe hain. Yeh position ka pata deta hai, '
-      + 'direction ka nahi.'));
+      (d.oi.label ? esc(d.oi.label) + '. ' : '')
+      + 'Yeh "357 F&O stocks" NAHI hai: 2019 se ab tak jo bhi F&O mein raha wo is file mein hai, '
+      + 'aur ' + (d.oi.stale || 0) + ' symbols ka data purana hai (F&O se nikal gaye ya delist), '
+      + 'isliye wo screener se hata diye gaye hain. 20 session mein futures OI aur price ka badlav; '
+      + 'short buildup ka matlab naye short bane. Yeh position ka pata deta hai, direction ka nahi.'));
     main.append(card('Har stock ka quadrant', '', makeTable(d.oi.rows.map(r => ({
         symbol:r.symbol, oi:r.oi_pct, px:r.px_pct, q:r.quadrant, close:r.close, oi_abs:r.oi,
       })), [

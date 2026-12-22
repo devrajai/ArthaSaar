@@ -25,7 +25,7 @@ import gzip
 import json
 import statistics
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 DOCS = Path("docs")
@@ -138,6 +138,29 @@ def weekly_index_closes():
     return out
 
 
+def load_null_test():
+    """Site ki purani max_pain_expiry.json - usme null ke saath test hai.
+
+    YEH ZAROORI HAI. Meri "59% baar 1% ke andar" wali line apne aap mein adhoori hai: random
+    strike bhi 49.4% baar 1% ke andar girta hai. Yaani max pain random se sirf ~10 points behtar
+    hai, aur null ke saath chala hua asli test kehta hai holds=False. Do number ek hi cheez ke
+    liye site par nahi ho sakte - isliye null yahan aata hai aur card dono dikhata hai.
+    """
+    p = DOCS / "max_pain_expiry.json"
+    if not p.exists():
+        return None
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    return {"null_random_strike_pct": d.get("null_random_strike_pct"),
+            "beats_null_pct": d.get("beats_null_pct"),
+            "holds": d.get("holds"),
+            "gap_start_median_pct": d.get("gap_start_median_pct"),
+            "gap_end_median_pct": d.get("gap_end_median_pct"),
+            "expiries": d.get("expiries"), "nulls": d.get("nulls")}
+
+
 def build_maxpain(d, closes):
     if not d or not d.get("rows"):
         return None
@@ -188,7 +211,7 @@ def build_maxpain(d, closes):
                 }
         out.append(entry)
     out.sort(key=lambda x: x["symbol"])
-    return {"rows": out, "count": len(out)}
+    return {"rows": out, "count": len(out), "null_test": load_null_test()}
 
 
 # ---------------------------------------------------------------- OI divergence
@@ -230,11 +253,25 @@ def build_oi(d):
         out.append({"symbol": sym, "oi_pct": round(oi_pct, 1), "px_pct": round(px_pct, 1),
                     "oi": int(oi1), "close": round(cl1, 2), "quadrant": q,
                     "date": last["date"]})
-    out.sort(key=lambda x: -x["oi_pct"])
+    # SURVIVORSHIP. 357 symbols ka matlab "357 F&O stocks" NAHI hai - yeh 2019 se ab tak kabhi
+    # bhi F&O mein rahe stocks hain. 123 ka aakhri row 2026 se pehle ka hai (ABFRL, ACC, ALBK...):
+    # wo F&O se nikal gaye ya delist ho gaye. Unhe ek "20 session ka badlav" screener mein rakhna
+    # galat hai - unka "aaj" saat saal purana hai. Isliye screener sirf un symbols ka hai jinka
+    # data naya hai, aur poora count alag se batate hain.
+    all_last = {}
+    for sym, rows in by.items():
+        all_last[sym] = rows[-1]["date"]
+    newest = max(all_last.values())
+    cutoff = (datetime.fromisoformat(newest) - timedelta(days=30)).date().isoformat()
+    active = [r for r in out if r["date"] >= cutoff]
+    active.sort(key=lambda x: -x["oi_pct"])
     counts = {}
-    for r in out:
+    for r in active:
         counts[r["quadrant"]] = counts.get(r["quadrant"], 0) + 1
-    return {"rows": out, "count": len(out), "quadrants": counts}
+    return {"rows": active, "count": len(active), "quadrants": counts,
+            "ever_in_fno": len(all_last), "stale": len(all_last) - len(active),
+            "as_of": newest,
+            "label": "ever in F&O 2019-2026, %d still reporting" % len(active)}
 
 
 # ---------------------------------------------------------------- ban aftermath

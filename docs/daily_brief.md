@@ -1,23 +1,23 @@
 # Aaj ka brief
 
-Data: 2026-12-21
+Data: 2026-12-22
 
 ## Market
 
-- **2,838** stocks scan hue
-- **1,222** 200-day average ke upar (43.1%)
-- **116** mein dono signals on
-- 20-day volatility ka average **49.2%**
+- **2,822** stocks scan hue
+- **1,210** 200-day average ke upar (42.9%)
+- **171** mein dono signals on
+- 20-day volatility ka average **54.3%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQGRWBEES | 1,070.2 | +0.1% | 100 | +2.0% | - |
-| LIQUIDADD | 1,160.74 | +0.1% | 100 | +2.1% | -0% |
-| LIQUIDCASE | 117.55 | +0.1% | 100 | +2.1% | -0% |
+| LIQGRWBEES | 1,070.2 | +0.9% | 100 | +2.7% | - |
 | ANURAS | 1,440.7 | +0.6% | 100 | +13.9% | -48% |
 | HITECHCORP | 420.2 | +1.0% | 100 | +98.9% | -66% |
+| BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
+| GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -39,7 +39,7 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 ## Aaj ki khabrein
 
 - From Fed rates to quantum fears: 5 forces hitting crypto _(ET Markets)_
-- US Stock Market Live: US stocks rise as megacap rally offsets chip weakness _(ET Markets)_
+- US Stock Market Highlights: US stocks post fourth day of gains as Alphabet, Meta climb _(ET Markets)_
 - 6 IPOs to open for subscription this week to collectively raise Rs 4,089 crore. Check the list _(ET Markets)_
 - Patanjali Foods among 7 stocks that hit 52-week low and slipped up to 24% in a month _(ET Markets)_
 - Rupee falls 4 paise to close at 92.42 against US dollar _(ET Markets)_

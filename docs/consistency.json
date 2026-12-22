@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-21",
+ "checked_at": "2026-12-22",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -8,7 +8,7 @@
   },
   "universe.json": {
    "status": "ok",
-   "symbols": 2659
+   "symbols": 2649
   },
   "screener.json": {
    "status": "ok",
@@ -18,9 +18,9 @@
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
-   "compared": 2241,
-   "differing": 1900,
-   "share_pct": 84.8,
+   "compared": 2232,
+   "differing": 1938,
+   "share_pct": 86.8,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -41,10 +41,22 @@
      "pct": 1815.4
     },
     {
+     "symbol": "RAJRILTD",
+     "a": 4.25,
+     "b": 21.9,
+     "pct": 415.29
+    },
+    {
      "symbol": "ONELIFECAP",
      "a": 23.91,
      "b": 74.95,
      "pct": 213.47
+    },
+    {
+     "symbol": "QUINTEGRA",
+     "a": 1.94,
+     "b": 6.07,
+     "pct": 212.89
     },
     {
      "symbol": "SBCL",
@@ -57,26 +69,14 @@
      "a": 76.61,
      "b": 203.03,
      "pct": 165.02
-    },
-    {
-     "symbol": "PANACHE",
-     "a": 439.4,
-     "b": 906.65,
-     "pct": 106.34
-    },
-    {
-     "symbol": "MEP",
-     "a": 10.95,
-     "b": 0.56,
-     "pct": 94.89
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2227,
-   "differing": 1814,
-   "share_pct": 81.5,
+   "differing": 1513,
+   "share_pct": 67.9,
    "worst": [
     {
      "symbol": "VERANDA",
@@ -97,34 +97,34 @@
      "pct": 566.67
     },
     {
-     "symbol": "RELINFRA",
-     "a": 58.12,
-     "b": 380.6,
-     "pct": 554.85
-    },
-    {
      "symbol": "SIMBHALS",
      "a": 5.87,
      "b": 34.97,
      "pct": 495.74
     },
     {
-     "symbol": "RAJESHEXPO",
-     "a": 38.13,
-     "b": 223.97,
-     "pct": 487.39
-    },
-    {
-     "symbol": "MTEDUCARE",
-     "a": 1.36,
-     "b": 7.25,
-     "pct": 433.09
-    },
-    {
      "symbol": "INTERARCH",
      "a": 298.2,
      "b": 1489.3,
      "pct": 399.43
+    },
+    {
+     "symbol": "BOSCHLTD",
+     "a": 2955.0,
+     "b": 11540.0,
+     "pct": 290.52
+    },
+    {
+     "symbol": "RCOM",
+     "a": 0.71,
+     "b": 2.6,
+     "pct": 266.2
+    },
+    {
+     "symbol": "SKIL",
+     "a": 0.87,
+     "b": 3.15,
+     "pct": 262.07
     }
    ]
   }

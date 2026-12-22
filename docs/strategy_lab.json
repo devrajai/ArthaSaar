@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-21T19:13:19Z",
+ "updated": "2026-12-22T00:46:13Z",
  "history_from": "2016-12-21",
- "history_to": "2026-12-21",
+ "history_to": "2026-12-18",
  "tests": [
   {
    "claim": "Nifty rises in December, called the Santa Rally",
@@ -34,16 +34,16 @@
    "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
    "needs": "intraday bars at minute or five-minute resolution",
    "testable": true,
-   "result": "73 trades over 73 sessions, 59% win, +2737 points gross",
-   "comparison": "11.9 points of cost per trade takes it to +1868 points net",
+   "result": "74 trades over 74 sessions, 59% win, +2764 points gross",
+   "comparison": "11.9 points of cost per trade takes it to +1884 points net",
    "verdict": "disagrees with the video - sample too small to settle it",
-   "detail": "Only 73 sessions of intraday bars are held and this run makes 37.5 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 73 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it."
+   "detail": "Only 74 sessions of intraday bars are held and this run makes 37.4 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 74 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it."
   },
   {
    "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
    "needs": "live bid and ask on four legs of one strike pair, captured at one instant",
    "testable": true,
-   "result": "12 strike pairs priced; median return 26% for the holding period, best 785%",
+   "result": "15 strike pairs priced; median return 43% for the holding period, best 1,063%",
    "comparison": "the repo rate is about 6.5% a year; a real box sits near it",
    "verdict": "the data cannot price it",
    "detail": "These figures are impossible, and that is the finding. A box needs four prices from the same moment; this repo stores one last-traded price per contract per day, and deep strikes trade under a rupee. The video's own first step is 'take the bid and ask', which is exactly what is missing."
@@ -61,10 +61,10 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "74,205 nights, 61.7% gapped up, median +0.243%, mean +0.415%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.073% on the median",
+   "result": "73,866 nights, 61.7% gapped up, median +0.244%, mean +0.416%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.074% on the median",
    "verdict": "the costs take the edge",
-   "detail": "The mean is 1.71 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
+   "detail": "The mean is 1.70 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },
   {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",

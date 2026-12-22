@@ -5766,12 +5766,21 @@ async function renderCompare(main){
         what: 'Four rounds. An impressive-looking figure, and the question of what is missing before '
             + 'it means anything.',
         why: 'A rate without a baseline is a number, not a finding.' },
+      { file: 'wealth-lens.html', title: 'Wealth Lens, India FCI & Intraday Clock',
+        what: 'Re-price Nifty, Sensex, Gold, Silver, BTC or 253 stocks in INR, USD, grams of gold or CPI-adjusted rupees. Includes the 0-100 India FCI gauge, 30-min IST volatility clock, earnings drift (40,903 events) and Story Brain feed.',
+        why: 'Nominal rupee returns hide currency, gold and inflation effects — and a macro gauge needs its forward base rates.' },
+      { file: 'pro-tools.html', title: 'Free Pro Tools (Tax, Options, Health & Themes)',
+        what: 'Browser-local March-31 Tax-Loss Harvester (₹1.25L LTCG tracker), Black-Scholes Greeks + IV solver + multi-leg payoff/PoP + 2026 charges + CPR/Camarilla, 0-7 Financial Health checklist (220 cos), and 6 Pick-and-Shovel theme trees.',
+        why: 'Tools paid terminals charge ₹1k-₹15k/month for, built with zero login and transparent source caveats.' },
+      { file: 'bias-quiz.html', title: 'Spot the Bias — Historical Chart Quiz',
+        what: '9 anonymized real Nifty 50 episodes (2016-2026). Predict the next 20 sessions from the 60-day run-up, then reveal the real date, +20d/+60d outcome, base rate and cognitive bias lesson.',
+        why: 'Hindsight makes charts look obvious; blind tests keep you honest.' },
     ];
 
     const wrap = document.createElement('div');
     const intro = document.createElement('div');
     intro.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:16px';
-    intro.innerHTML = 'Three pages that open on their own and work without a connection. '
+    intro.innerHTML = 'Six pages that open on their own (three work fully offline; the newer three read this repo’s JSON files directly). '
       + 'None of them gives a buy or sell call.';
     wrap.append(intro);
 

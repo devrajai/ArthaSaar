@@ -1481,6 +1481,14 @@ jobs:
       - name: "7ac. Index periods (two-date comparison)"
         run: python scripts/build_index_periods.py || true
 
+      # 30-min IST intraday volatility clock from rolling 5m bars. || true so a missing file never fails the run.
+      - name: "7ad. Intraday volatility clock"
+        run: python scripts/build_intraday_clock.py || true
+
+      # Pure-stdlib pro-terminal pack: India FCI, 0-7 health checklist, supply-chain theme trees, anonymized chart quiz.
+      - name: "7ae. Free pro-terminal JSON pack"
+        run: python scripts/build_paid_free_pack.py || true
+
       - name: Commit
         run: |
           git config user.name "data-bot"

@@ -172,6 +172,8 @@ run python scripts/build_site_data.py || true
 run python scripts/build_daily_brief.py || true
 run python scripts/build_calendar.py || true
 run python scripts/build_feed.py || true
+run python scripts/build_intraday_clock.py || true
+run python scripts/build_paid_free_pack.py || true
 run python scripts/build_seo_pages.py || true
 
 # (The Drive candle archive now runs as step 5a, before anything reads it.)

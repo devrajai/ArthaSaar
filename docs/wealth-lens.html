@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#22252a">
+<title>ArthaSaar — Wealth Lens, India FCI &amp; Intraday Clock</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#22252a;--card:#2b2f36;--card2:#353a42;
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.2);
+  --ink:#eef1f6;--dim:#aab1bc;--dimmer:#7f8794;
+  --accent:#6ea8fe;--accent-bg:rgba(110,168,254,.16);
+  --up:#4fc98a;--up-bg:rgba(79,201,138,.16);
+  --down:#ea6b62;--down-bg:rgba(234,107,98,.16);
+  --warn:#f5b942;--warn-bg:rgba(245,185,66,.16);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.5}
+a{color:var(--accent);text-decoration:none}
+button,select,input{font-family:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:rgba(34,37,42,.97);border-bottom:1px solid var(--line)}
+.top-in{max-width:960px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{font-size:12.5px;color:var(--dim);padding:6px 10px;border:1px solid var(--line);border-radius:999px}
+.top h1{margin:0;font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+.badge{margin-left:auto;font:600 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 8px}
+.wrap{max-width:960px;margin:0 auto;padding:14px 14px 48px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--card2);border:1px solid var(--line);color:var(--dim);padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#08243d;border-color:var(--accent)}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}
+.ch{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ch h2{margin:0;font-size:16px;font-weight:700}
+.tag{margin-left:auto;font:500 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dimmer);border:1px solid var(--line);border-radius:999px;padding:4px 7px}
+.sub{color:var(--dim);font-size:12.5px;margin:0 0 12px}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.sel{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;min-width:170px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--card2);border:1px solid var(--line);color:var(--dim);padding:7px 11px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}
+.kpi{background:var(--card2);border-radius:10px;padding:10px 11px}
+.kpi span{display:block;font:600 9.5px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+.kpi b{display:block;font-size:19px;margin-top:5px;font-variant-numeric:tabular-nums}
+.kpi i{display:block;font-style:normal;font:400 10.5px/1.3 var(--mono);color:var(--dimmer);margin-top:3px}
+.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}
+.chartbox{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+svg{display:block;width:100%;height:auto}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.barbg{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;min-width:70px}
+.barfg{height:100%;background:var(--accent);border-radius:99px}
+.note{font:400 11px/1.55 var(--mono);color:var(--dim);margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line)}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;font:600 10.5px/1.2 var(--mono)}
+.pill.up{background:var(--up-bg);color:var(--up)}
+.pill.down{background:var(--down-bg);color:var(--down)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.acc{background:var(--accent-bg);color:var(--accent)}
+.story{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.story b{display:block;font-size:13px;margin-bottom:3px}
+.story p{margin:0;font-size:12px;color:var(--dim)}
+.range-wrap{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+input[type=range]{accent-color:var(--accent)}
+.err{background:var(--down-bg);color:var(--down);padding:10px 12px;border-radius:9px;font-size:12.5px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="index.html">← ArthaSaar</a>
+    <h1>Wealth Lens, India FCI &amp; Intraday Clock</h1>
+    <span class="badge">Free · Real Repo Data</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" role="tablist">
+    <button class="on" data-tab="wealth">Real Wealth Toggle</button>
+    <button data-tab="fci">India FCI Gauge</button>
+    <button data-tab="clock">Intraday Volatility Clock</button>
+    <button data-tab="brief">Research Brief</button>
+  </nav>
+
+  <!-- TAB 1: REAL WEALTH TOGGLE -->
+  <section class="pane on" id="pane-wealth">
+    <div class="card">
+      <div class="ch"><h2>INR / USD / Gold / CPI Return Toggle</h2><span class="tag">10Y Monthly</span></div>
+      <p class="sub">Nominal rupee returns hide currency depreciation, gold purchasing power and inflation. Pick any asset from <code>long_history.json</code> and re-price the exact same chart in real terms.</p>
+      <div class="ctrl">
+        <select class="sel" id="wlSym" aria-label="Asset"></select>
+        <div class="seg" id="wlMode">
+          <button class="on" data-m="inr">₹ INR (nominal)</button>
+          <button data-m="usd">$ USD (real FX)</button>
+          <button data-m="gold">Grams of Gold</button>
+          <button data-m="cpi">CPI-Adjusted ₹</button>
+        </div>
+        <label class="range-wrap" id="wlCpiWrap" style="display:none">
+          Assumed CPI: <input id="wlCpi" type="range" min="2" max="10" step="0.5" value="5.5">
+          <b id="wlCpiLbl">5.5%</b>
+        </label>
+      </div>
+      <div class="kpis" id="wlKpis"></div>
+      <div class="chartbox" id="wlChart">Loading long_history.json…</div>
+      <div class="tw" style="margin-top:12px" id="wlTable"></div>
+      <p class="note" id="wlNote">Uses real Yahoo Finance monthly closes from <code>docs/long_history.json</code> (auto-adjusted for splits/dividends). USD uses <code>INR=X</code>; Gold grams use <code>GC=F × INR=X ÷ 31.1035</code>. CPI toggle applies a constant user-chosen annual rate (default 5.5%) because live MoSPI CPI history is not in the repo. Educational comparison — not investment advice.</p>
+    </div>
+  </section>
+
+  <!-- TAB 2: INDIA FCI -->
+  <section class="pane" id="pane-fci">
+    <div class="card">
+      <div class="ch"><h2>India Financial Conditions Index (0–100)</h2><span class="tag" id="fciTag">Loading</span></div>
+      <p class="sub">One calm composite gauge blending 5 free series in this repo. <b>0 = loosest</b> conditions in expanding history, <b>100 = tightest</b> (high VIX, high yields, weak INR, banks lagging, strong gold safe-haven bid).</p>
+      <div id="fciHero">Loading india_fci.json…</div>
+      <div class="chartbox" id="fciChart" style="margin-top:12px"></div>
+      <div class="tw" style="margin-top:12px" id="fciComps"></div>
+      <p class="note" id="fciNote"></p>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Forward Nifty 50 Returns by FCI Zone</h2><span class="tag">Base Rates</span></div>
+      <p class="sub">Never trust a gauge without checking what actually happened next. This compares each zone against the all-month baseline.</p>
+      <div class="tw" id="fciRegimes"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Yield Curve Inversion History</h2><span class="tag">yield_curve.json</span></div>
+      <div id="ycBox">Loading…</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: INTRADAY VOLATILITY CLOCK -->
+  <section class="pane" id="pane-clock">
+    <div class="card">
+      <div class="ch"><h2>Intraday Volatility Clock (30-min IST)</h2><span class="tag" id="clkTag">5m Bars</span></div>
+      <p class="sub">Average absolute 5-minute move and 30-minute range by IST slot. Shows objectively which hours move most vs. quiet midday chop.</p>
+      <div class="ctrl">
+        <div class="seg" id="clkGrp"></div>
+      </div>
+      <div class="kpis" id="clkKpis"></div>
+      <div class="chartbox" id="clkChart">Loading intraday_clock.json…</div>
+      <div class="tw" style="margin-top:12px" id="clkTable"></div>
+      <p class="note" id="clkNote"></p>
+    </div>
+  </section>
+
+  <!-- TAB 4: RESEARCH BRIEF (ORPHANS SURFACED!) -->
+  <section class="pane" id="pane-brief">
+    <div class="card">
+      <div class="ch"><h2>Post-Earnings Drift (40,903 NSE Events)</h2><span class="tag">earnings_reaction.json</span></div>
+      <div id="earnBox">Loading…</div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Daily Story Brain Feed</h2><span class="tag">daily_stories.json</span></div>
+      <p class="sub">Automated cross-channel story cards graded against market stress &amp; follow-through (+30d/+90d/+180d).</p>
+      <div id="storyBox">Loading…</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt = (v, d=2) => (v == null || !isFinite(v)) ? '—' : Number(v).toFixed(d);
+  const sgn = (v, d=2) => (v == null || !isFinite(v)) ? '—' : ((v > 0 ? '+' : '') + Number(v).toFixed(d));
+  const cls = v => (v == null || !isFinite(v)) ? '' : (v > 0 ? 'up' : (v < 0 ? 'down' : ''));
+
+  const cache = {};
+  async function load(f){
+    if (cache[f]) return cache[f];
+    const r = await fetch(f, {cache: 'no-cache'});
+    if (!r.ok) throw new Error(f + ' HTTP ' + r.status);
+    return (cache[f] = await r.json());
+  }
+
+  // Tabs
+  const panes = {
+    wealth: document.getElementById('pane-wealth'),
+    fci: document.getElementById('pane-fci'),
+    clock: document.getElementById('pane-clock'),
+    brief: document.getElementById('pane-brief'),
+  };
+  const loaded = {};
+  document.querySelectorAll('.tabs button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('on'));
+      Object.values(panes).forEach(p => p.classList.remove('on'));
+      btn.classList.add('on');
+      const t = btn.dataset.tab;
+      panes[t].classList.add('on');
+      if (!loaded[t]) { loaded[t] = true; initTab(t); }
+    });
+  });
+
+  function initTab(t){
+    if (t === 'wealth') initWealth();
+    else if (t === 'fci') initFci();
+    else if (t === 'clock') initClock();
+    else if (t === 'brief') initBrief();
+  }
+
+  function svgLine(points, opts){
+    const W = 760, H = opts.h || 230, PL = 52, PR = 14, PT = 14, PB = 26;
+    const valid = points.filter(p => p.y != null && isFinite(p.y));
+    if (valid.length < 2) return '<div class="sub">Not enough points to draw.</div>';
+    let minY = Math.min(...valid.map(p => p.y));
+    let maxY = Math.max(...valid.map(p => p.y));
+    if (opts.minY != null) minY = Math.min(minY, opts.minY);
+    if (opts.maxY != null) maxY = Math.max(maxY, opts.maxY);
+    if (maxY === minY) { maxY += 1; minY -= 1; }
+    const pad = (maxY - minY) * 0.08;
+    minY -= (opts.minY != null ? 0 : pad);
+    maxY += (opts.maxY != null ? 0 : pad);
+    const sx = i => PL + (i / Math.max(1, points.length - 1)) * (W - PL - PR);
+    const sy = y => PT + (1 - (y - minY) / (maxY - minY)) * (H - PT - PB);
+
+    let g = '';
+    for (let k = 0; k <= 4; k++){
+      const yv = minY + (k / 4) * (maxY - minY);
+      const yy = sy(yv);
+      g += '<line x1="'+PL+'" y1="'+yy.toFixed(1)+'" x2="'+(W-PR)+'" y2="'+yy.toFixed(1)+'" stroke="rgba(255,255,255,.08)"/>';
+      g += '<text x="'+(PL-6)+'" y="'+(yy+3.5).toFixed(1)+'" fill="#7f8794" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">'+fmt(yv, opts.dec != null ? opts.dec : 0)+'</text>';
+    }
+    if (opts.refLines){
+      opts.refLines.forEach(rl => {
+        const yy = sy(rl.y);
+        g += '<line x1="'+PL+'" y1="'+yy.toFixed(1)+'" x2="'+(W-PR)+'" y2="'+yy.toFixed(1)+'" stroke="'+(rl.color||'rgba(255,255,255,.22)')+'" stroke-dasharray="4 4"/>';
+      });
+    }
+    const mkPath = arr => {
+      let d = '', open = false;
+      arr.forEach((p, i) => {
+        if (p.y == null || !isFinite(p.y)) { open = false; return; }
+        d += (open ? 'L' : 'M') + sx(i).toFixed(1) + ',' + sy(p.y).toFixed(1);
+        open = true;
+      });
+      return d;
+    };
+    if (opts.compare){
+      g += '<path d="'+mkPath(opts.compare)+'" fill="none" stroke="rgba(170,177,188,.55)" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    }
+    g += '<path d="'+mkPath(points)+'" fill="none" stroke="'+(opts.color||'#6ea8fe')+'" stroke-width="2.2"/>';
+    const idxs = [0, Math.floor((points.length-1)/2), points.length-1];
+    idxs.forEach((i, k) => {
+      const anchor = k === 0 ? 'start' : (k === 2 ? 'end' : 'middle');
+      g += '<text x="'+sx(i).toFixed(1)+'" y="'+(H-7)+'" fill="#7f8794" font-size="10" text-anchor="'+anchor+'" font-family="ui-monospace,monospace">'+esc(points[i].x)+'</text>';
+    });
+    return '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';
+  }
+
+  // ---- TAB 1: WEALTH LENS ----
+  let lhData = null, wlMode = 'inr';
+  const FRIENDLY = {
+    '^NSEI': 'Nifty 50',
+    '^NSEBANK': 'Bank Nifty',
+    '^BSESN': 'Sensex',
+    'GC=F': 'Gold (COMEX USD)',
+    'SI=F': 'Silver (COMEX USD)',
+    'BTC-USD': 'Bitcoin (USD)',
+    'INR=X': 'USD / INR'
+  };
+  async function initWealth(){
+    try {
+      lhData = await load('long_history.json');
+      const sel = document.getElementById('wlSym');
+      const allKeys = Object.keys(lhData.series || {});
+      const top = ['^NSEI','^NSEBANK','^BSESN','GC=F','SI=F','BTC-USD'].filter(k => allKeys.includes(k));
+      const rest = allKeys.filter(k => !top.includes(k) && k !== 'INR=X').sort();
+      sel.innerHTML = '<optgroup label="Indices & Assets">' +
+        top.map(k => '<option value="'+esc(k)+'">'+esc(FRIENDLY[k]||k)+'</option>').join('') +
+        '</optgroup><optgroup label="NSE Stocks ('+rest.length+')">' +
+        rest.map(k => '<option value="'+esc(k)+'">'+esc(k.replace('.NS',''))+'</option>').join('') +
+        '</optgroup>';
+      sel.addEventListener('change', renderWealth);
+      document.querySelectorAll('#wlMode button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#wlMode button').forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          wlMode = b.dataset.m;
+          document.getElementById('wlCpiWrap').style.display = (wlMode === 'cpi') ? 'flex' : 'none';
+          renderWealth();
+        });
+      });
+      document.getElementById('wlCpi').addEventListener('input', e => {
+        document.getElementById('wlCpiLbl').textContent = e.target.value + '%';
+        renderWealth();
+      });
+      renderWealth();
+    } catch (e) {
+      document.getElementById('wlChart').innerHTML = '<div class="err">'+esc(e.message)+'</div>';
+    }
+  }
+
+  function mapSeries(sym){
+    const s = (lhData.series || {})[sym];
+    const m = {};
+    if (!s) return m;
+    (s.d || []).forEach((d, i) => { if (s.c[i] != null) m[String(d).slice(0,7)] = Number(s.c[i]); });
+    return m;
+  }
+
+  function renderWealth(){
+    const sym = document.getElementById('wlSym').value;
+    const isUsdAsset = (sym === 'GC=F' || sym === 'SI=F' || sym === 'BTC-USD');
+    const cpiPct = Number(document.getElementById('wlCpi').value) / 100;
+    const aM = mapSeries(sym);
+    const fxM = mapSeries('INR=X');
+    const gcM = mapSeries('GC=F');
+    const months = Object.keys(aM).filter(m => fxM[m] && (wlMode !== 'gold' || gcM[m])).sort();
+    if (months.length < 12) {
+      document.getElementById('wlChart').innerHTML = '<div class="err">Insufficient overlapping history.</div>';
+      return;
+    }
+    const basePts = [], adjPts = [];
+    let firstInr = null, firstAdj = null;
+    months.forEach((m, i) => {
+      const raw = aM[m], fx = fxM[m];
+      const inrVal = isUsdAsset ? raw * fx : raw;
+      let val = inrVal;
+      if (wlMode === 'usd') val = inrVal / fx;
+      else if (wlMode === 'gold') val = inrVal / ((gcM[m] * fx) / 31.1035);
+      else if (wlMode === 'cpi') val = inrVal / Math.pow(1 + cpiPct, i / 12);
+      if (firstInr == null) firstInr = inrVal;
+      if (firstAdj == null) firstAdj = val;
+      basePts.push({x: m, y: (inrVal / firstInr) * 100});
+      adjPts.push({x: m, y: (val / firstAdj) * 100, rawVal: val});
+    });
+
+    const yrs = (months.length - 1) / 12;
+    const endNom = basePts[basePts.length-1].y;
+    const endAdj = adjPts[adjPts.length-1].y;
+    const cagrNom = (Math.pow(endNom / 100, 1 / yrs) - 1) * 100;
+    const cagrAdj = (Math.pow(endAdj / 100, 1 / yrs) - 1) * 100;
+    let peak = -1, maxDd = 0;
+    adjPts.forEach(p => { if (p.y > peak) peak = p.y; const dd = (p.y / peak - 1) * 100; if (dd < maxDd) maxDd = dd; });
+    const modeLbl = {inr:'INR Nominal', usd:'USD Terms', gold:'Gold (grams)', cpi:'CPI-Adjusted ('+(cpiPct*100).toFixed(1)+'%)'}[wlMode];
+
+    document.getElementById('wlKpis').innerHTML =
+      '<div class="kpi"><span>100 grew to ('+esc(modeLbl)+')</span><b class="'+cls(endAdj-100)+'">'+fmt(endAdj,1)+'</b><i>'+esc(months[0])+' → '+esc(months[months.length-1])+'</i></div>' +
+      '<div class="kpi"><span>Real CAGR ('+esc(modeLbl)+')</span><b class="'+cls(cagrAdj)+'">'+sgn(cagrAdj,2)+'%</b><i>vs INR nominal '+sgn(cagrNom,2)+'%</i></div>' +
+      '<div class="kpi"><span>Purchasing Gap</span><b class="'+cls(cagrAdj-cagrNom)+'">'+sgn(cagrAdj-cagrNom,2)+' pp/yr</b><i>'+esc(yrs.toFixed(1))+' years overlap</i></div>' +
+      '<div class="kpi"><span>Max Drawdown ('+esc(modeLbl)+')</span><b class="down">'+fmt(maxDd,1)+'%</b><i>monthly close basis</i></div>';
+
+    document.getElementById('wlChart').innerHTML =
+      '<div style="font:500 10.5px/1.3 var(--mono);color:var(--dim);margin-bottom:6px">Solid blue = '+esc(modeLbl)+' (base 100) · Dashed grey = INR Nominal (base 100)</div>' +
+      svgLine(adjPts, {compare: wlMode === 'inr' ? null : basePts, color:'#6ea8fe', dec:0, h:245});
+
+    // Compare ALL 4 lenses side by side
+    const lenses = [
+      ['₹ INR Nominal', m => isUsdAsset ? aM[m]*fxM[m] : aM[m]],
+      ['$ USD Terms', m => (isUsdAsset ? aM[m]*fxM[m] : aM[m]) / fxM[m]],
+      ['Grams of Gold', m => gcM[m] ? ((isUsdAsset ? aM[m]*fxM[m] : aM[m]) / ((gcM[m]*fxM[m])/31.1035)) : null],
+      ['CPI-Adjusted ('+(cpiPct*100).toFixed(1)+'%)', (m, i) => (isUsdAsset ? aM[m]*fxM[m] : aM[m]) / Math.pow(1+cpiPct, i/12)],
+    ];
+    let rowsHtml = '';
+    lenses.forEach(([nm, fn]) => {
+      const mList = Object.keys(aM).filter(m => fxM[m] && (nm !== 'Grams of Gold' || gcM[m])).sort();
+      const v0 = fn(mList[0], 0), v1 = fn(mList[mList.length-1], mList.length-1);
+      const y = (mList.length - 1) / 12;
+      if (!v0 || !v1 || y <= 0) return;
+      const tot = (v1 / v0 - 1) * 100;
+      const cg = (Math.pow(v1 / v0, 1 / y) - 1) * 100;
+      rowsHtml += '<tr><td><b>'+esc(nm)+'</b></td><td>'+esc(mList[0]+'→'+mList[mList.length-1])+'</td><td class="'+cls(tot)+'">'+sgn(tot,1)+'%</td><td class="'+cls(cg)+'">'+sgn(cg,2)+'%</td></tr>';
+    });
+    document.getElementById('wlTable').innerHTML = '<table><thead><tr><th>Lens</th><th>Window</th><th>Total Return</th><th>CAGR / yr</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
+  }
+
+  // ---- TAB 2: INDIA FCI ----
+  async function initFci(){
+    try {
+      const d = await load('india_fci.json');
+      const zCls = d.zone === 'Loose' ? 'up' : (d.zone === 'Tight' ? 'down' : 'warn');
+      document.getElementById('fciTag').textContent = 'As of ' + (d.as_of || '—');
+      const pct = Math.max(0, Math.min(100, d.fci || 0));
+      const ang = -90 + (pct / 100) * 180;
+      const rad = (ang - 90) * Math.PI / 180;
+      const nx = 120 + 68 * Math.cos(rad), ny = 110 + 68 * Math.sin(rad);
+      const gauge =
+        '<svg viewBox="0 0 240 135" style="max-width:260px;margin:0 auto">' +
+        '<path d="M 35 110 A 85 85 0 0 1 94 29" fill="none" stroke="#4fc98a" stroke-width="16" stroke-linecap="round"/>' +
+        '<path d="M 98 28 A 85 85 0 0 1 142 28" fill="none" stroke="#f5b942" stroke-width="16"/>' +
+        '<path d="M 146 29 A 85 85 0 0 1 205 110" fill="none" stroke="#ea6b62" stroke-width="16" stroke-linecap="round"/>' +
+        '<line x1="120" y1="110" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="#eef1f6" stroke-width="3.2" stroke-linecap="round"/>' +
+        '<circle cx="120" cy="110" r="6" fill="#eef1f6"/>' +
+        '<text x="120" y="96" text-anchor="middle" fill="#eef1f6" font-size="22" font-weight="700">'+fmt(d.fci,1)+'</text>' +
+        '<text x="120" y="130" text-anchor="middle" fill="#aab1bc" font-size="11" font-family="ui-monospace,monospace">'+esc(d.zone)+' · 0 loose / 100 tight</text>' +
+        '</svg>';
+      document.getElementById('fciHero').innerHTML =
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:center">' +
+        gauge +
+        '<div class="kpis">' +
+          '<div class="kpi"><span>Current FCI</span><b class="'+zCls+'">'+fmt(d.fci,1)+' / 100</b><i>'+esc(d.zone)+' regime</i></div>' +
+          '<div class="kpi"><span>History Covered</span><b>'+esc((d.series||[]).length)+' mo</b><i>expanding percentiles</i></div>' +
+          (d.crude_snapshot ? '<div class="kpi"><span>Crude Snapshot</span><b>'+fmt(d.crude_snapshot.close,1)+'</b><i>'+esc(d.crude_snapshot.label)+' ('+esc(d.crude_snapshot.unit)+')</i></div>' : '') +
+        '</div></div>';
+
+      const pts = (d.series || []).map(r => ({x: r.m, y: r.fci}));
+      document.getElementById('fciChart').innerHTML =
+        '<div style="font:500 10.5px/1.3 var(--mono);color:var(--dim);margin-bottom:6px">Monthly FCI (0–100) · Green line 35 (Loose) · Red line 65 (Tight)</div>' +
+        svgLine(pts, {minY:0, maxY:100, color:'#6ea8fe', dec:0, h:220, refLines:[{y:35,color:'rgba(79,201,138,.5)'},{y:65,color:'rgba(234,107,98,.5)'}]});
+
+      document.getElementById('fciComps').innerHTML = '<table><thead><tr><th>Component</th><th>Weight</th><th>Latest</th><th>Pct Rank</th><th>Meaning</th><th>Data Date</th></tr></thead><tbody>' +
+        (d.components || []).map(c =>
+          '<tr><td><b>'+esc(c.label)+'</b></td><td>'+c.weight_pct+'%</td><td>'+fmt(c.raw,2)+esc(c.unit)+'</td>' +
+          '<td><div class="barbg"><div class="barfg" style="width:'+(c.pct_rank||0)+'%;background:'+((c.pct_rank||0)>=65?'#ea6b62':((c.pct_rank||0)<=35?'#4fc98a':'#f5b942'))+'"></div></div> <span style="font:500 10.5px var(--mono)">'+fmt(c.pct_rank,0)+'</span></td>' +
+          '<td style="text-align:left;white-space:normal;color:var(--dim)">'+esc(c.meaning)+'</td><td>'+esc(c.updated)+'</td></tr>'
+        ).join('') + '</tbody></table>';
+
+      document.getElementById('fciNote').textContent = d.caveat || '';
+
+      let rh = '<table><thead><tr><th>FCI Zone</th><th>Months</th><th>3M Avg / Up%</th><th>6M Avg / Up%</th><th>12M Avg / Up%</th></tr></thead><tbody>';
+      Object.entries(d.regime_forward_nifty || {}).forEach(([z, info]) => {
+        const h3 = (info.horizons||{})['3m'];
+        const h6 = (info.horizons||{})['6m'];
+        const h12 = (info.horizons||{})['12m'];
+        const cell = h => h ? '<span class="'+cls(h.mean_pct)+'">'+sgn(h.mean_pct,1)+'%</span> <span style="color:var(--dim)">('+fmt(h.up_pct,0)+'%, n='+h.n+')</span>' : '—';
+        rh += '<tr><td><b>'+esc(z)+'</b></td><td>'+info.months+'</td><td>'+cell(h3)+'</td><td>'+cell(h6)+'</td><td>'+cell(h12)+'</td></tr>';
+      });
+      const base12 = ((d.regime_forward_nifty||{})['Neutral (35-65)']||{}).horizons?.['12m'];
+      if (base12) {
+        rh += '<tr style="background:rgba(255,255,255,.04)"><td><b>All-month baseline</b></td><td>—</td><td>—</td><td>—</td><td>'+sgn(base12.base_mean_pct,1)+'% ('+fmt(base12.base_up_pct,0)+'%)</td></tr>';
+      }
+      rh += '</tbody></table>';
+      document.getElementById('fciRegimes').innerHTML = rh;
+
+      // Yield curve reference
+      try {
+        const yc = await load('yield_curve.json');
+        let ych = '<p class="sub">'+esc(yc.note||'')+'</p><table><thead><tr><th>Horizon</th><th>Episodes</th><th>Post-Inversion Mean</th><th>Normal Mean</th><th>Edge (pp)</th><th>Verdict</th></tr></thead><tbody>';
+        Object.entries(yc.horizons || {}).forEach(([hk, hv]) => {
+          ych += '<tr><td><b>'+esc(hk)+'</b></td><td>'+hv.episode_n+'</td><td class="'+cls(hv.episode_mean_pct)+'">'+sgn(hv.episode_mean_pct,2)+'%</td><td>'+sgn(hv.normal_mean_pct,2)+'%</td><td class="'+cls(hv.edge_pts)+'">'+sgn(hv.edge_pts,2)+'</td><td><span class="pill acc">'+esc(hv.verdict)+'</span></td></tr>';
+        });
+        ych += '</tbody></table>';
+        document.getElementById('ycBox').innerHTML = ych;
+      } catch (e) { document.getElementById('ycBox').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
+    } catch (e) {
+      document.getElementById('fciHero').innerHTML = '<div class="err">'+esc(e.message)+'</div>';
+    }
+  }
+
+  // ---- TAB 3: INTRADAY CLOCK ----
+  let clkData = null, clkKey = '^NSEI';
+  async function initClock(){
+    try {
+      clkData = await load('intraday_clock.json');
+      document.getElementById('clkTag').textContent = clkData.sessions_covered + ' sessions (' + clkData.first_day + '→' + clkData.last_day + ')';
+      const keys = Object.keys(clkData.groups || {});
+      clkKey = keys.includes('^NSEI') ? '^NSEI' : keys[0];
+      document.getElementById('clkGrp').innerHTML = keys.map(k =>
+        '<button data-k="'+esc(k)+'" class="'+(k===clkKey?'on':'')+'">'+esc(clkData.groups[k].label)+'</button>'
+      ).join('');
+      document.querySelectorAll('#clkGrp button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#clkGrp button').forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          clkKey = b.dataset.k;
+          renderClock();
+        });
+      });
+      renderClock();
+    } catch (e) {
+      document.getElementById('clkChart').innerHTML = '<div class="err">'+esc(e.message)+'</div>';
+    }
+  }
+  function renderClock(){
+    const g = clkData.groups[clkKey];
+    const slots = (g && g.slots) || [];
+    const ranked = slots.filter(s => s.avg_abs_5m_pct != null && s.n_bars >= 3);
+    const hi = ranked.length ? ranked.reduce((a,b) => b.avg_abs_5m_pct > a.avg_abs_5m_pct ? b : a) : null;
+    const lo = ranked.length ? ranked.reduce((a,b) => b.avg_abs_5m_pct < a.avg_abs_5m_pct ? b : a) : null;
+    document.getElementById('clkKpis').innerHTML =
+      '<div class="kpi"><span>Most Active Slot</span><b class="warn">'+(hi?esc(hi.slot):'—')+'</b><i>'+(hi?fmt(hi.activity_x,2)+'× avg':'')+'</i></div>' +
+      '<div class="kpi"><span>Quietest Slot</span><b class="up">'+(lo?esc(lo.slot):'—')+'</b><i>'+(lo?fmt(lo.activity_x,2)+'× avg':'')+'</i></div>' +
+      '<div class="kpi"><span>Sessions</span><b>'+esc(g.sessions)+'</b><i>'+esc(clkData.interval)+' bars</i></div>';
+
+    const maxV = Math.max(0.01, ...slots.map(s => s.avg_abs_5m_pct || 0));
+    const W = 760, H = 220, PL = 42, PR = 12, PT = 16, PB = 42;
+    const bw = (W - PL - PR) / Math.max(1, slots.length);
+    let bars = '';
+    slots.forEach((s, i) => {
+      const v = s.avg_abs_5m_pct || 0;
+      const bh = (v / maxV) * (H - PT - PB);
+      const x = PL + i * bw + 4;
+      const y = H - PB - bh;
+      const col = (s.activity_x || 0) >= 1.25 ? '#ea6b62' : ((s.activity_x || 0) <= 0.75 ? '#4fc98a' : '#6ea8fe');
+      bars += '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+Math.max(4, bw-8).toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="3" fill="'+col+'"><title>'+esc(s.slot)+': '+fmt(v,4)+'% avg abs 5m</title></rect>';
+      bars += '<text x="'+(x+(bw-8)/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" fill="#aab1bc" font-size="9" text-anchor="middle" font-family="ui-monospace,monospace">'+(s.activity_x?fmt(s.activity_x,1)+'×':'')+'</text>';
+      bars += '<text x="'+(x+(bw-8)/2).toFixed(1)+'" y="'+(H-PB+14)+'" fill="#7f8794" font-size="8.5" text-anchor="middle" font-family="ui-monospace,monospace">'+esc(s.slot.slice(0,5))+'</text>';
+    });
+    document.getElementById('clkChart').innerHTML =
+      '<div style="font:500 10.5px/1.3 var(--mono);color:var(--dim);margin-bottom:6px">Red = ≥1.25× avg move · Blue = normal · Green = ≤0.75× quiet chop</div>' +
+      '<svg viewBox="0 0 '+W+' '+H+'">'+bars+'</svg>';
+
+    document.getElementById('clkTable').innerHTML = '<table><thead><tr><th>IST Slot</th><th>Bars</th><th>Avg |5m Move|</th><th>Activity ×</th><th>Avg 30m Range</th><th>Up Bars %</th></tr></thead><tbody>' +
+      slots.map(s => '<tr><td><b>'+esc(s.slot)+'</b></td><td>'+s.n_bars+'</td><td>'+fmt(s.avg_abs_5m_pct,4)+'%</td><td>'+fmt(s.activity_x,2)+'×</td><td>'+fmt(s.avg_slot_range_pct,3)+'%</td><td>'+fmt(s.up_bar_pct,1)+'%</td></tr>').join('') + '</tbody></table>';
+    document.getElementById('clkNote').textContent = clkData.caveat || '';
+  }
+
+  // ---- TAB 4: RESEARCH BRIEF ----
+  async function initBrief(){
+    try {
+      const er = await load('earnings_reaction.json');
+      const d0 = er.day0 || {}, bg = er.big_gap_up || {}, bl = er.baseline || {};
+      let h = '<div class="kpis">' +
+        '<div class="kpi"><span>Events Studied</span><b>'+esc((er.events||0).toLocaleString())+'</b><i>'+esc(er.adjusted_events||0)+' adjusted</i></div>' +
+        '<div class="kpi"><span>Day 0 Trimmed Mean</span><b class="'+cls(d0.trimmed_mean_pct)+'">'+sgn(d0.trimmed_mean_pct,2)+'%</b><i>'+fmt(d0.trimmed_up_pct,1)+'% up vs '+fmt(bl.up_pct,1)+'% base</i></div>' +
+        '<div class="kpi"><span>Normal Day Base</span><b class="'+cls(bl.mean_pct)+'">'+sgn(bl.mean_pct,3)+'%</b><i>'+esc((bl.n||0).toLocaleString())+' sessions</i></div>' +
+        '<div class="kpi"><span>Gap Up &gt;5% (n='+esc(bg.n)+')</span><b class="up">'+sgn(bg.f20_mean_pct,2)+'%</b><i>next 20d ('+fmt(bg.negative_f20_pct,1)+'% negative)</i></div>' +
+        '</div>';
+      h += '<table><thead><tr><th>Horizon</th><th>After Up Day 0</th><th>After Down Day 0</th><th>Spread (pp)</th><th>Net After Cost</th><th>Verdict</th></tr></thead><tbody>';
+      Object.entries(er.horizons || {}).forEach(([k, v]) => {
+        h += '<tr><td><b>'+esc(k)+'</b></td><td>'+sgn(v.after_up_mean_pct,3)+'% (n='+v.after_up_day0_n+')</td><td>'+sgn(v.after_down_mean_pct,3)+'% (n='+v.after_down_day0_n+')</td><td class="'+cls(v.spread_pts)+'">'+sgn(v.spread_pts,3)+'</td><td class="'+cls(v.net_after_cost_pct)+'">'+sgn(v.net_after_cost_pct,3)+'%</td><td><span class="pill acc">'+esc(v.verdict)+'</span></td></tr>';
+      });
+      h += '</tbody></table><p class="note">'+esc(er.note||'')+'</p>';
+      document.getElementById('earnBox').innerHTML = h;
+    } catch (e) { document.getElementById('earnBox').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
+
+    try {
+      const ds = await load('daily_stories.json');
+      const cards = ds.stories || ds.cards || ds.items || [];
+      if (!cards.length) { document.getElementById('storyBox').innerHTML = '<div class="sub">No story cards found.</div>'; return; }
+      const ms = ds.macro_stress || {};
+      const hdr = '<div class="sub" style="margin-bottom:10px">Macro stress check: <span class="pill acc">'+esc(ms.status || 'checked')+'</span> · Nifty '+esc(ms.nifty_close||'—')+' · VIX 5d '+sgn(ms.vix_5d_chg_pct,2)+'% · '+cards.length+' stories</div>' +
+        (ms.reading ? '<div class="story" style="border-color:rgba(110,168,254,.35)"><b>Live Reality Check</b><p>'+esc(ms.reading)+'</p></div>' : '');
+      document.getElementById('storyBox').innerHTML = hdr + cards.slice(0, 14).map(c =>
+        '<div class="story"><b>'+esc(c.title || 'Story')+' <span class="pill acc" style="margin-left:6px">'+esc(c.type || c.kind || '')+'</span></b>' +
+        '<p>'+esc(c.reality_check || c.trigger || '')+'</p>' +
+        '<div style="margin-top:4px;font:400 10.5px var(--mono);color:var(--dimmer)">'+esc(c.source || '')+' · '+esc(c.date || '')+'</div>' +
+        (c.symbols && c.symbols.length ? '<div style="margin-top:4px;font:500 10.5px var(--mono);color:var(--accent)">'+esc(c.symbols.slice(0,8).join(' · '))+'</div>' : '') +
+        '</div>'
+      ).join('');
+    } catch (e) { document.getElementById('storyBox').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
+  }
+
+  // Boot tab 1 immediately
+  loaded.wealth = true;
+  initWealth();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#22252a">
+<title>ArthaSaar — Spot the Bias Chart Quiz</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#22252a;--card:#2b2f36;--card2:#353a42;
+  --line:rgba(255,255,255,.09);--ink:#eef1f6;--dim:#aab1bc;--dimmer:#7f8794;
+  --accent:#6ea8fe;--accent-bg:rgba(110,168,254,.16);
+  --up:#4fc98a;--up-bg:rgba(79,201,138,.16);
+  --down:#ea6b62;--down-bg:rgba(234,107,98,.16);
+  --warn:#f5b942;--warn-bg:rgba(245,185,66,.16);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.55}
+a{color:var(--accent);text-decoration:none}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:rgba(34,37,42,.97);border-bottom:1px solid var(--line)}
+.top-in{max-width:760px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{font-size:12.5px;color:var(--dim);padding:6px 10px;border:1px solid var(--line);border-radius:999px}
+.top h1{margin:0;font-size:16.5px;font-weight:700}
+.badge{margin-left:auto;font:600 10px/1 var(--mono);text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 8px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:13px}
+.meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font:500 11.5px/1.2 var(--mono);color:var(--dim)}
+.chartbox{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}
+svg{display:block;width:100%;height:auto}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.choices button{padding:12px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-weight:700;font-size:13.5px}
+.choices button:hover{border-color:var(--accent)}
+.choices button.up{background:var(--up-bg);color:var(--up);border-color:var(--up)}
+.choices button.down{background:var(--down-bg);color:var(--down);border-color:var(--down)}
+.choices button.flat{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.rev{margin-top:13px;padding:12px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.kpi{background:rgba(255,255,255,.04);border-radius:8px;padding:8px 10px}
+.kpi span{display:block;font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
+.kpi b{display:block;font-size:16.5px;margin-top:4px}
+.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}
+.btn{background:var(--accent);color:#08243d;border:0;border-radius:9px;padding:9px 15px;font-weight:700;font-size:13px;margin-top:10px}
+.note{font:400 11px/1.55 var(--mono);color:var(--dim);margin:10px 0 0}
+@media (max-width:480px){.choices{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="index.html">← ArthaSaar</a>
+    <h1>Spot the Bias — Historical Chart Quiz</h1>
+    <span class="badge" id="scoreBadge">0 / 0</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card" id="box">Loading real Nifty 50 episodes…</div>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const sgn = (v, d=2) => (v == null || !isFinite(v)) ? '—' : ((v > 0 ? '+' : '') + Number(v).toFixed(d));
+  const cls = v => v > 0 ? 'up' : (v < 0 ? 'down' : 'warn');
+  const box = document.getElementById('box');
+  let data = null, idx = 0, answered = false;
+  let score = 0, total = 0;
+
+  function drawChart(ep, showPost){
+    const pre = ep.pre_norm || [], post = showPost ? (ep.post_norm || []).slice(1) : [];
+    const all = pre.concat(post);
+    const W = 700, H = 230, PL = 44, PR = 14, PT = 14, PB = 26;
+    const minY = Math.min(...all) - 2, maxY = Math.max(...all) + 2;
+    const maxLen = pre.length + (ep.post_norm ? ep.post_norm.length - 1 : 0);
+    const sx = i => PL + (i / Math.max(1, maxLen - 1)) * (W - PL - PR);
+    const sy = y => PT + (1 - (y - minY) / Math.max(1, maxY - minY)) * (H - PT - PB);
+    const dPre = pre.map((y, i) => (i ? 'L' : 'M') + sx(i).toFixed(1) + ',' + sy(y).toFixed(1)).join('');
+    const dx = sx(pre.length - 1);
+    let g = '<line x1="'+PL+'" y1="'+sy(100).toFixed(1)+'" x2="'+(W-PR)+'" y2="'+sy(100).toFixed(1)+'" stroke="rgba(255,255,255,.15)" stroke-dasharray="4 4"/>';
+    g += '<line x1="'+dx.toFixed(1)+'" y1="'+PT+'" x2="'+dx.toFixed(1)+'" y2="'+(H-PB)+'" stroke="rgba(110,168,254,.5)" stroke-dasharray="3 3"/>';
+    g += '<path d="'+dPre+'" fill="none" stroke="#6ea8fe" stroke-width="2.4"/>';
+    if (showPost && post.length) {
+      const col = ep.actual_20d_pct >= 2 ? '#4fc98a' : (ep.actual_20d_pct <= -2 ? '#ea6b62' : '#f5b942');
+      const dPost = 'M' + sx(pre.length - 1).toFixed(1) + ',' + sy(pre[pre.length - 1]).toFixed(1) +
+        post.map((y, i) => 'L' + sx(pre.length + i).toFixed(1) + ',' + sy(y).toFixed(1)).join('');
+      g += '<path d="'+dPost+'" fill="none" stroke="'+col+'" stroke-width="2.6"/>';
+    } else {
+      g += '<rect x="'+(dx+2).toFixed(1)+'" y="'+PT+'" width="'+Math.max(0, W-PR-dx-2).toFixed(1)+'" height="'+(H-PT-PB)+'" fill="rgba(255,255,255,.03)"/>';
+      g += '<text x="'+((dx + W - PR)/2).toFixed(1)+'" y="'+(H/2)+'" text-anchor="middle" fill="#7f8794" font-size="13" font-family="ui-monospace,monospace">? next 60 days ?</text>';
+    }
+    g += '<text x="'+(PL-6)+'" y="'+(sy(maxY)+4).toFixed(1)+'" fill="#7f8794" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">'+maxY.toFixed(0)+'</text>';
+    g += '<text x="'+(PL-6)+'" y="'+(sy(minY)+4).toFixed(1)+'" fill="#7f8794" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">'+minY.toFixed(0)+'</text>';
+    g += '<text x="'+dx.toFixed(1)+'" y="'+(H-6)+'" fill="#6ea8fe" font-size="10" text-anchor="middle" font-family="ui-monospace,monospace">'+(showPost ? esc(ep.decision_date) : 'Decision Day (100)')+'</text>';
+    return '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';
+  }
+
+  function render(){
+    const eps = data.episodes || [];
+    document.getElementById('scoreBadge').textContent = score + ' / ' + total;
+    if (idx >= eps.length) {
+      const pct = total ? Math.round(score / total * 100) : 0;
+      box.innerHTML = '<h2>Quiz complete: '+score+' / '+total+' ('+pct+'%)</h2>' +
+        '<p>Random guessing across 3 choices averages ~33%. Across all '+data.baseline.n_20d+' sessions in <code>history.json</code>, Nifty 50 averaged <b>'+sgn(data.baseline.mean_20d,2)+'%</b> over 20 sessions ('+data.baseline.up_20d_pct+'% positive).</p>' +
+        '<p class="note">'+esc(data.caveat||'')+'</p>' +
+        '<button class="btn" id="restartBtn">Play Again</button>';
+      document.getElementById('restartBtn').addEventListener('click', () => { idx = 0; score = 0; total = 0; answered = false; render(); });
+      return;
+    }
+    const ep = eps[idx];
+    box.innerHTML =
+      '<div class="meta"><span>Episode '+(idx+1)+' of '+eps.length+' · Real Nifty 50 (date hidden)</span><span>VIX: '+esc(ep.vix_at_decision)+' (5d '+sgn(ep.vix_5d_chg_pct,1)+'%)</span></div>' +
+      '<div style="font-size:15px;font-weight:700">What happened over the NEXT 20 trading sessions?</div>' +
+      '<div style="font-size:12px;color:var(--dim)">Prior 20d: '+sgn(ep.prev_20d_pct,1)+'% · Prior 60d: '+sgn(ep.prev_60d_pct,1)+'% · Up &ge; +2%, Down &le; −2%, Flat in between.</div>' +
+      '<div class="chartbox">'+drawChart(ep, false)+'</div>' +
+      '<div class="choices">' +
+        '<button data-g="up">Up (&ge; +2%)</button>' +
+        '<button data-g="flat">Flat / Stay Out</button>' +
+        '<button data-g="down">Down (&le; −2%)</button>' +
+      '</div>' +
+      '<div id="reveal"></div>' +
+      '<p class="note">Normalized to 100 on the hidden decision day. Base rate (+20d): '+sgn(data.baseline.mean_20d,2)+'% mean, '+data.baseline.up_20d_pct+'% up.</p>';
+
+    document.querySelectorAll('.choices button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (answered) return;
+        answered = true;
+        const guess = btn.dataset.g;
+        const ok = guess === ep.outcome_20d;
+        total++; if (ok) score++;
+        document.getElementById('scoreBadge').textContent = score + ' / ' + total;
+        document.querySelectorAll('.choices button').forEach(b => {
+          if (b.dataset.g === ep.outcome_20d) b.classList.add(ep.outcome_20d);
+        });
+        document.querySelector('.chartbox').innerHTML = drawChart(ep, true);
+        document.getElementById('reveal').innerHTML =
+          '<div class="rev"><b class="'+(ok?'up':'down')+'">'+(ok?'Matched the outcome!':'Surprised!')+'</b> Actual date: <b>'+esc(ep.decision_date)+'</b> · Setup: <b>'+esc(ep.setup_tag)+'</b>' +
+          '<div class="kpis">' +
+            '<div class="kpi"><span>Actual +20d</span><b class="'+cls(ep.actual_20d_pct)+'">'+sgn(ep.actual_20d_pct,2)+'%</b></div>' +
+            '<div class="kpi"><span>Actual +60d</span><b class="'+cls(ep.actual_60d_pct)+'">'+sgn(ep.actual_60d_pct,2)+'%</b></div>' +
+            '<div class="kpi"><span>Nifty Close</span><b>'+esc(ep.nifty_at_decision)+'</b></div>' +
+          '</div>' +
+          '<div style="font-size:12.5px;color:var(--dim)"><b>Bias lesson:</b> '+esc(ep.bias_lesson)+'</div>' +
+          '<button class="btn" id="nextBtn">'+(idx+1<eps.length?'Next Episode →':'See Final Score →')+'</button></div>';
+        document.getElementById('nextBtn').addEventListener('click', () => { idx++; answered = false; render(); });
+      });
+    });
+  }
+
+  fetch('chart_quiz.json', {cache:'no-cache'})
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j => { data = j; render(); })
+    .catch(e => { box.innerHTML = 'Could not load chart_quiz.json: ' + esc(e.message); });
+})();
+</script>
+</body>
+</html>

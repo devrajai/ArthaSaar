@@ -155,42 +155,112 @@ def build_rollover(rows, d):
 
 # ---------------------------------------------------------------- 8) sectors
 def build_rotation():
+    """Sector rotation - yfinance ke bina.
+
+    PURANA VERSION YFINANCE SE 10 INDEX DOWNLOAD KARTA THA, aur wahi Yahoo rate-limit se mar
+    raha tha - isliye docs/sector_rotation.json khaali (count 0) padi thi aur RRG jaisa kuch
+    bhi nahi ban sakta tha.
+
+    Ab sab kuch local hai: har sector ke stocks ka equal-weight return data/stock_history se,
+    aur benchmark Nifty charts.json ki weekly series se. Koi network call nahi.
+    """
+    import pandas as pd
+
     try:
-        import yfinance as yf
-    except Exception as e:
-        print("  no yfinance", e); return
-    syms = {"^NSEI": "NIFTY", "^NSEBANK": "BANK", "^CNXIT": "IT", "^CNXAUTO": "AUTO",
-            "^CNXPHARMA": "PHARMA", "^CNXFMCG": "FMCG", "^CNXMETAL": "METAL",
-            "^CNXENERGY": "ENERGY", "^CNXREALTY": "REALTY", "^CNXINFRA": "INFRA"}
-    try:
-        df = yf.download(list(syms.keys()), period="14mo", interval="1d",
-                         group_by="ticker", threads=True, progress=False, auto_adjust=True)
-    except Exception as e:
-        print("  yf fail", e); return
-    def ret(k, n):
+        st = json.loads((DOCS / "stocks.json").read_text(encoding="utf-8")).get("stocks") or {}
+    except Exception:
+        print("  rotation: no stocks.json")
+        return
+    by_sector = {}
+    for _k, v in st.items():
+        sym, sec = v.get("symbol"), v.get("sector")
+        if sym and sec:
+            by_sector.setdefault(sec, []).append(sym)
+
+    WINDOWS = (21, 63, 126, 252)          # 1m, 3m, 6m, 12m in sessions
+    ARCH = Path("data/stock_history")
+
+    def sym_ret(sym):
+        f = ARCH / (sym + "_NS.parquet")
+        if not f.exists():
+            return None
         try:
-            c = df[k]["Close"].dropna()
-            if len(c) < n + 1: return None
-            return (float(c.iloc[-1]) / float(c.iloc[-1 - n]) - 1) * 100
+            df = pd.read_parquet(f, columns=["close"]).dropna()
         except Exception:
             return None
+        c = df["close"].to_numpy("float64")
+        if len(c) < max(WINDOWS) + 1:
+            return None
+        out = {}
+        for n in WINDOWS:
+            if c[-1 - n] > 0:
+                out[n] = (c[-1] / c[-1 - n] - 1) * 100
+        return out
+
+    # BENCHMARK. charts.json ki Nifty series weekly hai, isliye session windows ko hafton
+    # mein badla: 21 din ~ 4 hafte, 63 ~ 13, 126 ~ 25, 252 ~ 50.
+    bench = {n: None for n in WINDOWS}
+    try:
+        ch = json.loads((DOCS / "charts.json").read_text(encoding="utf-8"))
+        ser = None
+        for it in ch.get("indices", []):
+            if (it.get("symbol") or "").strip().lower() == "nifty index":
+                ser = it.get("series") or []
+                break
+        if ser:
+            closes = [float(x[1]) for x in ser]
+            wk = {21: 4, 63: 13, 126: 25, 252: 50}
+            for n, w in wk.items():
+                if len(closes) > w and closes[-1 - w] > 0:
+                    bench[n] = (closes[-1] / closes[-1 - w] - 1) * 100
+    except Exception:
+        pass
+
     rows = []
-    base = {n: ret("^NSEI", n) for n in (21, 63, 126, 252)}
-    for k, nm in syms.items():
-        if nm == "NIFTY":
+    for sec, syms in by_sector.items():
+        if len(syms) < 5:
             continue
-        r = {f"r{n}": ret(k, n) for n in (21, 63, 126, 252)}
-        if r["r63"] is None:
+        acc = {n: [] for n in WINDOWS}
+        for sym in syms[:80]:                 # per sector 80 stocks kaafi hain
+            r = sym_ret(sym)
+            if not r:
+                continue
+            for n in WINDOWS:
+                if n in r:
+                    acc[n].append(r[n])
+        if len(acc[63]) < 5:
             continue
-        rs = {n: (r[f"r{n}"] - base[n]) if (r[f"r{n}"] is not None and base[n] is not None) else None
-              for n in (21, 63, 126, 252)}
-        rows.append({"s": nm, "r1": r["r21"], "r3": r["r63"], "r6": r["r126"], "r12": r["r252"],
+        avg = {n: (sum(v) / len(v) if v else None) for n, v in acc.items()}
+        rs = {n: (avg[n] - bench[n]) if (avg[n] is not None and bench[n] is not None) else None
+              for n in WINDOWS}
+        rows.append({"s": sec, "n": len(acc[63]),
+                     "r1": avg[21], "r3": avg[63], "r6": avg[126], "r12": avg[252],
                      "rs1": rs[21], "rs3": rs[63], "rs6": rs[126], "rs12": rs[252]})
+
+    # RRG. Asli JdK RS-Ratio normalization nahi hai - yeh seedha, samajh aane wala version hai:
+    # RS-Ratio = 100 + 3m excess return, RS-Momentum = 100 + (1m excess - 3m excess).
+    # Quadrant wahi chaar hain jo har RRG mein hote hain.
+    for r in rows:
+        rs3, rs1 = r["rs3"], r["rs1"]
+        if rs3 is None:
+            continue
+        r["rs_ratio"] = round(100 + rs3, 1)
+        r["rs_mom"] = round(100 + ((rs1 - rs3) if rs1 is not None else 0), 1)
+        ratio_up = r["rs_ratio"] >= 100
+        mom_up = r["rs_mom"] >= 100
+        r["quad"] = ("Leading" if ratio_up and mom_up else
+                     "Weakening" if ratio_up and not mom_up else
+                     "Improving" if not ratio_up and mom_up else "Lagging")
+
     rows.sort(key=lambda x: -(x["rs3"] or -999))
     json.dump({"updated": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "bench": "NIFTY 50",
-               "bench_r": {"1m": base[21], "3m": base[63], "6m": base[126], "12m": base[252]},
+               "bench_r": {"1m": bench[21], "3m": bench[63], "6m": bench[126], "12m": bench[252]},
                "count": len(rows), "items": rows,
-               "note": "Relative strength = sector return minus Nifty return over the same window. Positive means the sector is beating the index. Leaders on 3m with improving 1m are usually early in a rotation; leaders fading on 1m are late."},
+               "note": ("Sector return uske stocks ka equal-weight average hai, Nifty ka nahi - "
+                        "isliye yeh index se thoda alag ho sakta hai. rs3 = sector ne Nifty se "
+                        "kitna zyada diya 3 mahine mein. Quadrant: Leading (behtar aur sudhar "
+                        "raha), Weakening (behtar par bigad raha), Improving (kharab par sudhar "
+                        "raha), Lagging (kharab aur bigad raha).")},
               open(DOCS / "sector_rotation.json", "w"), separators=(",", ":"))
     print("rotation:", len(rows), "sectors")
 

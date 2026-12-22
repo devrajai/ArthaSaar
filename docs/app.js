@@ -1953,6 +1953,84 @@ async function renderBreadth(main){
   }
 }
 
+/* =====================================================================================
+   RRG - Relative Rotation Graph, chaar quadrant.
+
+   Yeh JdK ka asli RS-Ratio normalization nahi hai (wo proprietary hai). Yahan seedha hisaab hai:
+     RS-Ratio    = 100 + (sector ka 3-mahine ka excess return over Nifty)
+     RS-Momentum = 100 + (1-mahine ka excess minus 3-mahine ka excess)
+   Quadrant wahi chaar hain jo har RRG mein hote hain - Leading, Weakening, Lagging, Improving.
+   Formula card par likha hai, chhupaya nahi.
+   ===================================================================================== */
+async function renderSectorRRG(main){
+  let d = null;
+  try { d = await J('sector_rotation.json'); } catch (_) { d = null; }
+  const items = (d && d.items) || [];
+  if (!items.length){
+    const p0 = document.createElement('p'); p0.className = 'note';
+    p0.textContent = 'Sector rotation abhi publish nahi hui.';
+    main.append(card('Sector rotation', 'unavailable', p0, '')); return;
+  }
+
+  const W = 660, H = 380, PAD = 34;
+  const xs = items.map(r => r.rs_ratio), ys = items.map(r => r.rs_mom);
+  const xlo = Math.min(98, Math.min.apply(null, xs) - 2), xhi = Math.max(102, Math.max.apply(null, xs) + 2);
+  const ylo = Math.min(96, Math.min.apply(null, ys) - 2), yhi = Math.max(104, Math.max.apply(null, ys) + 2);
+  const px = v => PAD + (v - xlo) / ((xhi - xlo) || 1) * (W - PAD * 2);
+  const py = v => H - PAD - (v - ylo) / ((yhi - ylo) || 1) * (H - PAD * 2);
+  const cx = px(100), cy = py(100);
+  const QUAD = [
+    ['Leading', cx, PAD, W - PAD - cx, cy - PAD, 'rgba(79,201,138,.10)'],
+    ['Weakening', cx, cy, W - PAD - cx, H - PAD - cy, 'rgba(240,161,60,.10)'],
+    ['Improving', PAD, PAD, cx - PAD, cy - PAD, 'rgba(110,168,254,.10)'],
+    ['Lagging', PAD, cy, cx - PAD, H - PAD - cy, 'rgba(234,107,98,.10)'],
+  ];
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
+  QUAD.forEach(q => {
+    svg += '<rect x="' + q[1].toFixed(1) + '" y="' + q[2].toFixed(1) + '" width="' + q[3].toFixed(1)
+      + '" height="' + q[4].toFixed(1) + '" fill="' + q[5] + '"/>';
+    svg += '<text x="' + (q[1] + q[3] / 2).toFixed(1) + '" y="' + (q[2] + 14).toFixed(1)
+      + '" text-anchor="middle" font-size="11" fill="var(--dimmer)">' + q[0] + '</text>';
+  });
+  svg += '<line x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + PAD + '" y2="'
+    + (H - PAD) + '" stroke="rgba(148,163,184,.35)"/>';
+  svg += '<line x1="' + PAD + '" x2="' + (W - PAD) + '" y1="' + cy.toFixed(1) + '" y2="'
+    + cy.toFixed(1) + '" stroke="rgba(148,163,184,.35)"/>';
+  items.forEach(r => {
+    if (r.rs_ratio == null || r.rs_mom == null) return;
+    const x = px(r.rs_ratio), y = py(r.rs_mom);
+    const col = r.quad === 'Leading' ? 'var(--up)' : r.quad === 'Weakening' ? '#f0a13c'
+      : r.quad === 'Improving' ? 'var(--accent)' : 'var(--down)';
+    svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="' + col + '"/>';
+    svg += '<text x="' + (x + 7).toFixed(1) + '" y="' + (y + 3.5).toFixed(1)
+      + '" font-size="10" fill="var(--dim)">' + esc(r.s) + '</text>';
+  });
+  svg += '</svg>';
+
+  const wrap = document.createElement('div');
+  wrap.innerHTML = svg;
+  main.append(card('Sector rotation (RRG)', items.length + ' sectors', wrap,
+    'X = 3-mahine ka excess return over Nifty (100 se upar = behtar). Y = uska rukh: 1-mahine ka '
+    + 'excess 3-mahine se behtar hai ya nahi (100 se upar = sudhar raha). Chaar quadrant: Leading, '
+    + 'Weakening, Lagging, Improving. Yeh JdK ka proprietary normalization nahi - seedha hisaab hai, '
+    + 'formula upar likha hai.', 'sector_rotation.json', 30));
+
+  main.append(card('Sector rotation, numbers', '', makeTable(items.map(r => ({
+      s:r.s, n:r.n, r1:r.r1, r3:r.r3, r6:r.r6, r12:r.r12, rs3:r.rs3, ratio:r.rs_ratio,
+      mom:r.rs_mom, quad:r.quad,
+    })), [
+      {k:'s', label:'Sector'}, {k:'n', label:'Stocks', r:1},
+      {k:'r1', label:'1M', r:1, html:v => pct(v)},
+      {k:'r3', label:'3M', r:1, html:v => pct(v)},
+      {k:'r6', label:'6M', r:1, html:v => pct(v)},
+      {k:'r12', label:'12M', r:1, html:v => pct(v)},
+      {k:'rs3', label:'vs Nifty 3M', r:1, html:v => pct(v)},
+      {k:'quad', label:'Quadrant'},
+    ], {limit:30, noSearch:true}),
+    'Sector return uske stocks ka equal-weight average hai, Nifty index ka nahi - isliye official '
+    + 'sector index se thoda alag ho sakta hai.'));
+}
+
 async function renderSectors(main){
   const s = await J('sectors.json');
 
@@ -1999,17 +2077,7 @@ async function renderSectors(main){
     cols.push({k:'bets',label:'Indep. bets',r:1,html:v=>v==null?'—':fmt(v,1)});
   }
   cols.push({k:'best',label:'Best'},{k:'worst',label:'Worst'});
-  main.append(card('Sectors · with the contagion read', s.count + ' sectors',
-    makeTable(rows, cols, {limit:40}),
-    (conMeta
-      ? 'One row per sector, both datasets joined on the sector name. Adv/Dec and the average '
-        + 'change come from sectors.json (' + esc(conMeta.as_of || '-') + '); the Contagion column, '
-        + 'the outlier gap and the independent-bet count come from contagion.json. A sector is '
-        + 'flagged when 70% or more of its stocks move together - the independent-bet count is how '
-        + 'many genuinely separate bets the sector really holds once that correlation is counted. '
-        + (conMeta.selloffs ? conMeta.selloffs + ' sector(s) are in a broad sell-off today. ' : '')
-        + 'Moving together is a description of today, not a forecast.'
-      : 'sectors.json · every sector, unweighted average.')));
+  // (yeh card neeche secCard ke roop mein ek hi baar lagta hai - clickable version)
   // ---- constituents follow the sector you click ----
   //
   // THIS CARD USED TO BE HARDCODED to the sector with the most stocks, so clicking a sector
@@ -2078,6 +2146,7 @@ async function renderSectors(main){
   });
   main.append(secCard);
   main.append(consHost);
+  await renderSectorRRG(main);
   showSector(rows.length ? rows[0].name : (s.sectors[0] || {}).name);
 }
 

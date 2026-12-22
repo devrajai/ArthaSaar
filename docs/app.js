@@ -1938,13 +1938,75 @@ async function renderSectors(main){
         + (conMeta.selloffs ? conMeta.selloffs + ' sector(s) are in a broad sell-off today. ' : '')
         + 'Moving together is a description of today, not a forecast.'
       : 'sectors.json · every sector, unweighted average.')));
-  const big = s.sectors.slice().sort((a,b)=>b.count-a.count)[0];
-  const cons = big.constituents || big.stocks || [];
-  if (cons.length){
-    main.append(card(big.name + ' constituents', cons.length + ' stocks',
-      makeTable(cons, [{k:'symbol',label:'Symbol'},{k:'name',label:'Name'},
-        {k:'close',label:'Close',r:1,html:v=>num(v)},{k:'chg_pct',label:'Change',r:1,html:v=>pct(v)}], {limit:40})));
+  // ---- constituents follow the sector you click ----
+  //
+  // THIS CARD USED TO BE HARDCODED to the sector with the most stocks, so clicking a sector
+  // changed nothing and the list below was always the same one. Worse, the biggest sector by
+  // count is "Unclassified" - the bucket symbols land in when the sector mapping fails - and only
+  // 10 of its 419 members have a row in stocks.json. So the one list everybody saw was also the
+  // one where a tap did nothing, because the click handler needs a record to open.
+  const consHost = document.createElement('div');
+  let db = null;
+  try { db = await stockDB(); } catch (_) { db = null; }
+  const hasPage = sym => !!(db && (findStock(db, sym) || (db.fund && (db.fund[sym] || db.fund[sym + '.NS']))));
+
+  function showSector(name){
+    const sec = s.sectors.find(x => x.name === name) || s.sectors[0];
+    if (!sec) return;
+    const cons = (sec.constituents || sec.stocks || []).slice();
+    consHost.innerHTML = '';
+    if (!cons.length){
+      const p0 = document.createElement('p');
+      p0.className = 'note';
+      p0.textContent = 'No constituent list is published for ' + sec.name + '.';
+      consHost.append(card(sec.name + ' constituents', '0 stocks', p0, ''));
+      return;
+    }
+    const withPage = cons.filter(c => hasPage(c.symbol)).length;
+    const tbl = makeTable(cons, [{k:'symbol',label:'Symbol'},{k:'name',label:'Name'},
+      {k:'close',label:'Close',r:1,html:v=>num(v)},{k:'chg_pct',label:'Change',r:1,html:v=>pct(v)}],
+      {limit: 60});
+    // A row whose symbol has no stocks.json entry cannot open anything, so it is dimmed rather
+    // than left looking tappable. Silent taps are how a working page gets reported as broken.
+    tbl.querySelectorAll('tbody tr').forEach(tr => {
+      const td = tr.querySelector('td');
+      const sym = td ? td.textContent.trim() : '';
+      if (sym && !hasPage(sym)){
+        tr.classList.add('nopage');
+        tr.title = 'No stock page for ' + sym + ' yet - it is in the sector list but not in stocks.json';
+      }
+    });
+    consHost.append(card(sec.name + ' constituents', cons.length + ' stocks', tbl,
+      withPage === cons.length
+        ? 'Tap a symbol to open its page.'
+        : withPage + ' of ' + cons.length + ' have a stock page. The dimmed ones are in the sector '
+          + 'list but have no stocks.json row yet, so there is nothing to open.'));
   }
+
+  const secCard = card('Sectors · with the contagion read', s.count + ' sectors',
+    makeTable(rows, cols, {limit:40}),
+    (conMeta
+      ? 'One row per sector, both datasets joined on the sector name. Adv/Dec and the average '
+        + 'change come from sectors.json (' + esc(conMeta.as_of || '-') + '); the Contagion column, '
+        + 'the outlier gap and the independent-bet count come from contagion.json. A sector is '
+        + 'flagged when 70% or more of its stocks move together - the independent-bet count is how '
+        + 'many genuinely separate bets the sector really holds once that correlation is counted. '
+        + (conMeta.selloffs ? conMeta.selloffs + ' sector(s) are in a broad sell-off today. ' : '')
+        + 'Moving together is a description of today, not a forecast. Tap a sector for its stocks.'
+      : 'sectors.json · every sector, unweighted average. Tap a sector for its stocks.'));
+  secCard.classList.add('sec-pick');
+  secCard.addEventListener('click', e => {
+    const tr = e.target.closest('tbody tr');
+    if (!tr) return;
+    const first = tr.querySelector('td');
+    const name = first ? first.textContent.trim() : '';
+    if (!name) return;
+    secCard.querySelectorAll('tbody tr').forEach(x => x.classList.toggle('sel', x === tr));
+    showSector(name);
+  });
+  main.append(secCard);
+  main.append(consHost);
+  showSector(rows.length ? rows[0].name : (s.sectors[0] || {}).name);
 }
 
 /* =====================================================================================

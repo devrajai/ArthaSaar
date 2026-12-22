@@ -451,6 +451,12 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 .cm-f span{display:block;font:600 9px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dimmer)}
 .cm-f b{display:block;font-size:13px;margin-top:3px}
 .dg-ext{font-style:italic;opacity:.85}
+/* ---- sector picking ---- */
+.sec-pick tbody tr{cursor:pointer}
+.sec-pick tbody tr:hover{background:rgba(255,255,255,.04)}
+.sec-pick tbody tr.sel{background:rgba(110,168,254,.12)}
+#main tr.nopage{opacity:.45}
+#main tr.nopage td{cursor:default}
 </style>
 </head>
 <body>
@@ -481,7 +487,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.js?v=20261221f"></script>
+<script src="app.js?v=20261222a"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

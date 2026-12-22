@@ -904,10 +904,86 @@ async function flowTableCard(){
     + 'reading.', 'fii_dii.json');
 }
 
+/* =====================================================================================
+   TEEN FILES JO BAN CHUKI THI AUR KAHIN DIKHTI NAHI THI.
+
+   crash_radar.json, crash_predictors.json aur fii_divergence.json pipeline har roz likhti thi
+   aur site par inka koi zikr nahi tha - wahi mf.json wala pattern. Teenon apni limitation khud
+   likhte hain (crash_predictors VIX par "warns nothing" chhap deta hai), isliye inhe chhupane ki
+   zarurat nahi thi - dikhane ki thi.
+   ===================================================================================== */
+async function crashDivergenceCards(main){
+  let cr = null, cp = null, fd = null;
+  try { cr = await J('crash_radar.json'); } catch (_) {}
+  try { cp = await J('crash_predictors.json'); } catch (_) {}
+  try { fd = await J('fii_divergence.json'); } catch (_) {}
+
+  if (cr && cr.drawdowns){
+    const bands = cr.score_bands || {};
+    const hb = document.createElement('div');
+    hb.append(tiles([
+      ['Sessions', num(cr.sessions, 0), 'scored'],
+      ['Drawdowns caught', (cr.episodes_caught != null ? cr.episodes_caught : '—') + ' / '
+        + (cr.episodes_total != null ? cr.episodes_total : '—'), 'episodes'],
+      ['Calm', num(bands.calm, 0), 'sessions in the lowest band'],
+      ['High', num(bands.high, 0), 'sessions in the highest band'],
+    ]));
+    main.append(card('Crash radar', 'Score from ' + (cr.components_used || []).length + ' components', hb,
+      'Score teen signals se banta hai: ' + (cr.components_used || []).join(', ') + '. '
+      + (cr.components_missing ? 'Do nahi mile - ' + Object.keys(cr.components_missing).join(', ')
+         + ' - isliye bache hue teen ko 100 par renormalise kiya gaya hai. ' : '')
+      + (cr.weights_note ? esc(cr.weights_note) + ' ' : '')
+      + 'Yeh risk ka photo hai, crash ka forecast nahi.'));
+    const dd = cr.drawdowns || [];
+    if (dd.length) main.append(card('Drawdowns aur unse pehle ka score', dd.length + ' episodes',
+      makeTable(dd.map(x => ({peak:x.peak, trough:x.trough, depth:x.depth_pct,
+        before:x.score_before_peak_mean, max:x.score_before_peak_max})), [
+        {k:'peak', label:'Peak'}, {k:'trough', label:'Trough'},
+        {k:'depth', label:'Depth', r:1, html:v => pct(v)},
+        {k:'before', label:'Score before (mean)', r:1, html:v => num(v, 0)},
+        {k:'max', label:'Score before (max)', r:1, html:v => num(v, 0)},
+      ], {limit:20, noSearch:true}), ''));
+  }
+
+  if (cp && cp.candidates){
+    const rows = Object.keys(cp.candidates).map(k => ({name:k, ...cp.candidates[k]}));
+    main.append(card('Crash predictors - kaun kaam karta hai?', num(cp.sessions, 0) + ' sessions',
+      makeTable(rows, [
+        {k:'name', label:'Signal'},
+        {k:'n', label:'Times', r:1, html:v => num(v, 0)},
+        {k:'crash_rate_pct', label:'Crash after', r:1, html:v => num(v, 1) + '%'},
+        {k:'lift_pts', label:'Lift', r:1, html:v => (v > 0 ? '+' : '') + num(v, 1) + ' pp'},
+        {k:'verdict', label:'Verdict'},
+      ], {limit:20}),
+      'Base rate: ' + num(cp.base_rate_pct, 1) + '% sessions ke baad ' + num(cp.crash_definition_pct, 0)
+      + '% se zyada giraavat aayi (' + num(cp.forward_sessions, 0) + ' session mein). Lift 0 ka matlab '
+      + 'signal base rate se behtar nahi hai - aur kai signals ka lift 0 hai. Jo "warns nothing" kehta '
+      + 'hai, wo sach mein kuch nahi batata.'));
+  }
+
+  if (fd && fd.cases){
+    const rows = Object.keys(fd.cases).map(k => ({name:k, ...fd.cases[k]}));
+    main.append(card('FII divergence', num(fd.sessions, 0) + ' sessions',
+      makeTable(rows, [
+        {k:'name', label:'Setup'},
+        {k:'n', label:'Cases', r:1, html:v => num(v, 0)},
+        {k:'mean_fwd_pct', label:'Avg next 5d', r:1, html:v => pct(v)},
+        {k:'up_pct', label:'Up', r:1, html:v => num(v, 1) + '%'},
+      ], {limit:20}),
+      'Base: ' + num((fd.base || {}).up_pct, 1) + '% baar upar, average '
+      + num((fd.base || {}).mean_fwd_pct, 2) + '%. Edge ' + num(fd.edge_pts, 2)
+      + ' pp - yaani sabse behtar setup bhi baseline se itna hi behtar hai. '
+      + (fd.holds ? 'Holds = true, par itna chhota edge trading cost se kam ho sakta hai.'
+                 : 'Holds = false - koi edge nahi mila.')));
+  }
+}
+
 async function renderMarket(main){
   const [ipCard, flCard] = await Promise.all([indexPeriodCard(), flowTableCard()]);
   if (ipCard) main.append(ipCard);
   if (flCard) main.append(flCard);
+  // teen orphan files jo kabhi kisi page par nahi dikhi
+  await crashDivergenceCards(main);
 
   const [idx, d, vix] = await Promise.all([J('indices.json'), J('data.json'), J('vix.json')]);
   const byId = {};

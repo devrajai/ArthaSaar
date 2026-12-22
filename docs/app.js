@@ -13775,11 +13775,24 @@ async function renderCompounder(main){
     + '<th>Symbol</th><th>5y CAGR</th><th>1y</th><th>From high</th><th>P/E</th>'
     + '<th>Path</th></tr></thead><tbody id="cmBody"></tbody></table></div>';
 
+  // SURVIVORSHIP DISCLOSURE. Yeh screen pehle charts.json ke 250 current stocks par chalta tha -
+  // yaani jo companies delist ho gayi wo kabhi candidate hi nahi bani. Ab data/stock_history ke
+  // 3,198 symbols par chalta hai, aur jo delisted stocks price gates pass karte hain wo alag
+  // gine jaate hain: unka P/E nahi hota isliye shortlist mein nahi aa sakte, par unka chala jana
+  // hi asli outcome hai.
+  const sv = d.survivorship || null;
+  const svNote = sv
+    ? (' ' + num(sv.screened, 0) + ' symbols ke archive se chala hai - pehle yeh sirf 250 current '
+       + 'stocks par chalta tha, jinme delisted companies nahi thi. ' + sv.delisted_passed + ' delisted stocks ne bhi price gates pass kiye - '
+       + 'unka P/E nahi hota, isliye wo list mein nahi hain, par unka chala jana bhi ek outcome hai. '
+       + (sv.examples && sv.examples.length
+           ? 'Jaise ' + sv.examples.slice(0, 3).map(e => esc(e.symbol)).join(', ') + '. ' : ''))
+    : '';
   main.append(card('Compounders in a drawdown', 'Screen', box,
     'Every stock in the ten-year archive that compounded above the floor for five years and '
     + 'now trades well below its own high. Arithmetic on our data, not a view: it does not '
     + 'know why a stock fell or whether it recovers, and a drawdown is not a discount. A '
-    + 'screen, never a recommendation.', 'compounder.json', 30));
+    + 'screen, never a recommendation.' + svNote, 'compounder.json', 30));
 
   /* ---------------------------------------------------------------- the detail */
   const dbox = document.createElement('div');

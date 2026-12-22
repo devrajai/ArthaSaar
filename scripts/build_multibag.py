@@ -28,7 +28,9 @@ from __future__ import annotations
 import csv
 import json
 import os
+import pandas as pd
 import sys
+from pathlib import Path
 from datetime import datetime, timezone
 
 CHARTS = "docs/charts.json"
@@ -106,15 +108,21 @@ def value_at(series, days_back, last_date):
 def main() -> int:
     from datetime import datetime as dt
 
-    try:
-        charts = json.load(open(CHARTS))
-    except Exception:
-        print("compounder: no charts.json")
+    # SOURCE: data/stock_history, NOT charts.json.
+    #
+    # charts.json mein 250 stocks hain - wahi 250 jo aaj listed hain. Us par bana screen
+    # survivor-only tha: jo companies delist ho gayi ya F&O/listing se nikal gayi, wo kabhi
+    # candidate hi nahi bani. Ek "compounder" screen ke liye yeh sabse kharab bias hai, kyunki
+    # jo chala gaya wo bhi ek outcome hai.
+    #
+    # data/stock_history mein 3,546 symbols hain, jinme 1,294 aise hain jo aaj active list mein
+    # nahi hain. Ab wahi universe hai.
+    ARCHIVE = Path("data/stock_history")
+    files = sorted(ARCHIVE.glob("*_NS.parquet")) if ARCHIVE.exists() else []
+    if not files:
+        print("compounder: no stock_history archive")
         return 0
-    stocks = charts.get("stocks") or []
-    if not stocks:
-        print("compounder: charts.json has no stock series")
-        return 0
+    stocks = None
 
     try:
         meta = (json.load(open(STOCKS)).get("stocks") or {})
@@ -136,20 +144,42 @@ def main() -> int:
     splits = load_splits()
     unexplained = 0
     rows = []
-    for s in stocks:
-        sym = s.get("symbol")
-        raw = s.get("series") or []
-        if not sym or len(raw) < 100:
+    delisted_passed = []          # price gates pass, par company ab listed nahi
+    # DO PASS, KYUNKI 3,546 SERIES MEMORY MEIN NAHI SAMATI. Pehle sirf sabse naya session
+    # nikaalo (har file ka aakhri date, poori series nahi), phir ek-ek file process karke
+    # chhod do. Pehla attempt sab cache kar raha tha aur 1.6 GB par bad_alloc se mara.
+    newest = None
+    for f in files:
+        try:
+            dcol = pd.read_parquet(f, columns=["date"])["date"]
+            if len(dcol) == 0:
+                continue
+            m = dt.fromisoformat(str(dcol.max())[:10])
+            if newest is None or m > newest:
+                newest = m
+        except Exception:
             continue
+
+    screened = 0
+    for f in files:
+        try:
+            df = pd.read_parquet(f, columns=["date", "close"])
+        except Exception:
+            continue
+        if df is None or len(df) < 100:
+            continue
+        df = df.dropna(subset=["close"])
         series = []
-        for pair in raw:
+        for d0, c0 in zip(df["date"], df["close"]):
             try:
-                series.append((dt.fromisoformat(str(pair[0])[:10]), float(pair[1])))
+                series.append((dt.fromisoformat(str(d0)[:10]), float(c0)))
             except Exception:
                 continue
         if len(series) < 100:
             continue
         series.sort(key=lambda x: x[0])
+        sym = f.stem.replace("_NS", "")
+        screened += 1
 
         # adjust every point before an ex-date by that action's factor, cumulatively
         acts = splits.get(str(sym).upper()) or []
@@ -196,8 +226,17 @@ def main() -> int:
         fund = m.get("fund") or {}
         # profitable now, or it is not a compounder - a loss-making name with a big CAGR is a
         # turnaround, which is a different (and much riskier) question than the one this asks.
+        active = (newest - last_date).days <= 60      # delisted.json ka bhi yahi rule hai
         pe = fund.get("pe")
         if pe is None or float(pe) <= 0:
+            # Delisted company ka fundamentals nahi hota, isliye PE gate unhe hamesha drop kar
+            # deta hai - aur wahi bias wapas aa jata hai. Unhe alag gino: price gates pass
+            # karte hain par company ab listed nahi. Yeh number page par dikhta hai.
+            if not active:
+                delisted_passed.append({"symbol": sym, "last": round(last, 2),
+                                        "cagr_5y": round(cagr5, 1),
+                                        "from_ath_pct": round(dd, 1),
+                                        "last_date": last_date.isoformat()})
             continue
         # downsample to the points the page actually draws - a 717-point path per row is
         # more DOM than the whole rest of the table
@@ -252,12 +291,24 @@ def main() -> int:
                  "not a view: it does not know why a stock fell or whether it recovers, and a "
                  "drawdown is not a discount. A screen, never a recommendation."),
         "rows": rows,
+        "survivorship": {
+            "archive_symbols": len(files),
+            "screened": screened,
+            "delisted_passed": len(delisted_passed),
+            "examples": delisted_passed[:6],
+            "note": ("Yeh screen data/stock_history ke 3,546 symbols par chalta hai, charts.json ke "
+                     "250 current stocks par nahi. Jin stocks ne price gates pass kiye par company "
+                     "ab listed nahi, wo alag gine gaye hain - unka PE nahi hota, isliye wo "
+                     "shortlist mein nahi aa sakte, par unka chala jana hi asli outcome hai."),
+        },
     }
 
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, separators=(",", ":"))
-    print("compounder: %d stocks pass (%d in charts.json, %d left out for an unexplained step) "
-          "-> %s (%.0f KB)" % (len(rows), len(stocks), unexplained, OUT, os.path.getsize(OUT) / 1024))
+    print("compounder: %d stocks pass (%d screened from stock_history, %d left out for an "
+          "unexplained step, %d delisted also passed) -> %s (%.0f KB)"
+          % (len(rows), screened, unexplained, len(delisted_passed), OUT,
+             os.path.getsize(OUT) / 1024))
     return 0
 
 

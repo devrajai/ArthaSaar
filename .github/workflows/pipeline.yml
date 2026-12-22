@@ -360,6 +360,14 @@ jobs:
         # hai, koi library nahi. .gz na mile to fetchGz plain .json maang leta hai.
         run: python scripts/gzip_docs.py || true
 
+      - name: "7z2. Builders that existed but were never scheduled"
+        # In dono ke builder pehle se the, pipeline mein kabhi daale hi nahi gaye - isliye
+        # deals_followup.json aur attention.json hafton purane pade the. Baaki stale files
+        # (claims, audit, manifest, backtest, macro) ke builder sirf Colab scripts hain.
+        run: |
+          python scripts/build_deals_followup.py || true
+          python scripts/build_attention.py || true
+
       - name: "7g4. Correlation matrix"
         run: python scripts/build_correlation.py || true
 

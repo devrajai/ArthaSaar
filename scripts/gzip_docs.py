@@ -31,6 +31,12 @@ FILES = [
     "series.json",
     "stocks.json",
     "screener.json",
+    "levels.json",
+    "forecast.json",
+    "report_cards.json",
+    "behaviour.json",
+    "checklist.json",
+    "rs.json",
 ]
 
 

@@ -49,7 +49,9 @@ async function fetchJson(p, url){
 // Jo files gzipped publish hoti hain - yahi list scripts/gzip_docs.py mein hai. Sirf inhi ke liye
 // .gz maanga jata hai; baaki ke liye plain .json, warna har chhoti file do request leti hai.
 const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily.json",
-  "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json"]);
+  "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json",
+  "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
+  "rs.json"]);
 
 async function fetchGz(path){
   try {
@@ -406,20 +408,16 @@ const SECTIONS = [
 
   // DEPTH - the same market seen through derivatives
   ['Levels', 'levels', 'Derivatives'],
-  ['Level map', 'levelmap', 'Derivatives'],
   ['Patterns', 'patterns', 'Derivatives'],
-  ['Gaps', 'gaps', 'Derivatives'],
   ['Seasonality', 'seasonality', 'Derivatives'],
 
   // WHERE MONEY COMES FROM AND GOES
   ['Economy', 'economy', 'Money flow'],
   ['Global', 'global', 'Money flow'],
-  ['Crypto', 'crypto', 'Money flow'],
+  ['Crypto', 'crypto', 'Funds'],
 
   // PRODUCTS YOU CAN HOLD
-  ['Mutual funds', 'mf', 'Funds'],
-  ['Fund and SIP data', 'funddata', 'Funds'],
-  ['ETFs', 'etf', 'Funds'],
+  ['Funds & ETFs', 'mf', 'Funds'],
   ['Dividends', 'dividends', 'Funds'],
   ['Commodities', 'commodities', 'Funds'],
 
@@ -433,17 +431,16 @@ const SECTIONS = [
 
   // THE EVIDENCE - why any of the above should be believed
   // 21 naam the, teen-teen ek hi sawaal ke. Ab har group ek naam hai aur andar tabs hain.
-  ['Evidence', 'evidence', 'Proof & tools'],
-  ['Strategies', 'strategies', 'Proof & tools'],
-  ['Rule lab', 'rulelab', 'Proof & tools'],
-  ['Conditions', 'conditions', 'Proof & tools'],
-  ['Smart money', 'smc', 'Proof & tools'],
-  ['Backtester', 'backtest', 'Proof & tools'],
-  ['Delisted stocks', 'delisted', 'Proof & tools'],
-  ['Channel record', 'channel', 'Proof & tools'],
-  ['Results & membership', 'corporates', 'Proof & tools'],
-  ['Charts', 'charts?kind=stocks', 'Proof & tools'],
-  ['History', 'history', 'Proof & tools'],
+  ['Evidence', 'evidence', 'Research'],
+  ['Strategies', 'strategies', 'Research'],
+  ['Rule lab', 'rulelab', 'Research'],
+  ['Conditions', 'conditions', 'Research'],
+  ['Smart money', 'smc', 'Research'],
+  ['Backtester', 'backtest', 'Research'],
+  ['Delisted stocks', 'delisted', 'Research'],
+  ['Channel record', 'channel', 'Research'],
+  ['Results & membership', 'corporates', 'Research'],
+  ['Charts', 'charts?kind=stocks', 'Research'],
 
   // HELP - how to read all of it, and who to tell when it is wrong
   ['Learn', 'learn', 'Help'],
@@ -451,6 +448,9 @@ const SECTIONS = [
   ['Charges', 'charges', 'Help'],
   ['Corrections', 'corrections', 'Help'],
   ['Astrology', 'astro', 'Help'],
+  // Data health page pehle se bana hua tha (renderDataHealth) - bas menu mein naam nahi tha.
+  // Ab 127 files ka haal ek jagah dikhta hai: kaun fresh hai, kaun 40 din purana.
+  ['Data health', 'datahealth', 'Help'],
   ['About', 'about', 'Help'],
 ];
 
@@ -13838,6 +13838,119 @@ async function renderCompounder(main){
    Purane #/findings, #/graveyard jaise links tode nahi gaye: unke route abhi bhi kaam karte
    hain, bas menu mein naam nahi hai.
    ===================================================================================== */
+/* =====================================================================================
+   WOH 5 SECTIONS JINKA APNA RENDERER HI NAHI THA.
+
+   Rel. strength, Levels, Patterns, Gaps, History - inke route branch hi nahi the, isliye
+   renderGeneric() inka raw JSON ek table mein daal deta tha. File ke andar saaf-suthra data pada
+   tha (2,210 stocks ka relative strength, 966 patterns, 475 gaps, 2,465 sessions ka history) aur
+   site use sirf JSON dump ki tarah dikha rahi thi. Ab har ek ka apna card hai.
+   ===================================================================================== */
+async function renderRelStrength(main){
+  let d; try { d = await J('rs.json'); } catch (_) { d = null; }
+  if (!d || !(d.rows || []).length) return renderGeneric(main, ['rs.json'], null);
+  const rows = d.rows.slice().sort((a, b) => (b.rs3m || 0) - (a.rs3m || 0))
+    .map(r => ({symbol:r.symbol, name:r.name, r1m:r.r1m, r3m:r.r3m, r6m:r.r6m,
+                rs1m:r.rs1m, rs3m:r.rs3m, rs6m:r.rs6m, pct:r.pct}));
+  const beat = rows.filter(r => (r.rs3m || 0) > 0).length;
+  const hb = document.createElement('div');
+  hb.append(tiles([
+    ['Stocks measured', num(rows.length, 0), 'against ' + esc(d.benchmark || 'the index')],
+    ['Ahead of it, 3M', num(beat, 0), (beat / rows.length * 100).toFixed(0) + '% of the universe'],
+    ['Benchmark 3M', d.benchmark_returns && d.benchmark_returns.r3m != null
+      ? pct(d.benchmark_returns.r3m) : '\u2014', 'the bar they are measured against']
+  ]));
+  main.append(card('Relative strength', num(rows.length, 0) + ' stocks', hb,
+    'Har stock ka return uske benchmark se tulna: rs3m ka matlab hai stock ne benchmark se kitna '
+    + 'zyada (ya kam) diya. Sort 3-month se hai. Yeh past hai, aage ka anuman nahi.', 'rs.json', 30));
+  main.append(card('Return vs the index', '', makeTable(rows,
+    [{k:'symbol',label:'Symbol'},{k:'r1m',label:'1M',r:1,html:v=>pct(v)},
+     {k:'r3m',label:'3M',r:1,html:v=>pct(v)},{k:'r6m',label:'6M',r:1,html:v=>pct(v)},
+     {k:'rs3m',label:'vs index 3M',r:1,html:v=>pct(v)},{k:'pct',label:'Percentile',r:1,html:v=>num(v,0)}],
+    {limit:150, placeholder:'Search a symbol…'}),
+    'screener jaise: column par click karke sort karo, type karke filter karo.'));
+}
+
+async function renderPatternsPage(main){
+  let d; try { d = await J('patterns.json'); } catch (_) { d = null; }
+  if (!d || !(d.rows || []).length) return renderGeneric(main, ['patterns.json'], null);
+  const counts = d.counts || {};
+  const keys = Object.keys(counts);
+  if (keys.length){
+    const hb = document.createElement('div');
+    hb.append(tiles(keys.slice(0, 4).map(k =>
+      [k.replace(/_/g, ' '), num(counts[k], 0), 'stocks'])));
+    main.append(card('Patterns found', num(d.count || (d.rows || []).length, 0) + ' rows', hb,
+      'Har pattern ek geometric shakal hai jo price ne banayi. Yeh detection hai, prediction nahi - '
+      + 'ek pattern banne ka matlab yeh nahi ki woh kaam karega.', 'patterns.json', 30));
+  }
+  const cols = Array.isArray(d.columns) && d.columns.length
+    ? d.columns.slice(0, 6).map(c => ({k: (c.key || c), label: (c.label || c.key || c)}))
+    : Object.keys(d.rows[0]).slice(0, 6).map(k => ({k, label: k.replace(/_/g, ' ')}));
+  main.append(card('Every detection', '', makeTable(d.rows, cols,
+    {limit:120, placeholder:'Search symbol or pattern…'}), 'patterns.json'));
+  // Gaps ek hi page par - dono price-behaviour checks hain
+  await renderGapsPage(main, true);
+}
+
+async function renderGapsPage(main, asSection){
+  let d; try { d = await J('gaps.json'); } catch (_) { d = null; }
+  if (!d) return;
+  const up = d.up || d.samples && d.samples.up || [];
+  const dn = d.down || d.samples && d.samples.down || [];
+  const hb = document.createElement('div');
+  hb.append(tiles([
+    ['Gaps up', num(d.count ? (up.length || d.count) : 0, 0), 'detected'],
+    ['Fill rate, up', d.fill_rate_up == null ? '\u2014' : num(d.fill_rate_up, 1) + '%',
+     'kitne bhar gaye'],
+    ['Fill rate, down', d.fill_rate_down == null ? '\u2014' : num(d.fill_rate_down, 1) + '%',
+     'kitne bhar gaye']
+  ]));
+  if (!asSection){
+    main.append(card('Gaps', '', hb,
+      'Gap tab banta hai jab market pichhle close se door khulta hai. Fill rate batata hai kitni '
+      + 'baar price wapas us gap tak aaya - yeh base rate hai, guarantee nahi.', 'gaps.json', 30));
+  } else {
+    main.append(card('Gaps · kitne bhar aate hain', '', hb,
+      'Gap tab banta hai jab market pichhle close se door khulta hai. Fill rate batata hai kitni '
+      + 'baar price wapas us gap tak aaya - yeh base rate hai, guarantee nahi.', 'gaps.json', 30));
+  }
+  if (up.length) main.append(card('Gaps up', up.length + ' rows',
+    makeTable(up, Object.keys(up[0]).slice(0, 6).map(k => ({k, label:k.replace(/_/g,' ')})),
+      {limit:60}), ''));
+  if (dn.length) main.append(card('Gaps down', dn.length + ' rows',
+    makeTable(dn, Object.keys(dn[0]).slice(0, 6).map(k => ({k, label:k.replace(/_/g,' ')})),
+      {limit:60}), ''));
+}
+
+async function renderHistoryPage(main){
+  let d; try { d = await J('history.json'); } catch (_) { d = null; }
+  if (!d || !d.years) return renderGeneric(main, ['history.json'], null);
+  const yrs = Object.keys(d.years).sort();
+  const rows = yrs.map(y => ({year:y, ...d.years[y]}));
+  main.append(card('Market history', (d.first || '') + ' \u2192 ' + (d.last || ''),
+    makeTable(rows, [{k:'year',label:'Year'},{k:'n',label:'Sessions',r:1},
+      {k:'avg',label:'Avg day',r:1,html:v=>pct(v)},{k:'up_pct',label:'Up days',r:1,html:v=>num(v,0)+'%'},
+      {k:'best',label:'Best',r:1,html:v=>pct(v)},{k:'worst',label:'Worst',r:1,html:v=>pct(v)},
+      {k:'big',label:'Big moves',r:1,html:v=>num(v,0)}], {limit:40}),
+    'Har saal ka record: kitne session, average daily move, kitne din upar band hue, aur sabse bada '
+    + 'ek-din ka move. Yeh base rate hai - agle saal ka anuman nahi.', 'history.json', 30));
+  if (d.months){
+    const mk = Object.keys(d.months);
+    if (mk.length) main.append(card('By month', mk.length + ' months',
+      makeTable(mk.map(m => ({month:m, ...d.months[m]})),
+        [{k:'month',label:'Month'},{k:'avg',label:'Avg',r:1,html:v=>pct(v)},
+         {k:'up_pct',label:'Up',r:1,html:v=>num(v,0)+'%'}], {limit:40}), ''));
+  }
+}
+
+async function renderLevelsPage(main){
+  // Levels aur Level map ek hi sawaal ke do jawab the, aur menu mein ek doosre ke neeche do
+  // almost same naam. Ab ek page: pehle table, phir level map.
+  await renderGeneric(main, ['levels.json'], 'Pivot levels');
+  await renderLevelMap(main);
+}
+
 async function renderSub(host, id){
   // kuch renderer khud host par append karte hain, kuch card return karte hain - dono sambhalo
   const call = async fn => { const r = await fn(host); if (r && r.nodeType === 1) host.append(r); };
@@ -13858,6 +13971,11 @@ async function renderSub(host, id){
     case 'smcbacktest': await call(renderSmcBacktest); break;
     case 'backtest': await call(renderBacktest); break;
     case 'xsec': await call(renderXsec); break;
+    case 'rs': await call(renderRelStrength); break;
+    case 'patterns': await call(renderPatternsPage); break;
+    case 'gaps': await call(renderGapsPage); break;
+    case 'history': await call(renderHistoryPage); break;
+    case 'levels': await call(renderLevelsPage); break;
     default:
       host.innerHTML = '<p class="err">No renderer for ' + esc(id) + '.</p>';
   }
@@ -13996,6 +14114,13 @@ async function route(){
              {k:'r1y',label:'1Y',r:1,html:v=>pct(v)},
              {k:'r3y',label:'3Y',r:1,html:v=>pct(v)},{k:'r5y',label:'5Y',r:1,html:v=>pct(v)},
              {k:'r10y',label:'10Y',r:1,html:v=>pct(v)}], placeholder:'Search funds…'});
+      // ETFs aur fund data isi page par - teen page ek hi sawaal ke the ("kya hold karun").
+      await renderFunds(main, 'etf.json', 'ETFs',
+        {kind:'etf', cols:[{k:'symbol',label:'Symbol'},{k:'name',label:'Name'},{k:'underlying',label:'Tracks'},
+               {k:'close',label:'Close',r:1},{k:'chg_pct',label:'Change',r:1,html:v=>pct(v)},
+               {k:'rsi_14',label:'RSI',r:1},{k:'trend',label:'Trend'},
+               {k:'vol_x',label:'Vol x',r:1}], placeholder:'Search ETFs…'});
+      await renderFundData(main);
     }
     else if (id === 'etf') await renderFunds(main, 'etf.json', 'ETFs',
       {kind:'etf', cols:[{k:'symbol',label:'Symbol'},{k:'name',label:'Name'},{k:'underlying',label:'Tracks'},
@@ -14024,6 +14149,8 @@ async function route(){
     else if (id === 'strategylab') { main.append(await renderStrategyLab(main)); }
     else if (id === 'channel') { main.append(await renderChannelRecord(main)); }
     else if (id === 'charts') {
+      // Charts aur History dono "purana data dekho" hain - ek hi page par.
+      await renderHistoryPage(main);
       const _k = (location.hash.split('?')[1] || 'stocks').replace('kind=', '');
       main.append(await renderCharts(main, _k));
     }
@@ -14032,6 +14159,13 @@ async function route(){
       'Do tarah ke backtest: ek stock ka samay, ya poore market ke aar-paar.');
     else if (id === 'events') await renderEvents(main);
     else if (id === 'library') await renderGeneric(main, FILES, '');
+    // IN PANCH KA APNA RENDERER HAI, isliye MAP fallback se PEHLE check hote hain. Pehle ye
+    // seedha renderGeneric par girte the aur raw JSON ek table mein dikhta tha.
+    else if (id === 'rs') await renderRelStrength(main);
+    else if (id === 'levels') await renderLevelsPage(main);
+    else if (id === 'patterns') await renderPatternsPage(main);
+    else if (id === 'gaps') await renderGapsPage(main);
+    else if (id === 'history') await renderHistoryPage(main);
     else if (MAP[id]) await renderGeneric(main, MAP[id], null);
     else await renderGeneric(main, ['data.json'], id);
   } catch (e){

@@ -40,6 +40,7 @@ FILES = [
     "pf_risk.json",
     "delivery_scan.json",
     "stock_fo.json",
+    "volatility.json",
 ]
 
 

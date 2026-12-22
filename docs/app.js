@@ -51,7 +51,7 @@ async function fetchJson(p, url){
 const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily.json",
   "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json",
   "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
-  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json"]);
+  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json"]);
 
 async function fetchGz(path){
   try {
@@ -8312,6 +8312,65 @@ async function transcriptAnswer(q){
    doosre mein chamatkar. z20 batata hai aaj ka delivery apne hi 20-session average se kitne
    standard deviation door hai - sabko ek hi paimane par laata hai.
    ===================================================================================== */
+
+/* =====================================================================================
+   HISTORICAL VOLATILITY - exact, OHLC se.
+
+   IV nahi. IV ke liye strike-level premium chahiye (har strike, har expiry, har din), wo data
+   repo mein nahi hai. Aur uske baad bhi IV approximate hoti hai - settlement price, risk-free
+   rate, dividend chahiye. HV ke liye sirf OHLC chahiye, aur woh seedha hisaab hai.
+   ===================================================================================== */
+async function volCard(main){
+  let d = null;
+  try { d = await J('volatility.json'); } catch (_) { d = null; }
+  if (!d || !d.rows) return;
+  const st = d.states || {};
+  const wild = d.rows.filter(r => r.state === 'wild').slice(0, 40);
+  const calm = d.rows.filter(r => r.state === 'calm').slice(-40).reverse();
+
+  const hb = document.createElement('div');
+  hb.append(tiles([
+    ['Stocks', num(d.count, 0), 'HV measured'],
+    ['Wild', String(st.wild || 0), 'apne 90th percentile se upar'],
+    ['Calm', String(st.calm || 0), 'apne 10th percentile se neeche'],
+    ['Normal', String(st.normal || 0), 'cone ke andar'],
+  ]));
+  main.append(card('Historical volatility', d.count + ' stocks', hb,
+    'HV = daily log returns ka standard deviation, annualised. hv20 pichhle 20 session ka. '
+    + 'Percentile batata hai aaj ki volatility us stock ki apni history mein kahan hai. '
+    + 'Yeh EXACT hisaab hai, approximate IV nahi - kyunki IV ke liye strike-level premium chahiye '
+    + 'jo data mein nahi hai. Volatility zyada hone ka matlab sirf yeh hai ki price zyada hilti '
+    + 'hai - kis taraf, yeh nahi kehta.'));
+
+  const cols = [
+    {k:'symbol', label:'Symbol'},
+    {k:'close', label:'Close', r:1, html:v => num(v)},
+    {k:'hv20', label:'HV 20d', r:1, html:v => num(v, 1) + '%'},
+    {k:'hv60', label:'HV 60d', r:1, html:v => v == null ? '—' : num(v, 1) + '%'},
+    {k:'hv252', label:'HV 1y', r:1, html:v => v == null ? '—' : num(v, 1) + '%'},
+    {k:'pct', label:'Percentile', r:1, html:v => '<b style="color:' +
+      (v > 80 ? 'var(--down)' : v < 20 ? 'var(--up)' : 'var(--dim)') + '">' + num(v, 0) + '</b>'},
+    {k:'lo', label:'Cone low', r:1, html:v => num(v, 1) + '%'},
+    {k:'hi', label:'Cone high', r:1, html:v => num(v, 1) + '%'},
+  ];
+
+  if (wild.length) main.append(card('Sabse zyada hilne wale', wild.length + ' stocks',
+    makeTable(wild.map(r => ({symbol:r.symbol, close:r.close, hv20:r.hv20, hv60:r.hv60,
+      hv252:r.hv252, pct:r.pct, lo:r.lo, hi:r.hi})), cols, {limit:60, placeholder:'Search…'}),
+    'Ye woh stocks hain jinki volatility apni hi history ke 90th percentile se upar hai. '
+    + 'Iska matlab yeh nahi ki wo girenge - sirf yeh ki wo zyada hilti hain.'));
+
+  if (calm.length) main.append(card('Sabse shaant', calm.length + ' stocks',
+    makeTable(calm.map(r => ({symbol:r.symbol, close:r.close, hv20:r.hv20, hv60:r.hv60,
+      hv252:r.hv252, pct:r.pct, lo:r.lo, hi:r.hi})), cols, {limit:60, placeholder:'Search…'}),
+    'Apni history ke 10th percentile se neeche - jo stocks aaj shaant hain.'));
+
+  main.append(card('Volatility, saare stocks', '', makeTable(d.rows.map(r => ({symbol:r.symbol, close:r.close,
+      hv20:r.hv20, hv60:r.hv60, hv252:r.hv252, pct:r.pct, lo:r.lo, hi:r.hi, state:r.state})),
+    cols.concat([{k:'state', label:'State'}]), {limit:150, placeholder:'Search a stock…'}),
+    'volatility.json', 40));
+}
+
 async function deliveryScanCard(main){
   let d = null;
   try { d = await J('delivery_scan.json'); } catch (_) { d = null; }
@@ -8358,6 +8417,7 @@ async function deliveryScanCard(main){
 }
 
 async function renderStocks(main){
+  await volCard(main);
   await deliveryScanCard(main);
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);

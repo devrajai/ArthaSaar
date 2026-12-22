@@ -14146,6 +14146,85 @@ async function renderFoHistory(main){
       ], {limit:150, placeholder:'Search a stock…'}), ''));
   }
 
+
+  // ---- 6. OI walls: kahan se kahan shift ----
+  if (d.oiwalls && d.oiwalls.rows.length){
+    const w = d.oiwalls;
+    const med = w.rows.map(r => r.ce_shift_median_pct).filter(v => v != null);
+    // ASLI MEDIAN, index nahi. 4 values par [len/2] uthana upar wali value deta hai - 3.33, 4.60,
+    // 5.30, 6.00 par wo 5.30 chhapta tha jabki median 4.95 hai.
+    const ms = med.slice().sort((a,b)=>a-b);
+    const medAll = ms.length ? (ms.length % 2 ? ms[(ms.length-1)/2] : (ms[ms.length/2-1] + ms[ms.length/2]) / 2) : null;
+    const same = w.rows.map(r => r.ce_wall_same_pct).filter(v => v != null);
+    const hb = document.createElement('div');
+    hb.append(tiles([
+      ['Indices', String(w.count), 'nearest expiry, 8 saal'],
+      ['Wall shift', medAll == null ? '—' : num(medAll, 1) + '%', 'median, ek expiry ke andar'],
+      ['Same strike', same.length ? num(Math.min.apply(null, same), 0) + '-' + num(Math.max.apply(null, same), 0) + '%' : '—',
+       'kitni baar wall wahin raha'],
+      ['Sessions', num(w.days, 0), 'total, saare indices'],
+    ]));
+    main.append(card('OI walls - kahan se kahan shift hote hain', w.count + ' indices', hb,
+      'CE wall wo strike hai jahan call OI sabse zyada hai, PE wall wahi put ke liye - har session, '
+      + 'nearest expiry. Wall ek expiry ke andar median ' + (medAll == null ? '—' : num(medAll, 1))
+      + '% hilti hai aur sirf ' + (same.length ? num(Math.min.apply(null, same), 0) : '—') + '-'
+      + (same.length ? num(Math.max.apply(null, same), 0) : '—') + '% baar apni jagah par rehti hai. '
+      + 'Yaani "wall" koi fix level nahi hai - wo price ke saath chalta hai. Yeh position ka record '
+      + 'hai, price ka forecast nahi.'));
+
+    main.append(card('Har index ka wall', '', makeTable(w.rows.map(r => ({
+        index:r.index, ce:r.ce_wall, ceoi:r.ce_oi, cesh:r.ce_shift_median_pct,
+        pe:r.pe_wall, peoi:r.pe_oi, pesh:r.pe_shift_median_pct,
+        same:r.ce_wall_same_pct, exp:r.expiries, date:r.date,
+      })), [
+        {k:'index', label:'Index'},
+        {k:'ce', label:'CE wall', r:1, html:v => num(v, 0)},
+        {k:'cesh', label:'CE shift', r:1, html:v => v == null ? '—' : num(v, 2) + '%'},
+        {k:'pe', label:'PE wall', r:1, html:v => num(v, 0)},
+        {k:'pesh', label:'PE shift', r:1, html:v => v == null ? '—' : num(v, 2) + '%'},
+        {k:'same', label:'Same %', r:1, html:v => v == null ? '—' : num(v, 0) + '%'},
+        {k:'exp', label:'Expiries', r:1, html:v => num(v, 0)},
+      ], {limit:10, noSearch:true}), ''));
+
+    // aaj ka ladder - select se index badlo
+    const box = document.createElement('div');
+    const bar = document.createElement('div');
+    bar.className = 'oc-bar';
+    const sel = document.createElement('select');
+    sel.className = 'oc-sel';
+    sel.innerHTML = w.rows.map((r, i) =>
+      '<option value="' + i + '"' + (i === 0 ? ' selected' : '') + '>' + esc(r.index) + ' · '
+      + esc(r.expiry) + '</option>').join('');
+    const head = document.createElement('span');
+    head.className = 'oc-head';
+    bar.append(sel, head);
+    box.append(bar);
+    const tblBox = document.createElement('div');
+    tblBox.className = 'tbl';
+    box.append(tblBox);
+    function paintLadder(){
+      const r = w.rows[Number(sel.value)] || w.rows[0];
+      head.innerHTML = 'Total OI <b>' + num(r.total_oi, 0) + '</b> · CE wall <b>'
+        + num(r.ce_wall, 0) + '</b> · PE wall <b>' + num(r.pe_wall, 0) + '</b>';
+      const maxOi = Math.max.apply(null, r.ladder.map(x => Math.max(x[1], x[2])));
+      let html = '<table class="oc-tbl"><thead><tr><th>Call OI</th><th>Strike</th><th>Put OI</th></tr></thead><tbody>';
+      r.ladder.forEach(x => {
+        const ceW = x[1] === Math.max.apply(null, r.ladder.map(y => y[1]));
+        const peW = x[2] === Math.max.apply(null, r.ladder.map(y => y[2]));
+        html += '<tr><td class="' + (ceW ? 'oc-wall' : '') + '">' + num(x[1], 0) + '</td>'
+          + '<td class="oc-k">' + num(x[0], 0) + '</td>'
+          + '<td class="' + (peW ? 'oc-wall' : '') + '">' + num(x[2], 0) + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      tblBox.innerHTML = html;
+    }
+    sel.addEventListener('change', paintLadder);
+    paintLadder();
+    main.append(card('Aaj ka ladder', 'top 10 strikes', box,
+      'Nearest expiry ke top 10 strikes, open interest ke hisaab se. Bold figure us taraf ka sabse '
+      + 'bada wall hai.'));
+  }
+
   // ---- 4. Ban aftermath ----
   if (d.ban && d.ban.fwd5){
     const f5 = d.ban.fwd5, f20 = d.ban.fwd20 || {};

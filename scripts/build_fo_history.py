@@ -346,6 +346,98 @@ def build_delivery(oi_rows):
     }
 
 
+# ---------------------------------------------------------------- OI walls (8 saal)
+
+def build_oi_walls():
+    """OI walls: har index ka top-10 strike, aur wall ek expiry se doosri tak kahan shift hota hai.
+
+    DATA. data/fo/oi_walls_history.json.gz - 6,604 rows (1,965 session x 4 indices), har row:
+    [date, index, expiry, total_oi, [[strike, ce_oi, pe_oi], ...top 10]].
+
+    SAWAAL. "Expiry week mein OI kis strike se kis strike par shift hota hai" - yeh koi free site
+    nahi dikhati, kyunki wo sirf aaj ka ladder dikhati hain, 8 saal ka nahi.
+
+    YEH KYA NAHI KEHTA. Wall shift ka matlab yeh nahi ki price wahan jayega. Yeh batata hai ki
+    option sellers ne apna position kahan rakha aur kahan badla. Direction price se aata hai.
+    """
+    p = Path("data/fo/oi_walls_history.json.gz")
+    if not p.exists():
+        return None
+    try:
+        with gzip.open(p, "rt", encoding="utf-8") as f:
+            d = json.load(f)
+    except Exception as e:  # noqa: BLE001
+        print("  oi_walls padhi nahi gayi:", e)
+        return None
+    rows = d.get("rows") or []
+    if not rows:
+        return None
+
+    by = {}
+    for r in rows:
+        try:
+            date, idx, expiry, tot, strikes = r[0], r[1], r[2], r[3], r[4]
+        except (IndexError, TypeError):
+            continue
+        if not strikes:
+            continue
+        ce_wall = max(strikes, key=lambda x: x[1] or 0)
+        pe_wall = max(strikes, key=lambda x: x[2] or 0)
+        by.setdefault(idx, []).append({
+            "date": date, "expiry": expiry, "total_oi": tot,
+            "ce_wall": float(ce_wall[0]), "pe_wall": float(pe_wall[0]),
+            "ce_oi": int(ce_wall[1] or 0), "pe_oi": int(pe_wall[2] or 0),
+            "ladder": [[float(a), int(b or 0), int(c or 0)] for a, b, c in strikes],
+        })
+
+    out = []
+    for idx, rs in by.items():
+        rs.sort(key=lambda x: x["date"])
+        # MIGRATION PER EXPIRY. Ek expiry ke andar, pehle session se aakhri session tak
+        # CE wall aur PE wall kitna hila - strike ke percent mein.
+        exps = {}
+        for r in rs:
+            exps.setdefault(r["expiry"], []).append(r)
+        shifts_ce, shifts_pe, same_ce = [], [], 0
+        for e, sess in exps.items():
+            if len(sess) < 3:
+                continue
+            a, b = sess[0], sess[-1]
+            if a["ce_wall"]:
+                shifts_ce.append(abs(b["ce_wall"] - a["ce_wall"]) / a["ce_wall"] * 100)
+                if b["ce_wall"] == a["ce_wall"]:
+                    same_ce += 1
+            if a["pe_wall"]:
+                shifts_pe.append(abs(b["pe_wall"] - a["pe_wall"]) / a["pe_wall"] * 100)
+        n_exp = len([1 for e, sess in exps.items() if len(sess) >= 3])
+        last = rs[-1]
+        out.append({
+            "index": idx,
+            "date": last["date"],
+            "expiry": last["expiry"],
+            "total_oi": last["total_oi"],
+            "ce_wall": last["ce_wall"], "ce_oi": last["ce_oi"],
+            "pe_wall": last["pe_wall"], "pe_oi": last["pe_oi"],
+            "ladder": sorted(last["ladder"], key=lambda x: -x[0])[:10],
+            "expiries": n_exp,
+            "ce_shift_median_pct": round(statistics.median(shifts_ce), 2) if shifts_ce else None,
+            "pe_shift_median_pct": round(statistics.median(shifts_pe), 2) if shifts_pe else None,
+            "ce_wall_same_pct": round(same_ce / n_exp * 100, 1) if n_exp else None,
+            "ce_series": thin([r["ce_wall"] for r in rs]),
+            "pe_series": thin([r["pe_wall"] for r in rs]),
+        })
+    out.sort(key=lambda x: x["index"])
+    return {
+        "rows": out, "count": len(out), "days": d.get("days"),
+        "from": min(r["date"] for rs in by.values() for r in rs),
+        "to": max(r["date"] for rs in by.values() for r in rs),
+        "note": ("Top ten strikes by open interest, nearest expiry, per index per session - 8 saal. "
+                 "CE wall wo strike hai jahan call OI sabse zyada hai, PE wall wahi put ke liye. "
+                 "ce_shift_median_pct batata hai ki ek expiry ke andar wall apni jagah se kitne "
+                 "percent hila. Yeh position ka record hai, price ka forecast nahi."),
+    }
+
+
 # ---------------------------------------------------------------- ban aftermath
 
 def build_ban(d):
@@ -421,6 +513,7 @@ def main() -> int:
         "oi": payload_oi,
         "ban": build_ban(ban),
         "delivery": build_delivery((payload_oi or {}).get("rows") or []),
+        "oiwalls": build_oi_walls(),
     }
     DOCS.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

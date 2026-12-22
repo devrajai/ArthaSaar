@@ -385,7 +385,6 @@ const SECTIONS = [
   ['Channel claims', 'chclaims', 'Today'],
   ['Market', 'market', 'Today'],
   ['Screener', 'stocks', 'Today'],
-  ['Compounder screen', 'compounder', 'Today'],
   ['F&O', 'fno', 'Today'],
   ['IPOs', 'ipo', 'Today'],
   ['Repo rate', 'repo', 'Today'],
@@ -404,7 +403,6 @@ const SECTIONS = [
   ['Patterns', 'patterns', 'Derivatives'],
   ['Gaps', 'gaps', 'Derivatives'],
   ['Seasonality', 'seasonality', 'Derivatives'],
-  ['F&O lab', 'folab', 'Derivatives'],
 
   // WHERE MONEY COMES FROM AND GOES
   ['Economy', 'economy', 'Money flow'],
@@ -13731,6 +13729,10 @@ async function route(){
     else if (id === 'stocks') {
       const _hs = await hourlySummaryCard(); if (_hs) main.append(_hs);
       await renderStocks(main);
+      // The compounder screen was its own drawer entry showing a slice of the same universe the
+      // screener already lists. Two names in the menu for one job is a menu that has to be
+      // learned; it renders here now, under the screener it belongs to.
+      await renderCompounder(main);
     }
     else if (id === 'compare') await renderCompare(main);
     else if (id === 'portfolio') await renderPortfolio(main);
@@ -13774,7 +13776,7 @@ async function route(){
     }
     else if (id === 'fno') await renderFno(main);
     else if (id === 'levelmap') await renderLevelMap(main);
-    else if (id === 'compounder') await renderCompounder(main);
+    else if (id === 'compounder') { location.replace('#/stocks'); return; }
     else if (id === 'folab') await renderFoLab(main);
     else if (id === 'deals') { await renderMoneyFlow(main); await renderBasis(main); await renderDeals(main); }
     else if (id === 'forecast') await renderForecast(main);
@@ -13883,8 +13885,6 @@ function buildDrawer(){
       // ONE PAGE IS NOT AN APP ROUTE. fo-lab.html carries the five F&O panels in one file, so it
       // is a plain link rather than a #/ route - and it belongs inside the group it describes,
       // not above the groups where the two standalone pages used to sit.
-      + (g === 'Derivatives'
-          ? '<a href="fo-lab.html" class="dg-ext">F&amp;O lab · all five panels</a>' : '')
       + '</details>';
   }).join('');
 

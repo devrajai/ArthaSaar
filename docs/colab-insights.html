@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#22252a">
+<title>ArthaSaar — 8Y F&amp;O Truth Lab, Real CPI &amp; Shorts Vault</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#22252a;--card:#2b2f36;--card2:#353a42;
+  --line:rgba(255,255,255,.09);--ink:#eef1f6;--dim:#aab1bc;--dimmer:#7f8794;
+  --accent:#6ea8fe;--accent-bg:rgba(110,168,254,.16);
+  --up:#4fc98a;--up-bg:rgba(79,201,138,.16);
+  --down:#ea6b62;--down-bg:rgba(234,107,98,.16);
+  --warn:#f5b942;--warn-bg:rgba(245,185,66,.16);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.5}
+a{color:var(--accent);text-decoration:none}
+button,input{font-family:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:rgba(34,37,42,.97);border-bottom:1px solid var(--line)}
+.top-in{max-width:980px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{font-size:12.5px;color:var(--dim);padding:6px 10px;border:1px solid var(--line);border-radius:999px}
+.top h1{margin:0;font-size:16px;font-weight:700}
+.badge{margin-left:auto;font:600 10px/1 var(--mono);text-transform:uppercase;color:var(--up);border:1px solid rgba(79,201,138,.35);border-radius:999px;padding:5px 8px}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 48px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--card2);border:1px solid var(--line);color:var(--dim);padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#08243d;border-color:var(--accent)}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}
+.ch{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ch h2{margin:0;font-size:16px;font-weight:700}
+.tag{margin-left:auto;font:500 10px/1 var(--mono);text-transform:uppercase;color:var(--dimmer);border:1px solid var(--line);border-radius:999px;padding:4px 7px}
+.sub{color:var(--dim);font-size:12.5px;margin:0 0 11px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:10px 0 12px}
+.kpi{background:var(--card2);border-radius:10px;padding:10px 11px}
+.kpi span{display:block;font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
+.kpi b{display:block;font-size:18px;margin-top:5px;font-variant-numeric:tabular-nums}
+.kpi i{display:block;font-style:normal;font:400 10.5px/1.3 var(--mono);color:var(--dimmer);margin-top:3px}
+.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}
+.chartbox{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+svg{display:block;width:100%;height:auto}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
+.note{font:400 11px/1.55 var(--mono);color:var(--dim);margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line)}
+.pill{display:inline-block;padding:2px 7px;border-radius:999px;font:600 10px/1.2 var(--mono);background:var(--accent-bg);color:var(--accent)}
+.item{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.item b{font-size:13.5px}
+.item p{margin:4px 0 0;font-size:12.5px;color:var(--dim)}
+.q{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="index.html">← ArthaSaar</a>
+    <h1>8-Year F&amp;O Truth Lab, Real CPI &amp; Shorts Vault</h1>
+    <span class="badge">89M Contracts · Free</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs">
+    <button class="on" data-tab="ins">Put Insurance Pricer</button>
+    <button data-tab="worth">Worthless Expiry &amp; OI</button>
+    <button data-tab="cpi">Real Repo − CPI</button>
+    <button data-tab="shorts">Multibagger Shorts (61)</button>
+  </nav>
+
+  <!-- TAB 1: PORTFOLIO INSURANCE COST PRICER -->
+  <section class="pane on" id="pane-ins">
+    <div class="card">
+      <div class="ch"><h2>NIFTY −10% OTM Put Protection: Real 2019–2026 Cost &amp; Payoff</h2><span class="tag">94 Expiries</span></div>
+      <p class="sub">Buying a −10% out-of-the-money NIFTY monthly Put every cycle sounds cheap — here is what actually happened across 94 real expiries from your 89M-row Parquet.</p>
+      <div class="kpis" id="piKpis">Loading…</div>
+      <div class="chartbox" id="piChart"></div>
+      <div class="tw" style="margin-top:12px" id="piPayouts"></div>
+      <p class="note" id="piNote"></p>
+    </div>
+  </section>
+
+  <!-- TAB 2: WORTHLESS EXPIRY + BAN + OI GROWTH -->
+  <section class="pane" id="pane-worth">
+    <div class="card">
+      <div class="ch"><h2>Options Expiring Worthless (&le; ₹0.15) — 2019 to 2026</h2><span class="tag">fo_worthless_expiry.json</span></div>
+      <div class="chartbox" id="weChart">Loading…</div>
+      <div class="tw" style="margin-top:12px" id="weTbl"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>F&amp;O Ban Study (2,394 Banned Stock-Days)</h2><span class="tag">fo_ban_study.json</span></div>
+      <div class="kpis" id="banBox"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Monthly Index Option OI Growth (NIFTY vs BANKNIFTY)</h2><span class="tag">fo_index_oi_monthly.json</span></div>
+      <div class="chartbox" id="oiChart"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: REAL REPO RATE (REPO - CPI) -->
+  <section class="pane" id="pane-cpi">
+    <div class="card">
+      <div class="ch"><h2>Real Repo Rate (RBI Repo − India CPI YoY)</h2><span class="tag">FRED 807 Months</span></div>
+      <div class="kpis" id="cpiKpis">Loading…</div>
+      <div class="chartbox" id="cpiChart"></div>
+      <p class="note" id="cpiNote"></p>
+    </div>
+  </section>
+
+  <!-- TAB 4: @kaustubhinvests SHORTS VAULT -->
+  <section class="pane" id="pane-shorts">
+    <div class="card">
+      <div class="ch"><h2>@kaustubhinvests Business-Story Shorts Vault</h2><span class="tag" id="kvTag">61 Transcripts</span></div>
+      <input class="q" id="kvQ" placeholder="Search company, sector or Day # (e.g. Tinna, rubber, Day 69)…">
+      <div id="kvList">Loading…</div>
+      <p class="note">Auto-indexed from YouTube Shorts transcripts fetched via Colab. Educational business-case archive only — NOT stock recommendations.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt = (v, d=2) => (v == null || !isFinite(v)) ? '—' : Number(v).toFixed(d);
+  const sgn = (v, d=2) => (v == null || !isFinite(v)) ? '—' : ((v > 0 ? '+' : '') + Number(v).toFixed(d));
+  const ddmmyy = s => { const m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (m[3]+'/'+m[2]+'/'+m[1].slice(2)) : String(s||''); };
+  const med = arr => { const a = arr.slice().sort((x,y)=>x-y); const m = Math.floor(a.length/2); return a.length ? (a.length%2?a[m]:(a[m-1]+a[m])/2) : null; };
+  async function load(f){ const r = await fetch(f, {cache:'no-cache'}); if (!r.ok) throw new Error(f+' HTTP '+r.status); return r.json(); }
+
+  const loaded = {ins:true};
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.pane').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    const t = b.dataset.tab;
+    document.getElementById('pane-'+t).classList.add('on');
+    if (!loaded[t]) {
+      loaded[t] = true;
+      if (t==='worth') initWorth();
+      if (t==='cpi') initCpi();
+      if (t==='shorts') initShorts();
+    }
+  }));
+
+  async function initIns(){
+    try {
+      const d = await load('fo_portfolio_insurance.json');
+      const ser = d.series || [];
+      const costs = ser.map(x => x.cost_pct);
+      const medMo = med(costs);
+      const clean = ser.filter(x => x.cost_pct <= 2.0);
+      const cleanAnnCost = clean.reduce((a,x)=>a+x.cost_pct,0) / Math.max(0.5, clean.length/12);
+      const cleanAnnPay = clean.reduce((a,x)=>a+x.payoff_pct,0) / Math.max(0.5, clean.length/12);
+      const payouts = ser.filter(x => x.payoff_pct > 0);
+      document.getElementById('piKpis').innerHTML =
+        '<div class="kpi"><span>Months Paid Out</span><b class="warn">'+d.payout_months+' / '+d.months+'</b><i>91 months expired ₹0</i></div>' +
+        '<div class="kpi"><span>Median Cost / Mo</span><b>'+fmt(medMo,3)+'%</b><i>~'+fmt(medMo*12,2)+'%/yr typical</i></div>' +
+        '<div class="kpi"><span>Clean Ann. Cost (≤2% prints)</span><b class="down">'+fmt(cleanAnnCost,2)+'%/yr</b><i>vs raw mean '+fmt(d.avg_annual_cost_pct,2)+'%/yr</i></div>' +
+        '<div class="kpi"><span>Clean Ann. Payoff / Net</span><b class="'+((cleanAnnPay-cleanAnnCost)>=0?'up':'down')+'">'+sgn(cleanAnnPay-cleanAnnCost,2)+'%/yr</b><i>payoff '+fmt(cleanAnnPay,2)+'%/yr</i></div>';
+
+      const W=760,H=190,PL=44,PR=12,PT=14,PB=26;
+      const maxP = Math.max(1, ...ser.map(x => Math.max(x.cost_pct, x.payoff_pct)));
+      const bw = Math.max(2, (W-PL-PR)/Math.max(1,ser.length));
+      let bars = '';
+      ser.forEach((x, i) => {
+        const px = PL + i*bw;
+        const ch = (x.cost_pct/maxP)*(H-PT-PB), ph = (x.payoff_pct/maxP)*(H-PT-PB);
+        bars += '<rect x="'+px.toFixed(1)+'" y="'+(H-PB-ch).toFixed(1)+'" width="'+Math.max(1.5,bw-1).toFixed(1)+'" height="'+ch.toFixed(1)+'" fill="rgba(234,107,98,.72)"><title>'+ddmmyy(x.expiry)+' cost '+fmt(x.cost_pct,3)+'%</title></rect>';
+        if (x.payoff_pct > 0) bars += '<rect x="'+px.toFixed(1)+'" y="'+(H-PB-ph).toFixed(1)+'" width="'+Math.max(2.5,bw-0.5).toFixed(1)+'" height="'+ph.toFixed(1)+'" fill="#4fc98a"><title>'+ddmmyy(x.expiry)+' payoff +'+fmt(x.payoff_pct,2)+'%</title></rect>';
+      });
+      document.getElementById('piChart').innerHTML =
+        '<div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:5px">Red = monthly Put cost (% of spot) · Green = payout (% of spot)</div>' +
+        '<svg viewBox="0 0 '+W+' '+H+'">'+bars+'<text x="'+PL+'" y="'+(H-6)+'" fill="#7f8794" font-size="9.5" font-family="ui-monospace,monospace">'+ddmmyy(ser[0].expiry)+'</text><text x="'+(W-PR)+'" y="'+(H-6)+'" fill="#7f8794" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">'+ddmmyy(ser[ser.length-1].expiry)+'</text><text x="'+(PL-5)+'" y="'+(PT+8)+'" fill="#7f8794" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">'+fmt(maxP,1)+'%</text></svg>';
+
+      document.getElementById('piPayouts').innerHTML = '<table><thead><tr><th>Expiry</th><th>Entry</th><th>Spot In → Out</th><th>Strike PE</th><th>Prem ₹</th><th>Cost %</th><th>Payoff %</th></tr></thead><tbody>' +
+        payouts.map(r => '<tr><td><b>'+ddmmyy(r.expiry)+'</b></td><td>'+ddmmyy(r.entry)+'</td><td>₹'+Math.round(r.spot_in)+' → ₹'+Math.round(r.spot_out)+'</td><td>'+Math.round(r.strike)+' PE</td><td>₹'+fmt(r.prem,2)+'</td><td class="down">'+fmt(r.cost_pct,3)+'%</td><td class="up"><b>+'+fmt(r.payoff_pct,2)+'%</b></td></tr>').join('') +
+        '</tbody></table>';
+      document.getElementById('piNote').textContent = (d.caveat||'') + ' Data quality audit: '+(ser.length-clean.length)+' illiquid bhavcopy prints exceeded 2%/mo (max '+fmt(Math.max(...costs),2)+'%), inflating the raw mean vs median '+fmt(medMo,3)+'%/mo. Both are shown honestly.';
+    } catch (e) { document.getElementById('piKpis').textContent = e.message; }
+  }
+
+  async function initWorth(){
+    try {
+      const we = await load('fo_worthless_expiry.json');
+      const yrs = [...new Set((we.rows||[]).map(r=>r.year))].sort();
+      const map = {}; (we.rows||[]).forEach(r => map[r.year+'_'+r.opt_type] = r);
+      const W=740,H=195,PL=44,PR=12,PT=16,PB=28,bw=(W-PL-PR)/Math.max(1,yrs.length);
+      let g = '';
+      yrs.forEach((y,i) => {
+        const ce = (map[y+'_CE']||{}).worthless_oi_pct||0, pe = (map[y+'_PE']||{}).worthless_oi_pct||0;
+        const x = PL + i*bw + 6, w = Math.max(6, (bw-16)/2);
+        const hC = ce/100*(H-PT-PB), hP = pe/100*(H-PT-PB);
+        g += '<rect x="'+x.toFixed(1)+'" y="'+(H-PB-hC).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hC.toFixed(1)+'" rx="2" fill="#6ea8fe"/>';
+        g += '<rect x="'+(x+w+3).toFixed(1)+'" y="'+(H-PB-hP).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hP.toFixed(1)+'" rx="2" fill="#f5b942"/>';
+        g += '<text x="'+(x+w).toFixed(1)+'" y="'+(H-8)+'" fill="#7f8794" font-size="10" text-anchor="middle" font-family="ui-monospace,monospace">'+y+'</text>';
+      });
+      document.getElementById('weChart').innerHTML = '<div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:5px">Blue = Call (CE) OI expired ≤₹0.15 · Gold = Put (PE) OI expired ≤₹0.15</div><svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>';
+      document.getElementById('weTbl').innerHTML = '<table><thead><tr><th>Year</th><th>CE Worthless OI%</th><th>CE Contracts</th><th>PE Worthless OI%</th><th>PE Contracts</th></tr></thead><tbody>' +
+        yrs.map(y => { const c=map[y+'_CE']||{}, p=map[y+'_PE']||{}; return '<tr><td><b>'+y+'</b></td><td>'+fmt(c.worthless_oi_pct,1)+'%</td><td>'+(c.contracts||0).toLocaleString('en-IN')+'</td><td>'+fmt(p.worthless_oi_pct,1)+'%</td><td>'+(p.contracts||0).toLocaleString('en-IN')+'</td></tr>'; }).join('') + '</tbody></table>';
+    } catch (_) {}
+    try {
+      const b = await load('fo_ban_study.json');
+      document.getElementById('banBox').innerHTML =
+        '<div class="kpi"><span>Banned Stock-Days</span><b>'+(b.events||0).toLocaleString('en-IN')+'</b><i>overlapping windows</i></div>' +
+        '<div class="kpi"><span>Mean +5d Return</span><b class="up">'+sgn(b.mean_f5_pct,2)+'%</b></div>' +
+        '<div class="kpi"><span>Mean +20d Return</span><b class="up">'+sgn(b.mean_f20_pct,2)+'%</b><i>'+fmt(b.up_f20_pct,1)+'% positive</i></div>';
+    } catch (_) {}
+    try {
+      const oi = await load('fo_index_oi_monthly.json');
+      const nif = (oi.rows||[]).filter(r=>r.symbol==='NIFTY');
+      const bnf = (oi.rows||[]).filter(r=>r.symbol==='BANKNIFTY');
+      const W=740,H=185,PL=52,PR=12,PT=14,PB=26;
+      const maxY = Math.max(1, ...nif.map(r=>r.sum_oi), ...bnf.map(r=>r.sum_oi));
+      const sx = (i,n) => PL + (i/Math.max(1,n-1))*(W-PL-PR);
+      const sy = v => PT + (1 - v/maxY)*(H-PT-PB);
+      const pN = nif.map((r,i)=>(i?'L':'M')+sx(i,nif.length).toFixed(1)+','+sy(r.sum_oi).toFixed(1)).join('');
+      const pB = bnf.map((r,i)=>(i?'L':'M')+sx(i,bnf.length).toFixed(1)+','+sy(r.sum_oi).toFixed(1)).join('');
+      document.getElementById('oiChart').innerHTML = '<div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:5px">Blue = NIFTY monthly summed OI · Gold = BANKNIFTY</div><svg viewBox="0 0 '+W+' '+H+'"><path d="'+pN+'" fill="none" stroke="#6ea8fe" stroke-width="2.1"/><path d="'+pB+'" fill="none" stroke="#f5b942" stroke-width="1.8"/><text x="'+PL+'" y="'+(H-6)+'" fill="#7f8794" font-size="9.5" font-family="ui-monospace,monospace">'+(nif[0]?nif[0].ym:'')+'</text><text x="'+(W-PR)+'" y="'+(H-6)+'" fill="#7f8794" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">'+(nif[nif.length-1]?nif[nif.length-1].ym:'')+'</text><text x="'+(PL-5)+'" y="'+(PT+8)+'" fill="#7f8794" font-size="9" text-anchor="end" font-family="ui-monospace,monospace">'+(maxY/1e9).toFixed(1)+'B</text></svg>';
+    } catch (_) {}
+  }
+
+  async function initCpi(){
+    try {
+      const m = await load('macro_real.json');
+      const ser = m.cpi_series || [];
+      document.getElementById('cpiKpis').innerHTML =
+        '<div class="kpi"><span>RBI Repo Rate</span><b>'+fmt(m.current_repo_pct,2)+'%</b></div>' +
+        '<div class="kpi"><span>Latest India CPI YoY</span><b>'+fmt(m.latest_cpi_yoy_pct,2)+'%</b><i>'+(ser.length?ser[ser.length-1].m:'')+' (FRED)</i></div>' +
+        '<div class="kpi"><span>Real Repo Rate</span><b class="'+((m.real_repo_pct||0)>=0?'up':'down')+'">'+sgn(m.real_repo_pct,2)+'%</b><i>Repo − CPI YoY</i></div>' +
+        '<div class="kpi"><span>10Y G-Sec − Repo</span><b>'+sgn(m.term_spread_10y_minus_repo_pp,2)+' pp</b><i>10Y '+fmt(m.latest_10y_gsec_pct,2)+'%</i></div>';
+      if (ser.length > 2) {
+        const W=740,H=195,PL=44,PR=12,PT=14,PB=26;
+        const ys = ser.map(r=>r.cpi_yoy), lo = Math.min(0,...ys)-0.5, hi = Math.max(...ys)+0.5;
+        const sx = i => PL + (i/(ser.length-1))*(W-PL-PR);
+        const sy = v => PT + (1-(v-lo)/Math.max(1,hi-lo))*(H-PT-PB);
+        const d = ser.map((r,i)=>(i?'L':'M')+sx(i).toFixed(1)+','+sy(r.cpi_yoy).toFixed(1)).join('');
+        document.getElementById('cpiChart').innerHTML = '<div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:5px">India CPI YoY % (last '+ser.length+' months, FRED INDCPIALLMINMEI) · Dashed = 4% RBI target</div><svg viewBox="0 0 '+W+' '+H+'"><line x1="'+PL+'" y1="'+sy(4).toFixed(1)+'" x2="'+(W-PR)+'" y2="'+sy(4).toFixed(1)+'" stroke="rgba(245,185,66,.55)" stroke-dasharray="4 3"/><path d="'+d+'" fill="none" stroke="#6ea8fe" stroke-width="2.1"/><text x="'+PL+'" y="'+(H-6)+'" fill="#7f8794" font-size="9.5" font-family="ui-monospace,monospace">'+ser[0].m+'</text><text x="'+(W-PR)+'" y="'+(H-6)+'" fill="#7f8794" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">'+ser[ser.length-1].m+'</text></svg>';
+      }
+      document.getElementById('cpiNote').textContent = m.caveat || '';
+    } catch (e) { document.getElementById('cpiKpis').textContent = e.message; }
+  }
+
+  let kvCards = [];
+  function renderKv(){
+    const q = (document.getElementById('kvQ').value||'').trim().toLowerCase();
+    const list = q ? kvCards.filter(c => c.title.toLowerCase().includes(q) || c.excerpt.toLowerCase().includes(q)) : kvCards;
+    document.getElementById('kvTag').textContent = list.length + ' / ' + kvCards.length + ' Shorts';
+    document.getElementById('kvList').innerHTML = list.map(c =>
+      '<div class="item"><b>'+(c.day?'<span class="pill" style="margin-right:6px">Day '+c.day+'</span>':'')+esc(c.title)+'</b>' +
+      '<p>'+esc(c.excerpt)+'</p>' +
+      '<div style="margin-top:5px;font:500 11px var(--mono)"><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Watch Short ↗</a></div></div>'
+    ).join('');
+  }
+  async function initShorts(){
+    try {
+      const k = await load('kaustubh_cards.json');
+      kvCards = k.cards || [];
+      document.getElementById('kvQ').addEventListener('input', renderKv);
+      renderKv();
+    } catch (e) { document.getElementById('kvList').textContent = e.message; }
+  }
+
+  initIns();
+})();
+</script>
+</body>
+</html>

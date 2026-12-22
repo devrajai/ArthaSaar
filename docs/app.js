@@ -5778,6 +5778,9 @@ async function renderCompare(main){
       { file: 'mf-and-macro-lab.html', title: 'MF Fee Drain, Macro, SEBI & Corp Actions',
         what: 'Direct vs Regular SIP fee-drain calculator (600-fund benchmark), 2,486-fund side-by-side compare, AMFI SIP live preview, RBI Repo cuts vs hikes + 10Y G-Sec spread, Nifty PE band slot, classified SEBI Circulars/Press/Orders, and corporate-action ex-date hub.',
         why: 'Turns scattered free public data into practical family-finance and regulatory clarity.' },
+      { file: 'colab-insights.html', title: '8Y F&O Truth Lab, Real CPI & Shorts Vault',
+        what: 'Real 2019-2026 NIFTY -10% OTM Put insurance cost & payoff (94 expiries, outlier audit), worthless expiry %, 2,394-day F&O ban study, monthly index OI growth, Real Repo Rate (Repo - CPI YoY from 807 FRED months), and 61 searchable @kaustubhinvests Shorts cards.',
+        why: 'Powered directly by your 89M-contract F&O archive and Colab Drive exports.' },
       { file: 'insurance-guide.html', title: 'India Insurance Learning Guide & Glossary',
         what: 'Neutral, commission-free guide covering every Indian insurance type, IRDAI metric scorer (CSR, ASR, Solvency, ICR, complaints), room-rent proportionate deduction ₹ calculator, claim pitfalls, and 28-term glossary.',
         why: 'Zero insurer recommendations — teaches you how to read policy wordings before buying.' },
@@ -5789,7 +5792,7 @@ async function renderCompare(main){
     const wrap = document.createElement('div');
     const intro = document.createElement('div');
     intro.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:16px';
-    intro.innerHTML = 'Nine pages that open on their own (four work fully offline; five read this repo’s JSON files directly). '
+    intro.innerHTML = 'Ten pages that open on their own (four work fully offline; six read this repo’s JSON files directly). '
       + 'None of them gives a buy or sell call.';
     wrap.append(intro);
 

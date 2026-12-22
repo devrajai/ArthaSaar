@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""build_fo_history.py - Colab ke chaar history files se site ka F&O panel.
+
+KYA AAYA (Colab se, 22 Dec 2026):
+    pcr_history.json.gz   6,388 rows   4 indices, 2019 se, 1,965 din
+    max_pain.json.gz      6,604 rows   4 indices, har expiry
+    ban_list.json.gz      2,394 rows   590 ban-days
+    stock_oi.json.gz    361,787 rows   357 stocks, roz ka futures OI
+
+KYA BANATA HAI
+    docs/fo_history.json - ek compact file, ~200 KB, jo site padhti hai:
+      pcr      har index: aaj ka PCR, uska percentile, aur poori history ka sparkline
+      maxpain  har index: spot se max pain ki doori, aur "expiry par price wahan aaya?" ka record
+      oi       screener: OI badla vs price badla, 20 session mein (357 stocks)
+      ban      ban ke baad kya hota hai - 5 aur 20 session ka average
+
+SAAF BAAT
+    PCR ke aage "isliye market upar jayega" NAHI likha hai. Uske liye daily index closes chahiye
+    2019 se, aur repo mein sirf weekly hain (charts.json). Jo hai wahi dikhaya hai: percentile,
+    distribution, aur max pain ke liye weekly close ka test - label ke saath.
+"""
+from __future__ import annotations
+
+import gzip
+import json
+import statistics
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+DOCS = Path("docs")
+OUT = DOCS / "fo_history.json"
+STOCK_HISTORY = Path("data/stock_history")
+CHARTS = DOCS / "charts.json"
+
+# Colab se aayi files - docs/ mein hi rakhi jaati hain, gz ke roop mein
+# INPUTS data/fo/ MEIN, docs/ MEIN NAHI. Yeh build ke kacche maal hain - site inhe padhti hi
+# nahi, site fo_history.json padhti hai jo 48 KB hai. Inhe docs/ mein rakhna 6 MB ka bojh hota
+# jo kisi page par nahi jaata, aur check_data unhe "published but not referenced" batata.
+SRC = {
+    "pcr": Path("data/fo/pcr_history.json.gz"),
+    "maxpain": Path("data/fo/max_pain.json.gz"),
+    "ban": Path("data/fo/ban_list.json.gz"),
+    "oi": Path("data/fo/stock_oi_history.json.gz"),
+}
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def load_gz(p: Path):
+    if not p.exists():
+        return None
+    try:
+        with gzip.open(p, "rt", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as e:  # noqa: BLE001
+        print("  %s padhi nahi gayi: %s" % (p.name, e))
+        return None
+
+
+def pct_rank(values, v):
+    """v ka percentile - kitne percent readings isse neeche the."""
+    if not values or v is None:
+        return None
+    below = sum(1 for x in values if x < v)
+    return round(below / len(values) * 100, 1)
+
+
+def thin(series, n=60):
+    """Sparkline ke liye series ko n points par chhota karo."""
+    if len(series) <= n:
+        return series
+    step = len(series) / n
+    return [series[int(i * step)] for i in range(n - 1)] + [series[-1]]
+
+
+# ---------------------------------------------------------------- PCR
+
+def build_pcr(d):
+    if not d or not d.get("rows"):
+        return None
+    by = {}
+    for r in d["rows"]:
+        by.setdefault(r["symbol"], []).append(r)
+    out = []
+    for sym, rows in by.items():
+        rows.sort(key=lambda x: x["date"])
+        # PCR 71 AUR 0.00 ASLI READING NAHI HAIN. Shuruaati dino mein call OI lagbhag zero thi,
+        # aur put/call ka ratio divide-by-near-zero ban kar 71.00 ya 0.00 de raha tha. Woh
+        # percentile aur median dono ko tod deta hai, isliye sane band ke bahar wale reading
+        # chhod diye jaate hain - aur kitne chhode, woh bhi batate hain.
+        raw = [float(r["pcr"]) for r in rows if r.get("pcr") is not None]
+        vals = [v for v in raw if 0.05 <= v <= 10]
+        dropped = len(raw) - len(vals)
+        if not vals:
+            continue
+        last = vals[-1]
+        out.append({
+            "symbol": sym,
+            "pcr": round(last, 3),
+            "percentile": pct_rank(vals, last),
+            "min": round(min(vals), 3),
+            "median": round(statistics.median(vals), 3),
+            "max": round(max(vals), 3),
+            "days": len(vals),
+            "dropped": dropped,
+            "first": rows[0]["date"],
+            "last_date": rows[-1]["date"],
+            "spark": thin([round(v, 3) for v in vals]),
+        })
+    out.sort(key=lambda x: x["symbol"])
+    return {"rows": out, "count": len(out),
+            "first": min(r["first"] for r in out) if out else None,
+            "last": max(r["last_date"] for r in out) if out else None}
+
+
+# ---------------------------------------------------------------- max pain
+
+def weekly_index_closes():
+    """charts.json se index ki weekly closes - expiry ke aas-paas ka test karne ke liye."""
+    try:
+        c = json.loads(CHARTS.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    out = {}
+    # EXACT MATCH, NOT SUBSTRING. "NIFTY" ek substring hai jo NIFTYNXT50 aur NIFTYMIDCAP mein bhi
+    # hai, aur loop ka aakhri match pehle ko overwrite kar deta tha - isliye Nifty ka test
+    # Nifty Next 50 ke closes par chala aur 49% median gap dikhaya. Naam pehchan kar match karo.
+    WANT = {"nifty index": "NIFTY", "nifty 50": "NIFTY",
+            "banknifty index": "BANKNIFTY", "bank nifty": "BANKNIFTY"}
+    for s in c.get("indices", []):
+        nm = (s.get("symbol") or "").strip().lower()
+        key = WANT.get(nm)
+        if key and s.get("series") and key not in out:
+            out[key] = [(p[0], float(p[1])) for p in s["series"]]
+    return out
+
+
+def build_maxpain(d, closes):
+    if not d or not d.get("rows"):
+        return None
+    by = {}
+    for r in d["rows"]:
+        by.setdefault(r["symbol"], []).append(r)
+    out = []
+    for sym, rows in by.items():
+        rows.sort(key=lambda x: x["date"])
+        vals = [float(r["max_pain"]) for r in rows if r.get("max_pain") is not None]
+        if not vals:
+            continue
+        entry = {
+            "symbol": sym,
+            "max_pain": round(vals[-1], 1),
+            "last_date": rows[-1]["date"],
+            "expiry": rows[-1].get("expiry"),
+            "total_oi": rows[-1].get("total_oi"),
+            "days": len(vals),
+            "spark": thin([round(v) for v in vals]),
+        }
+        # EXPIRY-DAY TEST. Repo mein index ki sirf weekly closes hain, isliye test yahi hai:
+        # expiry ki date ke sabse kareeb wali weekly close max pain se kitni door thi.
+        ser = closes.get(sym) or []
+        if ser:
+            dists = []
+            for r in rows:
+                mp = r.get("max_pain")
+                if mp is None or not r.get("date"):
+                    continue
+                d0 = r["date"]
+                # nearest weekly close to the expiry date
+                best = None
+                for dt, cl in ser:
+                    gap = abs((datetime.fromisoformat(dt) - datetime.fromisoformat(d0)).days)
+                    if best is None or gap < best[0]:
+                        best = (gap, cl)
+                if best and best[0] <= 4 and cl:
+                    dists.append(abs(best[1] - float(mp)) / float(mp) * 100)
+            if dists:
+                dists.sort()
+                entry["test"] = {
+                    "n": len(dists),
+                    "median_gap_pct": round(statistics.median(dists), 2),
+                    "within_1pct": round(sum(1 for x in dists if x <= 1) / len(dists) * 100, 1),
+                    "within_2pct": round(sum(1 for x in dists if x <= 2) / len(dists) * 100, 1),
+                    "note": "weekly close nearest the expiry date, not the expiry-day close",
+                }
+        out.append(entry)
+    out.sort(key=lambda x: x["symbol"])
+    return {"rows": out, "count": len(out)}
+
+
+# ---------------------------------------------------------------- OI divergence
+
+def build_oi(d):
+    """357 stocks: 20 session mein OI aur price, dono ka badlav - aur uska quadrant."""
+    if not d or not d.get("rows"):
+        return None
+    by = {}
+    for r in d["rows"]:
+        by.setdefault(r["symbol"], []).append(r)
+    out = []
+    for sym, rows in by.items():
+        rows.sort(key=lambda x: x["date"])
+        if len(rows) < 21:
+            continue
+        last, back = rows[-1], rows[-21]
+        try:
+            oi0, oi1 = float(back["oi"]), float(last["oi"])
+            cl0, cl1 = float(back["close"]), float(last["close"])
+        except (TypeError, ValueError, KeyError):
+            continue
+        if not oi0 or not cl0:
+            continue
+        oi_pct = (oi1 - oi0) / oi0 * 100
+        px_pct = (cl1 - cl0) / cl0 * 100
+        # QUADRANT. OI badha + price chadha = long buildup. OI badha + price gira = short buildup.
+        # OI ghata + price chadha = short covering. OI ghata + price gira = long unwinding.
+        if oi_pct >= 2 and px_pct >= 1:
+            q = "long buildup"
+        elif oi_pct >= 2 and px_pct <= -1:
+            q = "short buildup"
+        elif oi_pct <= -2 and px_pct >= 1:
+            q = "short covering"
+        elif oi_pct <= -2 and px_pct <= -1:
+            q = "long unwinding"
+        else:
+            q = "flat"
+        out.append({"symbol": sym, "oi_pct": round(oi_pct, 1), "px_pct": round(px_pct, 1),
+                    "oi": int(oi1), "close": round(cl1, 2), "quadrant": q,
+                    "date": last["date"]})
+    out.sort(key=lambda x: -x["oi_pct"])
+    counts = {}
+    for r in out:
+        counts[r["quadrant"]] = counts.get(r["quadrant"], 0) + 1
+    return {"rows": out, "count": len(out), "quadrants": counts}
+
+
+# ---------------------------------------------------------------- ban aftermath
+
+def build_ban(d):
+    """Ban mein aane ke baad stock kaisa chalta hai - 5 aur 20 session baad."""
+    if not d or not d.get("rows"):
+        return None
+    events = d["rows"]
+    by_sym = {}
+    for e in events:
+        by_sym.setdefault(e["symbol"], []).append(e["date"])
+    fwd5, fwd20 = [], []
+    used = 0
+    for sym, dates in by_sym.items():
+        p = STOCK_HISTORY / (sym + "_NS.parquet")
+        if not p.exists():
+            continue
+        try:
+            import pandas as pd
+            df = pd.read_parquet(p)
+            if "date" not in df.columns or "close" not in df.columns:
+                continue
+            df = df.dropna(subset=["close"]).sort_values("date")
+            df["d"] = pd.to_datetime(df["date"]).dt.strftime("%Y-%m-%d")
+            idx = {d0: i for i, d0 in enumerate(df["d"])}
+            cl = df["close"].to_numpy("float64")
+            for d0 in dates:
+                i = idx.get(d0)
+                if i is None or not cl[i]:
+                    continue
+                used += 1
+                if i + 5 < len(cl):
+                    fwd5.append((cl[i + 5] - cl[i]) / cl[i] * 100)
+                if i + 20 < len(cl):
+                    fwd20.append((cl[i + 20] - cl[i]) / cl[i] * 100)
+        except Exception:
+            continue
+    if not fwd5 and not fwd20:
+        return {"events": len(events), "note": "price history nahi mili, forward returns nahi bane"}
+    def summ(xs):
+        if not xs:
+            return None
+        xs = sorted(xs)
+        return {"n": len(xs), "median_pct": round(statistics.median(xs), 2),
+                "mean_pct": round(statistics.fmean(xs), 2),
+                "up_pct": round(sum(1 for x in xs if x > 0) / len(xs) * 100, 1),
+                "p10": round(xs[int(len(xs) * 0.1)], 2),
+                "p90": round(xs[int(len(xs) * 0.9)], 2)}
+    return {"events": len(events), "matched": used,
+            "fwd5": summ(fwd5), "fwd20": summ(fwd20),
+            "days": d.get("days")}
+
+
+# ---------------------------------------------------------------- main
+
+def main() -> int:
+    print("F&O history build")
+    pcr = load_gz(SRC["pcr"])
+    mp = load_gz(SRC["maxpain"])
+    ban = load_gz(SRC["ban"])
+    oi = load_gz(SRC["oi"])
+    for name, d in (("pcr", pcr), ("maxpain", mp), ("ban", ban), ("oi", oi)):
+        print("  %-8s %s" % (name, ("%d rows" % len(d.get("rows") or [])) if d else "MISSING"))
+
+    payload = {
+        "updated": now(),
+        "note": ("Chaar history files se bana panel. PCR ka percentile batata hai aaj ka reading "
+                 "historically kahan hai - yeh forecast nahi. Max pain ka test weekly close par "
+                 "hai, expiry-day close par nahi, aur label wahi kehta hai. OI quadrants OI aur "
+                 "price ke badlav se bante hain, direction ka pata nahi dete."),
+        "pcr": build_pcr(pcr),
+        "maxpain": build_maxpain(mp, weekly_index_closes()),
+        "oi": build_oi(oi),
+        "ban": build_ban(ban),
+    }
+    DOCS.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    kb = OUT.stat().st_size / 1024
+    print("  -> %s  %.0f KB" % (OUT, kb))
+    for k in ("pcr", "maxpain", "oi"):
+        v = payload.get(k)
+        print("     %-8s %s" % (k, ("%d rows" % v["count"]) if v else "none"))
+    b = payload.get("ban") or {}
+    if b.get("fwd5"):
+        print("     ban      %d events, 5d median %+.2f%%" % (b["events"], b["fwd5"]["median_pct"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

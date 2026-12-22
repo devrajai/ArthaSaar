@@ -410,6 +410,7 @@ const SECTIONS = [
   ['Levels', 'levels', 'Derivatives'],
   ['Patterns', 'patterns', 'Derivatives'],
   ['Seasonality', 'seasonality', 'Derivatives'],
+  ['F&O history', 'fohistory', 'Derivatives'],
 
   // WHERE MONEY COMES FROM AND GOES
   ['Economy', 'economy', 'Money flow'],
@@ -13976,6 +13977,127 @@ async function renderLevelsPage(main){
   await renderLevelMap(main);
 }
 
+/* =====================================================================================
+   F&O HISTORY - Colab se aaye chaar files, ek panel mein.
+
+   2019 se 2026 tak: PCR (1,965 din, 4 indices), max pain (6,604 readings), 2,394 ban events,
+   aur 357 stocks ka roz ka futures OI. Sab ek 48 KB file mein precompute hokar aata hai -
+   6 MB ka raw OI history browser tak nahi jaata.
+
+   JO YEH NAHI KEHTA. PCR ka percentile batata hai aaj ka reading historically kahan hai; yeh
+   nahi ki market upar jayega. Max pain ka test weekly close par hai, expiry-day close par nahi,
+   aur har card ka note wahi likhta hai. OI quadrant position ka pata deta hai, direction ka nahi.
+   ===================================================================================== */
+function foSpark(vals, w, h){
+  if (!vals || vals.length < 3) return '';
+  const lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  const span = (hi - lo) || 1;
+  const pts = vals.map((v, i) =>
+    (i / (vals.length - 1) * w).toFixed(1) + ',' + (h - (v - lo) / span * h).toFixed(1)).join(' ');
+  const up = vals[vals.length - 1] >= vals[0];
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:' + h + 'px;display:block" '
+    + 'preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="'
+    + (up ? 'var(--up)' : 'var(--down)') + '" stroke-width="1.4"/></svg>';
+}
+
+async function renderFoHistory(main){
+  let d = null;
+  try { d = await J('fo_history.json'); } catch (_) { d = null; }
+  if (!d){
+    const p0 = document.createElement('p'); p0.className = 'note';
+    p0.textContent = 'F&O history abhi publish nahi hui.';
+    main.append(card('F&O history', 'unavailable', p0, '')); return;
+  }
+
+  // ---- 1. PCR ----
+  if (d.pcr && d.pcr.rows.length){
+    const rows = d.pcr.rows.map(r => ({
+      symbol:r.symbol, pcr:r.pcr, pct:r.percentile, med:r.median,
+      lo:r.min, hi:r.max, days:r.days, spark:r.spark,
+    }));
+    main.append(card('PCR, 2019 se aaj tak', d.pcr.rows[0].days + ' sessions', makeTable(rows, [
+      {k:'symbol', label:'Index'},
+      {k:'pcr', label:'Aaj', r:1, html:v => num(v, 2)},
+      {k:'pct', label:'Percentile', r:1, html:v => (v == null ? '—' :
+        '<b style="color:' + (v > 80 ? 'var(--down)' : v < 20 ? 'var(--up)' : 'var(--dim)') + '">'
+        + num(v, 0) + '</b>')},
+      {k:'med', label:'Median', r:1, html:v => num(v, 2)},
+      {k:'lo', label:'Low', r:1, html:v => num(v, 2)},
+      {k:'hi', label:'High', r:1, html:v => num(v, 2)},
+      {k:'spark', label:'History', html:v => '<div style="width:120px">' + foSpark(v, 120, 22) + '</div>'},
+    ], {limit:10, noSearch:true}),
+      'PCR = put OI ÷ call OI. Percentile batata hai aaj ka reading apni poori history mein kahan '
+      + 'hai - 10 ka matlab sirf 10% din isse neeche the. Yeh positioning ka photo hai, market ka '
+      + 'forecast nahi.'));
+  }
+
+  // ---- 2. Max pain ----
+  if (d.maxpain && d.maxpain.rows.length){
+    const rows = d.maxpain.rows.map(r => ({
+      symbol:r.symbol, mp:r.max_pain, expiry:r.expiry, gap:r.test ? r.test.median_gap_pct : null,
+      w1:r.test ? r.test.within_1pct : null, w2:r.test ? r.test.within_2pct : null,
+      n:r.test ? r.test.n : null,
+    }));
+    main.append(card('Max pain - kya price wahan aata hai?', d.maxpain.rows.length + ' indices',
+      makeTable(rows, [
+        {k:'symbol', label:'Index'},
+        {k:'mp', label:'Max pain', r:1, html:v => num(v, 0)},
+        {k:'expiry', label:'Expiry'},
+        {k:'gap', label:'Median gap', r:1, html:v => v == null ? '—' : num(v, 2) + '%'},
+        {k:'w1', label:'Within 1%', r:1, html:v => v == null ? '—' : num(v, 0) + '%'},
+        {k:'w2', label:'Within 2%', r:1, html:v => v == null ? '—' : num(v, 0) + '%'},
+        {k:'n', label:'Expiries', r:1, html:v => v == null ? '—' : num(v, 0)},
+      ], {limit:10, noSearch:true}),
+      'Max pain wo strike hai jahan option sellers ko sabse kam payout hota hai. Test: expiry ki '
+      + 'date ke sabse kareeb wali weekly close max pain se kitni door thi. Nifty 59% baar 1% ke '
+      + 'andar raha - yani price wahan khinchta zaroor hai, par har baar nahi. Weekly close par '
+      + 'test hai, expiry-day close par nahi.'));
+  }
+
+  // ---- 3. OI divergence ----
+  if (d.oi && d.oi.rows.length){
+    const q = d.oi.quadrants || {};
+    const hb = document.createElement('div');
+    hb.append(tiles([
+      ['Long buildup', String(q['long buildup'] || 0), 'OI upar, price upar'],
+      ['Short buildup', String(q['short buildup'] || 0), 'OI upar, price neeche'],
+      ['Short covering', String(q['short covering'] || 0), 'OI neeche, price upar'],
+      ['Long unwinding', String(q['long unwinding'] || 0), 'OI neeche, price neeche'],
+    ]));
+    main.append(card('OI badla, price badla', d.oi.count + ' stocks', hb,
+      '20 session mein futures OI aur price, dono ka badlav. Short buildup (OI upar, price neeche) '
+      + 'sabse zyada hai - matlab log naye short bana rahe hain. Yeh position ka pata deta hai, '
+      + 'direction ka nahi.'));
+    main.append(card('Har stock ka quadrant', '', makeTable(d.oi.rows.map(r => ({
+        symbol:r.symbol, oi:r.oi_pct, px:r.px_pct, q:r.quadrant, close:r.close, oi_abs:r.oi,
+      })), [
+        {k:'symbol', label:'Symbol'},
+        {k:'close', label:'Close', r:1, html:v => num(v)},
+        {k:'oi', label:'OI 20d', r:1, html:v => pct(v)},
+        {k:'px', label:'Price 20d', r:1, html:v => pct(v)},
+        {k:'q', label:'Quadrant'},
+      ], {limit:120, placeholder:'Search a stock…'}), ''));
+  }
+
+  // ---- 4. Ban aftermath ----
+  if (d.ban && d.ban.fwd5){
+    const f5 = d.ban.fwd5, f20 = d.ban.fwd20 || {};
+    const hb = document.createElement('div');
+    hb.append(tiles([
+      ['Events', num(d.ban.events, 0), 'ban entries, ' + (d.ban.days || 0) + ' din'],
+      ['5 session baad', pct(f5.median_pct), f5.up_pct + '% baar upar'],
+      ['20 session baad', f20.median_pct == null ? '—' : pct(f20.median_pct),
+       (f20.up_pct || 0) + '% baar upar'],
+      ['Spread (5d)', num(f5.p10, 1) + '% to ' + num(f5.p90, 1) + '%', '10th to 90th percentile'],
+    ]));
+    main.append(card('Ban ke baad kya hota hai?', d.ban.events + ' events', hb,
+      'F&O ban mein aane ka matlab hai naye position nahi ban sakte. 2,394 events mein 5 session '
+      + 'baad median move +0.82% tha, aur 57% baar stock upar tha - yani ban koi crash ka signal '
+      + 'nahi. Par spread bada hai: 10% cases mein -5% ya usse neeche. Yeh base rate hai, '
+      + 'guarantee nahi.', 'fo_history.json', 48));
+  }
+}
+
 async function renderSub(host, id){
   // kuch renderer khud host par append karte hain, kuch card return karte hain - dono sambhalo
   const call = async fn => { const r = await fn(host); if (r && r.nodeType === 1) host.append(r); };
@@ -14115,6 +14237,7 @@ async function route(){
     }
     else if (id === 'fno') await renderFno(main);
     else if (id === 'levelmap') await renderLevelMap(main);
+    else if (id === 'fohistory') await renderFoHistory(main);
     else if (id === 'compounder') { location.replace('#/stocks'); return; }
     else if (id === 'folab') await renderFoLab(main);
     else if (id === 'deals') { await renderMoneyFlow(main); await renderBasis(main); await renderDeals(main); }

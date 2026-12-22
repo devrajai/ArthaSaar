@@ -360,6 +360,10 @@ jobs:
         # hai, koi library nahi. .gz na mile to fetchGz plain .json maang leta hai.
         run: python scripts/gzip_docs.py || true
 
+      - name: "7z3. F&O history panel (Colab ke 4 files se)"
+        # data/fo/ mein files hon tabhi chalta hai; na hon to chup-chaap skip.
+        run: python scripts/build_fo_history.py || true
+
       - name: "7z2. Builders that existed but were never scheduled"
         # In dono ke builder pehle se the, pipeline mein kabhi daale hi nahi gaye - isliye
         # deals_followup.json aur attention.json hafton purane pade the. Baaki stale files

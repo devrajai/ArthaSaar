@@ -38,6 +38,7 @@ FILES = [
     "checklist.json",
     "rs.json",
     "pf_risk.json",
+    "delivery_scan.json",
 ]
 
 

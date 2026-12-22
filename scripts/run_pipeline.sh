@@ -154,6 +154,7 @@ run python scripts/build_intraday_levels.py || true
 run python scripts/build_multibag.py || true
 run python scripts/gzip_docs.py || true
 run python scripts/build_fo_history.py || true
+run python scripts/build_delivery_scan.py || true
 run python scripts/build_deals_followup.py || true
 run python scripts/build_attention.py || true
 run python scripts/build_correlation.py || true

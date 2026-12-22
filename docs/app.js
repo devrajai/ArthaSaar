@@ -51,7 +51,7 @@ async function fetchJson(p, url){
 const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily.json",
   "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json",
   "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
-  "rs.json", "pf_risk.json"]);
+  "rs.json", "pf_risk.json", "delivery_scan.json"]);
 
 async function fetchGz(path){
   try {
@@ -8302,7 +8302,63 @@ async function transcriptAnswer(q){
     };
   }
 
+/* =====================================================================================
+   DELIVERY ACCUMULATION SCANNER.
+
+   delivery_adjusted.parquet mein 2016 se 47 lakh rows hain. Yeh scanner usi se z-score,
+   streak aur price-divergence nikaalta hai.
+
+   KYUN Z-SCORE. Raw delivery % se compare karna galat hai: ek stock mein 40% normal hai aur
+   doosre mein chamatkar. z20 batata hai aaj ka delivery apne hi 20-session average se kitne
+   standard deviation door hai - sabko ek hi paimane par laata hai.
+   ===================================================================================== */
+async function deliveryScanCard(main){
+  let d = null;
+  try { d = await J('delivery_scan.json'); } catch (_) { d = null; }
+  if (!d || !d.rows) return;
+  const f = d.flags || {};
+  const picks = d.rows.filter(r => r.flag === 'flat + delivery' || r.flag === 'accumulation');
+
+  const hb = document.createElement('div');
+  hb.append(tiles([
+    ['Stocks scanned', num(d.count, 0), 'as of ' + (d.as_of || '')],
+    ['Flat + delivery', String(f['flat + delivery'] || 0), 'shares liye, price nahi hila'],
+    ['Accumulation', String(f['accumulation'] || 0), 'z 1.5+ aur 2+ din ka streak'],
+    ['Distribution', String(f['distribution'] || 0), 'z -1.5 ya neeche'],
+  ]));
+  main.append(card('Delivery accumulation', d.count + ' stocks', hb,
+    'z20 = aaj ka delivery % apne pichhle 20 session ke average se kitne standard deviation door. '
+    + 'Streak = lagatar kitne din se badh raha hai. "Flat + delivery" wo case hai jahan delivery '
+    + 'badh rahi hai par price 2% se kam hila - yaani shares le liye ja rahe hain bina price '
+    + 'badhne ke. Yeh position ka record hai, direction ka forecast nahi.'));
+
+  if (picks.length){
+    main.append(card('Shares liye ja rahe hain, price nahi hila', picks.length + ' stocks',
+      makeTable(picks.map(r => ({symbol:r.symbol, dlv:r.dlv, avg:r.avg20, z:r.z20,
+        streak:r.streak, px:r.px20, flag:r.flag})), [
+        {k:'symbol', label:'Symbol'},
+        {k:'dlv', label:'Delivery', r:1, html:v => num(v, 1) + '%'},
+        {k:'avg', label:'20d avg', r:1, html:v => num(v, 1) + '%'},
+        {k:'z', label:'z20', r:1, html:v => (v > 0 ? '+' : '') + num(v, 2)},
+        {k:'streak', label:'Streak', r:1},
+        {k:'px', label:'Price 20d', r:1, html:v => pct(v)},
+        {k:'flag', label:'Flag'},
+      ], {limit:80, placeholder:'Search a stock…'}), ''));
+  }
+
+  main.append(card('Poora scan', '', makeTable(d.rows.map(r => ({symbol:r.symbol, dlv:r.dlv,
+      z:r.z20, streak:r.streak, px:r.px20, flag:r.flag})), [
+      {k:'symbol', label:'Symbol'},
+      {k:'dlv', label:'Delivery', r:1, html:v => num(v, 1) + '%'},
+      {k:'z', label:'z20', r:1, html:v => (v > 0 ? '+' : '') + num(v, 2)},
+      {k:'streak', label:'Streak', r:1},
+      {k:'px', label:'Price 20d', r:1, html:v => pct(v)},
+      {k:'flag', label:'Flag'},
+    ], {limit:150, placeholder:'Search a stock…'}), 'delivery_scan.json', 40));
+}
+
 async function renderStocks(main){
+  await deliveryScanCard(main);
   const hc = await fundamentalsHealthCard();
   if (hc) main.append(hc);
   const _rc = await circuitRadarCard(); if (_rc) main.append(_rc);

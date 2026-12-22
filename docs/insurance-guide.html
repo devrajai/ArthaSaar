@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#22252a">
+<title>ArthaSaar — India Insurance Learning Guide &amp; Glossary</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#22252a;--card:#2b2f36;--card2:#353a42;
+  --line:rgba(255,255,255,.09);--ink:#eef1f6;--dim:#aab1bc;--dimmer:#7f8794;
+  --accent:#6ea8fe;--accent-bg:rgba(110,168,254,.16);
+  --up:#4fc98a;--up-bg:rgba(79,201,138,.16);
+  --down:#ea6b62;--down-bg:rgba(234,107,98,.16);
+  --warn:#f5b942;--warn-bg:rgba(245,185,66,.16);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.55}
+a{color:var(--accent);text-decoration:none}
+button,select,input{font-family:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:rgba(34,37,42,.97);border-bottom:1px solid var(--line)}
+.top-in{max-width:960px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{font-size:12.5px;color:var(--dim);padding:6px 10px;border:1px solid var(--line);border-radius:999px}
+.top h1{margin:0;font-size:16px;font-weight:700}
+.badge{margin-left:auto;font:600 10px/1 var(--mono);text-transform:uppercase;color:var(--up);border:1px solid rgba(79,201,138,.35);border-radius:999px;padding:5px 8px}
+.wrap{max-width:960px;margin:0 auto;padding:14px 14px 48px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--card2);border:1px solid var(--line);color:var(--dim);padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#08243d;border-color:var(--accent)}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}
+.ch{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ch h2{margin:0;font-size:16px;font-weight:700}
+.tag{margin-left:auto;font:500 10px/1 var(--mono);text-transform:uppercase;color:var(--dimmer);border:1px solid var(--line);border-radius:999px;padding:4px 7px}
+.sub{color:var(--dim);font-size:12.5px;margin:0 0 11px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px;margin-bottom:10px}
+.fld label{display:block;font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.fld input,.fld select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:12px 0}
+.kpi{background:var(--card2);border-radius:10px;padding:10px 11px}
+.kpi span{display:block;font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
+.kpi b{display:block;font-size:18px;margin-top:5px;font-variant-numeric:tabular-nums}
+.kpi i{display:block;font-style:normal;font:400 10.5px/1.3 var(--mono);color:var(--dimmer);margin-top:3px}
+.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}
+details.box{background:var(--card2);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:10px 12px}
+details.box summary{cursor:pointer;font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 7px;border-radius:999px;font:600 10px/1.2 var(--mono);background:var(--accent-bg);color:var(--accent)}
+.pill.up{background:var(--up-bg);color:var(--up)}.pill.down{background:var(--down-bg);color:var(--down)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
+.note{font:400 11px/1.55 var(--mono);color:var(--dim);margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line)}
+.gitem{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:7px}
+.gitem b{color:var(--ink);font-size:13.5px}
+.gitem p{margin:3px 0 0;font-size:12.5px;color:var(--dim)}
+.btn{background:var(--accent);color:#08243d;border:0;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="index.html">← ArthaSaar</a>
+    <h1>India Insurance Learning Guide &amp; Glossary</h1>
+    <span class="badge">Neutral · No Commissions</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="sub"><b>Zero recommendations, zero affiliate links, zero insurer names promoted.</b> Learn every type of Indian insurance, compare public IRDAI Annual Report metrics side-by-side, simulate hidden room-rent traps in ₹ INR, and search 28 plain-English glossary terms.</p>
+
+  <nav class="tabs">
+    <button class="on" data-tab="types">Types &amp; Checklist</button>
+    <button data-tab="compare">IRDAI Insurer Scorer</button>
+    <button data-tab="traps">Claim Trap Calculators</button>
+    <button data-tab="gloss">Glossary (28 Terms)</button>
+  </nav>
+
+  <!-- TAB 1: TYPES -->
+  <section class="pane on" id="pane-types">
+    <div class="card">
+      <div class="ch"><h2>Every Major Insurance Type in India</h2><span class="tag">Neutral Overview</span></div>
+      <div id="typesBox"></div>
+      <p class="note">Priority rule taught by independent planners: (1) Emergency fund → (2) Health insurance → (3) Pure Term Life (if anyone depends on your income) → (4) Separate low-cost investing. Mixing insurance + investment (endowment/ULIP) usually gives lower protection and lower returns than separating them.</p>
+    </div>
+  </section>
+
+  <!-- TAB 2: NEUTRAL IRDAI METRICS SCORER -->
+  <section class="pane" id="pane-compare">
+    <div class="card">
+      <div class="ch"><h2>Compare Two Insurers Using Official IRDAI Metrics</h2><span class="tag">User Input · Local Only</span></div>
+      <p class="sub">Copy numbers straight from the latest <b>IRDAI Annual Report</b> (public PDF). ArthaSaar never hardcodes affiliate rankings — this transparent checklist scores whichever two insurers you enter.</p>
+      <div class="tw">
+        <table>
+          <thead><tr><th>Metric</th><th>What It Measures</th><th>Healthy Benchmark</th><th>Insurer A</th><th>Insurer B</th></tr></thead>
+          <tbody>
+            <tr><td><b>Name (optional)</b></td><td>Label only</td><td>—</td><td><input id="iaName" value="Insurer A" style="width:110px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td><td><input id="ibName" value="Insurer B" style="width:110px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td></tr>
+            <tr><td><b>CSR by Count (%)</b></td><td>Claims paid ÷ total claims</td><td>&ge; 98% (Life)</td><td><input id="iaCsr" type="number" value="99.1" step="0.1" style="width:80px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td><td><input id="ibCsr" type="number" value="96.5" step="0.1" style="width:80px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td></tr>
+            <tr><td><b>ASR by Amount (%)</b></td><td>₹ paid ÷ ₹ claimed</td><td>&ge; 93% (avoids small-claim skew)</td><td><input id="iaAsr" type="number" value="95.0" step="0.1" style="width:80px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td><td><input id="ibAsr" type="number" value="88.0" step="0.1" style="width:80px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td></tr>
+            <tr><td><b>Solvency Ratio (×)</b></td><td>Buffer above liabilities</td><td>&ge; 1.50× (IRDAI floor)</td><td><input id="iaSol" type="number" value="2.10" step="0.05" style="width:80px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td><td><input id="ibSol" type="number" value="1.55" step="0.05" style="width:80px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td></tr>
+            <tr><td><b>Health ICR (%)</b></td><td>Claims paid ÷ premium</td><td>70%–90% sweet spot</td><td><input id="iaIcr" type="number" value="79" step="1" style="width:80px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td><td><input id="ibIcr" type="number" value="54" step="1" style="width:80px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td></tr>
+            <tr><td><b>Complaints / 10k</b></td><td>Grievance volume</td><td>Lower is better (&le; 15)</td><td><input id="iaCmp" type="number" value="8" step="1" style="width:80px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td><td><input id="ibCmp" type="number" value="26" step="1" style="width:80px;background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:4px 6px"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="kpis" id="cmpOut"></div>
+      <p class="note">Why CSR alone can fool you: an insurer that pays 100 tiny ₹2L claims and rejects 2 big ₹2Cr claims still looks "98% CSR". Always read <b>Amount Settlement Ratio (ASR)</b>, <b>Solvency Ratio</b>, and <b>Complaints per 10,000 policies</b> together. Data shown initially are illustrative placeholders — replace with latest IRDAI Annual Report PDF figures.</p>
+    </div>
+  </section>
+
+  <!-- TAB 3: CLAIM TRAP CALCULATORS -->
+  <section class="pane" id="pane-traps">
+    <div class="card">
+      <div class="ch"><h2>Hidden Room-Rent Sub-Limit Calculator (₹ INR)</h2><span class="tag">Proportionate Deduction</span></div>
+      <p class="sub">Many cheaper health policies cap room rent (e.g. 1% of Sum Insured). Picking a higher room doesn't just charge the extra room cost — insurers cut <b>doctor, ICU, OT &amp; surgery fees</b> in the exact same proportion!</p>
+      <div class="grid">
+        <div class="fld"><label>Room-Rent Cap / Day (₹)</label><input id="rrCap" type="number" value="5000" step="500"></div>
+        <div class="fld"><label>Actual Room Taken / Day (₹)</label><input id="rrAct" type="number" value="10000" step="500"></div>
+        <div class="fld"><label>Days Stayed</label><input id="rrDays" type="number" value="4" min="1"></div>
+        <div class="fld"><label>Other Linked Bills (₹)</label><input id="rrOther" type="number" value="260000" step="10000"></div>
+        <div class="fld"><label>Co-Pay %</label><input id="rrCopay" type="number" value="0" min="0" max="50" step="5"></div>
+      </div>
+      <div class="kpis" id="rrOut"></div>
+      <p class="note">Illustrative formula: Allowed ratio = min(1, Cap ÷ Actual Room). Insurer pays Ratio × (Actual Room × Days + Linked Bills) × (1 − Co-Pay%). Actual non-payable consumables (gloves, kits) are extra. Check your policy wordings for "no room-rent capping" and "no co-pay".</p>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Real-World Claim Rejection Lessons</h2><span class="tag">Checklist</span></div>
+      <div class="gitem"><b>1. Hiding tobacco / alcohol / blood-pressure history</b><p>Even if the claim looks unrelated, material non-disclosure gives insurers legal grounds to reject within the moratorium window (now 5 years under IRDAI 2024 rules). Always disclose honestly on the proposal form.</p></div>
+      <div class="gitem"><b>2. Relying only on employer corporate health cover</b><p>Switching jobs, layoffs, or retirement ends group coverage right when age/PEDs make fresh retail insurance expensive or declined. Keep a personal base policy + Super Top-Up.</p></div>
+      <div class="gitem"><b>3. Buying term insurance without checking MWP Act</b><p>If the policyholder has loans or business liabilities, creditors can claim regular policy payouts. Endorsing a married man's term policy under the <b>Married Women's Property (MWP) Act</b> legally ring-fences it for spouse/children.</p></div>
+      <div class="gitem"><b>4. Chasing "Return of Premium" (ROP) term plans</b><p>ROP plans charge 2×–3× higher premiums just to return your principal with zero inflation adjustment decades later. Pure term + investing the difference separately usually creates far higher wealth.</p></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: GLOSSARY -->
+  <section class="pane" id="pane-gloss">
+    <div class="card">
+      <div class="ch"><h2>Plain-English Insurance Glossary</h2><span class="tag" id="gCnt">28 Terms</span></div>
+      <div class="fld" style="margin-bottom:10px"><label>Search term</label><input id="gQ" placeholder="e.g. CSR, moratorium, super top-up, MWP…"></div>
+      <div id="gList"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const inr = v => '₹' + Math.round(v).toLocaleString('en-IN');
+
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.pane').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('pane-' + b.dataset.tab).classList.add('on');
+  }));
+
+  const TYPES = [
+    {t:'Pure Term Life Insurance', tag:'High Priority (if dependents)', cover:'Pays lump sum (or income) to family if the earner dies during policy term.', miss:'No maturity payout — that is why it is cheap and gives high cover (10×–15× annual income).', ask:'No hidden ROP/ULIP bundling? Honest medical & smoker disclosure? MWP Act needed? Exact policy term till retirement (not age 85)?'},
+    {t:'Health Insurance (Individual / Family Floater)', tag:'Essential for Everyone', cover:'Hospitalization bills (in-patient, pre/post 30–60 days, day-care procedures).', miss:'OPD/dental usually excluded; initial 30-day wait + 1–3 yr specific-illness/PED waits.', ask:'No room-rent cap? No disease sub-limit? No mandatory co-pay? Restoration benefit? High Sum Insured vs medical inflation (₹10L–₹25L base + Super Top-Up)?'},
+    {t:'Super Top-Up Health Plan', tag:'Low-Cost Upgrade', cover:'Pays cumulative annual hospital bills ABOVE a chosen deductible (e.g. ₹5L or ₹10L).', miss:'Must cross the annual deductible first; buy a Super Top-Up (aggregate/year), NOT a plain Top-Up (per hospitalization).', ask:'Confirm aggregate annual deductible and same/good insurer network hospitals.'},
+    {t:'Motor Insurance (Third-Party vs Comprehensive)', tag:'Mandatory by Law (TP)', cover:'TP covers damage/injury to others (legally required). Own-Damage covers your vehicle.', miss:'Normal depreciation cuts plastic/metal parts unless Zero-Dep add-on is bought.', ask:'Add-ons worth checking: Zero Depreciation, Engine Protect (flood areas), Return to Invoice (new cars).'},
+    {t:'Critical Illness & Personal Accident', tag:'Optional Income Shield', cover:'CI pays lump sum on listed severe diagnoses (cancer, stroke, bypass). PA covers accidental disability/death.', miss:'CI only pays if diagnosis matches exact policy definition + survival period (often 30 days).', ask:'Check list of illnesses covered, waiting period, and TTD (temporary total disability) benefit on PA.'},
+    {t:'Home & Travel Insurance', tag:'Asset / Trip Shield', cover:'Home covers structure/contents vs fire, flood, quake. Travel covers overseas medical bills & delays.', miss:'Standard home policies often exclude wear-and-tear; travel excludes undeclared PEDs.', ask:'Check reconstruction cost (not land value) for home; overseas medical sum (USD 100k+) for travel.'},
+  ];
+  document.getElementById('typesBox').innerHTML = TYPES.map((x, i) =>
+    '<details class="box"'+(i===0?' open':'')+'><summary>'+esc(x.t)+' <span class="pill" style="margin-left:auto">'+esc(x.tag)+'</span></summary>' +
+    '<div style="font-size:12.5px;margin-top:8px"><b>Covers:</b> '+esc(x.cover)+'<br><b>Does NOT cover:</b> '+esc(x.miss)+'<br><span style="color:var(--up)"><b>Checklist:</b> '+esc(x.ask)+'</span></div></details>'
+  ).join('');
+
+  // IRDAI scorer
+  function scoreSide(csr, asr, sol, icr, cmp){
+    let s = 0;
+    if (csr >= 98) s += 2; else if (csr >= 95) s += 1;
+    if (asr >= 93) s += 2; else if (asr >= 88) s += 1;
+    if (sol >= 1.8) s += 2; else if (sol >= 1.5) s += 1;
+    if (icr >= 70 && icr <= 90) s += 2; else if (icr >= 60 && icr <= 98) s += 1;
+    if (cmp <= 15) s += 2; else if (cmp <= 25) s += 1;
+    return s;
+  }
+  function calcCmp(){
+    const sa = scoreSide(+$('iaCsr').value, +$('iaAsr').value, +$('iaSol').value, +$('iaIcr').value, +$('iaCmp').value);
+    const sb = scoreSide(+$('ibCsr').value, +$('ibAsr').value, +$('ibSol').value, +$('ibIcr').value, +$('ibCmp').value);
+    const na = $('iaName').value || 'Insurer A', nb = $('ibName').value || 'Insurer B';
+    $('cmpOut').innerHTML =
+      '<div class="kpi"><span>'+esc(na)+' Rubric Score</span><b class="'+(sa>=8?'up':(sa>=5?'warn':'down'))+'">'+sa+' / 10</b><i>from your entered metrics</i></div>' +
+      '<div class="kpi"><span>'+esc(nb)+' Rubric Score</span><b class="'+(sb>=8?'up':(sb>=5?'warn':'down'))+'">'+sb+' / 10</b><i>from your entered metrics</i></div>' +
+      '<div class="kpi"><span>Higher On Rubric</span><b>'+esc(sa===sb?'Tie':(sa>sb?na:nb))+'</b><i>always read policy wordings too</i></div>';
+  }
+  const $ = id => document.getElementById(id);
+  ['iaName','ibName','iaCsr','ibCsr','iaAsr','ibAsr','iaSol','ibSol','iaIcr','ibIcr','iaCmp','ibCmp'].forEach(id => $(id).addEventListener('input', calcCmp));
+  calcCmp();
+
+  // Room rent calculator
+  function calcRR(){
+    const cap = Math.max(1, +$('rrCap').value || 5000);
+    const act = Math.max(1, +$('rrAct').value || 10000);
+    const days = Math.max(1, +$('rrDays').value || 1);
+    const other = Math.max(0, +$('rrOther').value || 0);
+    const copay = Math.max(0, Math.min(50, +$('rrCopay').value || 0)) / 100;
+    const roomBill = act * days, totBill = roomBill + other;
+    const ratio = Math.min(1, cap / act);
+    const insurerPays = (totBill * ratio) * (1 - copay);
+    const youPay = Math.max(0, totBill - insurerPays);
+    $('rrOut').innerHTML =
+      '<div class="kpi"><span>Total Hospital Bill</span><b>'+inr(totBill)+'</b><i>Room '+inr(roomBill)+' + Linked '+inr(other)+'</i></div>' +
+      '<div class="kpi"><span>Allowed Ratio</span><b class="'+(ratio<1?'down':'up')+'">'+(ratio*100).toFixed(1)+'%</b><i>Cap '+inr(cap)+' ÷ Room '+inr(act)+'</i></div>' +
+      '<div class="kpi"><span>Insurer Pays</span><b class="up">'+inr(insurerPays)+'</b><i>after '+(copay*100).toFixed(0)+'% co-pay</i></div>' +
+      '<div class="kpi"><span>Out-of-Pocket Shock</span><b class="down">'+inr(youPay)+'</b><i>'+(totBill?((youPay/totBill)*100).toFixed(1):'0')+'% paid by family</i></div>';
+  }
+  ['rrCap','rrAct','rrDays','rrOther','rrCopay'].forEach(id => $(id).addEventListener('input', calcRR));
+  calcRR();
+
+  // Glossary
+  const GLOSS = [
+    ['Sum Assured / Sum Insured', 'Maximum amount the insurer pays on a covered event (Sum Assured for life, Sum Insured for health/general).'],
+    ['Pure Term Plan', 'Life insurance paying ONLY on death during the policy term — lowest cost per ₹1 Cr cover.'],
+    ['Endowment / Money-Back', 'Bundled life cover + low-yield savings product with high commissions and lower cover per rupee paid.'],
+    ['ULIP', 'Unit Linked Insurance Plan mixing market investments and insurance with layered charges and 5-yr lock-in.'],
+    ['CSR (Claim Settlement Ratio)', 'Claims settled divided by total claims received (by COUNT). Can look high if many tiny claims are paid.'],
+    ['ASR (Amount Settlement Ratio)', 'Total ₹ value of claims settled divided by total ₹ value claimed — exposes big-claim rejections.'],
+    ['ICR (Incurred Claim Ratio)', 'For health/general insurers: claims paid ÷ premiums collected. ~70%–90% is usually considered balanced.'],
+    ['Solvency Ratio', 'Capital cushion vs liabilities. IRDAI requires at least 1.50×.'],
+    ['Moratorium Period', 'Under IRDAI 2024 norms, after 5 continuous years (60 months) of health cover, insurers generally cannot contest non-fraudulent claims for non-disclosure.'],
+    ['Free-Look Period', '30 days after receiving policy documents to read wordings and cancel for a refund (minus minor stamp/pro-rata risk charges).'],
+    ['Grace Period', 'Extra time after renewal due date (typically 15–30 days) during which policy can be renewed without losing continuity benefits.'],
+    ['Waiting Period', 'Initial time (e.g., 30 days general, 1–3 yrs specific illness/PED) before certain claims become payable.'],
+    ['PED (Pre-Existing Disease)', 'Any condition diagnosed or treated within 36 months prior to buying a health policy (disclose everything!).'],
+    ['Room-Rent Sub-Limit', 'Daily cap on hospital room charges. Breaching it triggers proportionate deductions on linked surgery/doctor bills.'],
+    ['Proportionate Deduction', 'Cutting the ENTIRE linked hospital bill by (Room Cap ÷ Actual Room Rent) when a costlier room is selected.'],
+    ['Co-Pay', 'Fixed percentage of every claim the policyholder must pay from pocket (common in senior-citizen policies).'],
+    ['Deductible', 'Fixed ₹ amount paid by you before insurance kicks in (heart of Top-Up / Super Top-Up plans).'],
+    ['Super Top-Up vs Top-Up', 'Super Top-Up counts ALL bills in a year toward the deductible; plain Top-Up checks the deductible per single hospitalization.'],
+    ['Restoration / Refill Benefit', 'Restores exhausted Sum Insured once or more in a policy year (check if it works for the SAME illness or only unrelated ones).'],
+    ['No-Claim Bonus (NCB)', 'Extra Sum Insured or premium discount earned for claim-free years.'],
+    ['Consumables (Non-Payables)', 'Disposable hospital items (gloves, masks, PPE, syringes) excluded unless a consumables rider is added.'],
+    ['Cashless vs Reimbursement', 'Cashless = insurer settles directly with network hospital; Reimbursement = you pay first, then claim bills.'],
+    ['TPA', 'Third-Party Administrator handling claims processing for insurers (in-house insurer claim teams often have fewer hops).'],
+    ['MWP Act', 'Married Women\'s Property Act endorsement protecting a married man\'s life insurance payout from creditors/loans.'],
+    ['Rider / Add-On', 'Optional extra cover (Accidental Death, Waiver of Premium, Zero-Dep, Consumables) attached to a base policy.'],
+    ['Portability', 'Right to move your health policy to another insurer while carrying forward earned waiting-period credits.'],
+    ['Surveyor / Ombudsman', 'Surveyor assesses motor/home damage; Insurance Ombudsman is a free dispute-resolution authority for rejected claims.'],
+    ['Riders vs Standalone CI', 'Standalone Critical Illness is often clearer and portable compared to cramped base-policy riders.'],
+  ];
+  function renderGloss(){
+    const q = ($('gQ').value || '').trim().toLowerCase();
+    const list = q ? GLOSS.filter(([k, v]) => k.toLowerCase().includes(q) || v.toLowerCase().includes(q)) : GLOSS;
+    $('gCnt').textContent = list.length + ' / ' + GLOSS.length + ' Terms';
+    $('gList').innerHTML = list.map(([k, v]) => '<div class="gitem"><b>'+esc(k)+'</b><p>'+esc(v)+'</p></div>').join('');
+  }
+  $('gQ').addEventListener('input', renderGloss);
+  renderGloss();
+})();
+</script>
+</body>
+</html>

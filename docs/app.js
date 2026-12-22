@@ -88,7 +88,7 @@ async function J(p){
   })().catch(e => { delete inflight[p]; throw e; }));
 }
 const unesc = s => String(s).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
-const dshort = iso => { const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const p=String(iso).split('-'); return p.length===3 ? (parseInt(p[2],10)+' '+M[parseInt(p[1],10)-1]+' '+p[0].slice(2)) : iso; };
+const dshort = iso => { const p=String(iso||'').slice(0,10).split('-'); return p.length===3 ? (p[2]+'/'+p[1]+'/'+p[0].slice(2)) : iso; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function num(v, d){
   if (v === null || v === undefined || v === '') return '—';
@@ -5778,6 +5778,9 @@ async function renderCompare(main){
       { file: 'mf-and-macro-lab.html', title: 'MF Fee Drain, Macro, SEBI & Corp Actions',
         what: 'Direct vs Regular SIP fee-drain calculator (600-fund benchmark), 2,486-fund side-by-side compare, AMFI SIP live preview, RBI Repo cuts vs hikes + 10Y G-Sec spread, Nifty PE band slot, classified SEBI Circulars/Press/Orders, and corporate-action ex-date hub.',
         why: 'Turns scattered free public data into practical family-finance and regulatory clarity.' },
+      { file: 'insurance-guide.html', title: 'India Insurance Learning Guide & Glossary',
+        what: 'Neutral, commission-free guide covering every Indian insurance type, IRDAI metric scorer (CSR, ASR, Solvency, ICR, complaints), room-rent proportionate deduction ₹ calculator, claim pitfalls, and 28-term glossary.',
+        why: 'Zero insurer recommendations — teaches you how to read policy wordings before buying.' },
       { file: 'chart-lab.html', title: 'Chart Lab — Delayed EOD & 5m Learning Charts',
         what: 'Universal inline-SVG chart explorer across 10Y OHLC index candles, 250 NSE stocks, 120 ETFs, 9 Forex pairs, 10 Commodities/Crypto and 60 rolling 5m replays — with EMA 20/50, SMA 200, Bollinger Bands, RSI(14) and crosshair readout.',
         why: 'TradingView-style practice using delayed archives via a clean DataProvider adapter ready for future live feeds.' },
@@ -5786,7 +5789,7 @@ async function renderCompare(main){
     const wrap = document.createElement('div');
     const intro = document.createElement('div');
     intro.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:16px';
-    intro.innerHTML = 'Eight pages that open on their own (three work fully offline; the newer five read this repo’s JSON files directly). '
+    intro.innerHTML = 'Nine pages that open on their own (four work fully offline; five read this repo’s JSON files directly). '
       + 'None of them gives a buy or sell call.';
     wrap.append(intro);
 

@@ -1489,6 +1489,19 @@ jobs:
       - name: "7ae. Free pro-terminal JSON pack"
         run: python scripts/build_paid_free_pack.py || true
 
+      # Pure-stdlib macro/MF/regulatory/corp-action builders (|| true so flaky feeds never fail the run).
+      - name: "7af. Real macro & RBI cycle summary"
+        run: python scripts/build_real_macro.py || true
+
+      - name: "7ag. Nifty PE band forward CAGR (when archive CSV exists)"
+        run: python scripts/build_nifty_pe_band.py || true
+
+      - name: "7ah. AMFI monthly SIP flow preview"
+        run: python scripts/fetch_amfi_flows.py || true
+
+      - name: "7ai. Corporate action ex-date reality check"
+        run: python scripts/build_corp_action_study.py || true
+
       - name: Commit
         run: |
           git config user.name "data-bot"

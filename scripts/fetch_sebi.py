@@ -1,23 +1,30 @@
 #!/usr/bin/env python3
-"""SEBI orders and circulars (Task 17).
+"""SEBI orders, circulars and press releases (upgraded from combined RSS).
 
-SEBI publishes RSS feeds. They are plain XML, no key, no auth. We keep the last
-90 days and never invent an entry - if the feed is unreachable the file is written
-with a `note` saying so, and the site shows that honestly rather than an empty table.
+SEBI publishes one combined RSS feed (https://www.sebi.gov.in/sebirss.xml),
+but each item's URL path reveals its true bucket:
+  - /legal/circulars/        -> circulars
+  - /media-and-notifications/press-releases/ -> press_releases
+  - /enforcement/            -> orders
+No auth, no key, no scraping of protected pages.
 """
-import json, os, sys, urllib.request, re, html
+from __future__ import annotations
+
+import html
+import json
+import os
+import re
+import sys
+import urllib.request
 from datetime import datetime, timedelta, timezone
 
 OUT = "docs/sebi.json"
 DAYS = 90
-# SEBI publishes ONE combined feed. The separate circular paths that look obvious
-# (/sebirss/circular.xml and friends) all 404 - checked. So there is a single list,
-# and the site says so rather than pretending the two are separated.
-FEEDS = [("orders", "https://www.sebi.gov.in/sebirss.xml")]
+FEEDS = [("combined", "https://www.sebi.gov.in/sebirss.xml")]
 UA = {"User-Agent": "Mozilla/5.0 (compatible; ArthaSaar/1.0; +https://github.com/devrajai/ArthaSaar)"}
 
 
-def fetch(url):
+def fetch(url: str) -> str | None:
     try:
         req = urllib.request.Request(url, headers=UA)
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -27,22 +34,21 @@ def fetch(url):
         return None
 
 
-def strip_tags(s):
+def strip_tags(s: str) -> str:
     s = re.sub(r"<[^>]+>", " ", s or "")
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
 
 
-def parse_items(xml):
-    """Tolerant RSS/Atom reader - handles <item> and <entry>, CDATA and entities."""
+def parse_items(xml: str) -> list[dict]:
     out = []
     for block in re.findall(r"<(?:item|entry)\b[\s\S]*?</(?:item|entry)>", xml, re.I):
-        def pick(tag):
+        def pick(tag: str) -> str:
             m = re.search(r"<%s[^>]*>([\s\S]*?)</%s>" % (tag, tag), block, re.I)
             if not m:
                 return ""
-            v = m.group(1)
-            v = re.sub(r"<!\[CDATA\[([\s\S]*?)\]\]>", r"\1", v)
+            v = re.sub(r"<!\[CDATA\[([\s\S]*?)\]\]>", r"\1", m.group(1))
             return strip_tags(v)
+
         title = pick("title")
         link = pick("link")
         if not link:
@@ -55,17 +61,43 @@ def parse_items(xml):
     return out
 
 
-def to_date(s):
+def classify_item(title: str, link: str) -> str:
+    u = (link or "").lower()
+    t = (title or "").lower()
+    if "/circulars/" in u or "circular" in t:
+        return "circulars"
+    if "/press-releases/" in u or "board meeting" in t or "press release" in t:
+        return "press_releases"
+    if "/enforcement/" in u or "/orders/" in u or "appeal no." in t or "adjudication order" in t:
+        return "orders"
+    return "orders"
+
+
+def topic_tag(title: str) -> str:
+    t = (title or "").lower()
+    if any(k in t for k in ("f&o", "derivative", "option", "futures", "margin", "clearing")):
+        return "F&O / Margin"
+    if any(k in t for k in ("mutual fund", "etf", "amc", "nav", "scheme")):
+        return "Mutual Funds"
+    if any(k in t for k in ("advertisement", "unregistered", "advisory", "finfluencer")):
+        return "Advisory / Ads"
+    if any(k in t for k in ("ipo", "listing", "disclosure", "sebi (icdr)", "lodr")):
+        return "IPO / Listing"
+    if any(k in t for k in ("board meeting",)):
+        return "Board Meeting"
+    if any(k in t for k in ("recovery", "appeal", "adjudication", "inspection")):
+        return "Enforcement"
+    return "General"
+
+
+def to_date(s: str) -> datetime | None:
     s = (s or "").strip()
-    # SEBI's pubDate is "22 Oct 2026 22:00:02 +0530" - no weekday, so the usual RFC-822
-    # format misses it. Try the string whole; do NOT slice it to the format length, which
-    # is what broke this before: it chopped "+0530" down to "+053" and every parse failed.
-    # The real item tag is "22 Oct, 2026 +0530" - a comma AND no time component, which is
-    # neither RFC-822 nor any of the obvious variants. Found by printing the raw tag.
-    for fmt in ("%d %b, %Y %z", "%d %b %Y %z", "%d %b, %Y %H:%M:%S %z",
-                "%d %b %Y %H:%M:%S %z", "%a, %d %b %Y %H:%M:%S %z",
-                "%d %b %Y", "%d %b, %Y", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%SZ",
-                "%Y-%m-%d", "%d-%b-%Y"):
+    for fmt in (
+        "%d %b, %Y %z", "%d %b %Y %z", "%d %b, %Y %H:%M:%S %z",
+        "%d %b %Y %H:%M:%S %z", "%a, %d %b %Y %H:%M:%S %z",
+        "%d %b %Y", "%d %b, %Y", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%SZ",
+        "%Y-%m-%d", "%d-%b-%Y",
+    ):
         try:
             d = datetime.strptime(s, fmt)
             return d.replace(tzinfo=d.tzinfo or timezone.utc)
@@ -74,12 +106,26 @@ def to_date(s):
     return None
 
 
-def main():
+def self_test() -> int:
+    assert classify_item("Common Ad Code", "https://www.sebi.gov.in/legal/circulars/dec-2026/x.html") == "circulars"
+    assert classify_item("Board Meeting", "https://www.sebi.gov.in/media-and-notifications/press-releases/dec-2026/x.html") == "press_releases"
+    assert classify_item("Appeal No. 7205", "https://www.sebi.gov.in/enforcement/orders/dec-2026/x.html") == "orders"
+    assert topic_tag("Common Advertisement Code") == "Advisory / Ads"
+    assert topic_tag("Key decisions taken in SEBI Board Meeting") == "Board Meeting"
+    print("fetch_sebi self-test PASS")
+    return 0
+
+
+def main() -> int:
+    if "--self-test" in sys.argv:
+        return self_test()
+    out_path = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else OUT
     cutoff = datetime.now(timezone.utc) - timedelta(days=DAYS)
-    result = {"orders": [], "circulars": [], "note": ""}
-    seen = set()
+    result = {"orders": [], "circulars": [], "press_releases": [], "topics": {}, "note": ""}
+    seen: set[str] = set()
     got_any = False
-    for kind, url in FEEDS:
+
+    for _, url in FEEDS:
         xml = fetch(url)
         if not xml:
             continue
@@ -94,32 +140,41 @@ def main():
             if key in seen:
                 continue
             seen.add(key)
-            row = [d.strftime("%Y-%m-%d") if d else (it["date"] or "")[:10], it["title"], it["link"]]
-            result[kind].append(row)
+            bucket = classify_item(it["title"], it["link"])
+            tag = topic_tag(it["title"])
+            ds = d.strftime("%Y-%m-%d") if d else (it["date"] or "")[:10]
+            result[bucket].append([ds, it["title"], it["link"], tag])
+            result["topics"][tag] = result["topics"].get(tag, 0) + 1
 
-    def sortr(rows):
+    def sortr(rows: list) -> list:
         return sorted(rows, key=lambda r: r[0] or "", reverse=True)
 
-    result["orders"] = sortr(result["orders"])[:400]
-    result["circulars"] = sortr(result["circulars"])[:400]
+    for k in ("orders", "circulars", "press_releases"):
+        result[k] = sortr(result[k])[:400]
     result["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    result["count"] = len(result["orders"]) + len(result["circulars"])
+    result["count"] = len(result["orders"]) + len(result["circulars"]) + len(result["press_releases"])
     if not got_any:
-        result["note"] = "SEBI's feeds were unreachable from this network, so nothing is shown rather than something stale."
+        result["note"] = "SEBI's RSS feed was unreachable from this network; nothing fabricated."
     elif not result["count"]:
         result["note"] = "SEBI's feed responded but carried no items in the last %d days." % DAYS
     else:
-        result["note"] = "SEBI publishes one combined feed, so orders and circulars are not separated here."
+        result["note"] = (
+            "Parsed from SEBI's official combined RSS feed (sebirss.xml) and classified by URL path "
+            "into Circulars, Press Releases, and Enforcement Orders."
+        )
 
-    os.makedirs("docs", exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as fh:
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(result, fh, ensure_ascii=False)
-    print("sebi: %d orders, %d circulars -> %s" % (len(result["orders"]), len(result["circulars"]), OUT))
+    print(
+        "sebi: %d circulars, %d press_releases, %d orders -> %s"
+        % (len(result["circulars"]), len(result["press_releases"]), len(result["orders"]), out_path)
+    )
     return 0
 
 
 if __name__ == "__main__":
     _rc = main()
-    import os as _os, sys as _sys
-    _sys.stdout.flush(); _sys.stderr.flush()
-    _os._exit(_rc)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(_rc)

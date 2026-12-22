@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#22252a">
+<title>ArthaSaar — MF Fee Drain, Real Macro, SEBI &amp; Corporate Actions</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#22252a;--card:#2b2f36;--card2:#353a42;
+  --line:rgba(255,255,255,.09);--ink:#eef1f6;--dim:#aab1bc;--dimmer:#7f8794;
+  --accent:#6ea8fe;--accent-bg:rgba(110,168,254,.16);
+  --up:#4fc98a;--up-bg:rgba(79,201,138,.16);
+  --down:#ea6b62;--down-bg:rgba(234,107,98,.16);
+  --warn:#f5b942;--warn-bg:rgba(245,185,66,.16);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.5}
+a{color:var(--accent);text-decoration:none}
+button,select,input{font-family:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:rgba(34,37,42,.97);border-bottom:1px solid var(--line)}
+.top-in{max-width:980px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{font-size:12.5px;color:var(--dim);padding:6px 10px;border:1px solid var(--line);border-radius:999px}
+.top h1{margin:0;font-size:16px;font-weight:700}
+.badge{margin-left:auto;font:600 10px/1 var(--mono);text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 8px}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 48px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--card2);border:1px solid var(--line);color:var(--dim);padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#08243d;border-color:var(--accent)}
+.pane{display:none}.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}
+.ch{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ch h2{margin:0;font-size:16px;font-weight:700}
+.tag{margin-left:auto;font:500 10px/1 var(--mono);text-transform:uppercase;color:var(--dimmer);border:1px solid var(--line);border-radius:999px;padding:4px 7px}
+.sub{color:var(--dim);font-size:12.5px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:10px}
+.fld label{display:block;font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.fld input,.fld select{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:12px 0}
+.kpi{background:var(--card2);border-radius:10px;padding:10px 11px}
+.kpi span{display:block;font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
+.kpi b{display:block;font-size:18px;margin-top:5px;font-variant-numeric:tabular-nums}
+.kpi i{display:block;font-style:normal;font:400 10.5px/1.3 var(--mono);color:var(--dimmer);margin-top:3px}
+.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}
+.chartbox{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+svg{display:block;width:100%;height:auto}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
+.pill{display:inline-block;padding:2px 7px;border-radius:999px;font:600 10px/1.2 var(--mono)}
+.pill.up{background:var(--up-bg);color:var(--up)}.pill.down{background:var(--down-bg);color:var(--down)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.acc{background:var(--accent-bg);color:var(--accent)}
+.btn{background:var(--accent);color:#08243d;border:0;border-radius:8px;padding:6px 11px;font-weight:700;font-size:12px;cursor:pointer}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.rowitem{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:7px}
+.rowitem a{font-weight:600;color:var(--ink)}
+.rowitem a:hover{color:var(--accent)}
+.note{font:400 11px/1.55 var(--mono);color:var(--dim);margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line)}
+.err{background:var(--down-bg);color:var(--down);padding:10px;border-radius:9px;font-size:12.5px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="back" href="index.html">← ArthaSaar</a>
+    <h1>MF Fee Drain, Macro, SEBI &amp; Corp Actions</h1>
+    <span class="badge">Free · Zero Login</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs">
+    <button class="on" data-tab="mf">MF Fee Drain &amp; Compare</button>
+    <button data-tab="macro">RBI Macro &amp; PE Bands</button>
+    <button data-tab="sebi">SEBI Circulars &amp; Orders</button>
+    <button data-tab="corp">Corporate Actions</button>
+  </nav>
+
+  <!-- TAB 1: MF DIRECT VS REGULAR + SCHEME COMPARE -->
+  <section class="pane on" id="pane-mf">
+    <div class="card">
+      <div class="ch"><h2>Direct vs Regular Plan — SIP Fee Drain Calculator</h2><span class="tag">direct_vs_regular.json</span></div>
+      <p class="sub">Commission differences look tiny (`0.7%–1.2%`/yr), yet compounding eats lakhs out of long-term family savings. Adjust your own SIP numbers below.</p>
+      <div class="grid">
+        <div class="fld"><label>Monthly SIP ₹</label><input id="mfSip" type="number" value="15000" step="1000"></div>
+        <div class="fld"><label>Years</label><input id="mfYrs" type="number" value="20" min="1" max="40"></div>
+        <div class="fld"><label>Direct CAGR %</label><input id="mfCagr" type="number" value="11.2" step="0.1"></div>
+        <div class="fld"><label>Expense Gap % / yr</label><input id="mfGap" type="number" value="1.0" step="0.1"></div>
+      </div>
+      <div class="kpis" id="mfKpis"></div>
+      <div class="chartbox" id="mfChart"></div>
+      <div id="mfRepoBench" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><h2>Compare Mutual Fund Schemes Side-by-Side</h2><span class="tag" id="mfLookTag">2,486 Funds</span></div>
+      <p class="sub">Search real funds from <code>mf_lookup.json</code> and pin up to 5 schemes to compare returns, fund-house concentration &amp; category mix.</p>
+      <div class="grid">
+        <div class="fld"><label>Search Scheme</label><input id="mfQ" placeholder="e.g. Parag Parikh, Nifty 50, SBI…"></div>
+      </div>
+      <div id="mfHits" style="margin-bottom:10px"></div>
+      <div class="tw" id="mfPinned"></div>
+      <p class="note">Honest limit: AMFI free NAV feeds carry scheme returns and category, NOT stock-by-stock portfolio holdings. So this checks <b>category &amp; fund-house concentration</b>; exact stock-level overlap requires monthly AMC portfolio disclosures (e.g., via Colab import).</p>
+    </div>
+
+    <div class="card">
+      <div class="ch"><h2>AMFI Monthly SIP Flows</h2><span class="tag">amfi_flows.json</span></div>
+      <div id="amfiBox">Loading…</div>
+    </div>
+  </section>
+
+  <!-- TAB 2: RBI MACRO & PE BANDS -->
+  <section class="pane" id="pane-macro">
+    <div class="card">
+      <div class="ch"><h2>RBI Repo Cycle &amp; 10Y G-Sec Term Spread</h2><span class="tag">macro_real.json</span></div>
+      <div id="macroBox">Loading…</div>
+      <div class="chartbox" id="bondChart" style="margin-top:12px"></div>
+      <div class="tw" id="repoTable" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Nifty 50 PE Band → Forward 3Y / 5Y / 10Y Returns</h2><span class="tag">nifty_pe_bands.json</span></div>
+      <div id="peBox">Loading…</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SEBI CIRCULARS / PRESS / ORDERS -->
+  <section class="pane" id="pane-sebi">
+    <div class="card">
+      <div class="ch"><h2>SEBI Regulatory Feed (Classified)</h2><span class="tag" id="sebiTag">sebirss.xml</span></div>
+      <p class="sub">Automatically split by official SEBI URL path into <b>Circulars</b>, <b>Press Releases</b>, and <b>Enforcement Orders</b>.</p>
+      <div class="tabs" id="sebiSub" style="margin-bottom:10px">
+        <button class="on" data-sb="circulars">Circulars</button>
+        <button data-sb="press_releases">Press Releases</button>
+        <button data-sb="orders">Orders</button>
+      </div>
+      <div id="sebiList">Loading sebi.json…</div>
+      <p class="note" id="sebiNote"></p>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>SEBI Individual F&amp;O Trader Study</h2><span class="tag">sebi_fno.json</span></div>
+      <div id="sebiFno">Loading…</div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CORPORATE ACTIONS -->
+  <section class="pane" id="pane-corp">
+    <div class="card">
+      <div class="ch"><h2>Corporate Action Ex-Date Reality Check</h2><span class="tag">corp_action_study.json</span></div>
+      <div id="caStudy">Loading…</div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Recent Dividends, Splits &amp; Buybacks</h2><span class="tag">corp_actions.json</span></div>
+      <div class="tw" id="caRecent">Loading…</div>
+    </div>
+    <div class="card">
+      <div class="ch"><h2>Historical Splits &amp; Bonuses (2019+)</h2><span class="tag">corporate_actions.json</span></div>
+      <div class="tw" id="caHist">Loading…</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt = (v, d=2) => (v == null || !isFinite(v)) ? '—' : Number(v).toFixed(d);
+  const sgn = (v, d=2) => (v == null || !isFinite(v)) ? '—' : ((v > 0 ? '+' : '') + Number(v).toFixed(d));
+  const cls = v => (v == null || !isFinite(v)) ? '' : (v > 0 ? 'up' : (v < 0 ? 'down' : ''));
+  const inr = v => (v == null || !isFinite(v)) ? '—' : ('₹' + Math.round(v).toLocaleString('en-IN'));
+  const cache = {};
+  async function load(f){
+    if (cache[f]) return cache[f];
+    const r = await fetch(f, {cache:'no-cache'});
+    if (!r.ok) throw new Error(f + ' HTTP ' + r.status);
+    return (cache[f] = await r.json());
+  }
+
+  const loaded = {mf:true};
+  document.querySelectorAll('.wrap > .tabs button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.wrap > .tabs button').forEach(x => x.classList.remove('on'));
+      document.querySelectorAll('.pane').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      const t = b.dataset.tab;
+      document.getElementById('pane-' + t).classList.add('on');
+      if (!loaded[t]) {
+        loaded[t] = true;
+        if (t === 'macro') initMacro();
+        if (t === 'sebi') initSebi();
+        if (t === 'corp') initCorp();
+      }
+    });
+  });
+
+  // ---- TAB 1: MF FEE DRAIN ----
+  function sipFV(monthly, annualPct, years){
+    const r = annualPct / 100 / 12, n = years * 12;
+    if (r === 0) return monthly * n;
+    return monthly * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
+  }
+  function calcDrain(){
+    const sip = Math.max(0, Number(document.getElementById('mfSip').value) || 0);
+    const yrs = Math.max(1, Math.min(40, Number(document.getElementById('mfYrs').value) || 20));
+    const cagr = Number(document.getElementById('mfCagr').value) || 0;
+    const gap = Math.max(0, Number(document.getElementById('mfGap').value) || 0);
+    const invested = sip * yrs * 12;
+    const dir = sipFV(sip, cagr, yrs);
+    const reg = sipFV(sip, Math.max(-50, cagr - gap), yrs);
+    const lost = Math.max(0, dir - reg);
+    document.getElementById('mfKpis').innerHTML =
+      '<div class="kpi"><span>Total Invested</span><b>'+inr(invested)+'</b><i>'+yrs+' years</i></div>' +
+      '<div class="kpi"><span>Direct Plan Corpus</span><b class="up">'+inr(dir)+'</b><i>@ '+fmt(cagr,1)+'% CAGR</i></div>' +
+      '<div class="kpi"><span>Regular Plan Corpus</span><b>'+inr(reg)+'</b><i>@ '+fmt(cagr-gap,1)+'% CAGR</i></div>' +
+      '<div class="kpi"><span>Lost to Commission Gap</span><b class="down">'+inr(lost)+'</b><i>'+fmt(gap,1)+'%/yr compounded</i></div>';
+
+    const W = 740, H = 200, PL = 64, PR = 14, PT = 14, PB = 26;
+    const ptsD = [], ptsR = [];
+    for (let y = 0; y <= yrs; y++) { ptsD.push(sipFV(sip, cagr, y)); ptsR.push(sipFV(sip, Math.max(-50, cagr - gap), y)); }
+    const maxY = Math.max(1, ...ptsD);
+    const sx = i => PL + (i / yrs) * (W - PL - PR);
+    const sy = v => PT + (1 - v / maxY) * (H - PT - PB);
+    const pD = ptsD.map((v, i) => (i?'L':'M')+sx(i).toFixed(1)+','+sy(v).toFixed(1)).join('');
+    const pR = ptsR.map((v, i) => (i?'L':'M')+sx(i).toFixed(1)+','+sy(v).toFixed(1)).join('');
+    document.getElementById('mfChart').innerHTML =
+      '<div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:5px">Green = Direct · Red = Regular · Gap grows exponentially in final years</div>' +
+      '<svg viewBox="0 0 '+W+' '+H+'">' +
+      '<path d="'+pD+'" fill="none" stroke="#4fc98a" stroke-width="2.4"/>' +
+      '<path d="'+pR+'" fill="none" stroke="#ea6b62" stroke-width="2.2" stroke-dasharray="5 3"/>' +
+      '<text x="'+PL+'" y="'+(H-6)+'" fill="#7f8794" font-size="10" font-family="ui-monospace,monospace">Yr 0</text>' +
+      '<text x="'+(W-PR)+'" y="'+(H-6)+'" fill="#7f8794" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">Yr '+yrs+'</text>' +
+      '<text x="'+(PL-6)+'" y="'+(PT+8)+'" fill="#7f8794" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">'+(maxY/1e5).toFixed(1)+'L</text>' +
+      '</svg>';
+  }
+  ['mfSip','mfYrs','mfCagr','mfGap'].forEach(id => document.getElementById(id).addEventListener('input', calcDrain));
+  calcDrain();
+
+  let mfRows = [], pinned = [];
+  function renderPinned(){
+    const el = document.getElementById('mfPinned');
+    if (!pinned.length) { el.innerHTML = '<div class="sub">Pin schemes above to compare them side by side.</div>'; return; }
+    const houses = {}, cats = {};
+    pinned.forEach(p => {
+      const h = (p.scheme || '').split(' ')[0];
+      houses[h] = (houses[h] || 0) + 1;
+      cats[p.category || 'Other'] = (cats[p.category || 'Other'] || 0) + 1;
+    });
+    const warnH = Object.entries(houses).filter(([,v]) => v > 1).map(([k,v]) => k+' ('+v+')');
+    const warnC = Object.entries(cats).filter(([,v]) => v > 1).map(([k,v]) => k+' ('+v+')');
+    let html = '';
+    if (warnC.length || warnH.length) {
+      html += '<div class="sub"><span class="pill warn">Concentration note</span> ' +
+        (warnC.length ? 'Same category: '+esc(warnC.join(', '))+'. ' : '') +
+        (warnH.length ? 'Same AMC prefix: '+esc(warnH.join(', '))+'.' : '') + '</div>';
+    }
+    html += '<table><thead><tr><th>Scheme</th><th>Category</th><th>1Y %</th><th>3Y %</th><th>5Y %</th><th></th></tr></thead><tbody>' +
+      pinned.map((p, i) => '<tr><td style="white-space:normal;max-width:260px"><b>'+esc(p.scheme)+'</b></td><td style="font-size:11px;color:var(--dim)">'+esc(p.category||'—')+'</td><td class="'+cls(p.r1y)+'">'+sgn(p.r1y,1)+'%</td><td class="'+cls(p.r3y)+'">'+sgn(p.r3y,1)+'%</td><td class="'+cls(p.r5y)+'">'+sgn(p.r5y,1)+'%</td><td><button class="btn sec" data-pdel="'+i+'">×</button></td></tr>').join('') +
+      '</tbody></table>';
+    el.innerHTML = html;
+    el.querySelectorAll('[data-pdel]').forEach(b => b.addEventListener('click', () => { pinned.splice(Number(b.dataset.pdel), 1); renderPinned(); }));
+  }
+  function searchMf(){
+    const q = (document.getElementById('mfQ').value || '').trim().toLowerCase();
+    const box = document.getElementById('mfHits');
+    if (q.length < 2) { box.innerHTML = ''; return; }
+    const hits = mfRows.filter(r => (r.scheme||'').toLowerCase().includes(q) || (r.category||'').toLowerCase().includes(q)).slice(0, 8);
+    box.innerHTML = hits.map((r, i) =>
+      '<div class="rowitem" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+        '<span><b>'+esc(r.scheme)+'</b> <span style="font-size:11px;color:var(--dim)">'+esc(r.category||'')+'</span></span>' +
+        '<button class="btn" style="margin-left:auto" data-add="'+esc(r.code)+'">+ Pin</button>' +
+      '</div>'
+    ).join('');
+    box.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+      if (pinned.length >= 5) return;
+      const obj = mfRows.find(r => String(r.code) === b.dataset.add);
+      if (obj && !pinned.some(p => p.code === obj.code)) { pinned.push(obj); renderPinned(); }
+    }));
+  }
+  (async function(){
+    try {
+      const dr = await load('direct_vs_regular.json');
+      const m = ((dr.windows||{}).median||{}).rows || {};
+      document.getElementById('mfRepoBench').innerHTML =
+        '<div class="sub">Repo benchmark across <b>'+esc(dr.funds)+'</b> funds (median CAGR '+fmt(dr.median_cagr_10y,2)+'%, ₹'+esc((dr.monthly_sip||0).toLocaleString('en-IN'))+'/mo SIP, '+fmt(dr.gap_pct,1)+'% gap):</div>' +
+        '<table><thead><tr><th>Horizon</th><th>Direct Plan</th><th>Regular Plan</th><th>Fee Drain</th></tr></thead><tbody>' +
+        Object.entries(m).map(([k, v]) => '<tr><td><b>'+esc(k)+'</b></td><td class="up">'+inr(v.direct)+'</td><td>'+inr(v.regular)+'</td><td class="down">−'+inr(v.difference)+'</td></tr>').join('') +
+        '</tbody></table>';
+    } catch (_) {}
+    try {
+      const ml = await load('mf_lookup.json');
+      mfRows = ml.rows || [];
+      document.getElementById('mfLookTag').textContent = mfRows.length.toLocaleString() + ' Funds';
+      document.getElementById('mfQ').addEventListener('input', searchMf);
+      renderPinned();
+    } catch (e) { document.getElementById('mfPinned').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
+    try {
+      const af = await load('amfi_flows.json');
+      if (af.rows && af.rows.length) {
+        document.getElementById('amfiBox').innerHTML = '<table><thead><tr><th>Month</th><th>SIP ₹ Cr</th><th>Equity Net ₹ Cr</th><th>AUM ₹ Cr</th></tr></thead><tbody>' +
+          af.rows.slice(-18).reverse().map(r => '<tr><td>'+esc(r.month)+'</td><td>'+inr(r.sip_cr)+'</td><td>'+inr(r.equity_net_cr)+'</td><td>'+inr(r.aum_cr)+'</td></tr>').join('') + '</tbody></table>';
+      } else if (af.live_preview && af.live_preview.length) {
+        document.getElementById('amfiBox').innerHTML =
+          '<div class="kpis">' + af.live_preview.map(p => '<div class="kpi"><span>'+esc(p.label)+' SIP</span><b class="up">₹'+esc(p.sip_cr.toLocaleString('en-IN'))+' Cr</b><i>AMFI live preview</i></div>').join('') + '</div>' +
+          '<p class="note">'+esc(af.note||'')+'</p>';
+      } else {
+        document.getElementById('amfiBox').innerHTML = '<p class="sub">'+esc(af.note||'Awaiting data/mf/amfi_sip_history.csv')+'</p>';
+      }
+    } catch (e) { document.getElementById('amfiBox').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
+  })();
+
+  // ---- TAB 2: MACRO & PE ----
+  async function initMacro(){
+    try {
+      const m = await load('macro_real.json');
+      document.getElementById('macroBox').innerHTML =
+        '<div class="kpis">' +
+          '<div class="kpi"><span>RBI Repo Rate</span><b>'+fmt(m.current_repo_pct,2)+'%</b><i>'+esc(m.moves_count)+' moves since 2015</i></div>' +
+          '<div class="kpi"><span>India 10Y G-Sec</span><b>'+fmt(m.latest_10y_gsec_pct,2)+'%</b><i>hybrid 10Y series</i></div>' +
+          '<div class="kpi"><span>10Y − Repo Spread</span><b class="'+cls(m.term_spread_10y_minus_repo_pp)+'">'+sgn(m.term_spread_10y_minus_repo_pp,2)+' pp</b><i>curve steepness</i></div>' +
+          '<div class="kpi"><span>Real Repo (Repo−CPI)</span><b>'+(m.real_repo_pct!=null?sgn(m.real_repo_pct,2)+'%':'Pending CPI')+'</b><i>'+esc(m.cpi_status)+'</i></div>' +
+        '</div>' +
+        '<table><thead><tr><th>Cycle Move</th><th>Count</th><th>+1M Nifty</th><th>+3M Nifty</th><th>+6M Nifty</th><th>+12M Nifty</th></tr></thead><tbody>' +
+        ['cuts','hikes'].map(k => {
+          const g = m.cuts_vs_hikes[k];
+          const c = h => { const x = g.horizons[h]; return x ? '<span class="'+cls(x.mean_pct)+'">'+sgn(x.mean_pct,2)+'%</span> <span style="color:var(--dim)">('+x.up_pct+'%)</span>' : '—'; };
+          return '<tr><td><b>'+esc(g.label)+'</b></td><td>'+g.count+'</td><td>'+c('m1')+'</td><td>'+c('m3')+'</td><td>'+c('m6')+'</td><td>'+c('m12')+'</td></tr>';
+        }).join('') + '</tbody></table><p class="note">'+esc(m.caveat||'')+'</p>';
+
+      const bt = m.bond_10y_48m || [];
+      if (bt.length >= 2) {
+        const W = 740, H = 185, PL = 46, PR = 14, PT = 14, PB = 24;
+        const ys = bt.map(x => x.y10);
+        const lo = Math.min(...ys) - 0.15, hi = Math.max(...ys) + 0.15;
+        const sx = i => PL + (i / (bt.length - 1)) * (W - PL - PR);
+        const sy = v => PT + (1 - (v - lo) / Math.max(0.01, hi - lo)) * (H - PT - PB);
+        const d = bt.map((x, i) => (i?'L':'M')+sx(i).toFixed(1)+','+sy(x.y10).toFixed(1)).join('');
+        document.getElementById('bondChart').innerHTML =
+          '<div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:5px">India 10Y G-Sec Yield (last '+bt.length+' months, %)</div>' +
+          '<svg viewBox="0 0 '+W+' '+H+'"><path d="'+d+'" fill="none" stroke="#6ea8fe" stroke-width="2.2"/>' +
+          '<text x="'+PL+'" y="'+(H-6)+'" fill="#7f8794" font-size="10" font-family="ui-monospace,monospace">'+esc(bt[0].m)+'</text>' +
+          '<text x="'+(W-PR)+'" y="'+(H-6)+'" fill="#7f8794" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">'+esc(bt[bt.length-1].m)+'</text>' +
+          '<text x="'+(PL-6)+'" y="'+(PT+8)+'" fill="#7f8794" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">'+fmt(hi,2)+'%</text>' +
+          '<text x="'+(PL-6)+'" y="'+(H-PB)+'" fill="#7f8794" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">'+fmt(lo,2)+'%</text></svg>';
+      }
+      document.getElementById('repoTable').innerHTML = '<table><thead><tr><th>Date</th><th>Repo %</th><th>Change (bp)</th><th>+1M %</th><th>+3M %</th><th>+6M %</th><th>+12M %</th></tr></thead><tbody>' +
+        (m.recent_moves||[]).slice().reverse().map(r => '<tr><td>'+esc(r.date)+'</td><td>'+fmt(r.rate,2)+'%</td><td class="'+cls(-r.change_bp)+'">'+sgn(r.change_bp,0)+'</td><td class="'+cls(r.m1)+'">'+sgn(r.m1,2)+'%</td><td class="'+cls(r.m3)+'">'+sgn(r.m3,2)+'%</td><td class="'+cls(r.m6)+'">'+sgn(r.m6,2)+'%</td><td class="'+cls(r.m12)+'">'+sgn(r.m12,2)+'%</td></tr>').join('') + '</tbody></table>';
+    } catch (e) { document.getElementById('macroBox').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
+    try {
+      const pe = await load('nifty_pe_bands.json');
+      if (pe.status === 'ok' && pe.bands) {
+        document.getElementById('peBox').innerHTML = '<table><thead><tr><th>PE Band</th><th>Days</th><th>3Y Median CAGR</th><th>5Y Median CAGR</th><th>10Y Median CAGR</th></tr></thead><tbody>' +
+          Object.entries(pe.bands).map(([k, v]) => '<tr><td><b>'+esc(k)+'</b></td><td>'+v.days+'</td><td>'+(v.horizons['3y']?fmt(v.horizons['3y'].median_cagr,2)+'%':'—')+'</td><td>'+(v.horizons['5y']?fmt(v.horizons['5y'].median_cagr,2)+'%':'—')+'</td><td>'+(v.horizons['10y']?fmt(v.horizons['10y'].median_cagr,2)+'%':'—')+'</td></tr>').join('') +
+          '</tbody></table><p class="note">'+esc(pe.caveat||'')+'</p>';
+      } else {
+        document.getElementById('peBox').innerHTML = '<p class="sub"><span class="pill warn">Awaiting NSE PE Archive</span> '+esc(pe.note||'')+'</p>';
+      }
+    } catch (e) { document.getElementById('peBox').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
+  }
+
+  // ---- TAB 3: SEBI ----
+  let sebiData = null, sebiTab = 'circulars';
+  function renderSebi(){
+    const list = (sebiData && sebiData[sebiTab]) || [];
+    if (!list.length) { document.getElementById('sebiList').innerHTML = '<div class="sub">No items in this bucket for the last 90 days.</div>'; return; }
+    document.getElementById('sebiList').innerHTML = list.slice(0, 40).map(r =>
+      '<div class="rowitem"><div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:3px">'+esc(r[0]) +
+      (r[3] ? ' <span class="pill acc" style="margin-left:6px">'+esc(r[3])+'</span>' : '') + '</div>' +
+      (r[2] ? '<a href="'+esc(r[2])+'" target="_blank" rel="noopener noreferrer">'+esc(r[1])+'</a>' : esc(r[1])) + '</div>'
+    ).join('');
+  }
+  async function initSebi(){
+    try {
+      sebiData = await load('sebi.json');
+      document.getElementById('sebiTag').textContent = (sebiData.count||0) + ' items';
+      document.getElementById('sebiNote').textContent = sebiData.note || '';
+      document.querySelectorAll('#sebiSub button').forEach(b => {
+        const k = b.dataset.sb;
+        b.textContent = b.textContent.split(' (')[0] + ' (' + ((sebiData[k]||[]).length) + ')';
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#sebiSub button').forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          sebiTab = k;
+          renderSebi();
+        });
+      });
+      renderSebi();
+    } catch (e) { document.getElementById('sebiList').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
+    try {
+      const f = await load('sebi_fno.json');
+      document.getElementById('sebiFno').innerHTML =
+        '<div class="sub"><b>'+esc(f.title||'')+'</b> — '+esc(f.reading||f.source||'')+'</div>' +
+        '<div class="kpis">' +
+          '<div class="kpi"><span>Traders (FY22)</span><b>'+esc((f.traders||{}).count_2022_lakh||'—')+'L</b><i>up from '+esc((f.traders||{}).count_2019_lakh||'—')+'L in FY19</i></div>' +
+          '<div class="kpi"><span>Loss Share</span><b class="down">'+esc((f.loss||{}).share_pct || (f.loss||{}).pct || '—')+'%</b><i>individual equity F&amp;O</i></div>' +
+        '</div>';
+    } catch (_) {}
+  }
+
+  // ---- TAB 4: CORPORATE ACTIONS ----
+  async function initCorp(){
+    try {
+      const st = await load('corp_action_study.json');
+      if (st.status === 'ok' && st.by_kind && Object.keys(st.by_kind).length) {
+        document.getElementById('caStudy').innerHTML = '<table><thead><tr><th>Kind</th><th>Events</th><th>−5d %</th><th>Ex-Date 0d %</th><th>+5d %</th><th>+20d %</th></tr></thead><tbody>' +
+          Object.entries(st.by_kind).map(([k, v]) => '<tr><td><b>'+esc(k)+'</b></td><td>'+(v.day0?v.day0.n:0)+'</td><td class="'+cls(v.pre5&&v.pre5.mean_pct)+'">'+sgn(v.pre5&&v.pre5.mean_pct,2)+'%</td><td class="'+cls(v.day0&&v.day0.mean_pct)+'">'+sgn(v.day0&&v.day0.mean_pct,2)+'%</td><td class="'+cls(v.post5&&v.post5.mean_pct)+'">'+sgn(v.post5&&v.post5.mean_pct,2)+'%</td><td class="'+cls(v.post20&&v.post20.mean_pct)+'">'+sgn(v.post20&&v.post20.mean_pct,2)+'%</td></tr>').join('') +
+          '</tbody></table><p class="note">'+esc(st.caveat||'')+'</p>';
+      } else {
+        document.getElementById('caStudy').innerHTML = '<p class="sub"><span class="pill acc">'+esc(st.events_catalogued||0)+' events catalogued</span> '+esc(st.note||'')+'</p>';
+      }
+    } catch (e) { document.getElementById('caStudy').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
+    try {
+      const ca = await load('corp_actions.json');
+      document.getElementById('caRecent').innerHTML = '<table><thead><tr><th>Symbol</th><th>Ex-Date</th><th>Action</th><th>Value</th></tr></thead><tbody>' +
+        (ca.items||[]).slice(0, 60).map(r => '<tr><td><b>'+esc(r.s)+'</b></td><td>'+esc(r.d)+'</td><td><span class="pill acc">'+esc(r.k)+'</span></td><td>'+fmt(r.v,2)+'</td></tr>').join('') + '</tbody></table>';
+    } catch (_) {}
+    try {
+      const ch = await load('corporate_actions.json');
+      document.getElementById('caHist').innerHTML = '<table><thead><tr><th>Symbol</th><th>Ex-Date</th><th>Type</th><th>Factor</th></tr></thead><tbody>' +
+        (ch.records||[]).slice(0, 60).map(r => '<tr><td><b>'+esc(r.symbol)+'</b></td><td>'+esc(r.ex_date)+'</td><td>'+esc(r.type)+'</td><td>'+fmt(r.factor,3)+'</td></tr>').join('') + '</tbody></table>';
+    } catch (_) {}
+  }
+})();
+</script>
+</body>
+</html>

@@ -174,6 +174,10 @@ run python scripts/build_calendar.py || true
 run python scripts/build_feed.py || true
 run python scripts/build_intraday_clock.py || true
 run python scripts/build_paid_free_pack.py || true
+run python scripts/build_real_macro.py || true
+run python scripts/build_nifty_pe_band.py || true
+run python scripts/fetch_amfi_flows.py || true
+run python scripts/build_corp_action_study.py || true
 run python scripts/build_seo_pages.py || true
 
 # (The Drive candle archive now runs as step 5a, before anything reads it.)

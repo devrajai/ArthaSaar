@@ -5775,12 +5775,18 @@ async function renderCompare(main){
       { file: 'bias-quiz.html', title: 'Spot the Bias — Historical Chart Quiz',
         what: '9 anonymized real Nifty 50 episodes (2016-2026). Predict the next 20 sessions from the 60-day run-up, then reveal the real date, +20d/+60d outcome, base rate and cognitive bias lesson.',
         why: 'Hindsight makes charts look obvious; blind tests keep you honest.' },
+      { file: 'mf-and-macro-lab.html', title: 'MF Fee Drain, Macro, SEBI & Corp Actions',
+        what: 'Direct vs Regular SIP fee-drain calculator (600-fund benchmark), 2,486-fund side-by-side compare, AMFI SIP live preview, RBI Repo cuts vs hikes + 10Y G-Sec spread, Nifty PE band slot, classified SEBI Circulars/Press/Orders, and corporate-action ex-date hub.',
+        why: 'Turns scattered free public data into practical family-finance and regulatory clarity.' },
+      { file: 'chart-lab.html', title: 'Chart Lab — Delayed EOD & 5m Learning Charts',
+        what: 'Universal inline-SVG chart explorer across 10Y OHLC index candles, 250 NSE stocks, 120 ETFs, 9 Forex pairs, 10 Commodities/Crypto and 60 rolling 5m replays — with EMA 20/50, SMA 200, Bollinger Bands, RSI(14) and crosshair readout.',
+        why: 'TradingView-style practice using delayed archives via a clean DataProvider adapter ready for future live feeds.' },
     ];
 
     const wrap = document.createElement('div');
     const intro = document.createElement('div');
     intro.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:16px';
-    intro.innerHTML = 'Six pages that open on their own (three work fully offline; the newer three read this repo’s JSON files directly). '
+    intro.innerHTML = 'Eight pages that open on their own (three work fully offline; the newer five read this repo’s JSON files directly). '
       + 'None of them gives a buy or sell call.';
     wrap.append(intro);
 

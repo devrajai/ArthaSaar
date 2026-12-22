@@ -207,7 +207,7 @@ export default {
     // anyone who knows the URL can use it.
     if (env && env.TOKEN) {
       const sent = request.headers.get("X-Token") || url.searchParams.get("token");
-      if (sent !== env.TOKEN) return cors(json({ error: "unauthorised" }, 401));
+      if (!timingSafeEqual(sent, env.TOKEN)) return cors(json({ error: "unauthorised" }, 401));
     }
 
     const symbol = (url.searchParams.get("symbol") || "").trim();

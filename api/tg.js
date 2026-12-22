@@ -224,7 +224,14 @@ export default async function handler(req, res) {
   if (!want) {
     return res.status(503).json({ error: 'not_configured' });
   }
-  if (req.headers['x-telegram-bot-api-secret-token'] !== want) {
+  const gotSecret = String(req.headers['x-telegram-bot-api-secret-token'] || '');
+  const eq = (() => {
+    if (gotSecret.length !== want.length) return false;
+    let d = 0;
+    for (let i = 0; i < want.length; i++) d |= gotSecret.charCodeAt(i) ^ want.charCodeAt(i);
+    return d === 0;
+  })();
+  if (!eq) {
     return res.status(403).json({ error: 'bad_secret' });
   }
 

@@ -51,7 +51,7 @@ async function fetchJson(p, url){
 const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily.json",
   "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json",
   "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
-  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json"]);
+  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json", "movers.json"]);
 
 async function fetchGz(path){
   try {
@@ -978,12 +978,65 @@ async function crashDivergenceCards(main){
   }
 }
 
+
+/* =====================================================================================
+   DAY'S HIGH-LOW AUR OUT RUNNERS.
+
+   Day position alag cheez hai 52-week position se. Ek stock din ke low par band ho sakta hai
+   aur phir bhi 52-week high ke paas ho - dono alag sawaal hain. Pehla aaj ka session, doosra
+   saal ka.
+   ===================================================================================== */
+async function moversCard(main){
+  let d = null;
+  try { d = await J('movers.json'); } catch (_) { d = null; }
+  if (!d || !d.rows) return;
+  const near = d.rows.filter(r => r.day_pos >= 95).length;
+  const low = d.rows.filter(r => r.day_pos <= 5).length;
+
+  const hb = document.createElement('div');
+  hb.append(tiles([
+    ['Stocks', num(d.count, 0), 'as of ' + (d.as_of || '')],
+    ['Closed at high', String(near), 'day range ke top 5% mein'],
+    ['Closed at low', String(low), 'bottom 5% mein'],
+    ['Out runners', String((d.runners || []).length), '1 mahine ke top'],
+  ]));
+  main.append(card("Day's high-low aur out runners", d.count + ' stocks', hb,
+    'day_pos = aaj ka close apne din ke high-low range mein kahan band hua (0 = low, 100 = high). '
+    + 'pos_52w = 52-hafte range mein kahan. Dono alag sawaal hain: ek din ka, ek saal ka. '
+    + 'Din ke high par band hona agle din upar jane ka signal NAHI hai - wo sirf batata hai ki '
+    + 'us session mein buyers ne aakhri word kaha. Uska base rate yahan naapa nahi gaya.'));
+
+  const cols = [
+    {k:'symbol', label:'Symbol'},
+    {k:'close', label:'Close', r:1, html:v => num(v)},
+    {k:'chg_1d', label:'1D', r:1, html:v => pct(v)},
+    {k:'day_pos', label:'Day pos', r:1, html:v => num(v, 0)},
+    {k:'pos_52w', label:'52w pos', r:1, html:v => v == null ? '—' : num(v, 0)},
+    {k:'r1m', label:'1M', r:1, html:v => pct(v)},
+  ];
+
+  if (d.runners && d.runners.length)
+    main.append(card('Out runners - 1 mahina', d.runners.length + ' stocks',
+      makeTable(d.runners, cols, {limit:50, placeholder:'Search…'}),
+      'Ek mahine ke sabse bade gainers. Yeh list khud kuch nahi kehti - jo upar chala gaya wo '
+      + 'aage bhi jayega, aisa koi sabooot nahi. Base rate ke liye Ranges page dekho.'));
+
+  if (d.at_high && d.at_high.length)
+    main.append(card('Din ke high par band hue', d.at_high.length + ' stocks',
+      makeTable(d.at_high, cols, {limit:50, placeholder:'Search…'}), ''));
+
+  if (d.at_low && d.at_low.length)
+    main.append(card('Din ke low par band hue', d.at_low.length + ' stocks',
+      makeTable(d.at_low, cols, {limit:50, placeholder:'Search…'}), ''));
+}
+
 async function renderMarket(main){
   const [ipCard, flCard] = await Promise.all([indexPeriodCard(), flowTableCard()]);
   if (ipCard) main.append(ipCard);
   if (flCard) main.append(flCard);
   // teen orphan files jo kabhi kisi page par nahi dikhi
   await crashDivergenceCards(main);
+  await moversCard(main);
 
   const [idx, d, vix] = await Promise.all([J('indices.json'), J('data.json'), J('vix.json')]);
   const byId = {};

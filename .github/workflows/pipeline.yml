@@ -373,6 +373,9 @@ jobs:
       - name: "7z6. Historical volatility (exact, OHLC)"
         run: python scripts/build_vol.py || true
 
+      - name: "7z7. Day high-low position aur out runners"
+        run: python scripts/build_movers.py || true
+
       - name: "7z2. Builders that existed but were never scheduled"
         # In dono ke builder pehle se the, pipeline mein kabhi daale hi nahi gaye - isliye
         # deals_followup.json aur attention.json hafton purane pade the. Baaki stale files

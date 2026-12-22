@@ -51,7 +51,7 @@ async function fetchJson(p, url){
 const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily.json",
   "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json",
   "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
-  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json", "movers.json"]);
+  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json", "movers.json", "opt_metrics.json"]);
 
 async function fetchGz(path){
   try {
@@ -14445,6 +14445,7 @@ async function renderFoHistory(main){
   // section se upar hai), isliye load yahin - neeche rakhne par d.stockfo undefined aata tha
   // aur cards chup-chaap skip ho jate the.
   try { d.stockfo = await J('stock_fo.json'); } catch (_) { d.stockfo = null; }
+  try { d.optm = await J('opt_metrics.json'); } catch (_) { d.optm = null; }
 
   // ---- 1. PCR ----
   if (d.pcr && d.pcr.rows.length){
@@ -14713,6 +14714,77 @@ async function renderFoHistory(main){
       ], {limit:100, placeholder:'Search a stock…'}),
       'Rollover = agle expiry ke OI ka hissa, total futures OI mein. Zyada rollover matlab position '
       + 'aage le jaayi ja rahi hai; kam matlab band ki ja rahi hai.'));
+  }
+
+
+  // ---- 8. IV rank, VRP, worthless expiry (Colab ke option metrics se) ----
+  if (d.optm){
+    const om = d.optm;
+
+    if (om.iv && om.iv.length){
+      main.append(card('IV rank - 252 din', om.iv.length + ' indices', makeTable(
+        om.iv.map(r => ({symbol:r.symbol, iv:r.iv, rank:r.rank, pct:r.pct,
+          spark:r.spark})), [
+          {k:'symbol', label:'Index'},
+          {k:'iv', label:'ATM IV', r:1, html:v => num(v, 1) + '%'},
+          {k:'rank', label:'Rank', r:1, html:v => v == null ? '—' : num(v, 0)},
+          {k:'pct', label:'Percentile', r:1, html:v => v == null ? '—' :
+            '<b style="color:' + (v > 80 ? 'var(--down)' : v < 20 ? 'var(--up)' : 'var(--dim)')
+            + '">' + num(v, 0) + '</b>'},
+          {k:'spark', label:'History', html:v => '<div style="width:130px">' + foSpark(v, 130, 22) + '</div>'},
+        ], {limit:10, noSearch:true}),
+        'IV rank batata hai ATM IV apni saal bhar ki range mein kahan hai - 20 ka matlab sirf 20% '
+        + 'din isse kam thi. Yeh yeh NAHI batata ki options mehnge hain; sirf apni hi history se '
+        + 'tulna hai.'));
+    }
+
+    if (om.vrp && om.vrp.length){
+      const idx = om.vrp.filter(r => r.is_index);
+      main.append(card('Straddle: implied vs asli move', om.vrp.length + ' symbols',
+        makeTable(idx.map(r => ({symbol:r.symbol, imp:r.implied, act:r.actual,
+          edge:r.edge_pts, win:r.win_pct, n:r.n})), [
+          {k:'symbol', label:'Index'},
+          {k:'imp', label:'Implied', r:1, html:v => num(v, 2) + '%'},
+          {k:'act', label:'Actual', r:1, html:v => num(v, 2) + '%'},
+          {k:'edge', label:'Edge', r:1, html:v => (v > 0 ? '+' : '') + num(v, 2) + ' pp'},
+          {k:'win', label:'Seller win', r:1, html:v => v == null ? '—' : num(v, 1) + '%'},
+          {k:'n', label:'Expiries', r:1, html:v => num(v, 0)},
+        ], {limit:10, noSearch:true}),
+        'Implied move = ATM straddle ka price / futures. Actual = expiry tak ka asli move. Edge = '
+        + 'implied minus actual, yaani option seller ko average kitna mila. NIFTY ka edge -0.01% '
+        + 'aur BANKNIFTY ka -0.11% hai - yaani bade indices par straddle bechne se average kuch '
+        + 'nahi milta, balki thoda nuksan hota hai. Sirf mid-cap indices par edge positive hai. '
+        + 'Yeh average hai; spread bada hota hai aur har trade ka jeetna average ka jeetna nahi.'));
+    }
+
+    if (om.worthless && om.worthless.length){
+      const w = om.worthless;
+      const med = w.map(r => r.oi_pct).sort((a,b)=>a-b);
+      const medAll = med.length ? med[Math.floor(med.length/2)] : null;
+      const top = w.slice(0, 40);
+      const hb = document.createElement('div');
+      hb.append(tiles([
+        ['Symbols', num(w.length, 0), 'expiry-wise measured'],
+        ['Median worthless', medAll == null ? '—' : num(medAll, 1) + '%', 'OI ka hissa jo zero hua'],
+        ['Highest', w.length ? esc(w[0].symbol) + ' ' + num(w[0].oi_pct, 1) + '%' : '—',
+         w.length ? w[0].expiries + ' expiries' : ''],
+        ['Lowest', w.length ? esc(w[w.length-1].symbol) + ' ' + num(w[w.length-1].oi_pct, 1) + '%' : '—', ''],
+      ]));
+      main.append(card('Worthless expiry', w.length + ' symbols', hb,
+        'Expiry ke ek din pehle ke OI ka kitna hissa zero par band hua. Yeh option LIKHNE wale ka '
+        + 'jeet hai - kharidne wale ke liye wahi number ulta hai. Median ' 
+        + (medAll == null ? '—' : num(medAll, 1)) + '% ka matlab hai ki aam expiry mein teen '
+        + 'chauhtai position zero par band hoti hai. Yeh 2019 se 2026 tak, 17,871 expiry-strike '
+        + 'readings ka number hai.'));
+      main.append(card('Har symbol, worthless %', top.length + ' sabse zyada',
+        makeTable(top.map(r => ({symbol:r.symbol, oi:r.oi_pct, st:r.strikes_pct,
+          n:r.expiries})), [
+          {k:'symbol', label:'Symbol'},
+          {k:'oi', label:'Worthless (OI)', r:1, html:v => num(v, 1) + '%'},
+          {k:'st', label:'Worthless (strikes)', r:1, html:v => num(v, 1) + '%'},
+          {k:'n', label:'Expiries', r:1, html:v => num(v, 0)},
+        ], {limit:60, placeholder:'Search…'}), ''));
+    }
   }
 
   // ---- 4. Ban aftermath ----

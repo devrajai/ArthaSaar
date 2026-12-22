@@ -159,6 +159,7 @@ run python scripts/build_stock_fo.py || true
 run python scripts/build_vol.py || true
 run python scripts/build_movers.py || true
 run python scripts/collect_fo_snapshot.py || true
+run python scripts/build_opt_metrics.py || true
 run python scripts/build_deals_followup.py || true
 run python scripts/build_attention.py || true
 run python scripts/build_correlation.py || true

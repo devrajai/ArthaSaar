@@ -42,6 +42,7 @@ FILES = [
     "stock_fo.json",
     "volatility.json",
     "movers.json",
+    "opt_metrics.json",
 ]
 
 

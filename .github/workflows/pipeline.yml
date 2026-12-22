@@ -376,6 +376,11 @@ jobs:
       - name: "7z7. Day high-low position aur out runners"
         run: python scripts/build_movers.py || true
 
+      - name: "7z8. F&O option chain snapshot (roz, aage ke liye)"
+        # NSE block kare to script chup-chaap 0 par exit karti hai - pipeline nahi tootti.
+        # Jo din miss hua wo miss hua; backfill alag chalta hai (Colab).
+        run: python scripts/collect_fo_snapshot.py || true
+
       - name: "7z2. Builders that existed but were never scheduled"
         # In dono ke builder pehle se the, pipeline mein kabhi daale hi nahi gaye - isliye
         # deals_followup.json aur attention.json hafton purane pade the. Baaki stale files

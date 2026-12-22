@@ -11501,6 +11501,31 @@ async function renderNews(main){
     ul.append(li);
   });
 
+  // ---- CHIPS COLLAPSE ----
+  // 14 category chips + age row + hide-opinion ek hi card mein: card itna bhaari ho jata tha ki
+  // headline dikhne se pehle hi scroll karna padta tha. Default 4 dikhte hain; baaki "More filters"
+  // ke andar. Behaviour bilkul same hai - sirf cheezein chhupi hain, hatayi nahi.
+  (function collapseChips(){
+    const box = live.querySelector('#nchips');
+    const ageBox = live.querySelector('#nage');
+    if (!box) return;
+    const all = [].slice.call(box.querySelectorAll('button'));
+    const KEEP = 4;
+    all.forEach((b, i) => { if (i >= KEEP) b.classList.add('nchip-hidden'); });
+    if (ageBox) ageBox.classList.add('nchip-hidden');
+    const more = document.createElement('button');
+    more.id = 'nmore'; more.type = 'button'; more.textContent = 'More filters';
+    box.append(more);
+    let open = false;
+    more.addEventListener('click', () => {
+      open = !open;
+      all.forEach((b, i) => { if (i >= KEEP) b.classList.toggle('nchip-hidden', !open); });
+      if (ageBox) ageBox.classList.toggle('nchip-hidden', !open);
+      more.textContent = open ? 'Fewer filters' : 'More filters';
+      more.classList.toggle('on', open);
+    });
+  })();
+
   const chips = live.querySelector('#nchips'), q = live.querySelector('#nq'), empty = live.querySelector('#nempty');
   const ageRow = live.querySelector('#nage');
   let cat = 'all', maxAge = null;
@@ -11525,8 +11550,8 @@ async function renderNews(main){
     }
   }
   chips.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return;
-    [].forEach.call(chips.querySelectorAll('button'), x => x.classList.remove('on'));
+    const b = e.target.closest('button'); if (!b || b.disabled || !b.dataset.cat) return;
+    [].forEach.call(chips.querySelectorAll('button'), x => { if (x.dataset.cat) x.classList.remove('on'); });
     b.classList.add('on'); cat = b.dataset.cat || 'all'; apply();
   });
   // the way back from an empty result

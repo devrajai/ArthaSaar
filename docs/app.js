@@ -12345,7 +12345,7 @@ applyLevel();
     } catch (_) {}
     const part = hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning'
       : hour < 17 ? 'Good afternoon' : 'Good evening';
-    say(part + '. I am Dev AI — ArthaSaar’s research assistant.\n\nI answer in professional English using this platform’s verified datasets, citing the source file behind every figure. Ask to compare asset classes (e.g., Gold vs FD vs SIP vs Stocks), check current macro/market readings, run risk calculators, or explore what ArthaSaar provides.', 'a');
+    say(part + '. I am Dev — ArthaSaar’s research assistant.\n\nI answer in professional English using this platform’s verified datasets, citing the source file behind every figure. Ask to compare asset classes (e.g., Gold vs FD vs SIP vs Stocks), check current macro/market readings, run risk calculators, or explore what ArthaSaar provides.', 'a');
     if (!sh.querySelector('#askChips')){
       const chips = document.createElement('div');
       chips.id = 'askChips';
@@ -12905,7 +12905,7 @@ applyLevel();
     const greetOnly = /^(hi|hii|hey|hello|helo|namaste|namaskar|good (morning|afternoon|evening)|hola|yo|sup)\b[\s!.,]*$/i;
     if (greetOnly.test(q)){
       w.remove();
-      say('Hello. I am Dev AI. Ask about ArthaSaar’s market data, compare asset classes (such as Gold, FD, SIP, and equities), inspect a stock or macro metric, or run a risk calculator. Every figure cites its source file.', 'a');
+      say('Hello. I am Dev. Ask about ArthaSaar’s market data, compare asset classes (such as Gold, FD, SIP, and equities), inspect a stock or macro metric, or run a risk calculator. Every figure cites its source file.', 'a');
       return;
     }
 

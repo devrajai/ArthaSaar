@@ -1,0 +1,152 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0
+// ArthaSaar — Open-Source Market Structure, Trap & Compression Indicator (Pine Script v5)
+// Works on TradingView FREE plan across 1m / 5m / 15m / Daily charts.
+//
+// HONESTY NOTE:
+// - CMF(10) is a Close-Location-Value money-flow PROXY, NOT tick-level order-book delta.
+// - Trap/Sweep markers and Compression flags are descriptive structure events, NOT buy/sell tips.
+// - Always validate rules with realistic slippage and post-April 2026 STT before risking capital.
+
+//@version=5
+indicator("ArthaSaar Structure, Trap & Compression v1", shorttitle="ArthaSaar ST", overlay=true, max_boxes_count=40, max_lines_count=40, max_labels_count=60)
+
+// ─── Inputs ──────────────────────────────────────────────────────────────────
+orMinutes     = input.int(15, "Opening-Range Window (minutes)", minval=5, maxval=60, group="Opening Range & Traps")
+sweepLen      = input.int(20, "Swing High/Low Sweep Lookback", minval=5, maxval=100, group="Opening Range & Traps")
+wickMinPct    = input.float(35.0, "Min Rejection Wick (% of bar range)", minval=15.0, maxval=70.0, group="Opening Range & Traps")
+volMultMin    = input.float(1.2, "Min Volume Spike vs 20-bar Avg", minval=0.8, maxval=5.0, step=0.1, group="Opening Range & Traps")
+
+bbLen         = input.int(20, "BB Squeeze Length", minval=10, maxval=50, group="Compression & Money Flow")
+bbMult        = input.float(2.0, "BB Deviation", minval=1.0, maxval=3.5, step=0.1, group="Compression & Money Flow")
+bbPctLen      = input.int(120, "BB Width Percentile Lookback", minval=40, maxval=250, group="Compression & Money Flow")
+cmfLen        = input.int(10, "CMF Money-Flow Proxy Length", minval=5, maxval=30, group="Compression & Money Flow")
+
+showVwap      = input.bool(true, "Show Session VWAP (Intraday)", group="Display")
+showOrLines   = input.bool(true, "Show Opening Range High/Low", group="Display")
+showTraps     = input.bool(true, "Show Bull / Bear Trap Markers", group="Display")
+showSqueeze   = input.bool(true, "Show NR7 + BB Double Compression Dots", group="Display")
+showCandles   = input.bool(true, "Show Absorption / Expansion Labels", group="Display")
+showGaps      = input.bool(true, "Show Unfilled Gap Boxes (>= 0.5%)", group="Display")
+gapMinPct     = input.float(0.5, "Min Gap Size (%)", minval=0.2, maxval=5.0, step=0.1, group="Display")
+showHud       = input.bool(true, "Show Top-Right Summary HUD", group="Display")
+
+// ─── Core Geometry & Volume ──────────────────────────────────────────────────
+barRng        = high - low
+body          = math.abs(close - open)
+bodyPct       = barRng > 0 ? (body / barRng) * 100.0 : 0.0
+upWickPct     = barRng > 0 ? ((high - math.max(open, close)) / barRng) * 100.0 : 0.0
+dnWickPct     = barRng > 0 ? ((math.min(open, close) - low) / barRng) * 100.0 : 0.0
+avgVol        = ta.sma(volume, 20)
+volRatio      = avgVol > 0 ? volume / avgVol : 1.0
+avgRng        = ta.sma(barRng, 20)
+
+// ─── 1. Opening-Range High/Low & First-Candle Traps (Intraday) ───────────────
+isNewDay      = ta.change(time("D")) != 0
+var int dayStart = na
+var float orHigh = na
+var float orLow  = na
+var bool orLocked = false
+
+if isNewDay
+    dayStart := time
+    orHigh   := high
+    orLow    := low
+    orLocked := false
+else if timeframe.isintraday and not orLocked
+    if (time - dayStart) < orMinutes * 60000
+        orHigh := math.max(nz(orHigh, high), high)
+        orLow  := math.min(nz(orLow, low), low)
+    else
+        orLocked := true
+
+plot(showOrLines and timeframe.isintraday and orLocked ? orHigh : na, "OR High", color=color.new(#38bdf8, 25), style=plot.style_linebr, linewidth=1)
+plot(showOrLines and timeframe.isintraday and orLocked ? orLow : na,  "OR Low",  color=color.new(#f59e0b, 25), style=plot.style_linebr, linewidth=1)
+
+orBullTrap = timeframe.isintraday and orLocked and high > orHigh and close < orHigh and upWickPct >= wickMinPct and volRatio >= volMultMin
+orBearTrap = timeframe.isintraday and orLocked and low < orLow   and close > orLow  and dnWickPct >= wickMinPct and volRatio >= volMultMin
+
+// ─── 2. Swing High/Low Traps (Liquidity Sweeps) ──────────────────────────────
+prevHi        = ta.highest(high, sweepLen)[1]
+prevLo        = ta.lowest(low, sweepLen)[1]
+bullTrap      = (high > prevHi and close < prevHi and upWickPct >= wickMinPct and volRatio >= volMultMin) or orBullTrap
+bearTrap      = (low < prevLo  and close > prevLo and dnWickPct >= wickMinPct and volRatio >= volMultMin) or orBearTrap
+
+plotshape(showTraps and bearTrap, "Bear Trap", shape.triangleup,   location.belowbar, color=#22c55e, size=size.small, text="BT")
+plotshape(showTraps and bullTrap, "Bull Trap", shape.triangledown, location.abovebar, color=#ef4444, size=size.small, text="ST")
+
+// ─── 3. Double Compression (NR7 + 20th-Pct Bollinger Width) ──────────────────
+nr7           = barRng > 0 and barRng <= ta.lowest(barRng, 7)
+bbBasis       = ta.sma(close, bbLen)
+bbDev         = bbMult * ta.stdev(close, bbLen)
+bbWidth       = bbBasis > 0 ? (2.0 * bbDev / bbBasis) * 100.0 : 0.0
+bbP20         = ta.percentile_linear_interpolation(bbWidth, bbPctLen, 20)
+doubleSqueeze = nr7 and bbWidth <= bbP20
+
+plotshape(showSqueeze and doubleSqueeze, "Double Squeeze", shape.circle, location.bottom, color=#f5b942, size=size.tiny)
+
+// ─── 4. 5-Type Candle Classifier ─────────────────────────────────────────────
+isInside      = high <= high[1] and low >= low[1]
+prevBody      = math.abs(close[1] - open[1])
+isReversal    = ((close > open and close[1] < open[1] and open <= close[1] and close >= open[1] and body > prevBody) or (close < open and close[1] > open[1] and open >= close[1] and close <= open[1] and body > prevBody)) and volRatio >= volMultMin
+isAbsorption  = math.max(upWickPct, dnWickPct) >= 60.0 and bodyPct <= 30.0 and volRatio >= volMultMin
+isExpansion   = bodyPct >= 65.0 and avgRng > 0 and barRng >= 1.3 * avgRng
+isIndecision  = bodyPct <= 15.0
+
+candleTag     = isInside ? "Inside" : isReversal ? "Reversal" : isAbsorption ? "Absorption" : isExpansion ? "Expansion" : isIndecision ? "Doji" : "Normal"
+
+plotshape(showCandles and isAbsorption, "Absorption", shape.diamond, location.belowbar, color=color.new(#38bdf8, 10), size=size.tiny)
+plotshape(showCandles and isExpansion,  "Expansion",  shape.square,  location.abovebar, color=color.new(#a855f7, 20), size=size.tiny)
+
+// ─── 5. Session VWAP & CMF(10) Money-Flow Proxy ──────────────────────────────
+plot(showVwap and timeframe.isintraday ? ta.vwap(hlc3) : na, "Session VWAP", color=color.new(#6ea8fe, 10), linewidth=2)
+
+clv           = barRng > 0 ? ((close - low) - (high - close)) / barRng : 0.0
+cmfDen        = ta.sma(volume, cmfLen)
+cmf10         = cmfDen > 0 ? ta.sma(clv * volume, cmfLen) / cmfDen : 0.0
+
+// ─── 6. Unfilled Gap Boxes ───────────────────────────────────────────────────
+var box[] gapBoxes = array.new_box()
+if showGaps and bar_index > 1
+    gapPct = close[1] > 0 ? ((open - close[1]) / close[1]) * 100.0 : 0.0
+    if gapPct >= gapMinPct and low > high[1]
+        bx = box.new(bar_index - 1, low, bar_index + 20, high[1], border_color=color.new(#22c55e, 55), bgcolor=color.new(#22c55e, 88))
+        array.push(gapBoxes, bx)
+    else if gapPct <= -gapMinPct and high < low[1]
+        bx = box.new(bar_index - 1, low[1], bar_index + 20, high, border_color=color.new(#ef4444, 55), bgcolor=color.new(#ef4444, 88))
+        array.push(gapBoxes, bx)
+    if array.size(gapBoxes) > 0
+        for i = array.size(gapBoxes) - 1 to 0
+            bx = array.get(gapBoxes, i)
+            top = box.get_top(bx)
+            bot = box.get_bottom(bx)
+            filled = (low <= top and high >= bot)
+            if filled
+                box.delete(bx)
+                array.remove(gapBoxes, i)
+            else
+                box.set_right(bx, bar_index + 12)
+    while array.size(gapBoxes) > 20
+        box.delete(array.shift(gapBoxes))
+
+// ─── 7. Confluence Score (0–4) & Summary HUD ─────────────────────────────────
+confScore = (bearTrap ? 1 : 0) + (doubleSqueeze ? 1 : 0) + (cmf10 >= 0.25 ? 1 : 0) + ((isAbsorption or isReversal) and close >= open ? 1 : 0)
+
+var table hud = table.new(position.top_right, 2, 6, bgcolor=color.new(#0f172a, 15), border_width=1, border_color=color.new(#334155, 30))
+if showHud and barstate.islast
+    table.cell(hud, 0, 0, "ArthaSaar ST", text_color=#94a3b8, text_size=size.small)
+    table.cell(hud, 1, 0, "Structure HUD", text_color=#e2e8f0, text_size=size.small)
+    table.cell(hud, 0, 1, "Candle Type", text_color=#94a3b8, text_size=size.small)
+    table.cell(hud, 1, 1, candleTag, text_color=#38bdf8, text_size=size.small)
+    table.cell(hud, 0, 2, "Trap Event", text_color=#94a3b8, text_size=size.small)
+    table.cell(hud, 1, 2, bearTrap ? "Bear Trap" : bullTrap ? "Bull Trap" : "None", text_color=bearTrap ? #22c55e : bullTrap ? #ef4444 : #cbd5e1, text_size=size.small)
+    table.cell(hud, 0, 3, "Compression", text_color=#94a3b8, text_size=size.small)
+    table.cell(hud, 1, 3, doubleSqueeze ? "NR7+BB Squeeze" : "Normal", text_color=doubleSqueeze ? #f5b942 : #cbd5e1, text_size=size.small)
+    table.cell(hud, 0, 4, "CMF(10) Proxy", text_color=#94a3b8, text_size=size.small)
+    table.cell(hud, 1, 4, str.tostring(cmf10, "#.##"), text_color=cmf10 >= 0.25 ? #22c55e : cmf10 <= -0.25 ? #ef4444 : #cbd5e1, text_size=size.small)
+    table.cell(hud, 0, 5, "Confluence", text_color=#94a3b8, text_size=size.small)
+    table.cell(hud, 1, 5, str.tostring(confScore) + " / 4", text_color=#e2e8f0, text_size=size.small)
+
+// ─── Alerts (Educational Structure Events) ───────────────────────────────────
+alertcondition(bearTrap,      "Bear Trap Sweep",      "ArthaSaar ST: Bear Trap (failed breakdown sweep) on {{ticker}} ({{interval}})")
+alertcondition(bullTrap,      "Bull Trap Sweep",      "ArthaSaar ST: Bull Trap (failed breakout sweep) on {{ticker}} ({{interval}})")
+alertcondition(doubleSqueeze, "NR7 + BB Squeeze",     "ArthaSaar ST: Double Compression detected on {{ticker}} ({{interval}})")

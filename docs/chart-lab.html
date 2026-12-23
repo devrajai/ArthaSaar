@@ -200,6 +200,7 @@ input[type=range]{accent-color:var(--accent);width:100%}
           <div class="fld"><label>Step Date</label><div style="display:flex;gap:6px"><button class="btn sec" id="roPrev">−1 Day</button><button class="btn" id="roNext">+1 Day</button></div></div>
         </div>
         <div class="kpis" id="roPosKpis" style="display:none"></div>
+        <div class="kpis" id="roStradKpis" style="margin-top:8px"></div>
         <div class="tw" id="roChain" style="margin-top:8px">Loading real 2024–2026 option replay archive (463 KB gz)…</div>
       </div>
       <div id="bsOptWrap" style="display:none">
@@ -254,6 +255,9 @@ input[type=range]{accent-color:var(--accent);width:100%}
       <div class="tw" id="strAuditTbl">Loading structure_engine.json (53 KB)…</div>
       <h3 style="margin:14px 0 6px;font-size:13.5px">Latest Cross-Sectional Setups (150 Liquid Stocks)</h3>
       <div class="tw" id="strLiveTbl"></div>
+      <h3 style="margin:14px 0 6px;font-size:13.5px">Intraday 5-Minute Opening-Range Traps (First 15m · Public Delayed Data)</h3>
+      <div class="kpis" id="itKpis"></div>
+      <div class="tw" id="itTbl" style="margin-top:8px"></div>
       <h3 style="margin:14px 0 6px;font-size:13.5px">Daily Extraction / Risk-Cap Simulator (Current Chart Symbol)</h3>
       <div class="row" style="gap:8px;align-items:flex-end;margin-bottom:8px;flex-wrap:wrap">
         <div class="fld"><label>Target %</label><input id="rcTgt" type="number" value="1.0" step="0.2" style="width:68px"></div>
@@ -1139,6 +1143,30 @@ input[type=range]{accent-color:var(--accent);width:100%}
       });
     } else pk.style.display = 'none';
 
+    // Triple-Straddle Replay Panel (ATM + ATM-1 + ATM+1 vs Realised Move to Expiry)
+    const sk = document.getElementById('roStradKpis');
+    if (sk) {
+      const atmK = strikes.reduce((best, k) => Math.abs(k - spot) < Math.abs(best - spot) ? k : best, strikes[0]);
+      const atmIdx = strikes.indexOf(atmK);
+      const stradOf = (k) => {
+        if (k == null || !byK[k] || !byK[k].CE || !byK[k].PE) return null;
+        return { k, px: byK[k].CE[6] + byK[k].PE[6], pct: ((byK[k].CE[6] + byK[k].PE[6]) / spot) * 100 };
+      };
+      const sMid = stradOf(atmK);
+      const sLo  = stradOf(strikes[atmIdx - 1]);
+      const sHi  = stradOf(strikes[atmIdx + 1]);
+      const valid = [sLo, sMid, sHi].filter(Boolean);
+      const tripAvgPct = valid.length ? valid.reduce((a, b) => a + b.pct, 0) / valid.length : null;
+      const expRows = optDb[exp + '|' + sym];
+      const expSpot = (expRows && expRows.length) ? expRows[0][3] : null;
+      const realMovePct = (expSpot != null && d < exp) ? Math.abs(expSpot / spot - 1) * 100 : null;
+      const grossEdge = (sMid && realMovePct != null) ? (sMid.pct - realMovePct) : null;
+      sk.innerHTML =
+        '<div class="kpi"><span>ATM Straddle ('+(sMid?sMid.k:'—')+')</span><b>'+(sMid?'₹'+fmt(sMid.px,1)+' (±'+fmt(sMid.pct,2)+'%)':'—')+'</b><i>CE + PE close</i></div>' +
+        '<div class="kpi"><span>Triple-Straddle Avg</span><b>'+(tripAvgPct!=null?'±'+fmt(tripAvgPct,2)+'%':'—')+'</b><i>'+(sLo?sLo.k:'—')+' / '+(sMid?sMid.k:'—')+' / '+(sHi?sHi.k:'—')+'</i></div>' +
+        '<div class="kpi"><span>Realised Move → Expiry</span><b>'+(realMovePct!=null?'±'+fmt(realMovePct,2)+'%':'Pending')+'</b><i>'+(expSpot!=null?'exp spot ₹'+fmt(expSpot,0):'expiry '+ddmmyy(exp))+'</i></div>' +
+        '<div class="kpi"><span>Gross Seller Edge</span><b class="'+(grossEdge==null?'':grossEdge>=0?'up':'down')+'">'+(grossEdge!=null?sgn(grossEdge,2)+' pp':'—')+'</b><i>implied − realised (pre-STT)</i></div>';
+    }
     let h = '<div class="dim" style="font:500 11px var(--mono);margin-bottom:6px">'+esc(sym)+' · Date <b>'+ddmmyy(d)+'</b> · Nearest Expiry <b>'+ddmmyy(exp)+'</b> · Futures Proxy Spot <b>₹'+fmt(spot,1)+'</b></div>';
     h += '<table><thead><tr><th>CE Action</th><th>CE OI</th><th>CE ₹</th><th>Strike</th><th>PE ₹</th><th>PE OI</th><th>PE Action</th></tr></thead><tbody>';
     strikes.forEach(k => {
@@ -1203,6 +1231,22 @@ input[type=range]{accent-color:var(--accent);width:100%}
       lh += '<tr><td><b>'+esc(r.sym)+'</b></td><td>₹'+fmt(r.c,1)+'</td><td class="'+(r.chg1d>=0?'up':'down')+'">'+sgn(r.chg1d,2)+'%</td><td>'+esc(r.candle)+'</td><td>'+esc(r.trap||'—')+'</td><td>'+(r.sqz?'Yes':'—')+'</td><td>'+sgn(r.cmf,2)+'</td><td><b>'+r.conf+'/5</b></td><td>'+gp+'</td></tr>';
     });
     document.getElementById('strLiveTbl').innerHTML = lh + '</tbody></table>';
+    try {
+      const it = await fetch('intraday_traps.json').then(r => r.ok ? r.json() : null);
+      if (it && it.summary) {
+        const bt = it.summary.or_bull_trap_to_eod || {}, br = it.summary.or_bear_trap_to_eod || {}, bs = it.summary.baseline_30m || {};
+        document.getElementById('itKpis').innerHTML =
+          '<div class="kpi"><span>OR Bull Traps</span><b>'+(bt.n||0)+' events</b><i>to EOD med '+(bt.median_pct!=null?sgn(bt.median_pct,2)+'%':'—')+'</i></div>' +
+          '<div class="kpi"><span>OR Bear Traps</span><b>'+(br.n||0)+' events</b><i>to EOD med '+(br.median_pct!=null?sgn(br.median_pct,2)+'%':'—')+'</i></div>' +
+          '<div class="kpi"><span>30m Baseline</span><b>'+(bs.up_pct!=null?fmt(bs.up_pct,1)+'% up':'—')+'</b><i>'+it.sessions_scanned+' sessions · '+it.symbols+' syms</i></div>' +
+          '<div class="kpi"><span>Mode</span><b>Close-only</b><i>public delayed 5m</i></div>';
+        let ih = '<table><thead><tr><th>Date</th><th>Time IST</th><th>Symbol</th><th>Trap</th><th>OR Level ₹</th><th>Reclaim ₹</th><th>To EOD %</th></tr></thead><tbody>';
+        (it.recent_events || []).slice(0, 15).forEach(e => {
+          ih += '<tr><td>'+ddmmyy(e.d)+'</td><td>'+esc(e.t)+'</td><td><b>'+esc(e.sym)+'</b></td><td>'+esc(e.kind==='or_bear_trap'?'Bear Trap':'Bull Trap')+'</td><td>₹'+fmt(e.or_lvl,2)+'</td><td>₹'+fmt(e.px,2)+'</td><td class="'+(e.to_eod_pct>=0?'up':'down')+'">'+sgn(e.to_eod_pct,2)+'%</td></tr>';
+        });
+        document.getElementById('itTbl').innerHTML = ih + '</tbody></table>';
+      }
+    } catch (_) {}
     runRiskCapSim();
   }
   function runRiskCapSim(){

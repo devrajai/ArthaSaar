@@ -1516,6 +1516,7 @@ jobs:
           python scripts/build_piotroski_full.py || true
           python scripts/build_news_source_rank.py || true
           python scripts/build_structure_engine.py || true
+          python scripts/build_intraday_trap.py || true
 
       - name: Commit
         run: |

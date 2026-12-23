@@ -26,168 +26,271 @@ import json
 import sys
 from pathlib import Path
 
-DEEP = {
-"A1": {
- "why_it_matters": "Market mein galat shabd mehnga padta hai. 'Short' aur 'sell' ek nahi hain, aur 'SL' lagana aur 'SL-M' lagana do alag order hain. Jo aadha shabd jaanta hai woh poora paisa haarta hai.",
- "worked_example": "Tumhare paas 100 shares hain jo tumne ₹500 par liye. Price ₹480 hai. Tum 'sell' karte ho - woh tumhare apne shares bechna hai, loss book karna. Tum 'short' karte ho - woh 100 shares udhaar lekar bechna hai jo tumhare paas hain hi nahi, aur unhe baad mein khareed kar wapas dena hai. Dono mein screen par wahi 'SELL' button hai. Farq position mein hai, button mein nahi.",
- "what_would_prove_it_wrong": "Kuch nahi - yeh definitions hain, daava nahi. Par agar koi kahe ki short selling se hamesha fayda hota hai, woh daava hai aur galat sabit ho sakta hai.",
-},
-"A2": {
- "why_it_matters": "Market language - 'market weak hai', 'sentiment kharaab hai' - naapne layak nahi hoti. Woh ek feeling hai jo number ki tarah pesh ki jati hai. Learner ko yeh farq pehle din samajhna chahiye.",
- "worked_example": "'Market weak hai' ka koi matlab nahi jab tak tum na batao kitna weak. Nifty 0.2% neeche = 24 advances, 26 declines - yeh market weak nahi hai, yeh flat hai. Nifty 2% neeche = 3 advances, 47 declines - woh weak hai. Wahi shabd, do bilkul alag din.",
- "what_would_prove_it_wrong": "Agar 'weak' aur 'strong' labels agle din ke return ka anuman kar paate, toh woh language se zyada hoti. Repo ne sentiment labels test kiye aur unka forward edge noise se kam nikla.",
-},
-"A3": {
- "why_it_matters": "Media headline aur market reaction do alag cheezein hain. Headline kehti hai kya hua; market batata hai kya already price ho chuka tha. Learner ke liye sabse mehnga sabak yahi hai.",
- "worked_example": "Ek company ka result expectation se behtar aata hai aur stock girta hai. Yeh ulta nahi hai - result achha tha, par expectation usse bhi zyada achha tha. Market expectation ke against chalta hai, news ke against nahi.",
- "what_would_prove_it_wrong": "Agar headline sentiment aur next-day return ka sambandh strong hota, toh news padhna kaafi hota. Repo ne YouTube channel predictions ko actual market se compare kiya - hit rate coin-flip ke aas-paas tha.",
-},
-"A4": {
- "why_it_matters": "'Market weather' aur 'blue channel analysis' sunne mein technical lagte hain par inme koi defined input nahi hota. Learner ko poochhna chahiye: kaunsa input, kaunsa output, kaunsa window.",
- "worked_example": "Ek channel kehta hai 'market ka mausam kharaab hai, 3 din se'. Poochho: 3 din kis index par, kitne percent, kis baseline ke against? Nifty 3 din mein 0.4% gira - woh noise hai, mausam nahi. Wahi 3 din mein 4% gira - woh alag baat hai.",
- "what_would_prove_it_wrong": "Yeh labels tab asli hote jab woh agle hafte ke return ka anuman kar paate. Repo ne channel claims ka scoreboard banaya: 34 claims mein se 9 rules survive kiye (26.5%), aur ek bhi direction call nahi.",
-},
-"A5": {
- "why_it_matters": "War aur pandemic jaise events par sabse zyada confidently bola jata hai aur sabse kam naapa jata hai. Learner ko pata hona chahiye ki sample kitna chhota hai.",
- "worked_example": "2020 crash: Nifty ne ~40 din mein 38% gira. Uske baad 12 mahine mein ~90% chadha. Toh 'war/crisis mein bech do' ne woh 90% miss karaya. Par 2008 mein 60% gira aur 4 saal lage recover hone mein. Ek hi rule, do bilkul alag nateeje - aur sample do hai, do nahi do hazaar.",
- "what_would_prove_it_wrong": "Crisis events ka sample chhota hai (2-4 bade), toh koi bhi 'crisis rule' statistically kamzor hai. Agar 50 aise events hote aur rule kaam karta, tab baat alag hoti.",
-},
-"A6": {
- "why_it_matters": "IPO listing gain sabse zyada dikhaya jata hai aur sabse kam naapa jata hai. Listing day ka pop aur 1-saal ka return do alag cheezein hain.",
- "worked_example": "Repo ne 2,666 IPOs ka 250-session follow-through naapa: median -2.53%, aur 51.9% negative. Matlab listing gain ke baad, adhe se zyada IPOs ne apne listing price se neeche kiya. Listing day ka pop woh number hai jo dikhaya jata hai; yeh woh hai jo rehta hai.",
- "what_would_prove_it_wrong": "Agar median positive hota aur negative share 50% se kaafi neeche, toh IPO story sach hoti. Repo ka naap ulta kehta hai.",
-},
-"A7": {
- "why_it_matters": "Media result analysis aksar 'beat' ya 'miss' bolti hai bina baseline bataye. Learner ko poochhna chahiye: kis expectation ke against, aur kis window par.",
- "worked_example": "'Q2 profit 20% up' - kis se? Q2 last year se, ya Q1 se? Agar Q1 se, toh seasonality mix ho jati hai. Agar YoY se, toh ek saal ka base effect. Wahi 20% do bilkul alag kahaniyan banta hai.",
- "what_would_prove_it_wrong": "Agar 'beat/miss' labels agle quarter ke price move ka anuman kar paate, toh woh kaam ka hote. Aisa sambandh repo mein nahi mila.",
-},
-"B1": {
- "why_it_matters": "Seasonality asli hoti hai par chhoti hoti hai, aur usse zyada dikhayi jati hai. Learner ko pata hona chahiye ki seasonal edge aksar cost se chhota hota hai.",
- "worked_example": "Repo ne weekday effect naapa 419 tests par: Friday ka mean edge +0.036 points, Monday -0.006, Tuesday +0.034. Sab cost (0.17%) se chhote. Matlab hafte ka din asli hai par tradeable nahi.",
- "what_would_prove_it_wrong": "Agar kisi din ka edge cost se lagatar bada hota, toh woh asli hota. 419 tests mein aisa ek bhi nahi mila.",
-},
-"B2": {
- "why_it_matters": "Sentiment naapna mushkil hai kyunki woh aksar price se hi banti hai - toh price se sentiment nikaalna circular ho jata hai.",
- "worked_example": "India VIX 14.16 hai aur uski 10-saal percentile 64 hai. Matlab aaj ka VIX apne 10 saal ke 64% dino se zyada hai. Yeh naap hai. 'Market darr raha hai' naap nahi hai - woh usi number ka doosra naam hai.",
- "what_would_prove_it_wrong": "Agar VIX ke high levels ke baad market lagatar girta, toh woh signal hota. Repo ke crypto tests mein volatility regimes ka direction edge negative nikla.",
-},
-"B3": {
- "why_it_matters": "Numerology market claims ka sabse common kism hai aur sabse aasan test. Learner ko khud test karna aana chahiye.",
- "worked_example": "Test: kya jinka symbol length odd hai woh even se behtar perform karte hain? 2,666 stocks par yeh test chalaya ja sakta hai. Agar farq 0.05% hai aur cost 0.17%, toh farq shor hai.",
- "what_would_prove_it_wrong": "Numerology sach hoti agar uske predictions random se lagatar behtar hote. Repo ne astrology channel predictions ko actual market se compare kiya - hit rate coin-flip ke aas-paas.",
-},
-"B4": {
- "why_it_matters": "Technical analysis ke tools asli hain; unke baare mein claims aksar jhoothe hain. Farq samajhna zaroori hai - tool aur uspar ka daava alag cheezein hain.",
- "worked_example": "Repo ne 12 rules walk-forward chalaye. near_52w_high: net +9.26% par random entry +6.67% - edge 2.59 points, par universe survivors ka hai. above_200dma: +7.76% vs random +6.30%. Dono random ko beat karte hain, par survivorship bias inhe flatter karta hai.",
- "what_would_prove_it_wrong": "Har rule ka apna test hai. Rule galat sabit hota hai jab woh random entry se aage na nikle, cost ke baad.",
-},
-"B5": {
- "why_it_matters": "Fundamentals batate hain company kya kar rahi hai; woh batate nahi ki stock upar jayega. Learner ko yeh farq pehle din samajhna chahiye.",
- "worked_example": "Ek company ka revenue 20% badhta hai aur profit 20% badhta hai - par share count 30% badh gaya (dilution). Toh per-share profit gira. Screen par 'profit up 20%' dikhta hai; per-share par woh neeche hai.",
- "what_would_prove_it_wrong": "Agar fundamentals ke basis par chune gaye stocks lagatar index se aage nikalte, toh woh signal hote. Repo ke mutual fund tests mein 5-saal mein 57.3% funds ne Nifty ko beat kiya - matlab 42.7% nahi kar paye, aur woh bhi survivorship ke saath.",
-},
-"B6": {
- "why_it_matters": "Fake gurus ka business model yahi hai ki learner baseline na poochhe. Sabse sasta bachav: poochho 'kis window par, kitne sample par, baseline kya hai'.",
- "worked_example": "Koi kehta hai 'meri strategy 90% accurate hai'. Poochho: 90% kya - direction, ya price band? Kitne trades? Kis market mein? Agar woh 10 trades hain, 90% ka matlab 9 sahi - aur 10 trades par koi bhi 9 sahi kar sakta hai kismat se.",
- "what_would_prove_it_wrong": "Koi bhi asli strategy apna sample, apni window aur apna baseline bata sakti hai. Jo teeno se bachti hai, woh strategy nahi - woh pitch hai.",
-},
-"B7": {
- "why_it_matters": "Trading journal woh ek cheez hai jo har trader ke paas honi chahiye aur sabse kam hoti hai. Uske bina tum apni hi galtiyan dohraate ho.",
- "worked_example": "Har trade par likho: date, symbol, entry, exit, size, kyun liya (ek line), kya hua, aur kya galat tha. 50 trades ke baad tum dekhoge ki tumhari 3 galtiyan baar baar aa rahi hain - aur woh tumhare strategy se zyada mehngi hain.",
- "what_would_prove_it_wrong": "Agar journal rakhne se performance na badle, toh woh bekaar hai. Par woh khud testable hai: 50 trades journal ke saath, 50 bina.",
-},
-"C1": {
- "why_it_matters": "Broker chunna ek business decision hai, trading decision nahi. Charges, margin aur API ka farq tumhare return ko seedha khata hai.",
- "worked_example": "Repo ne brokers ke charges ka comparison banaya. Delivery par ₹0 brokerage, par STT 0.1% aur stamp duty 0.015% phir bhi lagti hai - toh 'zero brokerage' ka matlab zero cost nahi hai. Ek 0.17% round trip assumption in sab ko jodta hai.",
- "what_would_prove_it_wrong": "Koi bhi broker ka daava charges page par verify ho sakta hai. Jo broker apne charges saaf nahi likhta, woh comparison se bahar hai.",
-},
-"C2": {
- "why_it_matters": "Order punching - kisi aur ke account se order bhejna - fraud hai, chahe intention achha ho. Learner ko yeh saaf pata hona chahiye.",
- "worked_example": "SEBI ne 2025 mein retail algo trading ke rules banaye: har API order 'algo' tag hota hai, static IP mandatory hai, aur algo provider ko exchange par empanel hona padta hai. Yeh legal framework hai, suggestion nahi.",
- "what_would_prove_it_wrong": "Kuch nahi - yeh kanoon hai. Par kanoon badal sakta hai, aur learner ko latest circular khud dekhna chahiye.",
-},
-"C3": {
- "why_it_matters": "Buy aur sell order types ka farq samajhna zaroori hai kyunki galat type mehnga padta hai - market order fast hai par price control nahi, limit order price control deta hai par fill na hone ka risk.",
- "worked_example": "Tum ₹500 par khareedna chahte ho. Market order lagaya, stock ₹503 par khula - tum ₹503 par khareede. Limit order ₹500 lagaya, stock ₹503 par khula aur kabhi neeche nahi aaya - tumne kuch nahi khareeda. Dono 'buy' hain, dono theek hain, par nateeje alag.",
- "what_would_prove_it_wrong": "Yeh mechanics hain, daava nahi. Par 'market order hamesha behtar hai' ek daava hai aur galat hai.",
-},
-"C4": {
- "why_it_matters": "Stop loss ek risk tool hai, prediction nahi. Learner ko pata hona chahiye ki SL lagana aur SL-M lagana do alag cheezein hain.",
- "worked_example": "Tumne ₹500 par khareeda, SL ₹490 par lagaya. Stock ne ₹489.50 par gap-down khola. SL order ₹490 par trigger hua par fill ₹489.50 par hua - ya usse bhi neeche, agar gap bada tha. SL price guarantee nahi hai, trigger hai.",
- "what_would_prove_it_wrong": "Agar SL hamesha exact price par fill hota, toh gap risk nahi hota. Gap risk asli hai aur har gap-down din usse dikhata hai.",
-},
-"C5": {
- "why_it_matters": "Short selling ka mechanics samajhna zaroori hai kyunki uska loss theoretically unlimited hai - price upar jitna jayega, loss utna.",
- "worked_example": "Tumne 100 shares ₹500 par short kiye (₹50,000 mila). Stock ₹1,000 ho gaya. Wapas dene ke liye tumhe ₹1,00,000 chahiye - tumhara loss ₹50,000, jo tumhare poore capital se zyada ho sakta hai. Long position mein loss maximum 100% hota hai; short mein woh seema nahi hai.",
- "what_would_prove_it_wrong": "Yeh mechanics hain. Par 'short selling market ko girata hai' ek daava hai, aur uska test alag hai.",
-},
-"C6": {
- "why_it_matters": "MIS (intraday) position 3:20 par square off ho jati hai. Jo yeh nahi jaanta woh apni position kho deta hai bina soche.",
- "worked_example": "Tumne MIS mein ₹1,00,000 ki position li. 3:20 par broker usse square off karta hai - chahe tum ₹5,000 profit mein ho ya ₹5,000 loss mein. Agar us waqt price kharaab hai, tum woh price lete ho jo market de raha hai.",
- "what_would_prove_it_wrong": "Yeh broker ke rules hain, aur broker ke page par verify ho sakte hain. Jo broker square-off time saaf nahi batata, usse bacho.",
-},
-"C7": {
- "why_it_matters": "CNC (delivery) mein position raat bhar rehti hai par poora paisa dena padta hai. MIS mein kam margin lagta hai par position 3:20 par khatam. Yeh leverage ka farq hai, aur wahi sabse zyada traders ko maarta hai.",
- "worked_example": "₹1,00,000 ka stock: CNC mein ₹1,00,000 chahiye. MIS mein 5x margin par ₹20,000 chahiye. Ab stock 5% gira: CNC mein ₹5,000 loss (5% of your money), MIS mein ₹5,000 loss (25% of your money). Leverage ne loss ko paanch guna bana diya.",
- "what_would_prove_it_wrong": "Yeh arithmetic hai. Par 'MIS se zyada kamate hain' ek daava hai, aur leverage loss bhi utna hi badhata hai.",
-},
-"C8": {
- "why_it_matters": "Short selling penalty aur settlement penalties chhoti dikhti hain par chhoti account par bhaari padti hain.",
- "worked_example": "Agar tum short position ko settle nahi kar paate (delivery fail), exchange penalty lagata hai - aur woh fixed nahi, auction price par depend karta hai. Ek ₹10,000 ki position par ₹2,000 penalty lag sakti hai. Woh 20% hai, ek chhoti galti par.",
- "what_would_prove_it_wrong": "Yeh exchange rules hain. Learner ko apne broker ka penalty schedule khud padhna chahiye - woh har broker par alag likha hota hai.",
-},
-"D1": {
- "why_it_matters": "Panic selling mein sabse zyada paisa banta aur haarta hai. Learner ko pata hona chahiye ki panic kaise naapte hain, aur kya woh naap aage kuch batati hai.",
- "worked_example": "Nifty 2% neeche, advances 3 aur declines 47 - woh panic day hai. Repo ne gap-down naapa: 262,983 gap-down dinon mein se 67.5% ne wahi session mein gap bhara. Matlab panic day mein bhi, do-tihai se zyada baar price wapas aaya.",
- "what_would_prove_it_wrong": "Agar panic ke baad lagatar girawat aati, toh panic sell karna sahi hota. 67.5% fill rate ulta kehta hai - par woh baaki 32.5% hai jo sab kuch kha jata hai.",
-},
-"D2": {
- "why_it_matters": "Basket buying ka matlab hai ek saath kai stocks khareedna, aksar index ke hisaab se. Learner ko pata hona chahiye ki yeh diversification hai ya wahi risk doosre naam se.",
- "worked_example": "Agar tumne 10 bank stocks khareede, tumne diversify nahi kiya - tumne ek hi sector 10 baar khareeda. Bank Nifty 3% gira to tumhare 10 mein se 9 gire. Asli diversification tab hoti hai jab cheezein alag-alag chalti hain.",
- "what_would_prove_it_wrong": "Agar sector ke andar ke stocks ka correlation kam hota, toh 10 bank stocks diversification hote. Correlation repo mein naapa ja sakta hai - aur woh aksar 0.7 se upar hota hai.",
-},
-"D3": {
- "why_it_matters": "'Blood bath' ek label hai, naap nahi. Learner ko poochhna chahiye kitna, kis index par, kis baseline ke against.",
- "worked_example": "Nifty 1.5% neeche with 45 declines - kuch log isse blood bath kehte hain. Wahi 1.5% jab 10 saal ka average daily move 0.9% hai, woh 1.7 standard deviation hai - asaadharan par disaster nahi. Label se zyada number bolo.",
- "what_would_prove_it_wrong": "Agar 'blood bath' days ke baad lagatar bounce aata, toh label kaam ka hota. Repo ke gap tests kehte hain bounce aksar aata hai par 32.5% baar nahi.",
-},
-"D4": {
- "why_it_matters": "Advance-decline ratio sabse purana breadth measure hai aur sabse zyada galat padha jata hai. 1.0 ka matlab barabar hai, 2.0 ka matlab do advances par ek decline - par woh batata nahi ki kitna bada move hua.",
- "worked_example": "Nifty flat hai par advances 40 aur declines 10 - breadth strong hai. Yeh matlab hai ki bade stocks gir rahe hain aur chhote chadh rahe hain. Index flat dikhta hai par andar se woh broad rally hai. Ulta bhi hota hai: Nifty upar par advances 10, declines 40 - sirf 2-3 bhaari stocks usse upar kheench rahe hain.",
- "what_would_prove_it_wrong": "Agar breadth agle hafte ke return ka anuman kar paati, toh woh leading indicator hoti. Repo ne breadth ko test kiya aur uska edge noise se kam tha.",
-},
-"D5": {
- "why_it_matters": "Index weightage samajhna zaroori hai kyunki Nifty 50 ka 1% move 50 stocks ka average nahi hai - 3-4 bhaari stocks usse decide karte hain.",
- "worked_example": "Agar top 5 stocks ka Nifty mein 40% weight hai, toh woh 5 stocks 2.5% upar gaye aur baaki 45 flat rahe, Nifty 1% upar dikhega. Toh 'market upar hai' ka matlab 'market ka 40% hissa upar hai' - poora market nahi.",
- "what_would_prove_it_wrong": "Weightages NSE publish karta hai aur woh badalte rehte hain. Purani weightage se aaj ka index calculate karna galat hoga - aur wahi galti aksar hoti hai.",
-},
-"D6": {
- "why_it_matters": "Trend identify karna aasan lagta hai jab tak tum asli chart par nahi jaate. Learner ko pata hona chahiye ki trend ka definition hi window par depend karta hai.",
- "worked_example": "Ek stock 1 saal mein upar hai, 1 mahine mein neeche, 1 hafte mein upar. Toh trend kya hai? Teenon sach hain, kyunki trend ka koi absolute matlab nahi - woh window ke saath aata hai. Isliye 'trend upar hai' bina window bataye bekaar hai.",
- "what_would_prove_it_wrong": "Agar trend identification se agle period ka return predict hota, toh woh kaam ka hota. Repo ne momentum test kiya: 27 tests mein se 10 survive kiye, par edge chhota tha.",
-},
-"D7": {
- "why_it_matters": "Price behaviour - gap, range, close - woh raw material hai jisse sab indicators bante hain. Learner ko pehle woh dekhna chahiye, indicator baad mein.",
- "worked_example": "Repo ne 2 saal ke hourly data par teen cheezein naapin: gap-up 535,681 dinon mein 72.8% ne wahi session mein bhara; overnight return +0.3589%; intraday return -0.3120%. Matlab poora return raat mein banta hai aur din ka hissa negative hai.",
- "what_would_prove_it_wrong": "Agar intraday positive hota, toh day trading ka case banta. 2,447 stocks par woh negative nikla - par woh equal-weighted sample hai, jahan micro caps haavi hain.",
-},
-"D8": {
- "why_it_matters": "Total performance ka matlab hai return ke saath risk dekhna. 20% return jo 40% drawdown ke saath aaya, woh 12% return se bura hai jo 5% drawdown ke saath aaya.",
- "worked_example": "Do plans: A 20% CAGR par -40% drawdown, B 12% CAGR par -5% drawdown. ₹1,00,000 se A ₹1,20,000 banata hai par beech mein ₹60,000 tak girta hai - kai log wahin bech dete hain. B ₹1,12,000 banata hai aur woh bechne ka mann nahi karta. Realised return A ka aksar B se kam hota hai.",
- "what_would_prove_it_wrong": "Agar drawdown se koi farq na padta, toh sirf return dekhna kaafi hota. Behaviour gap asli hai - aur wahi reason hai ki mutual fund returns aur investor returns alag hote hain.",
-},
-"E1": {
- "why_it_matters": "Option stock list - jin stocks par options available hain - chhoti hoti hai aur badalti rehti hai. Learner ko pata hona chahiye ki list ka koi matlab nahi jab tak liquidity na dekho.",
- "worked_example": "Ek stock F&O list mein hai par uske options par spread ₹5 hai aur open interest 200 lots. Tum ₹5 kharch karke enter hote ho aur ₹5 kharch karke nikalte ho - 10% edge ke bawajood. Liquidity ke bina list bekaar hai.",
- "what_would_prove_it_wrong": "Agar F&O list mein hone se hi liquidity aa jati, toh list kaafi hoti. Spread dekhna padta hai - aur woh list se nahi aata.",
-},
-"E2": {
- "why_it_matters": "SL/SR aur indicators ke saath report likhna - yahi woh jagah hai jahan sabse zyada confident jhooth bante hain. Learner ko report likhna aana chahiye jo apne aap ko galat sabit kar sake.",
- "worked_example": "Ek achhi report: 'RELIANCE 20-din par +4.2%, Nifty +2.1% - 2.1 points aage. 20 din mein 13 upar, 7 neeche. Cost ke baad 2.0 points. Sample: 1 stock, 20 din - chhota hai.' Ek kharab report: 'RELIANCE strong hai, target ₹3,000.' Pehla testable hai, doosra nahi.",
- "what_would_prove_it_wrong": "Agar report mein baseline, sample aur window na ho, woh report nahi hai. Aur agar report ke baad usse galat sabit karne ka rasta na ho, woh analysis nahi - woh promotion hai.",
-},
-}
+DEEP = {'A1': {'why_it_matters': "Using the wrong market term is expensive. 'Short' and 'sell' are not the same "
+                          "thing, and placing an 'SL' order differs from placing an 'SL-M' order. Someone "
+                          'who knows only half the vocabulary can lose the whole stake.',
+        'worked_example': "You hold 100 shares bought at ₹500. The price is now ₹480. If you 'sell', you are "
+                          "selling shares you already own and booking the loss. If you 'short', you are "
+                          'borrowing 100 shares you do not own and selling them, then buying them back later '
+                          "to return them. Both actions use the same 'SELL' button on screen. The difference "
+                          'is in the position, not the button.',
+        'what_would_prove_it_wrong': 'Nothing - these are definitions, not claims. But if someone says short '
+                                     'selling always makes money, that is a claim and can be proved wrong.'},
+ 'A2': {'why_it_matters': "Market language - 'the market is weak', 'sentiment is bad' - cannot be measured. "
+                          'It is a feeling presented as if it were a number. A learner should understand '
+                          'this distinction on day one.',
+        'worked_example': "'The market is weak' means nothing unless you say how weak. Nifty down 0.2% with "
+                          '24 advances and 26 declines is not weak; it is flat. Nifty down 2% with 3 '
+                          'advances and 47 declines is weak. Same words, two completely different days.',
+        'what_would_prove_it_wrong': "If 'weak' and 'strong' labels could predict the next day's return, "
+                                     'they would be more than language. The repo tested sentiment labels and '
+                                     'found their forward edge was smaller than noise.'},
+ 'A3': {'why_it_matters': "A media headline and the market's reaction are two different things. The headline "
+                          'says what happened; the market shows what was already priced in. This is the most '
+                          'expensive lesson for a learner.',
+        'worked_example': 'A company reports results better than expected and the stock falls. That is not a '
+                          'contradiction - the result was good, but expectations were even better. The '
+                          'market moves against expectations, not against the news.',
+        'what_would_prove_it_wrong': 'If headline sentiment had a strong relationship with next-day returns, '
+                                     'reading the news would be enough. The repo compared YouTube channel '
+                                     'predictions with the actual market - the hit rate was close to a coin '
+                                     'flip.'},
+ 'A4': {'why_it_matters': "'Market weather' and 'blue channel analysis' sound technical but contain no "
+                          'defined input. A learner should ask: which input, which output, which window?',
+        'worked_example': "A channel says 'the market weather has been bad for three days'. Ask: three days "
+                          'on which index, by how many per cent, against which baseline? If Nifty fell 0.4% '
+                          'over three days, that is noise, not weather. If it fell 4% over the same three '
+                          'days, that is a different matter.',
+        'what_would_prove_it_wrong': "These labels would be real only if they could predict next week's "
+                                     'return. The repo built a scoreboard of channel claims: of 34 claims, 9 '
+                                     'rules survived (26.5%), and none was a direction call.'},
+ 'A5': {'why_it_matters': 'Events such as wars and pandemics are predicted with the most confidence and '
+                          'measured the least. A learner should know how small the sample is.',
+        'worked_example': 'In the 2020 crash, Nifty fell about 38% in roughly 40 days. Over the next 12 '
+                          "months it rose about 90%. So 'sell in a war or crisis' missed that 90% move. In "
+                          '2008, however, it fell 60% and took four years to recover. One rule, two '
+                          'completely different outcomes - and the sample is two, not two thousand.',
+        'what_would_prove_it_wrong': 'The sample of crisis events is small (two to four major ones), so any '
+                                     "'crisis rule' is statistically weak. If there were 50 such events and "
+                                     'the rule worked, that would be different.'},
+ 'A6': {'why_it_matters': 'IPO listing gains are shown the most and measured the least. The listing-day pop '
+                          'and the one-year return are two different things.',
+        'worked_example': 'The repo measured the 250-session follow-through of 2,666 IPOs: median -2.53%, '
+                          'with 51.9% negative. That means after the listing gain, more than half of IPOs '
+                          'traded below their listing price. The listing-day pop is the number that gets '
+                          'shown; this is the number that remains.',
+        'what_would_prove_it_wrong': 'If the median were positive and the negative share well below 50%, the '
+                                     "IPO story would be true. The repo's measurement says the opposite."},
+ 'A7': {'why_it_matters': "Media result analysis often says 'beat' or 'miss' without naming the baseline. A "
+                          'learner should ask: against which expectation, and over which window?',
+        'worked_example': "'Q2 profit up 20%' - up from what? From Q2 last year, or from Q1? If from Q1, "
+                          'seasonality is mixed in. If year on year, there is a one-year base effect. The '
+                          'same 20% tells two completely different stories.',
+        'what_would_prove_it_wrong': "If 'beat/miss' labels could predict the next quarter's price move, "
+                                     'they would be useful. No such relationship was found in the repo.'},
+ 'B1': {'why_it_matters': 'Seasonality is real but small, and it is shown more often than it is measured. A '
+                          'learner should know that a seasonal edge is often smaller than costs.',
+        'worked_example': 'The repo measured the weekday effect across 419 tests: Friday mean edge +0.036 '
+                          'points, Monday -0.006, Tuesday +0.034. All are smaller than costs (0.17%). That '
+                          'means the day of the week is real but not tradeable.',
+        'what_would_prove_it_wrong': "If any day's edge were consistently larger than costs, it would be "
+                                     'real. Across 419 tests, not one was.'},
+ 'B2': {'why_it_matters': 'Sentiment is hard to measure because it is often built from price itself - '
+                          'deriving sentiment from price becomes circular.',
+        'worked_example': "India VIX is 14.16 and its 10-year percentile is 64. That means today's VIX is "
+                          "higher than on 64% of days in the past ten years. That is a measurement. 'The "
+                          "market is afraid' is not a measurement - it is another name for the same number.",
+        'what_would_prove_it_wrong': 'If the market fell consistently after high VIX levels, VIX would be a '
+                                     "signal. In the repo's crypto tests, volatility regimes had a negative "
+                                     'direction edge.'},
+ 'B3': {'why_it_matters': 'Numerology is the most common kind of market claim and the easiest to test. A '
+                          'learner should be able to test it independently.',
+        'worked_example': 'Test: do stocks with an odd-length symbol perform better than even-length ones? '
+                          'This can be tested on 2,666 stocks. If the difference is 0.05% and costs are '
+                          '0.17%, the difference is noise.',
+        'what_would_prove_it_wrong': 'Numerology would be true if its predictions consistently beat random '
+                                     'chance. The repo compared astrology channel predictions with the '
+                                     'actual market - the hit rate was close to a coin flip.'},
+ 'B4': {'why_it_matters': 'Technical analysis tools are real; claims made about them are often false. '
+                          'Understanding the difference matters - the tool and the claim made about it are '
+                          'separate things.',
+        'worked_example': 'The repo ran 12 rules walk-forward. near_52w_high: net +9.26% versus +6.67% for '
+                          'random entry - an edge of 2.59 points, but in a survivor universe. above_200dma: '
+                          '+7.76% versus random +6.30%. Both beat random, but survivorship bias flatters '
+                          'them.',
+        'what_would_prove_it_wrong': 'Every rule has its own test. A rule is proved wrong when it fails to '
+                                     'beat random entry after costs.'},
+ 'B5': {'why_it_matters': 'Fundamentals show what the company is doing; they do not say the stock will rise. '
+                          'A learner should understand this distinction on day one.',
+        'worked_example': "A company's revenue rises 20% and profit rises 20% - but its share count "
+                          'increases 30% (dilution). Per-share profit therefore falls. The screen shows '
+                          "'profit up 20%'; per share, it is lower.",
+        'what_would_prove_it_wrong': 'If stocks selected on fundamentals consistently outperformed the '
+                                     "index, they would be a signal. In the repo's mutual fund tests, 57.3% "
+                                     'of funds beat Nifty over five years - meaning 42.7% did not, and that '
+                                     'is with survivorship included.'},
+ 'B6': {'why_it_matters': 'The business model of fake gurus depends on the learner not asking for a '
+                          "baseline. The cheapest defence is to ask: 'Which window, how many samples, what "
+                          "baseline?'",
+        'worked_example': "Someone says 'my strategy is 90% accurate'. Ask: 90% of what - direction, or a "
+                          'price band? How many trades? In which market? If there are 10 trades, 90% means 9 '
+                          'correct - and on 10 trades anyone can get 9 right by luck.',
+        'what_would_prove_it_wrong': 'Any real strategy can state its sample, its window and its baseline. '
+                                     'One that avoids all three is not a strategy - it is a sales pitch.'},
+ 'B7': {'why_it_matters': 'A trading journal is the one thing every trader should have and the thing most '
+                          'rarely kept. Without it you repeat your own mistakes.',
+        'worked_example': 'For every trade write down: date, symbol, entry, exit, size, why you took it (one '
+                          'line), what happened, and what went wrong. After 50 trades you will see three '
+                          'mistakes recurring - and they cost more than your strategy.',
+        'what_would_prove_it_wrong': 'If keeping a journal does not change performance, it is useless. But '
+                                     'it is testable: 50 trades with a journal, 50 without.'},
+ 'C1': {'why_it_matters': 'Choosing a broker is a business decision, not a trading decision. Differences in '
+                          'charges, margin and API access come straight out of your return.',
+        'worked_example': 'The repo built a comparison of broker charges. Delivery has ₹0 brokerage, but STT '
+                          "of 0.1% and stamp duty of 0.015% still apply - so 'zero brokerage' does not mean "
+                          'zero cost. A 0.17% round-trip assumption combines all of them.',
+        'what_would_prove_it_wrong': "Any broker's claim can be verified on its charges page. A broker that "
+                                     'does not state its charges clearly is outside the comparison.'},
+ 'C2': {'why_it_matters': "Order punching - placing orders in someone else's account - is fraud, even with "
+                          'good intentions. A learner should know this clearly.',
+        'worked_example': 'In 2025 SEBI framed rules for retail algorithmic trading: every API order carries '
+                          "an 'algo' tag, a static IP is mandatory, and the algo provider must be empanelled "
+                          'with the exchange. This is a legal framework, not a suggestion.',
+        'what_would_prove_it_wrong': 'Nothing - this is law. But laws can change, and a learner should check '
+                                     'the latest circular directly.'},
+ 'C3': {'why_it_matters': 'Understanding the difference between order types matters because the wrong type '
+                          'is expensive - a market order is fast but gives no price control; a limit order '
+                          'gives price control but risks not being filled.',
+        'worked_example': 'You want to buy at ₹500. You place a market order and the stock opens at ₹503 - '
+                          'you buy at ₹503. You place a limit order at ₹500 and the stock opens at ₹503 and '
+                          "never comes down - you buy nothing. Both are 'buy' orders, both are valid, but "
+                          'the outcomes differ.',
+        'what_would_prove_it_wrong': "These are mechanics, not claims. But 'a market order is always better' "
+                                     'is a claim, and it is false.'},
+ 'C4': {'why_it_matters': 'A stop loss is a risk tool, not a prediction. A learner should know that placing '
+                          'an SL order and an SL-M order are two different things.',
+        'worked_example': 'You buy at ₹500 and set an SL at ₹490. The stock gaps down and opens at ₹489.50. '
+                          'The SL order triggers at ₹490 but fills at ₹489.50 - or lower if the gap was '
+                          'bigger. An SL is a trigger, not a price guarantee.',
+        'what_would_prove_it_wrong': 'If an SL always filled at the exact price, gap risk would not exist. '
+                                     'Gap risk is real, and every gap-down day demonstrates it.'},
+ 'C5': {'why_it_matters': 'Understanding short-selling mechanics matters because the theoretical loss is '
+                          'unlimited - the higher the price rises, the larger the loss.',
+        'worked_example': 'You short 100 shares at ₹500 (receiving ₹50,000). The stock rises to ₹1,000. To '
+                          'return the shares you need ₹1,00,000 - a loss of ₹50,000, which can exceed your '
+                          "entire capital. A long position's maximum loss is 100%; a short position has no "
+                          'such limit.',
+        'what_would_prove_it_wrong': "These are mechanics. But 'short selling pushes the market down' is a "
+                                     'claim, and testing it is a separate question.'},
+ 'C6': {'why_it_matters': 'An MIS (intraday) position is squared off at 3:20 PM. Someone who does not know '
+                          'this loses their position without deciding to.',
+        'worked_example': 'You take a ₹1,00,000 position in MIS. At 3:20 PM the broker squares it off - '
+                          'whether you are ₹5,000 in profit or ₹5,000 in loss. If the price is unfavourable '
+                          'at that moment, you take whatever price the market gives.',
+        'what_would_prove_it_wrong': "These are broker rules and can be verified on the broker's page. Avoid "
+                                     'a broker that does not clearly state its square-off time.'},
+ 'C7': {'why_it_matters': 'In CNC (delivery), the position stays overnight but requires the full amount. MIS '
+                          'uses less margin but ends at 3:20 PM. This is the difference leverage makes, and '
+                          'it is what catches the most traders.',
+        'worked_example': 'A ₹1,00,000 stock: CNC needs ₹1,00,000. MIS at 5x margin needs ₹20,000. If the '
+                          'stock falls 5%, CNC loses ₹5,000 (5% of your money) while MIS loses ₹5,000 (25% '
+                          'of your money). Leverage multiplied the loss five times.',
+        'what_would_prove_it_wrong': "This is arithmetic. But 'MIS earns more' is a claim, and leverage "
+                                     'increases losses just as much.'},
+ 'C8': {'why_it_matters': 'Short-selling and settlement penalties look small but can be heavy on a small '
+                          'account.',
+        'worked_example': 'If you cannot settle a short position (delivery failure), the exchange imposes a '
+                          'penalty - and it is not fixed; it depends on the auction price. A ₹10,000 '
+                          'position can attract a ₹2,000 penalty. That is 20% from one small mistake.',
+        'what_would_prove_it_wrong': "These are exchange rules. A learner should read their own broker's "
+                                     'penalty schedule - it differs from broker to broker.'},
+ 'D1': {'why_it_matters': 'The most money is made and lost in panic selling. A learner should know how panic '
+                          'is measured and whether that measurement predicts anything ahead.',
+        'worked_example': 'Nifty down 2% with 3 advances and 47 declines is a panic day. The repo measured '
+                          'gap-downs: of 262,983 gap-down days, 67.5% filled the gap within the same '
+                          'session. That means even on a panic day, price came back more than two-thirds of '
+                          'the time.',
+        'what_would_prove_it_wrong': 'If sustained falls followed panic, panic selling would be right. The '
+                                     '67.5% fill rate says otherwise - but the remaining 32.5% is what wipes '
+                                     'out an account.'},
+ 'D2': {'why_it_matters': "Basket buying means buying several stocks together, often in an index's "
+                          'proportions. A learner should know whether this is diversification or the same '
+                          'risk under another name.',
+        'worked_example': 'If you bought 10 bank stocks, you did not diversify - you bought one sector 10 '
+                          'times. If Bank Nifty falls 3%, 9 of your 10 stocks fall. Real diversification '
+                          'happens when the holdings move independently.',
+        'what_would_prove_it_wrong': 'If stocks within a sector had low correlation, 10 bank stocks would be '
+                                     'diversification. Correlation can be measured in the repo - and it is '
+                                     'often above 0.7.'},
+ 'D3': {'why_it_matters': "'Blood bath' is a label, not a measurement. A learner should ask how much, on "
+                          'which index, against which baseline.',
+        'worked_example': 'Nifty down 1.5% with 45 declines - some call it a blood bath. But when the '
+                          '10-year average daily move is 0.9%, 1.5% is 1.7 standard deviations - unusual, '
+                          'not a disaster. State the number, not the label.',
+        'what_would_prove_it_wrong': "If buying after 'blood bath' days was consistently followed by a "
+                                     "bounce, the label would be useful. The repo's gap tests show a bounce "
+                                     'often comes, but not 32.5% of the time.'},
+ 'D4': {'why_it_matters': 'The advance-decline ratio is the oldest breadth measure and the most often '
+                          'misread. 1.0 means equal; 2.0 means two advances per decline - but it does not '
+                          'say how large the move was.',
+        'worked_example': 'Nifty is flat with 40 advances and 10 declines - breadth is strong. That means '
+                          'large stocks are falling while smaller ones are rising. The index looks flat, but '
+                          'internally it is a broad rally. The reverse also happens: Nifty up with 10 '
+                          'advances and 40 declines - only two or three heavyweights are pulling it up.',
+        'what_would_prove_it_wrong': "If breadth could predict next week's return, it would be a leading "
+                                     'indicator. The repo tested breadth and its edge was smaller than '
+                                     'noise.'},
+ 'D5': {'why_it_matters': 'Index weights matter because a 1% move in Nifty 50 is not the average of 50 '
+                          'stocks - three or four heavyweights decide it.',
+        'worked_example': 'If the top 5 stocks have a 40% weight in Nifty, and those 5 rise 2.5% while the '
+                          "other 45 are flat, Nifty shows a 1% gain. So 'the market is up' means 'the part "
+                          "of the market carrying 40% is up' - not the whole market.",
+        'what_would_prove_it_wrong': "NSE publishes weights and they change over time. Calculating today's "
+                                     'index using old weights would be wrong - and that mistake is common.'},
+ 'D6': {'why_it_matters': 'Identifying a trend looks easy until you look at a real chart. A learner should '
+                          'know that the definition of a trend itself depends on the window.',
+        'worked_example': 'A stock is up over one year, down over one month, and up over one week. So what '
+                          'is the trend? All three are true, because a trend has no absolute meaning - it '
+                          "comes with a window. Saying 'the trend is up' without a window is useless.",
+        'what_would_prove_it_wrong': "If trend identification predicted the next period's return, it would "
+                                     'be useful. The repo tested momentum: 10 of 27 tests survived, but the '
+                                     'edge was small.'},
+ 'D7': {'why_it_matters': 'Price behaviour - gap, range, close - is the raw material from which all '
+                          'indicators are built. A learner should look at that first, and indicators later.',
+        'worked_example': 'The repo measured three things on two years of hourly data: of 535,681 gap-up '
+                          'days, 72.8% filled within the same session; overnight return +0.3589%; intraday '
+                          'return -0.3120%. That means the entire return is built overnight and the intraday '
+                          'component is negative.',
+        'what_would_prove_it_wrong': 'If the intraday return were positive, the case for day trading would '
+                                     'exist. Across 2,447 stocks it was negative - but that is an '
+                                     'equal-weighted sample dominated by micro-caps.'},
+ 'D8': {'why_it_matters': 'Total performance means looking at risk along with return. A 20% return with a '
+                          '40% drawdown is worse than a 12% return with a 5% drawdown.',
+        'worked_example': 'Two plans: A has 20% CAGR with a -40% drawdown; B has 12% CAGR with a -5% '
+                          'drawdown. ₹1,00,000 becomes ₹1,20,000 in A but falls to ₹60,000 along the way - '
+                          "many people sell there. B becomes ₹1,12,000 without making them want to sell. A's "
+                          "realised return is often lower than B's.",
+        'what_would_prove_it_wrong': 'If drawdowns made no difference, looking only at return would be '
+                                     'enough. The behaviour gap is real - and it is why mutual fund returns '
+                                     'and investor returns differ.'},
+ 'E1': {'why_it_matters': 'The option stock list - stocks on which options are available - is short and '
+                          'keeps changing. A learner should know the list means nothing without checking '
+                          'liquidity.',
+        'worked_example': 'A stock is on the F&O list, but its options have a ₹5 spread and 200 lots of open '
+                          'interest. You pay ₹5 to enter and ₹5 to exit - despite a 10% edge. Without '
+                          'liquidity the list is useless.',
+        'what_would_prove_it_wrong': 'If being on the F&O list created liquidity, the list would be enough. '
+                                     'You have to check the spread - and that does not come from the list.'},
+ 'E2': {'why_it_matters': 'Writing a report with SL/SR and indicators is where the most confident falsehoods '
+                          'are produced. A learner should be able to write a report that tries to prove '
+                          'itself wrong.',
+        'worked_example': "A good report: 'RELIANCE is +4.2% over 20 days, Nifty +2.1% - 2.1 points ahead. "
+                          'In 20 days, 13 up and 7 down. After costs, 2.0 points. Sample: 1 stock, 20 days - '
+                          "small.' A bad report: 'RELIANCE is strong, target ₹3,000.' The first is testable; "
+                          'the second is not.',
+        'what_would_prove_it_wrong': 'If a report has no baseline, sample and window, it is not a report. '
+                                     'And if there is no way to prove it wrong afterwards, it is not '
+                                     'analysis - it is promotion.'}}
 
 
 def main() -> int:

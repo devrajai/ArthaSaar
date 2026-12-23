@@ -16241,7 +16241,7 @@ async function renderCompounder(main){
     ? (' Screened across ' + num(sv.screened, 0) + ' historical symbols (previously limited to 250 active stocks, which introduced survivorship bias). '
        + sv.delisted_passed + ' delisted stocks also passed the price criteria — they lack current P/E ratios and are excluded from active rankings, yet their delisting remains an important historical outcome. '
        + (sv.examples && sv.examples.length
-           ? 'Jaise ' + sv.examples.slice(0, 3).map(e => esc(e.symbol)).join(', ') + '. ' : ''))
+           ? 'For example, ' + sv.examples.slice(0, 3).map(e => esc(e.symbol)).join(', ') + '. ' : ''))
     : '';
   main.append(card('Compounders in a drawdown', 'Screen', box,
     'Every stock in the ten-year archive that compounded above the floor for five years and '

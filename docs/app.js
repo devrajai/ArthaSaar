@@ -15120,6 +15120,37 @@ async function renderFoHistory(main){
         + 'Edge = implied minus realised (average gross result for sellers). Major indices averaged slightly negative (NIFTY −0.01%, BANKNIFTY −0.11%), while only mid-cap indices showed positive average edge. Wide variance applies to every individual expiry.'));
     }
 
+
+    // ---- REGIME: yeh data kis expiry cycle par bana hai ----
+    if (om.regime && om.regime.length){
+      const rg = om.regime;
+      const wk = rg.filter(r => r.cycle === 'weekly');
+      const mo = rg.filter(r => r.cycle === 'monthly');
+      const hb = document.createElement('div');
+      hb.append(tiles([
+        ['Indices', String(rg.length), 'measured'],
+        ['Monthly', String(mo.length), 'median gap 28 din'],
+        ['Weekly', String(wk.length), 'median gap 7 din'],
+        ['Caveat', mo.length ? 'structural' : '\u2014', 'cycle badla to series tootegi'],
+      ]));
+      main.append(card('Yeh data kis expiry cycle ka hai', rg.length + ' indices', hb,
+        'Yeh number maana hua nahi, naapa hua hai: har index ke expiries ke beech ka median gap. '
+        + '7 din ya kam = weekly, warna monthly. NIFTY aur BANKNIFTY ka median gap 28 DIN hai - '
+        + 'yaani yeh data zyadatar MONTHLY expiry ka hai, weekly ka nahi. Sirf MIDCPNIFTY weekly hai. '
+        + 'Agar SEBI weekly expiry band karta hai to yeh series structurally badal jayegi, aur purana '
+        + 'data naye se compare karna galat hoga. Isliye yeh card hai.'));
+      main.append(card('Cycle, index-wise', '', makeTable(rg.map(r => ({
+          symbol:r.symbol, n:r.expiries, gap:r.median_gap_days, wk:r.weekly_share,
+          cycle:r.cycle, first:r.first, last:r.last})), [
+          {k:'symbol', label:'Index'},
+          {k:'n', label:'Expiries', r:1, html:v => num(v, 0)},
+          {k:'gap', label:'Median gap', r:1, html:v => num(v, 0) + ' din'},
+          {k:'wk', label:'Weekly share', r:1, html:v => num(v, 0) + '%'},
+          {k:'cycle', label:'Cycle'},
+          {k:'first', label:'From'}, {k:'last', label:'To'},
+        ], {limit:10, noSearch:true}), ''));
+    }
+
     if (om.worthless && om.worthless.length){
       const w = om.worthless;
       const med = w.map(r => r.oi_pct).sort((a,b)=>a-b);

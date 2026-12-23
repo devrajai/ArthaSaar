@@ -37,6 +37,41 @@ def thin(vals, n=60):
     return [vals[int(i * step)] for i in range(n - 1)] + [vals[-1]]
 
 
+def expiry_regime(df):
+    """Hamara data kis expiry-cycle par bana hai - naapa hua, maana hua nahi.
+
+    KYUN ZAROORI. Agar SEBI weekly expiry band karta hai to 8-saal ka max pain / PCR / OI walls
+    series structurally badal jayega. Us waqt purana aur naya mila kar galat conclusion nikalna
+    aasan hai. Isliye card par likhna chahiye ki data kis cycle ka hai.
+
+    Aur measurement ne ek cheez khud bata di jo main maan nahi raha tha: NIFTY aur BANKNIFTY ka
+    median expiry gap 28 DIN hai, 7 nahi. Yaani yeh data zyadatar MONTHLY expiry ka hai. Sirf
+    MIDCPNIFTY (7 din) aur FINNIFTY (44% weekly) mein weekly hissa hai.
+    """
+    out = []
+    idx = df[df["is_index"] == True]      # noqa: E712
+    for sym, g in idx.groupby("symbol", sort=False):
+        e = sorted(g["near_expiry"].dt.date.unique())
+        if len(e) < 10:
+            continue
+        gaps = [(e[i + 1] - e[i]).days for i in range(len(e) - 1)]
+        if not gaps:
+            continue
+        med = sorted(gaps)[len(gaps) // 2]
+        weekly = sum(1 for x in gaps if x <= 10) / len(gaps) * 100
+        out.append({
+            "symbol": sym,
+            "expiries": len(e),
+            "median_gap_days": med,
+            "weekly_share": round(weekly, 0),
+            "cycle": "weekly" if med <= 10 else "monthly",
+            "first": str(e[0]),
+            "last": str(e[-1]),
+        })
+    out.sort(key=lambda r: r["symbol"])
+    return out
+
+
 def main() -> int:
     try:
         import pandas as pd
@@ -50,7 +85,9 @@ def main() -> int:
     df = pd.read_parquet(IV_SRC)
     df["date"] = pd.to_datetime(df["date"])
 
-    # ---------------------------------------------------------------- IV rank
+    
+
+# ---------------------------------------------------------------- IV rank
     iv_rows = []
     for sym, g in df.groupby("symbol", sort=False):
         g = g.sort_values("date")
@@ -125,12 +162,15 @@ def main() -> int:
         "stock_iv": stk_iv,
         "vrp": vrp,
         "worthless": worth,
+        "regime": expiry_regime(df),
         "note": ("IV rank batata hai ATM IV apni 252-din range mein kahan hai - yeh nahi ki options "
                  "mehnge hain. VRP = straddle ka implied move minus asli move; edge positive matlab "
                  "option seller ko zyada mila. Win% batata hai kitni expiries mein seller jeeta. "
                  "Worthless % = expiry par OI ka kitna hissa zero par band hua - yeh likhne wale ka "
                  "jeet hai, kharidne wale ke liye wahi number ulta. Sab averages hain, guarantee "
-                 "nahi."),
+                 "nahi. REGIME: yeh data kis expiry cycle par bana hai, woh naapa gaya hai - "
+                 "median gap 7 din se kam ho to weekly, warna monthly. Agar SEBI weekly expiry "
+                 "band karta hai to yeh series structurally badal jayegi."),
     }
     DOCS.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")

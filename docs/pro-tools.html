@@ -186,6 +186,11 @@ details.hs summary{cursor:pointer;display:flex;align-items:center;gap:8px;flex-w
         <div class="fld"><label>Search Symbol / Name</label><input id="hsQ" placeholder="e.g. BEL, TITAN, TATA…"></div>
         <div class="fld"><label>Filter</label><select id="hsF"><option value="all">All companies</option><option value="top">Strong (6–7 / 7)</option><option value="flags">Has Red Flags</option><option value="clean">Zero Red Flags</option></select></div>
       </div>
+      <div class="card" style="background:var(--card2);margin-bottom:12px">
+        <div class="ch"><h2 style="font-size:14.5px">Piotroski Cash-Flow F-Score (Top 100 Liquid Stocks)</h2><span class="tag" id="pioTag">CFO + Dilution</span></div>
+        <div id="pioList" class="sub">Loading piotroski_scores.json…</div>
+        <details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--warn)"><b>NSE ASM Surveillance List</b> (<span id="asmCnt">…</span> stocks flagged)</summary><div id="asmBox" style="margin-top:8px;max-height:220px;overflow:auto;font:400 11.5px var(--mono);color:var(--dim)">Loading…</div></details>
+      </div>
       <div id="hsList">Loading health_scores.json…</div>
       <p class="note" id="hsNote"></p>
     </div>
@@ -534,6 +539,26 @@ details.hs summary{cursor:pointer;display:flex;align-items:center;gap:8px;flex-w
       document.getElementById('hsNote').textContent = (hsData.caveat || '') + ' Missing: ' + (hsData.missing_from_source || []).join('; ');
       document.getElementById('hsQ').addEventListener('input', renderHealth);
       document.getElementById('hsF').addEventListener('change', renderHealth);
+      
+      load('piotroski_scores.json').then(p => {
+        document.getElementById('pioTag').textContent = p.count + ' stocks · ' + p.asm_tracked + ' ASM tracked';
+        document.getElementById('pioList').innerHTML = (p.rows||[]).slice(0, 30).map(r => {
+          const sc = r.f_score >= 6 ? 'up' : (r.f_score <= 2 ? 'down' : 'warn');
+          return '<details class="hs" style="background:rgba(255,255,255,.03)"><summary><b>'+esc(r.sym)+'</b> <span class="pill '+sc+'" style="margin-left:auto">'+r.f_score+'/'+r.out_of+'</span>' +
+            (r.cfo_pat!=null?'<span class="pill '+(r.cfo_pat>=0.8?'up':'down')+'">CFO/PAT '+fmt(r.cfo_pat,2)+'×</span>':'') +
+            (r.flags||[]).map(fl=>'<span class="pill down">'+esc(fl)+'</span>').join('') +
+            '</summary><div class="hs-grid">' +
+            (r.checks||[]).map(c=>'<div class="hs-item">'+(c.pass===true?'<span class="up">✔</span>':(c.pass===false?'<span class="down">✖</span>':'•'))+' '+esc(c.label)+' <b style="float:right">'+esc(c.val)+'</b></div>').join('') +
+            '</div></details>';
+        }).join('') + '<div class="sub" style="margin:6px 0 0;font-size:10.5px">Note: Banks/NBFCs naturally show negative CFO when loan books expand. Showing top 30 of '+p.count+'.</div>';
+      }).catch(() => {});
+      load('nse_asm_list.json').then(a => {
+        const lt = ((a.data||{}).longterm||{}).data || [];
+        const st = ((a.data||{}).shortterm||{}).data || [];
+        const all = lt.map(x => [x.symbol, 'LT-ASM', x.asmSurvIndicator||'', x.companyName||'']).concat(st.map(x => [x.symbol, 'ST-ASM', x.asmSurvIndicator||'', x.companyName||'']));
+        document.getElementById('asmCnt').textContent = all.length;
+        document.getElementById('asmBox').innerHTML = all.slice(0, 200).map(r => '<div><b>'+esc(r[0])+'</b> · '+esc(r[1])+' '+esc(r[2])+' — '+esc(r[3])+'</div>').join('');
+      }).catch(() => {});
       renderHealth();
     } catch (e) { document.getElementById('hsList').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
   }

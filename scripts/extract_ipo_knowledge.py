@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-extract_ipo_knowledge.py - 462 IPO transcripts se Vidhi ke liye QA pairs.
+extract_ipo_knowledge.py - 462 IPO transcripts se Dev AI ke liye QA pairs.
 
-KYUN. Vidhi ke paas 302 bank files hain, par IPO par kuch nahi tha - aur IPO woh cheez hai jisme
+KYUN. Dev AI ke paas 302 bank files hain, par IPO par kuch nahi tha - aur IPO woh cheez hai jisme
 log sabse zyada poochhte hain aur sabse zyada galat samajhte hain. Yeh 462 transcripts 2021 se 2026
 tak ka asli record hain: kaun sa IPO aaya, kya GMP tha, kya verdict tha, aur kya hua.
 
@@ -22,7 +22,7 @@ sake. Ek jawab jiska source nahi, woh yaad hai; jiska source hai, woh evidence h
 
 Usage
 -----
-  python extract_ipo_knowledge.py --transcripts data/transcripts_ipo --out docs/vidhi_bank/bipo.json
+  python extract_ipo_knowledge.py --transcripts data/transcripts_ipo --out docs/devai_bank/bipo.json
 """
 
 from __future__ import annotations
@@ -79,11 +79,11 @@ def gmp(text):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Turn IPO transcripts into Vidhi QA pairs.")
+    ap = argparse.ArgumentParser(description="Turn IPO transcripts into Dev AI QA pairs.")
     ap.add_argument("--transcripts", default="data/transcripts_ipo")
     ap.add_argument("--ipo-history", default="docs/ipo_history.json")
     ap.add_argument("--universe", default="docs/universe.json")
-    ap.add_argument("--out", default="docs/vidhi_bank/bipo.json")
+    ap.add_argument("--out", default="docs/devai_bank/bipo.json")
     args = ap.parse_args()
 
     tr = Path(args.transcripts)

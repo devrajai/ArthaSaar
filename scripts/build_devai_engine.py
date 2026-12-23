@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-build_vidhi_engine.py - ek working Vidhi engine jo sach mein shards se padhta hai.
+build_devai_engine.py - ek working Dev AI engine jo sach mein shards se padhta hai.
 
 KYA GALAT THA DEMO MEIN. Attached HTML mockup tha: KNOWLEDGE_BASE, SCENARIOS aur FOLLOWUP_MAP
 hardcoded the, koi fetch nahi, aur shard ID ka koi logic nahi. Woh dikhta working tha par kuch bhi
 load nahi karta tha.
 
 YEH FILE EK ASLI ENGINE BANATI HAI:
-  - docs/vidhi_search.json.gz load karti hai (95 KB, 142,572 questions)
+  - docs/devai_search.json.gz load karti hai (95 KB, 142,572 questions)
   - keyword se shards dhoondhti hai
-  - jeeta hua shard docs/vidhi_bank/{id}.json se laati hai
+  - jeeta hua shard docs/devai_bank/{id}.json se laati hai
   - teen alag shard shapes handle karti hai
   - answer ke saath angle chips dikhati hai
 
@@ -23,7 +23,7 @@ chup-chaap, jo sabse kharab outcome hai.
 
 Usage
 -----
-  python build_vidhi_engine.py --out vidhi_engine.html
+  python build_devai_engine.py --out devai_engine.html
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vidhi AI - working engine</title>
+<title>Dev AI - working engine</title>
 <style>
   :root { --bg:#f6f8fc; --card:#fff; --ink:#111827; --dim:#6b7280; --line:#e5e7eb;
           --blue:#1d4ed8; --blue-soft:#eff6ff; }
@@ -69,7 +69,7 @@ HTML = """<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-  <h1>Vidhi AI</h1>
+  <h1>Dev AI</h1>
   <div class="sub" id="sub">Index load ho raha hai...</div>
   <div class="bar">
     <input id="q" placeholder="Kuch bhi poochho - jaise 'what is PCR' ya 'sip kaise kare'" autocomplete="off">
@@ -90,14 +90,14 @@ async function loadIndex() {
   try {
     let data = null;
     try {
-      const res = await fetch(BASE + 'docs/vidhi_search.json.gz');
+      const res = await fetch(BASE + 'docs/devai_search.json.gz');
       if (res.ok && typeof DecompressionStream !== 'undefined') {
         const ds = new DecompressionStream('gzip');
         data = JSON.parse(await new Response(res.body.pipeThrough(ds)).text());
       }
     } catch (e) { /* fall through to the plain file */ }
     if (!data) {
-      const res = await fetch(BASE + 'docs/vidhi_search.json');
+      const res = await fetch(BASE + 'docs/devai_search.json');
       if (!res.ok) throw new Error('index ' + res.status);
       data = await res.json();
     }
@@ -109,8 +109,8 @@ async function loadIndex() {
   } catch (e) {
     sub.textContent = 'Index load nahi hua';
     document.getElementById('out').innerHTML =
-      '<div class="card err">docs/vidhi_search.json.gz load nahi hua - ' + e.message +
-      '<br>Build it with: python scripts/build_vidhi_search.py</div>';
+      '<div class="card err">docs/devai_search.json.gz load nahi hua - ' + e.message +
+      '<br>Build it with: python scripts/build_devai_search.py</div>';
   }
 }
 
@@ -163,7 +163,7 @@ async function loadShard(id) {
   if (cache.has(id)) return cache.get(id);
   if (SHARDS && !SHARDS.has(id)) return null;
   try {
-    const res = await fetch(BASE + 'docs/vidhi_bank/' + id + '.json');
+    const res = await fetch(BASE + 'docs/devai_bank/' + id + '.json');
     if (!res.ok) return null;
     const d = await res.json();
     const pairs = d.pairs || [];
@@ -206,7 +206,7 @@ async function ask(query) {
   const ranked = res.ids;
   if (!ranked.length) {
     if (res.why === 'generic') {
-      out.innerHTML = '<div class="card">Main Vidhi hoon. Main aapke sawaal ka jawab is site ke ' +
+      out.innerHTML = '<div class="card">Main Dev AI hoon. Main aapke sawaal ka jawab is site ke ' +
         'data se deti hoon - stock, mutual fund, ETF, commodity, glossary, tested rules ya repo ' +
         'rate ke baare mein poochho. Jaise: <b>PCR</b>, <b>gold</b>, <b>candlestick</b>, ' +
         '<b>repo rate</b>.</div>';
@@ -281,12 +281,12 @@ loadIndex();
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Build the working Vidhi engine page.")
-    ap.add_argument("--out", default="vidhi_engine.html")
+    ap = argparse.ArgumentParser(description="Build the working Dev AI engine page.")
+    ap.add_argument("--out", default="devai_engine.html")
     args = ap.parse_args()
     Path(args.out).write_text(HTML, encoding="utf-8")
     print(f"wrote {args.out} ({len(HTML):,} chars)")
-    print("  loads docs/vidhi_search.json.gz, then docs/vidhi_bank/{id}.json")
+    print("  loads docs/devai_search.json.gz, then docs/devai_bank/{id}.json")
     print("  handles all three shard shapes and the 20 orphan ids")
     return 0
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build_vidhi_search.py - qa_index.json se ek compact search index banao.
+build_devai_search.py - qa_index.json se ek compact search index banao.
 
 KYA PROBLEM HAI. docs/qa_index.json 25 MB ka hai - 147,572 questions, har ek do fields ke saath.
 Browser mein woh load karna bhaari hai, aur mobile par toh bahut.
@@ -11,13 +11,13 @@ nahi, kyunki answer shard file se aata hai.
 
 Yeh 25 MB ko ~2-3 MB mein le aata hai, aur gzip ke baad ~600 KB.
 
-ORPHAN SHARDS. Index mein 20 ids (01 se 20) aise hain jinke docs/vidhi_bank mein files hi nahi hain -
+ORPHAN SHARDS. Index mein 20 ids (01 se 20) aise hain jinke docs/devai_bank mein files hi nahi hain -
 5,000 entries. Yeh builder unhe chhod deti hai aur count report karti hai, taaki search kabhi aisa
 result na de jiska answer hi na ho.
 
 Usage
 -----
-  python build_vidhi_search.py --qa docs/qa_index.json --bank docs/vidhi_bank --out docs/vidhi_search.json
+  python build_devai_search.py --qa docs/qa_index.json --bank docs/devai_bank --out docs/devai_search.json
 """
 
 from __future__ import annotations
@@ -44,9 +44,9 @@ def tokens(text):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Compact search index for the Vidhi engine.")
+    ap = argparse.ArgumentParser(description="Compact search index for the Dev AI engine.")
     ap.add_argument("--qa", default="docs/qa_index.json")
-    ap.add_argument("--bank", default="docs/vidhi_bank")
+    ap.add_argument("--bank", default="docs/devai_bank")
     ap.add_argument("--bank-list", default="", help="file with one shard id per line")
     ap.add_argument("--out", default="")
     args = ap.parse_args()

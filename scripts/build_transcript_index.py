@@ -157,7 +157,7 @@ def main() -> int:
                  "channel say on this date' - it does not answer 'what will the market do'."),
         "rules": [
             "Every entry is an opinion recorded on a date, not a verified fact.",
-            "Vidhi may say what a channel said and when. It may not repeat a level or a target as its own answer.",
+            "Dev AI may say what a channel said and when. It may not repeat a level or a target as its own answer.",
             "A prediction is retrievable as history, never as knowledge.",
         ],
         "note": ("Built as an index rather than question-answer shards on purpose. A shard needs a "

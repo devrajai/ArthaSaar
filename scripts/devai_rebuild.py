@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-vidhi_rebuild.py - rebuild every Vidhi AI number from fresh data, in dependency order.
+devai_rebuild.py - rebuild every Dev AI number from fresh data, in dependency order.
 
 WHAT "GROWS BY ITSELF" HONESTLY MEANS HERE
 
@@ -26,8 +26,8 @@ that stops at the first missing file.
 
 Usage
 -----
-  python scripts/vidhi_rebuild.py
-  python scripts/vidhi_rebuild.py --only sip_engine,horizons
+  python scripts/devai_rebuild.py
+  python scripts/devai_rebuild.py --only sip_engine,horizons
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ STEPS = [
     ("planner", ["scripts/build_planner.py"]),
 ]
 
-STATE = "docs/vidhi_state.json"
+STATE = "docs/devai_state.json"
 
 
 def load_state():

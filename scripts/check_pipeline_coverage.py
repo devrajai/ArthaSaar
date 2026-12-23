@@ -46,7 +46,7 @@ def main() -> int:
     pipeline_text = pipe.read_text(encoding="utf-8") if pipe.exists() else ""
 
     # A MENTION IS NOT A BUILD. The first version counted any script that named a file, so
-    # conditions_screen.json was attributed to vidhi_daily_learn.py because that script READS it, and
+    # conditions_screen.json was attributed to devai_daily_learn.py because that script READS it, and
     # charges.json to check_data.py for the same reason. That inflated the orphan list with files
     # that were fine and would have sent someone wiring readers into a pipeline.
     #

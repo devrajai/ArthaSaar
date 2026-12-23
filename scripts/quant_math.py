@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-quant_math.py - sixteen deterministic calculators for Vidhi AI.
+quant_math.py - sixteen deterministic calculators for Dev AI.
 
 WHY THIS EXISTS
 A language model asked "what is the lot cost at 6.65" will produce a confident wrong number. Every

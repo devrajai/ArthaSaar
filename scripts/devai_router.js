@@ -1,5 +1,5 @@
 /**
- * Vidhi AI — Natural-Language Salary Router & Live AMFI `data/mf/` Connector
+ * Dev AI — Natural-Language Salary Router & Live AMFI `data/mf/` Connector
  * ============================================================================
  * Parses free-form typed or spoken Indian salary queries ("5k", "15000", "1.5 lakh",
  * "25L", "infinity", "meri salary 45 hazar hai") across English, Hinglish & Gujarati,
@@ -105,7 +105,7 @@ export function parseSalaryFromText(text = "") {
   return Math.max(5000, Math.round(monthly));
 }
 
-export class VidhiSalaryLiveMFRouter {
+export class DevaiSalaryLiveMFRouter {
   constructor({ mfJsonUrl = "/data/mf/mf_scheme_master_and_rankings.json" } = {}) {
     this.mfJsonUrl = mfJsonUrl;
     this.mfCache = null;

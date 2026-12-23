@@ -1,4 +1,4 @@
-name: Vidhi daily learn
+name: Dev AI daily learn
 
 # Runs after the nightly pipeline, so it reads the files that run produced rather than yesterday's.
 # It costs nothing to run: no model, no API, no key. Every answer is assembled from a JSON file that
@@ -21,15 +21,15 @@ jobs:
           python-version: '3.12'
 
       - name: Generate today's answers from today's files
-        run: python scripts/vidhi_daily_learn.py --docs docs --out docs/vidhi_bank/dl01.json
+        run: python scripts/devai_daily_learn.py --docs docs --out docs/devai_bank/dl01.json
 
       - name: Add them to the question index
-        run: python scripts/vidhi_index_daily.py --docs docs
+        run: python scripts/devai_index_daily.py --docs docs
 
       - name: Commit
         run: |
           git config user.name "arthasaar-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add docs/vidhi_bank/dl01.json docs/vidhi_live_facts.json docs/qa_index.json
-          git diff --cached --quiet || git commit -m "chore(vidhi): today's learned answers from today's data"
+          git add docs/devai_bank/dl01.json docs/devai_live_facts.json docs/qa_index.json
+          git diff --cached --quiet || git commit -m "chore(devai): today's learned answers from today's data"
           git push

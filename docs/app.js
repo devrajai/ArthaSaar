@@ -1,5 +1,5 @@
 const FILES = ["_guard_report.json", "affordable.json", "attention.json", "audit.json", "backtest.json", "behaviour.json", "breadth.json", "breakers.json", "brief.json", "calendar.json", "cases.json", "charges.json", "charts.json", "checklist.json", "circuits.json", "claim_ledger.json", "claim_vs_base.json", "claims.json", "commodities.json", "config.json", "corp_actions.json", "corrections.json", "correlation.json", "crypto.json", "crypto_history.json", "data.json", "data_asof.json", "data_errors.json", "data_gaps.json", "data_health.json", "deals.json", "deals_followup.json", "delivery.json", "earlymove.json", "etf.json", "etf_premium.json", "events.json", "feed_history.json", "fii_dii.json", "fo_ban.json", "forecast.json", "fundamentals.json", "gann_fib.json", "gaps.json", "global.json", "global_market.json", "gti.json", "health.json", "history.json", "home_facts.json", "index_history.json", "indices.json", "insider.json", "ipo.json", "ipo_doc.json", "leadlag.json", "learn.json", "levels.json", "listings.json", "macro.json", "manifest.json", "market_stats.json", "market_status.json", "metals.json", "mf.json", "money_radar.json", "muhurat.json", "news_feed.json", "oi_by_expiry.json", "oi_history.json", "oi_stats.json", "oi_strikes.json", "oi_walls.json", "option_chain.json", "patterns.json", "patterns_reference.json", "pcr_signal.json", "premium_base_rates.json", "premium_movers.json", "presentations.json", "ranges.json", "rank_momentum.json", "rebalance.json", "recap.json", "report_cards.json", "rollover.json", "rs.json", "scenarios.json", "scoreboard.json", "scorecard.json", "screener.json", "search.json", "seasonality.json", "sebi.json", "sector_fund.json", "sector_rotation.json", "sector_trend.json", "sectors.json", "series.json", "setup_history.json", "shareholding.json", "snapshot.json", "stocks.json", "story.json", "strategies.json", "telegram.json", "telegram_accuracy.json", "telegram_pcr.json", "telegram_vs_chain.json", "timemachine.json", "timesfm_score.json", "universe.json", "unusual.json", "version.json", "video_vs_chain.json", "vix.json", "volume_profile.json", "vrp.json", "watchlists.json", "weekday.json", "whatif.json",
-  "money_flow.json", "index_periods.json", "sebi_fno.json", "mf_data.json", "economy.json", "vidhi_extra.json",];
+  "money_flow.json", "index_periods.json", "sebi_fno.json", "mf_data.json", "economy.json", "devai_extra.json",];
 const $ = s => document.querySelector(s);
 const cache = {};
 // filename -> its own `updated` timestamp, recorded on load so a card can show its data's age.
@@ -4131,7 +4131,7 @@ async function renderAbout(main){
     { dataset: 'Cryptocurrency', coverage: '79 coins: market cap, 24h volume, turnover ratio, returns, volatility & trend', cadence: 'Daily' },
     { dataset: 'Macroeconomics & Rates', coverage: 'RBI Repo Rate (2015–2026), 10Y G-Sec yields, monthly CPI YoY (Real Repo), India FCI (103 mo)', cadence: 'Scheduled' },
     { dataset: 'Corporate Actions & News', coverage: 'Splits, bonuses, dividends, ex-date study (120/358 matched), ranked market news feeds', cadence: 'Daily' },
-    { dataset: 'Research & Signal Ledger', coverage: '195 tested signals, survivorship-free screens, pair backtests, intraday 30m clock, Vidhi QA bank', cadence: 'Automated pipeline' },
+    { dataset: 'Research & Signal Ledger', coverage: '195 tested signals, survivorship-free screens, pair backtests, intraday 30m clock, Dev AI QA bank', cadence: 'Automated pipeline' },
   ];
   main.append(card('Data catalogue — what ArthaSaar provides', dataRows.length + ' datasets',
     makeTable(dataRows, [
@@ -4151,12 +4151,12 @@ async function renderAbout(main){
     ['Colab Research Insights', 'colab-insights.html', 'Worthless-expiry rates, portfolio put-insurance cost study, F&O ban outcomes, index OI growth, and indexed business case studies.'],
     ['Insurance Education Guide', 'insurance-guide.html', 'Neutral Indian insurance guide (6 policy categories), self-service checklist scorer, room-rent proportionate deduction calculator (₹), and 28-term glossary.'],
     ['Behavioural Bias Quiz', 'bias-quiz.html', 'Interactive quiz using real anonymized historical Nifty episodes to test hindsight, recency, and anchoring biases.'],
-    ['Vidhi AI Assistant', '#vidhi', 'Multi-asset comparison engine (Gold vs FD vs SIP vs Stocks), live macro/market lookups, risk & position-size calculators, stock two-sided readings, and source-cited knowledge retrieval.'],
+    ['Dev AI Assistant', '#devai', 'Multi-asset comparison engine (Gold vs FD vs SIP vs Stocks), live macro/market lookups, risk & position-size calculators, stock two-sided readings, and source-cited knowledge retrieval.'],
   ];
   const fbox = document.createElement('div');
   fbox.innerHTML = featLinks.map(([name, href, desc]) =>
     '<div style="padding:10px 0;border-bottom:1px solid var(--line,#243044)">'
-    + (href === '#vidhi'
+    + (href === '#devai'
         ? '<b style="color:var(--accent)">' + esc(name) + '</b>'
         : '<a href="' + esc(href) + '" style="color:var(--accent);font-weight:600;text-decoration:none">' + esc(name) + ' →</a>')
     + '<p style="margin:4px 0 0;line-height:1.6;font-size:13.5px">' + esc(desc) + '</p></div>'
@@ -4299,7 +4299,7 @@ async function renderPlanner(main){
   try { d = await J('planner.json'); } catch (e) {
     const p0 = document.createElement('p'); p0.className = 'err';
     p0.textContent = 'Could not load planner.json: ' + e.message;
-    main.append(card('Vidhi AI', 'unavailable', p0, '')); return;
+    main.append(card('Dev AI', 'unavailable', p0, '')); return;
   }
 
   // ---- inputs ----
@@ -4537,7 +4537,7 @@ async function renderPlanner(main){
         + lines.map(l => l).join('</p><p style="margin:0 0 10px;line-height:1.7">') + '</p>';
       const foot = document.createElement('p');
       foot.style.cssText = 'margin:10px 0 0;line-height:1.65;color:var(--dim);font-size:12.5px';
-      foot.textContent = 'This is what the numbers show, not an instruction. Vidhi reads the same '
+      foot.textContent = 'This is what the numbers show, not an instruction. Dev AI reads the same '
         + 'public data you can, and knows nothing about your income, tax position or existing '
         + 'holdings - all of which change what suits you.';
       vb.append(foot);
@@ -4673,7 +4673,7 @@ async function renderPlanner(main){
 
   // ---- what the extra tests found ----
   try {
-    J('vidhi_extra.json').then(x => {
+    J('devai_extra.json').then(x => {
       if (!x) return;
       const eb = document.createElement('div');
       const parts = [];
@@ -6561,7 +6561,7 @@ async function renderCompare(main){
   // "DOES THIS WORK?" ANSWERED FROM 294 TESTS RATHER THAN FROM MEMORY.
   //
   // strategy_grid.json holds every signal family against every asset at three horizons, failures
-  // included. Vidhi reads it before anything else when the question is about whether a rule works,
+  // included. Dev AI reads it before anything else when the question is about whether a rule works,
   // so the answer is a measured number with its sample size rather than a plausible sentence.
   //
   // It also answers the other direction: if someone names a signal that was tested and lost, saying
@@ -7538,7 +7538,7 @@ x;
   // ---------------------------------------------------------------------------------------------
   // A TOKEN OF APPRECIATION, THROTTLED.
   //
-  // After a real answer about IPOs, equity, funds or salary planning, Vidhi adds one short line
+  // After a real answer about IPOs, equity, funds or salary planning, Dev AI adds one short line
   // acknowledging that the reader bothered to ask. It is never a substitute for the answer, never
   // names an instrument or an amount, and never implies anyone should invest.
   //
@@ -7548,7 +7548,7 @@ x;
   let APPREC = null, APPREC_SHOWN = 0, APPREC_LAST = -1;
 
   async function loadApprec(){
-    if (!APPREC) { try { APPREC = await J('vidhi_appreciation.json'); } catch (_) { APPREC = { lines: [] }; } }
+    if (!APPREC) { try { APPREC = await J('devai_appreciation.json'); } catch (_) { APPREC = { lines: [] }; } }
     return APPREC;
   }
 
@@ -12299,11 +12299,11 @@ applyLevel();
   else setTimeout(go, 1500);
 })();
 
-// ---- Vidhi assistant removed: its endpoint was unreachable, so the button only ever
+// ---- Dev AI assistant removed: its endpoint was unreachable, so the button only ever
 // returned "Could not reach the assistant". A control that cannot work is worse than none.
 
 
-// ---- Ask Vidhi: retrieval over the site's own files. No server, no key, no model. ----
+// ---- Ask Dev AI: retrieval over the site's own files. No server, no key, no model. ----
 //
 // It searches the published JSON and repeats the matching lines with the file they came from.
 // Nothing it says can be absent from the archive, so it cannot drift into advice or invent a number.
@@ -12322,7 +12322,7 @@ applyLevel();
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" '
     + 'stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'
     + '<path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>'
-    + '<span>Vidhi AI</span></div>'
+    + '<span>Dev AI</span></div>'
     + '<button id="askClose" aria-label="Close">Close</button></div>'
     + '<div id="askLog"></div>'
     + '<div id="askFoot"><input id="askIn" placeholder="Compare Gold vs FD vs SIP, check Nifty, VIX, macro…" '
@@ -12345,7 +12345,7 @@ applyLevel();
     } catch (_) {}
     const part = hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning'
       : hour < 17 ? 'Good afternoon' : 'Good evening';
-    say(part + '. I am Vidhi AI — ArthaSaar’s research assistant.\n\nI answer in professional English using this platform’s verified datasets, citing the source file behind every figure. Ask to compare asset classes (e.g., Gold vs FD vs SIP vs Stocks), check current macro/market readings, run risk calculators, or explore what ArthaSaar provides.', 'a');
+    say(part + '. I am Dev AI — ArthaSaar’s research assistant.\n\nI answer in professional English using this platform’s verified datasets, citing the source file behind every figure. Ask to compare asset classes (e.g., Gold vs FD vs SIP vs Stocks), check current macro/market readings, run risk calculators, or explore what ArthaSaar provides.', 'a');
     if (!sh.querySelector('#askChips')){
       const chips = document.createElement('div');
       chips.id = 'askChips';
@@ -12377,7 +12377,7 @@ applyLevel();
     const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? (m[3] + '/' + m[2] + '/' + m[1].slice(2)) : String(iso || '');
   };
-  const normalizeVidhiQuery = (raw) => String(raw || '')
+  const normalizeDevaiQuery = (raw) => String(raw || '')
     .replace(/\bsap\b/gi, 'sip')
     .replace(/\bmarket\s+gap\b/gi, 'market cap')
     .replace(/\bmarket\s+place\b/gi, 'market phase')
@@ -12445,7 +12445,7 @@ applyLevel();
   let PRESETS = null;
   const presets = async () => {
     if (PRESETS) return PRESETS;
-    try { PRESETS = (await J('vidhi_presets.json')).pairs || []; }
+    try { PRESETS = (await J('devai_presets.json')).pairs || []; }
     catch (_) { PRESETS = []; }
     return PRESETS;
   };
@@ -12554,7 +12554,7 @@ applyLevel();
       // GZIPPED. The answer bank is 112 MB on disk across 302 shards, which is what a static deploy
       // pays for and a reader does not - one shard is about 370 KB. Gzipped the folder is a quarter of
       // that, and fetchGz falls back to the plain file when the browser cannot decompress.
-      if (!SHARDS[sec]) SHARDS[sec] = await fetchGz('vidhi_bank/' + sec + '.json');
+      if (!SHARDS[sec]) SHARDS[sec] = await fetchGz('devai_bank/' + sec + '.json');
       const found = (SHARDS[sec].pairs || []).find(p => p.q === hit.question);
       return found ? found.a : null;
     } catch (_) { return null; }
@@ -12897,7 +12897,7 @@ applyLevel();
 
   const ask = async () => {
     const rawQ = inp.value.trim(); if (!rawQ) return;
-    const q = normalizeVidhiQuery(rawQ);
+    const q = normalizeDevaiQuery(rawQ);
     inp.value = ''; say(rawQ, 'q');
     const chips = sh.querySelector('#askChips'); if (chips) chips.remove();
     const w = say('\u2026', 'a');
@@ -12905,7 +12905,7 @@ applyLevel();
     const greetOnly = /^(hi|hii|hey|hello|helo|namaste|namaskar|good (morning|afternoon|evening)|hola|yo|sup)\b[\s!.,]*$/i;
     if (greetOnly.test(q)){
       w.remove();
-      say('Hello. I am Vidhi AI. Ask about ArthaSaar’s market data, compare asset classes (such as Gold, FD, SIP, and equities), inspect a stock or macro metric, or run a risk calculator. Every figure cites its source file.', 'a');
+      say('Hello. I am Dev AI. Ask about ArthaSaar’s market data, compare asset classes (such as Gold, FD, SIP, and equities), inspect a stock or macro metric, or run a risk calculator. Every figure cites its source file.', 'a');
       return;
     }
 
@@ -13141,7 +13141,7 @@ applyLevel();
   const reportLink = (q, how, text) => {
     const a = document.createElement('a');
     a.href = 'https://github.com/devrajai/ArthaSaar/issues/new?'
-      + 'title=' + encodeURIComponent('Vidhi answer wrong: ' + String(q).slice(0, 60))
+      + 'title=' + encodeURIComponent('Dev AI answer wrong: ' + String(q).slice(0, 60))
       + '&body=' + encodeURIComponent(
           'Question asked:\n' + q + '\n\nAnswered by: ' + how + '\n\nAnswer shown:\n'
           + String(text || '').slice(0, 600) + '\n\nWhat is wrong with it?\n');
@@ -13994,14 +13994,14 @@ document.addEventListener('click', e => {
 
 let FO_LAB_STATE = { cost: 15, rf: 5, hm: 'total_ret_pct' };
 
-/* Ask Vidhi is retrieval over the published files, and it lives behind a floating button. There
+/* Ask Dev AI is retrieval over the published files, and it lives behind a floating button. There
    is no exported API for it, so this opens the sheet and prefills the question rather than
    pretending to call a function that does not exist. Wrapped because a failed helper must never
    take the panel down with it. */
 function foAsk(q){
-  try { window.dispatchEvent(new CustomEvent('vidhi:ask', { detail: { query: q } })); } catch (_) {}
+  try { window.dispatchEvent(new CustomEvent('devai:ask', { detail: { query: q } })); } catch (_) {}
   try {
-    if (typeof window.askVidhi === 'function'){ window.askVidhi(q); return; }
+    if (typeof window.askDevai === 'function'){ window.askDevai(q); return; }
     const fab = document.getElementById('askFab');
     if (fab) fab.click();
     setTimeout(() => {

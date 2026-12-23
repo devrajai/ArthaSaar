@@ -260,10 +260,10 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
   #sheetBox{max-height:none;box-shadow:none;border:0;color:#000;background:#fff}
   body{background:#fff;color:#000}
 }
-/* Vidhi AI floating button - the planner is the one thing worth reaching from anywhere,
+/* Dev AI floating button - the planner is the one thing worth reaching from anywhere,
    so it gets a permanent way in rather than only a menu row. Blue glass, not pink: it has to
    belong to this site's theme. */
-#vidhiFab{
+#devaiFab{
   position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));
   width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
   background:linear-gradient(145deg, rgba(94,160,255,.92), rgba(56,110,220,.92));
@@ -273,9 +273,9 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
   cursor:pointer;z-index:70;transition:transform .16s ease, box-shadow .16s ease;
   -webkit-tap-highlight-color:transparent;
 }
-#vidhiFab:active{transform:scale(.94)}
-#vidhiFab:hover{box-shadow:0 10px 28px rgba(30,80,180,.5), inset 0 1px 0 rgba(255,255,255,.4)}
-#vidhiFab svg{width:26px;height:26px;display:block}
+#devaiFab:active{transform:scale(.94)}
+#devaiFab:hover{box-shadow:0 10px 28px rgba(30,80,180,.5), inset 0 1px 0 rgba(255,255,255,.4)}
+#devaiFab svg{width:26px;height:26px;display:block}
 #askFab{
   position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));
   width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
@@ -322,14 +322,14 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
   font:600 14px/1 var(--sans);cursor:pointer;flex:none;
 }
 
-#vidhiFab::after{
-  content:'Vidhi AI';position:absolute;right:62px;top:50%;transform:translateY(-50%);
+#devaiFab::after{
+  content:'Dev AI';position:absolute;right:62px;top:50%;transform:translateY(-50%);
   font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap;
   background:rgba(20,26,36,.9);color:#eaf2ff;padding:5px 9px;border-radius:7px;
   opacity:0;pointer-events:none;transition:opacity .16s ease;
 }
-#vidhiFab:hover::after{opacity:1}
-@media (prefers-reduced-motion: reduce){ #vidhiFab{transition:none} }
+#devaiFab:hover::after{opacity:1}
+@media (prefers-reduced-motion: reduce){ #devaiFab{transition:none} }
 
 /* Drawer groups as open-close cards. The summary carries the count so a shut card still says how
    much is inside it - a closed folder with no number just looks empty. */
@@ -519,7 +519,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.js?v=20261223g"></script>
+<script src="app.min.js?v=20261223f" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261223f"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

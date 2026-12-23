@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-vidhi_daily_learn.py - Vidhi roz apne hi data se seekhe, bina kisi API ke.
+devai_daily_learn.py - Dev AI roz apne hi data se seekhe, bina kisi API ke.
 
 YEH KYA KARTA HAI. Roz raat pipeline ke baad chalta hai, aaj ke data se naye sawaal-jawab banata hai,
-aur unhe Vidhi ke bank mein daal deta hai. Agle din koi poochhe "aaj kitne stocks 200-DMA ke upar
+aur unhe Dev AI ke bank mein daal deta hai. Agle din koi poochhe "aaj kitne stocks 200-DMA ke upar
 hain", to jawab file se aata hai - model se nahi.
 
 TEEN LOOP, EK NAHI. Original bundle mein chaar the; teesra (user thumbs se reranking) chhoda gaya hai
@@ -24,7 +24,7 @@ Woh loop backend bhi maangta hai jo is repo mein nahi hai - localStorage per-dev
 
 Usage
 -----
-  python vidhi_daily_learn.py --docs docs --out docs/vidhi_bank/dl01.json
+  python devai_daily_learn.py --docs docs --out docs/devai_bank/dl01.json
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def load(p: Path):
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build today's learned Q&A from the repo's own files.")
     ap.add_argument("--docs", default="docs")
-    ap.add_argument("--out", default="docs/vidhi_bank/dl01.json")
+    ap.add_argument("--out", default="docs/devai_bank/dl01.json")
     args = ap.parse_args()
 
     docs = Path(args.docs)
@@ -190,7 +190,7 @@ def main() -> int:
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
-    (docs / "vidhi_live_facts.json").write_text(
+    (docs / "devai_live_facts.json").write_text(
         json.dumps(facts, ensure_ascii=False, indent=1))
 
     print(f"generated {len(pairs)} Q&A from {len(used)} files")
@@ -198,7 +198,7 @@ def main() -> int:
         print(f"  used    {f}")
     for f in missing:
         print(f"  missing {f}")
-    print(f"wrote {out_path} and {docs / 'vidhi_live_facts.json'}")
+    print(f"wrote {out_path} and {docs / 'devai_live_facts.json'}")
     return 0 if pairs else 1
 
 

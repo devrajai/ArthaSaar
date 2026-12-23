@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ArthaSaar — 10Y F&amp;O Lab, Option Chain Radar &amp; Vidhi/Pari AI</title>
-  <meta name="description" content="Zero-API 10-year NSE F&O backtest lab, option chain & rollover radar, 371 stitched stock profiles, April 2026 STT calculator, paper-trade journal, and Vidhi/Pari AI companion." />
+  <title>ArthaSaar — 10Y F&amp;O Lab, Option Chain Radar &amp; Dev AI/Pari AI</title>
+  <meta name="description" content="Zero-API 10-year NSE F&O backtest lab, option chain & rollover radar, 371 stitched stock profiles, April 2026 STT calculator, paper-trade journal, and Dev AI/Pari AI companion." />
   <style>
     :root {
       --bg-page: #060b16;
@@ -166,7 +166,7 @@
     }
     .as-footer a { color: var(--acc); text-decoration: none; }
 
-    /* Floating Vidhi AI / Pari AI Launcher & Drawer */
+    /* Floating Dev AI / Pari AI Launcher & Drawer */
     .vp-fab {
       position: fixed;
       right: 18px;
@@ -250,7 +250,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .vp-ptab.active[data-persona="vidhi"] { background: var(--acc); color: #082f49; }
+    .vp-ptab.active[data-persona="devai"] { background: var(--acc); color: #082f49; }
     .vp-ptab.active[data-persona="pari"] { background: var(--pari); color: #fff; }
     .vp-close {
       background: transparent;
@@ -419,7 +419,7 @@
 </head>
 <body class="as-tabbed">
 
-  <!-- Shared Cached Data Loader (loads each JSON once across all 3 panels + Vidhi AI) -->
+  <!-- Shared Cached Data Loader (loads each JSON once across all 3 panels + Dev AI) -->
   <script>
   window.__arthaData = (function () {
     let dashP = null, profP = null, qaP = null, pariQaP = null;
@@ -437,7 +437,7 @@
     return {
       getDash: () => (dashP ||= fetchJson("arthasaar_fo_dashboard_data.json", true)),
       getProf: () => (profP ||= fetchJson("fo_stock_profiles.json", false)),
-      getVidhiQA: () => (qaP ||= fetchJson("vidhi_fo_master_qa_shard.json", false)),
+      getDevaiQA: () => (qaP ||= fetchJson("devai_fo_master_qa_shard.json", false)),
       getPariQA: () => (pariQaP ||= fetchJson("pari_ai_starter_qa.json", false))
     };
   })();
@@ -556,7 +556,7 @@
             </div>
           </div>
           <div class="fo-tbl-wrap"><table class="fo-hm" id="fo-hm-table"></table></div>
-          <div class="fo-sub" style="margin-top:8px">12/12 tested parameter pairs finished positive — click any cell to ask Vidhi AI.</div>
+          <div class="fo-sub" style="margin-top:8px">12/12 tested parameter pairs finished positive — click any cell to ask Dev AI.</div>
         </div>
       </div>
 
@@ -631,9 +631,9 @@
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const num = (v, d = 2) => (v == null || isNaN(v)) ? "—" : Number(v).toFixed(d);
-  const askVidhi = q => {
-    if (typeof window.askVidhi === "function") window.askVidhi(q);
-    else window.dispatchEvent(new CustomEvent("vidhi:ask", { detail: { query: q } }));
+  const askDevai = q => {
+    if (typeof window.askDevai === "function") window.askDevai(q);
+    else window.dispatchEvent(new CustomEvent("devai:ask", { detail: { query: q } }));
   };
 
   function wallBarHtml(r) {
@@ -725,7 +725,7 @@
           <td><span class="fo-sub">₹${num(r.pe_oi_wall,0)}</span> ${wallBarHtml(r)} <span class="fo-sub">₹${num(r.ce_oi_wall,0)}</span></td>
           <td><span class="fo-prog"><span style="width:${Math.min(100, Math.max(0, rv))}%"></span></span>${r.rollover_pct != null ? r.rollover_pct + "%" : "—"}${esc(rvs)}</td>
           <td>${r.dte_bdays_approx}bd ${setAlertBadge(r.physical_settlement_alert)}</td>
-          <td><button type="button" class="fo-ask" data-q="Explain ${esc(r.symbol)} PCR, OI walls, and rollover status">Ask Vidhi</button></td>
+          <td><button type="button" class="fo-ask" data-q="Explain ${esc(r.symbol)} PCR, OI walls, and rollover status">Ask Dev AI</button></td>
         </tr>`;
       }).join("") : `<tr><td colspan="7" style="color:var(--mut)">No rows match current filter.</td></tr>`) + `</tbody>`;
     foot.textContent = `Showing top ${shown.length} of ${rows.length} rows. PCR percentile is trailing 252 trading days (min 60 obs). Rollover % = next-month OI / (near + next). Educational EOD data only.`;
@@ -779,7 +779,7 @@
           <td>${s2Txt}</td>
           <td>${p.jn > 0 ? `<span class="fo-pill warn">${p.jn}</span>` : "0"}</td>
           <td>${esc(lotTxt)}</td>
-          <td><button type="button" class="fo-ask" data-q="10Y F&O profile for ${esc(p.s)}">Ask Vidhi</button></td>
+          <td><button type="button" class="fo-ask" data-q="10Y F&O profile for ${esc(p.s)}">Ask Dev AI</button></td>
         </tr>` + (expandedSym === p.s ? detailRowHtml(p, 7) : "");
       }).join("") : `<tr><td colspan="7" style="color:var(--mut)">No stocks match filter.</td></tr>`) + `</tbody>`;
     foot.textContent = `Showing ${shown.length} of ${rows.length} profiles. Click any row to expand S1–S4 V1 metrics & masked corporate-action jumps.`;
@@ -813,7 +813,7 @@
           <td>${lotBadge}</td>
           <td>${p.jn}</td>
           <td class="fo-sub">${jTxt}</td>
-          <td><button type="button" class="fo-ask" data-q="Corporate actions and lot size revision for ${esc(p.s)}">Ask Vidhi</button></td>
+          <td><button type="button" class="fo-ask" data-q="Corporate actions and lot size revision for ${esc(p.s)}">Ask Dev AI</button></td>
         </tr>`;
       }).join("") : `<tr><td colspan="5" style="color:var(--mut)">No flagged entries match filter.</td></tr>`) + `</tbody>`;
     foot.textContent = "Unadjusted split/bonus/demerger bars (>20%) are masked in Phase 3–5 clean backtests so Momentum & Short metrics aren't distorted. Confirm exact ratios against exchange filings.";
@@ -829,7 +829,7 @@
 
     tbl.querySelectorAll(".fo-ask").forEach(btn => btn.addEventListener("click", e => {
       e.stopPropagation();
-      askVidhi(btn.dataset.q);
+      askDevai(btn.dataset.q);
     }));
     tbl.querySelectorAll("tr[data-expand]").forEach(tr => tr.addEventListener("click", () => {
       expandedSym = expandedSym === tr.dataset.expand ? null : tr.dataset.expand;
@@ -931,7 +931,7 @@
   <div class="fo-head">
     <div>
       <h2 style="margin:0;font-size:1.22rem">F&amp;O Reality Check &amp; Paper-Trade Learning Journal</h2>
-      <div class="fo-sub">Tab 3: SEBI FY26 benchmark + Post-April 2026 STT drag calculator · Tab 5: Offline simulated trade log &amp; Vidhi AI tilted-day guardrail</div>
+      <div class="fo-sub">Tab 3: SEBI FY26 benchmark + Post-April 2026 STT drag calculator · Tab 5: Offline simulated trade log &amp; Dev AI tilted-day guardrail</div>
     </div>
     <div class="fo-pills">
       <span class="fo-pill ok">100% Zero-API · LocalStorage</span>
@@ -1033,7 +1033,7 @@
       </div>
       <div class="fo-tbl-wrap"><table class="fo-tbl" id="rj-evidence-tbl"></table></div>
       <div class="fo-actions">
-        <button type="button" class="fo-ask" id="rj-ask-why">Ask Vidhi: Why do naive F&amp;O breakouts lose money?</button>
+        <button type="button" class="fo-ask" id="rj-ask-why">Ask Dev AI: Why do naive F&amp;O breakouts lose money?</button>
       </div>
       <div class="fo-sub" style="margin-top:8px">Educational historical backtest summary; excludes income/capital-gains taxes, monthly futures roll basis, and intraday option bid-ask spreads. Not SEBI-registered investment advice.</div>
     </div>
@@ -1045,7 +1045,7 @@
     <div id="pj-tilt-banner" class="fo-tilt-banner" role="alert">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px">
         <div>
-          <strong style="font-size:.98rem;color:#f3e8ff">Vidhi AI Check-In — Pause &amp; Breathe Before Next Simulated Trade</strong>
+          <strong style="font-size:.98rem;color:#f3e8ff">Dev AI Check-In — Pause &amp; Breathe Before Next Simulated Trade</strong>
           <p id="pj-tilt-msg" style="margin:6px 0;font-size:.86rem;color:#fde68a"></p>
           <ul style="margin:6px 0 0 18px;padding:0;font-size:.8rem;color:#e2e8f0">
             <li>Step away for 15 minutes — hydrate, close charts, avoid revenge entries.</li>
@@ -1054,7 +1054,7 @@
           </ul>
         </div>
         <div class="fo-btn-grp" style="flex-direction:column;align-items:stretch">
-          <button type="button" class="fo-btn primary" id="pj-talk-vidhi">Talk to Vidhi AI</button>
+          <button type="button" class="fo-btn primary" id="pj-talk-devai">Talk to Dev AI</button>
           <a class="fo-pill pari" href="https://filmiset.vercel.app" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;border-color:#a855f7;background:#3b0764;color:#f3e8ff;padding:6px 10px">Take a Break with Pari AI →</a>
         </div>
       </div>
@@ -1227,9 +1227,9 @@
   };
   const inrPlain = v => `₹${Number(v || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
   const todayIST = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
-  const askVidhi = q => {
-    if (typeof window.askVidhi === "function") window.askVidhi(q);
-    else window.dispatchEvent(new CustomEvent("vidhi:ask", { detail: { query: q } }));
+  const askDevai = q => {
+    if (typeof window.askDevai === "function") window.askDevai(q);
+    else window.dispatchEvent(new CustomEvent("devai:ask", { detail: { query: q } }));
   };
 
   // Safe CSV cell (prevents spreadsheet formula injection)
@@ -1509,7 +1509,7 @@
   }));
 
   document.getElementById("rj-ask-why").addEventListener("click", () =>
-    askVidhi("Why do naive F&O breakout rules lose money after April 2026 STT and SEBI FY26 findings?")
+    askDevai("Why do naive F&O breakout rules lose money after April 2026 STT and SEBI FY26 findings?")
   );
 
   ["stt-inst","stt-dir","stt-entry","stt-exit","stt-qty","stt-trades","stt-other-bps","stt-cap"].forEach(id => {
@@ -1564,9 +1564,9 @@
     renderJournal();
   }));
 
-  document.getElementById("pj-talk-vidhi").addEventListener("click", () => {
+  document.getElementById("pj-talk-devai").addEventListener("click", () => {
     const ctx = document.getElementById("pj-tilt-banner").dataset.context || "Loss ho gya in paper trading, need emotional support and learning phase review.";
-    askVidhi(ctx);
+    askDevai(ctx);
   });
 
   document.getElementById("pj-export-json").addEventListener("click", () => {
@@ -1667,17 +1667,17 @@
     <span>Off-hours reset: <a href="https://filmiset.vercel.app" target="_blank" rel="noopener">FilmiSet (Pari AI)</a></span>
   </footer>
 
-  <!-- Floating Vidhi AI / Pari AI Companion Launcher & Drawer -->
+  <!-- Floating Dev AI / Pari AI Companion Launcher & Drawer -->
   <button type="button" id="vp-fab" class="vp-fab" aria-haspopup="dialog" aria-expanded="false" aria-controls="vp-drawer">
     <span class="vp-dot" aria-hidden="true"></span>
-    <span id="vp-fab-label">Ask Vidhi AI</span>
+    <span id="vp-fab-label">Ask Dev AI</span>
   </button>
 
-  <aside id="vp-drawer" class="vp-drawer" role="dialog" aria-label="Vidhi AI and Pari AI Companion">
+  <aside id="vp-drawer" class="vp-drawer" role="dialog" aria-label="Dev AI and Pari AI Companion">
     <div class="vp-head">
       <div class="vp-head-top">
         <div class="vp-persona-grp" role="tablist" aria-label="Choose AI Companion">
-          <button type="button" class="vp-ptab active" data-persona="vidhi" role="tab">Vidhi AI</button>
+          <button type="button" class="vp-ptab active" data-persona="devai" role="tab">Dev AI</button>
           <button type="button" class="vp-ptab" data-persona="pari" role="tab">Pari AI</button>
         </div>
         <button type="button" id="vp-close" class="vp-close" aria-label="Close chat drawer">✕</button>
@@ -1691,7 +1691,7 @@
     <div id="vp-msgs" class="vp-msgs" aria-live="polite"></div>
     <div id="vp-chips" class="vp-chips"></div>
     <form id="vp-form" class="vp-form">
-      <input type="text" id="vp-input" class="vp-input" placeholder="Ask Vidhi about F&amp;O, stocks, P&amp;L, strategy…" autocomplete="off" />
+      <input type="text" id="vp-input" class="vp-input" placeholder="Ask Dev AI about F&amp;O, stocks, P&amp;L, strategy…" autocomplete="off" />
       <button type="submit" id="vp-send" class="vp-send">Send</button>
     </form>
   </aside>
@@ -1796,9 +1796,9 @@
 
     const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const pct = v => (v == null || isNaN(v)) ? "—" : `${v > 0 ? "+" : ""}${Number(v).toFixed(2)}%`;
-    const triggerVidhi = q => {
-      if (typeof window.askVidhi === "function") window.askVidhi(q);
-      else window.dispatchEvent(new CustomEvent("vidhi:ask", { detail: { query: q } }));
+    const triggerDevai = q => {
+      if (typeof window.askDevai === "function") window.askDevai(q);
+      else window.dispatchEvent(new CustomEvent("devai:ask", { detail: { query: q } }));
     };
 
     function showWeekendChip() {
@@ -1894,7 +1894,7 @@
       }
       const tbl = document.getElementById("fo-hm-table");
       tbl.innerHTML = html + "</tbody>";
-      tbl.querySelectorAll("td[data-q]").forEach(td => td.addEventListener("click", () => triggerVidhi(td.dataset.q)));
+      tbl.querySelectorAll("td[data-q]").forEach(td => td.addEventListener("click", () => triggerDevai(td.dataset.q)));
     }
 
     function renderTables() {
@@ -1905,7 +1905,7 @@
         (mom.length ? mom.map(r => {
           const dte = r.dte_bdays_approx ?? r.dte_cal_days;
           const ban = r.in_fo_ban ? ' <span class="fo-pill ban">BAN</span>' : "";
-          return `<tr><td><strong>${esc(r.symbol)}</strong>${ban}</td><td>₹${Number(r.fut_close).toLocaleString("en-IN")}</td><td class="${r.mom_6m_pct >= 0 ? "fo-pos" : "fo-neg"}">${pct(r.mom_6m_pct)}</td><td>${dte}d</td><td><button type="button" class="fo-ask" data-q="Explain ${esc(r.symbol)} 6M momentum and F&amp;O risk context">Ask Vidhi</button></td></tr>`;
+          return `<tr><td><strong>${esc(r.symbol)}</strong>${ban}</td><td>₹${Number(r.fut_close).toLocaleString("en-IN")}</td><td class="${r.mom_6m_pct >= 0 ? "fo-pos" : "fo-neg"}">${pct(r.mom_6m_pct)}</td><td>${dte}d</td><td><button type="button" class="fo-ask" data-q="Explain ${esc(r.symbol)} 6M momentum and F&amp;O risk context">Ask Dev AI</button></td></tr>`;
         }).join("") : `<tr><td colspan="5" style="color:var(--mut)">No momentum rows yet.</td></tr>`) + `</tbody>`;
 
       document.getElementById("fo-s2-table").innerHTML =
@@ -1913,11 +1913,11 @@
         (s2.length ? s2.map(r => {
           const dte = r.dte_bdays_approx ?? r.dte_cal_days;
           const spike = Number(r.vol_ratio) >= 3 ? ' <span class="fo-pill warn" title="Check earnings/block deals/news">NEWS?</span>' : "";
-          return `<tr><td><strong>${esc(r.symbol)}</strong>${spike}</td><td>₹${Number(r.fut_close).toLocaleString("en-IN")}</td><td class="fo-pos">+${Number(r.fut_oi_chg_pct).toFixed(1)}%</td><td>${Number(r.vol_ratio).toFixed(2)}×</td><td>${dte}d</td><td><button type="button" class="fo-ask" data-q="Why did ${esc(r.symbol)} trigger S2 Short Buildup?">Ask Vidhi</button></td></tr>`;
+          return `<tr><td><strong>${esc(r.symbol)}</strong>${spike}</td><td>₹${Number(r.fut_close).toLocaleString("en-IN")}</td><td class="fo-pos">+${Number(r.fut_oi_chg_pct).toFixed(1)}%</td><td>${Number(r.vol_ratio).toFixed(2)}×</td><td>${dte}d</td><td><button type="button" class="fo-ask" data-q="Why did ${esc(r.symbol)} trigger S2 Short Buildup?">Ask Dev AI</button></td></tr>`;
         }).join("") : `<tr><td colspan="6" style="color:var(--mut)">No clean S2 triggers (outside ban list) on this bar.</td></tr>`) + `</tbody>`;
 
       document.querySelectorAll("#arthasaar-fo-panel .fo-ask").forEach(btn =>
-        btn.addEventListener("click", () => triggerVidhi(btn.dataset.q))
+        btn.addEventListener("click", () => triggerDevai(btn.dataset.q))
       );
     }
 
@@ -2055,7 +2055,7 @@
   })();
   </script>
 
-  <!-- Floating Vidhi AI & Pari AI Zero-API Self-Evolving Drawer -->
+  <!-- Floating Dev AI & Pari AI Zero-API Self-Evolving Drawer -->
   <script>
   (function () {
     const STORE_KEY = "arthasaar_vp_engine_v1";
@@ -2064,7 +2064,7 @@
       "kya","hai","hain","ka","ki","ke","mein","me","se","ko","batao","do","aur","ye","yeh","ek","karo","tell","show","give","explain"
     ]);
 
-    const BUILTIN_VIDHI_FALLBACK = [
+    const BUILTIN_DEVAI_FALLBACK = [
       {
         id: "fo05-0001",
         section: "F&O 10Y Research: Combo 80/20 Overview",
@@ -2107,7 +2107,7 @@
       }
     ];
 
-    const VIDHI_PERSONA = {
+    const DEVAI_PERSONA = {
       loss_support: [
         "Take a structured pause before entering another trade. Losing sessions are a normal part of building statistical discipline. Share the drawdown amount, entry rationale, and whether your stop-loss rule was followed so we can review it objectively.",
         "Protect your capital and composure first — markets reopen every trading day. Record the entry, exit, stop-loss adherence, and mistake tag in the Paper Journal to separate execution errors from normal variance."
@@ -2125,7 +2125,7 @@
         "I am here primarily as a structured research and trading-discipline assistant. Taking time offline to rest and reset is always advisable when emotions run high."
       ],
       flirty_casual: [
-        "Thank you. I am Vidhi AI, your market-research and discipline assistant. How can I help you evaluate a dataset, strategy, or journal review today?",
+        "Thank you. I am Dev AI, your market-research and discipline assistant. How can I help you evaluate a dataset, strategy, or journal review today?",
         "Good to hear from you. Let me know which market metric, historical backtest, or Paper Journal entry you would like to examine."
       ]
     };
@@ -2173,11 +2173,11 @@
     }
 
     const engState = loadState();
-    let persona = "vidhi";
-    let qaCards = [...BUILTIN_VIDHI_FALLBACK];
+    let persona = "devai";
+    let qaCards = [...BUILTIN_DEVAI_FALLBACK];
     let pariExtraCards = [];
     let dashRef = null, profRef = null;
-    let greeted = { vidhi: false, pari: false };
+    let greeted = { devai: false, pari: false };
 
     const fab = document.getElementById("vp-fab");
     const fabLabel = document.getElementById("vp-fab-label");
@@ -2197,10 +2197,10 @@
       document.querySelectorAll(".vp-ptab").forEach(b => b.classList.toggle("active", b.dataset.persona === persona));
       fab.classList.toggle("pari-mode", persona === "pari");
       sendBtn.classList.toggle("pari", persona === "pari");
-      fabLabel.textContent = persona === "pari" ? "Ask Pari AI" : "Ask Vidhi AI";
+      fabLabel.textContent = persona === "pari" ? "Ask Pari AI" : "Ask Dev AI";
       inputEl.placeholder = persona === "pari"
         ? "Mood, language (Gujarati/Hindi), or movie night idea…"
-        : "Ask Vidhi about F&O, RELIANCE, P&L, strategy…";
+        : "Ask Dev AI about F&O, RELIANCE, P&L, strategy…";
 
       const chips = persona === "pari"
         ? ["Market closed reset", "Gujarati movies", "YouTube free series", "Weekend chill"]
@@ -2210,8 +2210,8 @@
 
       if (!greeted[persona]) {
         greeted[persona] = true;
-        if (persona === "vidhi") {
-          appendBot("Vidhi AI", "Welcome. I am Vidhi AI — ask about the 10-year NSE F&O archive, robustness grids, post-April 2026 STT impact, live scanner metrics, or a structured Paper Journal review.", { mode: "welcome" });
+        if (persona === "devai") {
+          appendBot("Dev AI", "Welcome. I am Dev AI — ask about the 10-year NSE F&O archive, robustness grids, post-April 2026 STT impact, live scanner metrics, or a structured Paper Journal review.", { mode: "welcome" });
         } else {
           appendBot("Pari AI", "Looking for an off-market break? Share your preferred mood, genre, or language to receive curated film and series recommendations.", { isPari: true, showFilmiSet: true });
         }
@@ -2269,7 +2269,7 @@
       msgsEl.scrollTop = msgsEl.scrollHeight;
     }
 
-    function detectVidhiMode(q) {
+    function detectDevaiMode(q) {
       const s = String(q).toLowerCase();
       if (/\b(breakup|break up|gf|girlfriend|bf|boyfriend|relationship|ex|dhokha|pyaar|akela|hurt|lonely|missing)\b/.test(s)) return "relationship_listen";
       if (/\b(loss|laas|ghata|har gaya|lose|stressed|give up|quit|tension|dar|darr|revenge|overtrade|panic|sad)\b/.test(s)) return "loss_support";
@@ -2317,7 +2317,7 @@
         if (p.jn > 0) lines.push(`• Audit: ${p.jn} masked >20% jump bar(s) (split/bonus/demerger candidate).`);
       }
       lines.push("Educational EOD snapshot only; verify live disclosures & spreads.");
-      return { tag: `Vidhi AI · ${matchedSym}`, text: lines.join("\n"), cardId: `stock-${matchedSym}` };
+      return { tag: `Dev AI · ${matchedSym}`, text: lines.join("\n"), cardId: `stock-${matchedSym}` };
     }
 
     function scoreQA(query, list) {
@@ -2354,18 +2354,18 @@
       appendBot("Pari AI · FilmiSet", opener, { isPari: true, picks, showFilmiSet: true, cardId: `pari-${bucket}` });
     }
 
-    function replyVidhi(q) {
+    function replyDevai(q) {
       engState.turns += 1;
       // 1) Conversational / emotional / P&L modes first
-      const mode = detectVidhiMode(q);
-      if (mode && VIDHI_PERSONA[mode]) {
-        const line = pick(VIDHI_PERSONA[mode], q);
+      const mode = detectDevaiMode(q);
+      if (mode && DEVAI_PERSONA[mode]) {
+        const line = pick(DEVAI_PERSONA[mode], q);
         const tagMap = {
-          loss_support: "Vidhi AI · Support Mode",
-          profit_checkin: "Vidhi AI · P&L Check-In",
-          strategy_collab: "Vidhi AI · Strategy Lab",
-          relationship_listen: "Vidhi AI · Here to Listen",
-          flirty_casual: "Vidhi AI · Friendly Mode"
+          loss_support: "Dev AI · Support Mode",
+          profit_checkin: "Dev AI · P&L Check-In",
+          strategy_collab: "Dev AI · Strategy Lab",
+          relationship_listen: "Dev AI · Here to Listen",
+          flirty_casual: "Dev AI · Friendly Mode"
         };
         appendBot(tagMap[mode], line, { suggestPari: mode === "loss_support" });
         saveState();
@@ -2389,7 +2389,7 @@
           "From the verified research knowledge bank:",
           "Reviewing the figures and historical context:"
         ], q);
-        appendBot(`Vidhi AI · ${best.section || "Q&A"}`, `${opener}\n\n${best.answer}`, { cardId: best.id });
+        appendBot(`Dev AI · ${best.section || "Q&A"}`, `${opener}\n\n${best.answer}`, { cardId: best.id });
         saveState();
         return;
       }
@@ -2400,7 +2400,7 @@
       saveState();
       updateStatusLine();
       appendBot(
-        "Vidhi AI · Learning Log",
+        "Dev AI · Learning Log",
         "No exact match exists in the local research bank yet. Your query has been logged locally for future expansion. In the meantime, ask about a specific F&O symbol (e.g., RELIANCE, HDFCBANK), Combo 80/20, the robustness grid, or post-April 2026 STT impact.",
         { suggestPari: true }
       );
@@ -2412,7 +2412,7 @@
       appendUser(q);
       inputEl.value = "";
       if (persona === "pari") replyPari(q);
-      else replyVidhi(q);
+      else replyDevai(q);
     }
 
     function openDrawer(targetPersona, initialQuery) {
@@ -2432,15 +2432,15 @@
     function updateStatusLine() {
       const missN = (engState.missedQueries || []).length;
       const votesN = Object.keys(engState.localBoosts || {}).length;
-      statusEl.textContent = `${qaCards.length} Vidhi cards · ${votesN} boosts · ${missN} logged`;
+      statusEl.textContent = `${qaCards.length} Dev AI cards · ${votesN} boosts · ${missN} logged`;
     }
 
     // Global hooks wired to all 3 panels
-    window.askVidhi = q => openDrawer("vidhi", q);
+    window.askDevai = q => openDrawer("devai", q);
     window.askPari = q => openDrawer("pari", q);
-    window.addEventListener("vidhi:ask", e => {
+    window.addEventListener("devai:ask", e => {
       const q = e.detail?.query;
-      if (q) openDrawer("vidhi", q);
+      if (q) openDrawer("devai", q);
     });
 
     fab.addEventListener("click", () => drawer.classList.contains("open") ? closeDrawer() : openDrawer());
@@ -2456,7 +2456,7 @@
     document.getElementById("vp-export-learn").addEventListener("click", () => {
       const payload = {
         exported_at: new Date().toISOString(),
-        persona_suite: "vidhi_pari",
+        persona_suite: "devai_pari",
         localBoosts: engState.localBoosts,
         missedQueries: engState.missedQueries
       };
@@ -2473,7 +2473,7 @@
 
     // Load live Q&A shard + dashboard + profiles (merge preferring live shard cards)
     Promise.all([
-      window.__arthaData.getVidhiQA(),
+      window.__arthaData.getDevaiQA(),
       window.__arthaData.getDash(),
       window.__arthaData.getProf(),
       window.__arthaData.getPariQA()
@@ -2481,7 +2481,7 @@
       dashRef = dash || null;
       profRef = prof || null;
       if (Array.isArray(liveQA) && liveQA.length) {
-        const byId = new Map(BUILTIN_VIDHI_FALLBACK.map(c => [c.id, c]));
+        const byId = new Map(BUILTIN_DEVAI_FALLBACK.map(c => [c.id, c]));
         for (const c of liveQA) if (c && c.id) byId.set(c.id, c);
         qaCards = Array.from(byId.values());
       }

@@ -1,4 +1,4 @@
-name: Vidhi AI rebuild
+name: Dev AI rebuild
 
 # Re-derives every number on the planner from whatever the archive now holds, so the site gets more
 # accurate as data accumulates without anyone editing a figure by hand.
@@ -12,14 +12,14 @@ on:
     - cron: '15 14 * * 1-5'   # 19:45 IST, after the close and after the data jobs
   push:
     paths:
-      - '.github/workflows/vidhi-rebuild.yml'
-      - 'scripts/vidhi_rebuild.py'
+      - '.github/workflows/devai-rebuild.yml'
+      - 'scripts/devai_rebuild.py'
       # the builders themselves. A change to one of these has to trigger a rebuild, or fixing a
       # builder never runs it - which is exactly how this workflow first shipped with three steps
       # that were "not present".
       - 'scripts/build_behaviour.py'
       - 'scripts/build_xsec.py'
-      - 'scripts/build_vidhi.py'
+      - 'scripts/build_devai.py'
       - 'scripts/build_planner.py'
       - 'scripts/sip_engine.py'
   workflow_dispatch:
@@ -33,7 +33,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: vidhi-rebuild
+  group: devai-rebuild
   cancel-in-progress: false
 
 jobs:
@@ -49,11 +49,11 @@ jobs:
       - name: Install
         run: pip install -q pandas pyarrow yfinance requests
       - name: Rebuild
-        run: python scripts/vidhi_rebuild.py --only "${{ github.event.inputs.only || '' }}"
+        run: python scripts/devai_rebuild.py --only "${{ github.event.inputs.only || '' }}"
       - name: Commit
         run: |
           git config user.name  "ArthaSaar bot"
           git config user.email "bot@arthasaar.local"
           git add docs data || true
-          git diff --staged --quiet || git commit -m "Vidhi rebuild: $(date -u +%Y-%m-%d)"
+          git diff --staged --quiet || git commit -m "Dev AI rebuild: $(date -u +%Y-%m-%d)"
           git push || true

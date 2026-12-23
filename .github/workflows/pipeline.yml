@@ -712,7 +712,7 @@ jobs:
       # paths it now builds 73 documents from the knowledge bank and the data files.
       - name: "7n2. Search index"
         run: |
-          python scripts/build_search_index.py             --presets docs/vidhi_presets.json             --data-dir docs             --out docs/search_index.json
+          python scripts/build_search_index.py             --presets docs/devai_presets.json             --data-dir docs             --out docs/search_index.json
 
       # Runs AFTER the screener, because it reads it. Flags moves too big to be trading and
       # matches them against the corporate actions we hold, so a 90% "fall" that is really an
@@ -1082,12 +1082,12 @@ jobs:
       # IPO VERDICTS AGAINST OUTCOMES. 462 transcripts from a channel that says apply or avoid on every
       # IPO, matched to what the stock did after listing. Only clear verdicts are scored, and only when
       # twenty cases sit on each side - the same rule the rest of the site follows.
-      # IPO KNOWLEDGE FOR VIDHI. 315 question-answer pairs built from the transcripts and the listing
-      # archive, each naming the date and video it came from. Vidhi had 302 banks and none of them
+      # IPO KNOWLEDGE FOR DEVAI. 315 question-answer pairs built from the transcripts and the listing
+      # archive, each naming the date and video it came from. Dev AI had 302 banks and none of them
       # covered IPOs, which is the thing people ask about most and understand least.
       - name: "9z3. IPO knowledge"
         continue-on-error: true
-        run: python scripts/run_step.py --name "extract_ipo_knowledge" -- python scripts/extract_ipo_knowledge.py --transcripts data/transcripts_ipo --out docs/vidhi_bank/bipo.json
+        run: python scripts/run_step.py --name "extract_ipo_knowledge" -- python scripts/extract_ipo_knowledge.py --transcripts data/transcripts_ipo --out docs/devai_bank/bipo.json
 
       # A DIRECTION CHANNEL, GRADED. 146 transcripts of daily Nifty calls. Most turn out to be
       # conditional rather than directional, and the file says so instead of forcing a score.
@@ -1187,7 +1187,7 @@ jobs:
         run: |
           python scripts/check_data.py || echo "check_data failed"
           python scripts/oi_by_expiry.py || echo "oi_by_expiry failed"
-          python scripts/vidhi_daily_learn.py || echo "vidhi_daily_learn failed"
+          python scripts/devai_daily_learn.py || echo "devai_daily_learn failed"
 
       # EVERY JSON THE PAGE ASKS FOR, DOES IT EXIST. Two answer-bank files pointed at test fixtures for
       # weeks and the page kept working, because the fallback was silent. This found one more on the
@@ -1268,7 +1268,7 @@ jobs:
 
       - name: "9z6a. Index the bank"
         continue-on-error: true
-        run: python scripts/run_step.py --name "index_vidhi_bank" -- python scripts/index_vidhi_bank.py --bank docs/vidhi_bank --index docs/qa_index.json.gz
+        run: python scripts/run_step.py --name "index_devai_bank" -- python scripts/index_devai_bank.py --bank docs/devai_bank --index docs/qa_index.json.gz
 
       - name: "9z6b. Referenced files"
         continue-on-error: true

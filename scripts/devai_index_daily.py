@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-vidhi_index_daily.py - aaj ke learned answers ko question index mein daalo.
+devai_index_daily.py - aaj ke learned answers ko question index mein daalo.
 
 KYUN ALAG SCRIPT. Index 26 MB ka hai aur usse har raat poora dobara likhna waste hoga, par usme
-purane dl01 entries hata kar naye daalna zaroori hai - warna file har raat badhti jayegi aur Vidhi
+purane dl01 entries hata kar naye daalna zaroori hai - warna file har raat badhti jayegi aur Dev AI
 kal ke answer ko aaj ke answer se pehle dhoondh legi.
 """
 
@@ -25,7 +25,7 @@ def main() -> int:
 
     docs = Path(args.docs)
     idx_path = docs / "qa_index.json"
-    shard = docs / "vidhi_bank" / "dl01.json"
+    shard = docs / "devai_bank" / "dl01.json"
     if not idx_path.exists() or not shard.exists():
         print("index or dl01 shard missing")
         return 1

@@ -12,13 +12,13 @@ KYA NAHI LIYA, AUR KYUN.
    content par woh galat signal hai. Ek transcript ko thumbs up isliye milta hai ki banda sehmat tha,
    isliye nahi ki woh sahi tha - aur prediction content mein yeh dono ulta hote hain. Jo call sabse
    confident lagti hai wahi sabse zyada thumbs up leti hai, aur claim log ne dikhaya ki us confidence
-   ka koi edge nahi hai. Yeh loop Vidhi ko theek wahi content upar dikhane ki training deta, jo data
+   ka koi edge nahi hai. Yeh loop Dev AI ko theek wahi content upar dikhane ki training deta, jo data
    kehta hai kaam nahi karta.
 
    Feedback abhi bhi record hota hai - par rank nahi badalta. Woh review ke liye jaata hai.
 
 2. MISSED QUERIES SE AUTO CARDS. Proposal chupchaap naye QA cards bana deta hai jab koi sawaal
-   unmatched rahe. Matlab user Vidhi ka knowledge bank likh sakta hai: bees log "Nifty kal crash
+   unmatched rahe. Matlab user Dev AI ka knowledge bank likh sakta hai: bees log "Nifty kal crash
    hoga?" poochhein, aur woh ek card ban jaye. Jo cheez human review ke bina seekhti hai, woh seekh
    nahi rahi - woh sirf repeat kar rahi hai.
 

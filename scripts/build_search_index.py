@@ -10,7 +10,7 @@ Replaces 121 per-query file fetches with ONE compact, Brotli-friendly inverted B
 
 Usage:
   python build_search_index.py \
-    --presets arthasaar_vidhi_kb_40.json \
+    --presets arthasaar_devai_kb_40.json \
     --data-dir ./public/data \
     --out docs/search_index.json
   python build_search_index.py --self-test
@@ -39,7 +39,7 @@ STOP_WORDS = {
     "mein", "me", "se", "par", "aur", "ya", "batao", "bataye", "please", "explain", "tell",
 }
 
-# Shared synonym/typo map (MUST match client-side vidhiIndexSearch.js)
+# Shared synonym/typo map (MUST match client-side devaiIndexSearch.js)
 SYNONYMS = {
     "dk": "decay theta",
     "decay": "theta decay",
@@ -236,7 +236,7 @@ def mine_presets(filepath: str) -> List[Dict[str, Any]]:
             "tags": list(pr.get("keys") or [])[:14],
             "tickers": [],
             "as_of": d.get("updated", "")[:10] if isinstance(d, dict) else "",
-            "src": "vidhi_presets.json",
+            "src": "devai_presets.json",
             "text": a,
             "boost": 1.6,
         })
@@ -371,8 +371,8 @@ def build_inverted_bm25_index(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build precomputed BM25 inverted index for Vidhi AI")
-    parser.add_argument("--presets", type=str, default="arthasaar_vidhi_kb_40.json", help="Preset KB JSON file")
+    parser = argparse.ArgumentParser(description="Build precomputed BM25 inverted index for Dev AI")
+    parser.add_argument("--presets", type=str, default="arthasaar_devai_kb_40.json", help="Preset KB JSON file")
     parser.add_argument("--data-dir", type=str, default=None, help="Directory of site JSON data files to mine")
     parser.add_argument("--out", type=str, default="docs/search_index.json", help="Output index JSON path")
     parser.add_argument("--sheet", type=str, default=None,

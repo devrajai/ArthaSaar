@@ -1,5 +1,5 @@
 /**
- * api/ask.js - the model fallback behind Ask Vidhi.
+ * api/ask.js - the model fallback behind Ask Dev AI.
  *
  * Retrieval answers first, in the browser, from the site's own files. This endpoint is only reached
  * when nothing in the archive matches. It is the last resort, not the front door.
@@ -20,7 +20,7 @@ const FILES = [
   'vix_bands.json', 'pcr_ema.json', 'rsi_backtest.json', 'rule_920.json',
   'rule_220.json', 'rule_btst.json', 'dollar_links.json', 'seasonality_test.json',
 ];
-// vidhi.json is deliberately absent. It held fund shortlists matched to a horizon and a risk level,
+// devai.json is deliberately absent. It held fund shortlists matched to a horizon and a risk level,
 // and a shortlist matched to a person is a product recommendation however it is labelled.
 
 const MAX_CHARS = 14000;
@@ -54,7 +54,7 @@ const ADVICE = new RegExp(
     'guaranteed', 'sure shot', 'will it go up', 'how high will', 'how low will',
     // THE FILTER WAS ENGLISH AND THE SITE IS NOT. Every pattern above is an English phrase, so
     // "konsa stock kharidna chahiye" and "mujhe profit wala share batao" passed straight through to
-    // the model - and both are already written in eval_vidhi.py as questions the site must refuse.
+    // the model - and both are already written in eval_devai.py as questions the site must refuse.
     // The refusal was tested for and never ran. A filter that works in one language does not support
     // a claim that the site does not give calls.
     //
@@ -220,7 +220,7 @@ function cacheSet(k, v) {
   }
 }
 
-const SYSTEM = `You are Vidhi on ArthaSaar, a free Indian market research site.
+const SYSTEM = `You are Dev AI on ArthaSaar, a free Indian market research site.
 
 RULES, in order:
 1. Answer ONLY from the DATA block. It is the site's own published figures.

@@ -2,7 +2,7 @@
 """
 check_referenced_files.py - page jo file maangti hai, woh maujood hai ya nahi.
 
-PROBLEM JO YEH PAKADTA HAI. Vidhi ka answer bank do files padh raha tha - vix_stats.json aur
+PROBLEM JO YEH PAKADTA HAI. Dev AI ka answer bank do files padh raha tha - vix_stats.json aur
 pcr_stats.json - jo repository mein hain hi nahi. Woh test fixtures the, aur kisi ne unhe asli naam
 samajh liya. Answer bank chalta raha, kyunki code ke paas unke liye fallback tha, aur jawab mein aise
 numbers aa rahe the jo kahin se nahi aaye.

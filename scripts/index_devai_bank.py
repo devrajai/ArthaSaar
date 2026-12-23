@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-index_vidhi_bank.py - bank shards ko qa_index mein jodo.
+index_devai_bank.py - bank shards ko qa_index mein jodo.
 
-PROBLEM. Vidhi ka jawab do jagah se aata hai: qa_index.json batata hai kaunsa sawaal kis shard mein hai,
-aur phir woh shard load hota hai. Maine docs/vidhi_bank/bipo.json banaya - 315 IPO question-answer
+PROBLEM. Dev AI ka jawab do jagah se aata hai: qa_index.json batata hai kaunsa sawaal kis shard mein hai,
+aur phir woh shard load hota hai. Maine docs/devai_bank/bipo.json banaya - 315 IPO question-answer
 pairs - par usse qa_index mein kabhi joda hi nahi. Toh woh 315 pairs file mein hain, gzip hue, deploy
 hue, aur kisi ne unhe kabhi retrieve nahi kiya.
 
@@ -14,7 +14,7 @@ Idempotent - jo pehle se indexed hai woh dobara nahi jaata.
 
 Usage
 -----
-  python index_vidhi_bank.py --bank docs/vidhi_bank --index docs/qa_index.json
+  python index_devai_bank.py --bank docs/devai_bank --index docs/qa_index.json
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ def read_shard(p):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Add any bank shard that the index does not know about.")
-    ap.add_argument("--bank", default="docs/vidhi_bank")
+    ap.add_argument("--bank", default="docs/devai_bank")
     ap.add_argument("--index", default="docs/qa_index.json.gz")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()

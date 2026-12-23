@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-eval_vidhi.py - the locked test set for Vidhi AI. Blocks a deploy if behaviour regresses.
+eval_devai.py - the locked test set for Dev AI. Blocks a deploy if behaviour regresses.
 
 WHY THIS EXISTS
 Every change to the answer path this week broke something quietly. A route name collided and a whole
@@ -19,8 +19,8 @@ regression, not a preference.
 
 Usage
 -----
-  python scripts/eval_vidhi.py              # exits 1 on any failure
-  python scripts/eval_vidhi.py --verbose
+  python scripts/eval_devai.py              # exits 1 on any failure
+  python scripts/eval_devai.py --verbose
 """
 
 from __future__ import annotations
@@ -142,9 +142,9 @@ def main() -> int:
     fails = []
     checked = 0
 
-    presets = (load("vidhi_presets.json") or {}).get("pairs") or []
+    presets = (load("devai_presets.json") or {}).get("pairs") or []
     if not presets:
-        print("FAIL: docs/vidhi_presets.json is missing or empty - the knowledge bank is gone")
+        print("FAIL: docs/devai_presets.json is missing or empty - the knowledge bank is gone")
         return 1
 
     stop = set(("the a an is are was were of to in on for and or what how did do does me my i it "

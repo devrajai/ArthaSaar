@@ -5,24 +5,24 @@
   "63d": {
    "episode_n": 14,
    "episode_mean_pct": 0.16,
-   "normal_mean_pct": 3.11,
-   "edge_pts": -2.949,
+   "normal_mean_pct": 3.1,
+   "edge_pts": -2.947,
    "verdict": "supports"
   },
   "126d": {
    "episode_n": 14,
    "episode_mean_pct": 2.3,
    "normal_mean_pct": 6.06,
-   "edge_pts": -3.766,
+   "edge_pts": -3.761,
    "verdict": "supports"
   },
   "252d": {
    "episode_n": 14,
    "episode_mean_pct": 0.52,
-   "normal_mean_pct": 12.51,
-   "edge_pts": -11.985,
+   "normal_mean_pct": 12.49,
+   "edge_pts": -11.97,
    "verdict": "supports"
   }
  },
- "note": "An entry is the first day of each inversion episode, not every inverted day - inversion lasts months and counting each day would weight one episode hundreds of times. With so few episodes this is a small sample and the verdict reflects direction, not a tradeable edge.  63d: after an inversion began +0.16% (n=14) vs otherwise +3.11% | edge -2.95 pts -> supports 126d: after an inversion began +2.30% (n=14) vs otherwise +6.06% | edge -3.77 pts -> supports 252d: after an inversion began +0.52% (n=14) vs otherwise +12.51% | edge -11.99 pts -> supports"
+ "note": "An entry is the first day of each inversion episode, not every inverted day - inversion lasts months and counting each day would weight one episode hundreds of times. With so few episodes this is a small sample and the verdict reflects direction, not a tradeable edge.  63d: after an inversion began +0.16% (n=14) vs otherwise +3.10% | edge -2.95 pts -> supports 126d: after an inversion began +2.30% (n=14) vs otherwise +6.06% | edge -3.76 pts -> supports 252d: after an inversion began +0.52% (n=14) vs otherwise +12.49% | edge -11.97 pts -> supports"
 }

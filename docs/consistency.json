@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2231,
-   "differing": 2011,
-   "share_pct": 90.1,
+   "differing": 2014,
+   "share_pct": 90.3,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -75,9 +75,15 @@
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2227,
-   "differing": 995,
-   "share_pct": 44.7,
+   "differing": 967,
+   "share_pct": 43.4,
    "worst": [
+    {
+     "symbol": "PARSVNATH",
+     "a": 1.99,
+     "b": 8.62,
+     "pct": 333.17
+    },
     {
      "symbol": "BOSCHLTD",
      "a": 2830.0,
@@ -97,12 +103,6 @@
      "pct": 165.35
     },
     {
-     "symbol": "VGL",
-     "a": 20.45,
-     "b": 50.03,
-     "pct": 144.65
-    },
-    {
      "symbol": "CHOICEIN",
      "a": 392.8,
      "b": 767.95,
@@ -115,16 +115,16 @@
      "pct": 82.16
     },
     {
-     "symbol": "ONELIFECAP",
-     "a": 74.95,
-     "b": 23.91,
-     "pct": 68.1
+     "symbol": "MODISONLTD",
+     "a": 287.75,
+     "b": 514.8,
+     "pct": 78.91
     },
     {
-     "symbol": "QUINTEGRA",
-     "a": 6.07,
-     "b": 1.94,
-     "pct": 68.04
+     "symbol": "MOREPENLAB",
+     "a": 75.09,
+     "b": 127.83,
+     "pct": 70.24
     }
    ]
   }

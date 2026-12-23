@@ -1,23 +1,23 @@
 # Aaj ka brief
 
-Data: 2026-12-22
+Data: 2026-12-23
 
 ## Market
 
-- **2,807** stocks scan hue
-- **1,141** 200-day average ke upar (40.6%)
-- **236** mein dono signals on
-- 20-day volatility ka average **62.7%**
+- **2,805** stocks scan hue
+- **1,089** 200-day average ke upar (38.8%)
+- **57** mein dono signals on
+- 20-day volatility ka average **48.8%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQGRWBEES | 1,070.37 | +0.9% | 100 | +2.7% | - |
-| LIQUIDPLUS | 1,119.03 | +0.9% | 100 | +2.9% | - |
+| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
+| ANURAS | 1,440.7 | +0.6% | 100 | +13.9% | -48% |
+| HITECHCORP | 420.2 | +1.0% | 100 | +98.9% | -66% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
-| GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
-| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Oil prices fall slightly after Trump says no Iran attack plan _(ET Markets)_
+- Nvidia to overhaul compliance, says CEO Jensen Huang _(ET Markets)_
+- Gold holds ground ahead of US inflation data _(ET Markets)_
+- Sensex Today | Nifty 50 | Stock Market Live Updates: GIFT Nifty signals a muted start; Asian shares trade high _(ET Markets)_
+- Bitcoin could see more pain even after a 65% plunge _(ET Markets)_
+- Global Market Today: Asian stocks rise as Trump cautious on chip curbs _(ET Markets)_
 - Market Trading Guide: Cyient, BEML among 4 stocks to buy on Wednesday for strong returns _(ET Markets)_
 - US stocks fall as chip export bill revives AI trade concerns, Nasdaq drops 1.4% _(ET Markets)_
-- Sebi to probe SpiceJet auditors resignation, Chairman Tuhin Kanta Pandey says _(ET Markets)_
-- US Stock Market Highlights: Nasdaq falls over 1% on chip-export curbs, Nvidia downgrade _(ET Markets)_
-- Waaree Energies among 11 stocks that hit 52-week lows and slipped up to 22% in a month _(ET Markets)_
-- BSE, NSE trading holidays 2027: Markets to be shut on 10 weekdays; check full list _(ET Markets)_
-- Vedanta Aluminium announces Rs 3,400 crore share buyback; fixes December 29 as record date _(ET Markets)_
-- Rupee logs 5th straight session of loss, slips 39 paise to 92.79 as Brent spikes, firm dollar weighs _(ET Markets)_
 
 ## Astrology ka record
 

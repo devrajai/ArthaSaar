@@ -39,7 +39,7 @@
 // browser can cache it, the CDN font stylesheet is gone, and the page gained a manifest
 // link. A returning visitor with the v6 worker would pair the old HTML with the new
 // app.js, so the name is bumped and activate deletes v6.
-const CACHE = 'arthasaar-v12';
+const CACHE = 'arthasaar-v13';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {

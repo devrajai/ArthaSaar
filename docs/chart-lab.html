@@ -809,21 +809,27 @@ input[type=range]{accent-color:var(--accent);width:100%}
     try {
       curList = await DataProvider.listCategory(cat);
       updateSymDropdown();
-      // Populate compare options from indices
-      try {
-        const ch = await fetchGzOrJson('charts.json', true);
-        const cmpEl = document.getElementById('cmpSel');
-        if (cmpEl.options.length <= 1) {
-          ['indices','commodities','forex'].forEach(ck => (ch[ck]||[]).forEach(item => {
-            const o = document.createElement('option'); o.value = ck + ':' + item.symbol; o.textContent = item.symbol; cmpEl.appendChild(o);
-          }));
-        }
-      } catch (_) {}
+      // 3G SPEEDUP: Do NOT eagerly download 1.23 MB charts.json.gz on open.
+      // Compare dropdown populates lazily on first focus/tap.
       await loadCurrentSymbol();
     } catch (e) { document.getElementById('chartArea').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
   }
 
-  document.getElementById('cmpSel').addEventListener('change', async () => {
+  const cmpEl0 = document.getElementById('cmpSel');
+  let cmpLoaded = false;
+  async function ensureCmpOptions(){
+    if (cmpLoaded) return;
+    cmpLoaded = true;
+    try {
+      const ch = await fetchGzOrJson('charts.json', true);
+      ['indices','commodities','forex'].forEach(ck => (ch[ck]||[]).forEach(item => {
+        const o = document.createElement('option'); o.value = ck + ':' + item.symbol; o.textContent = item.symbol; cmpEl0.appendChild(o);
+      }));
+    } catch (_) { cmpLoaded = false; }
+  }
+  cmpEl0.addEventListener('focus', ensureCmpOptions);
+  cmpEl0.addEventListener('pointerdown', ensureCmpOptions);
+  cmpEl0.addEventListener('change', async () => {
     const v = document.getElementById('cmpSel').value; cmpMap = {};
     if (v) {
       const [ck, sym] = v.split(':');

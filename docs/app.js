@@ -18,7 +18,7 @@ async function fetchJson(p, url){
   // the reader sees grey placeholder bands and never learns why. Eight seconds, one retry, then
   // fail loudly enough for the card to say so.
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 8000);
+  const timer = setTimeout(() => ctl.abort(), 20000);
   let r;
   // REVALIDATE, DO NOT TRUST THE CACHE. vercel.json serves every .json with
   // stale-while-revalidate=86400, which lets the browser show a copy up to 24 HOURS old while it
@@ -1588,6 +1588,31 @@ async function renderLearn(main){
   tabBtn();
   paint();
   main.append(box);
+
+  // Professional Chart Patterns Reference (Double Top, Double Bottom & textbook reversals)
+  const patWrap = document.createElement('div');
+  patWrap.style.cssText = 'margin-top:14px';
+  patWrap.innerHTML =
+    '<div class="sub" style="font-size:12.5px;line-height:1.65;margin-bottom:10px">'
+    + '<b>Double Top (M-Pattern)</b> — A bearish reversal pattern formed when price attempts to break through a resistance level twice but fails, signaling exhaustion and potential downward momentum.<br><br>'
+    + '<b>Double Bottom (W-Pattern)</b> — A bullish reversal pattern formed when price tests a support level twice without breaking below it, signaling demand absorption and potential upward momentum.<br><br>'
+    + '<b>Key Principle:</b> Repeated rejection at the same support or resistance level highlights a significant supply/demand barrier and increases the probability of a trend reversal — always confirm with volume and the neckline break rather than anticipating early.'
+    + '</div><div id="learnPatRef"></div>';
+  main.append(card('Chart Pattern Reference — Double Top, Double Bottom & Core Formations', 'Professional guide', patWrap, 'Educational reference compiled from patterns_reference.json.'));
+  J('patterns_reference.json').then(pr => {
+    const slot = patWrap.querySelector('#learnPatRef');
+    if (!slot || !pr || !pr.groups) return;
+    pr.groups.forEach(gr => {
+      const h = document.createElement('div');
+      h.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin:12px 0 6px';
+      h.textContent = gr.title || 'Patterns';
+      slot.append(h);
+      const keys = (gr.columns || []).map((_, i) => 'c' + i);
+      const rows = (gr.rows || []).map(arr => { const o = {}; keys.forEach((k, i) => { o[k] = arr[i]; }); return o; });
+      const cols = (gr.columns || []).map((lbl, i) => ({k: keys[i], label: lbl}));
+      slot.append(makeTable(rows, cols, {noSearch:true, limit:30}));
+    });
+  }).catch(() => {});
 }
 
 async function renderCharges(main){
@@ -2184,6 +2209,18 @@ async function renderSectors(main){
         tr.title = 'No stock page for ' + sym + ' yet - it is in the sector list but not in stocks.json';
       }
     });
+    const backBar = document.createElement('div');
+    backBar.style.cssText = 'margin-bottom:8px';
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.textContent = '← Back to all sectors';
+    backBtn.style.cssText = 'cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--accent);padding:6px 12px;border-radius:999px;font:600 12px/1 var(--sans)';
+    backBtn.addEventListener('click', () => {
+      secCard.querySelectorAll('tbody tr.sel').forEach(x => x.classList.remove('sel'));
+      secCard.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+    backBar.append(backBtn);
+    consHost.append(backBar);
     consHost.append(card(sec.name + ' constituents', cons.length + ' stocks', tbl,
       withPage === cons.length
         ? 'Tap a symbol to open its page.'
@@ -14484,8 +14521,12 @@ async function renderFoHistory(main){
   // Stock-level file alag hai aur cards use SABSE PEHLE padhte hain (stock walls section ban
   // section se upar hai), isliye load yahin - neeche rakhne par d.stockfo undefined aata tha
   // aur cards chup-chaap skip ho jate the.
-  try { d.stockfo = await J('stock_fo.json'); } catch (_) { d.stockfo = null; }
-  try { d.optm = await J('opt_metrics.json'); } catch (_) { d.optm = null; }
+  const [sfRes, omRes] = await Promise.all([
+    J('stock_fo.json').catch(() => null),
+    J('opt_metrics.json').catch(() => null),
+  ]);
+  d.stockfo = sfRes;
+  d.optm = omRes;
 
   // ---- 1. PCR ----
   if (d.pcr && d.pcr.rows.length){
@@ -14692,6 +14733,11 @@ async function renderFoHistory(main){
 
 
   // ---- 7. Stock-level walls, PCR, rollover ----
+  if (!(d.stockfo && d.stockfo.walls && d.stockfo.walls.length)){
+    const pe = document.createElement('p'); pe.className = 'note';
+    pe.textContent = 'Stock-level F&O file (stock_fo.json.gz) could not load on this connection. Reload to retry.';
+    main.append(card('Stock-level F&O walls & PCR', 'retry', pe, ''));
+  }
   if (d.stockfo && d.stockfo.walls && d.stockfo.walls.length){
     const sf = d.stockfo;
     const same = sf.walls.map(r => r.wall_same_pct).filter(v => v != null);
@@ -15524,14 +15570,14 @@ async function openCrypto(row){
     ['ATR %', row.atr_pct == null ? '-' : row.atr_pct.toFixed(2) + '%'],
     ['Rank', row.rank == null ? '-' : '#' + row.rank]
   ];
-  out += '<h5>Technicals</h5>' + rowKV(tech);
+  out += '<h5>Technical Analysis</h5>' + rowKV(tech);
 
   // size and turnover - the two numbers that decide whether a coin can be traded at all
   const size = [];
   if (row.mcap != null) size.push(['Market cap', usd(row.mcap)]);
   if (row.volume_24h != null) size.push(['24h volume', usd(row.volume_24h)]);
   if (row.mcap && row.volume_24h) size.push(['Turnover', (row.volume_24h / row.mcap * 100).toFixed(2) + '% of cap']);
-  if (size.length) out += '<h5>Size and liquidity</h5>' + rowKV(size);
+  if (size.length) out += '<h5>Fundamental Analysis — Size &amp; Liquidity</h5>' + rowKV(size);
 
   // ---- supply and dilution - the crypto equivalent of a share count ----
   await cryptoFundamentals();
@@ -15548,7 +15594,7 @@ async function openCrypto(row){
     }
     if (cf.totalSupply != null && cf.totalSupply !== cf.circulatingSupply)
       sup.push(['Total supply', num0(cf.totalSupply)]);
-    if (sup.length) out += '<h5>Supply</h5>' + rowKV(sup);
+    if (sup.length) out += '<h5>Fundamental Analysis — Tokenomics &amp; Supply</h5>' + rowKV(sup);
 
     // dilution: what it would be worth with every token issued
     if (cf.fdv && cf.mcap_fdv_ratio != null){

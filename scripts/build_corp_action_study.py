@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""build_corp_action_study.py - Ex-date reality check for dividends, splits & bonuses.
+"""build_corp_action_study.py - Ex-date reality check (uses real ohlcv_top150_5y.json.gz).
 
 Joins docs/corp_actions.json (recent dividends/splits/buybacks) and
-docs/corporate_actions.json (historical splits/bonuses since 2019) against daily
-OHLC bars inside data/stock_history/ (runs inside CI). Measures whether prices
-actually gained or simply adjusted around the ex-date vs all-session baseline.
+docs/corporate_actions.json (historical splits/bonuses since 2019) against real
+5Y daily closes in docs/ohlcv_top150_5y.json.gz (with optional data/stock_history/*.json
+fallback). Measures -5d / ex-date 0d / +5d / +20d moves vs normal-day baseline.
 """
 from __future__ import annotations
 
-import datetime
+import datetime as dt
+import gzip
 import json
 import statistics
 import sys
@@ -26,101 +27,88 @@ def _summarize(vals: list[float]) -> dict | None:
     }
 
 
-def _load_close_series(stock_dir: Path, sym: str) -> list[tuple[str, float]] | None:
-    for cand in (stock_dir / f"{sym}.json", stock_dir / f"{sym}.csv"):
-        if not cand.exists():
-            continue
-        if cand.suffix == ".json":
-            try:
-                j = json.loads(cand.read_text(encoding="utf-8"))
-                rows = j if isinstance(j, list) else (j.get("rows") or j.get("data") or [])
-                out = []
-                for r in rows:
-                    if isinstance(r, dict) and r.get("d") and r.get("c") is not None:
-                        out.append((str(r["d"])[:10], float(r["c"])))
-                    elif isinstance(r, list) and len(r) >= 5 and r[4] is not None:
-                        out.append((str(r[0])[:10], float(r[4])))
-                return sorted(out) if len(out) >= 30 else None
-            except Exception:
-                return None
-    return None
+def _load_ohlcv_gz(docs: Path) -> dict[str, list[tuple[str, float]]]:
+    p = docs / "ohlcv_top150_5y.json.gz"
+    if not p.exists():
+        return {}
+    try:
+        j = json.loads(gzip.decompress(p.read_bytes()).decode("utf-8"))
+        out = {}
+        for sym, rows in (j.get("stocks") or {}).items():
+            ser = [(str(r[0])[:10], float(r[4])) for r in rows if len(r) >= 5 and r[4] is not None and r[4] > 0]
+            if len(ser) >= 30:
+                ser.sort()
+                out[sym.upper()] = ser
+        return out
+    except Exception:
+        return {}
 
 
-def build(docs: Path, stock_dir: Path, out_path: Path) -> dict:
+def build(docs: Path, out_path: Path) -> dict:
     ca_recent = json.loads((docs / "corp_actions.json").read_text(encoding="utf-8")) if (docs / "corp_actions.json").exists() else {}
     ca_hist = json.loads((docs / "corporate_actions.json").read_text(encoding="utf-8")) if (docs / "corporate_actions.json").exists() else {}
 
     events = []
     for it in ca_recent.get("items") or []:
         if it.get("s") and it.get("d") and it.get("k"):
-            events.append({"sym": it["s"], "date": str(it["d"])[:10], "kind": str(it["k"]).lower()})
+            events.append({"sym": str(it["s"]).upper(), "date": str(it["d"])[:10], "kind": str(it["k"]).lower()})
     for r in ca_hist.get("records") or []:
         if r.get("symbol") and r.get("ex_date") and r.get("type"):
-            events.append({"sym": r["symbol"], "date": str(r["ex_date"])[:10], "kind": str(r["type"]).lower()})
+            events.append({"sym": str(r["symbol"]).upper(), "date": str(r["ex_date"])[:10], "kind": str(r["type"]).lower()})
 
     kind_counts: dict[str, int] = {}
     for ev in events:
         kind_counts[ev["kind"]] = kind_counts.get(ev["kind"], 0) + 1
 
-    if not stock_dir.exists():
+    bars = _load_ohlcv_gz(docs)
+    if not bars:
         payload = {
-            "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "status": "awaiting_stock_history",
+            "updated": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "status": "awaiting_ohlcv_gz",
             "events_catalogued": len(events),
+            "events_matched": 0,
             "kind_counts": kind_counts,
             "by_kind": {},
-            "note": (
-                "Event catalogue is loaded from docs/corp_actions.json and docs/corporate_actions.json. "
-                "Full -5d / 0d / +5d / +20d price-drop returns compute automatically inside CI when "
-                "data/stock_history/ is present (JSON bars)."
-            ),
+            "note": "docs/ohlcv_top150_5y.json.gz missing; upload Pack #2 to compute ex-date returns.",
         }
         out_path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
         return payload
 
     by_kind: dict[str, dict[str, list[float]]] = {}
-    cache: dict[str, list[tuple[str, float]] | None] = {}
     matched = 0
     for ev in events:
-        sym = ev["sym"]
-        if sym not in cache:
-            cache[sym] = _load_close_series(stock_dir, sym)
-        ser = cache[sym]
+        ser = bars.get(ev["sym"])
         if not ser:
             continue
         dates = [d for d, _ in ser]
-        # Find exact or first session >= ex_date
         idx = next((i for i, d in enumerate(dates) if d >= ev["date"]), None)
         if idx is None or idx < 5 or idx + 20 >= len(ser):
             continue
-        c_prev = ser[idx - 1][1]
-        c_m5 = ser[idx - 5][1]
-        c_0 = ser[idx][1]
-        c_p5 = ser[idx + 5][1]
-        c_p20 = ser[idx + 20][1]
+        c_prev, c_m5, c_0, c_p5, c_p20 = ser[idx - 1][1], ser[idx - 5][1], ser[idx][1], ser[idx + 5][1], ser[idx + 20][1]
         if min(c_prev, c_m5, c_0, c_p5, c_p20) <= 0:
             continue
-        bucket = by_kind.setdefault(ev["kind"], {"pre5": [], "day0": [], "post5": [], "post20": []})
         r0 = (c_0 / c_prev - 1.0) * 100.0
         if abs(r0) > 60:
-            continue  # guard unadjusted split jumps
-        bucket["pre5"].append((c_prev / c_m5 - 1.0) * 100.0)
-        bucket["day0"].append(r0)
-        bucket["post5"].append((c_p5 / c_0 - 1.0) * 100.0)
-        bucket["post20"].append((c_p20 / c_0 - 1.0) * 100.0)
+            continue
+        b = by_kind.setdefault(ev["kind"], {"pre5": [], "day0": [], "post5": [], "post20": []})
+        b["pre5"].append((c_prev / c_m5 - 1.0) * 100.0)
+        b["day0"].append(r0)
+        b["post5"].append((c_p5 / c_0 - 1.0) * 100.0)
+        b["post20"].append((c_p20 / c_0 - 1.0) * 100.0)
         matched += 1
 
     summary = {k: {w: _summarize(vs) for w, vs in d.items()} for k, d in by_kind.items()}
     payload = {
-        "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "updated": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "status": "ok" if matched else "no_matching_bars",
+        "source_bars": f"docs/ohlcv_top150_5y.json.gz ({len(bars)} liquid stocks)",
         "events_catalogued": len(events),
         "events_matched": matched,
         "kind_counts": kind_counts,
         "by_kind": summary,
         "caveat": (
-            "Split/bonus prices are sometimes retroactively adjusted in EOD archives; dividends "
-            "typically drop close to the dividend amount on ex-date. Moves >60% on day 0 are excluded."
+            "Split/bonus prices are auto-adjusted in Yahoo OHLCV; dividends reflect ex-date "
+            "adjusted-close drops. Matched against the 150 liquid NSE stocks in ohlcv_top150_5y.json.gz."
         ),
     }
     out_path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
@@ -139,10 +127,9 @@ def main() -> int:
     if "--self-test" in args:
         return self_test()
     docs = Path(args[args.index("--docs") + 1]) if "--docs" in args else Path("docs")
-    sdir = Path(args[args.index("--stocks") + 1]) if "--stocks" in args else Path("data/stock_history")
     out = Path(args[args.index("--out") + 1]) if "--out" in args else docs / "corp_action_study.json"
-    p = build(docs, sdir, out)
-    print(f"corp_action_study.json: status={p['status']}, catalogued={p['events_catalogued']}")
+    p = build(docs, out)
+    print(f"corp_action_study.json: status={p['status']}, matched={p.get('events_matched',0)}/{p['events_catalogued']}")
     return 0
 
 

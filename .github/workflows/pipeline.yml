@@ -798,7 +798,7 @@ jobs:
       # run - a quarter of the bank that could never be reached.
       - name: "11d. Audit the knowledge bank for gaps"
         continue-on-error: true
-        run: python scripts/find_gaps.py --index docs/qa_index.json --out docs/coverage_report.json
+        run: python scripts/find_gaps.py --index docs/qa_index.json.gz --out docs/coverage_report.json
 
       - name: "11c. Price files must agree with each other"
         continue-on-error: true
@@ -1260,7 +1260,7 @@ jobs:
 
       - name: "9z6a. Index the bank"
         continue-on-error: true
-        run: python scripts/run_step.py --name "index_vidhi_bank" -- python scripts/index_vidhi_bank.py --bank docs/vidhi_bank --index docs/qa_index.json
+        run: python scripts/run_step.py --name "index_vidhi_bank" -- python scripts/index_vidhi_bank.py --bank docs/vidhi_bank --index docs/qa_index.json.gz
 
       - name: "9z6b. Referenced files"
         continue-on-error: true
@@ -1501,6 +1501,12 @@ jobs:
 
       - name: "7ai. Corporate action ex-date reality check"
         run: python scripts/build_corp_action_study.py || true
+
+      - name: "7aj. Daily NSE ASM refresh, Piotroski F-Score & News Source Quality"
+        run: |
+          python scripts/refresh_pack2_daily.py || true
+          python scripts/build_piotroski_full.py || true
+          python scripts/build_news_source_rank.py || true
 
       - name: Commit
         run: |

@@ -142,6 +142,10 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
       <p class="note" id="sebiNote"></p>
     </div>
     <div class="card">
+      <div class="ch"><h2>Neutral News Source Quality Metrics</h2><span class="tag">news_sources.json</span></div>
+      <div id="nsBox">Loading…</div>
+    </div>
+    <div class="card">
       <div class="ch"><h2>SEBI Individual F&amp;O Trader Study</h2><span class="tag">sebi_fno.json</span></div>
       <div id="sebiFno">Loading…</div>
     </div>
@@ -170,6 +174,7 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const fmt = (v, d=2) => (v == null || !isFinite(v)) ? '—' : Number(v).toFixed(d);
   const sgn = (v, d=2) => (v == null || !isFinite(v)) ? '—' : ((v > 0 ? '+' : '') + Number(v).toFixed(d));
+  const ddmmyy = s => { const m = String(s==null?'':s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (m[3]+'/'+m[2]+'/'+m[1].slice(2)) : String(s==null?'':s); };
   const cls = v => (v == null || !isFinite(v)) ? '' : (v > 0 ? 'up' : (v < 0 ? 'down' : ''));
   const inr = v => (v == null || !isFinite(v)) ? '—' : ('₹' + Math.round(v).toLocaleString('en-IN'));
   const cache = {};
@@ -347,7 +352,7 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
           '<text x="'+(PL-6)+'" y="'+(H-PB)+'" fill="#7f8794" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">'+fmt(lo,2)+'%</text></svg>';
       }
       document.getElementById('repoTable').innerHTML = '<table><thead><tr><th>Date</th><th>Repo %</th><th>Change (bp)</th><th>+1M %</th><th>+3M %</th><th>+6M %</th><th>+12M %</th></tr></thead><tbody>' +
-        (m.recent_moves||[]).slice().reverse().map(r => '<tr><td>'+esc(r.date)+'</td><td>'+fmt(r.rate,2)+'%</td><td class="'+cls(-r.change_bp)+'">'+sgn(r.change_bp,0)+'</td><td class="'+cls(r.m1)+'">'+sgn(r.m1,2)+'%</td><td class="'+cls(r.m3)+'">'+sgn(r.m3,2)+'%</td><td class="'+cls(r.m6)+'">'+sgn(r.m6,2)+'%</td><td class="'+cls(r.m12)+'">'+sgn(r.m12,2)+'%</td></tr>').join('') + '</tbody></table>';
+        (m.recent_moves||[]).slice().reverse().map(r => '<tr><td>'+esc(ddmmyy(r.date))+'</td><td>'+fmt(r.rate,2)+'%</td><td class="'+cls(-r.change_bp)+'">'+sgn(r.change_bp,0)+'</td><td class="'+cls(r.m1)+'">'+sgn(r.m1,2)+'%</td><td class="'+cls(r.m3)+'">'+sgn(r.m3,2)+'%</td><td class="'+cls(r.m6)+'">'+sgn(r.m6,2)+'%</td><td class="'+cls(r.m12)+'">'+sgn(r.m12,2)+'%</td></tr>').join('') + '</tbody></table>';
     } catch (e) { document.getElementById('macroBox').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
     try {
       const pe = await load('nifty_pe_bands.json');
@@ -367,7 +372,7 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
     const list = (sebiData && sebiData[sebiTab]) || [];
     if (!list.length) { document.getElementById('sebiList').innerHTML = '<div class="sub">No items in this bucket for the last 90 days.</div>'; return; }
     document.getElementById('sebiList').innerHTML = list.slice(0, 40).map(r =>
-      '<div class="rowitem"><div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:3px">'+esc(r[0]) +
+      '<div class="rowitem"><div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:3px">'+esc(ddmmyy(r[0])) +
       (r[3] ? ' <span class="pill acc" style="margin-left:6px">'+esc(r[3])+'</span>' : '') + '</div>' +
       (r[2] ? '<a href="'+esc(r[2])+'" target="_blank" rel="noopener noreferrer">'+esc(r[1])+'</a>' : esc(r[1])) + '</div>'
     ).join('');
@@ -390,7 +395,8 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
       renderSebi();
     } catch (e) { document.getElementById('sebiList').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
     try {
-      const f = await load('sebi_fno.json');
+      const f = await load('news_sources.json').then(ns => { const el = document.getElementById('nsBox'); if (el) el.innerHTML = '<table><thead><tr><th>Source</th><th>Items</th><th>Hard Event %</th><th>Opinion %</th><th>Tip-Cue %</th><th>Factual Idx</th></tr></thead><tbody>' + (ns.sources||[]).map(s => '<tr><td><b>'+esc(s.source)+'</b></td><td>'+s.items+'</td><td class="up">'+s.hard_event_pct+'%</td><td>'+s.opinion_pct+'%</td><td class="'+(s.tip_cue_pct>10?'down':'')+'">'+s.tip_cue_pct+'%</td><td><b>'+s.factual_index+'</b></td></tr>').join('') + '</tbody></table><p class="note">'+esc(ns.caveat||'')+'</p>'; }).catch(() => {});
+      load('sebi_fno.json');
       document.getElementById('sebiFno').innerHTML =
         '<div class="sub"><b>'+esc(f.title||'')+'</b> — '+esc(f.reading||f.source||'')+'</div>' +
         '<div class="kpis">' +
@@ -420,7 +426,7 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
     try {
       const ch = await load('corporate_actions.json');
       document.getElementById('caHist').innerHTML = '<table><thead><tr><th>Symbol</th><th>Ex-Date</th><th>Type</th><th>Factor</th></tr></thead><tbody>' +
-        (ch.records||[]).slice(0, 60).map(r => '<tr><td><b>'+esc(r.symbol)+'</b></td><td>'+esc(r.ex_date)+'</td><td>'+esc(r.type)+'</td><td>'+fmt(r.factor,3)+'</td></tr>').join('') + '</tbody></table>';
+        (ch.records||[]).slice(0, 60).map(r => '<tr><td><b>'+esc(r.symbol)+'</b></td><td>'+esc(ddmmyy(r.ex_date))+'</td><td>'+esc(r.type)+'</td><td>'+fmt(r.factor,3)+'</td></tr>').join('') + '</tbody></table>';
     } catch (_) {}
   }
 })();

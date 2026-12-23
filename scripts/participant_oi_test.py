@@ -48,6 +48,17 @@ def main() -> int:
     if not op.exists():
         raise SystemExit(f"{op} not found - run fetch_participant_oi.py first")
     df = pd.read_parquet(op)
+    # Normalize raw NSE column names (from 2019-2026 Colab backfill) alongside legacy schema
+    ren = {
+        "Client Type": "participant",
+        "Future Index Long": "fut_idx_long",
+        "Future Index Short": "fut_idx_short",
+        "Future Stock Long": "fut_stk_long",
+        "Future Stock Short": "fut_stk_short",
+    }
+    df = df.rename(columns={k: v for k, v in ren.items() if k in df.columns and v not in df.columns})
+    if "participant" in df.columns:
+        df["participant"] = df["participant"].astype(str).str.strip().str.lower()
 
     hp = Path(args.history)
     if not hp.exists():
@@ -125,4 +136,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _rc = main()
+    import os as _os
+    sys.stdout.flush(); sys.stderr.flush()
+    _os._exit(_rc)

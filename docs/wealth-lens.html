@@ -169,6 +169,7 @@ input[type=range]{accent-color:var(--accent)}
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const fmt = (v, d=2) => (v == null || !isFinite(v)) ? '—' : Number(v).toFixed(d);
   const sgn = (v, d=2) => (v == null || !isFinite(v)) ? '—' : ((v > 0 ? '+' : '') + Number(v).toFixed(d));
+  const ddmmyy = s => { const m = String(s==null?'':s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (m[3]+'/'+m[2]+'/'+m[1].slice(2)) : String(s==null?'':s); };
   const cls = v => (v == null || !isFinite(v)) ? '' : (v > 0 ? 'up' : (v < 0 ? 'down' : ''));
 
   const cache = {};
@@ -409,7 +410,7 @@ input[type=range]{accent-color:var(--accent)}
         (d.components || []).map(c =>
           '<tr><td><b>'+esc(c.label)+'</b></td><td>'+c.weight_pct+'%</td><td>'+fmt(c.raw,2)+esc(c.unit)+'</td>' +
           '<td><div class="barbg"><div class="barfg" style="width:'+(c.pct_rank||0)+'%;background:'+((c.pct_rank||0)>=65?'#ea6b62':((c.pct_rank||0)<=35?'#4fc98a':'#f5b942'))+'"></div></div> <span style="font:500 10.5px var(--mono)">'+fmt(c.pct_rank,0)+'</span></td>' +
-          '<td style="text-align:left;white-space:normal;color:var(--dim)">'+esc(c.meaning)+'</td><td>'+esc(c.updated)+'</td></tr>'
+          '<td style="text-align:left;white-space:normal;color:var(--dim)">'+esc(c.meaning)+'</td><td>'+esc(ddmmyy(c.updated))+'</td></tr>'
         ).join('') + '</tbody></table>';
 
       document.getElementById('fciNote').textContent = d.caveat || '';
@@ -531,7 +532,7 @@ input[type=range]{accent-color:var(--accent)}
       document.getElementById('storyBox').innerHTML = hdr + cards.slice(0, 14).map(c =>
         '<div class="story"><b>'+esc(c.title || 'Story')+' <span class="pill acc" style="margin-left:6px">'+esc(c.type || c.kind || '')+'</span></b>' +
         '<p>'+esc(c.reality_check || c.trigger || '')+'</p>' +
-        '<div style="margin-top:4px;font:400 10.5px var(--mono);color:var(--dimmer)">'+esc(c.source || '')+' · '+esc(c.date || '')+'</div>' +
+        '<div style="margin-top:4px;font:400 10.5px var(--mono);color:var(--dimmer)">'+esc(c.source || '')+' · '+esc(ddmmyy(c.date || ''))+'</div>' +
         (c.symbols && c.symbols.length ? '<div style="margin-top:4px;font:500 10.5px var(--mono);color:var(--accent)">'+esc(c.symbols.slice(0,8).join(' · '))+'</div>' : '') +
         '</div>'
       ).join('');

@@ -48,7 +48,17 @@ def main() -> int:
     base = args.url.rstrip("/")
     failures = []
 
-    code, html = get(base + "/")
+    import time
+    expected = args.commit.strip()[:7] if args.commit else ""
+    code, html = 0, ""
+    for attempt in range(6):
+        code, html = get(f"{base}/?t={int(time.time())}")
+        m0 = re.search(r"<!-- build: ([0-9a-f]{7})", html)
+        live0 = m0.group(1) if m0 else None
+        if code == 200 and "<html" in html.lower() and (not expected or live0 == expected):
+            break
+        if attempt < 5:
+            time.sleep(5)
     ok = code == 200 and "<html" in html.lower()
     print(f"  {'ok  ' if ok else 'FAIL'}  /                      http {code}")
     if not ok:

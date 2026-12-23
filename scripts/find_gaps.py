@@ -104,7 +104,7 @@ def score(q: set[str], k: set[str]) -> float:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Audit the knowledge bank for gaps.")
-    ap.add_argument("--index", default="docs/qa_index.json")
+    ap.add_argument("--index", default="docs/qa_index.json.gz")
     ap.add_argument("--out", default="docs/coverage_report.json")
     ap.add_argument("--near", type=float, default=0.85, help="Score above which two questions collide")
     args = ap.parse_args()
@@ -113,7 +113,8 @@ def main() -> int:
     if not p.exists():
         print(f"{p} not found - nothing to audit")
         return 0
-    idx = json.loads(p.read_text())
+    import gzip as _gz
+    idx = json.loads(_gz.decompress(p.read_bytes()).decode("utf-8")) if p.suffix == ".gz" else json.loads(p.read_text())
     if not isinstance(idx, list) or not idx:
         print("index empty")
         return 0

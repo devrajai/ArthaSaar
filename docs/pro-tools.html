@@ -215,6 +215,7 @@ details.hs summary{cursor:pointer;display:flex;align-items:center;gap:8px;flex-w
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const fmt = (v, d=2) => (v == null || !isFinite(v)) ? '—' : Number(v).toFixed(d);
   const sgn = (v, d=2) => (v == null || !isFinite(v)) ? '—' : ((v > 0 ? '+' : '') + Number(v).toFixed(d));
+  const ddmmyy = s => { const m = String(s==null?'':s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (m[3]+'/'+m[2]+'/'+m[1].slice(2)) : String(s==null?'':s); };
   const cls = v => (v == null || !isFinite(v)) ? '' : (v > 0 ? 'up' : (v < 0 ? 'down' : ''));
   const inr = v => (v == null || !isFinite(v)) ? '—' : ('₹' + Math.round(v).toLocaleString('en-IN'));
 
@@ -293,7 +294,7 @@ details.hs summary{cursor:pointer;display:flex;align-items:center;gap:8px;flex-w
     }
     document.getElementById('txTable').innerHTML = '<table><thead><tr><th>Symbol</th><th>Buy Date</th><th>Type</th><th>Status</th><th>Buy→Cur</th><th>Qty</th><th>Gain/Loss</th><th></th></tr></thead><tbody>' +
       rows.map(({l, i, days, isLT, gl}) =>
-        '<tr><td><b>'+esc(l.sym)+'</b></td><td>'+esc(l.buyDt)+'</td>' +
+        '<tr><td><b>'+esc(l.sym)+'</b></td><td>'+esc(ddmmyy(l.buyDt))+'</td>' +
         '<td><span class="pill '+(isLT?'acc':'warn')+'">'+(isLT?'LTCG':'STCG')+' ('+days+'d)</span></td>' +
         '<td>'+esc(l.status)+'</td><td>'+fmt(l.buyPx,1)+'→'+fmt(l.curPx,1)+'</td><td>'+l.qty+'</td>' +
         '<td class="'+cls(gl)+'"><b>'+inr(gl)+'</b></td>' +

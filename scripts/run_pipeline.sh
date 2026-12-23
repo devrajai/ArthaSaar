@@ -178,6 +178,9 @@ run python scripts/build_real_macro.py || true
 run python scripts/build_nifty_pe_band.py || true
 run python scripts/fetch_amfi_flows.py || true
 run python scripts/build_corp_action_study.py || true
+run python scripts/refresh_pack2_daily.py || true
+run python scripts/build_piotroski_full.py || true
+run python scripts/build_news_source_rank.py || true
 run python scripts/build_seo_pages.py || true
 
 # (The Drive candle archive now runs as step 5a, before anything reads it.)

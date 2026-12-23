@@ -36,7 +36,7 @@ def read_shard(p):
 def main() -> int:
     ap = argparse.ArgumentParser(description="Add any bank shard that the index does not know about.")
     ap.add_argument("--bank", default="docs/vidhi_bank")
-    ap.add_argument("--index", default="docs/qa_index.json")
+    ap.add_argument("--index", default="docs/qa_index.json.gz")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -49,7 +49,7 @@ def main() -> int:
         print(f"{idx} nahi mila")
         return 1
 
-    data = json.loads(idx.read_text(encoding="utf-8"))
+    data = json.loads(gzip.decompress(idx.read_bytes()).decode("utf-8")) if idx.suffix == ".gz" else json.loads(idx.read_text(encoding="utf-8"))
     rows = data if isinstance(data, list) else (data.get("rows") or data.get("index") or [])
 
     # what the index already knows
@@ -101,7 +101,12 @@ def main() -> int:
     else:
         data[("rows" if "rows" in data else "index")] = rows
         out = data
-    idx.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    raw_out = json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    if idx.suffix == ".gz":
+        with gzip.GzipFile(filename="", mode="wb", fileobj=open(idx, "wb"), mtime=0, compresslevel=9) as _fh:
+            _fh.write(raw_out)
+    else:
+        idx.write_bytes(raw_out)
     print(f"\nindex: {len(rows):,} entries (+{added})")
     return 0
 

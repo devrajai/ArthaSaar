@@ -216,6 +216,9 @@ step "11b. Market Structure, Trap & Compression Engine"
 run python scripts/build_structure_engine.py || true
 run python scripts/build_intraday_trap.py || true
 
+step "11c. Candlestick pattern study"
+run python scripts/candle_study.py || true
+
 step "12. Freshness check (watchdog)"
 run python scripts/check_freshness.py --max-age 4 || true
 

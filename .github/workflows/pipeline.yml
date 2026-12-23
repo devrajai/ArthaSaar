@@ -1112,6 +1112,12 @@ jobs:
           python scripts/run_step.py --name volume_profile -- python scripts/build_volume_profile.py
           python scripts/run_step.py --name gann_fib -- python scripts/build_levels.py
 
+      # CANDLESTICK STUDY. Measures every setup taught in the Learn field guide against a
+      # trend-matched baseline on the 5-year top-150 archive. Stdlib only.
+      - name: "9x7. Candlestick pattern study"
+        continue-on-error: true
+        run: python scripts/run_step.py --name candle_study -- python scripts/candle_study.py || true
+
       # STEPS THAT RUN AND STILL LEAVE A NOVEMBER FILE. These are already in the pipeline with a shell
       # fallback, which reports success whether the step worked or not. Wrapping them in run_step
       # records the truth without stopping the run.

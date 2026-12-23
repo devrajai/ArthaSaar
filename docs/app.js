@@ -1,4 +1,4 @@
-const FILES = ["_guard_report.json", "affordable.json", "attention.json", "audit.json", "backtest.json", "behaviour.json", "breadth.json", "breakers.json", "brief.json", "calendar.json", "cases.json", "charges.json", "charts.json", "checklist.json", "circuits.json", "claim_ledger.json", "claim_vs_base.json", "claims.json", "commodities.json", "config.json", "corp_actions.json", "corrections.json", "correlation.json", "crypto.json", "crypto_history.json", "data.json", "data_asof.json", "data_errors.json", "data_gaps.json", "data_health.json", "deals.json", "deals_followup.json", "delivery.json", "earlymove.json", "etf.json", "etf_premium.json", "events.json", "feed_history.json", "fii_dii.json", "fo_ban.json", "forecast.json", "fundamentals.json", "gann_fib.json", "gaps.json", "global.json", "global_market.json", "gti.json", "health.json", "history.json", "home_facts.json", "index_history.json", "indices.json", "insider.json", "ipo.json", "ipo_doc.json", "leadlag.json", "learn.json", "levels.json", "listings.json", "macro.json", "manifest.json", "market_stats.json", "market_status.json", "metals.json", "mf.json", "money_radar.json", "muhurat.json", "news_feed.json", "oi_by_expiry.json", "oi_history.json", "oi_stats.json", "oi_strikes.json", "oi_walls.json", "option_chain.json", "patterns.json", "patterns_reference.json", "pcr_signal.json", "premium_base_rates.json", "premium_movers.json", "presentations.json", "ranges.json", "rank_momentum.json", "rebalance.json", "recap.json", "report_cards.json", "rollover.json", "rs.json", "scenarios.json", "scoreboard.json", "scorecard.json", "screener.json", "search.json", "seasonality.json", "sebi.json", "sector_fund.json", "sector_rotation.json", "sector_trend.json", "sectors.json", "series.json", "setup_history.json", "shareholding.json", "snapshot.json", "stocks.json", "story.json", "strategies.json", "telegram.json", "telegram_accuracy.json", "telegram_pcr.json", "telegram_vs_chain.json", "timemachine.json", "timesfm_score.json", "universe.json", "unusual.json", "version.json", "video_vs_chain.json", "vix.json", "volume_profile.json", "vrp.json", "watchlists.json", "weekday.json", "whatif.json",
+const FILES = ["_guard_report.json", "affordable.json", "attention.json", "audit.json", "backtest.json", "behaviour.json", "breadth.json", "breakers.json", "brief.json", "calendar.json", "candle_study.json", "cases.json", "charges.json", "charts.json", "checklist.json", "circuits.json", "claim_ledger.json", "claim_vs_base.json", "claims.json", "commodities.json", "config.json", "corp_actions.json", "corrections.json", "correlation.json", "crypto.json", "crypto_history.json", "data.json", "data_asof.json", "data_errors.json", "data_gaps.json", "data_health.json", "deals.json", "deals_followup.json", "delivery.json", "earlymove.json", "etf.json", "etf_premium.json", "events.json", "feed_history.json", "fii_dii.json", "fo_ban.json", "forecast.json", "fundamentals.json", "gann_fib.json", "gaps.json", "global.json", "global_market.json", "gti.json", "health.json", "history.json", "home_facts.json", "index_history.json", "indices.json", "insider.json", "ipo.json", "ipo_doc.json", "leadlag.json", "learn.json", "levels.json", "listings.json", "macro.json", "manifest.json", "market_stats.json", "market_status.json", "metals.json", "mf.json", "money_radar.json", "muhurat.json", "news_feed.json", "oi_by_expiry.json", "oi_history.json", "oi_stats.json", "oi_strikes.json", "oi_walls.json", "option_chain.json", "patterns.json", "patterns_reference.json", "pcr_signal.json", "premium_base_rates.json", "premium_movers.json", "presentations.json", "ranges.json", "rank_momentum.json", "rebalance.json", "recap.json", "report_cards.json", "rollover.json", "rs.json", "scenarios.json", "scoreboard.json", "scorecard.json", "screener.json", "search.json", "seasonality.json", "sebi.json", "sector_fund.json", "sector_rotation.json", "sector_trend.json", "sectors.json", "series.json", "setup_history.json", "shareholding.json", "snapshot.json", "stocks.json", "story.json", "strategies.json", "telegram.json", "telegram_accuracy.json", "telegram_pcr.json", "telegram_vs_chain.json", "timemachine.json", "timesfm_score.json", "universe.json", "unusual.json", "version.json", "video_vs_chain.json", "vix.json", "volume_profile.json", "vrp.json", "watchlists.json", "weekday.json", "whatif.json",
   "money_flow.json", "index_periods.json", "sebi_fno.json", "mf_data.json", "economy.json", "devai_extra.json",
   "quiz_and_curriculum_DRAFT.json",];
 const $ = s => document.querySelector(s);
@@ -1209,23 +1209,47 @@ function _candleSVGForSeq(seq, label){
   });
   return svgFrame(260, 130, inner, label);
 }
+// Every candlestick in the Field guide is a short sequence of open/close/high/low points.
+// Values are arbitrary price units: the renderer scales each sequence into the frame, so the
+// only thing that matters is the proportion of body to wick and the relative closes.
 const _CANDLE_SEQ = {
+  // one bar (context bars where the pattern only means something after a trend)
   'Doji': [{o:50,c:50,h:74,l:26}],
-  'Hammer': [{o:66,c:60,h:68,l:58},{o:58,c:57.6,h:59,l:36},{o:58,c:67,h:69,l:56}],
-  'Shooting Star': [{o:38,c:44,h:46,l:36},{o:44,c:43.6,h:68,l:42},{o:44,c:35,h:46,l:33}],
+  'Dragonfly Doji': [{o:60,c:48,h:62,l:46},{o:40,c:40,h:43,l:14},{o:42,c:56,h:58,l:40}],
+  'Gravestone Doji': [{o:42,c:56,h:58,l:40},{o:66,c:66,h:92,l:63},{o:64,c:48,h:66,l:46}],
+  'Hammer': [{o:66,c:60,h:68,l:58},{o:58,c:54,h:59,l:36},{o:54,c:67,h:69,l:52}],
+  'Hanging Man': [{o:36,c:50,h:52,l:34},{o:58,c:54,h:60,l:36},{o:52,c:43,h:54,l:41}],
+  'Inverted Hammer': [{o:62,c:50,h:64,l:48},{o:38,c:42,h:62,l:37},{o:40,c:52,h:54,l:38}],
+  'Shooting Star': [{o:38,c:44,h:46,l:36},{o:50,c:46,h:70,l:45},{o:46,c:36,h:48,l:34}],
+  'Bullish Spinning Top': [{o:62,c:50,h:64,l:48},{o:46,c:53,h:66,l:34}],
+  'Bearish Spinning Top': [{o:40,c:52,h:54,l:38},{o:60,c:53,h:72,l:40}],
+  'Bullish Marubozu': [{o:32,c:78,h:79,l:31}],
+  'Bearish Marubozu': [{o:78,c:32,h:79,l:31}],
+  // two bars
   'Bullish Engulfing': [{o:66,c:52,h:68,l:50},{o:50,c:70,h:72,l:48}],
   'Bearish Engulfing': [{o:52,c:66,h:68,l:50},{o:68,c:48,h:70,l:46}],
+  'Bullish Harami': [{o:66,c:50,h:68,l:48},{o:55,c:61,h:63,l:53}],
+  'Bearish Harami': [{o:48,c:66,h:68,l:46},{o:62,c:56,h:64,l:54}],
+  'Piercing Line': [{o:66,c:50,h:68,l:48},{o:46,c:61,h:63,l:44}],
+  'Dark Cloud Cover': [{o:48,c:66,h:68,l:46},{o:70,c:55,h:72,l:53}],
+  'Tweezer Bottom': [{o:62,c:44,h:64,l:30},{o:42,c:56,h:58,l:30.05}],
+  'Tweezer Top': [{o:42,c:60,h:74,l:40},{o:62,c:46,h:73.8,l:44}],
+  // three bars
   'Morning Star': [{o:72,c:54,h:74,l:52},{o:49,c:50,h:53,l:44},{o:53,c:74,h:76,l:51}],
-  'Evening Star': [{o:52,c:70,h:72,l:50},{o:71,c:70,h:76,l:68},{o:69,c:49,h:71,l:47}],
-  'Marubozu': [{o:32,c:78,h:79,l:31}]
+  'Evening Star': [{o:52,c:70,h:72,l:50},{o:72,c:71,h:78,l:69},{o:69,c:49,h:71,l:47}],
+  'Bullish Abandoned Baby': [{o:72,c:56,h:74,l:54},{o:50,c:50,h:52,l:48},{o:55,c:73,h:75,l:53}],
+  'Bearish Abandoned Baby': [{o:48,c:66,h:68,l:46},{o:72,c:72,h:74,l:70},{o:67,c:49,h:69,l:47}],
+  'Three White Soldiers': [{o:30,c:42,h:43,l:29},{o:38,c:54,h:55,l:37},{o:50,c:68,h:69,l:49}],
+  'Three Black Crows': [{o:70,c:58,h:71,l:57},{o:62,c:46,h:63,l:45},{o:50,c:32,h:51,l:31}],
+  'Three Inside Up': [{o:68,c:50,h:70,l:48},{o:54,c:61,h:63,l:52},{o:61,c:73,h:75,l:60}],
+  'Three Inside Down': [{o:48,c:66,h:68,l:46},{o:62,c:55,h:64,l:53},{o:56,c:44,h:58,l:42}],
+  'Three Outside Up': [{o:64,c:52,h:66,l:50},{o:50,c:68,h:70,l:48},{o:67,c:78,h:80,l:65}],
+  'Three Outside Down': [{o:52,c:64,h:66,l:50},{o:66,c:48,h:68,l:46},{o:49,c:38,h:51,l:36}],
+  // four bars
+  'Bullish Three-Line Strike': [{o:74,c:66,h:76,l:65},{o:68,c:58,h:70,l:57},{o:60,c:50,h:62,l:49},{o:47,c:78,h:80,l:45}],
+  'Bearish Three-Line Strike': [{o:26,c:36,h:37,l:25},{o:34,c:46,h:47,l:33},{o:44,c:56,h:57,l:43},{o:59,c:24,h:61,l:22}]
 };
 function candleSVG(name){
-  if (name === 'Morning / Evening Star'){
-    return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
-      + '<div>' + _candleSVGForSeq(_CANDLE_SEQ['Morning Star'], 'Morning Star candlestick') + '</div>'
-      + '<div>' + _candleSVGForSeq(_CANDLE_SEQ['Evening Star'], 'Evening Star candlestick') + '</div>'
-      + '</div>';
-  }
   return _candleSVGForSeq(_CANDLE_SEQ[name] || _CANDLE_SEQ['Doji'], name + ' candlestick');
 }
 const _PATTERN_DRAW = {
@@ -1342,15 +1366,175 @@ function biasPill(bias){
     + 'padding:4px 8px;border-radius:999px;border:1px solid ' + col + '55;background:' + bg
     + ';color:' + col + ';white-space:nowrap">' + esc(bias || '\u2014') + '</span>';
 }
-const CANDLE_NOTES = {
-  'Doji': 'Open and close are almost equal. Buyers and sellers are in balance; wait for the next candle to show direction.',
-  'Hammer': 'Small body near the top with a long lower wick after a decline. Sellers pushed price down, but buyers reclaimed most of it. Confirmation is a higher close.',
-  'Shooting Star': 'Small body near the bottom with a long upper wick after an advance. Buyers tried to push higher and failed. Confirmation is a lower close.',
-  'Bullish Engulfing': 'A green body fully covers the previous red body. Buyers overwhelmed sellers; the signal is stronger when volume expands.',
-  'Bearish Engulfing': 'A red body fully covers the previous green body. Sellers overwhelmed buyers; watch for follow-through selling.',
-  'Morning / Evening Star': 'Three-bar reversal: a strong candle, a small indecisive bar, then a strong candle in the opposite direction. Morning is bullish; evening is bearish.',
-  'Marubozu': 'A full body with little or no wick. One side controlled the whole session, which shows conviction but not the direction of the next move.'
+// ---- candlestick study renderers -------------------------------------------------------------
+// The numbers come from docs/candle_study.json (written by scripts/candle_study.py). Nothing here
+// recomputes a statistic; the page only formats what the script measured so the JSON, the table
+// and the summary sentence cannot drift apart.
+function _studyDate(iso){
+  return dshort(iso);
+}
+function _studyPct(v, signed){
+  if (v == null || !isFinite(Number(v))) return '\u2014';
+  const n = Number(v);
+  return (signed && n > 0 ? '+' : '') + n.toFixed(2) + '%';
+}
+function _studyPts(v){
+  if (v == null || !isFinite(Number(v))) return '\u2014';
+  const n = Number(v);
+  return (n > 0 ? '+' : '') + n.toFixed(2);
+}
+function _studyInt(v){
+  if (v == null || !isFinite(Number(v))) return '\u2014';
+  return Math.round(Number(v)).toLocaleString('en-IN');
+}
+const _STUDY_VERDICT_COLOR = {
+  'passes in sample': '#3ddc84',
+  'inside noise': '#f59e0b',
+  'fails after cost': '#f59e0b',
+  'no edge vs baseline': '#94a3b8',
+  'too few': '#94a3b8'
 };
+function _studyVerdict(v){
+  const col = _STUDY_VERDICT_COLOR[v] || '#94a3b8';
+  return '<span style="color:' + col + ';white-space:nowrap">' + esc(v || '\u2014') + '</span>';
+}
+function candleStudyCard(st){
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'margin:14px 0 6px;padding:14px;border-radius:12px;background:rgba(61,220,132,.04);'
+    + 'border:1px solid rgba(61,220,132,.18);font-size:12.5px;line-height:1.8;color:var(--dim)';
+  if (!st || !st.rows || !st.rows.length){
+    wrap.innerHTML = '<div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:4px">'
+      + 'Candlestick setups measured</div><div>candle_study.json has not been generated yet, so the '
+      + 'measured results for these setups are not shown. The schematics and rules below still apply.</div>';
+    return wrap;
+  }
+  const s = st.summary || {};
+  const cv = s.core_verdicts || {};
+  const cf = s.confirmation || {};
+  const coreRows = st.rows.filter(r => r.context !== 'downtrend');
+  const coreTested = coreRows.filter(r => r.n >= (st.min_n || 30));
+  const coreTooFew = coreRows.filter(r => r.n < (st.min_n || 30)).map(r => r.pattern);
+  const passed = s.pass_in_sample || [];
+  const posNet = s.positive_net || [];
+  const bestCore = (s.best_core || []).slice(0, 3);
+  const bestCtx = (s.best_context || []).slice(0, 2);
+  const bullet = (head, body) => '<div style="margin-top:8px"><b style="color:var(--ink)">' + head + '</b> ' + body + '</div>';
+  let html = '<div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:2px">'
+    + 'What the data says: ' + esc(String((s.core_patterns || 0) + (s.context_variants || 0))) + ' candlestick setups, measured</div>'
+    + '<div style="font-size:11px;color:#94a3b8;letter-spacing:.02em">'
+    + esc(st.universe || 0) + ' liquid NSE stocks · ' + esc(_studyDate(st.first_date)) + ' to ' + esc(_studyDate(st.last_date))
+    + ' · ' + Number(st.bars_scanned || 0).toLocaleString('en-IN') + ' daily bars · entry at the next open, exit '
+    + esc(st.horizon_days || 5) + ' sessions later · round-trip cost ' + esc(st.cost_pct) + '%</div>';
+  html += bullet('Base rate.',
+    'Of the ' + esc(coreRows.length) + ' core setups, ' + esc(coreTested.length) + ' occurred at least '
+    + esc(st.min_n || 30) + ' times and could be tested. '
+    + (passed.length
+        ? 'Only <b style="color:#3ddc84">' + passed.map(esc).join(', ') + '</b> cleared every bar: a positive average after cost, a positive edge over a random entry in the same trend context, and a t-statistic of at least 2. '
+        : 'None cleared every bar. ')
+    + esc(cv['no edge vs baseline'] || 0) + ' had no edge over a same-context baseline, '
+    + esc(cv['fails after cost'] || 0) + ' failed only after cost, and '
+    + esc(cv['inside noise'] || 0) + ' beat the baseline by an amount inside the noise. '
+    + (posNet.length
+        ? 'Positive after cost and above baseline: ' + posNet.map(esc).join(', ') + '. '
+        : '')
+    + (coreTooFew.length ? 'Not enough occurrences to test: ' + coreTooFew.map(esc).join(', ') + '.' : ''));
+  html += bullet('Best of the core setups.',
+    bestCore.map(r => '<b style="color:var(--ink)">' + esc(r.pattern) + '</b> (' + _studyPts(r.edge_pts) + ' pts edge, '
+      + _studyPct(r.net_pct, true) + ' after cost, n=' + _studyInt(r.n) + ', ' + esc(r.verdict) + ')').join('; ') + '. '
+    + 'A setup can make money on average and still not beat the baseline — that is the market drift, not the candle.');
+  if (bestCtx.length){
+    html += bullet('Bearish setups in a downtrend.',
+      'Tested as continuation inside an existing decline, the best relative edges were '
+      + bestCtx.map(r => '<b style="color:var(--ink)">' + esc(r.pattern) + '</b> (' + _studyPct(r.edge_pts)
+        + ' pts, t ' + num(r.t) + ', average short return ' + _studyPct(r.mean_pct, true) + ' before cost)').join(' and ')
+      + '. None covered the ' + esc(st.cost_pct) + '% round-trip cost on its own: a bearish candle can lose less than a random short and still lose money.');
+  }
+  if (cf.measured){
+    html += bullet('Confirmation.',
+      'Waiting for a close beyond the setup\'s extreme is not free: ' + esc(cf.min_rate_pct) + '%–' + esc(cf.max_rate_pct)
+      + '% of setups confirm (median ' + esc(cf.median_rate_pct) + '%). It improved the edge on ' + esc(cf.improved) + ' of '
+      + esc(cf.measured) + ' directional setups. With at least ' + esc(st.min_n || 30) + ' confirmed trades, '
+      + esc(cf.positive_after_cost) + ' of ' + esc(cf.with_min_n) + ' had a positive average after cost and '
+      + esc(cf.positive_edge_after_cost) + ' also beat the baseline; '
+      + ((cf.pass_strict || []).length
+          ? 'only <b style="color:var(--ink)">' + (cf.pass_strict || []).map(esc).join('</b> and <b style="color:var(--ink)">') + '</b> cleared every bar.'
+          : 'none cleared every bar.'));
+  }
+  html += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(148,163,184,.18);font-size:11.5px;color:#94a3b8">'
+    + '<b style="color:var(--dim)">Read it honestly.</b> '
+    + ((st.caveats || []).slice(0, 2).map(esc).join(' ')) + ' '
+    + ((st.what_would_prove_it_wrong || []).slice(0, 2).map(esc).join(' ')) + '</div>';
+  wrap.innerHTML = html;
+  return wrap;
+}
+function candleDowntrendBox(st){
+  const box = document.createElement('div');
+  box.style.cssText = 'margin:12px 0 4px;padding:13px;border-radius:12px;background:rgba(255,107,107,.05);'
+    + 'border:1px solid rgba(255,107,107,.2);font-size:12px;line-height:1.8;color:var(--dim)';
+  let nums = '';
+  if (st && st.rows && st.rows.length){
+    const ct = st.rows.filter(r => r.context === 'downtrend');
+    const ok = ct.filter(r => r.n >= (st.min_n || 30));
+    const beat = ok.filter(r => r.edge_pts != null && r.edge_pts > 0);
+    const net = ok.filter(r => r.net_pct != null && r.net_pct > 0 && r.edge_pts > 0);
+    nums = '<br><br><b style="color:var(--ink)">Measured:</b> ' + esc(ok.length) + ' of ' + esc(ct.length)
+      + ' downtrend variants had enough occurrences to test. ' + esc(beat.length)
+      + ' beat a random short in the same downtrend (price fell more, or rose less, than the average day in that context); '
+      + esc(net.length) + ' also finished positive after the ' + esc(st.cost_pct) + '% round-trip cost. '
+      + 'The full rows are in the table below.';
+  }
+  box.innerHTML = '<div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px">'
+    + 'Bearish setups: reversal at a top vs continuation in a downtrend</div>'
+    + 'Most bearish candle patterns are <b style="color:var(--ink)">reversal</b> setups: they only count after an '
+    + 'advance (Hanging Man, Shooting Star, Bearish Engulfing, Dark Cloud Cover, Evening Star, Three Black Crows, '
+    + 'Bearish Abandoned Baby and the Bearish Three-Line Strike). Inside an existing downtrend the same shapes mean '
+    + 'something different — a bounce that failed — which is a <b style="color:var(--ink)">bearish continuation</b> '
+    + 'setup. The study tests those separately, counting a bearish shape only when the prior 10-session return is '
+    + 'negative and price is below its 20-session average before the pattern starts.<br><br>'
+    + '<b style="color:var(--ink)">Why the baseline matters:</b> in this sample the average 5-session return after a '
+    + 'decline was still slightly positive. A bearish candle that is followed by a 0.1% fall has not beaten a random '
+    + 'short in the same downtrend, and a setup that merely matches the baseline still loses to costs. That is why the '
+    + 'table compares each row with its own trend context, not with the market\'s average day.'
+    + nums;
+  return box;
+}
+function candleStudyTable(st){
+  const host = document.createElement('div');
+  if (!st || !st.rows || !st.rows.length) return host;
+  const hd = document.createElement('div');
+  hd.style.cssText = 'font-size:13px;font-weight:700;margin:20px 0 6px';
+  hd.textContent = 'Candlestick patterns measured: every row, including what failed';
+  host.append(hd);
+  const sub = document.createElement('div');
+  sub.style.cssText = 'font-size:12px;line-height:1.75;color:var(--dim);margin-bottom:8px';
+  sub.textContent = 'Avg is the 5-session move in the setup\'s own direction (bullish long, bearish short); '
+    + 'Baseline is a random entry in the same trend context and direction; Edge = Avg − Baseline in percentage points; '
+    + 'After cost = Avg − ' + (st.cost_pct != null ? st.cost_pct : 0.17) + '%. t is the edge divided by its standard error. '
+    + 'Confirms = share of setups whose next session closed beyond the pattern extreme, with the confirmed sample size. '
+    + 'Tap a column heading to sort.';
+  host.append(sub);
+  const recs = st.rows.map(r => ({
+    pattern: r.pattern, context: r.context_label, group: r.group,
+    n: r.n, mean_pct: r.mean_pct, baseline_pct: r.baseline_pct, edge_pts: r.edge_pts, net_pct: r.net_pct,
+    t: r.t, confirms_pct: r.confirms_pct, confirms_n: r.confirms_n, conf_edge_pts: r.conf_edge_pts,
+    verdict: r.verdict
+  }));
+  const signCol = v => v == null ? '#94a3b8' : (Number(v) > 0 ? '#3ddc84' : (Number(v) < 0 ? '#ff6b6b' : '#94a3b8'));
+  host.append(makeTable(recs, [
+    {k:'pattern', label:'Pattern', cls:'wrap', html:v => '<b>' + esc(v) + '</b>'},
+    {k:'context', label:'Trend context', cls:'wrap'},
+    {k:'n', label:'Times', r:true, html:v => _studyInt(v)},
+    {k:'mean_pct', label:'Avg', r:true, html:v => '<span style="color:' + signCol(v) + '">' + _studyPct(v, true) + '</span>'},
+    {k:'baseline_pct', label:'Baseline', r:true, html:v => _studyPct(v, true)},
+    {k:'edge_pts', label:'Edge (pts)', r:true, html:v => '<span style="color:' + signCol(v) + '">' + _studyPts(v) + '</span>'},
+    {k:'net_pct', label:'After cost', r:true, html:v => '<span style="color:' + signCol(v) + '">' + _studyPct(v, true) + '</span>'},
+    {k:'t', label:'t', r:true, html:v => v == null ? '\u2014' : Number(v).toFixed(2)},
+    {k:'confirms_pct', label:'Confirms', r:true, html:(v, r) => v == null ? '\u2014' : Number(v).toFixed(1) + '% · n=' + _studyInt(r.confirms_n)},
+    {k:'conf_edge_pts', label:'Confirmed edge', r:true, html:v => '<span style="color:' + signCol(v) + '">' + _studyPts(v) + '</span>'},
+    {k:'verdict', label:'Verdict', html:v => _studyVerdict(v)}
+  ], {limit:60, placeholder:'Search pattern, context or verdict…'}));
+  return host;
+}
 const CANDLE_ANATOMY_SVG = (() => {
   // Two annotated candles: bullish (green) and bearish (red), with open/high/low/close labels.
   const one = (x, o, c, h, l, col, tag) => {
@@ -1390,7 +1574,7 @@ async function renderLearn(main){
   // their verdicts; Progress is what this browser has read. Nothing was deleted - the same content,
   // behind a choice instead of in a queue.
   // ---------------------------------------------------------------------------------------------
-  const [l, mft, d100, pod, mt, wt, audit, pat] = await Promise.all([
+  const [l, mft, d100, pod, mt, wt, audit, pat, study] = await Promise.all([
     J('learn.json').catch(() => ({})),
     J('learn_mft.json').catch(() => null),
     J('learn_100days.json').catch(() => null),
@@ -1399,6 +1583,7 @@ async function renderLearn(main){
     J('learn_walkthetalk.json').catch(() => null),
     J('audit_ledger.json').catch(() => null),
     J('patterns_reference.json').catch(() => null),
+    J('candle_study.json').catch(() => null),
   ]);
 
   // ---- collect ----
@@ -1485,7 +1670,8 @@ async function renderLearn(main){
     intro.innerHTML = '<b style="color:var(--ink)">A pattern is a probability, not a promise.</b> '
       + 'The same shape fails regularly. Use a formation to frame a trade - entry, invalidation and '
       + 'target - and never as the whole reason for one. Every diagram below is a schematic drawn '
-      + 'for teaching; the live measurements are on the Patterns page.';
+      + 'for teaching. The candlestick cards are grouped by one, two, three or four bars and each one '
+      + 'carries its own measured base rate, including the bearish setups that continue a downtrend.';
     w.append(intro);
 
     // anatomy card
@@ -1502,6 +1688,9 @@ async function renderLearn(main){
       + 'Long wicks show rejection: price moved there and was pushed back before the close.</div>';
     w.append(ana);
 
+    w.append(candleStudyCard(study));
+    w.append(candleDowntrendBox(study));
+
     if (pat && pat.groups && pat.groups.length){
       pat.groups.forEach(gr => {
         const isCandle = /candle/i.test(gr.title || '');
@@ -1514,11 +1703,15 @@ async function renderLearn(main){
         grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px';
         (gr.rows || []).forEach(row => {
           const name = row[0] || '', shape = row[1] || '', bias = row[2] || '';
-          const how = isCandle ? (CANDLE_NOTES[name] || row[3] || '') : (row[3] || '');
+          const how = row[3] || '';
           const pc = document.createElement('div');
           pc.style.cssText = 'padding:11px;border-radius:12px;background:rgba(14,165,233,.04);'
             + 'border:1px solid rgba(14,165,233,.16)';
-          const det = (pat.detection || []).filter(x => x.pattern && name.toLowerCase().includes(String(x.pattern).toLowerCase()));
+          // Candle cards use exact rule names: "Hammer" must not leak onto "Inverted Hammer".
+          // Chart cards keep the older substring match so a generic rule such as "Triangle"
+          // still covers every triangle formation.
+          const det = (pat.detection || []).filter(x => x.pattern && (x.pattern === name
+            || (!isCandle && name.toLowerCase().includes(String(x.pattern).toLowerCase()))));
           pc.innerHTML = '<div style="margin-bottom:8px">' + patternVisualSVG(name, isCandle ? 'candle' : 'chart') + '</div>'
             + '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px">'
             + '<b style="font-size:13.5px">' + esc(name) + '</b>' + biasPill(bias) + '</div>'
@@ -1537,6 +1730,8 @@ async function renderLearn(main){
       miss.textContent = 'patterns_reference.json is not available, so the pattern cards cannot be drawn.';
       w.append(miss);
     }
+
+    w.append(candleStudyTable(study));
 
     // Double top / bottom notes kept in professional English
     const focus = document.createElement('div');
@@ -1567,7 +1762,7 @@ async function renderLearn(main){
       w.append(makeTable((pat.detection || []).map(x => ({pattern: x.pattern, hint: x.hint})), [
         {k:'pattern', label:'Pattern'},
         {k:'hint', label:'Numeric definition', cls:'wrap'}
-      ], {noSearch:true, limit:20}));
+      ], {limit:40, placeholder:'Search pattern or rule…'}));
     }
 
     const disc = ((pat && pat.discipline) || []).filter(x => !/\.parquet|build_features|Candles:|Features for/i.test(x));
@@ -4683,11 +4878,14 @@ async function renderGames(main){
   ((pat && pat.groups) || []).forEach(gr => {
     const isCandle = /candle/i.test(gr.title || '');
     (gr.rows || []).forEach(r => {
-      patIndex[r[0]] = {shape: r[1] || '', bias: r[2] || '', how: isCandle ? (CANDLE_NOTES[r[0]] || '') : (r[3] || ''), kind: isCandle ? 'candle' : 'chart'};
+      patIndex[r[0]] = {shape: r[1] || '', bias: r[2] || '', how: r[3] || '', kind: isCandle ? 'candle' : 'chart'};
     });
   });
 
-  const LIVE_CANDLES = ['Doji', 'Hammer', 'Shooting Star', 'Bullish Engulfing', 'Bearish Engulfing', 'Morning / Evening Star', 'Marubozu'];
+  // The drill draws from every candlestick in the Field guide, so a card added to
+  // reference/patterns_ref.txt shows up here without a second list to maintain.
+  const LIVE_CANDLES = Object.keys(patIndex).filter(k => patIndex[k].kind === 'candle');
+  if (!LIVE_CANDLES.length) LIVE_CANDLES.push('Doji', 'Hammer', 'Shooting Star');
   const CHART_POOL = ['Head & Shoulders', 'Inverse Head & Shoulders', 'Double Top', 'Double Bottom',
     'Triple Top / Bottom', 'Rounding Top / Bottom', 'Rising / Falling Wedge', 'Bull / Bear Flag',
     'Pennant', 'Ascending Triangle', 'Descending Triangle', 'Symmetrical Triangle', 'Cup & Handle',

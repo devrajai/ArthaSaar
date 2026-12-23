@@ -152,6 +152,7 @@ run python scripts/build_seasonality.py || true
 run python scripts/build_scan.py || true
 run python scripts/build_intraday_levels.py || true
 run python scripts/build_multibag.py || true
+run python scripts/build_min.py || true
 run python scripts/gzip_docs.py || true
 run python scripts/build_fo_history.py || true
 run python scripts/build_delivery_scan.py || true

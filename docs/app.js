@@ -391,13 +391,13 @@ const SECTIONS = [
   // HOME sits on its own, above the groups. It is the page you return to, not one option
   // among the day's options, so it is not a fold-out card with a count next to it.
   ['Home', 'overview', 'Home'],
-  ['Channel claims', 'chclaims', 'Today'],
+  ['Channel claims', 'chclaims', 'Research'],
   ['Market', 'market', 'Today'],
   ['Screener', 'stocks', 'Today'],
   ['F&O', 'fno', 'Today'],
   ['IPOs', 'ipo', 'Today'],
-  ['Repo rate', 'repo', 'Today'],
-  ['F&O losses', 'fnoloss', 'Today'],
+  ['Repo rate', 'repo', 'Help'],
+  ['F&O losses', 'fnoloss', 'Research'],
 
   // THE MARKET - what it is made of
   ['Indices', 'indices', 'Stocks'],
@@ -2156,6 +2156,21 @@ async function renderSectors(main){
       return;
     }
     const withPage = cons.filter(c => hasPage(c.symbol)).length;
+    // BACK BUTTON. Sector list se ek sector kholne par wapas jaane ka koi raasta nahi tha -
+    // browser ka Back poore page se bahar le jata hai, kyunki SPA hash route hai aur sector
+    // switch route nahi badalta. Isliye ek apna back chip.
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'sec-back';
+    back.textContent = '\u2190 All sectors';
+    back.addEventListener('click', () => {
+      const first = s.sectors && s.sectors.length
+        ? s.sectors.slice().sort((a, b) => (b.count || 0) - (a.count || 0))[0].name : null;
+      if (first) showSector(first);
+      const card0 = secCard;
+      if (card0 && card0.scrollIntoView) card0.scrollIntoView({block: 'start'});
+    });
+    consHost.append(back);
     const tbl = makeTable(cons, [{k:'symbol',label:'Symbol'},{k:'name',label:'Name'},
       {k:'close',label:'Close',r:1,html:v=>num(v)},{k:'chg_pct',label:'Change',r:1,html:v=>pct(v)}],
       {limit: 60});
@@ -11823,12 +11838,10 @@ async function renderIpo(main){
   // NO CARD. This page used to draw a card that said IPOs live on their own site and offered a
   // button to get there - a card whose only content was a link. The menu item now opens ipobodh
   // directly in a new tab, so there is no intermediate page at all.
-  location.href = 'https://ipobodh.vercel.app';
-  const p = document.createElement('p');
-  p.className = 'sub';
-  p.textContent = 'IPOs are on their own site. Opening it now - your browser\u2019s Back button '
-    + 'returns here.';
-  main.append(p);
+  // location.replace, href nahi: replace history mein is page ko chhod deta hai, isliye
+  // Back dabaane par user wapas khaali IPO page par nahi aata. Aur koi text nahi - pehle
+  // redirect ke saath ek paragraph bhi lagta tha, jisse page "khula hua" lagta tha.
+  location.replace('https://ipobodh.vercel.app');
 }
 
 async function renderNews(main){
@@ -14364,9 +14377,15 @@ async function renderPatternsPage(main){
       'Har pattern ek geometric shakal hai jo price ne banayi. Yeh detection hai, prediction nahi - '
       + 'ek pattern banne ka matlab yeh nahi ki woh kaam karega.', 'patterns.json', 30));
   }
-  const cols = Array.isArray(d.columns) && d.columns.length
-    ? d.columns.slice(0, 6).map(c => ({k: (c.key || c), label: (c.label || c.key || c)}))
-    : Object.keys(d.rows[0]).slice(0, 6).map(k => ({k, label: k.replace(/_/g, ' ')}));
+  // ROWS ARRAYS HAIN, OBJECTS NAHI. patterns.json ka ek row aisa hai:
+  //   ["21STCENMGM", "bearish_engulfing", "bearish", "2026-12-21 00:00:00"]
+  // aur `columns` alag se ["Symbol","Pattern","Bias","As of"] deta hai. Pehle main row ko
+  // object maan kar Object.keys() se columns bana raha tha, isliye har cell khaali aata tha -
+  // "Every detection" table bina data ke dikhti thi. Ab column ko uske INDEX se map karte hain.
+  const cols = (Array.isArray(d.columns) && d.columns.length
+      ? d.columns
+      : ["Symbol", "Pattern", "Bias", "As of"]
+    ).slice(0, 6).map((c, i) => ({k: String(i), label: String(c)}));
   main.append(card('Every detection', '', makeTable(d.rows, cols,
     {limit:120, placeholder:'Search symbol or pattern…'}), 'patterns.json'));
   // Gaps ek hi page par - dono price-behaviour checks hain
@@ -15980,7 +15999,7 @@ function sheetTabs(body){
   const PANES = ['Overview', 'Fundamentals', 'Technicals', 'History'];
   const rule = t => {
     const x = (t || '').toLowerCase();
-    if (/^technicals$/.test(x)) return 'Technicals';
+    if (/^technicals$/.test(x) || /f&o position/.test(x)) return 'Technicals';
     if (/fundamental|p\/e|reported results|quarter|compounder|revenue and profit|52-week range|sector/.test(x))
       return 'Fundamentals';
     if (/behaviour|base rate|session|timeline|history|company|founder|peer|takeover/.test(x))
@@ -16237,6 +16256,34 @@ async function openStock(sym){
         + 'quarterly growth, price structure and delivery, not a reason to buy anything.</p>';
     }
   } catch (_) { /* no card for this symbol is the normal case - 18 of 168 */ }
+
+  // ---- F&O POSITION. Yeh sheet par pehle kuch nahi tha, jabki 211 F&O stocks ka wall, PCR
+  // aur rollover data stock_fo.json mein pada hai. Jo stock F&O mein hi nahi hai uske liye
+  // kuch nahi dikhata - khaali card se behtar hai kuch na dikhana.
+  try {
+    const sf = await J('stock_fo.json');
+    if (sf){
+      const w = (sf.walls || []).find(x => x.symbol === sym);
+      const pc = (sf.pcr || []).find(x => x.symbol === sym);
+      const rl = (sf.rollover || []).find(x => x.symbol === sym);
+      if (w || pc || rl){
+        let h = '<h5>F&O position</h5>';
+        const kv = [];
+        if (w){
+          if (w.ce_wall != null) kv.push(['Call wall', num(w.ce_wall, 0)
+            + (w.ce_dist_pct != null ? ' (' + (w.ce_dist_pct > 0 ? '+' : '') + num(w.ce_dist_pct, 1) + '%)' : '')]);
+          if (w.pe_wall != null) kv.push(['Put wall', num(w.pe_wall, 0)
+            + (w.pe_dist_pct != null ? ' (' + (w.pe_dist_pct > 0 ? '+' : '') + num(w.pe_dist_pct, 1) + '%)' : '')]);
+          if (w.wall_shift_median_pct != null) kv.push(['Wall shift', num(w.wall_shift_median_pct, 1) + '% per expiry']);
+          if (w.wall_same_pct != null) kv.push(['Wall stays put', num(w.wall_same_pct, 0) + '% of expiries']);
+        }
+        if (pc) kv.push(['PCR', num(pc.pcr, 2) + (pc.pct != null ? ' (' + num(pc.pct, 0) + 'th percentile)' : '')]);
+        if (rl && rl.roll_pct != null) kv.push(['Rollover', num(rl.roll_pct, 1) + '% in next expiry']);
+        if (kv.length) h += rowKV(kv);
+        out += h;
+      }
+    }
+  } catch (_) { /* F&O data na ho to sheet waise hi chalti hai */ }
 
   body.innerHTML = out;
   // tabs sabse pehle, phir chart slot bharo - warna chart ek hidden pane mein ban jata hai

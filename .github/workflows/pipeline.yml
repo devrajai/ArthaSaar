@@ -360,6 +360,11 @@ jobs:
         # hai, koi library nahi. .gz na mile to fetchGz plain .json maang leta hai.
         run: python scripts/gzip_docs.py || true
 
+      - name: "7z0. Minify app.js (3G ke liye)"
+        # esbuild na ho to script chup-chaap skip karti hai; index.html ka onerror app.js
+        # par gir jata hai, isliye site kabhi tootti nahi.
+        run: python scripts/build_min.py || true
+
       - name: "7z3. F&O history panel (Colab ke 4 files se)"
         # data/fo/ mein files hon tabhi chalta hai; na hon to chup-chaap skip.
         run: python scripts/build_fo_history.py || true

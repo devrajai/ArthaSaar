@@ -484,6 +484,11 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
 .stab-pane{animation:none}
 .nchip-hidden{display:none !important}
 #nmore{border-style:dashed}
+/* ---- sector back chip ---- */
+.sec-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:7px 13px;
+  border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--dim);
+  font:inherit;font-size:12.5px;cursor:pointer}
+.sec-back:hover{color:var(--fg);border-color:var(--dim)}
 </style>
 </head>
 <body>
@@ -514,7 +519,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.js?v=20261223a"></script>
+<script src="app.min.js?v=20261223b" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261223b';document.body.appendChild(s);"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

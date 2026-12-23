@@ -377,25 +377,22 @@ function autoCols(records, max){
 const SECTIONS = [
   // THE ORDER IS THE ORDER A READER NEEDS THINGS, NOT THE ORDER THEY WERE BUILT.
   //
-  // HOME and DATA HEALTH sit on their own at the top, above the groups. Home is where you return
-  // to; Data health is the single page that says whether every other page can be trusted today.
-  // Neither is a fold-out card, so neither has a count next to it.
+  // HOME sits on its own at the top, above the groups. Home is where you return to, and it is the
+  // only single destination: every other entry is a fold-out card with a count next to it.
   //
-  // After the market, depth, money flow, funds and tools comes Help, and the Research group sits
+  // After the market, depth, money flow, funds and tools comes Research, and the Help group sits
   // at the very bottom. Evidence and backtests are reference material, not the first thing a
-  // reader needs.
+  // reader needs; Help is the fallback when something needs explaining or correcting.
 
-  // TOP - the two single destinations
+  // TOP - the single destination
   ['Home', 'overview', 'Home'],
-  // DATA HEALTH sits directly below Home, as a single top-level destination (not buried in Help).
-  ['Data health', 'datahealth', 'Data health'],
 
   // TODAY - what you open in the morning
   ['Market', 'market', 'Today'],
   ['Screener', 'stocks', 'Today'],
   ['F&O', 'fno', 'Today'],
   ['IPOs', 'ipo', 'Today'],
-  ['Repo rate', 'repo', 'Help'],
+  ['Repo rate', 'repo', 'Today'],
 
   // THE MARKET - what it is made of
   ['Indices', 'indices', 'Stocks'],
@@ -432,15 +429,7 @@ const SECTIONS = [
   ['Forecast', 'forecast', 'Tools'],
   ['Money basics & labs', 'basics', 'Tools'],
 
-  // HELP - how to read all of it, and who to tell when it is wrong
-  ['Learn', 'learn', 'Help'],
-  ['My First Trade', 'learnmft', 'Help'],
-  ['Charges', 'charges', 'Help'],
-  ['Corrections', 'corrections', 'Help'],
-  ['Astrology', 'astro', 'Help'],
-  ['About', 'about', 'Help'],
-
-  // RESEARCH - the evidence, kept at the bottom as reference
+  // RESEARCH - the evidence, kept near the bottom as reference
   ['Channel claims', 'chclaims', 'Research'],
   ['F&O losses', 'fnoloss', 'Research'],
   ['Evidence', 'evidence', 'Research'],
@@ -453,6 +442,14 @@ const SECTIONS = [
   ['Channel record', 'channel', 'Research'],
   ['Results & membership', 'corporates', 'Research'],
   ['Charts', 'charts?kind=stocks', 'Research'],
+
+  // HELP - how to read all of it, and who to tell when it is wrong. Kept below Research.
+  ['Learn', 'learn', 'Help'],
+  ['My First Trade', 'learnmft', 'Help'],
+  ['Charges', 'charges', 'Help'],
+  ['Corrections', 'corrections', 'Help'],
+  ['Astrology', 'astro', 'Help'],
+  ['About', 'about', 'Help'],
 ];
 
 /* =====================================================================================
@@ -17149,14 +17146,11 @@ function buildDrawer(){
   });
 
   box.innerHTML = order.map(g => {
-    // Home and Data health are single destinations, not folders: one link, no summary, no count.
-    // Home keeps id="dHome" (the old static markup) and the Data health row sits directly under it
-    // with the same top-level treatment. Every other group is a fold-out card.
-    if ((g === 'Home' || g === 'Data health') && groups[g].length === 1) {
-      const home = g === 'Home';
-      return '<a class="d-home' + (home ? '' : ' d-sub') + '" id="' + (home ? 'dHome' : 'dDataHealth')
-        + '" href="#/' + groups[g][0][1] + '">' + (home ? '\u2302 ' : '\u25C8 ')
-        + esc(groups[g][0][0]) + '</a>';
+    // Home is the single destination, not a folder: one link, no summary, no count. It keeps
+    // id="dHome" (the old static markup). Every other group is a fold-out card.
+    if (g === 'Home' && groups[g].length === 1) {
+      return '<a class="d-home" id="dHome" href="#/' + groups[g][0][1] + '">'
+        + '\u2302 ' + esc(groups[g][0][0]) + '</a>';
     }
     const key = 'dg_' + g.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
     // ALWAYS CLOSED, EVERY TIME THE DRAWER OPENS. Two things used to open a card uninvited: a saved

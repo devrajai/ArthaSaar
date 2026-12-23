@@ -1,5 +1,6 @@
 const FILES = ["_guard_report.json", "affordable.json", "attention.json", "audit.json", "backtest.json", "behaviour.json", "breadth.json", "breakers.json", "brief.json", "calendar.json", "cases.json", "charges.json", "charts.json", "checklist.json", "circuits.json", "claim_ledger.json", "claim_vs_base.json", "claims.json", "commodities.json", "config.json", "corp_actions.json", "corrections.json", "correlation.json", "crypto.json", "crypto_history.json", "data.json", "data_asof.json", "data_errors.json", "data_gaps.json", "data_health.json", "deals.json", "deals_followup.json", "delivery.json", "earlymove.json", "etf.json", "etf_premium.json", "events.json", "feed_history.json", "fii_dii.json", "fo_ban.json", "forecast.json", "fundamentals.json", "gann_fib.json", "gaps.json", "global.json", "global_market.json", "gti.json", "health.json", "history.json", "home_facts.json", "index_history.json", "indices.json", "insider.json", "ipo.json", "ipo_doc.json", "leadlag.json", "learn.json", "levels.json", "listings.json", "macro.json", "manifest.json", "market_stats.json", "market_status.json", "metals.json", "mf.json", "money_radar.json", "muhurat.json", "news_feed.json", "oi_by_expiry.json", "oi_history.json", "oi_stats.json", "oi_strikes.json", "oi_walls.json", "option_chain.json", "patterns.json", "patterns_reference.json", "pcr_signal.json", "premium_base_rates.json", "premium_movers.json", "presentations.json", "ranges.json", "rank_momentum.json", "rebalance.json", "recap.json", "report_cards.json", "rollover.json", "rs.json", "scenarios.json", "scoreboard.json", "scorecard.json", "screener.json", "search.json", "seasonality.json", "sebi.json", "sector_fund.json", "sector_rotation.json", "sector_trend.json", "sectors.json", "series.json", "setup_history.json", "shareholding.json", "snapshot.json", "stocks.json", "story.json", "strategies.json", "telegram.json", "telegram_accuracy.json", "telegram_pcr.json", "telegram_vs_chain.json", "timemachine.json", "timesfm_score.json", "universe.json", "unusual.json", "version.json", "video_vs_chain.json", "vix.json", "volume_profile.json", "vrp.json", "watchlists.json", "weekday.json", "whatif.json",
-  "money_flow.json", "index_periods.json", "sebi_fno.json", "mf_data.json", "economy.json", "devai_extra.json",];
+  "money_flow.json", "index_periods.json", "sebi_fno.json", "mf_data.json", "economy.json", "devai_extra.json",
+  "quiz_and_curriculum_DRAFT.json",];
 const $ = s => document.querySelector(s);
 const cache = {};
 // filename -> its own `updated` timestamp, recorded on load so a card can show its data's age.
@@ -9,10 +10,6 @@ const FILE_AGE = {};
 // Requests already in flight. Two cards on one tab often ask for the same file; without this
 // both fired, and a 3 MB file was downloaded twice.
 const inflight = {};
-const HF_BASE = 'https://huggingface.co/datasets/1dev3/arthasaar-data/resolve/main/';
-const HF_FILES = new Set(['stocks.json','indicator_daily.json','behaviour.json','indices.json',
-                          'series.json','stock_history.json','option_contracts.json','mf.json']);
-
 async function fetchJson(p, url){
   // Every fetch has a deadline. Without one a single stalled file leaves the page waiting forever -
   // the reader sees grey placeholder bands and never learns why. Eight seconds, one retry, then
@@ -380,24 +377,25 @@ function autoCols(records, max){
 const SECTIONS = [
   // THE ORDER IS THE ORDER A READER NEEDS THINGS, NOT THE ORDER THEY WERE BUILT.
   //
-  // Proof & tools sat first because it was built first, and Help & trust sat second holding a single
-  // row - so the two least-used groups were the first two things anyone saw. Now it runs: what you
-  // open, then the market, then the depth, then the tools, then the evidence, then the help.
+  // HOME and DATA HEALTH sit on their own at the top, above the groups. Home is where you return
+  // to; Data health is the single page that says whether every other page can be trusted today.
+  // Neither is a fold-out card, so neither has a count next to it.
   //
-  // 'Write a rule' was listed twice in Proof & tools, both pointing at the same route.
-  // 'Help & trust' held one row while 'Help' held five; they are one group now.
+  // After the market, depth, money flow, funds and tools comes Help, and the Research group sits
+  // at the very bottom. Evidence and backtests are reference material, not the first thing a
+  // reader needs.
+
+  // TOP - the two single destinations
+  ['Home', 'overview', 'Home'],
+  // DATA HEALTH sits directly below Home, as a single top-level destination (not buried in Help).
+  ['Data health', 'datahealth', 'Data health'],
 
   // TODAY - what you open in the morning
-  // HOME sits on its own, above the groups. It is the page you return to, not one option
-  // among the day's options, so it is not a fold-out card with a count next to it.
-  ['Home', 'overview', 'Home'],
-  ['Channel claims', 'chclaims', 'Research'],
   ['Market', 'market', 'Today'],
   ['Screener', 'stocks', 'Today'],
   ['F&O', 'fno', 'Today'],
   ['IPOs', 'ipo', 'Today'],
   ['Repo rate', 'repo', 'Help'],
-  ['F&O losses', 'fnoloss', 'Research'],
 
   // THE MARKET - what it is made of
   ['Indices', 'indices', 'Stocks'],
@@ -406,9 +404,10 @@ const SECTIONS = [
   ['Rel. strength', 'rs', 'Stocks'],
   ['Correlation', 'correlation', 'Stocks'],
 
-  // DEPTH - the same market seen through derivatives
+  // DEPTH - the same market seen through derivatives and volume structure
   ['Levels', 'levels', 'Derivatives'],
   ['Patterns', 'patterns', 'Derivatives'],
+  ['Volume profile & GTI', 'profile', 'Derivatives'],
   ['Seasonality', 'seasonality', 'Derivatives'],
   ['F&O history', 'fohistory', 'Derivatives'],
 
@@ -425,13 +424,25 @@ const SECTIONS = [
   // TOOLS - calculators and planners
   ['Portfolio', 'portfolio', 'Tools'],
   ['SIP planner', 'planner', 'Tools'],
+  ['Insurance planner', 'insurance', 'Tools'],
+  ['Bond & G-Sec plan', 'bonds', 'Tools'],
   ['Trade journal', 'journal', 'Tools'],
   ['Salary plan', 'salary', 'Tools'],
+  ['Games & quizzes', 'games', 'Tools'],
   ['Forecast', 'forecast', 'Tools'],
-  ['Money basics & games', 'basics', 'Tools'],
+  ['Money basics & labs', 'basics', 'Tools'],
 
-  // THE EVIDENCE - why any of the above should be believed
-  // 21 naam the, teen-teen ek hi sawaal ke. Ab har group ek naam hai aur andar tabs hain.
+  // HELP - how to read all of it, and who to tell when it is wrong
+  ['Learn', 'learn', 'Help'],
+  ['My First Trade', 'learnmft', 'Help'],
+  ['Charges', 'charges', 'Help'],
+  ['Corrections', 'corrections', 'Help'],
+  ['Astrology', 'astro', 'Help'],
+  ['About', 'about', 'Help'],
+
+  // RESEARCH - the evidence, kept at the bottom as reference
+  ['Channel claims', 'chclaims', 'Research'],
+  ['F&O losses', 'fnoloss', 'Research'],
   ['Evidence', 'evidence', 'Research'],
   ['Strategies', 'strategies', 'Research'],
   ['Rule lab', 'rulelab', 'Research'],
@@ -442,17 +453,6 @@ const SECTIONS = [
   ['Channel record', 'channel', 'Research'],
   ['Results & membership', 'corporates', 'Research'],
   ['Charts', 'charts?kind=stocks', 'Research'],
-
-  // HELP - how to read all of it, and who to tell when it is wrong
-  ['Learn', 'learn', 'Help'],
-  ['My First Trade', 'learnmft', 'Help'],
-  ['Charges', 'charges', 'Help'],
-  ['Corrections', 'corrections', 'Help'],
-  ['Astrology', 'astro', 'Help'],
-  // Data health page pehle se bana hua tha (renderDataHealth) - bas menu mein naam nahi tha.
-  // Ab 127 files ka haal ek jagah dikhta hai: kaun fresh hai, kaun 40 din purana.
-  ['Data health', 'datahealth', 'Help'],
-  ['About', 'about', 'Help'],
 ];
 
 /* =====================================================================================
@@ -1170,6 +1170,217 @@ async function renderMarket(main){
     return null;
   }
 
+/* =====================================================================================
+   INLINE-SVG LEARNING DIAGRAMS
+   Candlesticks and chart patterns drawn as plain SVG in the browser: no image requests, no
+   external chart library, no canvas. The Learn field guide and the Games hub both read these
+   helpers, so a pattern is drawn the same way wherever it appears.
+   ===================================================================================== */
+function svgFrame(w, h, inner, label){
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" preserveAspectRatio="xMidYMid meet"'
+    + ' role="img" aria-label="' + esc(label) + '"'
+    + ' style="display:block;max-width:100%;height:auto;border-radius:10px;'
+    + 'background:rgba(148,163,184,.06)">' + inner + '</svg>';
+}
+function _arrowhead(x, y, dir, color){
+  const c = color || '#38bdf8';
+  // dir: 'u' up, 'd' down
+  return dir === 'u'
+    ? '<path d="M' + x + ' ' + (y - 9) + ' L' + (x - 6) + ' ' + (y + 3) + ' L' + (x + 6) + ' ' + (y + 3) + ' Z" fill="' + c + '"/>'
+    : '<path d="M' + x + ' ' + (y + 9) + ' L' + (x - 6) + ' ' + (y - 3) + ' L' + (x + 6) + ' ' + (y - 3) + ' Z" fill="' + c + '"/>';
+}
+function _candleSVGForSeq(seq, label){
+  const lo = Math.min(...seq.map(c => c.l)), hi = Math.max(...seq.map(c => c.h));
+  const span = Math.max(1e-6, hi - lo);
+  const yOf = p => 104 - ((p - lo) / span) * 88;
+  const n = seq.length, step = n === 1 ? 0 : Math.min(38, 150 / (n - 1));
+  const x0 = 130 - step * (n - 1) / 2;
+  let inner = '';
+  // faint baseline so the diagram does not float
+  inner += '<line x1="18" y1="112" x2="242" y2="112" stroke="rgba(148,163,184,.25)" stroke-width="1"/>';
+  seq.forEach((c, i) => {
+    const x = x0 + i * step;
+    const up = c.c > c.o, flat = Math.abs(c.c - c.o) < 0.15;
+    const col = flat ? '#f59e0b' : (up ? '#3ddc84' : '#ff6b6b');
+    const yO = yOf(c.o), yC = yOf(c.c), yH = yOf(c.h), yL = yOf(c.l);
+    const top = Math.min(yO, yC), hgt = Math.max(2.5, Math.abs(yC - yO));
+    inner += '<line x1="' + x + '" y1="' + yH + '" x2="' + x + '" y2="' + yL + '" stroke="' + col
+      + '" stroke-width="2" stroke-linecap="round"/>';
+    inner += '<rect x="' + (x - 7) + '" y="' + top + '" width="14" height="' + hgt
+      + '" rx="1.8" fill="' + col + '" fill-opacity="' + (flat ? '.9' : (up ? '.78' : '.82'))
+      + '" stroke="' + col + '" stroke-width="1.2"/>';
+  });
+  return svgFrame(260, 130, inner, label);
+}
+const _CANDLE_SEQ = {
+  'Doji': [{o:50,c:50,h:74,l:26}],
+  'Hammer': [{o:66,c:60,h:68,l:58},{o:58,c:57.6,h:59,l:36},{o:58,c:67,h:69,l:56}],
+  'Shooting Star': [{o:38,c:44,h:46,l:36},{o:44,c:43.6,h:68,l:42},{o:44,c:35,h:46,l:33}],
+  'Bullish Engulfing': [{o:66,c:52,h:68,l:50},{o:50,c:70,h:72,l:48}],
+  'Bearish Engulfing': [{o:52,c:66,h:68,l:50},{o:68,c:48,h:70,l:46}],
+  'Morning Star': [{o:72,c:54,h:74,l:52},{o:49,c:50,h:53,l:44},{o:53,c:74,h:76,l:51}],
+  'Evening Star': [{o:52,c:70,h:72,l:50},{o:71,c:70,h:76,l:68},{o:69,c:49,h:71,l:47}],
+  'Marubozu': [{o:32,c:78,h:79,l:31}]
+};
+function candleSVG(name){
+  if (name === 'Morning / Evening Star'){
+    return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
+      + '<div>' + _candleSVGForSeq(_CANDLE_SEQ['Morning Star'], 'Morning Star candlestick') + '</div>'
+      + '<div>' + _candleSVGForSeq(_CANDLE_SEQ['Evening Star'], 'Evening Star candlestick') + '</div>'
+      + '</div>';
+  }
+  return _candleSVGForSeq(_CANDLE_SEQ[name] || _CANDLE_SEQ['Doji'], name + ' candlestick');
+}
+const _PATTERN_DRAW = {
+  'Head & Shoulders': {
+    pts: [[20,92],[45,55],[65,76],[95,30],[125,76],[150,52],[175,76],[205,92],[238,104]],
+    level: {y:76, x1:58, x2:182, label:'Neckline'}, dir:'d'
+  },
+  'Inverse Head & Shoulders': {
+    pts: [[20,38],[45,75],[65,54],[95,100],[125,54],[150,78],[175,54],[205,38],[238,26]],
+    level: {y:54, x1:58, x2:182, label:'Neckline'}, dir:'u'
+  },
+  'Double Top': {
+    pts: [[20,94],[48,42],[78,68],[110,40],[142,68],[172,84],[210,104],[238,112]],
+    level: {y:68, x1:38, x2:152, label:'Trough / neckline'}, dir:'d'
+  },
+  'Double Bottom': {
+    pts: [[20,36],[48,88],[78,62],[110,90],[142,62],[172,46],[210,24],[238,16]],
+    level: {y:62, x1:38, x2:152, label:'Peak / neckline'}, dir:'u'
+  },
+  'Triple Top / Bottom': {
+    pts: [[20,98],[44,42],[66,68],[92,42],[114,68],[140,42],[162,68],[198,96],[236,110]],
+    level: {y:42, x1:32, x2:152, label:'Resistance'}, dir:'d'
+  },
+  'Rounding Top / Bottom': {
+    path: 'M20 94 C56 24 128 18 174 52 C200 72 216 92 240 104',
+    level: {y:57, x1:74, x2:190, label:'Slow saucer'}, dir:'d'
+  },
+  'Rising / Falling Wedge': {
+    pts: [[28,96],[52,64],[74,80],[96,52],[118,68],[140,40],[160,56],[190,78],[220,96]],
+    trends: [[28,92,166,58],[28,58,166,22]],
+    label: 'Rising wedge (bearish)', dir:'d'
+  },
+  'Bull / Bear Flag': {
+    pts: [[20,104],[38,96],[52,40],[66,58],[78,50],[90,64],[102,56],[114,68],[132,36],[168,22],[206,10]],
+    trends: [[54,38,118,66],[52,52,116,80]],
+    label: 'Pole + flag', dir:'u'
+  },
+  'Pennant': {
+    pts: [[20,104],[38,96],[52,40],[68,62],[82,50],[96,64],[110,52],[122,66],[140,34],[172,20],[210,10]],
+    trends: [[64,42,128,68],[64,70,128,44]],
+    label: 'Small triangle after pole', dir:'u'
+  },
+  'Ascending Triangle': {
+    pts: [[20,98],[48,48],[74,84],[100,48],[126,72],[152,48],[166,58],[198,32],[226,18]],
+    trends: [[40,46,172,46],[40,100,172,60]],
+    label: 'Flat top, rising lows', dir:'u'
+  },
+  'Descending Triangle': {
+    pts: [[20,32],[48,82],[74,44],[100,82],[126,54],[152,82],[166,76],[198,100],[226,112]],
+    trends: [[40,84,172,84],[40,34,172,66]],
+    label: 'Flat bottom, falling highs', dir:'d'
+  },
+  'Symmetrical Triangle': {
+    pts: [[20,96],[46,36],[70,82],[94,44],[118,74],[142,52],[156,64]],
+    trends: [[36,34,160,62],[36,100,160,70]],
+    label: 'Wait for the break', dir:null
+  },
+  'Cup & Handle': {
+    pts: [[18,44],[34,74],[62,92],[94,92],[120,76],[140,52],[152,44],[166,58],[184,62],[198,50],[214,34],[236,18]],
+    level: {y:44, x1:18, x2:206, label:'Handle high / resistance'}, dir:'u'
+  },
+  'Rectangle / Range': {
+    pts: [[20,80],[42,44],[64,82],[86,42],[108,84],[130,44],[152,82],[174,46],[196,78]],
+    trends: [[20,38,204,38],[20,86,204,86]],
+    label: 'Flat top and bottom', dir:null
+  }
+};
+function chartPatternSVG(name){
+  const d = _PATTERN_DRAW[name];
+  if (!d) return svgFrame(260, 130, '<text x="130" y="68" text-anchor="middle" fill="#94a3b8" font-size="13">Schematic</text>', name);
+  let inner = '';
+  inner += '<line x1="10" y1="108" x2="250" y2="108" stroke="rgba(148,163,184,.16)" stroke-width="1"/>';
+  inner += '<line x1="10" y1="64" x2="250" y2="64" stroke="rgba(148,163,184,.10)" stroke-width="1"/>';
+  if (d.trends){
+    d.trends.forEach(t => {
+      inner += '<line x1="' + t[0] + '" y1="' + t[1] + '" x2="' + t[2] + '" y2="' + t[3]
+        + '" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="5 4"/>';
+    });
+  }
+  if (d.level){
+    const lv = d.level;
+    inner += '<line x1="' + lv.x1 + '" y1="' + lv.y + '" x2="' + lv.x2 + '" y2="' + lv.y
+      + '" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 4"/>';
+    inner += '<text x="' + (lv.x2 - 2) + '" y="' + (lv.y - 6)
+      + '" text-anchor="end" fill="#fbbf24" font-size="9.5" font-family="system-ui,sans-serif">'
+      + esc(lv.label) + '</text>';
+  }
+  if (d.pts){
+    inner += '<polyline points="' + d.pts.map(p => p.join(',')).join(' ')
+      + '" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+    const last = d.pts[d.pts.length - 1];
+    inner += '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="3" fill="#38bdf8"/>';
+  }
+  if (d.path){
+    inner += '<path d="' + d.path + '" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>';
+  }
+  if (d.dir) inner += _arrowhead(238, d.dir === 'u' ? 16 : 114, d.dir, d.dir === 'u' ? '#3ddc84' : '#ff6b6b');
+  if (d.label){
+    inner += '<text x="18" y="16" fill="#94a3b8" font-size="9.5" font-family="system-ui,sans-serif">'
+      + esc(d.label) + '</text>';
+  }
+  return svgFrame(260, 130, inner, name + ' schematic');
+}
+function patternVisualSVG(name, kind){
+  return kind === 'candle' ? candleSVG(name) : chartPatternSVG(name);
+}
+function biasPill(bias){
+  const b = String(bias || '').toLowerCase();
+  const green = /bull|continue|strong/.test(b) && !/bear/.test(b);
+  const red = /bear/.test(b);
+  const col = green ? '#3ddc84' : (red ? '#ff6b6b' : '#f59e0b');
+  const bg = green ? 'rgba(61,220,132,.12)' : (red ? 'rgba(255,107,107,.12)' : 'rgba(245,158,11,.12)');
+  return '<span style="display:inline-block;font:600 10px/1 var(--mono);letter-spacing:.03em;'
+    + 'padding:4px 8px;border-radius:999px;border:1px solid ' + col + '55;background:' + bg
+    + ';color:' + col + ';white-space:nowrap">' + esc(bias || '\u2014') + '</span>';
+}
+const CANDLE_NOTES = {
+  'Doji': 'Open and close are almost equal. Buyers and sellers are in balance; wait for the next candle to show direction.',
+  'Hammer': 'Small body near the top with a long lower wick after a decline. Sellers pushed price down, but buyers reclaimed most of it. Confirmation is a higher close.',
+  'Shooting Star': 'Small body near the bottom with a long upper wick after an advance. Buyers tried to push higher and failed. Confirmation is a lower close.',
+  'Bullish Engulfing': 'A green body fully covers the previous red body. Buyers overwhelmed sellers; the signal is stronger when volume expands.',
+  'Bearish Engulfing': 'A red body fully covers the previous green body. Sellers overwhelmed buyers; watch for follow-through selling.',
+  'Morning / Evening Star': 'Three-bar reversal: a strong candle, a small indecisive bar, then a strong candle in the opposite direction. Morning is bullish; evening is bearish.',
+  'Marubozu': 'A full body with little or no wick. One side controlled the whole session, which shows conviction but not the direction of the next move.'
+};
+const CANDLE_ANATOMY_SVG = (() => {
+  // Two annotated candles: bullish (green) and bearish (red), with open/high/low/close labels.
+  const one = (x, o, c, h, l, col, tag) => {
+    const yp = p => 108 - p;
+    const top = Math.min(yp(o), yp(c)), hgt = Math.max(4, Math.abs(yp(c) - yp(o)));
+    return '<line x1="' + x + '" y1="' + yp(h) + '" x2="' + x + '" y2="' + yp(l)
+      + '" stroke="' + col + '" stroke-width="2.4" stroke-linecap="round"/>'
+      + '<rect x="' + (x - 12) + '" y="' + top + '" width="24" height="' + hgt
+      + '" rx="2.5" fill="' + col + '" fill-opacity=".75" stroke="' + col + '" stroke-width="1.5"/>'
+      + '<text x="' + x + '" y="124" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="system-ui,sans-serif">' + tag + '</text>';
+  };
+  let inner = '';
+  inner += one(82, 36, 86, 98, 26, '#3ddc84', 'Bullish: close above open');
+  inner += one(200, 86, 36, 98, 26, '#ff6b6b', 'Bearish: close below open');
+  // labels for the first candle
+  inner += '<text x="20" y="15" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">High (upper wick)</text>'
+    + '<line x1="54" y1="18" x2="78" y2="24" stroke="#94a3b8" stroke-width="1"/>';
+  inner += '<text x="18" y="60" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">Open</text>'
+    + '<line x1="42" y1="58" x2="68" y2="50" stroke="#94a3b8" stroke-width="1"/>';
+  inner += '<text x="18" y="86" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">Close</text>'
+    + '<line x1="42" y1="84" x2="68" y2="76" stroke="#94a3b8" stroke-width="1"/>';
+  inner += '<text x="104" y="27" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">Body = open to close</text>';
+  inner += '<text x="285" y="15" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">Low (lower wick)</text>'
+    + '<line x1="284" y1="20" x2="212" y2="92" stroke="#94a3b8" stroke-width="1"/>';
+  return svgFrame(360, 132, inner, 'Anatomy of a candlestick');
+})();
+
 async function renderLearn(main){
   // ---------------------------------------------------------------------------------------------
   // THE LEARN TAB WAS ONE PAGE OF EVERYTHING. Fifty-two lessons, seventy-two glossary terms, ten
@@ -1182,7 +1393,7 @@ async function renderLearn(main){
   // their verdicts; Progress is what this browser has read. Nothing was deleted - the same content,
   // behind a choice instead of in a queue.
   // ---------------------------------------------------------------------------------------------
-  const [l, mft, d100, pod, mt, wt, audit] = await Promise.all([
+  const [l, mft, d100, pod, mt, wt, audit, pat] = await Promise.all([
     J('learn.json').catch(() => ({})),
     J('learn_mft.json').catch(() => null),
     J('learn_100days.json').catch(() => null),
@@ -1190,6 +1401,7 @@ async function renderLearn(main){
     J('learn_moneytalks.json').catch(() => null),
     J('learn_walkthetalk.json').catch(() => null),
     J('audit_ledger.json').catch(() => null),
+    J('patterns_reference.json').catch(() => null),
   ]);
 
   // ---- collect ----
@@ -1231,8 +1443,11 @@ async function renderLearn(main){
   const panel = document.createElement('div');
   box.append(tabs, panel);
 
+  const patternCount = (pat && pat.groups)
+    ? pat.groups.reduce((n, g) => n + ((g.rows || []).length), 0) : 0;
   const TABS = [
     ['paths', 'Paths', lessons.length],
+    ['field', 'Field guide', patternCount || null],
     ['glossary', 'Glossary', glossary.length],
     ['tested', 'Tested', (audit?.claims || []).length],
     ['progress', 'Progress', null],
@@ -1258,9 +1473,129 @@ async function renderLearn(main){
   function paint(){
     panel.innerHTML = '';
     if (active === 'paths') panel.append(pathsView());
+    else if (active === 'field') panel.append(fieldGuideView());
     else if (active === 'glossary') panel.append(glossaryView());
     else if (active === 'tested') panel.append(testedView());
     else panel.append(progressView());
+  }
+
+  // ---- field guide: candlestick anatomy, reversal & continuation cards, drawn as inline SVG ----
+  function fieldGuideView(){
+    const w = document.createElement('div');
+
+    const intro = document.createElement('div');
+    intro.style.cssText = 'font-size:13px;line-height:1.85;color:var(--dim);margin-bottom:14px';
+    intro.innerHTML = '<b style="color:var(--ink)">A pattern is a probability, not a promise.</b> '
+      + 'The same shape fails regularly. Use a formation to frame a trade - entry, invalidation and '
+      + 'target - and never as the whole reason for one. Every diagram below is a schematic drawn '
+      + 'for teaching; the live measurements are on the Patterns page.';
+    w.append(intro);
+
+    // anatomy card
+    const ana = document.createElement('div');
+    ana.style.cssText = 'padding:13px;border-radius:12px;background:rgba(14,165,233,.05);'
+      + 'border:1px solid rgba(14,165,233,.16);margin-bottom:14px';
+    ana.innerHTML = '<div style="font-size:13px;font-weight:700;margin-bottom:8px">'
+      + 'Reading a candlestick: open, high, low, close</div>'
+      + CANDLE_ANATOMY_SVG
+      + '<div style="font-size:12px;line-height:1.8;color:var(--dim);margin-top:8px">'
+      + 'The <b style="color:var(--ink)">body</b> spans the open and the close. The thin '
+      + '<b style="color:var(--ink)">wicks</b> mark the session high and low. A green or hollow body '
+      + 'means the close finished above the open; a red or filled body means it finished below. '
+      + 'Long wicks show rejection: price moved there and was pushed back before the close.</div>';
+    w.append(ana);
+
+    if (pat && pat.groups && pat.groups.length){
+      pat.groups.forEach(gr => {
+        const isCandle = /candle/i.test(gr.title || '');
+        const hd = document.createElement('div');
+        hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+          + 'color:#38bdf8;margin:16px 0 8px';
+        hd.textContent = gr.title || 'Patterns';
+        w.append(hd);
+        const grid = document.createElement('div');
+        grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px';
+        (gr.rows || []).forEach(row => {
+          const name = row[0] || '', shape = row[1] || '', bias = row[2] || '';
+          const how = isCandle ? (CANDLE_NOTES[name] || row[3] || '') : (row[3] || '');
+          const pc = document.createElement('div');
+          pc.style.cssText = 'padding:11px;border-radius:12px;background:rgba(14,165,233,.04);'
+            + 'border:1px solid rgba(14,165,233,.16)';
+          const det = (pat.detection || []).filter(x => x.pattern && name.toLowerCase().includes(String(x.pattern).toLowerCase()));
+          pc.innerHTML = '<div style="margin-bottom:8px">' + patternVisualSVG(name, isCandle ? 'candle' : 'chart') + '</div>'
+            + '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px">'
+            + '<b style="font-size:13.5px">' + esc(name) + '</b>' + biasPill(bias) + '</div>'
+            + '<div style="font-size:11.5px;color:var(--dim);line-height:1.6;margin-bottom:5px">'
+            + '<i>' + esc(shape) + '</i></div>'
+            + (how ? '<div style="font-size:12px;line-height:1.7;color:var(--dim)">' + esc(how) + '</div>' : '')
+            + det.map(x => '<div style="font-size:11px;line-height:1.6;color:#94a3b8;margin-top:6px">'
+              + '<b style="color:var(--ink)">Numeric check:</b> ' + esc(x.hint || '') + '</div>').join('');
+          grid.append(pc);
+        });
+        w.append(grid);
+      });
+    } else {
+      const miss = document.createElement('p');
+      miss.className = 'sub';
+      miss.textContent = 'patterns_reference.json is not available, so the pattern cards cannot be drawn.';
+      w.append(miss);
+    }
+
+    // Double top / bottom notes kept in professional English
+    const focus = document.createElement('div');
+    focus.style.cssText = 'margin-top:16px;padding:13px;border-radius:12px;background:rgba(167,139,250,.07);'
+      + 'border:1px solid rgba(167,139,250,.22);font-size:12px;line-height:1.8;color:var(--dim)';
+    focus.innerHTML = '<div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px">'
+      + 'Double Top and Double Bottom</div>'
+      + '<b style="color:var(--ink)">Double Top (M-pattern)</b> is a bearish reversal: price tests '
+      + 'the same resistance twice and fails both times. It is confirmed only when price closes below '
+      + 'the trough between the two peaks; volume is often lighter on the second peak.<br>'
+      + '<b style="color:var(--ink)">Double Bottom (W-pattern)</b> is the mirror: price tests support '
+      + 'twice without breaking it, then confirms when it closes above the middle peak. '
+      + 'Repeated rejection at one level marks real supply or demand, but confirmation - not the shape '
+      + 'alone - is what turns it into a setup.';
+    w.append(focus);
+
+    if (pat && pat.detection && pat.detection.length){
+      const dh = document.createElement('div');
+      dh.style.cssText = 'font-size:13px;font-weight:700;margin:18px 0 8px';
+      dh.textContent = 'How a pattern becomes a numeric rule';
+      w.append(dh);
+      const ds = document.createElement('div');
+      ds.style.cssText = 'font-size:12px;line-height:1.75;color:var(--dim);margin-bottom:8px';
+      ds.textContent = 'A shape is only testable once it is written as numbers. These are the '
+        + 'definitions the site uses so a pattern can be detected, counted and measured instead of '
+        + 'recognised by eye after the fact.';
+      w.append(ds);
+      w.append(makeTable((pat.detection || []).map(x => ({pattern: x.pattern, hint: x.hint})), [
+        {k:'pattern', label:'Pattern'},
+        {k:'hint', label:'Numeric definition', cls:'wrap'}
+      ], {noSearch:true, limit:20}));
+    }
+
+    const disc = ((pat && pat.discipline) || []).filter(x => !/\.parquet|build_features|Candles:|Features for/i.test(x));
+    if (disc.length){
+      const dh = document.createElement('div');
+      dh.style.cssText = 'font-size:13px;font-weight:700;margin:18px 0 8px';
+      dh.textContent = 'Discipline checklist';
+      w.append(dh);
+      const ul = document.createElement('ul');
+      ul.style.cssText = 'margin:0;padding-left:20px;font-size:12px;line-height:1.9;color:var(--dim)';
+      disc.forEach(x => {
+        const li = document.createElement('li');
+        li.textContent = x;
+        ul.append(li);
+      });
+      w.append(ul);
+    }
+    if (pat && pat.note){
+      const pn = document.createElement('p');
+      pn.className = 'sub';
+      pn.style.cssText = 'margin-top:12px';
+      pn.textContent = pat.note;
+      w.append(pn);
+    }
+    return w;
   }
 
   // ---- paths: a list of lessons, one reader at a time ----
@@ -1584,31 +1919,6 @@ async function renderLearn(main){
   tabBtn();
   paint();
   main.append(box);
-
-  // Professional Chart Patterns Reference (Double Top, Double Bottom & textbook reversals)
-  const patWrap = document.createElement('div');
-  patWrap.style.cssText = 'margin-top:14px';
-  patWrap.innerHTML =
-    '<div class="sub" style="font-size:12.5px;line-height:1.65;margin-bottom:10px">'
-    + '<b>Double Top (M-Pattern)</b> — A bearish reversal pattern formed when price attempts to break through a resistance level twice but fails, signaling exhaustion and potential downward momentum.<br><br>'
-    + '<b>Double Bottom (W-Pattern)</b> — A bullish reversal pattern formed when price tests a support level twice without breaking below it, signaling demand absorption and potential upward momentum.<br><br>'
-    + '<b>Key Principle:</b> Repeated rejection at the same support or resistance level highlights a significant supply/demand barrier and increases the probability of a trend reversal — always confirm with volume and the neckline break rather than anticipating early.'
-    + '</div><div id="learnPatRef"></div>';
-  main.append(card('Chart Pattern Reference — Double Top, Double Bottom & Core Formations', 'Professional guide', patWrap, 'Educational reference compiled from patterns_reference.json.'));
-  J('patterns_reference.json').then(pr => {
-    const slot = patWrap.querySelector('#learnPatRef');
-    if (!slot || !pr || !pr.groups) return;
-    pr.groups.forEach(gr => {
-      const h = document.createElement('div');
-      h.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin:12px 0 6px';
-      h.textContent = gr.title || 'Patterns';
-      slot.append(h);
-      const keys = (gr.columns || []).map((_, i) => 'c' + i);
-      const rows = (gr.rows || []).map(arr => { const o = {}; keys.forEach((k, i) => { o[k] = arr[i]; }); return o; });
-      const cols = (gr.columns || []).map((lbl, i) => ({k: keys[i], label: lbl}));
-      slot.append(makeTable(rows, cols, {noSearch:true, limit:30}));
-    });
-  }).catch(() => {});
 }
 
 async function renderCharges(main){
@@ -4047,21 +4357,80 @@ async function renderRepo(main){
 }
 
 async function renderDataHealth(main){
-  let dh = null, claims = null;
+  let dh = null, claims = null, hf = null;
   try { dh = await J('data_health.json'); } catch (_) {}
+  try { hf = await J('health.json'); } catch (_) {}
   try { claims = await J('astro_claims.json'); } catch (_) {}
+
+  // ONE PAGE, BOTH CHECKS. health.json walks every published file (size, row count, age, empty);
+  // data_health.json checks the 127 files the app itself loads for presence and minimum age.
+  // Previously the page showed only data_health.json, so half the catalog was invisible here.
+  if (hf && hf.files != null){
+    const stale = Array.isArray(hf.stale) ? hf.stale : [];
+    const empty = Array.isArray(hf.empty) ? hf.empty : [];
+    const rows = Array.isArray(hf.rows) ? hf.rows : [];
+    const biggest = Array.isArray(hf.biggest) ? hf.biggest : [];
+    const hb = document.createElement('div');
+    hb.append(tiles([
+      ['Published files', String(hf.files), 'every JSON the site ships'],
+      ['Total size', hf.total_kb != null ? (Number(hf.total_kb) / 1024).toFixed(1) + ' MB' : '\u2014', hf.total_kb != null ? num(hf.total_kb, 0) + ' KB' : ''],
+      ['Older than two days', String(stale.length), 'listed below, still served'],
+      ['Empty files', String(empty.length), empty.length ? empty.join(', ') : 'none reported'],
+      ['Catalog built', dshort((hf.updated || '').slice(0, 10)), 'UTC']
+    ]));
+    main.append(card('Catalog health', 'every published file', hb,
+      hf.note || 'Every published file, with its age and row count.'));
+
+    if (stale.length || empty.length){
+      const badNames = new Set(stale.concat(empty));
+      const detail = rows.filter(r => badNames.has(r.file)).map(r => ({
+        file: r.file, state: r.state || (empty.includes(r.file) ? 'empty' : 'stale'),
+        count: r.count, kb: r.kb, age: r.age_days, updated: r.updated
+      }));
+      const nb = document.createElement('div');
+      if (detail.length){
+        nb.append(makeTable(detail, [
+          {k:'file', label:'File'},
+          {k:'state', label:'State'},
+          {k:'count', label:'Rows', r:1, html:v => v == null ? '\u2014' : String(v)},
+          {k:'kb', label:'Size (KB)', r:1, html:v => v == null ? '\u2014' : Number(v).toFixed(1)},
+          {k:'age', label:'Age (days)', r:1, html:v => v == null ? '\u2014' : Number(v).toFixed(1)},
+          {k:'updated', label:'Updated', html:v => v ? dshort(String(v).slice(0, 10)) : '\u2014'},
+        ], {limit:80, noSearch:true, csvName:'arthasaar-catalog-stale'}));
+      } else {
+        const ul = document.createElement('ul');
+        ul.style.cssText = 'margin:0;padding-left:20px;font-size:12px;line-height:1.9;color:var(--dim)';
+        stale.forEach(s => { const li = document.createElement('li'); li.textContent = s; ul.append(li); });
+        empty.forEach(s => { const li = document.createElement('li'); li.textContent = s + ' (empty)'; ul.append(li); });
+        nb.append(ul);
+      }
+      main.append(card('Stale or empty in the catalog', stale.length + ' stale · ' + empty.length + ' empty',
+        nb, 'A file past its staleness limit is listed rather than quietly served. Some files are archives that are deliberately not rewritten daily.'));
+    }
+
+    if (biggest.length){
+      const bb = document.createElement('div');
+      bb.append(makeTable(biggest.map(b => ({file: b.file, kb: b.kb})), [
+        {k:'file', label:'File'},
+        {k:'kb', label:'Size (KB)', r:1, html:v => num(v, 0)},
+      ], {limit:10, noSearch:true}));
+      main.append(card('Largest files', biggest.length + ' heaviest payloads', bb,
+        'The biggest files are the ones that decide first-load speed on a slow connection.'));
+    }
+  }
+
   if (dh && dh.files){
     const ok = dh.files.filter(f => f.ok).length;
     const bad = dh.files.filter(f => !f.ok);
     const hb = document.createElement('div');
     hb.append(tiles([
-      ['Files checked', String(dh.checked ?? dh.files.length), 'in the last run'],
+      ['App files checked', String(dh.checked ?? dh.files.length), 'loaded by the interface'],
       ['Fresh', String(ok), 'within their staleness limit'],
       ['Stale or failing', String(bad.length), 'listed below'],
-      ['Checked at', (dh.updated || '').slice(0, 10), 'UTC']
+      ['Checked at', dshort((dh.updated || '').slice(0, 10)), 'UTC']
     ]));
-    main.append(card('Data health', 'measured, not asserted', hb,
-      'A file past its staleness limit is listed rather than quietly served.'));
+    main.append(card('Data health', 'files the app loads', hb,
+      dh.note || 'A file past its staleness limit is listed rather than quietly served.'));
     if (bad.length){
       const bb = document.createElement('div');
       bb.append(makeTable(bad.slice(0, 40).map(f => ({ file: f.file, state: f.state, rows: f.rows, age: f.age_h })), [
@@ -4143,7 +4512,7 @@ async function renderAbout(main){
 
   const featLinks = [
     ['Market Dashboard & Screener', '#/market', 'Daily close, breadth, crash radar, crash predictors, FII divergence, sector rotation, and stock screening.'],
-    ['Chart Lab v4 (Time-Machine)', 'chart-lab.html', 'Real 5Y OHLCV + volume charts, POC/VAH/VAL & supply/demand zones, MACD, rule-based historical tester, blind bar replay, and real 2024–2026 Nifty/Bank Nifty option chain replay.'],
+    ['Chart Lab v5 (Time-Machine)', 'chart-lab.html', 'Real 5Y OHLCV + volume charts, POC/VAH/VAL & supply/demand zones, MACD, rule-based historical tester, blind bar replay, and real 2024–2026 Nifty/Bank Nifty option chain replay.'],
     ['Pro Terminal Tools', 'pro-tools.html', 'Client-side March-31 tax-loss harvester, Black-Scholes Greeks & payoff builder, 2026 F&O charges, Piotroski 9-pt + NSE ASM monitor, and supply-chain theme trees.'],
     ['Wealth Lens & Macro Lab', 'wealth-lens.html', 'Real purchasing-power view (INR / USD / Gold / CPI), India Financial Conditions Index (FCI), yield curve, intraday 30-minute volatility clock, and earnings reactions.'],
     ['Mutual Fund & Macro Lab', 'mf-and-macro-lab.html', 'AMFI SIP flows, RBI Real Repo Rate, 10Y G-Sec term spread, Nifty valuation band slot, corporate-action study, and news-source ranking.'],
@@ -4294,6 +4663,1033 @@ function sipFV(monthly, years, annualPct){
    past prices, and the page says so at every step. A tool that told you what to buy would be a
    recommendation, and this site does not make those.
    ===================================================================================== */
+/* =====================================================================================
+   GAMES & QUIZZES HUB
+   The 18-question curriculum quiz that sat unused in DRAFT form, a candlestick and chart
+   pattern recognition drill drawn with inline SVG, glossary flashcards, the four base-rate
+   claim cards, and links to the standalone offline games. Everything is scored in this
+   browser only; nothing is sent anywhere.
+   ===================================================================================== */
+async function renderGames(main){
+  const [qd, l, pat] = await Promise.all([
+    J('quiz_and_curriculum_DRAFT.json').catch(() => null),
+    J('learn.json').catch(() => ({})),
+    J('patterns_reference.json').catch(() => null),
+  ]);
+
+  const questions = (qd && Array.isArray(qd.quiz_questions)) ? qd.quiz_questions.filter(q => q && q.question && Array.isArray(q.options)) : [];
+  const claimCards = (qd && Array.isArray(qd.claim_cards)) ? qd.claim_cards : [];
+  const glossary = ((l && l.glossary) || []).map(g => Array.isArray(g)
+    ? {term: g[0], meaning: g[1]}
+    : {term: g.term || g.t, meaning: g.meaning || g.d || ''}).filter(x => x.term);
+  const patIndex = {};
+  ((pat && pat.groups) || []).forEach(gr => {
+    const isCandle = /candle/i.test(gr.title || '');
+    (gr.rows || []).forEach(r => {
+      patIndex[r[0]] = {shape: r[1] || '', bias: r[2] || '', how: isCandle ? (CANDLE_NOTES[r[0]] || '') : (r[3] || ''), kind: isCandle ? 'candle' : 'chart'};
+    });
+  });
+
+  const LIVE_CANDLES = ['Doji', 'Hammer', 'Shooting Star', 'Bullish Engulfing', 'Bearish Engulfing', 'Morning / Evening Star', 'Marubozu'];
+  const CHART_POOL = ['Head & Shoulders', 'Inverse Head & Shoulders', 'Double Top', 'Double Bottom',
+    'Triple Top / Bottom', 'Rounding Top / Bottom', 'Rising / Falling Wedge', 'Bull / Bear Flag',
+    'Pennant', 'Ascending Triangle', 'Descending Triangle', 'Symmetrical Triangle', 'Cup & Handle',
+    'Rectangle / Range'];
+
+  const BEST_KEY = 'arthasaar_games_best_v1';
+  const readBest = () => { try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}') || {}; } catch (_) { return {}; } };
+  const writeBest = (k, v) => {
+    try {
+      const b = readBest();
+      if (!(b[k] >= v)) { b[k] = v; localStorage.setItem(BEST_KEY, JSON.stringify(b)); }
+    } catch (_) {}
+  };
+  const shuffle = arr => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  };
+
+  // ---- shell ----
+  const statsHost = document.createElement('div');
+  main.append(statsHost);
+  const box = document.createElement('div');
+  const tabs = document.createElement('div');
+  tabs.style.cssText = 'display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap';
+  const panel = document.createElement('div');
+  box.append(tabs, panel);
+  main.append(box);
+
+  const paintStats = () => {
+    const b = readBest();
+    statsHost.innerHTML = '';
+    const sb = document.createElement('div');
+    sb.append(tiles([
+      ['Concept quiz', String(questions.length) + ' questions', 'from the Learn lessons'],
+      ['Pattern drill', '10 rounds', 'candles and chart shapes'],
+      ['Glossary', String(glossary.length) + ' terms', 'flashcards'],
+      ['Best scores', (b.quiz != null ? b.quiz + '/' + questions.length : '\u2014')
+        + ' quiz · ' + (b.patterns != null ? b.patterns + '/10' : '\u2014') + ' patterns', 'saved in this browser'],
+    ]));
+    statsHost.append(card('Games & quizzes', 'learn by testing yourself', sb,
+      'The concept quiz is the 18-question curriculum draft wired into the site; pattern recognition uses '
+      + 'schematics from the Learn field guide. Scores stay in this browser.'));
+  };
+
+  const TABS = [
+    ['quiz', 'Concept quiz', questions.length],
+    ['patterns', 'Pattern drill', null],
+    ['cards', 'Flashcards', glossary.length],
+    ['claims', 'Base rates', claimCards.length],
+    ['more', 'More games', null],
+  ];
+  let active = 'quiz';
+  function tabBtn(){
+    tabs.innerHTML = '';
+    TABS.forEach(([id, label, n]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label + (n != null ? ' ' + n : '');
+      const on = id === active;
+      b.style.cssText = 'font:inherit;font-size:11.5px;padding:6px 13px;border-radius:999px;'
+        + 'cursor:pointer;border:1px solid ' + (on ? 'rgba(56,189,248,.45)' : 'var(--line)') + ';'
+        + 'background:' + (on ? 'rgba(56,189,248,.14)' : 'transparent') + ';'
+        + 'color:' + (on ? '#38bdf8' : 'var(--dim)');
+      b.onclick = () => { active = id; tabBtn(); paint(); };
+      tabs.append(b);
+    });
+  }
+
+  // ---- reusable multiple-choice runner ----
+  function quizRunner(host, items, bestKey){
+    if (!items.length){
+      const p = document.createElement('p'); p.className = 'sub';
+      p.textContent = 'No questions available in this file yet.';
+      host.append(p); return;
+    }
+    let idx = 0, score = 0, chosen = -1;
+    const wrap = document.createElement('div');
+    host.append(wrap);
+
+    function draw(){
+      wrap.innerHTML = '';
+      if (idx >= items.length){
+        const b = readBest();
+        const prev = b[bestKey];
+        writeBest(bestKey, score);
+        paintStats();
+        const done = document.createElement('div');
+        done.style.cssText = 'padding:14px;border-radius:12px;background:rgba(14,165,233,.06);'
+          + 'border:1px solid rgba(14,165,233,.18)';
+        done.innerHTML = '<div style="font-size:15px;font-weight:700;margin-bottom:6px">'
+          + 'Score: ' + score + ' / ' + items.length + '</div>'
+          + '<div style="font-size:12.5px;line-height:1.75;color:var(--dim)">'
+          + (score === items.length ? 'Every question correct.' :
+             (score >= Math.ceil(items.length * 0.7)
+               ? 'A solid result. Read the explanations for the ones you missed.'
+               : 'The explanations matter more than the score - each one points back to a lesson.'))
+          + (prev != null ? '<br>Previous best: ' + Math.max(prev, score) + ' / ' + items.length + '.' : '')
+          + ' Nothing is stored except the best score in this browser.</div>';
+        const again = document.createElement('button');
+        again.type = 'button'; again.textContent = 'Play again';
+        again.style.cssText = 'margin-top:12px;font:inherit;font-size:12px;padding:7px 14px;border-radius:999px;'
+          + 'cursor:pointer;background:var(--accent);color:#08243d;border:0;font-weight:700';
+        again.onclick = () => { idx = 0; score = 0; chosen = -1; draw(); };
+        done.append(again);
+        wrap.append(done);
+        return;
+      }
+      chosen = -1;
+      const it = items[idx];
+      const cardEl = document.createElement('div');
+      cardEl.style.cssText = 'padding:14px;border-radius:12px;background:rgba(14,165,233,.04);'
+        + 'border:1px solid rgba(14,165,233,.16)';
+      const head = document.createElement('div');
+      head.style.cssText = 'display:flex;justify-content:space-between;gap:8px;font-size:11px;'
+        + 'letter-spacing:.04em;text-transform:uppercase;color:#38bdf8;margin-bottom:8px;font-weight:700';
+      head.innerHTML = '<span>' + esc(it.tag || 'Question') + '</span>'
+        + '<span>' + (idx + 1) + ' / ' + items.length + '</span>';
+      const prompt = document.createElement('div');
+      prompt.style.cssText = 'font-size:14px;font-weight:600;line-height:1.55;margin-bottom:10px';
+      prompt.textContent = it.prompt;
+      cardEl.append(head, prompt);
+      if (it.visual){
+        const vis = document.createElement('div');
+        vis.style.cssText = 'max-width:360px;margin:0 0 12px';
+        vis.innerHTML = it.visual;
+        cardEl.append(vis);
+      }
+      const opts = document.createElement('div');
+      opts.style.cssText = 'display:grid;gap:8px';
+      const fb = document.createElement('div');
+      fb.style.cssText = 'margin-top:10px;font-size:12.5px;line-height:1.75;color:var(--dim)';
+      const next = document.createElement('button');
+      next.type = 'button'; next.textContent = idx === items.length - 1 ? 'See score' : 'Next question';
+      next.style.cssText = 'margin-top:12px;font:inherit;font-size:12px;padding:7px 14px;border-radius:999px;'
+        + 'cursor:pointer;background:var(--accent);color:#08243d;border:0;font-weight:700;display:none';
+      it.options.forEach((opt, oi) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = opt;
+        b.style.cssText = 'text-align:left;font:inherit;font-size:13px;line-height:1.5;padding:10px 12px;'
+          + 'border-radius:10px;cursor:pointer;border:1px solid var(--line);background:rgba(2,6,23,.25);color:inherit';
+        b.onclick = () => {
+          if (chosen >= 0) return;
+          chosen = oi;
+          const right = oi === it.correctIndex;
+          if (right) score++;
+          [...opts.children].forEach((el, k) => {
+            el.disabled = true;
+            if (k === it.correctIndex){
+              el.style.borderColor = 'rgba(61,220,132,.65)';
+              el.style.background = 'rgba(61,220,132,.13)';
+              el.style.color = '#a9e9c7';
+            } else if (k === oi){
+              el.style.borderColor = 'rgba(255,107,107,.65)';
+              el.style.background = 'rgba(255,107,107,.13)';
+              el.style.color = '#ffb8b2';
+            }
+          });
+          fb.innerHTML = '<b style="color:' + (right ? '#3ddc84' : '#ff6b6b') + '">'
+            + (right ? 'Correct.' : 'Not quite.') + '</b> ' + esc(it.explain || '');
+          next.style.display = 'inline-block';
+        };
+        opts.append(b);
+      });
+      next.onclick = () => { idx++; draw(); };
+      cardEl.append(opts, fb, next);
+      wrap.append(cardEl);
+    }
+    draw();
+  }
+
+  let patternItems = null;
+  function buildPatternItems(){
+    const chosen = shuffle(LIVE_CANDLES).slice(0, 3).concat(shuffle(CHART_POOL).slice(0, 7));
+    return chosen.map(name => {
+      const info = patIndex[name] || {shape: '', bias: '', how: '', kind: LIVE_CANDLES.includes(name) ? 'candle' : 'chart'};
+      const kind = info.kind;
+      const pool = kind === 'candle' ? LIVE_CANDLES : CHART_POOL;
+      const wrong = shuffle(pool.filter(n => n !== name)).slice(0, 3);
+      const options = shuffle([name].concat(wrong));
+      return {
+        tag: kind === 'candle' ? 'Candlestick' : 'Chart pattern',
+        prompt: 'Which ' + (kind === 'candle' ? 'candlestick pattern' : 'chart pattern') + ' is shown?',
+        visual: patternVisualSVG(name, kind),
+        options,
+        correctIndex: options.indexOf(name),
+        explain: name + (info.shape ? ' - ' + info.shape : '') + '. '
+          + (info.bias ? 'Bias: ' + info.bias + '. ' : '') + (info.how || ''),
+      };
+    });
+  }
+
+  function paint(){
+    panel.innerHTML = '';
+    if (active === 'quiz'){
+      if (!questions.length){
+        const p = document.createElement('p'); p.className = 'sub';
+        p.textContent = 'quiz_and_curriculum_DRAFT.json could not be loaded.';
+        panel.append(p); return;
+      }
+      const intro = document.createElement('p');
+      intro.className = 'sub';
+      intro.style.cssText = 'font-size:12.5px;line-height:1.75;margin-bottom:10px';
+      intro.textContent = questions.length + ' questions drawn from the Learn lessons, one at a time. '
+        + 'Every answer carries an explanation.';
+      const host = document.createElement('div');
+      panel.append(intro, host);
+      quizRunner(host, shuffle(questions).map(q => ({
+        tag: q.lesson_title || q.lesson || 'Learn',
+        prompt: q.question,
+        options: q.options,
+        correctIndex: q.correct,
+        explain: q.explanation || '',
+      })), 'quiz');
+    } else if (active === 'patterns'){
+      if (!patternItems) patternItems = buildPatternItems();
+      const intro = document.createElement('p');
+      intro.className = 'sub';
+      intro.style.cssText = 'font-size:12.5px;line-height:1.75;margin-bottom:10px';
+      intro.textContent = 'Ten rounds: three candlestick patterns and seven chart formations, drawn as '
+        + 'schematics. The shapes test recognition; the Learn field guide explains confirmation and risk.';
+      const host = document.createElement('div');
+      panel.append(intro, host);
+      quizRunner(host, patternItems, 'patterns');
+    } else if (active === 'cards'){
+      flashcardsView(panel);
+    } else if (active === 'claims'){
+      claimsView(panel);
+    } else {
+      moreGamesView(panel);
+    }
+  }
+
+  // ---- glossary flashcards ----
+  function flashcardsView(host){
+    if (!glossary.length){
+      const p = document.createElement('p'); p.className = 'sub';
+      p.textContent = 'No glossary terms available.'; host.append(p); return;
+    }
+    const KNOWN_KEY = 'arthasaar_flash_known_v1';
+    const loadKnown = () => { try { return new Set(JSON.parse(localStorage.getItem(KNOWN_KEY) || '[]')); } catch (_) { return new Set(); } };
+    const saveKnown = s => { try { localStorage.setItem(KNOWN_KEY, JSON.stringify([...s])); } catch (_) {} };
+
+    let deck = shuffle(glossary);
+    let pos = 0, revealed = false;
+    const wrap = document.createElement('div');
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:11.5px;color:var(--dim)';
+    const reset = document.createElement('button');
+    reset.type = 'button'; reset.textContent = 'Reset known terms';
+    reset.style.cssText = 'font:inherit;font-size:11px;padding:4px 10px;border-radius:999px;cursor:pointer;'
+      + 'background:transparent;border:1px solid var(--line);color:var(--dim)';
+    reset.onclick = () => { saveKnown(new Set()); pos = 0; revealed = false; deck = shuffle(glossary); draw(); };
+    const body = document.createElement('div');
+    wrap.append(bar, body);
+    host.append(wrap);
+
+    function nextCard(known){
+      if (known){
+        const k = loadKnown(); k.add(deck[pos].term); saveKnown(k);
+      }
+      pos++; revealed = false;
+      if (pos >= deck.length) pos = 0;
+      draw();
+    }
+    function draw(){
+      const known = loadKnown();
+      bar.innerHTML = '';
+      const knownInDeck = deck.filter(x => known.has(x.term)).length;
+      const n = document.createElement('span');
+      n.textContent = 'Known ' + knownInDeck + ' of ' + deck.length + '  ·  Card ' + (pos + 1)
+        + '  ·  ' + known.size + ' marked known on this device';
+      bar.append(n, reset);
+      body.innerHTML = '';
+      const term = deck[pos];
+      const c = document.createElement('div');
+      c.style.cssText = 'padding:18px;border-radius:12px;background:rgba(14,165,233,.05);'
+        + 'border:1px solid rgba(14,165,233,.18);min-height:120px';
+      c.innerHTML = '<div style="font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;'
+        + 'color:#38bdf8;margin-bottom:8px">Glossary term</div>'
+        + '<div style="font-size:17px;font-weight:700;margin-bottom:10px">' + esc(term.term) + '</div>'
+        + (revealed
+          ? '<div style="font-size:13px;line-height:1.8;color:var(--dim)">' + esc(term.meaning) + '</div>'
+          : '<div style="font-size:12px;line-height:1.75;color:var(--dim)">Say the definition in your own '
+            + 'words, then reveal it. Cards marked known are still kept - reset at any time.</div>');
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px';
+      const mk = (label, fn, primary) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = label;
+        b.style.cssText = 'font:inherit;font-size:12px;padding:7px 14px;border-radius:999px;cursor:pointer;'
+          + (primary ? 'background:var(--accent);color:#08243d;border:0;font-weight:700'
+            : 'background:transparent;border:1px solid var(--line);color:var(--dim)');
+        b.onclick = fn; return b;
+      };
+      if (!revealed) row.append(mk('Reveal definition', () => { revealed = true; draw(); }, true));
+      else {
+        row.append(
+          mk('I knew this', () => nextCard(true), true),
+          mk('Show again', () => nextCard(false)),
+          mk('Skip', () => nextCard(false))
+        );
+      }
+      c.append(row);
+      body.append(c);
+    }
+    draw();
+  }
+
+  // ---- claim base-rate cards ----
+  function claimsView(host){
+    if (!claimCards.length){
+      const p = document.createElement('p'); p.className = 'sub';
+      p.textContent = 'No claim cards available.'; host.append(p); return;
+    }
+    const intro = document.createElement('p');
+    intro.className = 'sub';
+    intro.style.cssText = 'font-size:12.5px;line-height:1.75;margin-bottom:10px';
+    intro.textContent = 'A target without a base rate is a headline. Read the claim, guess how often a '
+      + 'move that size actually happened in Nifty history, then see every horizon.';
+    host.append(intro);
+    const fmtKey = k => String(k).replace(/_/g, ' ');
+    claimCards.forEach(cl => {
+      const rates = cl.base_rate_pct || {};
+      const keys = Object.keys(rates);
+      if (!keys.length) return;
+      const qkey = keys.includes('21_sessions') ? '21_sessions' : keys[0];
+      const actual = Number(rates[qkey]);
+      if (!isFinite(actual)) return;
+      const r1 = v => Math.round(v * 10) / 10;
+      const cand = [actual, r1(Math.min(95, actual * 2 + 5)), r1(Math.max(0.1, actual / 2)), r1(actual < 10 ? actual + 15 : Math.max(0.5, actual - 20))];
+      const opts = [];
+      cand.forEach(v => { if (!opts.some(x => Math.abs(x - v) < 0.05) && v >= 0 && v <= 100) opts.push(v); });
+      while (opts.length < 3) opts.push(r1(Math.random() * 40 + 1));
+      const options = shuffle(opts.slice(0, 4).map(v => v.toFixed(1) + '%'));
+      const correctTxt = r1(actual).toFixed(1) + '%';
+      const box = document.createElement('div');
+      box.style.cssText = 'padding:13px;border-radius:12px;margin-bottom:10px;background:rgba(14,165,233,.04);'
+        + 'border:1px solid rgba(14,165,233,.16)';
+      const move = cl.implied_move_pct != null ? (Math.abs(cl.implied_move_pct).toFixed(1) + '% '
+        + (cl.implied_move_pct >= 0 ? 'up' : 'down')) : '';
+      box.innerHTML = '<div style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#38bdf8;'
+        + 'font-weight:700;margin-bottom:5px">' + esc(cl.source || 'Claim') + '</div>'
+        + '<div style="font-size:14px;font-weight:600;margin-bottom:6px">' + esc(cl.claim_text || '') + '</div>'
+        + '<div style="font-size:12px;line-height:1.7;color:var(--dim);margin-bottom:10px">'
+        + (move ? 'That requires a move of ' + esc(move) + ' from ' + esc(cl.spot_date || 'spot') + '. ' : '')
+        + 'Over ' + esc(fmtKey(qkey)) + ', how often did a move at least that large happen?</div>';
+      const optBox = document.createElement('div');
+      optBox.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+      const reveal = document.createElement('div');
+      reveal.style.cssText = 'display:none;margin-top:12px;font-size:12.5px;line-height:1.8;color:var(--dim)';
+      options.forEach(o => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = o;
+        b.style.cssText = 'font:inherit;font-size:12.5px;padding:7px 12px;border-radius:999px;cursor:pointer;'
+          + 'border:1px solid var(--line);background:rgba(2,6,23,.25);color:inherit';
+        b.onclick = () => {
+          [...optBox.children].forEach(el => { el.disabled = true; });
+          const right = o === correctTxt;
+          b.style.borderColor = right ? 'rgba(61,220,132,.65)' : 'rgba(255,107,107,.65)';
+          b.style.background = right ? 'rgba(61,220,132,.13)' : 'rgba(255,107,107,.13)';
+          reveal.style.display = 'block';
+          reveal.innerHTML = '<b style="color:' + (right ? '#3ddc84' : '#ff6b6b') + '">'
+            + (right ? 'Correct.' : 'The answer is ' + esc(correctTxt) + '.') + '</b><br>'
+            + keys.map(k => '<span style="display:inline-block;margin:4px 10px 0 0">'
+              + esc(fmtKey(k)) + ': <b style="color:var(--ink)">' + esc(String(rates[k])) + '%</b>'
+              + (cl.sample_n && cl.sample_n[k] ? ' <span style="color:#94a3b8">(n=' + cl.sample_n[k] + ')</span>' : '')
+              + '</span>').join('')
+            + '<div style="margin-top:8px">' + esc(cl.plain_reading || '') + '</div>'
+            + (cl.caveat ? '<div style="margin-top:6px;color:#94a3b8"><i>' + esc(cl.caveat) + '</i></div>' : '');
+        };
+        optBox.append(b);
+      });
+      box.append(optBox, reveal);
+      host.append(box);
+    });
+  }
+
+  // ---- links to the standalone offline games ----
+  function moreGamesView(host){
+    const links = [
+      ['bias-quiz.html', 'Spot the Bias', 'Nine real anonymised Nifty episodes: predict the next 20 sessions, then see the outcome, the base rate and the bias at work.'],
+      ['claim_check.html', 'Claim check', 'Five rounds matching a headline figure to the window it actually covers. Every number traces to claims.json.'],
+      ['spot_the_baseline.html', 'Spot the baseline', 'Four rounds asking what is missing before an impressive-looking figure means anything.'],
+      ['money_basics.html', 'Money basics', 'Four offline calculators, salary arithmetic and forty concept answers, with no market data required.'],
+      ['insurance-guide.html', 'Insurance guide & scorer', 'Neutral guide with IRDAI metric scorer and a room-rent proportionate deduction calculator.'],
+    ];
+    const intro = document.createElement('p');
+    intro.className = 'sub';
+    intro.style.cssText = 'font-size:12.5px;line-height:1.75;margin-bottom:10px';
+    intro.textContent = 'These pages open on their own and run entirely in this browser. None of them gives a buy or sell call.';
+    host.append(intro);
+    links.forEach(([file, title, desc]) => {
+      const a = document.createElement('a');
+      a.href = file;
+      a.style.cssText = 'display:block;text-decoration:none;padding:13px;border-radius:12px;margin-bottom:10px;'
+        + 'background:rgba(14,165,233,.06);border:1px solid rgba(14,165,233,.18);color:inherit';
+      a.innerHTML = '<div style="font-size:14px;font-weight:700;margin-bottom:4px;color:#e2e8f0">'
+        + esc(title) + ' <span style="font-size:11px;color:#38bdf8">opens in a new page →</span></div>'
+        + '<div style="font-size:12px;line-height:1.75;color:var(--dim)">' + esc(desc) + '</div>';
+      host.append(a);
+    });
+  }
+
+  paintStats();
+  tabBtn();
+  paint();
+}
+
+/* =====================================================================================
+   VOLUME PROFILE & GTI (VOLUME STRUCTURE)
+   Two published files that were generated every night and never shown in the app:
+     * volume_profile.json - intraday volume-by-price for 100 symbols in the latest session
+     * gti.json - daily-bar POC / value area, supply-demand zones, Chaikin flow, candle tags
+   Both are approximations and say so. The page shows the numbers, the caveats, and a drawn
+   horizontal volume profile instead of a bare table.
+   ===================================================================================== */
+function volumeProfileBarsSVG(levels, poc, vah, val){
+  const rows = levels.slice().sort((a, b) => b[0] - a[0]);
+  if (!rows.length) return '';
+  const maxV = Math.max(...rows.map(r => r[1])) || 1;
+  const rowH = 17, H = rows.length * rowH + 18;
+  let inner = '';
+  rows.forEach((r, i) => {
+    const y = 9 + i * rowH;
+    const w = Math.max(2, (r[1] / maxV) * 216);
+    const isPoc = poc != null && Math.abs(r[0] - poc) < 1e-9;
+    const inVa = val != null && vah != null && r[0] >= val && r[0] <= vah;
+    const col = isPoc ? '#f59e0b' : (inVa ? '#38bdf8' : 'rgba(148,163,184,.45)');
+    inner += '<text x="56" y="' + (y + 9) + '" text-anchor="end" fill="' + (isPoc ? '#fbbf24' : '#94a3b8')
+      + '" font-size="9.5" font-family="ui-monospace,monospace">' + esc(Number(r[0]).toFixed(2)) + '</text>';
+    inner += '<rect x="64" y="' + y + '" width="' + w.toFixed(1) + '" height="11" rx="2.5" fill="' + col
+      + '" fill-opacity="' + (isPoc ? '.95' : (inVa ? '.72' : '.5')) + '"/>';
+    if (isPoc){
+      inner += '<text x="' + (68 + w) + '" y="' + (y + 9) + '" fill="#fbbf24" font-size="9" '
+        + 'font-family="system-ui,sans-serif">POC</text>';
+    }
+  });
+  return svgFrame(340, H, inner, 'Horizontal volume profile');
+}
+const _CAUTION_LABELS = {
+  no_order_book: 'No order book',
+  pressure_is_an_estimate: 'Pressure is an estimate',
+  one_session: 'One session only',
+  volume_from_bars: 'Volume approximated from bars',
+  daily_profile: 'Daily-bar profile',
+  not_gamma_ray: 'Not a proprietary indicator',
+  levels_not_support: 'Levels are not support'
+};
+
+async function renderProfile(main){
+  const [vp, gti] = await Promise.all([
+    J('volume_profile.json').catch(() => null),
+    J('gti.json').catch(() => null),
+  ]);
+  if (!vp && !gti){
+    const p = document.createElement('p'); p.className = 'err';
+    p.textContent = 'Neither volume_profile.json nor gti.json could be loaded.';
+    main.append(card('Volume profile & GTI', 'unavailable', p, ''));
+    return;
+  }
+  const tabBar = document.createElement('div');
+  tabBar.style.cssText = 'display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap';
+  const panel = document.createElement('div');
+  main.append(tabBar, panel);
+  let which = 'vp';
+  const paintTabs = () => {
+    tabBar.innerHTML = '';
+    [['vp', 'Volume profile', vp && vp.count], ['gti', 'GTI: momentum & zones', gti && gti.count]]
+      .forEach(([id, label, n]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = label + (n != null ? ' ' + n : '');
+        const on = id === which;
+        b.style.cssText = 'font:inherit;font-size:12px;padding:6px 14px;border-radius:999px;cursor:pointer;'
+          + 'border:1px solid ' + (on ? 'rgba(56,189,248,.45)' : 'var(--line)') + ';'
+          + 'background:' + (on ? 'rgba(56,189,248,.14)' : 'transparent') + ';'
+          + 'color:' + (on ? '#38bdf8' : 'var(--dim)');
+        b.onclick = () => { which = id; paintTabs(); paint(); };
+        tabBar.append(b);
+      });
+  };
+  const paint = () => {
+    panel.innerHTML = '';
+    if (which === 'vp') paintVp(panel, vp);
+    else paintGti(panel, gti);
+  };
+  paintTabs();
+  paint();
+}
+
+function paintVp(host, vp){
+  if (!vp || !vp.symbols || !Object.keys(vp.symbols).length){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'volume_profile.json has no symbols yet.'; host.append(p); return;
+  }
+  const syms = Object.keys(vp.symbols).sort();
+  let sym = syms.includes('RELIANCE') ? 'RELIANCE' : syms[0];
+
+  const info = document.createElement('div');
+  info.style.cssText = 'font-size:12.5px;line-height:1.8;color:var(--dim);margin-bottom:12px';
+  info.innerHTML = '<b style="color:var(--ink)">' + esc(vp.note || 'Volume by price for the latest session.') + '</b> '
+    + 'Session ' + esc(vp.session || '\u2014') + ' · ' + esc(String(syms.length)) + ' symbols · built from '
+    + esc(String(vp.sessions || '')) + ' sessions of data. POC is the busiest price; the value area is the band '
+    + 'holding 70% of traded volume. These are areas of interest, not guaranteed support.';
+  host.append(info);
+
+  const ctl = document.createElement('div');
+  ctl.innerHTML = '<label style="font-size:12px;color:var(--dim)">Symbol<br>'
+    + '<select id="vpSym" style="margin-top:4px;padding:8px 11px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:var(--card);color:inherit;font:inherit;font-size:13px;min-width:200px">'
+    + syms.map(s => '<option value="' + esc(s) + '"' + (s === sym ? ' selected' : '') + '>' + esc(s) + '</option>').join('')
+    + '</select></label>';
+  host.append(ctl);
+  const out = document.createElement('div');
+  host.append(out);
+
+  const draw = () => {
+    const s = vp.symbols[sym];
+    out.innerHTML = '';
+    if (!s) return;
+    const total = (s.levels || []).reduce((a, r) => a + (Number(r[1]) || 0), 0) || 1;
+    const tb = document.createElement('div');
+    tb.append(tiles([
+      ['POC', s.poc != null ? '\u20b9' + Number(s.poc).toFixed(2) : '\u2014', 'busiest price'],
+      ['Value area high', s.vah != null ? '\u20b9' + Number(s.vah).toFixed(2) : '\u2014', 'top of 70% band'],
+      ['Value area low', s.val != null ? '\u20b9' + Number(s.val).toFixed(2) : '\u2014', 'bottom of 70% band'],
+      ['Range', (s.low != null && s.high != null) ? '\u20b9' + Number(s.low).toFixed(2) + ' - ' + Number(s.high).toFixed(2) : '\u2014', s.bars + ' one-minute bars'],
+      ['Buy / sell estimate', (s.buy_pct_est != null ? s.buy_pct_est + '% / ' + s.sell_pct_est + '%' : '\u2014'), 'close vs open proxy'],
+    ]));
+    out.append(card(sym + ' volume profile', 'session ' + (vp.session || ''), tb,
+      vp.note || '', 'volume_profile.json'));
+
+    const chartBox = document.createElement('div');
+    chartBox.innerHTML = volumeProfileBarsSVG(s.levels || [], s.poc, s.vah, s.val)
+      + '<div style="font-size:11px;color:var(--dim);line-height:1.7;margin-top:8px">'
+      + 'Amber = POC, blue = inside the value area (VAH to VAL), grey = outside. Bar length is volume at that price.</div>';
+    out.append(card('Where volume traded', 'horizontal profile', chartBox,
+      'Volume is spread evenly across each minute bar\u2019s range, so this is an approximation, not an order book.'));
+
+    const rows = (s.levels || []).slice().sort((a, b) => b[0] - a[0]).map(r => {
+      const price = Number(r[0]), vol = Number(r[1]);
+      const zone = Math.abs(price - s.poc) < 1e-9 ? 'POC'
+        : (price > s.poc ? 'Above POC' : 'Below POC');
+      const inVa = price >= s.val && price <= s.vah;
+      return {price, volume: vol, share: +(vol / total * 100).toFixed(1), zone: (inVa ? 'Inside VA · ' : 'Outside VA · ') + zone};
+    });
+    const lb = document.createElement('div');
+    lb.append(makeTable(rows, [
+      {k:'price', label:'Price', r:1, html:v => '\u20b9' + v.toFixed(2)},
+      {k:'volume', label:'Volume', r:1, html:v => num(v, 0)},
+      {k:'share', label:'Share of profile', r:1, html:v => v + '%'},
+      {k:'zone', label:'Zone'},
+    ], {limit:40, noSearch:true, csvName:'arthasaar-volume-profile-' + sym}));
+    out.append(card('Volume by price level', (s.levels || []).length + ' levels', lb,
+      vp.cautions && vp.cautions.volume_from_bars || ''));
+
+    if (vp.cautions){
+      const cb = document.createElement('div');
+      cb.innerHTML = Object.keys(vp.cautions).map(k =>
+        '<p style="margin:0 0 9px;line-height:1.7;font-size:12px;color:var(--dim)">'
+        + '<b style="color:var(--ink)">' + esc(_CAUTION_LABELS[k] || label(k)) + ':</b> '
+        + esc(vp.cautions[k]) + '</p>').join('');
+      out.append(card('What this data cannot show', 'read before using it', cb, ''));
+    }
+  };
+  ctl.querySelector('#vpSym').addEventListener('change', ev => { sym = ev.target.value; draw(); });
+  draw();
+}
+
+function paintGti(host, gti){
+  if (!gti || !gti.stocks || !Object.keys(gti.stocks).length){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'gti.json has no stocks yet.'; host.append(p); return;
+  }
+  const syms = Object.keys(gti.stocks).sort();
+  let sym = syms.includes('RELIANCE') ? 'RELIANCE' : syms[0];
+
+  const info = document.createElement('div');
+  info.style.cssText = 'font-size:12.5px;line-height:1.8;color:var(--dim);margin-bottom:12px';
+  info.innerHTML = '<b style="color:var(--ink)">' + esc(gti.note || 'Volume structure and momentum.') + '</b> '
+    + esc(String(syms.length)) + ' stocks · POC and value area from 20 daily sessions, weekly POC from 5. '
+    + 'The momentum and strength numbers are a plain documented calculation, not a proprietary indicator.';
+  host.append(info);
+
+  const ctl = document.createElement('div');
+  ctl.innerHTML = '<label style="font-size:12px;color:var(--dim)">Stock<br>'
+    + '<select id="gtiSym" style="margin-top:4px;padding:8px 11px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:var(--card);color:inherit;font:inherit;font-size:13px;min-width:200px">'
+    + syms.map(s => '<option value="' + esc(s) + '"' + (s === sym ? ' selected' : '') + '>' + esc(s) + '</option>').join('')
+    + '</select></label>';
+  host.append(ctl);
+  const out = document.createElement('div');
+  host.append(out);
+
+  const draw = () => {
+    const s = gti.stocks[sym];
+    out.innerHTML = '';
+    if (!s) return;
+    const close = Number(s.close);
+    const dist = p => close ? ((Number(p) / close - 1) * 100) : 0;
+    const fmtP = v => v == null ? '\u2014' : '\u20b9' + Number(v).toFixed(2);
+    const tb = document.createElement('div');
+    tb.append(tiles([
+      ['Close', fmtP(s.close), 'latest daily close'],
+      ['Daily POC', fmtP(s.poc_daily), '20-session profile'],
+      ['Weekly POC', fmtP(s.poc_weekly), '5-session profile'],
+      ['Value area', (s.val != null && s.vah != null) ? fmtP(s.val) + ' - ' + fmtP(s.vah) : '\u2014', '70% of volume'],
+      ['20d return', s.ret20 != null ? (s.ret20 > 0 ? '+' : '') + Number(s.ret20).toFixed(2) + '%' : '\u2014', 'vol ' + (s.vol20 != null ? s.vol20 + '%' : '\u2014')],
+      ['Strength', s.strength != null ? Number(s.strength).toFixed(2) : '\u2014', '20d return / volatility'],
+    ]));
+    out.append(card(sym + ' volume structure', 'daily bars', tb,
+      gti.note || '', 'gti.json'));
+
+    // zones
+    const zoneRows = [];
+    (s.supply || []).forEach(z => zoneRows.push({side: 'Supply / above', price: z.price, volume: z.volume,
+      distance: +(dist(z.price)).toFixed(2)}));
+    (s.demand || []).forEach(z => zoneRows.push({side: 'Demand / below', price: z.price, volume: z.volume,
+      distance: +(dist(z.price)).toFixed(2)}));
+    if (zoneRows.length){
+      const zb = document.createElement('div');
+      zb.append(makeTable(zoneRows, [
+        {k:'side', label:'Zone'},
+        {k:'price', label:'Price', r:1, html:v => '\u20b9' + Number(v).toFixed(2)},
+        {k:'distance', label:'vs close', r:1, html:v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
+          + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>'},
+        {k:'volume', label:'Volume at node', r:1, html:v => num(v, 0)},
+      ], {limit:10, noSearch:true, csvName:'arthasaar-gti-zones-' + sym}));
+      out.append(card('Supply and demand zones', 'heaviest nodes away from POC', zb,
+        'Zones above the close are supply candidates; zones below are demand candidates. A heavy-volume price is where trading happened, not a promise it holds.'));
+    }
+
+    // Chaikin flow + candle tags
+    const flow = document.createElement('div');
+    const ad = String(s.ad_state || 'neutral');
+    const adCol = ad === 'accumulation' ? '#3ddc84' : (ad === 'distribution' ? '#ff6b6b' : '#f59e0b');
+    const lastTag = s.candle_last || {};
+    flow.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px">'
+      + '<div style="padding:12px;border-radius:11px;background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.16)">'
+      + '<div style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin-bottom:5px">Chaikin money flow, 20-session slope</div>'
+      + '<div style="font-size:19px;font-weight:700;color:' + adCol + '">' + esc(ad) + '</div>'
+      + '<div style="font-size:12px;color:var(--dim);margin-top:4px">Slope ' + esc(String(s.ad_slope ?? '\u2014'))
+      + '. Positive means closes sit in the upper half of each range; negative means the lower half. It is a proxy for buying or selling pressure, not proof.</div></div>'
+      + '<div style="padding:12px;border-radius:11px;background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.16)">'
+      + '<div style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin-bottom:5px">Candle tags, last 20 sessions</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">'
+      + '<span style="border:1px solid rgba(56,189,248,.5);color:#7dd3fc;border-radius:999px;padding:3px 9px;font-size:11px">Blue (demand) ' + (s.candles?.blue ?? 0) + '</span>'
+      + '<span style="border:1px solid rgba(255,107,107,.5);color:#ffb8b2;border-radius:999px;padding:3px 9px;font-size:11px">Black (supply) ' + (s.candles?.black ?? 0) + '</span>'
+      + '<span style="border:1px solid rgba(245,158,11,.5);color:#ffd694;border-radius:999px;padding:3px 9px;font-size:11px">Yellow (unusual) ' + (s.candles?.yellow ?? 0) + '</span></div>'
+      + '<div style="font-size:12px;color:var(--dim);line-height:1.65">'
+      + (lastTag.tag
+        ? 'Most recent tag: <b style="color:var(--ink)">' + esc(String(lastTag.tag)) + '</b> on '
+          + esc(dshort(lastTag.date || '')) + ' (' + esc(String(lastTag.sessions_ago ?? '\u2014')) + ' sessions ago).'
+        : 'No tagged candle in the last 20 sessions.')
+      + ' Blue = up close on heavy volume near the high; black = down close on heavy volume near the low; yellow = heavy volume with a narrow range.</div></div>'
+      + '</div>';
+    out.append(card('Flow and candle tags', '20-session window', flow, ''));
+
+    // mini table of top names by strength (to make 250 stocks useful)
+    const leaders = Object.keys(gti.stocks).map(k => ({sym: k, ...gti.stocks[k]}))
+      .filter(r => r.strength != null).sort((a, b) => b.strength - a.strength);
+    const top = leaders.slice(0, 10).concat(leaders.slice(-10).reverse());
+    const tb2 = document.createElement('div');
+    tb2.append(makeTable(top.map(r => ({
+      sym: r.sym, close: r.close, ret20: r.ret20, vol20: r.vol20, strength: r.strength,
+      flow: r.ad_state, poc: r.poc_daily, vah: r.vah, val: r.val
+    })), [
+      {k:'sym', label:'Stock'},
+      {k:'close', label:'Close', r:1, html:v => '\u20b9' + Number(v).toFixed(2)},
+      {k:'ret20', label:'20d return', r:1, html:v => v == null ? '\u2014' : '<span class="' + (v > 0 ? 'up' : 'dn') + '">' + (v > 0 ? '+' : '') + Number(v).toFixed(1) + '%</span>'},
+      {k:'vol20', label:'Vol 20d', r:1, html:v => v == null ? '\u2014' : v + '%'},
+      {k:'strength', label:'Strength', r:1, html:v => Number(v).toFixed(2)},
+      {k:'flow', label:'Flow'},
+      {k:'poc', label:'POC', r:1, html:v => v == null ? '\u2014' : Number(v).toFixed(2)},
+    ], {limit:20, noSearch:true, csvName:'arthasaar-gti-leaders'}));
+    out.append(card('Strongest and weakest momentum', 'top 10 / bottom 10 of ' + syms.length, tb2,
+      'Strength is the 20-session return divided by realised volatility. Strong momentum is not a buy signal and weak momentum is not a sell signal.'));
+
+    if (gti.cautions){
+      const cb = document.createElement('div');
+      cb.innerHTML = Object.keys(gti.cautions).map(k =>
+        '<p style="margin:0 0 9px;line-height:1.7;font-size:12px;color:var(--dim)">'
+        + '<b style="color:var(--ink)">' + esc(_CAUTION_LABELS[k] || label(k)) + ':</b> '
+        + esc(gti.cautions[k]) + '</p>').join('');
+      out.append(card('What this data cannot show', 'read before using it', cb, ''));
+    }
+  };
+  ctl.querySelector('#gtiSym').addEventListener('change', ev => { sym = ev.target.value; draw(); });
+  draw();
+}
+
+/* =====================================================================================
+   INSURANCE PLANNER
+   A cover-need calculator: how much pure term life cover and health cover the household
+   needs, what is already in place, and the gap. It prices nothing as a quote - premium
+   ranges are labelled illustrations because age, health and insurer decide the real number.
+   ===================================================================================== */
+async function renderInsurance(main){
+  const wrap = document.createElement('div');
+  const intro = document.createElement('div');
+  intro.style.cssText = 'font-size:12.5px;line-height:1.8;color:var(--dim);margin-bottom:14px';
+  intro.innerHTML = 'Cover first, investing second. <b style="color:var(--ink)">Term life replaces '
+    + 'income for the people who depend on it; health cover pays hospital bills.</b> They are '
+    + 'different jobs and one policy cannot do both well. Enter your numbers and see the gap.';
+  wrap.append(intro);
+
+  const form = document.createElement('div');
+  form.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px';
+  const field = (id, label, val, step, min, max) =>
+    '<label><span class="sub" style="display:block;margin-bottom:4px">' + label + '</span>'
+    + '<input id="' + id + '" type="number" value="' + val + '"' + (step ? ' step="' + step + '"' : '')
+    + (min != null ? ' min="' + min + '"' : '') + (max != null ? ' max="' + max + '"' : '')
+    + ' style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:var(--card);color:inherit;font:inherit;font-size:13px"></label>';
+  form.innerHTML =
+    field('insIncome', 'Annual take-home income (₹)', 1200000, 50000, 100000)
+    + field('insAge', 'Age', 30, 1, 18, 75)
+    + field('insDep', 'Dependants (adults + children)', 2, 1, 0, 10)
+    + field('insLoans', 'Loans / liabilities (₹)', 0, 50000, 0)
+    + field('insSavings', 'Savings available to family (₹)', 0, 50000, 0)
+    + field('insTerm', 'Existing term cover (₹)', 0, 100000, 0)
+    + field('insHealth', 'Existing health cover (₹)', 0, 50000, 0);
+  wrap.append(form);
+  const out = document.createElement('div');
+  wrap.append(out);
+
+  const rupee = v => '\u20b9' + Math.round(v).toLocaleString('en-IN');
+  const cr = v => v >= 1e7 ? (v / 1e7).toFixed(2) + ' crore' : (v >= 1e5 ? (v / 1e5).toFixed(1) + ' lakh' : rupee(v));
+  const termPremium = (cover, age) => {
+    // Rough Indian market range for pure term, per ₹1 crore of cover, per month.
+    const bands = [[30, 500, 900], [40, 900, 1700], [50, 1800, 4000], [60, 4000, 9000], [200, 9000, 22000]];
+    const b = bands.find(x => age <= x[0]) || bands[bands.length - 1];
+    const f = Math.max(0.1, cover / 1e7);
+    return [Math.round(b[1] * f), Math.round(b[2] * f)];
+  };
+  const healthPremium = (cover, age, dep) => {
+    const bands = [[30, 700, 1200], [40, 1200, 2200], [50, 2200, 4500], [200, 4500, 9000]];
+    const b = bands.find(x => age <= x[0]) || bands[bands.length - 1];
+    const f = Math.max(0.2, cover / 1e6) * (dep > 0 ? 1 : 0.55);
+    return [Math.round(b[1] * f), Math.round(b[2] * f)];
+  };
+
+  function build(){
+    const income = Math.max(100000, Number(($('#insIncome') || {}).value) || 0);
+    const age = Math.min(75, Math.max(18, Number(($('#insAge') || {}).value) || 30));
+    const dep = Math.max(0, Math.min(10, Number(($('#insDep') || {}).value) || 0));
+    const loans = Math.max(0, Number(($('#insLoans') || {}).value) || 0);
+    const savings = Math.max(0, Number(($('#insSavings') || {}).value) || 0);
+    const haveTerm = Math.max(0, Number(($('#insTerm') || {}).value) || 0);
+    const haveHealth = Math.max(0, Number(($('#insHealth') || {}).value) || 0);
+
+    // Term need: 12x-15x annual income plus liabilities, less savings the family could use.
+    // With nobody depending on the income, cover is only needed against liabilities.
+    const lowNeed = dep > 0 ? Math.max(0, 12 * income + loans - savings) : Math.max(0, loans - savings);
+    const highNeed = dep > 0 ? Math.max(0, 15 * income + loans - savings) : Math.max(0, loans - savings);
+    const targetTerm = Math.round((lowNeed + highNeed) / 2 / 100000) * 100000;
+    const termGap = Math.max(0, targetTerm - haveTerm);
+    const healthTarget = dep > 0 ? 1000000 : 500000;
+    const healthGap = Math.max(0, healthTarget - haveHealth);
+    const termP = termPremium(targetTerm, age);
+    const healthP = healthPremium(healthTarget, age, dep);
+
+    out.innerHTML = '';
+    const tb = document.createElement('div');
+    tb.append(tiles([
+      ['Term cover target', cr(targetTerm), (dep > 0 ? '12-15x income + loans - savings' : 'liabilities only, no dependants')],
+      ['Term gap', cr(termGap), haveTerm > 0 ? 'you hold ' + cr(haveTerm) : 'nothing in place'],
+      ['Health cover target', cr(healthTarget), dep > 0 ? 'family floater baseline' : 'individual baseline'],
+      ['Health gap', cr(healthGap), haveHealth > 0 ? 'you hold ' + cr(haveHealth) : 'employer cover is not portable'],
+    ]));
+    out.append(card('Your cover numbers', 'what the household needs', tb,
+      'Cover target = 12-15 times annual income plus loans, minus savings the family could actually use. '
+      + 'Health baseline is ₹5 lakh individual or ₹10 lakh family floater; metros and older ages often need more.'));
+
+    const rows = [
+      {item: 'Pure term life', need: dep > 0 ? cr(targetTerm) : 'No income replacement needed',
+       have: cr(haveTerm), gap: termGap > 0 ? cr(termGap) : 'Covered',
+       cost: dep > 0 ? rupee(termP[0]) + ' - ' + rupee(termP[1]) + ' / month' : '\u2014'},
+      {item: 'Health cover', need: cr(healthTarget), have: cr(haveHealth),
+       gap: healthGap > 0 ? cr(healthGap) : 'Covered',
+       cost: rupee(healthP[0]) + ' - ' + rupee(healthP[1]) + ' / month'},
+    ];
+    const rb = document.createElement('div');
+    rb.append(makeTable(rows, [
+      {k:'item', label:'Cover'},
+      {k:'need', label:'Target'},
+      {k:'have', label:'In place'},
+      {k:'gap', label:'Gap'},
+      {k:'cost', label:'Illustrative premium'},
+    ], {noSearch:true, limit:10, csvName:'arthasaar-insurance-planner'}));
+    const note = document.createElement('p');
+    note.style.cssText = 'margin:10px 0 0;line-height:1.7;font-size:12px;color:var(--dim)';
+    note.innerHTML = '<b style="color:var(--ink)">The premium columns are rough illustrations, not quotes.</b> '
+      + 'Age, tobacco use, medical history, city and the insurer move the price. A healthy 30-year-old '
+      + 'typically pays roughly ₹500-900 a month for ₹1 crore of pure term. Buy pure term only: anything '
+      + 'with a maturity value is a savings product wearing insurance clothes. Health premiums rise with age '
+      + 'and are quoted per family, not per person.';
+    rb.append(note);
+    out.append(card('What to buy, in priority order', 'term and health separately', rb,
+      'Rules of thumb from the neutral insurance guide. Get three quotes and read the claim-settlement metrics before choosing an insurer.'));
+
+    const chk = document.createElement('div');
+    chk.innerHTML = '<ul style="margin:0;padding-left:20px;font-size:12px;line-height:1.9;color:var(--dim)">'
+      + '<li><b style="color:var(--ink)">Disclose everything</b> - tobacco, alcohol, blood pressure and past '
+      + 'hospital visits. Material non-disclosure is the most common reason a claim is rejected years later.</li>'
+      + '<li><b style="color:var(--ink)">Separate health cover</b> - employer group cover ends the day you change '
+      + 'or lose the job, usually when age and medical history make a fresh policy expensive.</li>'
+      + '<li><b style="color:var(--ink)">Do not rely on one policy</b> - term pays your family when you die; it '
+      + 'pays nothing for a hospital bill. A family floater fills that gap.</li>'
+      + '<li><b style="color:var(--ink)">Check the room-rent clause</b> - a sub-limit does not just cap the room; '
+      + 'many policies scale down doctor, ICU and surgery bills proportionally.</li>'
+      + '<li><b style="color:var(--ink)">MWP Act</b> - if you have business or personal loans, an endorsed policy '
+      + 'keeps the payout out of creditors\u2019 reach.</li></ul>';
+    out.append(card('Five checks before you sign', 'claim discipline', chk, ''));
+
+    const links = document.createElement('div');
+    links.innerHTML = '<p style="margin:0 0 10px;line-height:1.75;font-size:12.5px;color:var(--dim)">'
+      + 'The standalone guide has an IRDAI metric scorer (CSR, ASR, solvency, complaints), a room-rent '
+      + 'proportionate deduction calculator and a 28-term glossary.</p>'
+      + '<a href="insurance-guide.html" style="color:var(--accent);font-weight:600;text-decoration:none">Open the Insurance Learning Guide &amp; Glossary →</a>'
+      + ' <span style="color:#94a3b8;font-size:12px">· also</span> '
+      + '<a href="#/salary" style="color:var(--accent);font-weight:600;text-decoration:none">Salary plan</a>';
+    out.append(card('More insurance tools', 'free and local', links,
+      'No insurer names are promoted and no affiliate link is used anywhere on the site.'));
+  }
+  // Append before the first build: build() reads the inputs through document.querySelector,
+  // so an initial call before the form is in the page would see nulls and show a zero target.
+  main.append(wrap);
+  form.addEventListener('input', build);
+  build();
+}
+
+/* =====================================================================================
+   BOND & G-SEC PLANNER
+   India's 10-year G-Sec series here is reconstructed (gilt fund NAV movement anchored to
+   FRED's monthly level), not an official RBI daily series, and the page says so up front.
+   The calculator separates accrual income from price sensitivity to a yield change.
+   ===================================================================================== */
+async function renderBonds(main){
+  const [bond, repo] = await Promise.all([
+    J('india_bond.json').catch(() => null),
+    J('repo.json').catch(() => null),
+  ]);
+  if (!bond){
+    const p = document.createElement('p'); p.className = 'err';
+    p.textContent = 'Could not load india_bond.json.';
+    main.append(card('Bond & G-Sec plan', 'unavailable', p, '')); return;
+  }
+  const latest = Number(bond.latest);
+  const series = Array.isArray(bond.series) ? bond.series.filter(x => x && x.length >= 2 && isFinite(Number(x[1]))) : [];
+  const latestDate = series.length ? series[series.length - 1][0] : (bond.updated || '');
+  const repoRate = repo && repo.current != null ? Number(repo.current) : null;
+
+  const warn = document.createElement('div');
+  warn.style.cssText = 'padding:12px 14px;border-radius:12px;background:rgba(245,158,11,.09);'
+    + 'border:1px solid rgba(245,158,11,.35);font-size:12.5px;line-height:1.8;color:var(--dim);margin-bottom:14px';
+  warn.innerHTML = '<b style="color:#fbbf24">This is a reconstructed 10-year G-Sec yield, not the RBI series.</b> '
+    + esc(bond.note || bond.derived_from || '') + ' Latest reading: <b style="color:var(--ink)">'
+    + (isFinite(latest) ? latest.toFixed(2) + '%' : '\u2014') + '</b> on ' + esc(dshort(latestDate)) + '.';
+  main.append(warn);
+
+  const tb = document.createElement('div');
+  tb.append(tiles([
+    ['10Y G-Sec yield', isFinite(latest) ? latest.toFixed(2) + '%' : '\u2014', 'reconstructed, ' + dshort(latestDate)],
+    ['RBI repo rate', repoRate != null ? repoRate.toFixed(2) + '%' : '\u2014', repo && repo.updated ? 'as of ' + dshort(repo.updated) : 'policy rate'],
+    ['Spread over repo', (repoRate != null && isFinite(latest)) ? (latest - repoRate).toFixed(2) + ' pts' : '\u2014', '10Y minus policy rate'],
+    ['10Y range in file', (bond.low != null && bond.high != null) ? Number(bond.low).toFixed(2) + '% - ' + Number(bond.high).toFixed(2) + '%' : '\u2014', series.length ? 'since ' + dshort(series[0][0]) : ''],
+  ]));
+  main.append(card('Where yields stand', 'the starting point', tb,
+    bond.derived_from || '', 'india_bond.json'));
+
+  // yield history sparkline, downsampled so the SVG stays small
+  if (series.length > 10){
+    const step = Math.max(1, Math.floor(series.length / 220));
+    const pts = series.filter((_, i) => i % step === 0 || i === series.length - 1);
+    const ys = pts.map(p => Number(p[1]));
+    const lo = Math.min(...ys), hi = Math.max(...ys), span = Math.max(1e-6, hi - lo);
+    const path = pts.map((p, i) => {
+      const x = 12 + (i / (pts.length - 1)) * 436;
+      const y = 104 - ((Number(p[1]) - lo) / span) * 84;
+      return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }).join(' ');
+    const svg = svgFrame(460, 130,
+      '<line x1="12" y1="104" x2="448" y2="104" stroke="rgba(148,163,184,.2)" stroke-width="1"/>'
+      + '<line x1="12" y1="20" x2="448" y2="20" stroke="rgba(148,163,184,.12)" stroke-width="1"/>'
+      + '<path d="' + path + '" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>'
+      + '<text x="12" y="15" fill="#94a3b8" font-size="9.5" font-family="system-ui,sans-serif">'
+      + hi.toFixed(2) + '%</text>'
+      + '<text x="12" y="122" fill="#94a3b8" font-size="9.5" font-family="system-ui,sans-serif">'
+      + lo.toFixed(2) + '% y</text>'
+      + '<text x="448" y="122" text-anchor="end" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">'
+      + esc(dshort(latestDate)) + ' · ' + Number(latest).toFixed(2) + '%</text>',
+      'Reconstructed 10-year G-Sec yield history');
+    const hb = document.createElement('div');
+    hb.innerHTML = svg + '<div style="font-size:11.5px;line-height:1.7;color:var(--dim);margin-top:8px">'
+      + 'Direction and shape only. Read the warning above before quoting any point from this line.</div>';
+    main.append(card('Ten-year yield history', series.length + ' sessions, reconstructed', hb,
+      bond.derived_from || ''));
+  }
+
+  // ---- bond accrual and price-sensitivity calculator ----
+  const wrap = document.createElement('div');
+  const form = document.createElement('div');
+  form.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px';
+  const fld = (id, label, val, step) =>
+    '<label><span class="sub" style="display:block;margin-bottom:4px">' + label + '</span>'
+    + '<input id="' + id + '" type="number" value="' + val + '" step="' + step + '" min="0" '
+    + 'style="width:100%;box-sizing:border-box;padding:9px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:var(--card);color:inherit;font:inherit;font-size:13px"></label>';
+  form.innerHTML =
+    fld('bdAmt', 'Investment amount (₹)', 100000, 10000)
+    + fld('bdYears', 'Holding period (years)', 5, 1)
+    + fld('bdYield', 'Yield / coupon (% a year)', isFinite(latest) ? latest.toFixed(2) : 7.0, 0.05)
+    + fld('bdDur', 'Modified duration (years)', 7, 0.5)
+    + fld('bdShock', 'Yield change (basis points)', 100, 25);
+  wrap.append(card('Bond & G-Sec calculator', 'accrual versus price', form,
+    'Enter the yield you can buy at and the duration of the bond. Duration is the sensitivity of price to a change in yield; a 7-year duration loses about 7% of price if yields rise 100 basis points, before coupons.'));
+
+  const out = document.createElement('div');
+  const res = document.createElement('div');
+  const tbill = document.createElement('div');
+  wrap.append(out, tbill);
+  main.append(wrap);
+
+  function build(){
+    const amt = Math.max(1000, Number(($('#bdAmt') || {}).value) || 0);
+    const yrs = Math.max(1, Math.min(40, Number(($('#bdYears') || {}).value) || 1));
+    const y = Math.max(0, Number(($('#bdYield') || {}).value) || 0);
+    const dur = Math.max(0, Number(($('#bdDur') || {}).value) || 0);
+    const shock = Number(($('#bdShock') || {}).value) || 0;
+    const coupon = amt * y / 100;
+    const totalCoupons = coupon * yrs;
+    const fvReinvest = amt * Math.pow(1 + y / 100, yrs);
+    const priceChangePct = -dur * (shock / 10000) * 100;
+    const shockedValue = amt * (1 + priceChangePct / 100);
+
+    out.innerHTML = '';
+    const tb1 = document.createElement('div');
+    tb1.append(tiles([
+      ['Annual coupon', '\u20b9' + Math.round(coupon).toLocaleString('en-IN'), 'before tax'],
+      ['Coupons over ' + yrs + ' yr', '\u20b9' + Math.round(totalCoupons).toLocaleString('en-IN'), 'if held to maturity, simple sum'],
+      ['Value if yield reinvested', '\u20b9' + Math.round(fvReinvest).toLocaleString('en-IN'), 'annual compounding at ' + y.toFixed(2) + '%'],
+      ['Price if yield moves ' + (shock > 0 ? '+' : '') + shock + ' bp', '\u20b9' + Math.round(shockedValue).toLocaleString('en-IN'), (priceChangePct > 0 ? '+' : '') + priceChangePct.toFixed(2) + '% price move'],
+    ]));
+    out.append(card('What the arithmetic gives', 'coupon plus price sensitivity', tb1,
+      'Coupons are taxed at your income-tax slab rate. Listed bond capital gains are taxed separately (generally 12.5% long-term after 12 months; check current rules). The price change is a duration approximation and excludes accrued interest; it is not a valuation.'));
+
+    const shocks = [-200, -100, -50, 50, 100, 200].map(bp => {
+      const pc = -dur * (bp / 10000) * 100;
+      return {shock: (bp > 0 ? '+' : '') + bp + ' bp', price: pc, value: uniqueRound(amt * (1 + pc / 100)),
+        plusCoupon: uniqueRound(amt * (1 + pc / 100) + coupon * yrs)};
+    });
+    function uniqueRound(v){ return Math.round(v); }
+    const rows = shocks.map(r => ({shock: r.shock, price: r.price, value: r.value, plusCoupon: r.plusCoupon}));
+    const st = document.createElement('div');
+    st.append(makeTable(rows, [
+      {k:'shock', label:'If yield moves'},
+      {k:'price', label:'Approx price change', r:1, html:v => '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</span>'},
+      {k:'value', label:'Price value', r:1, html:v => '\u20b9' + v.toLocaleString('en-IN')},
+      {k:'plusCoupon', label:'Plus ' + yrs + ' yr coupons', r:1, html:v => '\u20b9' + v.toLocaleString('en-IN')},
+    ], {noSearch:true, limit:10, csvName:'arthasaar-bond-sensitivity'}));
+    out.append(card('If yields move before you sell', 'price sensitivity by shock', st,
+      'Yields and prices move in opposite directions. Higher yields mean lower prices; lower yields mean higher prices. Duration is the approximate percentage price move for a 1% yield move.'));
+
+    // T-bill discount pricing (91-day style) using same inputs
+    const tbFace = 100000, tbDays = 91, tbY = y;
+    const tbPrice = tbFace / (1 + (tbY / 100) * tbDays / 365);
+    const tbEff = (tbFace / tbPrice - 1) * (365 / tbDays) * 100;
+    tbill.innerHTML = '';
+    const tout = document.createElement('div');
+    tout.append(tiles([
+      ['T-bill face value', '\u20b9' + tbFace.toLocaleString('en-IN'), 'assumed ' + tbDays + '-day bill'],
+      ['Price today at ' + tbY.toFixed(2) + '%', '\u20b9' + Math.round(tbPrice).toLocaleString('en-IN'), 'discount yield pricing'],
+      ['Effective annual return', tbEff.toFixed(2) + '%', 'if held to maturity'],
+    ]));
+    tout.append('<p style="margin:10px 0 0;line-height:1.7;font-size:12px;color:var(--dim)">'
+      + 'Treasury bills are issued below face value and pay face value at maturity. The discount yield is not the same as the effective annual return - at 91 days a 6.5% discount yield is about 6.6% on the money actually invested.</p>');
+    tbill.append(card('T-bill pricing', 'short-term government paper', tout,
+      'Price = face value / (1 + yield × days / 365). The yield input above is used for both calculators.'));
+  }
+  form.addEventListener('input', build);
+  build();
+
+  const notes = document.createElement('div');
+  notes.innerHTML = '<p style="margin:0 0 10px;line-height:1.75;font-size:12.5px;color:var(--dim)">'
+    + '<b style="color:var(--ink)">Credit risk:</b> G-Secs and T-bills carry sovereign risk only; '
+    + 'corporate bonds and debentures also carry the issuer\u2019s credit risk, and a higher yield is '
+    + 'usually payment for that risk. <b style="color:var(--ink)">Interest-rate risk:</b> even a '
+    + 'government bond loses value if you sell before maturity and yields have risen. '
+    + '<b style="color:var(--ink)">Reinvestment risk:</b> the coupons you receive may only earn a lower '
+    + 'yield when you reinvest them.</p>'
+    + '<p style="margin:0;line-height:1.75;font-size:12.5px;color:var(--dim)">No bond, fund or issuer is '
+    + 'recommended here. This is educational arithmetic, not investment or tax advice.</p>';
+  main.append(card('Risks and limits', 'read before acting', notes, ''));
+}
+
 async function renderPlanner(main){
   let d;
   try { d = await J('planner.json'); } catch (e) {
@@ -4487,6 +5883,7 @@ async function renderPlanner(main){
     const paintVerdict = () => {
       const yrs = Math.max(1, Number($('#plYears').value) || 10);
       const goal = $('#plGoal').value || 'Wealth';
+      const risk = ($('#plRisk') && $('#plRisk').value) || 'medium';
       const pick = yrs <= 1 ? 1 : yrs <= 2 ? 2 : yrs <= 3 ? 3 : 5;
       const rows = Object.keys(hz.byAsset).map(k => {
         const w = (hz.byAsset[k] || []).find(x => x.years === pick);
@@ -4532,16 +5929,73 @@ async function renderPlanner(main){
           + 'closest evidence available for a ' + yrs + '-year goal.');
       }
 
+      // ---- plRisk: the risk answer the reader chose now drives the reading ----
+      const assets = (d && Array.isArray(d.assets) ? d.assets.slice() : [])
+        .filter(a => a && a.asset && a.vol != null && isFinite(a.vol))
+        .sort((a, b) => a.vol - b.vol);
+      if (assets.length){
+        const calm = assets[0], steep = assets[assets.length - 1];
+        const niftyA = assets.find(a => /nifty 50/i.test(a.asset));
+        const corrGold = d && Array.isArray(d.correlations)
+          ? (d.correlations.find(x => /gold/i.test(x.asset || '')) || {}).corr : null;
+        if (risk === 'low'){
+          const fits = assets.filter(a => a.vol <= calm.vol * 1.15).map(a => a.asset);
+          lines.push('You said you <b>cannot watch it fall</b>. The calmest assets in the monthly record '
+            + 'are <b>' + esc(fits.join(' and ')) + '</b> (volatility ' + calm.vol.toFixed(1)
+            + '% a year, worst month ' + (calm.worst > 0 ? '+' : '') + calm.worst.toFixed(1)
+            + '%). Even these fell in a bad month - lower risk is smaller swings, not safety.');
+        } else if (risk === 'high'){
+          const fits = assets.filter(a => a.vol >= 20);
+          const pickA = (fits.length ? fits : assets.slice(-2)).sort((a, b) => b.cagr - a.cagr);
+          lines.push('You said you <b>want the most growth</b>. The higher-volatility assets here are <b>'
+            + esc(pickA.map(a => a.asset).join(', ')) + '</b>; the steepest, ' + esc(steep.asset)
+            + ', ran ' + steep.cagr.toFixed(1) + '% a year but fell as much as ' + steep.mdd.toFixed(0)
+            + '% and moved ' + steep.vol.toFixed(1) + '% a year. The extra return arrived with deeper '
+            + 'falls, not instead of them.');
+        } else {
+          lines.push('You said you <b>can sit through a fall</b>. A broad index plus gold is the plain '
+            + 'reading: gold\'s correlation with the Nifty in this file is '
+            + (corrGold != null ? (corrGold > 0 ? '+' : '') + corrGold.toFixed(2) : 'low')
+            + ', so the two did not move together month to month'
+            + (niftyA ? ' while the Nifty\'s worst single month was ' + (niftyA.worst > 0 ? '+' : '')
+              + niftyA.worst.toFixed(1) + '% and its worst peak-to-trough fall ' + niftyA.mdd.toFixed(0) + '%' : '')
+            + '.');
+        }
+      }
+
       const vb = document.createElement('div');
       vb.innerHTML = '<p style="margin:0 0 10px;line-height:1.7">'
         + lines.map(l => l).join('</p><p style="margin:0 0 10px;line-height:1.7">') + '</p>';
+
+      if (assets.length){
+        const matchFit = a => risk === 'low' ? (a.vol <= assets[0].vol * 1.15 ? 'Closest fit to low risk' : '')
+          : risk === 'high' ? (a.vol >= 20 ? 'Higher risk bucket' : '')
+          : ((a.vol > assets[0].vol && a.vol < assets[assets.length - 1].vol) ? 'Middle risk bucket' : '');
+        const rt = document.createElement('div');
+        rt.style.cssText = 'margin-top:12px';
+        rt.append(makeTable(assets.map(a => ({
+          asset: a.asset, cagr: a.cagr, vol: a.vol, mdd: a.mdd, worst: a.worst, fit: matchFit(a),
+        })), [
+          {k:'asset', label:'Asset'},
+          {k:'cagr', label:'10y CAGR', r:1, html:v => pct(v)},
+          {k:'vol', label:'Volatility a year', r:1, html:v => Number(v).toFixed(1) + '%'},
+          {k:'mdd', label:'Worst peak-to-trough fall', r:1, html:v => '-' + Number(v).toFixed(1) + '%'},
+          {k:'worst', label:'Worst month', r:1, html:v => pct(v)},
+          {k:'fit', label:'Against your risk answer'},
+        ], {limit:10, noSearch:true, csvName:'arthasaar-risk-' + risk}));
+        rt.append('<p style="margin:8px 0 0;font-size:11.5px;line-height:1.7;color:var(--dim)">'
+          + 'Computed from ten years of monthly returns in planner.json (6 assets). Indian debt, '
+          + 'G-Secs, NPS and APY have no free total-return series here, so they are not in this table.</p>');
+        vb.append(rt);
+      }
+
       const foot = document.createElement('p');
       foot.style.cssText = 'margin:10px 0 0;line-height:1.65;color:var(--dim);font-size:12.5px';
       foot.textContent = 'This is what the numbers show, not an instruction. Dev AI reads the same '
         + 'public data you can, and knows nothing about your income, tax position or existing '
         + 'holdings - all of which change what suits you.';
       vb.append(foot);
-      verdictHost.append(card('What this suggests', 'for your inputs', vb, ''));
+      verdictHost.append(card('What this suggests', 'for your inputs and risk answer', vb, ''));
     };
     paintVerdict();
     form.addEventListener('input', paintVerdict);
@@ -4575,7 +6029,9 @@ async function renderPlanner(main){
       + '<option value="monthly" selected>Monthly</option><option value="yearly">Yearly</option>'
       + '</select></label></div>'
       + '<p class="sub" style="margin:10px 0 0">Any amount from \u20b910 upward. '
-      + names.length + ' instruments, each with up to ten years of history.</p>';
+      + names.length + ' instruments, each with up to ten years of history - NSE equities, the '
+      + 'Nifty 50 / Bank Nifty / Sensex indices, gold (GC=F), silver (SI=F), Bitcoin (BTC-USD) '
+      + 'and USD/INR. Mutual funds, bonds and G-Secs use their own planners below.</p>';
     main.append(card('What would my SIP have become?', 'one instrument at a time', sh, ''));
 
     const res = document.createElement('div');
@@ -4622,6 +6078,26 @@ async function renderPlanner(main){
     sh.addEventListener('input', paintSip);
     sh.addEventListener('change', paintSip);
   }
+
+  // ---- asset-class coverage map: every instrument family the site plans for ----
+  const cov = document.createElement('div');
+  cov.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">'
+    + [['Mutual funds', '#/mf', '4,413 direct plans, 5y/10y medians and category comparisons', 'Funds & ETFs'],
+       ['Equity', '#/stocks', '2,200+ NSE stocks with the screener and conditions screen', 'Screener'],
+       ['Commodities & crypto', '#/commodities', 'Gold, silver, crude and bitcoin with SIP history above', 'Commodities'],
+       ['F&O', '#/folab', '10-year NSE F&O evidence, STT reality check and a paper journal', 'F&O lab'],
+       ['Bond & G-Sec', '#/bonds', 'Reconstructed 10Y G-Sec yield, duration sensitivity and T-bill pricing', 'Bond & G-Sec plan'],
+       ['Insurance', '#/insurance', 'Term and health cover need, gap and premium ranges', 'Insurance planner'],
+    ].map(([title, href, desc, tag]) =>
+      '<a href="' + href + '" style="display:block;text-decoration:none;padding:12px;border-radius:12px;'
+      + 'background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.16);color:inherit">'
+      + '<div style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#38bdf8;font-weight:700;margin-bottom:4px">'
+      + esc(tag) + '</div><div style="font-size:13.5px;font-weight:700;margin-bottom:4px;color:#e2e8f0">'
+      + esc(title) + ' →</div><div style="font-size:12px;line-height:1.65;color:var(--dim)">'
+      + esc(desc) + '</div></a>').join('')
+    + '</div>';
+  main.append(card('Plan across asset classes', 'mutual funds · equity · commodities · F&O · bonds · insurance',
+    cov, 'Each planner runs in this browser on free public data from this repository.'));
 
   // ---- withdrawal: the mirror question ----
   const wb = document.createElement('div');
@@ -4766,7 +6242,9 @@ async function renderPlanner(main){
   const gap = document.createElement('div');
   gap.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">Equity, gold and silver are measured '
     + 'here because free monthly series exist for them. <b>Indian debt, government bonds, NPS and APY '
-    + 'are not</b> - no free series covers them, so they are described rather than tested.</p>'
+    + 'are not</b> - no free total-return series covers them, so they are described rather than tested. '
+    + 'The <a href="#/bonds" style="color:var(--accent);text-decoration:none;font-weight:600">Bond &amp; '
+    + 'G-Sec plan</a> shows the reconstructed 10-year yield and duration arithmetic, labelled as reconstructed.</p>'
     + '<p style="margin:0 0 10px;line-height:1.65">Sector rotation is measured separately and rests '
     + 'on 24 monthly observations, which is not enough to conclude anything.</p>'
     + '<p style="margin:0;line-height:1.65">This page does not recommend an allocation, a fund or a '
@@ -5826,7 +7304,7 @@ async function renderCompare(main){
 
 
   // ---------------------------------------------------------------------------------------------
-  // THREE STANDALONE PAGES. money_basics, claim_check and spot_the_baseline are self-contained
+  // STANDALONE PAGES. money_basics, claim_check and spot_the_baseline are self-contained
   // files that work offline, so they are not SPA routes - they need a real link out. They were
   // built and never linked from anywhere, which means nobody found them. This card is the door.
   // ---------------------------------------------------------------------------------------------
@@ -5862,6 +7340,9 @@ async function renderCompare(main){
       { file: 'insurance-guide.html', title: 'India Insurance Learning Guide & Glossary',
         what: 'Neutral, commission-free guide covering every Indian insurance type, IRDAI metric scorer (CSR, ASR, Solvency, ICR, complaints), room-rent proportionate deduction ₹ calculator, claim pitfalls, and 28-term glossary.',
         why: 'Zero insurer recommendations — teaches you how to read policy wordings before buying.' },
+      { file: 'fo-lab.html', title: 'F&O Research Lab & Paper Journal',
+        what: 'Ten-year NSE F&O strategy evidence, robustness grids, post-April 2026 STT reality check, a browser-local paper journal and disciplined psychology check-ins.',
+        why: 'Derivatives are not a savings product; this lab is where the cost and evidence live.' },
       { file: 'chart-lab.html', title: 'Chart Lab — Delayed EOD & 5m Learning Charts',
         what: 'Universal inline-SVG chart explorer across 10Y OHLC index candles, 250 NSE stocks, 120 ETFs, 9 Forex pairs, 10 Commodities/Crypto and 60 rolling 5m replays — with EMA 20/50, SMA 200, Bollinger Bands, RSI(14) and crosshair readout.',
         why: 'TradingView-style practice using delayed archives via a clean DataProvider adapter ready for future live feeds.' },
@@ -5870,7 +7351,7 @@ async function renderCompare(main){
     const wrap = document.createElement('div');
     const intro = document.createElement('div');
     intro.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:16px';
-    intro.innerHTML = 'Ten pages that open on their own (four work fully offline; six read this repo’s JSON files directly). '
+    intro.innerHTML = PAGES.length + ' pages that open on their own (four work fully offline; the rest read this repo’s JSON files directly). '
       + 'None of them gives a buy or sell call.';
     wrap.append(intro);
 
@@ -5908,7 +7389,9 @@ async function renderCompare(main){
   // and none of that appears in a winners table. So the table below shows every asset class with
   // its own numbers, including the ones that lost, and states the trap in the same card.
   // ---------------------------------------------------------------------------------------------
-  const PAST_RECORDS = [
+  // Fallback only. The live table below is computed in the browser from long_history.json, so a
+  // nightly price update moves these numbers without anyone editing app.js.
+  const PAST_RECORDS_FALLBACK = [
     {name:'Nifty 50',            k:'nifty',  y1:-1.09,  y3:9.40,  y5:7.50,  y10:null, from:'2016'},
     {name:'Gold (COMEX)',        k:'gold',   y1:-13.96, y3:23.16, y5:15.85, y10:null, from:'2016'},
     {name:'Silver (COMEX)',      k:'silver', y1:-29.83, y3:23.73, y5:14.40, y10:null, from:'2016'},
@@ -5919,12 +7402,47 @@ async function renderCompare(main){
     {name:'USD/INR',             k:'fx',     y1:2.08,   y3:3.54,  y5:4.25,  y10:3.60, from:'2016'},
   ];
 
-  function pastRecordsCard(){
+  // Build annualised 1/3/5/10-year returns from a monthly {d:['YYYY-MM'], c:[...]} series.
+  // Missing months are gaps in the source, so the start point is the latest observation at or
+  // before the target month and the period is the actual elapsed months - never assumed 12.
+  function recordsFromLongHistory(lh){
+    const SERIES = [
+      ['^NSEI', 'Nifty 50', 'nifty'], ['^NSEBANK', 'Bank Nifty', 'banknifty'],
+      ['^BSESN', 'Sensex', 'sensex'], ['GC=F', 'Gold (COMEX)', 'gold'],
+      ['SI=F', 'Silver (COMEX)', 'silver'], ['BTC-USD', 'Bitcoin', 'btc'],
+      ['INR=X', 'USD/INR', 'fx'],
+    ];
+    if (!lh || !lh.series) return null;
+    const monthNum = s => { const p = String(s).split('-'); return Number(p[0]) * 12 + (Number(p[1]) - 1); };
+    const out = [];
+    SERIES.forEach(([sym, name, k]) => {
+      const ser = lh.series[sym];
+      if (!ser || !Array.isArray(ser.d) || !Array.isArray(ser.c)) return;
+      const pts = ser.d.map((d, i) => ({ m: monthNum(d), c: ser.c[i], d })).filter(x => x.c != null && isFinite(x.c));
+      if (pts.length < 13) return;
+      const end = pts[pts.length - 1];
+      const ann = years => {
+        let j = -1;
+        for (let i = 0; i < pts.length - 1; i++) if (pts[i].m <= end.m - years * 12) j = i;
+        if (j < 0) return null;
+        const span = (end.m - pts[j].m) / 12;
+        if (span < years * 0.9) return null;
+        return +(((Math.pow(end.c / pts[j].c, 1 / span) - 1) * 100).toFixed(2));
+      };
+      out.push({ name, k, y1: ann(1), y3: ann(3), y5: ann(5), y10: ann(10),
+        from: String(pts[0].d).slice(0, 4) });
+    });
+    return out.length >= 4 ? out : null;
+  }
+
+  function pastRecordsCard(records){
     const box = document.createElement('div');
     box.style.cssText = 'margin-top:20px';
 
-    const nifty5 = 7.50;
-    const rows = PAST_RECORDS.map(r => ({
+    const recs = records && records.length ? records : PAST_RECORDS_FALLBACK;
+    const niftyRec = recs.find(r => r.k === 'nifty');
+    const nifty5 = (niftyRec && niftyRec.y5 != null) ? niftyRec.y5 : 7.50;
+    const rows = recs.map(r => ({
       name: r.name,
       y1: r.y1, y3: r.y3, y5: r.y5, y10: r.y10,
       vs_nifty: r.y5 == null ? null : +(r.y5 - nifty5).toFixed(2),
@@ -5936,13 +7454,23 @@ async function renderCompare(main){
     head.textContent = 'What each asset class actually gave';
     box.append(head);
 
+    const best5 = recs.filter(r => r.y5 != null).sort((a, b) => b.y5 - a.y5)[0];
+    const gold = recs.find(r => r.k === 'gold'), silver = recs.find(r => r.k === 'silver');
     const sub = document.createElement('div');
     sub.style.cssText = 'font-size:12px;color:var(--dim);line-height:1.8;margin-bottom:12px';
-    sub.innerHTML = 'Annualised, from this repo\'s own price files. <b style="color:var(--ink)">'
-      + 'The five-year column is the one to read</b>, because a single year is noise. Against Nifty\'s '
-      + nifty5.toFixed(2) + '% over five years, gold gave <b style="color:#3ddc84">+15.85%</b> and '
-      + 'silver <b style="color:#3ddc84">+14.40%</b> - both beat the index, and both fell more than '
-      + '13% in the last year alone.';
+    sub.innerHTML = 'Annualised, computed live from this repo\'s own monthly price file '
+      + '(long_history.json, Yahoo Finance closes). <b style="color:var(--ink)">The five-year column '
+      + 'is the one to read</b>, because a single year is noise. Against Nifty\'s '
+      + nifty5.toFixed(2) + '% over five years, '
+      + (best5 ? '<b style="color:#3ddc84">' + esc(best5.name) + '</b> was the strongest at <b style="color:#3ddc84">'
+          + pct(best5.y5) + '</b>' : 'the strongest asset was the index itself')
+      + (gold && silver && gold.y5 != null && silver.y5 != null
+          ? ', with gold at ' + pct(gold.y5) + ' and silver at ' + pct(silver.y5)
+            + (gold.y1 != null && silver.y1 != null
+              ? ' - and in the last year alone gold moved ' + pct(gold.y1) + ' while silver moved ' + pct(silver.y1)
+              : '')
+          : '')
+      + '.';
     box.append(sub);
 
     box.append(makeTable(rows, [
@@ -5971,11 +7499,47 @@ async function renderCompare(main){
   }
 
   async function renderSalaryPlan(main){
-    // measured anchors, read from the repo rather than quoted from a brochure
-    const REF = {
-      oneYear: -1.09, threeYear: 9.40, fiveYear: 7.50,
-      maxDrawdown: -38.4, from: '2016-12-15', to: '2026-12-15',
-    };
+    // Measured anchors read live from the repo's own files rather than quoted from a brochure.
+    // history.json holds one row per Nifty session; long_history.json holds monthly closes for
+    // Nifty, Bank Nifty, Sensex, gold, silver, Bitcoin and USD/INR.
+    const [hist, lh, mfRaw] = await Promise.all([
+      J('history.json').catch(() => null),
+      J('long_history.json').catch(() => null),
+      J('mf.json').catch(() => null),
+    ]);
+    const REF = (() => {
+      const fallback = {
+        oneYear: -1.09, threeYear: 9.40, fiveYear: 7.50,
+        maxDrawdown: -38.4, from: '2016-12-15', to: '2026-12-15', live: false, points: 0,
+      };
+      const rows = ((hist && hist.rows) || []).filter(r => r && r.d && r.c != null && isFinite(r.c));
+      if (rows.length < 260) return fallback;
+      const last = rows[rows.length - 1];
+      const lastMs = Date.parse(last.d);
+      const ann = yrs => {
+        const target = new Date(last.d + 'T00:00:00Z');
+        target.setUTCFullYear(target.getUTCFullYear() - yrs);
+        const targetMs = target.getTime();
+        const start = rows.find(r => Date.parse(r.d + 'T00:00:00Z') >= targetMs) || rows[0];
+        const span = (lastMs - Date.parse(start.d + 'T00:00:00Z')) / (365.25 * 86400000);
+        if (span < yrs * 0.9) return null;
+        return +(((Math.pow(last.c / start.c, 1 / span) - 1) * 100).toFixed(2));
+      };
+      let peak = -Infinity, mdd = 0;
+      rows.forEach(r => {
+        if (r.c > peak) peak = r.c;
+        const dd = r.c / peak - 1;
+        if (dd < mdd) mdd = dd;
+      });
+      return {
+        oneYear: ann(1) ?? fallback.oneYear,
+        threeYear: ann(3) ?? fallback.threeYear,
+        fiveYear: ann(5) ?? fallback.fiveYear,
+        maxDrawdown: +(mdd * 100).toFixed(1),
+        from: rows[0].d, to: last.d, live: true, points: rows.length,
+      };
+    })();
+    const PAST_RECORDS = recordsFromLongHistory(lh) || PAST_RECORDS_FALLBACK;
 
     const wrap = document.createElement('div');
 
@@ -6041,7 +7605,9 @@ async function renderCompare(main){
         + 'the exact premium depends on the insurer and your health. Health cover of ₹5-10 lakh '
         + 'separately, because term insurance does not pay for hospital bills. '
         + '<span style="color:#94a3b8">This is the step almost everyone skips and it is the one '
-        + 'that decides whether the plan survives a bad year.</span>']);
+        + 'that decides whether the plan survives a bad year.</span> '
+        + '<a href="#/insurance" style="color:var(--accent);font-weight:600;text-decoration:none">'
+        + 'Work out your exact cover gap in the Insurance planner →</a>']);
 
       const eqAmt = surplus * equityPct / 100;
       const debtAmt = surplus - eqAmt;
@@ -6053,24 +7619,26 @@ async function renderCompare(main){
         + 'not a law, and it exists to stop a bad year from forcing a sale.']);
 
       rows.push(['<b>Step 4 · What the past actually gave</b>',
-        'Nifty 50, ' + REF.from + ' to ' + REF.to + ', from this repo\'s own history:<br>'
-        + '· last 1 year <b style="color:#ff6b6b">' + REF.oneYear.toFixed(2) + '%</b><br>'
-        + '· 3 years a year <b>' + REF.threeYear.toFixed(2) + '%</b><br>'
-        + '· 5 years a year <b>' + REF.fiveYear.toFixed(2) + '%</b><br>'
+        'Nifty 50, ' + dshort(REF.from) + ' to ' + dshort(REF.to) + ', computed live from '
+        + (REF.live ? 'history.json (' + REF.points.toLocaleString('en-IN') + ' sessions)' : 'this repo\'s own history') + ':<br>'
+        + '· last 1 year <b style="color:' + (REF.oneYear < 0 ? '#ff6b6b' : '#3ddc84') + '">'
+        + (REF.oneYear > 0 ? '+' : '') + REF.oneYear.toFixed(2) + '%</b><br>'
+        + '· 3 years a year <b>' + (REF.threeYear > 0 ? '+' : '') + REF.threeYear.toFixed(2) + '%</b><br>'
+        + '· 5 years a year <b>' + (REF.fiveYear > 0 ? '+' : '') + REF.fiveYear.toFixed(2) + '%</b><br>'
         + '· worst fall along the way <b style="color:#ff6b6b">' + REF.maxDrawdown.toFixed(1) + '%</b><br>'
         + '<span style="color:#94a3b8">Nobody can tell you the next ten years from these. They are '
         + 'here so a plan is built against a line that wobbles, not one that climbs.</span>']);
 
       const sipNote = (() => {
         // what a monthly SIP at the measured 5-year rate would have become, shown as arithmetic
-        const r = REF.fiveYear / 100 / 12;
+        const r = Math.max(0.0001, REF.fiveYear) / 100 / 12;
         const n = 120;
         const fv = eqAmt * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
         return 'At the measured 5-year rate of ' + REF.fiveYear.toFixed(2) + '% a year, '
           + rupee(eqAmt) + ' a month for ten years is <b>' + rupee(fv) + '</b> before tax and '
           + 'expense ratios - about ' + rupee(eqAmt * 120) + ' of it your own money. '
           + 'This is arithmetic on a past average, not a projection: the same maths at '
-          + 'the 1-year rate would show a loss.';
+          + 'the 1-year rate would show ' + (REF.oneYear < 0 ? 'a loss.' : 'a much smaller gain.');
       })();
       rows.push(['<b>Step 5 · The arithmetic</b>', sipNote]);
 
@@ -6108,55 +7676,86 @@ async function renderCompare(main){
       + 'cover disappears the day you leave the job.<br>'
       + '<span style="color:#94a3b8">Premiums vary by insurer, age and health. Get three quotes; '
       + 'the cheapest is usually cheap for a reason, and the claim-settlement ratio matters more '
-      + 'than the premium.</span></div>';
+      + 'than the premium.</span><br>'
+      + '<a href="#/insurance" style="color:var(--accent);font-weight:600;text-decoration:none">'
+      + 'Open the Insurance planner: cover need, gap and premium ranges →</a></div>';
     main.append(ins);
 
     // ---- what each asset class actually did -------------------------------------------------
-    try { main.append(pastRecordsCard()); } catch (_) {}
+    try { main.append(pastRecordsCard(PAST_RECORDS)); } catch (_) {}
 
     // ---- and what the fund categories delivered, plus what a 1% fee costs ---------------
     const mfBox = document.createElement('div');
     mfBox.style.cssText = 'margin-top:20px';
     main.append(mfBox);
-    J('mf_rank.json').then(mr => {
-      const meds = (mr && mr.category_medians) || [];
-      if (!meds.length) return;
+
+    // Category medians computed live from mf.json (400 direct-growth funds with category and
+    // r5y/r10y fields). No stored category_medians table is needed.
+    const mfRows = (mfRaw && Array.isArray(mfRaw.rows)) ? mfRaw.rows : [];
+    if (mfRows.length){
       const norm = (s) => String(s)
-        .replace(/^equity schemes?\s*-\s*/i, '').replace(/^equity schemes?\s*/i, '')
+        .replace(/^(equity|debt|hybrid|other)\s+schemes?\s*[-–]?\s*/i, '')
+        .replace(/^income\/debt oriented schemes?\s*[-–]?\s*/i, '')
         .replace(/\s*fund$/i, '')
-        .replace(/sectoral\s*\/\s*thematic/i, 'Thematic')
+        .replace(/sectoral\s*\/\s*thematic/i, 'Sectoral / Thematic')
         .replace(/elss\s*-?\s*tax\s*sav(er|ings)/i, 'ELSS')
         .replace(/\s+/g, ' ').trim().replace(/^\w/, c => c.toUpperCase());
-      const seen = new Map();
-      meds.filter(m => /equity|elss|flexi|mid cap|small cap|large|multi|value|index|thematic|sectoral/i
-        .test(m.category) && m.funds >= 10).forEach(m => {
-          const k = norm(m.category).toLowerCase();
-          const prev = seen.get(k);
-          if (!prev || m.funds > prev.funds) seen.set(k, m);
-        });
-      const pick = Array.from(seen.values()).sort((a, b) => b.median_5y - a.median_5y).slice(0, 10);
-      if (!pick.length) return;
-
-      const t = document.createElement('div');
-      t.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
-      t.textContent = 'Which fund categories delivered';
-      mfBox.append(t);
-      const s = document.createElement('div');
-      s.style.cssText = 'font-size:12px;color:var(--dim);line-height:1.8;margin-bottom:10px';
-      s.innerHTML = 'Measured from 1,166 direct-growth funds over five years. Categories, not '
-        + 'schemes - a scheme name would be a recommendation.';
-      mfBox.append(s);
-      mfBox.append(makeTable(pick.map(m => ({
-        cat: norm(m.category), funds: m.funds, med: m.median_5y,
-        ten: m.median_10y, gap: +(m.median_5y - 7.50).toFixed(2), beat: m.beat_nifty_pct,
-      })), [
-        {k:'cat', label:'Category'}, {k:'funds', label:'Funds'},
-        {k:'med', label:'Median 5y', r:2, html:v=>pct(v)},
-        {k:'ten', label:'Median 10y', r:2, html:v=>pct(v)},
-        {k:'gap', label:'vs Nifty', r:2, html:v=>pct(v)},
-        {k:'beat', label:'Beat Nifty', r:1, html:v=>num(v,1)+'%'},
-      ], {limit:12, noSearch:true}));
-    }).catch(() => {});
+      const groups = new Map();
+      mfRows.forEach(r => {
+        if (!r || typeof r.r5y !== 'number' || !isFinite(r.r5y) || !r.category) return;
+        if (!/equity|elss|flexi|mid cap|small cap|large|multi|value|index|thematic|sectoral/i.test(r.category)) return;
+        const k = norm(r.category);
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(r);
+      });
+      const median = arr => {
+        if (!arr.length) return null;
+        const a = arr.slice().sort((x, y) => x - y);
+        const mid = Math.floor(a.length / 2);
+        return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
+      };
+      const pick = Array.from(groups.entries())
+        .filter(([, list]) => list.length >= 5)
+        .map(([cat, list]) => {
+          const beatFlags = list.filter(r => typeof r.beats_nifty_5y === 'boolean');
+          return {
+            cat,
+            funds: list.length,
+            med: +median(list.map(r => r.r5y)).toFixed(2),
+            ten: median(list.map(r => r.r10y).filter(v => typeof v === 'number' && isFinite(v))),
+            beat: beatFlags.length ? +(beatFlags.filter(r => r.beats_nifty_5y).length / beatFlags.length * 100).toFixed(1) : null,
+          };
+        })
+        .sort((a, b) => b.med - a.med)
+        .slice(0, 10)
+        .map(r => ({ ...r, gap: +(r.med - REF.fiveYear).toFixed(2), ten: r.ten == null ? null : +r.ten.toFixed(2) }));
+      if (pick.length){
+        const t = document.createElement('div');
+        t.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+        t.textContent = 'Which fund categories delivered';
+        mfBox.append(t);
+        const s = document.createElement('div');
+        s.style.cssText = 'font-size:12px;color:var(--dim);line-height:1.8;margin-bottom:10px';
+        s.innerHTML = 'Median 5-year return of each equity category, computed live from the '
+          + mfRows.length + ' direct-growth funds in mf.json (categories with fewer than 5 funds '
+          + 'are left out). Categories, not schemes - a scheme name would be a recommendation. '
+          + 'The Nifty comparison uses the live 5-year figure above (' + REF.fiveYear.toFixed(2) + '%).';
+        mfBox.append(s);
+        mfBox.append(makeTable(pick, [
+          {k:'cat', label:'Category'}, {k:'funds', label:'Funds'},
+          {k:'med', label:'Median 5y', r:2, html:v=>pct(v)},
+          {k:'ten', label:'Median 10y', r:2, html:v=>pct(v)},
+          {k:'gap', label:'vs Nifty', r:2, html:v=>pct(v)},
+          {k:'beat', label:'Beat Nifty 5y', r:1, html:v=>v == null ? '\u2014' : num(v,1)+'%'},
+        ], {limit:12, noSearch:true}));
+        const fn = document.createElement('div');
+        fn.style.cssText = 'font-size:11.5px;color:var(--dim);line-height:1.7;margin-top:8px';
+        fn.textContent = 'Survivorship applies: funds that closed are absent from the file, which '
+          + 'flatters every median. The larger mf_rank.json file covers 3,931 direct-growth funds '
+          + 'across all windows and is linked on the Funds & ETFs page.';
+        mfBox.append(fn);
+      }
+    }
 
     J('direct_vs_regular.json').then(dr => {
       if (!dr || !dr.windows) return;
@@ -12555,8 +14154,19 @@ applyLevel();
       // pays for and a reader does not - one shard is about 370 KB. Gzipped the folder is a quarter of
       // that, and fetchGz falls back to the plain file when the browser cannot decompress.
       if (!SHARDS[sec]) SHARDS[sec] = await fetchGz('devai_bank/' + sec + '.json');
-      const found = (SHARDS[sec].pairs || []).find(p => p.q === hit.question);
-      return found ? found.a : null;
+      const shard = SHARDS[sec] || {};
+      const found = (shard.pairs || []).find(p => p.q === hit.question);
+      if (!found) return null;
+      // Unreviewed nightly answers carry needs_verify on the pair and/or the shard. Return it
+      // beside the text so the UI can show an amber badge instead of passing it off as checked.
+      const needs = found.needs_verify === true || shard.needs_verify === true;
+      return {
+        text: found.a,
+        needs_verify: needs,
+        source: found.source || (Array.isArray(shard.files_used) ? shard.files_used.join(', ') : ''),
+        generated: found.generated || shard.generated || '',
+        note: found.note || shard.note || ''
+      };
     } catch (_) { return null; }
   };
 
@@ -12918,7 +14528,7 @@ applyLevel();
         + '· F&O Archive (2016–2026): OI walls, PCR, Max Pain tests, IV Rank, Straddle VRP, worthless-expiry rates, participant OI (FII/DII/Pro/Client), ban study & 732-day real option chain replay\n'
         + '· Fundamentals & Safety: Piotroski 9-pt inputs (100 stocks), 7-pt health checklist (220 companies) & NSE ASM list (158 stocks)\n'
         + '· Macro & Funds: RBI Repo Rate, 10Y G-Sec yield, CPI YoY (Real Repo Rate), India FCI, and 4,413 direct mutual funds\n'
-        + '· Free Tools: Chart Lab v4, Pro Terminal Tools (tax harvester, BS Greeks, charges), Wealth Lens, MF & Macro Lab, Insurance Guide, Bias Quiz & 195-signal research audit\n\n'
+        + '· Free Tools: Chart Lab v5, Pro Terminal Tools (tax harvester, BS Greeks, charges), Wealth Lens, MF & Macro Lab, Insurance Guide, Bias Quiz & 195-signal research audit\n\n'
         + 'Open Help → About for the full dataset catalogue and direct links.', 'a', ['About / Data Catalogue']);
       logAsk(rawQ, 'platform_overview');
       return;
@@ -13778,17 +15388,35 @@ applyLevel();
       const deep = hit ? await deepAnswer(hit) : null;
       if (deep) {
         w.innerHTML = '';
+        if (deep.needs_verify){
+          const badge = document.createElement('div');
+          badge.style.cssText = 'display:inline-block;margin-bottom:8px;padding:3px 9px;border-radius:999px;'
+            + 'font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;'
+            + 'color:#fbbf24;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.45)';
+          badge.textContent = 'Needs verification';
+          badge.title = 'Generated automatically and not reviewed before publication';
+          w.append(badge);
+        }
         const d = document.createElement('div');
         d.style.cssText = 'line-height:1.75;white-space:pre-wrap';
-        d.textContent = deep;
+        d.textContent = deep.text;
         w.append(d);
         const src = document.createElement('div');
         src.style.cssText = 'margin-top:10px;font-size:11.5px;color:var(--dim)';
-        src.textContent = 'Answer from the ArthaSaar knowledge bank, domain ' + hit.section
-          + '. Educational explanation, not a recommendation.';
+        src.textContent = 'Answer from the ArthaSaar knowledge bank, domain ' + hit.section + '.'
+          + (deep.source ? ' Built from ' + deep.source + '.' : '')
+          + (deep.generated ? ' Generated ' + deep.generated + '.' : '')
+          + ' Educational explanation, not a recommendation.';
         w.append(src);
+        if (deep.needs_verify){
+          const nv = document.createElement('div');
+          nv.style.cssText = 'margin-top:6px;font-size:11.5px;line-height:1.65;color:#fbbf24';
+          nv.textContent = deep.note || 'This answer was generated nightly from repo files and has not '
+            + 'been reviewed by a person. Verify the figure against the source file before acting on it.';
+          w.append(nv);
+        }
         logAsk(q, 'bank:' + hit.section);
-        w.append(reportLink(q, 'knowledge bank ' + hit.section, deep));
+        w.append(reportLink(q, 'knowledge bank ' + hit.section, deep.text));
         return;
       }
     } catch (_) {}
@@ -15358,6 +16986,10 @@ async function route(){
     else if (id === 'dividends') await renderDividends(main);
     else if (id === 'sip') await renderSip(main);
     else if (id === 'planner') await renderPlanner(main);
+    else if (id === 'insurance') await renderInsurance(main);
+    else if (id === 'bonds') await renderBonds(main);
+    else if (id === 'profile') await renderProfile(main);
+    else if (id === 'games') await renderGames(main);
     else if (id === 'astro') await renderAstro(main);
     else if (id === 'seasonality') await renderSeasonality(main);
     else if (id === 'smc') await tabbedSection(main,
@@ -15488,7 +17120,7 @@ async function route(){
   } catch (e){
     main.innerHTML = '<p class="err">Could not load ' + esc(id) + ': ' + esc(e.message) + '</p>';
   }
-  document.querySelectorAll('.dg a, #dHome').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + id));
+  document.querySelectorAll('.dg a, #drawerItems > a.d-home').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + id));
   // openGroupFor removed: it opened the card for the current page on every navigation.
 
   // THE ASSISTANT BUTTON BELONGS ON THE OVERVIEW AND NOWHERE ELSE. It sat fixed to the body, so it
@@ -15517,12 +17149,13 @@ function buildDrawer(){
   });
 
   box.innerHTML = order.map(g => {
-    // A group called Home is a single destination, not a folder: one link, no summary, no count.
-    // The .d-home style for exactly this has been sitting in the stylesheet unused.
-    if (g === 'Home' && groups[g].length === 1) {
-      // id="dHome" is what the route handler looks for when it marks the current page, and the
-      // glyph is the one the old static markup used, so nothing about the button changes.
-      return '<a class="d-home" id="dHome" href="#/' + groups[g][0][1] + '">\u2302 '
+    // Home and Data health are single destinations, not folders: one link, no summary, no count.
+    // Home keeps id="dHome" (the old static markup) and the Data health row sits directly under it
+    // with the same top-level treatment. Every other group is a fold-out card.
+    if ((g === 'Home' || g === 'Data health') && groups[g].length === 1) {
+      const home = g === 'Home';
+      return '<a class="d-home' + (home ? '' : ' d-sub') + '" id="' + (home ? 'dHome' : 'dDataHealth')
+        + '" href="#/' + groups[g][0][1] + '">' + (home ? '\u2302 ' : '\u25C8 ')
         + esc(groups[g][0][0]) + '</a>';
     }
     const key = 'dg_' + g.replace(/[^a-z0-9]+/gi, '_').toLowerCase();

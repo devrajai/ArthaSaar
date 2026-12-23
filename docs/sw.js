@@ -39,7 +39,10 @@
 // browser can cache it, the CDN font stylesheet is gone, and the page gained a manifest
 // link. A returning visitor with the v6 worker would pair the old HTML with the new
 // app.js, so the name is bumped and activate deletes v6.
-const CACHE = 'arthasaar-v16';
+// v17. The drawer gained a top-level Data health row under Home, the Learn tab gained a
+// Field guide, and the site added Games, Volume profile & GTI, Insurance and Bond planners.
+// Bump so a returning visitor drops the old shell cache on activate.
+const CACHE = 'arthasaar-v17';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {

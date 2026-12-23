@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import gzip
 import json
 import sys
 from pathlib import Path
@@ -45,15 +46,99 @@ def load(p: Path):
         return None
 
 
+def self_audit(docs: Path, out_path: Path) -> int:
+    """Validate the published daily shard without regenerating it.
+
+    Guards the shape the app expects (pairs[].q/a/needs_verify/source/generated), checks that
+    every cited source file exists under docs/, and confirms the unreviewed label is present on
+    every answer. Runs in CI so a malformed nightly commit cannot ship silently.
+    """
+    errs: list[str] = []
+    if not out_path.exists():
+        print(f"self-audit: {out_path} missing")
+        return 1
+    try:
+        data = json.loads(out_path.read_text())
+    except Exception as e:  # noqa: BLE001
+        print(f"self-audit: {out_path} is not valid JSON: {e}")
+        return 1
+    if not isinstance(data, dict):
+        print("self-audit: top level is not an object")
+        return 1
+    if data.get("section") != "dl01" or data.get("kind") != "daily":
+        errs.append("section/kind must be dl01/daily")
+    if data.get("needs_verify") is not True:
+        errs.append("top-level needs_verify must be true")
+    if not data.get("generated"):
+        errs.append("top-level generated date is missing")
+    pairs = data.get("pairs")
+    if not isinstance(pairs, list) or not pairs:
+        errs.append("pairs must be a non-empty list")
+        pairs = []
+    if data.get("count") != len(pairs):
+        errs.append(f"count {data.get('count')!r} != len(pairs) {len(pairs)}")
+    used = set(data.get("files_used") or [])
+    for name in sorted(used):
+        if not (docs / name).exists():
+            errs.append(f"files_used cites missing file: {name}")
+    for i, p in enumerate(pairs):
+        if not isinstance(p, dict):
+            errs.append(f"pairs[{i}] is not an object")
+            continue
+        q, a = p.get("q"), p.get("a")
+        src, gen = p.get("source"), p.get("generated")
+        if not isinstance(q, str) or not q.strip():
+            errs.append(f"pairs[{i}] has no question")
+        if not isinstance(a, str) or not a.strip():
+            errs.append(f"pairs[{i}] has no answer")
+        if p.get("needs_verify") is not True:
+            errs.append(f"pairs[{i}] needs_verify is not true")
+        if not isinstance(src, str) or not src:
+            errs.append(f"pairs[{i}] has no source")
+        elif not (docs / src).exists():
+            errs.append(f"pairs[{i}] source missing on disk: {src}")
+        if not isinstance(gen, str) or not gen:
+            errs.append(f"pairs[{i}] has no generated date")
+        if isinstance(a, str) and ("Not reviewed." not in a or "(Generated from " not in a):
+            errs.append(f"pairs[{i}] answer lacks the generated/not-reviewed label")
+
+    # fetchGz prefers the .gz sibling over the plain JSON, so a stale .gz silently shadows a fresh
+    # shard in the app. The app must never serve yesterday's generated answers while the plain file
+    # carries today's. Keep the two in lockstep.
+    gz_path = out_path.with_name(out_path.name + ".gz")
+    if gz_path.exists():
+        try:
+            with gzip.open(gz_path, "rt", encoding="utf-8") as fh:
+                gz_data = json.load(fh)
+            if gz_data != data:
+                errs.append(f"gzip sibling {gz_path.name} is out of sync with {out_path.name} "
+                            f"(generated {gz_data.get('generated')!r} vs {data.get('generated')!r})")
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"gzip sibling {gz_path.name} is unreadable: {e}")
+
+    if errs:
+        print(f"self-audit FAILED: {len(errs)} problem(s)")
+        for e in errs[:30]:
+            print("  -", e)
+        return 1
+    print(f"self-audit ok: {len(pairs)} pairs, {len(used)} sources present, "
+          f"all needs_verify=true, generated {data.get('generated')}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build today's learned Q&A from the repo's own files.")
     ap.add_argument("--docs", default="docs")
     ap.add_argument("--out", default="docs/devai_bank/dl01.json")
+    ap.add_argument("--self-audit", action="store_true",
+                    help="validate the existing shard shape and provenance instead of rebuilding it")
     args = ap.parse_args()
 
     docs = Path(args.docs)
     if not docs.exists():
         raise SystemExit(f"{docs} nahi mila")
+    if args.self_audit:
+        return self_audit(docs, Path(args.out))
 
     pairs = []
     facts = {}
@@ -184,12 +269,21 @@ def main() -> int:
                  "interpretation. Nothing here is reviewed before publication, which is stated on "
                  "each answer rather than left to be assumed."),
         "files_used": used, "files_missing": missing,
+        "audit": {"sources_present": len(used), "sources_missing": len(missing),
+                  "all_pairs_flagged": all(p.get("needs_verify") is True for p in pairs)},
         "pairs": pairs,
     }
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    payload = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+    out_path.write_text(payload)
+    # The browser asks for the gzipped shard first (fetchGz). Write it beside the plain file with a
+    # zero mtime so identical content produces identical bytes and does not churn the commit.
+    gz_path = out_path.with_name(out_path.name + ".gz")
+    with open(gz_path, "wb") as raw_fh:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw_fh, mtime=0, compresslevel=9) as gz_fh:
+            gz_fh.write(payload.encode("utf-8"))
     (docs / "devai_live_facts.json").write_text(
         json.dumps(facts, ensure_ascii=False, indent=1))
 
@@ -198,7 +292,7 @@ def main() -> int:
         print(f"  used    {f}")
     for f in missing:
         print(f"  missing {f}")
-    print(f"wrote {out_path} and {docs / 'devai_live_facts.json'}")
+    print(f"wrote {out_path}, {gz_path} and {docs / 'devai_live_facts.json'}")
     return 0 if pairs else 1
 
 

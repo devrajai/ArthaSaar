@@ -705,7 +705,7 @@ jobs:
         run: python scripts/build_global_pages.py || true
 
       - name: "7n1. Screener metrics"
-        run: python scripts/build_screener.py || true
+        run: python scripts/build_screener_universe.py || true
 
       # The index the assistant searches. It was already wired here, but called with no arguments
       # and ending in "|| true", so it looked present and produced nothing usable. Given the real
@@ -1430,7 +1430,7 @@ jobs:
       # TELEGRAM BHEJNA - pipeline ke aakhir mein, taaki saare docs/*.json pehle ban chuke hon.
       # Do slots: subah 8 baje aur raat 11 baje. Dono ek hi script se, --slot se farq hota hai.
       - name: "8. Telegram (morning)"
-        if: github.event.schedule == '30 2 * * *' || github.event_name == 'workflow_dispatch'
+        if: github.event.schedule == '30 2 * * 1-6' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         env:
           # THE VARIABLE NAMES HAVE TO MATCH WHAT tghelp.py READS. It reads TG_TOKEN and
@@ -1443,7 +1443,7 @@ jobs:
         run: python scripts/telegram_daily.py --slot morning || true
 
       - name: "9. Telegram (evening)"
-        if: github.event.schedule == '30 17 * * *' || github.event_name == 'workflow_dispatch'
+        if: github.event.schedule == '30 17 * * 1-5' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM_TOKEN }}

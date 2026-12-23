@@ -359,6 +359,9 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
   font:600 12.5px Inter,system-ui,sans-serif;letter-spacing:.02em;
 }
 #drawer .d-home:hover,#drawer .d-home.on{background:rgba(14,165,233,.16);color:#fff}
+/* Data health sits directly below Home as a second top-level destination */
+#drawer .d-home.d-sub{margin-top:-2px;border-color:rgba(148,163,184,.14);background:rgba(148,163,184,.05)}
+#drawer .d-home.d-sub:hover,#drawer .d-home.d-sub.on{background:rgba(14,165,233,.16);color:#fff}
 /* ---- F&O lab ----
    Plain properties only (rule 1): no color-mix, no nesting, no :has(). The heatmap colours are
    written inline per cell by app.js because they are a function of the value, not a state. */
@@ -519,7 +522,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.min.js?v=20261223h" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261223h"></script>
+<script src="app.min.js?v=20261223j" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261223j"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

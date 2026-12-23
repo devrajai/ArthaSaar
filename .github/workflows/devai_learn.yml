@@ -3,9 +3,13 @@ name: Dev AI daily learn
 # Runs after the nightly pipeline, so it reads the files that run produced rather than yesterday's.
 # It costs nothing to run: no model, no API, no key. Every answer is assembled from a JSON file that
 # is already in the repo, which is why the answer can name the file it came from.
+#
+# The pipeline starts at 17:30 UTC and a normal run takes about five hours (finishing around
+# 22:30-23:00 UTC). The previous schedule at 18:00 UTC ran in the middle of it, before the day's
+# files were committed. 01:00 UTC (06:30 IST) leaves a buffer.
 on:
   schedule:
-    - cron: '0 18 * * *'      # 23:30 IST, after the 23:00 pipeline
+    - cron: '0 1 * * *'      # 06:30 IST, after the nightly pipeline has finished
   workflow_dispatch:
 
 permissions:
@@ -26,10 +30,18 @@ jobs:
       - name: Add them to the question index
         run: python scripts/devai_index_daily.py --docs docs
 
+      # The browser's fetchGz prefers the .gz sibling. The generator keeps it in lockstep with
+      # dl01.json, and this audit fails the run if either file drifts.
+      - name: Self-audit the new shard and its gzip sibling
+        run: python scripts/devai_daily_learn.py --docs docs --out docs/devai_bank/dl01.json --self-audit
+
       - name: Commit
         run: |
           git config user.name "arthasaar-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add docs/devai_bank/dl01.json docs/devai_live_facts.json docs/qa_index.json
+          git add docs/devai_bank/dl01.json docs/devai_bank/dl01.json.gz docs/devai_live_facts.json
+          [ -f docs/qa_index.json.gz ] && git add docs/qa_index.json.gz
+          [ -f docs/qa_index.json ] && git add docs/qa_index.json
           git diff --cached --quiet || git commit -m "chore(devai): today's learned answers from today's data"
+          git pull --rebase --autostash || true
           git push

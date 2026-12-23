@@ -137,7 +137,7 @@ step "7m4. Global pages (stocks by country)"
 run python scripts/build_global_pages.py || true
 
 step "7n1. Screener metrics"
-run python scripts/build_screener.py || true
+run python scripts/build_screener_universe.py || true
 
 step "7n2. Search index"
 run python scripts/build_search_index.py || true

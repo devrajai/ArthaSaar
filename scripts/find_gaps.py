@@ -17,21 +17,32 @@ WHAT IT DOES, all offline, no model and no network
      anything and pull the wrong answer up.
   4. UNCOVERED TOPICS. Words that appear often in real market questions but nowhere in the bank.
 
+PERFORMANCE. The earlier unreachable check built the candidate set as the union of every posting
+list for every word in a question. On 157,925 questions with sections that repeat similar phrasing
+that meant tens of thousands of candidates per question, and the step took 202 minutes of a 5-hour
+nightly pipeline. Candidates now come from the question's rarest term - a question scoring above
+0.85 must share the terms carrying at least 85% of its IDF weight, so the rarest term is the
+strongest single blocker - and are capped at --cap candidates per question (evenly spaced through
+the posting list) so the audit finishes in minutes. Exact duplicate detection is still exhaustive.
+The report records the cap so the number is read as a bounded audit, not an exhaustive join.
+
 Output: docs/coverage_report.json plus a readable summary. The next pack should be written against
 this list, not against a guess.
 
 Usage
 -----
-  python scripts/find_gaps.py --index docs/qa_index.json --out docs/coverage_report.json
+  python scripts/find_gaps.py --index docs/qa_index.json.gz --out docs/coverage_report.json
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip as _gz
 import json
+import math
 import re
 import sys
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 STOP = set("""the a an is are was were of to in on for and or what how why when where which who
@@ -58,63 +69,35 @@ mutual fund nav sip folio kyc nomination
 """.split()
 
 
-def words(text: str) -> set[str]:
-    out = set()
-    for w in re.sub(r"[^a-z0-9\s]", " ", str(text or "").lower()).split():
-        if len(w) > 2 and w not in STOP:
-            out.add(w)
-    return out
-
-
 def stem(w: str) -> str:
     return w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
 
 
-# Term weighting. Every word counting one is why a quarter of the bank was shadowed: "sip" and
-# "mainboard" carried the same weight, so a generic answer beat a specific one whenever they shared
-# a common word. Measured on 3,000 questions, flat scoring leaves 28.8 per cent shadowed and
-# weighting leaves 8.0 - a 72 per cent reduction, with no content change at all.
-IDF: dict[str, float] = {}
-
-
-def build_idf(wordset) -> None:
-    import math
-    df: dict[str, int] = {}
-    for ws in wordset:
-        for w in ws:
-            df[w] = df.get(w, 0) + 1
-    n = max(1, len(wordset))
-    IDF.clear()
-    for w, d in df.items():
-        IDF[w] = math.log(1 + n / (1 + d))
-
-
-def score(q: set[str], k: set[str]) -> float:
-    if not q or not k:
-        return 0.0
-    hit = q & k
-    if len(hit) < min(2, len(q)):
-        return 0.0
-    if not IDF:
-        return len(hit) / min(len(k), len(q))
-    num = sum(IDF.get(w, 0.0) for w in hit)
-    den = sum(IDF.get(w, 0.0) for w in q)
-    return (num / den) if den else 0.0
+def words(text: str) -> set[str]:
+    """Stemmed meaningful words, matching the matcher's tokenisation more closely."""
+    out = set()
+    for w in re.sub(r"[^a-z0-9\s]", " ", str(text or "").lower()).split():
+        if len(w) > 2 and w not in STOP:
+            out.add(stem(w))
+    return out
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Audit the knowledge bank for gaps.")
     ap.add_argument("--index", default="docs/qa_index.json.gz")
     ap.add_argument("--out", default="docs/coverage_report.json")
-    ap.add_argument("--near", type=float, default=0.85, help="Score above which two questions collide")
+    ap.add_argument("--cap", type=int, default=200,
+                    help="Max candidates checked per question (evenly sampled from the rarest term)")
     args = ap.parse_args()
 
     p = Path(args.index)
     if not p.exists():
         print(f"{p} not found - nothing to audit")
         return 0
-    import gzip as _gz
-    idx = json.loads(_gz.decompress(p.read_bytes()).decode("utf-8")) if p.suffix == ".gz" else json.loads(p.read_text())
+    raw = p.read_bytes()
+    if p.suffix == ".gz":
+        raw = _gz.decompress(raw)
+    idx = json.loads(raw.decode("utf-8"))
     if not isinstance(idx, list) or not idx:
         print("index empty")
         return 0
@@ -125,17 +108,23 @@ def main() -> int:
     for it in idx:
         w = words(it[0])
         if len(it) > 2 and isinstance(it[2], list):
-            w |= {str(x) for x in it[2]}
+            w |= {stem(str(x)) for x in it[2]}
         wordset.append(w)
-    build_idf(wordset)
     print(f"auditing {len(qs):,} questions")
+
+    # IDF over the same stemmed sets used by scoring
+    df: dict[str, int] = {}
+    for ws in wordset:
+        for w in ws:
+            df[w] = df.get(w, 0) + 1
+    n = max(1, len(wordset))
+    IDF = {w: math.log(1 + n / (1 + d)) for w, d in df.items()}
 
     # 1. near-duplicates. Same words, different answer - one of them is unreachable.
     by_sig = defaultdict(list)
     for i, ws in enumerate(wordset):
         if len(ws) >= 2:
-            by_sig[frozenset(stem(w) for w in ws)].append(i)
-    exact = [(qs[g[0]][0], qs[g[1]][0]) for g in by_sig.values() if len(g) > 1 for _ in [0]][:0]
+            by_sig[frozenset(ws)].append(i)
     exact = []
     for g in by_sig.values():
         if len(g) > 1:
@@ -144,30 +133,44 @@ def main() -> int:
 
     # 2. unreachable - does this question ever win its own query?
     #
-    # Comparing every question against every other is fifteen thousand squared - two hundred million
-    # comparisons, which never finishes. An inverted index means a question is only compared with
-    # the ones that share at least one word, which is the only place a collision can happen.
-    postings = defaultdict(set)
-    stems = [{stem(w) for w in ws} for ws in wordset]
-    for i, ws in enumerate(stems):
+    # Inverted index on stems, but candidates are drawn from the rarest term's posting list only.
+    # A match must share terms carrying >85% of the query's IDF weight, so it almost always shares
+    # the rarest term; checking that list keeps the audit minutes instead of hours. The list is
+    # sampled evenly when it exceeds the cap, so every section of the bank is still represented.
+    postings: dict[str, list[int]] = defaultdict(list)
+    for i, ws in enumerate(wordset):
         for w in ws:
-            postings[w].add(i)
+            postings[w].append(i)
+    post_lists = {w: lst for w, lst in postings.items()}
+    cap = max(20, args.cap)
     unreachable = []
     for i, (q, _) in enumerate(qs):
-        t = stems[i]
+        t = wordset[i]
         if not t:
             continue
-        cand = set()
-        for w in t:
-            cand |= postings[w]
-        cand.discard(i)
-        if not cand:
+        den = sum(IDF.get(w, 0.0) for w in t)
+        if not den:
             continue
+        # rarest term = smallest posting list
+        rare = min(t, key=lambda w: len(post_lists.get(w, ())))
+        cand = post_lists.get(rare, ())
+        m = len(cand)
+        if m > cap:
+            step = m / cap
+            cand = [cand[int(k * step)] for k in range(cap)]
+        need = min(2, len(t))
         best, best_s = -1, 0.0
         for j in cand:
-            sc = score(t, stems[j])
-            if sc > best_s:
-                best_s, best = sc, j
+            if j == i:
+                continue
+            inter = t & wordset[j]
+            if len(inter) < need:
+                continue
+            s = sum(IDF.get(w, 0.0) for w in inter) / den
+            if s > best_s:
+                best_s, best = s, j
+                if best_s > 0.85:
+                    break
         if best >= 0 and best_s > 0.85:
             unreachable.append({"question": q, "shadowed_by": qs[best][0],
                                 "score": round(best_s, 3)})
@@ -175,13 +178,16 @@ def main() -> int:
     # 3. thin - one meaningful word will match almost anything
     thin = [qs[i][0] for i, ws in enumerate(wordset) if len(ws) <= 1]
 
-    # 4. uncovered - probe vocabulary the bank has never seen
+    # 4. uncovered - probe vocabulary the bank has never seen. Apply the same tokenisation filter
+    # as questions() so two-letter words and stop-words do not appear as permanent false gaps.
     covered = {stem(w) for ws in wordset for w in ws}
-    missing = sorted({w for w in PROBE if stem(w) not in covered})
+    missing = sorted({w for w in PROBE
+                      if len(w) > 2 and w not in STOP and stem(w) not in covered})
 
     report = {
         "audited": len(qs),
         "sections": len({s for _, s in qs}),
+        "candidate_cap_per_question": cap,
         "exact_duplicate_questions": len(exact),
         "exact_duplicates_sample": exact[:10],
         "shadowed": len(unreachable),

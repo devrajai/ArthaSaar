@@ -5,6 +5,10 @@ name: YouTube webhook subscriptions
 # A lease lasts about 5 days. This runs every 3 days so a renewal always lands before the
 # previous one expires - an expired lease is silent, and the only symptom is that the webhook
 # quietly stops arriving.
+#
+# When the hub callback/secret secrets are not configured, this job exits cleanly with a notice.
+# The hourly youtube-live.yml workflow remains the fallback, so an unconfigured webhook must not
+# turn into a red scheduled run every three days.
 
 on:
   schedule:
@@ -25,8 +29,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Subscribe every channel
+      - name: Subscribe every channel (or skip when webhook secrets are absent)
         env:
           YT_HUB_CALLBACK: ${{ secrets.YT_HUB_CALLBACK }}
           YT_HUB_SECRET: ${{ secrets.YT_HUB_SECRET }}
-        run: python scripts/subscribe_youtube_webhook.py
+        run: |
+          if [ -z "$YT_HUB_CALLBACK" ] || [ -z "$YT_HUB_SECRET" ]; then
+            echo "::notice::YT_HUB_CALLBACK / YT_HUB_SECRET are not configured; skipping webhook renewal. Hourly youtube-live.yml remains the fallback."
+            exit 0
+          fi
+          python scripts/subscribe_youtube_webhook.py

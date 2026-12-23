@@ -4,10 +4,11 @@ A self-updating market data hub **with a live website**. A scheduled GitHub Acti
 downloads the NSE end-of-day bhavcopy after market close, normalises it, derives the
 analysis, and commits everything back into the repo.
 
-**The site: https://devrajai.github.io/ArthaSaar/** — 33 sections over the collected data:
-stocks and screener, indices, sectors, F&O, breadth, relative strength, ETFs, mutual funds,
-IPOs, the corporate-actions calendar, SEBI orders, surveillance lists, a charges calculator,
-Learn, and the daily brief with its RSS feed. Mobile-first, light blue glass, one theme.
+**The site: https://devrajai.github.io/ArthaSaar/** — 50 sections over the collected data:
+stocks and screener, indices, sectors, F&O, volume profile & GTI, breadth, relative strength,
+ETFs, mutual funds, IPOs, the corporate-actions calendar, SEBI orders, surveillance lists,
+SIP / insurance / bond / salary planners, games & quizzes, charges calculator, Learn field guide,
+Data health, and the daily brief with its RSS feed. Mobile-first, light blue glass, one theme.
 
 The repo is also the archive: the raw and derived data live here as files.
 

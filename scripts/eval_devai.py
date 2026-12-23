@@ -122,15 +122,27 @@ def numbers(text):
 
 
 def preset_match(q, pairs, stop):
-    """The same scoring the page uses: share of meaningful words in common, threshold 0.34."""
-    words = {w for w in re.sub(r"[^a-z0-9\s]", " ", q.lower()).split()
+    """The same scoring the page uses: share of meaningful words in common, threshold 0.34.
+
+    Stems, the two-word floor and the four-word guard mirror docs/app.js matchPreset so a gap
+    question ('London tube close') cannot be answered by a preset that merely shares two common
+    words ('london', 'time').
+    """
+    def stem(w):
+        return w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w
+
+    words = {stem(w) for w in re.sub(r"[^a-z0-9\s]", " ", q.lower()).split()
              if len(w) > 2 and w not in stop}
     if not words:
         return None
     best, score = None, 0.0
     for p in pairs:
-        keys = set(p.get("keys") or [])
+        keys = {stem(str(k)) for k in (p.get("keys") or [])}
         hit = len(words & keys)
+        if hit < min(2, len(words)):
+            continue
+        if len(words) >= 4 and hit < 3:
+            continue
         s = hit / min(len(keys) or 1, len(words))
         if s > score:
             score, best = s, p

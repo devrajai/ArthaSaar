@@ -60,3 +60,14 @@ jobs:
       # cannot fail is decoration.
       - name: Page gate - the page must match the data
         run: python scripts/check_page.py
+
+      # The assistant's locked 50-question test set: refuses advice, grounds answers in a file and
+      # admits gaps. It was written to block a deploy and never wired into CI, so retrieval
+      # regressions could ship silently.
+      - name: Dev AI behaviour eval (50 locked questions)
+        run: python scripts/eval_devai.py
+
+      # Every nightly-generated answer carries needs_verify and names its source file. This audit
+      # checks the published shard still has that shape and that every cited source exists.
+      - name: Dev AI daily answers self-audit
+        run: python scripts/devai_daily_learn.py --docs docs --out docs/devai_bank/dl01.json --self-audit

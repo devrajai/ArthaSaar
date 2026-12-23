@@ -25,6 +25,7 @@ on:
     paths:
       - "docs/index.html"
       - "docs/app.js"
+      - "docs/app.min.js"
       - "docs/sw.js"
       - "docs/manifest.webmanifest"
       - "docs/404.html"
@@ -81,6 +82,23 @@ jobs:
           python scripts/check_html_js.py
           python scripts/check_page.py
           python scripts/stamp_build.py --commit "$GITHUB_SHA"
+
+      # STAY UNDER VERCEL'S 5,000-FILE UPLOAD LIMIT. This repo commits its own data archive
+      # (~5,000 files under data/) and the Vercel CLI walks the project root during build. The
+      # `.vercelignore` pattern did not stop the count in practice, and deployments failed with
+      # `api-upload-free` before they started. The site only needs docs/, api/, vercel.json and
+      # package.json, so remove everything else from the runner before packaging. This is a
+      # throwaway CI workspace; nothing is pushed back.
+      - name: Keep only the site files before packaging
+        run: |
+          shopt -s dotglob nullglob
+          for entry in *; do
+            case "$entry" in
+              docs|api|vercel.json|package.json|.vercel|.vercelignore|scripts) ;;
+              *) rm -rf -- "$entry" ;;
+            esac
+          done
+          echo "files to upload: $(find . -type f -not -path './.vercel/*' -not -path './scripts/*' | wc -l)"
 
       - name: Pull production settings
         run: |

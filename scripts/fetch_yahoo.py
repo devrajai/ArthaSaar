@@ -109,27 +109,30 @@ def main() -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    # SKIP IF THE FILE IS ALREADY FRESH. This step was taking 72 minutes for four symbols on a
-    # nightly run that had already fetched the same ten years the night before. Yahoo rate-limits a
-    # datacenter IP, and the retry loop below answers a 429 with a three, six and nine second wait -
-    # repeated across symbols that is most of an hour spent producing a file identical to the one on
-    # disk. The archive only needs re-pulling when it is actually behind, so the freshness is checked
-    # here and the whole fetch is skipped when it is not.
-    # THE FILE THIS SCRIPT ACTUALLY WRITES is _all.parquet (and one parquet per symbol). The first
-    # version of this guard looked for a name the script never produces, so it never fired and the
-    # fetch ran in full every night - a guard that cannot match is worse than no guard, because it
-    # reads as protection in the log.
-    target = out / "_all.parquet"
-    if not getattr(args, "force", False) and target.exists():
-        age_h = (time.time() - target.stat().st_mtime) / 3600.0
-        if age_h < args.max_age_hours:
-            print(f"{target} is {age_h:.1f} hours old (limit {args.max_age_hours}) - skipping the fetch")
-            return 0
+    # SKIP ONLY THE SYMBOLS THAT ARE ALREADY FRESH. This step was taking 72 minutes for four symbols
+    # on a nightly run that had already fetched the same ten years the night before, so a freshness
+    # guard was added. The first version checked data/yahoo/_all.parquet instead of the requested
+    # symbols. Step 2 of the pipeline writes that file with 6 indices, and every later group
+    # (commodities, global, fx, us_indices, world_indices, crypto 10y) then saw a "fresh" _all and
+    # skipped its own fetch entirely. Commodity quotes sat nine days old while every run reported
+    # success. A guard has to look at the file the caller actually asked for.
+    def _fresh(sym: str) -> bool:
+        p = out / f"{_safe(sym)}.parquet"
+        if not p.exists():
+            return False
+        return (time.time() - p.stat().st_mtime) / 3600.0 < args.max_age_hours
 
-    print(f"fetching {len(syms)} symbol(s) from Yahoo | period={args.period} interval={args.interval}")
+    todo = list(syms) if getattr(args, "force", False) else [s for s in syms if not _fresh(s)]
+    if not todo:
+        print(f"all {len(syms)} requested symbol(s) are fresh (limit {args.max_age_hours}h) - skipping")
+        return 0
+    if len(todo) < len(syms):
+        print(f"{len(syms) - len(todo)} of {len(syms)} symbol(s) fresh - fetching {len(todo)}")
+
+    print(f"fetching {len(todo)} symbol(s) from Yahoo | period={args.period} interval={args.interval}")
 
     frames = []
-    for sym in syms:
+    for sym in todo:
         df = _download(sym, args.period, args.interval)
         if df is None:
             continue
@@ -143,7 +146,19 @@ def main() -> int:
 
     if frames:
         allf = pd.concat(frames, ignore_index=True)
-        allf.to_parquet(out / "_all.parquet", index=False)
+        # MERGE, DO NOT REPLACE. Each group used to overwrite _all.parquet with only its own
+        # symbols, so the combined file changed meaning depending on which step ran last. Keep the
+        # older rows for other symbols and replace only the symbols just fetched.
+        target = out / "_all.parquet"
+        if target.exists():
+            try:
+                old = pd.read_parquet(target)
+                if "symbol" in old.columns and "symbol" in allf.columns:
+                    old = old[~old["symbol"].isin(set(allf["symbol"].unique()))]
+                    allf = pd.concat([old, allf], ignore_index=True)
+            except Exception as e:  # noqa: BLE001
+                print(f"  note: could not merge previous _all.parquet ({type(e).__name__})")
+        allf.to_parquet(target, index=False)
         print(f"\nWrote {len(frames)} file(s) + _all.parquet  |  {len(allf):,} rows, "
               f"{allf['symbol'].nunique()} symbols")
     else:
@@ -152,4 +167,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    _rc = main()
+    import os as _os, sys as _sys
+    _sys.stdout.flush(); _sys.stderr.flush()
+    _os._exit(_rc)

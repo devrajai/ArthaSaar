@@ -8,123 +8,81 @@
   },
   "universe.json": {
    "status": "ok",
-   "symbols": 2649
+   "symbols": 2650
   },
   "screener.json": {
    "status": "ok",
-   "symbols": 2227
+   "symbols": 2230
   }
  },
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2234,
-   "differing": 1924,
-   "share_pct": 86.1,
+   "differing": 1767,
+   "share_pct": 79.1,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
-     "b": 302.0,
-     "pct": 7005.88
-    },
-    {
-     "symbol": "MBECL",
-     "a": 6.53,
-     "b": 337.75,
-     "pct": 5072.28
-    },
-    {
-     "symbol": "BOSCHLTD",
-     "a": 3080.0,
-     "b": 54735.0,
-     "pct": 1677.11
+     "b": 287.0,
+     "pct": 6652.94
     },
     {
      "symbol": "SUPREMEENG",
      "a": 1.05,
-     "b": 7.43,
-     "pct": 607.62
-    },
-    {
-     "symbol": "RAJRILTD",
-     "a": 4.25,
-     "b": 21.47,
-     "pct": 405.18
+     "b": 7.29,
+     "pct": 594.29
     },
     {
      "symbol": "SBCL",
      "a": 300.93,
-     "b": 1128.7,
-     "pct": 275.07
+     "b": 1165.4,
+     "pct": 287.27
     },
     {
      "symbol": "VIJIFIN",
      "a": 3.18,
-     "b": 11.62,
-     "pct": 265.41
+     "b": 11.39,
+     "pct": 258.18
     },
     {
-     "symbol": "QUINTEGRA",
-     "a": 1.94,
-     "b": 6.19,
-     "pct": 219.07
+     "symbol": "VERANDA",
+     "a": 212.76,
+     "b": 14.63,
+     "pct": 93.12
+    },
+    {
+     "symbol": "SANWARIA",
+     "a": 1.95,
+     "b": 0.18,
+     "pct": 90.77
+    },
+    {
+     "symbol": "SETUINFRA",
+     "a": 2.2,
+     "b": 0.31,
+     "pct": 85.91
+    },
+    {
+     "symbol": "SIMBHALS",
+     "a": 34.97,
+     "b": 5.73,
+     "pct": 83.61
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
-   "compared": 2227,
-   "differing": 948,
-   "share_pct": 42.6,
+   "compared": 2230,
+   "differing": 1,
+   "share_pct": 0.0,
    "worst": [
     {
-     "symbol": "SETUINFRA",
-     "a": 0.31,
-     "b": 2.2,
-     "pct": 609.68
-    },
-    {
-     "symbol": "BOSCHLTD",
-     "a": 3080.0,
-     "b": 11540.0,
-     "pct": 274.68
-    },
-    {
-     "symbol": "SBCL",
-     "a": 300.93,
-     "b": 902.8,
-     "pct": 200.0
-    },
-    {
-     "symbol": "CHOICEIN",
-     "a": 365.9,
-     "b": 767.95,
-     "pct": 109.88
-    },
-    {
-     "symbol": "MORARJEE",
-     "a": 30.5,
-     "b": 5.44,
-     "pct": 82.16
-    },
-    {
-     "symbol": "COMSYN",
-     "a": 157.4,
-     "b": 248.15,
-     "pct": 57.66
-    },
-    {
-     "symbol": "UFBL",
-     "a": 519.0,
-     "b": 811.05,
-     "pct": 56.27
-    },
-    {
-     "symbol": "HITECHCORP",
-     "a": 266.39,
-     "b": 412.3,
-     "pct": 54.77
+     "symbol": "COUNT",
+     "a": 2255.0,
+     "b": 2229.0,
+     "pct": 1.15
     }
    ]
   }

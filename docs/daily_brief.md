@@ -4,20 +4,20 @@ Data: 2026-12-23
 
 ## Market
 
-- **2,804** stocks scan hue
-- **1,042** 200-day average ke upar (37.2%)
-- **59** mein dono signals on
-- 20-day volatility ka average **49.5%**
+- **2,836** stocks scan hue
+- **1,167** 200-day average ke upar (41.1%)
+- **106** mein dono signals on
+- 20-day volatility ka average **50.5%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
-| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
+| LIQUIDADD | 1,161.1 | +0.0% | 100 | +2.1% | -0% |
+| LIQUIDSHRI | 1,136.86 | +0.0% | 100 | +2.0% | -0% |
+| SBILIQETF | 1,071.06 | +0.9% | 100 | +2.9% | - |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
-| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,21 +38,21 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- FIIs withdraw over Rs 10,000 crore each from 6 sectors in CY26; power, oil and auto among them _(ET Markets)_
-- Gold, silver ETFs draw big money despite correction. What's in store for 2027? _(ET Markets)_
-- Intel, AMD shares tumble up to 8%: What's behind the sell-off? _(ET Markets)_
-- MP Materials stock surges 13%: What's driving the rally? _(ET Markets)_
-- 7 solar stocks tumble up to 82% from their peaks amid PM Surya Ghar pause. Time to buy? _(ET Markets)_
-- Looking for stock ideas for 2027? Sharekhan names 15 favourites _(ET Markets)_
-- India bonds boxed in; oil spike adds to caution _(ET Markets)_
-- Multibagger stocks: Sensex, Nifty down 3% but these 10 stocks rallied up to 430% in 2026. Do you own any? _(ET Markets)_
+- Market Trading Guide: Paytm, Medanta among 3 stocks to buy on Thursday for solid returns _(ET Markets)_
+- Sebi approves removal of additional disclosure framework for FPIs. Here the key changes investors should know _(ET Markets)_
+- US stocks seesaw as megacaps decline, defensive stocks gain; rate-hike bets remain intact _(ET Markets)_
+- India bonds climb as oil slide sparks bargain buying _(ET Markets)_
+- US Market Live Updates: US stocks steady after inflation data reinforces Fed rate hike outlook _(ET Markets)_
+- Bosch among 4 stocks hitting 52-week highs; stock rallies up to 33% in a month _(ET Markets)_
+- 'The first bank to bet on me was Kotak': Swatantra's founder Ananya Birla recalls first loan at 18 as company  _(ET Markets)_
+- Rupee dips as year-end flows, oil worries pinch _(ET Markets)_
 
 ## Astrology ka record
 
-- 35 predictions jama, 27 date ke saath
-- 2026-12-21:  → **down**
+- 37 predictions jama, 28 date ke saath
 - 2026-12-22:  → **down**
-- 2026-12-23:  → **pending**
+- 2026-12-23:  → **down**
+- 2026-12-24:  → **pending**
 
 _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 
@@ -62,7 +62,7 @@ _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 
 ### Jo tikte hain
 
-- **VIX gives a usable expected range for tomorrow** — held 79.0% of 2,445 sessions against 83.6% for a random band of the same width
+- **VIX gives a usable expected range for tomorrow** — held 79.0% of 2,444 sessions against 83.6% for a random band of the same width
 - **VIX divided by the square root of the periods in a year contains the close** — VIX is the market's own forecast of the range, so the band is close to a definition rather
 - **When implied volatility sits above realised, the next week calms down** — This is the variance risk premium. If implied running high reliably preceded calmer weeks,
 - **A close above the last four weeks' high is an advance indication of higher prices** — edge +0.20 points on 6,077 cases

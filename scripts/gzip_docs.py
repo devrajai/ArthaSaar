@@ -43,6 +43,7 @@ FILES = [
     "volatility.json",
     "movers.json",
     "opt_metrics.json",
+    "crypto_etf.json",
 ]
 
 

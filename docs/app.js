@@ -51,7 +51,7 @@ async function fetchJson(p, url){
 const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily.json",
   "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json",
   "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
-  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json", "movers.json", "opt_metrics.json"]);
+  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json", "movers.json", "opt_metrics.json", "crypto_etf.json"]);
 
 async function fetchGz(path){
   try {
@@ -14846,6 +14846,79 @@ async function renderFoHistory(main){
   }
 }
 
+/* =====================================================================================
+   CRYPTO AUR ETF KA FA+TA.
+
+   Abhi dono pages par sirf price, RSI aur trend tha. Jo sawaal poochha jata hai - "market cap
+   ke hisaab se kitna karobar ho raha hai", "volatility kaisi hai", "1 mahine mein kya kiya" -
+   uska jawab wahan nahi tha.
+
+   CRYPTO KA "FUNDAMENTAL" STOCK WALA NAHI HAI - na earnings, na P/E, na balance sheet. Jo hai
+   wo market ke numbers hain, aur card par wahi likha hai.
+   ===================================================================================== */
+async function cryptoEtfCard(main, kind){
+  let d = null;
+  try { d = await J('crypto_etf.json'); } catch (_) { d = null; }
+  if (!d) return;
+  const rows = (kind === 'crypto' ? d.crypto : d.etf) || [];
+  if (!rows.length) return;
+
+  if (kind === 'crypto'){
+    const hot = rows.filter(r => r.turnover != null).slice().sort((a,b) => b.turnover - a.turnover);
+    const hb = document.createElement('div');
+    hb.append(tiles([
+      ['Coins', String(rows.length), 'ranked by market cap'],
+      ['Busiest', hot.length ? esc(hot[0].symbol) : '\u2014',
+        hot.length ? 'turnover ' + num(hot[0].turnover, 3) : ''],
+      ['BTC vol', (rows[0] && rows[0].hv != null) ? num(rows[0].hv, 0) + '%' : '\u2014', 'annualised'],
+      ['BTC 1M', (rows[0] && rows[0].r1m != null) ? pct(rows[0].r1m) : '\u2014', ''],
+    ]));
+    main.append(card('Crypto - fundamentals aur technicals', rows.length + ' coins', hb,
+      'Stock wala fundamental yahan nahi hai - na earnings, na P/E, na balance sheet. Jo hai wo '
+      + 'market ke numbers hain: market cap, 24h volume, rank, aur turnover (volume / market cap) '
+      + 'jo batata hai market cap ke hisaab se kitna karobar ho raha hai. Technical 120-point '
+      + 'series se hai. Volatility zyada hone ka matlab sirf yeh hai ki price zyada hilti hai.'));
+    main.append(card('Sab coins', '', makeTable(rows.map(r => ({symbol:r.symbol, name:r.name,
+        close:r.close, r1w:r.r1w, r1m:r.r1m, r3m:r.r3m, hv:r.hv, rsi:r.rsi, turn:r.turnover,
+        rank:r.rank})), [
+        {k:'rank', label:'#', r:1}, {k:'symbol', label:'Coin'}, {k:'name', label:'Name'},
+        {k:'close', label:'Price', r:1, html:v => num(v)},
+        {k:'r1w', label:'1W', r:1, html:v => pct(v)},
+        {k:'r1m', label:'1M', r:1, html:v => pct(v)},
+        {k:'r3m', label:'3M', r:1, html:v => pct(v)},
+        {k:'hv', label:'Vol', r:1, html:v => v == null ? '\u2014' : num(v, 0) + '%'},
+        {k:'rsi', label:'RSI', r:1},
+        {k:'turn', label:'Turnover', r:1, html:v => v == null ? '\u2014' : num(v, 3)},
+      ], {limit:100, placeholder:'Search a coin\u2026'}), ''));
+  } else {
+    const v = rows.map(r => r.hv).filter(x => x != null).sort((a,b) => a-b);
+    const hb = document.createElement('div');
+    hb.append(tiles([
+      ['ETFs', String(rows.length), 'listed'],
+      ['1M best', rows[0] ? esc(rows[0].symbol) + ' ' + pct(rows[0].r1m) : '\u2014', ''],
+      ['Median vol', v.length ? num(v[Math.floor(v.length/2)], 0) + '%' : '\u2014', 'annualised'],
+      ['Premium data', 'NA', 'NAV nahi mila'],
+    ]));
+    main.append(card('ETFs - technicals aur tracking', rows.length + ' ETFs', hb,
+      'ETF ka sabse kaam ki cheez premium/discount hota hai - market price NAV se kitna upar ya '
+      + 'neeche. Wo abhi nahi de sakte: etf_premium.json 368 ETFs ko ISIN se match karta hai par '
+      + 'unme se kisi ke paas NAV value nahi hai. Jo hai wo price action hai: 1M/3M return, '
+      + 'volatility, RSI, trend aur volume multiple.'));
+    main.append(card('Sab ETFs', '', makeTable(rows.map(r => ({symbol:r.symbol,
+        underlying:r.underlying, close:r.close, r1m:r.r1m, r3m:r.r3m, hv:r.hv, rsi:r.rsi,
+        trend:r.trend, volx:r.volx})), [
+        {k:'symbol', label:'Symbol'}, {k:'underlying', label:'Tracks'},
+        {k:'close', label:'Price', r:1, html:v => num(v)},
+        {k:'r1m', label:'1M', r:1, html:v => pct(v)},
+        {k:'r3m', label:'3M', r:1, html:v => pct(v)},
+        {k:'hv', label:'Vol', r:1, html:v => v == null ? '\u2014' : num(v, 0) + '%'},
+        {k:'rsi', label:'RSI', r:1},
+        {k:'trend', label:'Trend'},
+        {k:'volx', label:'Vol x', r:1},
+      ], {limit:120, placeholder:'Search an ETF\u2026'}), ''));
+  }
+}
+
 async function renderSub(host, id){
   // kuch renderer khud host par append karte hain, kuch card return karte hain - dono sambhalo
   const call = async fn => { const r = await fn(host); if (r && r.nodeType === 1) host.append(r); };
@@ -15018,14 +15091,16 @@ async function route(){
                {k:'vol_x',label:'Vol x',r:1}], placeholder:'Search ETFs…'});
       await renderFundData(main);
     }
-    else if (id === 'etf') await renderFunds(main, 'etf.json', 'ETFs',
+    else if (id === 'etf') { await cryptoEtfCard(main, 'etf'); await renderFunds(main, 'etf.json', 'ETFs',
       {kind:'etf', cols:[{k:'symbol',label:'Symbol'},{k:'name',label:'Name'},{k:'underlying',label:'Tracks'},
              {k:'close',label:'Close',r:1},{k:'chg_pct',label:'Change',r:1,html:v=>pct(v)},
              {k:'rsi_14',label:'RSI',r:1},{k:'trend',label:'Trend'},
              {k:'vol_x',label:'Vol x',r:1}], placeholder:'Search ETFs…'});
+    }
     else if (id === 'global') await renderGlobal(main);
     else if (id === 'commodities') await renderCommodities(main);
     else if (id === 'crypto') {
+      await cryptoEtfCard(main, 'crypto');
       const _cs = await cryptoSummaryCard(); if (_cs) main.append(_cs);
       const _ctx = await cryptoTaxCard(); if (_ctx) main.append(_ctx);
       const _ct = await cryptoTestsCard(); if (_ct) main.append(_ct);

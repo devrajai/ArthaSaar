@@ -389,6 +389,9 @@ jobs:
       - name: "7z9. Option metrics - IV rank, VRP, worthless expiry"
         run: python scripts/build_opt_metrics.py || true
 
+      - name: "7z10. Crypto aur ETF analysis"
+        run: python scripts/build_crypto_etf.py || true
+
       - name: "7z2. Builders that existed but were never scheduled"
         # In dono ke builder pehle se the, pipeline mein kabhi daale hi nahi gaye - isliye
         # deals_followup.json aur attention.json hafton purane pade the. Baaki stale files

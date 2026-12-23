@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "counts": {
   "tested": 34,
   "holds": 9,
@@ -10,7 +10,7 @@
   {
    "claim": "VIX gives a usable expected range for tomorrow",
    "verdict": "holds",
-   "measured": "held 78.9% of 2,446 sessions against 83.6% for a random band of the same width",
+   "measured": "held 79.0% of 2,445 sessions against 83.6% for a random band of the same width",
    "source": "vix_range.json"
   },
   {
@@ -28,13 +28,13 @@
   {
    "claim": "Nifty closes between the highest call OI strike and the highest put OI strike",
    "verdict": "fails",
-   "measured": "The walls are a median 5.8% of spot wide while the median move is 1.03%. A band that wide contains almost anything, so the percentage measures the width, not the forecast.",
+   "measured": "The walls are a median 5.8% of spot wide while the median move is 0.98%. A band that wide contains almost anything, so the percentage measures the width, not the forecast.",
    "source": "strategy_lab.json"
   },
   {
    "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
    "verdict": "fails",
-   "measured": "Only 74 sessions of intraday bars are held and this run makes 37.4 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 74 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it.",
+   "measured": "Only 75 sessions of intraday bars are held and this run makes 36.5 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 75 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it.",
    "source": "strategy_lab.json"
   },
   {

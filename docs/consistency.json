@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-22",
+ "checked_at": "2026-12-23",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2231,
-   "differing": 1154,
-   "share_pct": 51.7,
+   "differing": 2011,
+   "share_pct": 90.1,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -36,9 +36,9 @@
     },
     {
      "symbol": "BOSCHLTD",
-     "a": 2736.75,
+     "a": 2830.0,
      "b": 54735.0,
-     "pct": 1900.0
+     "pct": 1834.1
     },
     {
      "symbol": "SUPREMEENG",
@@ -65,36 +65,24 @@
      "pct": 265.41
     },
     {
-     "symbol": "QUINTEGRA",
-     "a": 1.94,
-     "b": 6.19,
-     "pct": 219.07
+     "symbol": "ROLLT",
+     "a": 2.1,
+     "b": 5.67,
+     "pct": 170.0
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2227,
-   "differing": 1054,
-   "share_pct": 47.3,
+   "differing": 995,
+   "share_pct": 44.7,
    "worst": [
     {
-     "symbol": "INTERARCH",
-     "a": 293.7,
-     "b": 1489.3,
-     "pct": 407.08
-    },
-    {
      "symbol": "BOSCHLTD",
-     "a": 2736.75,
+     "a": 2830.0,
      "b": 11540.0,
-     "pct": 321.67
-    },
-    {
-     "symbol": "IL&FSTRANS",
-     "a": 1.61,
-     "b": 5.55,
-     "pct": 244.72
+     "pct": 307.77
     },
     {
      "symbol": "SBCL",
@@ -103,10 +91,22 @@
      "pct": 200.0
     },
     {
+     "symbol": "MOLDTECH",
+     "a": 72.39,
+     "b": 192.09,
+     "pct": 165.35
+    },
+    {
+     "symbol": "VGL",
+     "a": 20.45,
+     "b": 50.03,
+     "pct": 144.65
+    },
+    {
      "symbol": "CHOICEIN",
-     "a": 379.5,
+     "a": 392.8,
      "b": 767.95,
-     "pct": 102.36
+     "pct": 95.51
     },
     {
      "symbol": "MORARJEE",
@@ -115,16 +115,16 @@
      "pct": 82.16
     },
     {
-     "symbol": "INTENTECH",
-     "a": 46.16,
-     "b": 82.08,
-     "pct": 77.82
+     "symbol": "ONELIFECAP",
+     "a": 74.95,
+     "b": 23.91,
+     "pct": 68.1
     },
     {
-     "symbol": "MOREPENLAB",
-     "a": 72.35,
-     "b": 127.83,
-     "pct": 76.68
+     "symbol": "QUINTEGRA",
+     "a": 6.07,
+     "b": 1.94,
+     "pct": 68.04
     }
    ]
   }

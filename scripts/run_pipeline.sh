@@ -212,6 +212,9 @@ else
 fi
 
 # ---------------------------------------------------------------- 5. verify
+step "11b. Market Structure, Trap & Compression Engine"
+run python scripts/build_structure_engine.py || true
+
 step "12. Freshness check (watchdog)"
 run python scripts/check_freshness.py --max-age 4 || true
 

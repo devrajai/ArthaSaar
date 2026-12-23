@@ -1515,6 +1515,7 @@ jobs:
           python scripts/refresh_pack2_daily.py || true
           python scripts/build_piotroski_full.py || true
           python scripts/build_news_source_rank.py || true
+          python scripts/build_structure_engine.py || true
 
       - name: Commit
         run: |

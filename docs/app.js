@@ -12946,6 +12946,49 @@ applyLevel();
       }
     } catch (_) {}
 
+    // Market Structure, Trap & Compression Engine (structure_engine.json)
+    if (/\b(trap|traps|bear trap|bull trap|stop hunt|liquidity sweep|double compression|double squeeze|nr7|squeeze|gap magnet|open gap|gap fill|overnight|intraday vs overnight|confluence|absorption candle|5-type candle|market structure)\b/i.test(q)){
+      try {
+        const se = await J('structure_engine.json');
+        if (se && Array.isArray(se.audit) && se.audit.length) {
+          w.innerHTML = '';
+          const ov = se.overnight_vs_intraday || {};
+          const gf = se.gap_fill_20d || {};
+          const lines = [];
+          lines.push('Market Structure & Trap Engine (5Y Zero-Look-Ahead Audit across ' + se.universe + ' liquid NSE stocks, ' + Number(se.bars_tested || 0).toLocaleString('en-IN') + ' bars):');
+          lines.push('\nOvernight vs Intraday Returns:\n· Overnight (Close→Open): ' + (ov.overnight_mean_pct >= 0 ? '+' : '') + ov.overnight_mean_pct + '% avg (' + ov.overnight_up_pct + '% positive)\n· Intraday (Open→Close): ' + (ov.intraday_mean_pct >= 0 ? '+' : '') + ov.intraday_mean_pct + '% avg (' + ov.intraday_up_pct + '% positive)');
+          if (gf['1-2%']) {
+            lines.push('\n20-Day Gap Fill Rates:\n· 1–2% gaps: ' + gf['1-2%'].fill_rate_pct + '% filled (n=' + gf['1-2%'].total + ')\n· 2–4% gaps: ' + gf['2-4%'].fill_rate_pct + '% filled (n=' + gf['2-4%'].total + ')\n· 4%+ gaps: ' + gf['4%+'].fill_rate_pct + '% filled (n=' + gf['4%+'].total + ')');
+          }
+          lines.push('\nEmpirical Signal Audit vs Baseline (' + se.baseline.up_5d_pct + '% 5d / ' + se.baseline.up_20d_pct + '% 20d positive):');
+          se.audit.filter(r => r.signal !== 'baseline' && (r.holds || /trap|squeeze|confluence|absorption/.test(r.signal))).slice(0, 7).forEach(r => {
+            const tag = r.holds ? ((r.lift_20d_pp < -1 && r.lift_5d_pp < 0) ? 'Lags baseline' : 'Edge vs baseline') : 'No reliable edge';
+            lines.push('· ' + r.signal + ' (n=' + r.n + '): 5d ' + (r.lift_5d_pp >= 0 ? '+' : '') + r.lift_5d_pp + ' pp, 20d ' + (r.lift_20d_pp >= 0 ? '+' : '') + r.lift_20d_pp + ' pp — ' + tag);
+          });
+          const active = Object.entries(se.symbols || {}).filter(([, v]) => v.trap || v.sqz || v.conf >= 2)
+            .sort((a, b) => b[1].conf - a[1].conf).slice(0, 8);
+          if (active.length) {
+            lines.push('\nCurrent Setups (latest session):\n' + active.map(([sym, v]) => '· ' + sym + ' (₹' + Number(v.c).toLocaleString('en-IN') + '): ' + [v.trap || null, v.sqz ? 'squeeze' : null, 'conf ' + v.conf + '/5'].filter(Boolean).join(', ')).join('\n'));
+          }
+          lines.push('\nNote: CMF10 is an EOD money-flow proxy, not tick-level Volume Delta. NSE discloses 4 participant categories (FII, DII, Pro, Client). Open Chart Lab v5 → Structure & Trap Audit for full tables and the Risk-Cap Simulator.');
+          const body = document.createElement('div');
+          body.style.cssText = 'white-space:pre-wrap;line-height:1.68';
+          body.textContent = lines.join('\n');
+          w.appendChild(body);
+          const meta = document.createElement('div');
+          meta.className = 'askSrc';
+          meta.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:8px';
+          const lbl = document.createElement('span');
+          lbl.textContent = 'Source: structure_engine.json (' + ddmmyy(se.updated) + ') · ' + istNow();
+          meta.appendChild(lbl);
+          meta.appendChild(makeCopyBtn(() => body.textContent));
+          w.appendChild(meta);
+          logAsk(rawQ, 'structure_engine');
+          return;
+        }
+      } catch (_) {}
+    }
+
     // Live macro / real repo rate / FCI intent
     if (/\b(real repo|repo rate|inflation|cpi|g-?sec|10y yield|financial conditions|\bfci\b|macro)\b/i.test(q)
         && !/\b(stock|share|nifty\s+target|option)\b/i.test(q)){

@@ -71,7 +71,7 @@ input[type=range]{accent-color:var(--accent);width:100%}
 <header class="top">
   <div class="top-in">
     <a class="back" href="index.html">← ArthaSaar</a>
-    <h1>Chart Lab v4 — Real OHLCV, Volume, Time-Machine &amp; Real Option Replay</h1>
+    <h1>Chart Lab v5 — Real OHLCV, Structure &amp; Trap Engine, Time-Machine &amp; Option Replay</h1>
     <span class="badge">Delayed Archive · Educational Only</span>
   </div>
 </header>
@@ -80,6 +80,7 @@ input[type=range]{accent-color:var(--accent);width:100%}
   <nav class="tabs">
     <button class="on" data-tab="chart">Chart, Strategy &amp; Bar Replay</button>
     <button data-tab="opt">F&amp;O Option Strike Simulator</button>
+    <button data-tab="structure">Structure &amp; Trap Audit</button>
     <button data-tab="journal">Paper Journal (<span id="pjCnt">0</span>)</button>
   </nav>
 
@@ -125,6 +126,9 @@ input[type=range]{accent-color:var(--accent);width:100%}
         <button data-ind="rsi" class="on">RSI</button>
         <button data-ind="macd">MACD</button>
         <button data-ind="zones" class="on">POC/Zones</button>
+        <button data-ind="traps" class="on">Traps</button>
+        <button data-ind="sqz" class="on">Squeeze</button>
+        <button data-ind="gaps" class="on">Open Gaps</button>
       </div>
       <div class="seg" id="drawBtns">
         <button data-dr="none" class="on">Pointer</button>
@@ -168,6 +172,7 @@ input[type=range]{accent-color:var(--accent);width:100%}
       <div class="chartwrap" id="chartArea"></div>
       <div class="legend" id="leg"></div>
       <div class="kpis" id="gtiKpis" style="display:none"></div>
+      <div class="kpis" id="strKpis" style="display:none"></div>
       <div class="kpis" id="stratKpis" style="display:none"></div>
       <div class="kpis" id="posKpis" style="display:none"></div>
       <p class="note">
@@ -236,6 +241,30 @@ input[type=range]{accent-color:var(--accent);width:100%}
 
   </div><!-- /bsOptWrap -->
   <!-- TAB 3: PAPER JOURNAL -->
+  <section class="pane" id="pane-structure">
+    <div class="stage">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <h2 style="margin:0;font-size:15.5px">Market Structure, Trap &amp; Compression Engine (5Y Audit)</h2>
+        <span class="dim" id="strAsOf" style="margin-left:auto;font:500 11px var(--mono)">Loading…</span>
+      </div>
+      <p class="dim" style="margin:0 0 10px;font-size:12px;line-height:1.55">Reverse-engineered, zero-look-ahead EOD tests across 150 liquid NSE stocks (~154,479 bars). CMF10 is an EOD Close-Location-Value money-flow proxy — not tick-level Volume Delta. Every signal is judged honestly against the random-day baseline.</p>
+      <div class="kpis" id="strOvKpis"></div>
+      <div class="kpis" id="strGapKpis" style="margin-top:8px"></div>
+      <h3 style="margin:14px 0 6px;font-size:13.5px">5-Year Empirical Signal Audit (vs Random-Day Baseline)</h3>
+      <div class="tw" id="strAuditTbl">Loading structure_engine.json (53 KB)…</div>
+      <h3 style="margin:14px 0 6px;font-size:13.5px">Latest Cross-Sectional Setups (150 Liquid Stocks)</h3>
+      <div class="tw" id="strLiveTbl"></div>
+      <h3 style="margin:14px 0 6px;font-size:13.5px">Daily Extraction / Risk-Cap Simulator (Current Chart Symbol)</h3>
+      <div class="row" style="gap:8px;align-items:flex-end;margin-bottom:8px;flex-wrap:wrap">
+        <div class="fld"><label>Target %</label><input id="rcTgt" type="number" value="1.0" step="0.2" style="width:68px"></div>
+        <div class="fld"><label>Stop-Loss %</label><input id="rcSl" type="number" value="0.6" step="0.2" style="width:68px"></div>
+        <div class="fld"><label>Round-Trip Cost %</label><input id="rcCost" type="number" value="0.18" step="0.02" style="width:76px"></div>
+        <button class="btn" id="rcRun">Run Simulator</button>
+      </div>
+      <div class="kpis" id="rcKpis"></div>
+      <p class="dim" style="margin:8px 0 0;font-size:11.5px;line-height:1.5">Compares a capped daily extraction rule (exit at Target%, Stop%, or session close) against uncapped Buy-to-Close and Buy-and-Hold on the currently selected stock’s loaded bars. Educational simulation, not trading advice.</p>
+    </div>
+  </section>
   <section class="pane" id="pane-journal">
     <div class="stage">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
@@ -265,6 +294,7 @@ input[type=range]{accent-color:var(--accent);width:100%}
     b.classList.add('on');
     document.getElementById('pane-' + b.dataset.tab).classList.add('on');
     if (b.dataset.tab === 'journal') renderJournal();
+    if (b.dataset.tab === 'structure') initStructureTab();
   }));
 
   // Paper Journal (localStorage)
@@ -455,7 +485,14 @@ input[type=range]{accent-color:var(--accent);width:100%}
   let viewStart = 0, viewEnd = 0;
   let drawMode = 'none', hlines = [], trendPts = [], trendLines = [];
   let replayOn = false, replayIdx = 0, replayTimer = null, openPos = null;
-  const inds = new Set(['ema20', 'rsi', 'zones', 'vol']);
+  const inds = new Set(['ema20', 'rsi', 'zones', 'vol', 'traps', 'sqz', 'gaps']);
+  let strDb = null, strLoading = null;
+  function ensureStrDb(){
+    if (strDb) return Promise.resolve(strDb);
+    if (strLoading) return strLoading;
+    strLoading = fetch('structure_engine.json').then(r => r.ok ? r.json() : null).then(d => { strDb = d; return d; }).catch(() => null);
+    return strLoading;
+  }
   let gtiDb = null;
   fetchGzOrJson('gti.json', false).then(j => { gtiDb = j.stocks || {}; if (fullBars.length) renderChart(); }).catch(() => {});
 
@@ -659,6 +696,53 @@ input[type=range]{accent-color:var(--accent);width:100%}
     } else if (gk) {
       gk.style.display = 'none';
     }
+    // Market Structure, Trap & Compression overlays (53 KB structure_engine.json)
+    const strObj = (!usePct && strDb && strDb.symbols && strDb.symbols[gSym]) ? strDb.symbols[gSym] : null;
+    const stBar = document.getElementById('strKpis');
+    if (strObj) {
+      const tLbl = strObj.trap === 'bear_trap' ? 'Bear Trap' : (strObj.trap === 'bull_trap' ? 'Bull Trap' : 'None');
+      const tCol = strObj.trap === 'bear_trap' ? 'up' : (strObj.trap === 'bull_trap' ? 'down' : '');
+      stBar.style.display = 'grid';
+      stBar.innerHTML =
+        '<div class="kpi"><span>5-Type Candle</span><b style="text-transform:capitalize">'+esc(strObj.candle)+'</b><i>vol '+fmt(strObj.vr,2)+'x · '+ddmmyy(strObj.d)+'</i></div>' +
+        '<div class="kpi"><span>Trap / Squeeze</span><b class="'+tCol+'">'+esc(tLbl)+(strObj.sqz?' · Squeeze':'')+'</b><i>confluence '+strObj.conf+'/5</i></div>' +
+        '<div class="kpi"><span>Money Flow Proxy</span><b class="'+(strObj.cmf>=0.25?'up':strObj.cmf<=-0.25?'down':'')+'">'+sgn(strObj.cmf,2)+'</b><i>CMF(10) EOD proxy</i></div>' +
+        '<div class="kpi"><span>Nearest Open Gap</span><b>'+(strObj.gap_above?'▲ ₹'+fmt(strObj.gap_above[1],1):strObj.gap_below?'▼ ₹'+fmt(strObj.gap_below[1],1):'None')+'</b><i>'+(strObj.gap_above?sgn(strObj.gap_above[2],1)+'% away':strObj.gap_below?sgn(strObj.gap_below[2],1)+'% away':'last 250 bars')+'</i></div>';
+      const idxByDate = {};
+      bars.forEach((b, i) => { idxByDate[b.t] = i; });
+      if (inds.has('gaps')) {
+        [['gap_above','#38bdf8','Open Gap Above'], ['gap_below','#fb923c','Open Gap Below']].forEach(([key, col, lbl]) => {
+          const gp = strObj[key];
+          if (gp && gp[1] >= minY && gp[1] <= maxY) {
+            const yy = sy(gp[1]);
+            g += '<line x1="'+PL+'" y1="'+yy.toFixed(1)+'" x2="'+(W-PR)+'" y2="'+yy.toFixed(1)+'" stroke="'+col+'" stroke-width="1.2" stroke-dasharray="3 4"/>';
+            g += '<text x="'+(W-PR-4)+'" y="'+(yy-3).toFixed(1)+'" fill="'+col+'" font-size="9" text-anchor="end" font-family="ui-monospace,monospace">'+lbl+' ₹'+fmt(gp[1],1)+'</text>';
+          }
+        });
+      }
+      if (inds.has('traps') && Array.isArray(strObj.traps)) {
+        strObj.traps.forEach(([dtStr, kind]) => {
+          const bi = idxByDate[dtStr];
+          if (bi == null) return;
+          const b = bars[bi], x = sx(bi);
+          if (kind === 'bear_trap') {
+            const y = sy(b.l) + 4;
+            g += '<polygon points="'+x.toFixed(1)+','+y.toFixed(1)+' '+(x-4.5).toFixed(1)+','+(y+8).toFixed(1)+' '+(x+4.5).toFixed(1)+','+(y+8).toFixed(1)+'" fill="#22c55e"><title>Bear Trap ('+ddmmyy(dtStr)+')</title></polygon>';
+          } else {
+            const y = sy(b.h) - 4;
+            g += '<polygon points="'+x.toFixed(1)+','+y.toFixed(1)+' '+(x-4.5).toFixed(1)+','+(y-8).toFixed(1)+' '+(x+4.5).toFixed(1)+','+(y-8).toFixed(1)+'" fill="#ef4444"><title>Bull Trap ('+ddmmyy(dtStr)+')</title></polygon>';
+          }
+        });
+      }
+      if (inds.has('sqz') && Array.isArray(strObj.sqz_dates)) {
+        strObj.sqz_dates.forEach(dtStr => {
+          const bi = idxByDate[dtStr];
+          if (bi == null) return;
+          const x = sx(bi), y = Hp - 6;
+          g += '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="#f5b942"><title>Double Compression / Squeeze ('+ddmmyy(dtStr)+')</title></circle>';
+        });
+      }
+    } else if (stBar) { stBar.style.display = 'none'; }
     // Drawings
     if (!usePct) {
       hlines.forEach(yv => {
@@ -1085,6 +1169,79 @@ input[type=range]{accent-color:var(--accent);width:100%}
     const sel = document.getElementById('roDate'), idx = optDays.indexOf(sel.value);
     if (idx >= 0 && idx < optDays.length - 1) { sel.value = optDays[idx + 1]; renderRoChain(); }
   });
+  async function initStructureTab(){
+    const d = await ensureStrDb();
+    if (!d || !d.audit) {
+      document.getElementById('strAuditTbl').innerHTML = '<div class="err">structure_engine.json not yet available.</div>';
+      return;
+    }
+    document.getElementById('strAsOf').textContent = 'Updated ' + ddmmyy(d.updated) + ' · ' + Number(d.bars_tested||0).toLocaleString('en-IN') + ' bars';
+    const ov = d.overnight_vs_intraday || {};
+    document.getElementById('strOvKpis').innerHTML =
+      '<div class="kpi"><span>Overnight (Close→Open)</span><b class="'+(ov.overnight_mean_pct>=0?'up':'down')+'">'+sgn(ov.overnight_mean_pct,3)+'%</b><i>'+fmt(ov.overnight_up_pct,1)+'% positive avg</i></div>' +
+      '<div class="kpi"><span>Intraday (Open→Close)</span><b class="'+(ov.intraday_mean_pct>=0?'up':'down')+'">'+sgn(ov.intraday_mean_pct,3)+'%</b><i>'+fmt(ov.intraday_up_pct,1)+'% positive avg</i></div>' +
+      '<div class="kpi"><span>Active Traps Today</span><b>'+((d.live_counts||{}).bear_trap||0)+' Bear / '+((d.live_counts||{}).bull_trap||0)+' Bull</b><i>150 liquid NSE stocks</i></div>' +
+      '<div class="kpi"><span>Squeeze / Conf 2+</span><b>'+((d.live_counts||{}).double_squeeze||0)+' / '+((d.live_counts||{}).confluence_2_plus||0)+'</b><i>NR7 + 6M low BBW</i></div>';
+    const gf = d.gap_fill_20d || {};
+    document.getElementById('strGapKpis').innerHTML = ['1-2%','2-4%','4%+'].map(k => {
+      const g = gf[k] || {};
+      return '<div class="kpi"><span>'+k+' Gap Fill (20d)</span><b>'+(g.fill_rate_pct!=null?fmt(g.fill_rate_pct,1)+'%':'—')+'</b><i>'+(g.filled_20d||0)+' / '+(g.total||0)+' gaps filled</i></div>';
+    }).join('');
+    let th = '<table><thead><tr><th>Signal</th><th>Count (n)</th><th>5d Med %</th><th>20d Med %</th><th>5d Win %</th><th>20d Win %</th><th>5d Lift</th><th>20d Lift</th><th>Verdict</th></tr></thead><tbody>';
+    d.audit.forEach(r => {
+      const v = r.signal === 'baseline' ? '<span class="dim">Baseline</span>'
+        : r.holds ? (r.lift_20d_pp >= 0 && r.lift_5d_pp >= 0 ? '<span class="up"><b>Edge (+)</b></span>' : (r.lift_20d_pp < -1 ? '<span class="down"><b>Lags (−)</b></span>' : '<span class="up"><b>Mixed (+)</b></span>'))
+        : '<span class="dim">No edge</span>';
+      th += '<tr><td><b>'+esc(r.signal)+'</b></td><td>'+Number(r.n).toLocaleString('en-IN')+'</td><td>'+sgn(r.med_5d,2)+'%</td><td>'+sgn(r.med_20d,2)+'%</td><td>'+fmt(r.up_5d_pct,1)+'%</td><td>'+fmt(r.up_20d_pct,1)+'%</td><td class="'+(r.lift_5d_pp>=0?'up':'down')+'">'+sgn(r.lift_5d_pp,1)+' pp</td><td class="'+(r.lift_20d_pp>=0?'up':'down')+'">'+sgn(r.lift_20d_pp,1)+' pp</td><td>'+v+'</td></tr>';
+    });
+    document.getElementById('strAuditTbl').innerHTML = th + '</tbody></table>';
+    const live = Object.entries(d.symbols || {}).map(([sym, v]) => ({sym, ...v}))
+      .sort((a, b) => (b.conf - a.conf) || (b.vr - a.vr)).slice(0, 25);
+    let lh = '<table><thead><tr><th>Symbol</th><th>Close ₹</th><th>1D %</th><th>Candle</th><th>Trap</th><th>Squeeze</th><th>CMF10</th><th>Conf</th><th>Open Gap</th></tr></thead><tbody>';
+    live.forEach(r => {
+      const gp = r.gap_above ? '▲ ₹'+fmt(r.gap_above[1],1)+' ('+sgn(r.gap_above[2],1)+'%)' : (r.gap_below ? '▼ ₹'+fmt(r.gap_below[1],1)+' ('+sgn(r.gap_below[2],1)+'%)' : '—');
+      lh += '<tr><td><b>'+esc(r.sym)+'</b></td><td>₹'+fmt(r.c,1)+'</td><td class="'+(r.chg1d>=0?'up':'down')+'">'+sgn(r.chg1d,2)+'%</td><td>'+esc(r.candle)+'</td><td>'+esc(r.trap||'—')+'</td><td>'+(r.sqz?'Yes':'—')+'</td><td>'+sgn(r.cmf,2)+'</td><td><b>'+r.conf+'/5</b></td><td>'+gp+'</td></tr>';
+    });
+    document.getElementById('strLiveTbl').innerHTML = lh + '</tbody></table>';
+    runRiskCapSim();
+  }
+  function runRiskCapSim(){
+    const box = document.getElementById('rcKpis');
+    if (!fullBars || fullBars.length < 30) {
+      box.innerHTML = '<div class="kpi"><span>Status</span><b>Load a stock first</b><i>Chart tab</i></div>';
+      return;
+    }
+    const tgt = Math.max(0.2, +document.getElementById('rcTgt').value || 1.0);
+    const sl = Math.max(0.2, +document.getElementById('rcSl').value || 0.6);
+    const cost = Math.max(0, +document.getElementById('rcCost').value || 0.18);
+    let capEq = 100, uncEq = 100, wins = 0, trades = 0;
+    for (let i = 1; i < fullBars.length; i++) {
+      const b = fullBars[i];
+      if (!b || b.o <= 0) continue;
+      const hiPct = (b.h / b.o - 1) * 100;
+      const loPct = (b.l / b.o - 1) * 100;
+      const clPct = (b.c / b.o - 1) * 100;
+      let ret;
+      // Conservative ordering: if both stop & target hit on same daily bar, assume stop first
+      if (loPct <= -sl) ret = -sl;
+      else if (hiPct >= tgt) ret = tgt;
+      else ret = clPct;
+      const netCap = ret - cost;
+      const netUnc = clPct - cost;
+      capEq *= (1 + netCap / 100);
+      uncEq *= (1 + netUnc / 100);
+      if (netCap > 0) wins++;
+      trades++;
+    }
+    const bhPct = (fullBars[fullBars.length - 1].c / fullBars[0].c - 1) * 100;
+    box.innerHTML =
+      '<div class="kpi"><span>Capped Rule (+'+fmt(tgt,1)+' / −'+fmt(sl,1)+'%)</span><b class="'+(capEq>=100?'up':'down')+'">'+sgn(capEq-100,1)+'%</b><i>win '+(trades?fmt(100*wins/trades,1):'—')+'% · '+trades+' sessions</i></div>' +
+      '<div class="kpi"><span>Intraday Hold-to-Close</span><b class="'+(uncEq>=100?'up':'down')+'">'+sgn(uncEq-100,1)+'%</b><i>after '+fmt(cost,2)+'% cost/day</i></div>' +
+      '<div class="kpi"><span>Buy &amp; Hold (same bars)</span><b class="'+(bhPct>=0?'up':'down')+'">'+sgn(bhPct,1)+'%</b><i>includes overnight gaps</i></div>' +
+      '<div class="kpi"><span>Note</span><b>Conservative SL</b><i>if both hit intrabar, SL first</i></div>';
+  }
+  document.getElementById('rcRun').addEventListener('click', runRiskCapSim);
+  ensureStrDb().then(() => { try { renderChart(); } catch (_) {} });
   // Load real option replay when Option tab opens
   document.querySelector('[data-tab="opt"]').addEventListener('click', () => { if (!optDb) initRealOpt(); });
 

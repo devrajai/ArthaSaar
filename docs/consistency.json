@@ -4,7 +4,7 @@
  "sources": {
   "stocks.json": {
    "status": "ok",
-   "symbols": 2254
+   "symbols": 2257
   },
   "universe.json": {
    "status": "ok",
@@ -18,9 +18,9 @@
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
-   "compared": 2231,
-   "differing": 2014,
-   "share_pct": 90.3,
+   "compared": 2234,
+   "differing": 1924,
+   "share_pct": 86.1,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -36,9 +36,9 @@
     },
     {
      "symbol": "BOSCHLTD",
-     "a": 2830.0,
+     "a": 3080.0,
      "b": 54735.0,
-     "pct": 1834.1
+     "pct": 1677.11
     },
     {
      "symbol": "SUPREMEENG",
@@ -65,30 +65,30 @@
      "pct": 265.41
     },
     {
-     "symbol": "ROLLT",
-     "a": 2.1,
-     "b": 5.67,
-     "pct": 170.0
+     "symbol": "QUINTEGRA",
+     "a": 1.94,
+     "b": 6.19,
+     "pct": 219.07
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2227,
-   "differing": 967,
-   "share_pct": 43.4,
+   "differing": 948,
+   "share_pct": 42.6,
    "worst": [
     {
-     "symbol": "PARSVNATH",
-     "a": 1.99,
-     "b": 8.62,
-     "pct": 333.17
+     "symbol": "SETUINFRA",
+     "a": 0.31,
+     "b": 2.2,
+     "pct": 609.68
     },
     {
      "symbol": "BOSCHLTD",
-     "a": 2830.0,
+     "a": 3080.0,
      "b": 11540.0,
-     "pct": 307.77
+     "pct": 274.68
     },
     {
      "symbol": "SBCL",
@@ -97,16 +97,10 @@
      "pct": 200.0
     },
     {
-     "symbol": "MOLDTECH",
-     "a": 72.39,
-     "b": 192.09,
-     "pct": 165.35
-    },
-    {
      "symbol": "CHOICEIN",
-     "a": 392.8,
+     "a": 365.9,
      "b": 767.95,
-     "pct": 95.51
+     "pct": 109.88
     },
     {
      "symbol": "MORARJEE",
@@ -115,16 +109,22 @@
      "pct": 82.16
     },
     {
-     "symbol": "MODISONLTD",
-     "a": 287.75,
-     "b": 514.8,
-     "pct": 78.91
+     "symbol": "COMSYN",
+     "a": 157.4,
+     "b": 248.15,
+     "pct": 57.66
     },
     {
-     "symbol": "MOREPENLAB",
-     "a": 75.09,
-     "b": 127.83,
-     "pct": 70.24
+     "symbol": "UFBL",
+     "a": 519.0,
+     "b": 811.05,
+     "pct": 56.27
+    },
+    {
+     "symbol": "HITECHCORP",
+     "a": 266.39,
+     "b": 412.3,
+     "pct": 54.77
     }
    ]
   }

@@ -416,3 +416,55 @@
 {"step":"stamp_build","at":"2026-12-23T07:00:47Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
 {"step":"strategy_grid","at":"2026-12-23T07:00:47Z","seconds":1.6,"exit":0,"ok":true,"tail":""}
 {"step":"build_proxies","at":"2026-12-23T07:00:49Z","seconds":0.5,"exit":0,"ok":true,"tail":""}
+{"step":"smoke_test","at":"2026-12-23T13:08:14Z","seconds":0.0,"exit":1,"ok":false,"tail":"WARN: special session missing: 2026-11-08 (Sun)"}
+{"step":"collect_option_chain","at":"2026-12-23T13:17:14Z","seconds":9.1,"exit":1,"ok":false,"tail":"fetch failed: attempt 1: ValueError: status 404, 3425 bytes | attempt 2: ValueError: status 404, 3425 bytes | attempt 3: ValueError: status 404, 3425 bytes"}
+{"step":"rule_correlation","at":"2026-12-23T13:17:24Z","seconds":0.5,"exit":0,"ok":true,"tail":""}
+{"step":"check_pipeline_coverage","at":"2026-12-23T13:17:24Z","seconds":0.1,"exit":0,"ok":true,"tail":""}
+{"step":"fetch_sector_indices","at":"2026-12-23T13:17:25Z","seconds":9.6,"exit":0,"ok":true,"tail":""}
+{"step":"extract_ipo_knowledge","at":"2026-12-23T13:17:34Z","seconds":0.6,"exit":0,"ok":true,"tail":""}
+{"step":"patterns_reference","at":"2026-12-23T13:17:35Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"ipo_doc","at":"2026-12-23T13:17:35Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"claims","at":"2026-12-23T13:17:35Z","seconds":0.1,"exit":0,"ok":true,"tail":""}
+{"step":"premium_movers","at":"2026-12-23T13:17:35Z","seconds":0.2,"exit":0,"ok":true,"tail":""}
+{"step":"volume_profile","at":"2026-12-23T13:17:35Z","seconds":0.8,"exit":0,"ok":true,"tail":""}
+{"step":"gann_fib","at":"2026-12-23T13:17:36Z","seconds":0.2,"exit":0,"ok":true,"tail":""}
+{"step":"audit","at":"2026-12-23T13:17:36Z","seconds":0.0,"exit":1,"ok":false,"tail":"TypeError: %o format: an integer is required, not float"}
+{"step":"report_cards","at":"2026-12-23T13:17:36Z","seconds":0.2,"exit":0,"ok":true,"tail":""}
+{"step":"unusual","at":"2026-12-23T13:17:36Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"learn","at":"2026-12-23T13:17:37Z","seconds":0.4,"exit":0,"ok":true,"tail":""}
+{"step":"report_step_outcomes","at":"2026-12-23T13:17:37Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"transcript_search","at":"2026-12-23T13:17:37Z","seconds":0.1,"exit":0,"ok":true,"tail":""}
+{"step":"build_walkthetalk_lessons","at":"2026-12-23T13:17:37Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"build_moneytalks_lessons","at":"2026-12-23T13:17:37Z","seconds":0.1,"exit":1,"ok":false,"tail":"UnicodeDecodeError: 'utf-8' codec can't decode byte 0xd4 in position 314: invalid continuation byte"}
+{"step":"grade_btc_calls","at":"2026-12-23T13:17:37Z","seconds":0.4,"exit":1,"ok":false,"tail":"UnicodeDecodeError: 'utf-8' codec can't decode byte 0xad in position 213: invalid start byte"}
+{"step":"build_podcast_lessons","at":"2026-12-23T13:17:38Z","seconds":0.1,"exit":0,"ok":true,"tail":""}
+{"step":"build_100days_lessons","at":"2026-12-23T13:17:38Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"build_transcript_index","at":"2026-12-23T13:17:38Z","seconds":4.9,"exit":0,"ok":true,"tail":""}
+{"step":"build_claim_log","at":"2026-12-23T13:17:43Z","seconds":0.7,"exit":0,"ok":true,"tail":""}
+{"step":"grade_direction_calls","at":"2026-12-23T13:17:44Z","seconds":0.5,"exit":0,"ok":true,"tail":""}
+{"step":"grade_ipo_verdicts","at":"2026-12-23T13:17:44Z","seconds":0.2,"exit":0,"ok":true,"tail":""}
+{"step":"build_changes","at":"2026-12-23T13:17:45Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"smc_backtest","at":"2026-12-23T13:17:46Z","seconds":12.6,"exit":0,"ok":true,"tail":""}
+{"step":"smc","at":"2026-12-23T13:17:59Z","seconds":1.7,"exit":0,"ok":true,"tail":""}
+{"step":"stamp_build","at":"2026-12-23T13:18:01Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"vercel_config","at":"2026-12-23T13:18:01Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"check_stock_dates","at":"2026-12-23T13:18:01Z","seconds":7.0,"exit":0,"ok":true,"tail":""}
+{"step":"gann_so9_test","at":"2026-12-23T13:18:08Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"test_breakout_failures","at":"2026-12-23T13:18:08Z","seconds":1.0,"exit":0,"ok":true,"tail":""}
+{"step":"archive_daily_snapshots","at":"2026-12-23T13:18:10Z","seconds":0.4,"exit":0,"ok":true,"tail":""}
+{"step":"transcript_timing","at":"2026-12-23T13:18:11Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"backtest_profiles","at":"2026-12-23T13:18:11Z","seconds":0.5,"exit":0,"ok":true,"tail":""}
+{"step":"index_vidhi_bank","at":"2026-12-23T13:18:11Z","seconds":0.3,"exit":0,"ok":true,"tail":""}
+{"step":"check_referenced_files","at":"2026-12-23T13:18:12Z","seconds":0.1,"exit":0,"ok":true,"tail":""}
+{"step":"check_step_order","at":"2026-12-23T13:18:12Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"build_manifest","at":"2026-12-23T13:18:12Z","seconds":0.8,"exit":0,"ok":true,"tail":""}
+{"step":"append_stock_oi","at":"2026-12-23T13:18:13Z","seconds":8.3,"exit":1,"ok":false,"tail":"fetch failed: attempt 1: ValueError: status 404, 3425 bytes | attempt 2: ValueError: status 404, 3425 bytes | attempt 3: ValueError: status 404, 3425 byte"}
+{"step":"backtest_prereg","at":"2026-12-23T13:18:21Z","seconds":0.5,"exit":0,"ok":true,"tail":""}
+{"step":"backtest_strategy_list","at":"2026-12-23T13:18:21Z","seconds":0.6,"exit":0,"ok":true,"tail":""}
+{"step":"build_learn","at":"2026-12-23T13:18:31Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"forecast_walkforward","at":"2026-12-23T13:18:50Z","seconds":1.0,"exit":0,"ok":true,"tail":""}
+{"step":"rule_library","at":"2026-12-23T13:18:51Z","seconds":3.8,"exit":0,"ok":true,"tail":""}
+{"step":"build_alerts","at":"2026-12-23T13:18:55Z","seconds":16.1,"exit":0,"ok":true,"tail":""}
+{"step":"stamp_build","at":"2026-12-23T13:19:11Z","seconds":0.0,"exit":0,"ok":true,"tail":""}
+{"step":"strategy_grid","at":"2026-12-23T13:19:11Z","seconds":1.7,"exit":0,"ok":true,"tail":""}
+{"step":"build_proxies","at":"2026-12-23T13:19:13Z","seconds":0.5,"exit":0,"ok":true,"tail":""}

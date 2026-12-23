@@ -4,10 +4,10 @@ Data: 2026-12-23
 
 ## Market
 
-- **2,805** stocks scan hue
-- **1,089** 200-day average ke upar (38.8%)
-- **57** mein dono signals on
-- 20-day volatility ka average **48.8%**
+- **2,804** stocks scan hue
+- **1,042** 200-day average ke upar (37.2%)
+- **59** mein dono signals on
+- 20-day volatility ka average **49.5%**
 
 ### Sabse saaf signals
 
@@ -15,9 +15,9 @@ Data: 2026-12-23
 |---|---|---|---|---|---|
 | LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
 | LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
-| ANURAS | 1,440.7 | +0.6% | 100 | +13.9% | -48% |
-| HITECHCORP | 420.2 | +1.0% | 100 | +98.9% | -66% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
+| GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
+| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- Oil prices fall slightly after Trump says no Iran attack plan _(ET Markets)_
-- Nvidia to overhaul compliance, says CEO Jensen Huang _(ET Markets)_
-- Gold holds ground ahead of US inflation data _(ET Markets)_
-- Sensex Today | Nifty 50 | Stock Market Live Updates: GIFT Nifty signals a muted start; Asian shares trade high _(ET Markets)_
-- Bitcoin could see more pain even after a 65% plunge _(ET Markets)_
-- Global Market Today: Asian stocks rise as Trump cautious on chip curbs _(ET Markets)_
-- Market Trading Guide: Cyient, BEML among 4 stocks to buy on Wednesday for strong returns _(ET Markets)_
-- US stocks fall as chip export bill revives AI trade concerns, Nasdaq drops 1.4% _(ET Markets)_
+- FIIs withdraw over Rs 10,000 crore each from 6 sectors in CY26; power, oil and auto among them _(ET Markets)_
+- Gold, silver ETFs draw big money despite correction. What's in store for 2027? _(ET Markets)_
+- Intel, AMD shares tumble up to 8%: What's behind the sell-off? _(ET Markets)_
+- MP Materials stock surges 13%: What's driving the rally? _(ET Markets)_
+- 7 solar stocks tumble up to 82% from their peaks amid PM Surya Ghar pause. Time to buy? _(ET Markets)_
+- Looking for stock ideas for 2027? Sharekhan names 15 favourites _(ET Markets)_
+- India bonds boxed in; oil spike adds to caution _(ET Markets)_
+- Multibagger stocks: Sensex, Nifty down 3% but these 10 stocks rallied up to 430% in 2026. Do you own any? _(ET Markets)_
 
 ## Astrology ka record
 

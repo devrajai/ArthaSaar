@@ -4,16 +4,16 @@
  "archives": [
   {
    "path": "data/candles/daily.parquet",
-   "newest": "2026-12-22",
+   "newest": "2026-12-23",
    "note": null,
-   "lag_days": 1,
+   "lag_days": 0,
    "stale": false
   },
   {
    "path": "data/candles/daily_adj.parquet",
-   "newest": "2026-12-22",
+   "newest": "2026-12-23",
    "note": null,
-   "lag_days": 1,
+   "lag_days": 0,
    "stale": false
   },
   {
@@ -25,13 +25,13 @@
   },
   {
    "path": "data/stock_history",
-   "newest": "2026-12-21",
+   "newest": "2026-12-23",
    "note": "3,546 symbol files",
-   "lag_days": 2,
+   "lag_days": 0,
    "stale": false
   }
  ],
  "stale": false,
- "worst_lag_days": 2,
+ "worst_lag_days": 1,
  "optional_absent": []
 }

@@ -12946,6 +12946,41 @@ applyLevel();
       }
     } catch (_) {}
 
+    // 10Y Index Options Straddle Edge & OI-Wall Breakout Trap Audit (fo_structure_10y.json)
+    if (/\b(oi wall|call wall|put wall|wall trap|wall break|straddle edge|sell straddle|straddle win|short straddle)\b/i.test(q)){
+      try {
+        const f10 = await J('fo_structure_10y.json');
+        if (f10 && f10.oi_wall_breakout_trap_3d) {
+          w.innerHTML = '';
+          const lines = ['10-Year Index Options Audit (EOD NSE Archive, matched pre-Sep 2025):', '\n3-Day OI-Wall Breakout Trap Rate (% reverting back inside):'];
+          for (const [s, wt] of Object.entries(f10.oi_wall_breakout_trap_3d)) {
+            const ce = wt.ce_break_revert_3d || {}, pe = wt.pe_break_revert_3d || {};
+            lines.push('· ' + s + ': PE Wall trap ' + pe.revert_pct + '% (n=' + pe.n + ') vs CE Wall trap ' + ce.revert_pct + '% (n=' + ce.n + ')');
+          }
+          lines.push('\nATM Straddle Gross Seller Edge (implied minus realised, pre-STT/slippage):');
+          for (const [s, rg] of Object.entries(f10.straddle_edge_by_regime || {})) {
+            const al = rg.pre_sep2025 || {};
+            lines.push('· ' + s + ' (n=' + al.n + '): mean +' + al.mean + '%, median +' + al.median + '% (' + al.pos_pct + '% positive)');
+          }
+          lines.push('\nKey caveat: Put-wall breakdowns trapped sellers ~2x as often as Call-wall breakouts. On straddles, rare tail moves pull the mean below the median, and post-April 2026 STT erodes narrow NIFTY gross edges. Educational research, not advice.');
+          const body = document.createElement('div');
+          body.style.cssText = 'white-space:pre-wrap;line-height:1.68';
+          body.textContent = lines.join('\n');
+          w.appendChild(body);
+          const meta = document.createElement('div');
+          meta.className = 'askSrc';
+          meta.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:8px';
+          const lbl = document.createElement('span');
+          lbl.textContent = 'Source: fo_structure_10y.json (' + ddmmyy(f10.updated) + ') · ' + istNow();
+          meta.appendChild(lbl);
+          meta.appendChild(makeCopyBtn(() => body.textContent));
+          w.appendChild(meta);
+          logAsk(rawQ, 'fo_structure_10y');
+          return;
+        }
+      } catch (_) {}
+    }
+
     // Market Structure, Trap & Compression Engine (structure_engine.json)
     if (/\b(trap|traps|bear trap|bull trap|stop hunt|liquidity sweep|double compression|double squeeze|nr7|squeeze|gap magnet|open gap|gap fill|overnight|intraday vs overnight|confluence|absorption candle|5-type candle|market structure)\b/i.test(q)){
       try {
@@ -15118,37 +15153,6 @@ async function renderFoHistory(main){
         ], {limit:10, noSearch:true}),
         'Implied move = ATM straddle premium ÷ futures price; realised move = actual absolute move to expiry. '
         + 'Edge = implied minus realised (average gross result for sellers). Major indices averaged slightly negative (NIFTY −0.01%, BANKNIFTY −0.11%), while only mid-cap indices showed positive average edge. Wide variance applies to every individual expiry.'));
-    }
-
-
-    // ---- REGIME: yeh data kis expiry cycle par bana hai ----
-    if (om.regime && om.regime.length){
-      const rg = om.regime;
-      const wk = rg.filter(r => r.cycle === 'weekly');
-      const mo = rg.filter(r => r.cycle === 'monthly');
-      const hb = document.createElement('div');
-      hb.append(tiles([
-        ['Indices', String(rg.length), 'measured'],
-        ['Monthly', String(mo.length), 'median gap 28 din'],
-        ['Weekly', String(wk.length), 'median gap 7 din'],
-        ['Caveat', mo.length ? 'structural' : '\u2014', 'cycle badla to series tootegi'],
-      ]));
-      main.append(card('Yeh data kis expiry cycle ka hai', rg.length + ' indices', hb,
-        'Yeh number maana hua nahi, naapa hua hai: har index ke expiries ke beech ka median gap. '
-        + '7 din ya kam = weekly, warna monthly. NIFTY aur BANKNIFTY ka median gap 28 DIN hai - '
-        + 'yaani yeh data zyadatar MONTHLY expiry ka hai, weekly ka nahi. Sirf MIDCPNIFTY weekly hai. '
-        + 'Agar SEBI weekly expiry band karta hai to yeh series structurally badal jayegi, aur purana '
-        + 'data naye se compare karna galat hoga. Isliye yeh card hai.'));
-      main.append(card('Cycle, index-wise', '', makeTable(rg.map(r => ({
-          symbol:r.symbol, n:r.expiries, gap:r.median_gap_days, wk:r.weekly_share,
-          cycle:r.cycle, first:r.first, last:r.last})), [
-          {k:'symbol', label:'Index'},
-          {k:'n', label:'Expiries', r:1, html:v => num(v, 0)},
-          {k:'gap', label:'Median gap', r:1, html:v => num(v, 0) + ' din'},
-          {k:'wk', label:'Weekly share', r:1, html:v => num(v, 0) + '%'},
-          {k:'cycle', label:'Cycle'},
-          {k:'first', label:'From'}, {k:'last', label:'To'},
-        ], {limit:10, noSearch:true}), ''));
     }
 
     if (om.worthless && om.worthless.length){

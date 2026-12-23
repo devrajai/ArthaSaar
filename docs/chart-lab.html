@@ -255,6 +255,8 @@ input[type=range]{accent-color:var(--accent);width:100%}
       <div class="tw" id="strAuditTbl">Loading structure_engine.json (53 KB)…</div>
       <h3 style="margin:14px 0 6px;font-size:13.5px">Latest Cross-Sectional Setups (150 Liquid Stocks)</h3>
       <div class="tw" id="strLiveTbl"></div>
+      <h3 style="margin:14px 0 6px;font-size:13.5px">10-Year Index Options: Straddle Edge &amp; OI-Wall Breakout Trap Audit (2019–2025 Archive)</h3>
+      <div class="tw" id="fo10Tbl"></div>
       <h3 style="margin:14px 0 6px;font-size:13.5px">Intraday 5-Minute Opening-Range Traps (First 15m · Public Delayed Data)</h3>
       <div class="kpis" id="itKpis"></div>
       <div class="tw" id="itTbl" style="margin-top:8px"></div>
@@ -1231,6 +1233,27 @@ input[type=range]{accent-color:var(--accent);width:100%}
       lh += '<tr><td><b>'+esc(r.sym)+'</b></td><td>₹'+fmt(r.c,1)+'</td><td class="'+(r.chg1d>=0?'up':'down')+'">'+sgn(r.chg1d,2)+'%</td><td>'+esc(r.candle)+'</td><td>'+esc(r.trap||'—')+'</td><td>'+(r.sqz?'Yes':'—')+'</td><td>'+sgn(r.cmf,2)+'</td><td><b>'+r.conf+'/5</b></td><td>'+gp+'</td></tr>';
     });
     document.getElementById('strLiveTbl').innerHTML = lh + '</tbody></table>';
+    try {
+      const f10 = await fetch('fo_structure_10y.json').then(r => r.ok ? r.json() : null);
+      if (f10 && f10.straddle_edge_by_regime) {
+        const syms = Object.keys(f10.straddle_edge_by_regime);
+        let fh = '<table><thead><tr><th>Index</th><th>Short DTE (1–5d) Edge</th><th>Mid DTE (6–30d) Edge</th><th>Win % (All)</th><th>CE Wall Trap (3d)</th><th>PE Wall Trap (3d)</th></tr></thead><tbody>';
+        syms.forEach(s => {
+          const rg = f10.straddle_edge_by_regime[s] || {};
+          const wt = (f10.oi_wall_breakout_trap_3d || {})[s] || {};
+          const sd = rg.short_dte_1_5 || {}, md = rg.mid_dte_6_30 || {}, al = rg.pre_sep2025 || {};
+          const ce = wt.ce_break_revert_3d || {}, pe = wt.pe_break_revert_3d || {};
+          fh += '<tr><td><b>'+esc(s)+'</b></td>'
+            + '<td class="up">'+(sd.mean!=null?sgn(sd.mean,3)+'% (med '+sgn(sd.median,2)+'%, n='+sd.n+')':'—')+'</td>'
+            + '<td class="up">'+(md.mean!=null?sgn(md.mean,3)+'% (med '+sgn(md.median,2)+'%, n='+md.n+')':'—')+'</td>'
+            + '<td>'+(al.pos_pct!=null?fmt(al.pos_pct,1)+'% (n='+al.n+')':'—')+'</td>'
+            + '<td>'+(ce.revert_pct!=null?fmt(ce.revert_pct,1)+'% (n='+ce.n+')':'—')+'</td>'
+            + '<td class="warn"><b>'+(pe.revert_pct!=null?fmt(pe.revert_pct,1)+'% (n='+pe.n+')':'—')+'</b></td></tr>';
+        });
+        fh += '</tbody></table><p class="dim" style="margin:6px 0 0;font-size:11.5px;line-height:1.5">Key finding: across all four indices, Put-Wall breakdowns snapped back within 3 sessions far more often (36–49%) than Call-Wall breakouts (14–30%). Gross straddle edge excludes STT/slippage; mean sits below median due to rare tail-move spikes.</p>';
+        document.getElementById('fo10Tbl').innerHTML = fh;
+      }
+    } catch (_) {}
     try {
       const it = await fetch('intraday_traps.json').then(r => r.ok ? r.json() : null);
       if (it && it.summary) {

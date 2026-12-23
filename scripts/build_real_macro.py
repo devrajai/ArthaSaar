@@ -86,10 +86,14 @@ def build(docs: Path, macro_dir: Path, out_path: Path) -> dict:
         "recent_moves": rows[-12:],
         "bond_10y_48m": bond_tail,
         "caveat": (
-            "Repo moves and post-move Nifty returns come from docs/repo.json (2015-2026). "
-            "Term spread = 10Y G-Sec minus Repo rate. Live MoSPI CPI/IIP monthly CSV is not yet "
-            "in data/macro/india_cpi_monthly.csv, so Real Repo Rate stays blank until uploaded — "
-            "never guessed."
+            (
+                "Real Repo Rate = current RBI Repo Rate minus latest monthly CPI YoY "
+                "(data/macro/india_cpi_monthly.csv, FRED INDCPIALLMINMEI). "
+                if cpi_series else
+                "Monthly CPI CSV is not yet in data/macro/india_cpi_monthly.csv, so Real Repo Rate stays blank — never guessed. "
+            )
+            + "Term spread = 10Y G-Sec yield minus Repo rate. "
+            + "Historical RBI moves and post-move Nifty returns come from docs/repo.json (2015-2026)."
         ),
     }
     out_path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")

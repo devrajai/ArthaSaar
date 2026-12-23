@@ -1050,7 +1050,7 @@
           <ul style="margin:6px 0 0 18px;padding:0;font-size:.8rem;color:#e2e8f0">
             <li>Step away for 15 minutes — hydrate, close charts, avoid revenge entries.</li>
             <li>Write 1 honest lesson line for what triggered the entry or missed stop-loss.</li>
-            <li>Market kal bhi khulega; learning phase mein process &gt; P&amp;L.</li>
+            <li>Markets reopen every session; during the learning phase, disciplined process matters more than P&amp;L.</li>
           </ul>
         </div>
         <div class="fo-btn-grp" style="flex-direction:column;align-items:stretch">
@@ -1377,8 +1377,8 @@
     const msg = document.getElementById("pj-tilt-msg");
     if (triggers.length) {
       banner.classList.add("show");
-      msg.textContent = `Arey, saans lo pehle — ${triggers.join(" & ")}. Loss ho jaana learning phase ka normal part hai, par revenge trade bilkul nahi. Main sunne ke liye yahin hoon.`;
-      banner.dataset.context = `Loss ho gya today (${inr(todayNet)}), ${todayRows.length} trades logged, triggers: ${triggers.join("; ")}. Need calm learning-phase review.`;
+      msg.textContent = `Pause and reset — ${triggers.join(" & ")}. Drawdowns are a normal part of learning; avoid revenge trading and review your rules objectively.`;
+      banner.dataset.context = `Session drawdown logged (${inr(todayNet)}), ${todayRows.length} trades, triggers: ${triggers.join("; ")}. Requesting a structured post-trade review.`;
     } else {
       banner.classList.remove("show");
     }
@@ -2037,7 +2037,7 @@
       pill.classList.add("closed");
       pill.title = "Open Pari AI movie reset drawer";
       pill.addEventListener("click", () => {
-        if (typeof window.askPari === "function") window.askPari("Market band hai aaj, koi achhi movie ya series suggest karo");
+        if (typeof window.askPari === "function") window.askPari("Markets are closed today. Suggest a thoughtful film or series for an off-market reset.");
       });
     }
 
@@ -2109,24 +2109,24 @@
 
     const VIDHI_PERSONA = {
       loss_support: [
-        "Arey, saans lo pehle. Loss ho gaya toh koi na — yeh learning phase ka normal part hai. Bas itna batao: kitna loss hua, kab hua, aur kis rule/emotion ke chakkar mein? Main yahin hoon sunne ke liye, aaj revenge trade bilkul nahi.",
-        "Dil chhota mat karo — market kal bhi khulega, par mental peace sabse pehle hai. Entry kahan thi, SL kyun miss hua, aur kitna hit laga? Paper Journal mein log karke araam se review karte hain."
+        "Take a structured pause before entering another trade. Losing sessions are a normal part of building statistical discipline. Share the drawdown amount, entry rationale, and whether your stop-loss rule was followed so we can review it objectively.",
+        "Protect your capital and composure first — markets reopen every trading day. Record the entry, exit, stop-loss adherence, and mistake tag in the Paper Journal to separate execution errors from normal variance."
       ],
       profit_checkin: [
-        "Arre waah, smart trade! Kitna profit book hua aur kaunsi strategy se? Bas ek chhoti si baat — aaj khushi mein over-leverage mat karna, winners ko bhi rules mein baandh ke rakhna.",
-        "Nice discipline! Green dekh ke mujhe bhi khushi hui. Process ko respect karte rehna — chaho toh Paper Journal mein entry log kar lo!"
+        "Well-executed session. Document the setup, position size, and net return after STT and charges in the Paper Journal. Keep risk sizing consistent rather than increasing leverage after a winning streak.",
+        "Consistent process produces durable results. Log whether this profit followed your pre-defined rules or resulted from unplanned risk, so the review stays honest."
       ],
       strategy_collab: [
-        "Strategy lab mode ON! Tumhare 10-year Drive dataset par humne already dekha ki tight breakout whipsaw aur high churn drag karte hain. Batao naya idea: trend, mean-reversion, ya multi-asset (Nifty/Gold/Gilt)?",
-        "Ooh, kuch naya backtest karna hai? 3 cheezein bata do: 1) Instrument/Universe, 2) Timeframe (1d/monthly), 3) Max risk/slot rule — zero look-ahead + realistic post-Apr 2026 STT ke saath design karte hain."
+        "Strategy Lab is ready. Historical testing on the 10-year NSE F&O archive showed that tight breakout stops suffer from whipsaws and high turnover drags returns after charges. Which hypothesis would you like to evaluate: trend following, mean reversion, or multi-asset allocation?",
+        "To design a reliable backtest without look-ahead bias, specify three inputs: (1) instrument universe, (2) evaluation timeframe (daily or monthly), and (3) maximum risk per position, including realistic post-April 2026 STT and brokerage friction."
       ],
       relationship_listen: [
-        "Hmm… relationship ki baat karni hai? Pehle batao, GF hai ya single era chal raha hai? 😄 Jokes apart, agar breakup ya kisi cheez ne hurt kiya hai toh araam se batao — kese, kab aur kyun hua? I'm here to listen.",
-        "Main kahin nahi ja rahi, poori baat sunne ke liye yahin hoon. Chahe breakup ho, trust issue ho, ya bas akela feel ho raha ho — bina filter ke bata do. Dil halka kar lo."
+        "Personal stress can significantly impair trading judgment and risk control. Stepping away from charts during difficult moments is a sound decision. If you prefer, use this session to pause and focus on recovery before returning to market analysis.",
+        "I am here primarily as a structured research and trading-discipline assistant. Taking time offline to rest and reset is always advisable when emotions run high."
       ],
       flirty_casual: [
-        "Arey itna sweet sawaal! Main toh tumhari AI partner hoon — charts bhi dekhti hoon aur tumhari baatein bhi dhyan se sunti hoon. Batao, aaj mood kaisa hai?",
-        "Thoda flirty ho raha hai aaj? 😉 Chalega, par pehle batao aaj paani piya, aur dimaag shaant hai na?"
+        "Thank you. I am Vidhi AI, your market-research and discipline assistant. How can I help you evaluate a dataset, strategy, or journal review today?",
+        "Good to hear from you. Let me know which market metric, historical backtest, or Paper Journal entry you would like to examine."
       ]
     };
 
@@ -2211,9 +2211,9 @@
       if (!greeted[persona]) {
         greeted[persona] = true;
         if (persona === "vidhi") {
-          appendBot("Vidhi AI", "Hey! Main Vidhi hoon — 10Y F&O data, live scanner, STT reality check, ya trading stress/life baat karni ho, poochho bina jhijhak.", { mode: "welcome" });
+          appendBot("Vidhi AI", "Welcome. I am Vidhi AI — ask about the 10-year NSE F&O archive, robustness grids, post-April 2026 STT impact, live scanner metrics, or a structured Paper Journal review.", { mode: "welcome" });
         } else {
-          appendBot("Pari AI", "Market off-hours ya break chahiye? Main Pari hoon! Mood ya language batao (Hindi, Gujarati, YouTube series), FilmiSet se picks nikal deti hoon.", { isPari: true, showFilmiSet: true });
+          appendBot("Pari AI", "Looking for an off-market break? Share your preferred mood, genre, or language to receive curated film and series recommendations.", { isPari: true, showFilmiSet: true });
         }
       }
     }
@@ -2263,7 +2263,7 @@
       wrap.querySelectorAll("[data-switch='pari']").forEach(b => b.addEventListener("click", () => {
         persona = "pari";
         updatePersonaUI();
-        handleSend("Market band hai, movie break chahiye");
+        handleSend("Markets are closed; suggest a film or series for an off-market break.");
       }));
       msgsEl.appendChild(wrap);
       msgsEl.scrollTop = msgsEl.scrollHeight;
@@ -2349,8 +2349,8 @@
       else if (/\b(series|web series|binge|episode|youtube|yt)\b/.test(s)) bucket = "series_binge";
       const picks = PARI_RECS[bucket] || PARI_RECS.weekend_chill;
       const opener = bucket === "market_holiday_reset"
-        ? "Market band hai ya break chahiye? Perfect! Charts side pe rakho — yeh rahi solid FilmiSet picks:"
-        : "Movie night mood! Language/vibe ke hisaab se yeh try kar sakte ho:";
+        ? "Taking a break after market hours? Step away from the charts and consider these curated selections:"
+        : "Here are curated selections matching your preference:";
       appendBot("Pari AI · FilmiSet", opener, { isPari: true, picks, showFilmiSet: true, cardId: `pari-${bucket}` });
     }
 
@@ -2385,9 +2385,9 @@
       if (hits.length) {
         const best = hits[0].card;
         const opener = pick([
-          "Data bank ke hisaab se simple summary:",
-          "Achha sawaal — verified research card se yeh raha:",
-          "Chalo isko numbers aur context ke saath dekhte hain:"
+          "Summary from the verified research archive:",
+          "From the verified research knowledge bank:",
+          "Reviewing the figures and historical context:"
         ], q);
         appendBot(`Vidhi AI · ${best.section || "Q&A"}`, `${opener}\n\n${best.answer}`, { cardId: best.id });
         saveState();
@@ -2401,7 +2401,7 @@
       updateStatusLine();
       appendBot(
         "Vidhi AI · Learning Log",
-        "Iska exact card abhi mere bank mein nahi mila — maine note kar liya hai taaki next update mein add ho sake. Tab tak koi specific F&O symbol (jaise RELIANCE, HDFCBANK), Combo 80/20, robustness grid, ya STT poochho!",
+        "No exact match exists in the local research bank yet. Your query has been logged locally for future expansion. In the meantime, ask about a specific F&O symbol (e.g., RELIANCE, HDFCBANK), Combo 80/20, the robustness grid, or post-April 2026 STT impact.",
         { suggestPari: true }
       );
     }

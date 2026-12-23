@@ -33,8 +33,7 @@ on:
   # The pipeline writes many JSON files in one run. A small fixed schedule avoids spending
   # the deployment quota on every intermediate data commit while still refreshing the site.
   schedule:
-    - cron: "0 2 * * *" # after the nightly pipeline
-    - cron: "0 15 * * *" # after the day's news refreshes
+    - cron: "0 2 * * *" # once daily (07:30 AM IST) after the nightly pipeline & quota reset
   workflow_dispatch: {}
 
 permissions:
@@ -94,7 +93,7 @@ jobs:
         run: vercel build --prod --yes --token="$VERCEL_TOKEN" --scope="$VERCEL_SCOPE"
 
       - name: Deploy prebuilt output to production
-        run: vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN" --scope="$VERCEL_SCOPE"
+        run: vercel deploy --prebuilt --prod --archive=tgz --yes --token="$VERCEL_TOKEN" --scope="$VERCEL_SCOPE"
 
       - name: Verify the deployed site serves this commit
         run: python scripts/smoke_test_site.py --url https://arthasaar.vercel.app --commit "$GITHUB_SHA"

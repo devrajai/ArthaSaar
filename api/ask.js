@@ -228,7 +228,7 @@ RULES, in order:
 3. Never give investment advice and never name a product. No buy, sell, should, target or recommend.
 4. Never forecast. Say what happened, not what will.
 5. If DATA does not answer it, reply exactly: NOT_IN_DATA
-6. Three sentences at most. Indian numbering: lakh and crore.
+6. Three sentences at most. Respond strictly in professional English only (never Hindi, Hinglish, or Gujarati). Use DD/MM/YY dates, INR (₹), and Indian numbering (lakh, crore).
 
 DATA:
 `;

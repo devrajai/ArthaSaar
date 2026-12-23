@@ -248,14 +248,34 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
   }
 
   let kvCards = [];
+  function cleanEnglishTitle(raw, day){
+    let s = String(raw || '')
+      .replace(/[\u0900-\u097F\u0A80-\u0AFF]+/g, ' ')
+      .replace(/#\w+/g, ' ')
+      .replace(/\bDay\s*\d+\b/ig, ' ')
+      .replace(/[^A-Za-z0-9&.,'()\-/ ]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/^[|\-:\s]+|[|\-:\s]+$/g, '')
+      .replace(/\s*\|\s*\|/g, ' | ')
+      .trim();
+    if (!s || s.length < 3) s = day ? ('Business Case Study — Episode ' + day) : 'Business Case Study';
+    return s;
+  }
   function renderKv(){
     const q = (document.getElementById('kvQ').value||'').trim().toLowerCase();
-    const list = q ? kvCards.filter(c => c.title.toLowerCase().includes(q) || c.excerpt.toLowerCase().includes(q)) : kvCards;
-    document.getElementById('kvTag').textContent = list.length + ' / ' + kvCards.length + ' Shorts';
+    const prepared = kvCards.map(c => ({
+      day: c.day,
+      url: c.url,
+      chars: c.chars || 0,
+      titleEn: cleanEnglishTitle(c.title, c.day),
+      raw: (c.title + ' ' + (c.excerpt || '')).toLowerCase()
+    }));
+    const list = q ? prepared.filter(c => c.titleEn.toLowerCase().includes(q) || c.raw.includes(q)) : prepared;
+    document.getElementById('kvTag').textContent = list.length + ' / ' + kvCards.length + ' Case Studies';
     document.getElementById('kvList').innerHTML = list.map(c =>
-      '<div class="item"><b>'+(c.day?'<span class="pill" style="margin-right:6px">Day '+c.day+'</span>':'')+esc(c.title)+'</b>' +
-      '<p>'+esc(c.excerpt)+'</p>' +
-      '<div style="margin-top:5px;font:500 11px var(--mono)"><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Watch Short ↗</a></div></div>'
+      '<div class="item"><b>'+(c.day?'<span class="pill" style="margin-right:6px">Day '+c.day+'</span>':'')+esc(c.titleEn)+'</b>' +
+      '<p>Business case study indexed from @kaustubhinvests. Original audio/transcript is in Hindi; open the video link below for full context.</p>' +
+      '<div style="margin-top:5px;font:500 11px var(--mono)"><a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Watch Video Reference ↗</a></div></div>'
     ).join('');
   }
   async function initShorts(){

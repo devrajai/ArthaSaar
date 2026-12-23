@@ -135,13 +135,7 @@ def main() -> int:
     payload["etf"] = etfs
     payload["counts"] = {"crypto": len(coins), "etf": len(etfs),
                          "etf_with_premium": len(prem)}
-    payload["note"] = (
-        "Crypto ka 'fundamental' stock wala nahi hai - na earnings, na P/E, na balance sheet. "
-        "Jo hai wo market ke numbers hain: market cap, 24h volume, rank, aur volume/mcap ratio "
-        "(kitna karobar market cap ke hisaab se). Technical 120-point series se: 1w/1m/3m return, "
-        "annualised volatility, range mein position. ETF ka premium/discount uske NAV ke against "
-        "hai - wahi ETF mein sabse kaam ki cheez hai aur wahi kahin dikhti nahi thi. "
-        "Volatility zyada hone ka matlab sirf yeh hai ki price zyada hilti hai, kis taraf yeh nahi.")
+    payload["note"] = 'Crypto assets do not have equity-style fundamentals (no earnings, P/E ratio, or balance sheet). The panel presents verifiable market-structure metrics instead: market capitalisation, 24-hour volume, market rank, and turnover ratio (volume / market cap). Technical indicators are computed from a 120-point price series: 1W/1M/3M returns, annualised volatility, and range position. For ETFs, the primary valuation metric is market-price premium/discount versus NAV, which is displayed when live NAV data is available. Elevated volatility indicates larger price swings, not directional bias.'
 
     DOCS.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")

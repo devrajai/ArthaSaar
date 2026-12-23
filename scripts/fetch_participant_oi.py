@@ -111,14 +111,36 @@ def write(rows, out: Path):
     new = pd.DataFrame(rows)
     if new.empty:
         return 0
+    ren = {
+        "Client Type": "participant",
+        "Future Index Long": "fut_idx_long",
+        "Future Index Short": "fut_idx_short",
+        "Future Stock Long": "fut_stk_long",
+        "Future Stock Short": "fut_stk_short",
+        "Option Index Call Long": "opt_idx_call_long",
+        "Option Index Put Long": "opt_idx_put_long",
+        "Option Index Call Short": "opt_idx_call_short",
+        "Option Index Put Short": "opt_idx_put_short",
+        "Option Stock Call Long": "opt_stk_call_long",
+        "Option Stock Put Long": "opt_stk_put_long",
+        "Option Stock Call Short": "opt_stk_call_short",
+        "Option Stock Put Short": "opt_stk_put_short",
+        "Total Long Contracts": "total_long",
+        "Total Short Contracts": "total_short",
+    }
     if f.exists():
         try:
             old = pd.read_parquet(f)
+            old = old.rename(columns={k: v for k, v in ren.items() if k in old.columns and v not in old.columns})
+            if "participant" in old.columns:
+                old["participant"] = old["participant"].astype(str).str.strip().str.lower()
             merged = pd.concat([old, new], ignore_index=True)
         except Exception:
             merged = new
     else:
         merged = new
+    if "participant" in merged.columns:
+        merged["participant"] = merged["participant"].astype(str).str.strip().str.lower()
     merged = merged.drop_duplicates(subset=["date", "participant"], keep="last")
     merged = merged.sort_values(["date", "participant"])
     merged.to_parquet(f, index=False)

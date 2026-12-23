@@ -929,13 +929,13 @@ async function crashDivergenceCards(main){
       ['High', num(bands.high, 0), 'sessions in the highest band'],
     ]));
     main.append(card('Crash radar', 'Score from ' + (cr.components_used || []).length + ' components', hb,
-      'Score teen signals se banta hai: ' + (cr.components_used || []).join(', ') + '. '
-      + (cr.components_missing ? 'Do nahi mile - ' + Object.keys(cr.components_missing).join(', ')
-         + ' - isliye bache hue teen ko 100 par renormalise kiya gaya hai. ' : '')
+      'The score combines three available signals: ' + (cr.components_used || []).join(', ') + '. '
+      + (cr.components_missing ? 'Two signals are unavailable (' + Object.keys(cr.components_missing).join(', ')
+         + '), so the remaining components are renormalised to 100. ' : '')
       + (cr.weights_note ? esc(cr.weights_note) + ' ' : '')
-      + 'Yeh risk ka photo hai, crash ka forecast nahi.'));
+      + 'This is a snapshot of current market stress, not a crash forecast.'));
     const dd = cr.drawdowns || [];
-    if (dd.length) main.append(card('Drawdowns aur unse pehle ka score', dd.length + ' episodes',
+    if (dd.length) main.append(card('Historical drawdowns and prior stress scores', dd.length + ' episodes',
       makeTable(dd.map(x => ({peak:x.peak, trough:x.trough, depth:x.depth_pct,
         before:x.score_before_peak_mean, max:x.score_before_peak_max})), [
         {k:'peak', label:'Peak'}, {k:'trough', label:'Trough'},
@@ -947,7 +947,7 @@ async function crashDivergenceCards(main){
 
   if (cp && cp.candidates){
     const rows = Object.keys(cp.candidates).map(k => ({name:k, ...cp.candidates[k]}));
-    main.append(card('Crash predictors - kaun kaam karta hai?', num(cp.sessions, 0) + ' sessions',
+    main.append(card('Crash predictors — empirical effectiveness', num(cp.sessions, 0) + ' sessions',
       makeTable(rows, [
         {k:'name', label:'Signal'},
         {k:'n', label:'Times', r:1, html:v => num(v, 0)},
@@ -955,10 +955,9 @@ async function crashDivergenceCards(main){
         {k:'lift_pts', label:'Lift', r:1, html:v => (v > 0 ? '+' : '') + num(v, 1) + ' pp'},
         {k:'verdict', label:'Verdict'},
       ], {limit:20}),
-      'Base rate: ' + num(cp.base_rate_pct, 1) + '% sessions ke baad ' + num(cp.crash_definition_pct, 0)
-      + '% se zyada giraavat aayi (' + num(cp.forward_sessions, 0) + ' session mein). Lift 0 ka matlab '
-      + 'signal base rate se behtar nahi hai - aur kai signals ka lift 0 hai. Jo "warns nothing" kehta '
-      + 'hai, wo sach mein kuch nahi batata.'));
+      'Base rate: ' + num(cp.base_rate_pct, 1) + '% of sessions were followed by a drawdown exceeding '
+      + num(cp.crash_definition_pct, 0) + '% within ' + num(cp.forward_sessions, 0) + ' sessions. '
+      + 'A lift of 0.0 pp indicates no improvement over the base rate — signals marked "warns nothing" provide no predictive edge.'));
   }
 
   if (fd && fd.cases){
@@ -970,11 +969,10 @@ async function crashDivergenceCards(main){
         {k:'mean_fwd_pct', label:'Avg next 5d', r:1, html:v => pct(v)},
         {k:'up_pct', label:'Up', r:1, html:v => num(v, 1) + '%'},
       ], {limit:20}),
-      'Base: ' + num((fd.base || {}).up_pct, 1) + '% baar upar, average '
-      + num((fd.base || {}).mean_fwd_pct, 2) + '%. Edge ' + num(fd.edge_pts, 2)
-      + ' pp - yaani sabse behtar setup bhi baseline se itna hi behtar hai. '
-      + (fd.holds ? 'Holds = true, par itna chhota edge trading cost se kam ho sakta hai.'
-                 : 'Holds = false - koi edge nahi mila.')));
+      'Baseline: ' + num((fd.base || {}).up_pct, 1) + '% positive, mean return '
+      + num((fd.base || {}).mean_fwd_pct, 2) + '%. Edge vs baseline: ' + num(fd.edge_pts, 2) + ' pp. '
+      + (fd.holds ? 'Statistical flag: holds = true, though small edges may be eroded by transaction costs.'
+                 : 'Statistical flag: holds = false — no reliable edge was observed.')));
   }
 }
 
@@ -996,15 +994,14 @@ async function moversCard(main){
   const hb = document.createElement('div');
   hb.append(tiles([
     ['Stocks', num(d.count, 0), 'as of ' + (d.as_of || '')],
-    ['Closed at high', String(near), 'day range ke top 5% mein'],
-    ['Closed at low', String(low), 'bottom 5% mein'],
-    ['Out runners', String((d.runners || []).length), '1 mahine ke top'],
+    ['Closed at high', String(near), 'top 5% of daily range'],
+    ['Closed at low', String(low), 'bottom 5% of daily range'],
+    ['Top performers', String((d.runners || []).length), '1-month leaders'],
   ]));
-  main.append(card("Day's high-low aur out runners", d.count + ' stocks', hb,
-    'day_pos = aaj ka close apne din ke high-low range mein kahan band hua (0 = low, 100 = high). '
-    + 'pos_52w = 52-hafte range mein kahan. Dono alag sawaal hain: ek din ka, ek saal ka. '
-    + 'Din ke high par band hona agle din upar jane ka signal NAHI hai - wo sirf batata hai ki '
-    + 'us session mein buyers ne aakhri word kaha. Uska base rate yahan naapa nahi gaya.'));
+  main.append(card("Daily range positioning & 1-month leaders", d.count + ' stocks', hb,
+    'day_pos measures where today’s close sits within the intraday high-low range (0 = low, 100 = high). '
+    + 'pos_52w measures position within the 52-week range. Closing near the session high reflects intraday buyer dominance, '
+    + 'not a guaranteed signal for the next session. Forward base rates are not measured here.'));
 
   const cols = [
     {k:'symbol', label:'Symbol'},
@@ -1016,17 +1013,16 @@ async function moversCard(main){
   ];
 
   if (d.runners && d.runners.length)
-    main.append(card('Out runners - 1 mahina', d.runners.length + ' stocks',
+    main.append(card('1-month top performers', d.runners.length + ' stocks',
       makeTable(d.runners, cols, {limit:50, placeholder:'Search…'}),
-      'Ek mahine ke sabse bade gainers. Yeh list khud kuch nahi kehti - jo upar chala gaya wo '
-      + 'aage bhi jayega, aisa koi sabooot nahi. Base rate ke liye Ranges page dekho.'));
+      'Top gainers over the trailing month. Past appreciation alone is not evidence of future continuation; see the Ranges page for historical base rates.'));
 
   if (d.at_high && d.at_high.length)
-    main.append(card('Din ke high par band hue', d.at_high.length + ' stocks',
+    main.append(card('Closed near session high', d.at_high.length + ' stocks',
       makeTable(d.at_high, cols, {limit:50, placeholder:'Search…'}), ''));
 
   if (d.at_low && d.at_low.length)
-    main.append(card('Din ke low par band hue', d.at_low.length + ' stocks',
+    main.append(card('Closed near session low', d.at_low.length + ' stocks',
       makeTable(d.at_low, cols, {limit:50, placeholder:'Search…'}), ''));
 }
 
@@ -2046,7 +2042,7 @@ async function renderSectorRRG(main){
   const items = (d && d.items) || [];
   if (!items.length){
     const p0 = document.createElement('p'); p0.className = 'note';
-    p0.textContent = 'Sector rotation abhi publish nahi hui.';
+    p0.textContent = 'Sector rotation data has not been published yet.';
     main.append(card('Sector rotation', 'unavailable', p0, '')); return;
   }
 
@@ -2088,10 +2084,9 @@ async function renderSectorRRG(main){
   const wrap = document.createElement('div');
   wrap.innerHTML = svg;
   main.append(card('Sector rotation (RRG)', items.length + ' sectors', wrap,
-    'X = 3-mahine ka excess return over Nifty (100 se upar = behtar). Y = uska rukh: 1-mahine ka '
-    + 'excess 3-mahine se behtar hai ya nahi (100 se upar = sudhar raha). Chaar quadrant: Leading, '
-    + 'Weakening, Lagging, Improving. Yeh JdK ka proprietary normalization nahi - seedha hisaab hai, '
-    + 'formula upar likha hai.', 'sector_rotation.json', 30));
+    'X-axis = 3-month excess return relative to Nifty 50 (above 100 indicates outperformance). '
+    + 'Y-axis = momentum slope: whether 1-month excess return exceeds 3-month excess return (above 100 indicates improvement). '
+    + 'Quadrants: Leading, Weakening, Lagging, and Improving. Transparent arithmetic calculation, not proprietary JdK normalisation.', 'sector_rotation.json', 30));
 
   main.append(card('Sector rotation, numbers', '', makeTable(items.map(r => ({
       s:r.s, n:r.n, r1:r.r1, r3:r.r3, r6:r.r6, r12:r.r12, rs3:r.rs3, ratio:r.rs_ratio,
@@ -2105,8 +2100,7 @@ async function renderSectorRRG(main){
       {k:'rs3', label:'vs Nifty 3M', r:1, html:v => pct(v)},
       {k:'quad', label:'Quadrant'},
     ], {limit:30, noSearch:true}),
-    'Sector return uske stocks ka equal-weight average hai, Nifty index ka nahi - isliye official '
-    + 'sector index se thoda alag ho sakta hai.'));
+    'Sector returns are equal-weight averages of constituent stocks rather than market-cap-weighted official NSE indices, so figures may differ modestly from index returns.'));
 }
 
 async function renderSectors(main){
@@ -3331,9 +3325,8 @@ async function renderFundData(main){
     const box = document.createElement('div');
     const intro = document.createElement('div');
     intro.style.cssText = 'font-size:12px;line-height:1.6;color:var(--dim);margin-bottom:12px';
-    intro.innerHTML = 'Abhi <b>' + d.levels.now.toLocaleString() + '</b> \u00b7 250-session peak se <b>'
-      + d.current_drawdown_pct + '%</b> neeche. Neeche dono taraf ke levels hain \u2014 kaunsa trigger hoga '
-      + 'yeh koi nahi jaanta, isliye dono dikhaye jaate hain.';
+    intro.innerHTML = 'Current level: <b>' + d.levels.now.toLocaleString('en-IN') + '</b> \u00b7 Drawdown from 250-session peak: <b>'
+      + d.current_drawdown_pct + '%</b>. Both upside and downside reference levels are displayed because neither outcome is predictable in advance.';
     box.append(intro);
 
     const grid = document.createElement('div');
@@ -3355,19 +3348,19 @@ async function renderFundData(main){
       }
       return col;
     };
-    grid.append(mk('Agar upar gaya \u2014 resistance', d.levels.if_it_rises, '#3ddc84'));
-    grid.append(mk('Agar neeche gaya \u2014 support', d.levels.if_it_falls, '#ff6b6b'));
+    grid.append(mk('Upside reference \u2014 resistance', d.levels.if_it_rises, '#3ddc84'));
+    grid.append(mk('Downside reference \u2014 support', d.levels.if_it_falls, '#ff6b6b'));
     box.append(grid);
 
     if (d.after_a_fall && d.after_a_fall.length){
       const hd = document.createElement('div');
-      hd.textContent = 'Itna girne ke baad kya hua';
+      hd.textContent = 'Historical outcomes after similar drawdowns';
       hd.style.cssText = 'font-size:12px;font-weight:600;margin:16px 0 6px';
       box.append(hd);
       const tbl = document.createElement('table');
       tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:12px';
       tbl.innerHTML = '<thead><tr style="text-align:left;border-bottom:1px solid rgba(255,255,255,.12)">'
-        + ['Gira', 'Cases', 'Agle 30 din', 'Upar gaya'].map(x =>
+        + ['Drawdown', 'Cases', 'Next 30 sessions', '% Positive'].map(x =>
             '<th style="padding:5px 8px;font-weight:600">' + x + '</th>').join('') + '</tr></thead>'
         + '<tbody>' + d.after_a_fall.map(b =>
             '<tr style="border-bottom:1px solid rgba(255,255,255,.05)">'
@@ -3385,8 +3378,7 @@ async function renderFundData(main){
 
     const foot = document.createElement('div');
     foot.style.cssText = 'font-size:11px;color:var(--dim);margin-top:10px;line-height:1.6';
-    foot.textContent = 'Yeh levels aur historical distribution hain, prediction nahi. Market unpredictable '
-      + 'hai. Sabse bada bucket sirf 56 examples ka hai. Koi buy/sell salah nahi.';
+    foot.textContent = 'These figures represent reference levels and historical distributions, not forecasts or trading recommendations. The largest drawdown bucket contains only 56 historical observations.';
     box.append(foot);
     main.append(box);
   }
@@ -4109,49 +4101,86 @@ async function renderDataHealth(main){
 
 async function renderAbout(main){
   const intro = document.createElement('div');
-  intro.innerHTML = '<p style="margin:0 0 12px;line-height:1.75;font-size:15px">ArthaSaar is a free research and comparison platform for Indian markets. It exists to answer a narrower question than most finance sites: <b>what has actually happened, and how often</b>.</p>'
-    + '<p style="margin:0 0 12px;line-height:1.75">Almost every number here is arithmetic on prices the pipeline collected, or a count of how many times something occurred. Where a test loses money, it is published beside the ones that made some. Where a series does not exist, the page says so instead of estimating.</p>'
-    + '<p style="margin:0;line-height:1.75">It does not forecast. It does not recommend. It cannot tell you what to buy, because it does not know your income, your tax position, your existing holdings or what you can afford to lose.</p>';
-  main.append(card('Why this site exists', 'read first', intro, ''));
+  intro.innerHTML = '<p style="margin:0 0 12px;line-height:1.75;font-size:15px"><b>ArthaSaar</b> is a free, open-source Indian market research, learning, and comparison platform built to answer one honest question: <b>what has actually happened in the data, and how often?</b></p>'
+    + '<p style="margin:0 0 12px;line-height:1.75">Every chart, ratio, and backtest is computed directly from public market datasets and archived historical files. Where a tested strategy fails, it is published right beside the ones that survived. Where a data series is unavailable, the platform states that plainly rather than guessing.</p>'
+    + '<p style="margin:0;line-height:1.75">ArthaSaar does not forecast prices, issue live buy/sell tips, charge subscriptions, or accept brokerage commissions.</p>';
+  main.append(card('About ArthaSaar', 'platform overview', intro, ''));
 
   const held = document.createElement('div');
   held.append(tiles([
-    ['Stocks', '2,200+', 'with ten years of daily prices'],
-    ['Option contracts', '665,848', 'across 235 sessions'],
-    ['Mutual funds', '400', 'with 1, 3, 5 and 10-year records'],
-    ['Signals tested', '195', 'of which three survived']
+    ['Equities & ETFs', '2,200+ / 346', 'daily EOD prices + technicals'],
+    ['F&O Archive', '2016–2026', 'options, futures OI & ban events'],
+    ['Mutual Funds', '4,413 direct', 'AMFI NAV & category comparisons'],
+    ['Signal Audit', '195 tested', 'only 3 survived correction']
   ]));
   const hp = document.createElement('p');
-  hp.style.cssText='margin:12px 0 0;line-height:1.7';
-  hp.textContent = 'Every figure traces to a file in the public repository. Nothing is licensed, nothing is behind a login, and no data here is bought.';
+  hp.style.cssText = 'margin:12px 0 0;line-height:1.7;font-size:13px;color:var(--dim)';
+  hp.textContent = 'Display standards across the platform: dates in DD/MM/YY, timestamps in 12-hour AM/PM IST, and Indian prices in INR (₹) with lakh/crore formatting.';
   held.append(hp);
-  main.append(card('What it holds', 'the archive', held, ''));
+  main.append(card('Platform scale & standards', 'the archive', held, ''));
 
-  const feat = document.createElement('div');
-  feat.innerHTML = '<p style="margin:0 0 10px;line-height:1.7"><b>Daily</b> - market close, breadth, sector moves, F&amp;O open interest, and what changed since yesterday.</p>'
-    + '<p style="margin:0 0 10px;line-height:1.7"><b>Research</b> - a test register of 195 signals, rule backtests on the index, cross-sectional tests on stocks, and a page naming what survived and what failed.</p>'
-    + '<p style="margin:0 0 10px;line-height:1.7"><b>Planning</b> - a SIP calculator that runs on real price history for 221 instruments, a goal calculator that works backwards, and a comparison where you choose the instruments yourself.</p>'
-    + '<p style="margin:0;line-height:1.7"><b>Reference</b> - a glossary, broker charges, a corrections page, and data health showing how fresh every file is.</p>';
-  main.append(card('What it provides', 'the features', feat, ''));
+  const dataRows = [
+    { dataset: 'Indian Equities & Indices', coverage: '2,200+ NSE stocks · Nifty, Bank Nifty, Sensex & sector indices', cadence: 'Daily EOD' },
+    { dataset: '5Y Liquid OHLCV + Volume', coverage: 'Top 150 NSE stocks (~1,234 sessions each, 3.3 MB gz)', cadence: 'Archive snapshot' },
+    { dataset: 'F&O & Options Archive', coverage: '10Y F&O contracts, PCR, Max Pain, OI walls, IV Rank, Straddle VRP, worthless-expiry %, 2,394 ban events', cadence: 'Daily + 89M summary' },
+    { dataset: 'Real Option Chain Replay', coverage: '732 sessions (01/01/24–21/12/26) for Nifty & Bank Nifty strikes', cadence: 'Time-machine replay' },
+    { dataset: 'Participant-Wise OI', coverage: 'FII / DII / Pro / Client futures & options OI (2019–2026 backfill)', cadence: 'Daily + archive' },
+    { dataset: 'Delivery & Accumulation', coverage: 'Adjusted delivery % (2016–2026, ~4.7M rows) + flat-price delivery scan', cadence: 'Daily EOD' },
+    { dataset: 'Fundamentals & Safety', coverage: 'Piotroski 9-pt inputs (100 stocks), 7-pt health checklist (220 cos), NSE LT/ST ASM list (158 stocks)', cadence: 'Daily ASM + periodic' },
+    { dataset: 'Mutual Funds & ETFs', coverage: '4,413 Direct / 4,426 Regular AMFI schemes, category benchmarks, 346 ETFs', cadence: 'Daily / monthly' },
+    { dataset: 'Cryptocurrency', coverage: '79 coins: market cap, 24h volume, turnover ratio, returns, volatility & trend', cadence: 'Daily' },
+    { dataset: 'Macroeconomics & Rates', coverage: 'RBI Repo Rate (2015–2026), 10Y G-Sec yields, monthly CPI YoY (Real Repo), India FCI (103 mo)', cadence: 'Scheduled' },
+    { dataset: 'Corporate Actions & News', coverage: 'Splits, bonuses, dividends, ex-date study (120/358 matched), ranked market news feeds', cadence: 'Daily' },
+    { dataset: 'Research & Signal Ledger', coverage: '195 tested signals, survivorship-free screens, pair backtests, intraday 30m clock, Vidhi QA bank', cadence: 'Automated pipeline' },
+  ];
+  main.append(card('Data catalogue — what ArthaSaar provides', dataRows.length + ' datasets',
+    makeTable(dataRows, [
+      { k: 'dataset', label: 'Dataset' },
+      { k: 'coverage', label: 'Coverage & Metrics' },
+      { k: 'cadence', label: 'Update Cadence' },
+    ], { limit: 20, placeholder: 'Filter datasets…' }),
+    'Open the Data health page to inspect exact file timestamps and freshness status.'));
+
+  const featLinks = [
+    ['Market Dashboard & Screener', '#/market', 'Daily close, breadth, crash radar, crash predictors, FII divergence, sector rotation, and stock screening.'],
+    ['Chart Lab v4 (Time-Machine)', 'chart-lab.html', 'Real 5Y OHLCV + volume charts, POC/VAH/VAL & supply/demand zones, MACD, rule-based historical tester, blind bar replay, and real 2024–2026 Nifty/Bank Nifty option chain replay.'],
+    ['Pro Terminal Tools', 'pro-tools.html', 'Client-side March-31 tax-loss harvester, Black-Scholes Greeks & payoff builder, 2026 F&O charges, Piotroski 9-pt + NSE ASM monitor, and supply-chain theme trees.'],
+    ['Wealth Lens & Macro Lab', 'wealth-lens.html', 'Real purchasing-power view (INR / USD / Gold / CPI), India Financial Conditions Index (FCI), yield curve, intraday 30-minute volatility clock, and earnings reactions.'],
+    ['Mutual Fund & Macro Lab', 'mf-and-macro-lab.html', 'AMFI SIP flows, RBI Real Repo Rate, 10Y G-Sec term spread, Nifty valuation band slot, corporate-action study, and news-source ranking.'],
+    ['F&O Research Lab & Journal', 'fo-lab.html', '10-year NSE F&O strategy evidence, robustness grids, post-April 2026 STT reality check, Paper Journal, and disciplined psychology check-ins.'],
+    ['Colab Research Insights', 'colab-insights.html', 'Worthless-expiry rates, portfolio put-insurance cost study, F&O ban outcomes, index OI growth, and indexed business case studies.'],
+    ['Insurance Education Guide', 'insurance-guide.html', 'Neutral Indian insurance guide (6 policy categories), self-service checklist scorer, room-rent proportionate deduction calculator (₹), and 28-term glossary.'],
+    ['Behavioural Bias Quiz', 'bias-quiz.html', 'Interactive quiz using real anonymized historical Nifty episodes to test hindsight, recency, and anchoring biases.'],
+    ['Vidhi AI Assistant', '#vidhi', 'Multi-asset comparison engine (Gold vs FD vs SIP vs Stocks), live macro/market lookups, risk & position-size calculators, stock two-sided readings, and source-cited knowledge retrieval.'],
+  ];
+  const fbox = document.createElement('div');
+  fbox.innerHTML = featLinks.map(([name, href, desc]) =>
+    '<div style="padding:10px 0;border-bottom:1px solid var(--line,#243044)">'
+    + (href === '#vidhi'
+        ? '<b style="color:var(--accent)">' + esc(name) + '</b>'
+        : '<a href="' + esc(href) + '" style="color:var(--accent);font-weight:600;text-decoration:none">' + esc(name) + ' →</a>')
+    + '<p style="margin:4px 0 0;line-height:1.6;font-size:13.5px">' + esc(desc) + '</p></div>'
+  ).join('');
+  main.append(card('Features & free tools directory', featLinks.length + ' modules', fbox,
+    'All tools run free in the browser with no sign-up required. Personal journal and calculator entries stay locally on your device.'));
 
   const why = document.createElement('div');
-  why.innerHTML = '<p style="margin:0 0 10px;line-height:1.7">The research section is the part that matters most, and it is the part that reports failure. Of 195 tested signals, <b>three</b> survived a correction for multiple comparisons. Eight fixed trading rules all lost money against simply holding. A 200-day trend filter looked spectacular until the entry was lagged by one session, at which point most of the advantage vanished.</p>'
-    + '<p style="margin:0 0 10px;line-height:1.7">That is published because a site that only shows what worked is selling something. Showing what did not work is the only way a reader can judge whether the rest is worth trusting.</p>'
-    + '<p style="margin:0;line-height:1.7">Where a claim comes from someone else - an astrologer\u2019s daily sector call, for instance - it is logged as <i>their</i> claim, scored against what happened, and never presented as this site\u2019s view.</p>';
-  main.append(card('Why it reports failure', 'the part most sites skip', why, ''));
+  why.innerHTML = '<p style="margin:0 0 10px;line-height:1.7">Most paid platforms highlight winners and hide failures. ArthaSaar publishes the complete record: of <b>195 tested signals</b>, only <b>three</b> survived multiple-testing correction; eight standard trading rules lagged buy-and-hold; and apparent 200-day trend gains faded once lagged by one realistic session.</p>'
+    + '<p style="margin:0 0 10px;line-height:1.7">Third-party commentary and astrology channel posts are tracked strictly as external claims scored against actual market outcomes — never presented as ArthaSaar’s view.</p>'
+    + '<p style="margin:0;line-height:1.7">Known data gaps (for example, live ETF NAV feeds and pre-archive Nifty P/E CSVs) are labelled explicitly until verified public archives are uploaded.</p>';
+  main.append(card('Methodology & honest reporting', 'why failure is published', why, ''));
 
   const dis = document.createElement('div');
-  dis.innerHTML = '<p style="margin:0 0 12px;line-height:1.75"><b>This is not investment advice.</b> Nothing here is a tip, a buy or sell recommendation, a target price, or a call on any stock, sector or index.</p>'
-    + '<p style="margin:0 0 12px;line-height:1.75">ArthaSaar is an education, analysis and comparison platform. It is free, it holds no client money, it manages no portfolio, and it earns nothing from any instrument it shows.</p>'
-    + '<p style="margin:0 0 12px;line-height:1.75">Past performance does not predict future returns. Every backtest here is arithmetic on history and none of it is a forecast. Data can be delayed, wrong or missing - the Data health page shows which files are stale.</p>'
-    + '<p style="margin:0;line-height:1.75"><b>Consult a SEBI-registered investment adviser before taking any position.</b> If you need personal advice, this site cannot give it and is not trying to.</p>';
-  main.append(card('Disclaimer', 'not advice', dis, ''));
+  dis.innerHTML = '<p style="margin:0 0 12px;line-height:1.75"><b>Not investment advice.</b> Nothing on ArthaSaar constitutes a tip, buy/sell call, target price, or personalised recommendation for any stock, mutual fund, ETF, derivative, commodity, or crypto asset.</p>'
+    + '<p style="margin:0 0 12px;line-height:1.75">ArthaSaar is an independent educational and research platform. It manages no client funds, collects no subscription fees, and earns no affiliate commissions.</p>'
+    + '<p style="margin:0;line-height:1.75"><b>Consult a SEBI-registered investment adviser</b> before making financial decisions. Past performance does not guarantee future results.</p>';
+  main.append(card('Disclaimer', 'educational only', dis, ''));
 
   const fb = document.createElement('div');
-  fb.innerHTML = '<p style="margin:0 0 12px;line-height:1.75">Corrections, data errors, feature requests and disagreements are all welcome. If a number here is wrong, that matters more than anything else on the site - say so and it will be fixed and logged on the Corrections page.</p>'
-    + '<p style="margin:0 0 12px;line-height:1.75;font-size:16px"><a href="mailto:devraj.resume@gmail.com" style="color:var(--accent);font-weight:600">devraj.resume@gmail.com</a></p>'
-    + '<p style="margin:0;line-height:1.75;color:var(--dim)">Built and maintained by one person. Everything is open - the code, the data files and the tests are in the public repository, so any figure can be checked rather than taken on trust.</p>';
-  main.append(card('Feedback', 'tell me what is wrong', fb, ''));
+  fb.innerHTML = '<p style="margin:0 0 12px;line-height:1.75">Data corrections, methodology questions, and feature suggestions are welcome. Verified errors are corrected publicly and recorded on the Corrections page.</p>'
+    + '<p style="margin:0 0 12px;line-height:1.75;font-size:15px"><a href="mailto:devraj.resume@gmail.com" style="color:var(--accent);font-weight:600">devraj.resume@gmail.com</a> · '
+    + '<a href="https://github.com/devrajai/ArthaSaar" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">GitHub Repository ↗</a></p>';
+  main.append(card('Feedback & source code', 'open & verifiable', fb, ''));
 }
 
 async function renderHowItWorks(main){
@@ -5461,28 +5490,25 @@ async function renderPortfolio(main){
     hb.append(tiles([
       ['Holdings', String(nRaw), 'positions'],
       ['Independent bets', nEff == null ? '—' : num(nEff, 1),
-        nEff == null ? '' : ('asli mein ' + num(nEff, 1) + ' alag bets, ' + nRaw + ' nahi')],
+        nEff == null ? '' : ('effectively ' + num(nEff, 1) + ' independent bets, not ' + nRaw)],
       ['Beta', beta == null ? '—' : num(beta, 2), 'Nifty ke against'],
       ['Vol', vol == null ? '—' : num(vol, 0) + '%', 'annualised'],
     ]));
 
     const ddBox = document.createElement('div');
     ddBox.append(tiles([
-      ['Mar 2020', dd20 == null ? '—' : pct(dd20), 'us hafte ka asli move'],
-      ['H1 2022', dd22 == null ? '—' : pct(dd22), 'us chhah maheene ka asli move'],
+      ['Mar 2020', dd20 == null ? '—' : pct(dd20), 'actual drawdown during that episode'],
+      ['H1 2022', dd22 == null ? '—' : pct(dd22), 'actual drawdown across H1 2022'],
     ]));
 
     const wrap = document.createElement('div');
     wrap.append(hb, ddBox);
     xrayHost.innerHTML = '';
     xrayHost.append(card('Portfolio X-Ray', nRaw + ' holdings', wrap,
-      'Independent bets = (sum w)² ÷ (wᵀ C w), jahan C pichhle 120 session ka correlation matrix '
-      + 'hai. Agar aapke ' + nRaw + ' stocks aapas mein 0.8 correlated hain, to yeh number 1-2 ke '
-      + 'paas aayega - matlab aapne ' + nRaw + ' bets nahi liye. '
-      + (covered < 0.999 ? 'Jo symbols matrix mein nahi hain ('
-         + num((1 - covered) * 100, 0) + '% weight) unke liye 0.5 correlation maana gaya hai. ' : '')
-      + 'Mar 2020 aur H1 2022 ke numbers us hafte ke asli move hain, simulation nahi. Yeh past hai - '
-      + 'aage bhi aisa ho sakta hai, par guarantee nahi.'));
+      'Effective independent bets = (sum w)² ÷ (wᵀ C w), where C is the trailing 120-session correlation matrix. '
+      + 'If your ' + nRaw + ' holdings carry ~0.8 pairwise correlation, effective bets fall close to 1–2 rather than ' + nRaw + '. '
+      + (covered < 0.999 ? 'Holdings absent from the matrix (' + num((1 - covered) * 100, 0) + '% weight) assume a conservative 0.5 correlation. ' : '')
+      + 'Mar 2020 and H1 2022 show actual historical drawdowns rather than synthetic simulations. Past episodes do not guarantee future behaviour.'));
 
     // sector weights ka apna card page par pehle se hai ("Sector mix"), isliye yahan nahi
   }
@@ -8457,16 +8483,14 @@ async function volCard(main){
   const hb = document.createElement('div');
   hb.append(tiles([
     ['Stocks', num(d.count, 0), 'HV measured'],
-    ['Wild', String(st.wild || 0), 'apne 90th percentile se upar'],
-    ['Calm', String(st.calm || 0), 'apne 10th percentile se neeche'],
+    ['Elevated', String(st.wild || 0), 'above own 90th percentile'],
+    ['Low', String(st.calm || 0), 'below own 10th percentile'],
     ['Normal', String(st.normal || 0), 'cone ke andar'],
   ]));
   main.append(card('Historical volatility', d.count + ' stocks', hb,
-    'HV = daily log returns ka standard deviation, annualised. hv20 pichhle 20 session ka. '
-    + 'Percentile batata hai aaj ki volatility us stock ki apni history mein kahan hai. '
-    + 'Yeh EXACT hisaab hai, approximate IV nahi - kyunki IV ke liye strike-level premium chahiye '
-    + 'jo data mein nahi hai. Volatility zyada hone ka matlab sirf yeh hai ki price zyada hilti '
-    + 'hai - kis taraf, yeh nahi kehta.'));
+    'Historical Volatility (HV) is the annualised standard deviation of daily log returns (hv20 uses the trailing 20 sessions). '
+    + 'The percentile ranks current volatility against each stock’s own history. This is realised volatility (not implied volatility, which requires strike-level option premiums). '
+    + 'Elevated volatility measures magnitude of price movement, not direction.'));
 
   const cols = [
     {k:'symbol', label:'Symbol'},
@@ -8480,16 +8504,15 @@ async function volCard(main){
     {k:'hi', label:'Cone high', r:1, html:v => num(v, 1) + '%'},
   ];
 
-  if (wild.length) main.append(card('Sabse zyada hilne wale', wild.length + ' stocks',
+  if (wild.length) main.append(card('Highest relative volatility', wild.length + ' stocks',
     makeTable(wild.map(r => ({symbol:r.symbol, close:r.close, hv20:r.hv20, hv60:r.hv60,
       hv252:r.hv252, pct:r.pct, lo:r.lo, hi:r.hi})), cols, {limit:60, placeholder:'Search…'}),
-    'Ye woh stocks hain jinki volatility apni hi history ke 90th percentile se upar hai. '
-    + 'Iska matlab yeh nahi ki wo girenge - sirf yeh ki wo zyada hilti hain.'));
+    'Stocks whose current realised volatility exceeds their own historical 90th percentile. High volatility indicates wider swings, not bearish direction.'));
 
-  if (calm.length) main.append(card('Sabse shaant', calm.length + ' stocks',
+  if (calm.length) main.append(card('Lowest relative volatility', calm.length + ' stocks',
     makeTable(calm.map(r => ({symbol:r.symbol, close:r.close, hv20:r.hv20, hv60:r.hv60,
       hv252:r.hv252, pct:r.pct, lo:r.lo, hi:r.hi})), cols, {limit:60, placeholder:'Search…'}),
-    'Apni history ke 10th percentile se neeche - jo stocks aaj shaant hain.'));
+    'Stocks currently trading below the 10th percentile of their own realised volatility history.'));
 
   main.append(card('Volatility, saare stocks', '', makeTable(d.rows.map(r => ({symbol:r.symbol, close:r.close,
       hv20:r.hv20, hv60:r.hv60, hv252:r.hv252, pct:r.pct, lo:r.lo, hi:r.hi, state:r.state})),
@@ -8507,18 +8530,16 @@ async function deliveryScanCard(main){
   const hb = document.createElement('div');
   hb.append(tiles([
     ['Stocks scanned', num(d.count, 0), 'as of ' + (d.as_of || '')],
-    ['Flat + delivery', String(f['flat + delivery'] || 0), 'shares liye, price nahi hila'],
-    ['Accumulation', String(f['accumulation'] || 0), 'z 1.5+ aur 2+ din ka streak'],
-    ['Distribution', String(f['distribution'] || 0), 'z -1.5 ya neeche'],
+    ['Flat + high delivery', String(f['flat + delivery'] || 0), 'high delivery on minimal price move'],
+    ['Accumulation', String(f['accumulation'] || 0), 'z-score >= 1.5 with 2+ session streak'],
+    ['Distribution', String(f['distribution'] || 0), 'z-score <= -1.5'],
   ]));
   main.append(card('Delivery accumulation', d.count + ' stocks', hb,
-    'z20 = aaj ka delivery % apne pichhle 20 session ke average se kitne standard deviation door. '
-    + 'Streak = lagatar kitne din se badh raha hai. "Flat + delivery" wo case hai jahan delivery '
-    + 'badh rahi hai par price 2% se kam hila - yaani shares le liye ja rahe hain bina price '
-    + 'badhne ke. Yeh position ka record hai, direction ka forecast nahi.'));
+    'z20 measures how many standard deviations today’s delivery % sits above or below its trailing 20-session average. '
+    + 'Streak counts consecutive sessions of rising delivery. "Flat + high delivery" flags elevated delivery with a price move under 2% — indicative of quiet share absorption, not a directional forecast.'));
 
   if (picks.length){
-    main.append(card('Shares liye ja rahe hain, price nahi hila', picks.length + ' stocks',
+    main.append(card('High delivery on minimal price move', picks.length + ' stocks',
       makeTable(picks.map(r => ({symbol:r.symbol, dlv:r.dlv, avg:r.avg20, z:r.z20,
         streak:r.streak, px:r.px20, flag:r.flag})), [
         {k:'symbol', label:'Symbol'},
@@ -8531,7 +8552,7 @@ async function deliveryScanCard(main){
       ], {limit:80, placeholder:'Search a stock…'}), ''));
   }
 
-  main.append(card('Poora scan', '', makeTable(d.rows.map(r => ({symbol:r.symbol, dlv:r.dlv,
+  main.append(card('Complete delivery scan', '', makeTable(d.rows.map(r => ({symbol:r.symbol, dlv:r.dlv,
       z:r.z20, streak:r.streak, px:r.px20, flag:r.flag})), [
       {k:'symbol', label:'Symbol'},
       {k:'dlv', label:'Delivery', r:1, html:v => num(v, 1) + '%'},
@@ -12304,7 +12325,7 @@ applyLevel();
     + '<span>Vidhi AI</span></div>'
     + '<button id="askClose" aria-label="Close">Close</button></div>'
     + '<div id="askLog"></div>'
-    + '<div id="askFoot"><input id="askIn" placeholder="Ask about gold, VIX, momentum, a rule…" '
+    + '<div id="askFoot"><input id="askIn" placeholder="Compare Gold vs FD vs SIP, check Nifty, VIX, macro…" '
     + 'autocomplete="off"><button id="askSend">Send</button></div>';
   document.body.appendChild(sh);
 
@@ -12322,11 +12343,22 @@ applyLevel();
       hour = Number(new Intl.DateTimeFormat('en-GB', {hour:'numeric', hour12:false,
         timeZone:'Asia/Kolkata'}).format(new Date()));
     } catch (_) {}
-    const part = hour < 5 ? 'Namaste, up late' : hour < 12 ? 'Good morning'
-      : hour < 17 ? 'Good afternoon' : hour < 21 ? 'Good evening' : 'Namaste, good night';
-    say(part + '. I am Vidhi AI.\n\nI search this site\u2019s own data and repeat what I find, with '
-      + 'the file named \u2014 so nothing I say is invented. Ask about a stock, a fund, an ETF, a '
-      + 'commodity, the glossary, the tested rules, or the repo rate.', 'a');
+    const part = hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning'
+      : hour < 17 ? 'Good afternoon' : 'Good evening';
+    say(part + '. I am Vidhi AI — ArthaSaar’s research assistant.\n\nI answer in professional English using this platform’s verified datasets, citing the source file behind every figure. Ask to compare asset classes (e.g., Gold vs FD vs SIP vs Stocks), check current macro/market readings, run risk calculators, or explore what ArthaSaar provides.', 'a');
+    if (!sh.querySelector('#askChips')){
+      const chips = document.createElement('div');
+      chips.id = 'askChips';
+      chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px';
+      ['Compare Gold, FD, SIP & Stocks', 'Current macro & real repo rate', 'Nifty & VIX today', 'What data does ArthaSaar provide?'].forEach(lbl => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = lbl;
+        b.style.cssText = 'font:500 12px/1.2 var(--sans);padding:6px 10px;border-radius:999px;border:1px solid var(--line,#334155);background:rgba(255,255,255,.04);color:inherit;cursor:pointer';
+        b.addEventListener('click', () => { inp.value = lbl; ask(); });
+        chips.appendChild(b);
+      });
+      log.appendChild(chips);
+    }
   };
   // Starting chips removed: they filled the screen and the reader can type.
 
@@ -12337,14 +12369,52 @@ applyLevel();
   const STOP = new Set(('the a an is are was were of to in on for and or what how did do does me my i '
     + 'it that this with be can you about show tell give').split(' '));
 
+  const istNow = () => {
+    try { return new Intl.DateTimeFormat('en-IN', {hour:'numeric', minute:'2-digit', hour12:true, timeZone:'Asia/Kolkata'}).format(new Date()).toUpperCase() + ' IST'; }
+    catch (_) { return ''; }
+  };
+  const ddmmyy = (iso) => {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? (m[3] + '/' + m[2] + '/' + m[1].slice(2)) : String(iso || '');
+  };
+  const normalizeVidhiQuery = (raw) => String(raw || '')
+    .replace(/\bsap\b/gi, 'sip')
+    .replace(/\bmarket\s+gap\b/gi, 'market cap')
+    .replace(/\bmarket\s+place\b/gi, 'market phase')
+    .replace(/\bfds\b/gi, 'fd')
+    .replace(/\bmfs\b/gi, 'mutual fund')
+    .replace(/\bfno\b/gi, 'f&o')
+    .replace(/\bnifty50\b/gi, 'nifty 50')
+    .replace(/\bbanknifty\b/gi, 'bank nifty')
+    .replace(/\bgsec\b/gi, 'g-sec')
+    .replace(/\breporate\b/gi, 'repo rate')
+    .replace(/\s+/g, ' ').trim();
+  const makeCopyBtn = (textFn) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Copy';
+    b.style.cssText = 'margin-left:10px;padding:2px 7px;border-radius:6px;border:1px solid var(--line,#334155);background:transparent;color:var(--dim);font:500 11px/1.2 var(--sans);cursor:pointer';
+    b.addEventListener('click', () => {
+      try { navigator.clipboard.writeText(textFn()); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1200); }
+      catch (_) {}
+    });
+    return b;
+  };
   const say = (txt, who, src) => {
     const d = document.createElement('div');
     d.className = who === 'q' ? 'askQ' : 'askA';
-    d.textContent = txt;
-    if (src && src.length){
-      const s = document.createElement('div'); s.className = 'askSrc';
-      s.textContent = 'from ' + src.join(', ');
-      d.appendChild(s);
+    const body = document.createElement('div');
+    body.style.cssText = 'white-space:pre-wrap;line-height:1.68';
+    body.textContent = txt;
+    d.appendChild(body);
+    if (who !== 'q' && txt && txt !== '\u2026'){
+      const meta = document.createElement('div');
+      meta.className = 'askSrc';
+      meta.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:8px';
+      const lbl = document.createElement('span');
+      lbl.textContent = (src && src.length ? 'Source: ' + src.join(', ') + ' · ' : '') + istNow();
+      meta.appendChild(lbl);
+      meta.appendChild(makeCopyBtn(() => body.textContent));
+      d.appendChild(meta);
     }
     log.appendChild(d); log.scrollTop = log.scrollHeight;
     return d;
@@ -12704,19 +12774,211 @@ applyLevel();
     });
   }
 
+  const ASSET_PROFILES = {
+    gold: {
+      name: 'Gold (ETF / SGB / Physical)',
+      re: /\bgold\b|sovereign gold|\bsgb\b/i,
+      role: 'Inflation & currency-depreciation hedge; crisis diversifier',
+      risk: 'Moderate–High price volatility; no recurring cash yield',
+      liquidity: 'High for Gold ETFs; physical carries making charges & spreads',
+      horizon: '5+ years (core allocation diversifier)',
+      note: 'Historically preserves purchasing power in INR during rupee weakness or global stress; does not compound earnings.'
+    },
+    fd: {
+      name: 'Bank Fixed Deposit (FD)',
+      re: /\bfd\b|fixed deposit|term deposit/i,
+      role: 'Capital preservation & predictable fixed income',
+      risk: 'Very low market risk (DICGC insured up to ₹5 lakh per depositor per bank)',
+      liquidity: 'Moderate (premature withdrawal penalty may apply)',
+      horizon: 'Short–Medium term (6 months–5 years)',
+      note: 'Interest is taxed at your income-tax slab rate; post-tax real return matters most against inflation.'
+    },
+    sip: {
+      name: 'Mutual Fund SIP (Equity / Hybrid)',
+      re: /\bsip\b|mutual fund|\bmf\b/i,
+      role: 'Diversified, automated long-term wealth compounding',
+      risk: 'Moderate–High (equity drawdowns occur; rupee-cost averaging helps over cycles)',
+      liquidity: 'High for open-ended funds (check exit load & ELSS 3Y lock-in)',
+      horizon: '5–10+ years for equity schemes',
+      note: 'Spreads entry timing across market cycles and reduces single-stock risk compared to direct equities.'
+    },
+    stocks: {
+      name: 'Direct Equities (Stocks)',
+      re: /\bstocks?\b|\bshares?\b|\bequity\b|\bequities\b/i,
+      role: 'Concentrated growth & dividend participation',
+      risk: 'High (company-specific & valuation risk; wide return dispersion)',
+      liquidity: 'High for liquid NSE/BSE large & mid caps; lower for small/micro caps',
+      horizon: '5–10+ years with disciplined position sizing',
+      note: 'Requires financial-statement analysis, diversification, and drawdown tolerance; individual stocks can underperform indices sharply.'
+    },
+    debt: {
+      name: 'Bonds / G-Sec / Debt Funds / PPF',
+      re: /\bbonds?\b|g-?sec|\bppf\b|\bdebt\b|t-?bill|liquid fund/i,
+      role: 'Stability, income laddering & portfolio shock absorber',
+      risk: 'Low–Moderate (interest-rate duration & credit-quality risk)',
+      liquidity: 'High for liquid funds/G-Secs; long lock-in for PPF (15 years)',
+      horizon: '1–15 years depending on instrument',
+      note: 'Helps balance equity drawdowns; sovereign instruments remove issuer default risk.'
+    },
+    etf: {
+      name: 'Index ETFs',
+      re: /\betfs?\b|index fund/i,
+      role: 'Low-cost broad market or sector exposure',
+      risk: 'Tracks underlying asset class (equity, gold, or debt)',
+      liquidity: 'Intraday exchange trading; watch bid-ask spread & premium/discount to NAV',
+      horizon: '5+ years for equity index ETFs',
+      note: 'Eliminates active fund-manager selection risk and keeps annual expense ratios low.'
+    },
+    crypto: {
+      name: 'Cryptocurrency',
+      re: /\bcrypto\b|bitcoin|\bbtc\b|ethereum|\beth\b/i,
+      role: 'Speculative high-beta alternative asset',
+      risk: 'Extreme volatility, regulatory uncertainty & custody risk',
+      liquidity: 'High on major exchanges, subject to spreads & platform risk',
+      horizon: 'High-risk sleeve only (strictly capital you can afford to lose)',
+      note: 'No earnings, dividends, or cash flows; gains attract flat 30% tax + 1% TDS under current Indian rules.'
+    }
+  };
+
+  const multiAssetComparison = async (normQ) => {
+    const matchedKeys = Object.keys(ASSET_PROFILES).filter(k => ASSET_PROFILES[k].re.test(normQ));
+    const hasCompareCue = /\b(differ|difference|compare|comparison|versus|vs|better|among|between|which|choose|split|allocat|mix|balance)\b/i.test(normQ);
+    if (matchedKeys.length < 2 || (!hasCompareCue && matchedKeys.length < 3)) return null;
+
+    let macro = null, fci = null, nifty = null, vix = null;
+    try { macro = await J('macro_real.json'); } catch (_) {}
+    try { fci = await J('india_fci.json'); } catch (_) {}
+    try {
+      const dj = await J('data.json');
+      const rows = (dj && dj.markets && dj.markets.rows) || [];
+      const cols = (dj && dj.markets && dj.markets.columns) || ['symbol','close','chg_pct','date'];
+      const iS = cols.indexOf('symbol'), iC = cols.indexOf('close'), iD = cols.indexOf('date');
+      const nr = rows.find(r => r[iS] === '^NSEI');
+      if (nr && liveNum(nr[iC]) !== null) nifty = { c: nr[iC], d: nr[iD] };
+      const vr = rows.find(r => r[iS] === '^INDIAVIX');
+      if (vr && liveNum(vr[iC]) !== null) vix = { c: vr[iC], d: vr[iD] };
+    } catch (_) {}
+
+    const ctx = [];
+    if (macro) {
+      if (liveNum(macro.current_repo_pct) !== null) ctx.push('RBI Repo Rate: ' + macro.current_repo_pct.toFixed(2) + '%');
+      if (liveNum(macro.latest_cpi_yoy_pct) !== null) ctx.push('CPI YoY: ' + macro.latest_cpi_yoy_pct.toFixed(2) + '%');
+      if (liveNum(macro.real_repo_pct) !== null) ctx.push('Real Repo Rate: ' + (macro.real_repo_pct >= 0 ? '+' : '') + macro.real_repo_pct.toFixed(2) + '%');
+      if (liveNum(macro.latest_10y_gsec_pct) !== null) ctx.push('10Y G-Sec Yield: ' + macro.latest_10y_gsec_pct.toFixed(2) + '%');
+    }
+    if (fci && liveNum(fci.fci) !== null) ctx.push('India FCI: ' + fci.fci.toFixed(1) + ' (' + (fci.zone || 'Neutral') + ')');
+    if (nifty) ctx.push('Nifty 50: ' + Number(nifty.c).toLocaleString('en-IN') + ' (' + ddmmyy(nifty.d) + ')');
+    if (vix) ctx.push('India VIX: ' + Number(vix.c).toFixed(2));
+
+    const lines = [];
+    lines.push('No single asset class is universally "best" — each serves a different role depending on time horizon, liquidity needs, tax slab, and drawdown tolerance. Here is an objective comparison of the assets you mentioned:');
+    if (ctx.length) {
+      lines.push('\nCurrent Market Context (verified site data):\n· ' + ctx.join('\n· '));
+    }
+    lines.push('\nSide-by-Side Comparison:');
+    for (const k of matchedKeys) {
+      const a = ASSET_PROFILES[k];
+      lines.push('\n' + a.name + '\n· Role: ' + a.role + '\n· Risk: ' + a.risk + '\n· Liquidity: ' + a.liquidity + '\n· Typical horizon: ' + a.horizon + '\n· Key note: ' + a.note);
+    }
+    const lens = [];
+    if (macro && liveNum(macro.real_repo_pct) !== null) {
+      if (macro.real_repo_pct >= 1.5) lens.push('Real policy rates are currently positive (+' + macro.real_repo_pct.toFixed(2) + '%), meaning fixed-income instruments (FDs, G-Secs, debt funds) offer stronger inflation-adjusted yields than during negative real-rate periods — subject to individual tax slabs.');
+      else lens.push('Real policy rates are modest/low (' + macro.real_repo_pct.toFixed(2) + '%), which historically erodes post-tax FD purchasing power relative to growth assets and gold over long horizons.');
+    }
+    if (fci && fci.zone) lens.push('India Financial Conditions Index stands in the ' + fci.zone + ' zone (' + Number(fci.fci).toFixed(1) + '/100), signalling neither extreme liquidity stress nor excessive easing.');
+    if (matchedKeys.includes('sip') || matchedKeys.includes('stocks')) lens.push('Staggered investing (SIP) helps reduce timing risk across volatile market phases, whereas direct stocks concentrate risk in individual businesses.');
+    if (lens.length) lines.push('\nCurrent Market Phase Lens:\n· ' + lens.join('\n· '));
+    lines.push('\nNote: This is an educational framework, not personalised investment advice. For asset-allocation decisions suited to your goals and tax profile, consult a SEBI-registered investment adviser. Use the Wealth Lens and SIP Planner pages to test real historical purchasing power (INR, USD, Gold, CPI).');
+
+    const srcs = ['macro_real.json', 'india_fci.json'];
+    if (nifty || vix) srcs.push('data.json');
+    return { text: lines.join('\n'), src: 'Verified figures from ' + srcs.join(', ') + '. Objective comparison, not investment advice.' };
+  };
+
   const ask = async () => {
-    const q = inp.value.trim(); if (!q) return;
-    inp.value = ''; say(q, 'q');
+    const rawQ = inp.value.trim(); if (!rawQ) return;
+    const q = normalizeVidhiQuery(rawQ);
+    inp.value = ''; say(rawQ, 'q');
+    const chips = sh.querySelector('#askChips'); if (chips) chips.remove();
     const w = say('\u2026', 'a');
-    // A greeting is not a search. Answering "hi" with "try a word or two" is the reply a form gives,
-    // not the reply a person gives.
+    // Greet professionally without running a search.
     const greetOnly = /^(hi|hii|hey|hello|helo|namaste|namaskar|good (morning|afternoon|evening)|hola|yo|sup)\b[\s!.,]*$/i;
     if (greetOnly.test(q)){
       w.remove();
-      say('Namaste. Ask me anything about the data on this site \u2014 a stock, a fund, an ETF, a '
-        + 'commodity, the glossary, the tested rules, or the repo rate. I answer from the archive and '
-        + 'name the file, so nothing I say is invented.', 'a');
+      say('Hello. I am Vidhi AI. Ask about ArthaSaar’s market data, compare asset classes (such as Gold, FD, SIP, and equities), inspect a stock or macro metric, or run a risk calculator. Every figure cites its source file.', 'a');
       return;
+    }
+
+    // Platform overview intent
+    if (/\b(what does|what is|about|features|tools|data)\b.*\b(arthasaar|this site|this website|platform)\b/i.test(q)
+        || /^\s*(features|data|about|help)\s*\??\s*$/i.test(q)){
+      w.remove();
+      say('ArthaSaar is a free, open-source Indian market research and learning platform covering:\n\n'
+        + '· Market Data: 2,200+ NSE stocks, sector indices, 5Y liquid OHLCV (150 stocks), 79 cryptocurrencies & 346 ETFs\n'
+        + '· F&O Archive (2016–2026): OI walls, PCR, Max Pain tests, IV Rank, Straddle VRP, worthless-expiry rates, participant OI (FII/DII/Pro/Client), ban study & 732-day real option chain replay\n'
+        + '· Fundamentals & Safety: Piotroski 9-pt inputs (100 stocks), 7-pt health checklist (220 companies) & NSE ASM list (158 stocks)\n'
+        + '· Macro & Funds: RBI Repo Rate, 10Y G-Sec yield, CPI YoY (Real Repo Rate), India FCI, and 4,413 direct mutual funds\n'
+        + '· Free Tools: Chart Lab v4, Pro Terminal Tools (tax harvester, BS Greeks, charges), Wealth Lens, MF & Macro Lab, Insurance Guide, Bias Quiz & 195-signal research audit\n\n'
+        + 'Open Help → About for the full dataset catalogue and direct links.', 'a', ['About / Data Catalogue']);
+      logAsk(rawQ, 'platform_overview');
+      return;
+    }
+
+    // Multi-asset comparison runs BEFORE single-stock / single-MF handlers
+    try {
+      const cmp = await multiAssetComparison(q);
+      if (cmp) {
+        w.innerHTML = '';
+        const body = document.createElement('div');
+        body.style.cssText = 'white-space:pre-wrap;line-height:1.68';
+        body.textContent = cmp.text;
+        w.appendChild(body);
+        const meta = document.createElement('div');
+        meta.className = 'askSrc';
+        meta.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:8px';
+        const lbl = document.createElement('span');
+        lbl.textContent = cmp.src + ' · ' + istNow();
+        meta.appendChild(lbl);
+        meta.appendChild(makeCopyBtn(() => body.textContent));
+        w.appendChild(meta);
+        logAsk(rawQ, 'multi_asset_comparison');
+        return;
+      }
+    } catch (_) {}
+
+    // Live macro / real repo rate / FCI intent
+    if (/\b(real repo|repo rate|inflation|cpi|g-?sec|10y yield|financial conditions|\bfci\b|macro)\b/i.test(q)
+        && !/\b(stock|share|nifty\s+target|option)\b/i.test(q)){
+      try {
+        const mr = await J('macro_real.json');
+        let fc = null; try { fc = await J('india_fci.json'); } catch (_) {}
+        if (mr && liveNum(mr.current_repo_pct) !== null) {
+          w.innerHTML = '';
+          const parts = [
+            'Current Indian Macro Snapshot:',
+            '· RBI Repo Rate: ' + mr.current_repo_pct.toFixed(2) + '% (updated ' + ddmmyy(mr.repo_updated) + ')',
+            mr.latest_10y_gsec_pct != null ? '· 10Y G-Sec Yield: ' + mr.latest_10y_gsec_pct.toFixed(2) + '% (updated ' + ddmmyy(mr.bond_updated) + ')' : null,
+            mr.term_spread_10y_minus_repo_pp != null ? '· Term Spread (10Y minus Repo): ' + (mr.term_spread_10y_minus_repo_pp >= 0 ? '+' : '') + mr.term_spread_10y_minus_repo_pp.toFixed(2) + ' pp' : null,
+            mr.latest_cpi_yoy_pct != null ? '· Latest Monthly CPI YoY: ' + mr.latest_cpi_yoy_pct.toFixed(2) + '% (FRED INDCPIALLMINMEI)' : null,
+            mr.real_repo_pct != null ? '· Real Repo Rate (Repo minus CPI): ' + (mr.real_repo_pct >= 0 ? '+' : '') + mr.real_repo_pct.toFixed(2) + '%' : null,
+            (fc && fc.fci != null) ? '· India Financial Conditions Index: ' + Number(fc.fci).toFixed(1) + '/100 (' + (fc.zone || 'Neutral') + ')' : null,
+          ].filter(Boolean).join('\n');
+          const body = document.createElement('div');
+          body.style.cssText = 'white-space:pre-wrap;line-height:1.68';
+          body.textContent = parts;
+          w.appendChild(body);
+          const meta = document.createElement('div');
+          meta.className = 'askSrc';
+          meta.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:8px';
+          const lbl = document.createElement('span');
+          lbl.textContent = 'Source: macro_real.json, india_fci.json · ' + istNow();
+          meta.appendChild(lbl);
+          meta.appendChild(makeCopyBtn(() => body.textContent));
+          w.appendChild(meta);
+          logAsk(rawQ, 'macro_snapshot');
+          return;
+        }
+      } catch (_) {}
     }
 
   // ---------------------------------------------------------------------------------------------
@@ -13101,7 +13363,7 @@ applyLevel();
         const dir = chg === null ? '' : (chg > 0 ? 'up ' : chg < 0 ? 'down ' : 'flat ') + Math.abs(chg).toFixed(2) + '%';
         return {
           text: sym.label + ' closed at ' + Number(sym.close).toLocaleString('en-IN')
-            + (dir ? ', ' + dir : '') + ' on ' + (sym.date || 'the latest session') + '.',
+            + (dir ? ', ' + dir : '') + ' on ' + (sym.date ? ddmmyy(sym.date) : 'the latest session') + '.',
           src: 'Price from data.json, the last published session.'
         };
       }
@@ -13236,7 +13498,7 @@ applyLevel();
         }
       }
       // fund and SIP figures
-      if (/\b(sip|mutual fund|nav|expense ratio|category return)\b/.test(lower)) {
+      if (/\b(sip|mutual fund|nav|expense ratio|category return)\b/.test(lower) && !/\b(gold|fd|fixed deposit|crypto|real estate|bonds?)\b/.test(lower)) {
         const m = await J('mf_data.json');
         // sip_returns_3y IS A LIST, NOT A MAP. typeof [] is 'object', so the old guard passed,
         // Object.keys gave ['0','1','2','3'], s['0'] was the first row object, and String() on it
@@ -13572,7 +13834,7 @@ applyLevel();
     sh.style.display = 'none'; document.body.style.overflow = '';
   });
   const sync = () => {
-    fab.style.display = /^#\/(planner|sip)\b/.test(location.hash || '') ? 'flex' : 'none';
+    fab.style.display = 'flex';
   };
   window.addEventListener('hashchange', sync); sync();
 })();
@@ -14273,9 +14535,8 @@ async function renderCompounder(main){
   // hi asli outcome hai.
   const sv = d.survivorship || null;
   const svNote = sv
-    ? (' ' + num(sv.screened, 0) + ' symbols ke archive se chala hai - pehle yeh sirf 250 current '
-       + 'stocks par chalta tha, jinme delisted companies nahi thi. ' + sv.delisted_passed + ' delisted stocks ne bhi price gates pass kiye - '
-       + 'unka P/E nahi hota, isliye wo list mein nahi hain, par unka chala jana bhi ek outcome hai. '
+    ? (' Screened across ' + num(sv.screened, 0) + ' historical symbols (previously limited to 250 active stocks, which introduced survivorship bias). '
+       + sv.delisted_passed + ' delisted stocks also passed the price criteria — they lack current P/E ratios and are excluded from active rankings, yet their delisting remains an important historical outcome. '
        + (sv.examples && sv.examples.length
            ? 'Jaise ' + sv.examples.slice(0, 3).map(e => esc(e.symbol)).join(', ') + '. ' : ''))
     : '';
@@ -14391,14 +14652,13 @@ async function renderRelStrength(main){
       ? pct(d.benchmark_returns.r3m) : '\u2014', 'the bar they are measured against']
   ]));
   main.append(card('Relative strength', num(rows.length, 0) + ' stocks', hb,
-    'Har stock ka return uske benchmark se tulna: rs3m ka matlab hai stock ne benchmark se kitna '
-    + 'zyada (ya kam) diya. Sort 3-month se hai. Yeh past hai, aage ka anuman nahi.', 'rs.json', 30));
+    'Each stock’s return measured relative to its benchmark: rs3m represents 3-month outperformance (or underperformance), sorted by 3-month relative strength. Historical measure, not a forecast.', 'rs.json', 30));
   main.append(card('Return vs the index', '', makeTable(rows,
     [{k:'symbol',label:'Symbol'},{k:'r1m',label:'1M',r:1,html:v=>pct(v)},
      {k:'r3m',label:'3M',r:1,html:v=>pct(v)},{k:'r6m',label:'6M',r:1,html:v=>pct(v)},
      {k:'rs3m',label:'vs index 3M',r:1,html:v=>pct(v)},{k:'pct',label:'Percentile',r:1,html:v=>num(v,0)}],
     {limit:150, placeholder:'Search a symbol…'}),
-    'screener jaise: column par click karke sort karo, type karke filter karo.'));
+    'Click any column header to sort; type in the search box to filter.'));
 }
 
 async function renderPatternsPage(main){
@@ -14411,8 +14671,7 @@ async function renderPatternsPage(main){
     hb.append(tiles(keys.slice(0, 4).map(k =>
       [k.replace(/_/g, ' '), num(counts[k], 0), 'stocks'])));
     main.append(card('Patterns found', num(d.count || (d.rows || []).length, 0) + ' rows', hb,
-      'Har pattern ek geometric shakal hai jo price ne banayi. Yeh detection hai, prediction nahi - '
-      + 'ek pattern banne ka matlab yeh nahi ki woh kaam karega.', 'patterns.json', 30));
+      'Each entry represents a geometric price pattern detected in recent bars. This is descriptive detection, not a predictive signal — pattern formation does not guarantee follow-through.', 'patterns.json', 30));
   }
   // ROWS ARRAYS HAIN, OBJECTS NAHI. patterns.json ka ek row aisa hai:
   //   ["21STCENMGM", "bearish_engulfing", "bearish", "2026-12-21 00:00:00"]
@@ -14437,19 +14696,17 @@ async function renderGapsPage(main, asSection){
   const hb = document.createElement('div');
   hb.append(tiles([
     ['Gaps up', num(d.count ? (up.length || d.count) : 0, 0), 'detected'],
-    ['Fill rate, up', d.fill_rate_up == null ? '\u2014' : num(d.fill_rate_up, 1) + '%',
-     'kitne bhar gaye'],
-    ['Fill rate, down', d.fill_rate_down == null ? '\u2014' : num(d.fill_rate_down, 1) + '%',
-     'kitne bhar gaye']
+    ['Fill rate (up)', d.fill_rate_up == null ? '\u2014' : num(d.fill_rate_up, 1) + '%',
+     'share filled'],
+    ['Fill rate (down)', d.fill_rate_down == null ? '\u2014' : num(d.fill_rate_down, 1) + '%',
+     'share filled']
   ]));
   if (!asSection){
-    main.append(card('Gaps', '', hb,
-      'Gap tab banta hai jab market pichhle close se door khulta hai. Fill rate batata hai kitni '
-      + 'baar price wapas us gap tak aaya - yeh base rate hai, guarantee nahi.', 'gaps.json', 30));
+    main.append(card('Price gaps', '', hb,
+      'A gap occurs when the market opens away from the previous session’s close. Fill rate records how often price subsequently revisited that gap level — an empirical base rate, not a guarantee.', 'gaps.json', 30));
   } else {
-    main.append(card('Gaps · kitne bhar aate hain', '', hb,
-      'Gap tab banta hai jab market pichhle close se door khulta hai. Fill rate batata hai kitni '
-      + 'baar price wapas us gap tak aaya - yeh base rate hai, guarantee nahi.', 'gaps.json', 30));
+    main.append(card('Price gaps · historical fill rates', '', hb,
+      'A gap occurs when the market opens away from the previous session’s close. Fill rate records how often price subsequently revisited that gap level — an empirical base rate, not a guarantee.', 'gaps.json', 30));
   }
   if (up.length) main.append(card('Gaps up', up.length + ' rows',
     makeTable(up, Object.keys(up[0]).slice(0, 6).map(k => ({k, label:k.replace(/_/g,' ')})),
@@ -14469,8 +14726,7 @@ async function renderHistoryPage(main){
       {k:'avg',label:'Avg day',r:1,html:v=>pct(v)},{k:'up_pct',label:'Up days',r:1,html:v=>num(v,0)+'%'},
       {k:'best',label:'Best',r:1,html:v=>pct(v)},{k:'worst',label:'Worst',r:1,html:v=>pct(v)},
       {k:'big',label:'Big moves',r:1,html:v=>num(v,0)}], {limit:40}),
-    'Har saal ka record: kitne session, average daily move, kitne din upar band hue, aur sabse bada '
-    + 'ek-din ka move. Yeh base rate hai - agle saal ka anuman nahi.', 'history.json', 30));
+    'Calendar-year summary: trading sessions, mean daily move, share of positive sessions, and largest single-day move. Historical base rate, not a projection.', 'history.json', 30));
   if (d.months){
     const mk = Object.keys(d.months);
     if (mk.length) main.append(card('By month', mk.length + ' months',
@@ -14515,7 +14771,7 @@ async function renderFoHistory(main){
   try { d = await J('fo_history.json'); } catch (_) { d = null; }
   if (!d){
     const p0 = document.createElement('p'); p0.className = 'note';
-    p0.textContent = 'F&O history abhi publish nahi hui.';
+    p0.textContent = 'F&O history data has not been published yet.';
     main.append(card('F&O history', 'unavailable', p0, '')); return;
   }
   // Stock-level file alag hai aur cards use SABSE PEHLE padhte hain (stock walls section ban
@@ -14545,9 +14801,7 @@ async function renderFoHistory(main){
       {k:'hi', label:'High', r:1, html:v => num(v, 2)},
       {k:'spark', label:'History', html:v => '<div style="width:120px">' + foSpark(v, 120, 22) + '</div>'},
     ], {limit:10, noSearch:true}),
-      'PCR = put OI ÷ call OI. Percentile batata hai aaj ka reading apni poori history mein kahan '
-      + 'hai - 10 ka matlab sirf 10% din isse neeche the. Yeh positioning ka photo hai, market ka '
-      + 'forecast nahi.'));
+      'Put-Call Ratio (PCR) = total Put OI ÷ total Call OI. The percentile ranks today’s reading against the full historical archive (10 means only 10% of past sessions were lower). This reflects current positioning, not a directional forecast.'));
   }
 
   // ---- 2. Max pain ----
@@ -14558,7 +14812,7 @@ async function renderFoHistory(main){
       w1:r.test ? r.test.within_1pct : null, w2:r.test ? r.test.within_2pct : null,
       n:r.test ? r.test.n : null,
     }));
-    main.append(card('Max pain - kya price wahan aata hai?', d.maxpain.rows.length + ' indices',
+    main.append(card('Max pain — empirical expiry test', d.maxpain.rows.length + ' indices',
       makeTable(rows, [
         {k:'symbol', label:'Index'},
         {k:'mp', label:'Max pain', r:1, html:v => num(v, 0)},
@@ -14568,14 +14822,11 @@ async function renderFoHistory(main){
         {k:'w2', label:'Within 2%', r:1, html:v => v == null ? '—' : num(v, 0) + '%'},
         {k:'n', label:'Readings', r:1, html:v => v == null ? '—' : num(v, 0)},
       ], {limit:10, noSearch:true}),
-      'Max pain wo strike hai jahan option sellers ko sabse kam payout hota hai. Test: expiry ki '
-      + 'date ke sabse kareeb wali weekly close max pain se kitni door thi - weekly close par, '
-      + 'expiry-day close par nahi.'
-      + (nt ? (' LEKIN YEH NUMBER AKELA NAHI DEKHA JA SAKTA: ek random strike bhi '
-               + nt.null_random_strike_pct + '% baar 1% ke andar girta hai, aur site ka null ke '
-               + 'saath chala hua test (200 nulls, ' + (nt.expiries || 0) + ' expiries) kehta hai '
-               + 'holds = ' + String(nt.holds) + ', null se behtar ' + nt.beats_null_pct + '% baar. '
-               + 'Yaani max pain random strike se sirf thoda behtar hai - ise signal mat samajho.')
+      'Max pain is the strike minimizing aggregate payout to option buyers. Test metric: distance between the nearest weekly close and max pain (evaluated on weekly close, not intraday expiry settlement).'
+      + (nt ? (' IMPORTANT BASELINE: a randomly chosen nearby strike also landed within 1% on '
+               + nt.null_random_strike_pct + '% of expiries. Against 200 randomised null trials across ' + (nt.expiries || 0)
+               + ' expiries, holds = ' + String(nt.holds) + ' (beating the null ' + nt.beats_null_pct + '% of the time). '
+               + 'Max pain shows only marginal improvement over random strikes and should not be treated as a trading signal.')
            : '')));
   }
 
@@ -14584,17 +14835,16 @@ async function renderFoHistory(main){
     const q = d.oi.quadrants || {};
     const hb = document.createElement('div');
     hb.append(tiles([
-      ['Long buildup', String(q['long buildup'] || 0), 'OI upar, price upar'],
-      ['Short buildup', String(q['short buildup'] || 0), 'OI upar, price neeche'],
-      ['Short covering', String(q['short covering'] || 0), 'OI neeche, price upar'],
-      ['Long unwinding', String(q['long unwinding'] || 0), 'OI neeche, price neeche'],
+      ['Long buildup', String(q['long buildup'] || 0), 'OI up, price up'],
+      ['Short buildup', String(q['short buildup'] || 0), 'OI up, price down'],
+      ['Short covering', String(q['short covering'] || 0), 'OI down, price up'],
+      ['Long unwinding', String(q['long unwinding'] || 0), 'OI down, price down'],
     ]));
     main.append(card('OI badla, price badla', d.oi.count + ' stocks', hb,
       (d.oi.label ? esc(d.oi.label) + '. ' : '')
-      + 'Yeh "357 F&O stocks" NAHI hai: 2019 se ab tak jo bhi F&O mein raha wo is file mein hai, '
-      + 'aur ' + (d.oi.stale || 0) + ' symbols ka data purana hai (F&O se nikal gaye ya delist), '
-      + 'isliye wo screener se hata diye gaye hain. 20 session mein futures OI aur price ka badlav; '
-      + 'short buildup ka matlab naye short bane. Yeh position ka pata deta hai, direction ka nahi.'));
+      + 'Includes all symbols traded in F&O since 2019 rather than only today’s active basket; '
+      + (d.oi.stale || 0) + ' stale symbols (excluded from F&O or delisted) are filtered out of the active screener. '
+      + 'Measured over 20 sessions of futures OI and price change; this describes positioning changes, not guaranteed future direction.'));
     main.append(card('Har stock ka quadrant', '', makeTable(d.oi.rows.map(r => ({
         symbol:r.symbol, oi:r.oi_pct, px:r.px_pct, q:r.quadrant, close:r.close, oi_abs:r.oi,
       })), [
@@ -14613,17 +14863,14 @@ async function renderFoHistory(main){
     const combos = dv.rows.filter(r => r.combo);
     const hb = document.createElement('div');
     hb.append(tiles([
-      ['Stocks', num(dv.count, 0), 'delivery data hai'],
-      ['Delivery up', String(dv.rows.filter(r => r.rising).length), '1-saal average se 5%+ upar'],
+      ['Stocks', num(dv.count, 0), 'with delivery data'],
+      ['Rising delivery', String(dv.rows.filter(r => r.rising).length), '5%+ above 1-year average'],
       ['Combo', String(dv.combo_count), 'delivery up + OI up'],
       ['History', (dv.from || '').slice(0, 4) + ' se', 'aaj tak'],
     ]));
-    main.append(card('Delivery badh rahi hai, OI bhi', dv.count + ' stocks', hb,
-      'Delivery % = delivered qty ÷ traded qty. Yeh 2016 se hai, Colab ke 120 din se nahi - '
-      + 'data/nse/delivery_adjusted.parquet mein 47 lakh rows padi thi. Combo matlab delivery '
-      + 'pichhle saal ke average se 5%+ upar AUR futures OI 20 session mein 2%+ upar: log shares '
-      + 'le rahe hain aur naye futures position bhi bana rahe hain. Yeh dono ek saath kam dikhta '
-      + 'hai. Par yeh batata hai ki log kya kar rahe hain - price kahan jayega, nahi.'));
+    main.append(card('Rising delivery alongside rising OI', dv.count + ' stocks', hb,
+      'Delivery % = delivered quantity ÷ traded quantity, drawn from the full 2016–2026 archive (~4.7M rows in data/nse/delivery_adjusted.parquet). '
+      + 'The combined flag requires delivery 5%+ above its 1-year average AND 20-session futures OI up 2%+, signalling simultaneous cash accumulation and derivatives positioning — not a directional forecast.'));
     if (combos.length){
       main.append(card('Combo: delivery up + OI up', combos.length + ' stocks',
         makeTable(combos.map(r => ({symbol:r.symbol, dlv:r.dlv, dlv20:r.dlv20, dlv1y:r.dlv1y,
@@ -14664,19 +14911,18 @@ async function renderFoHistory(main){
     const same = w.rows.map(r => r.ce_wall_same_pct).filter(v => v != null);
     const hb = document.createElement('div');
     hb.append(tiles([
-      ['Indices', String(w.count), 'nearest expiry, 8 saal'],
+      ['Indices', String(w.count), 'nearest expiry, 8 years'],
       ['Wall shift', medAll == null ? '—' : num(medAll, 1) + '%', 'median, ek expiry ke andar'],
       ['Same strike', same.length ? num(Math.min.apply(null, same), 0) + '-' + num(Math.max.apply(null, same), 0) + '%' : '—',
-       'kitni baar wall wahin raha'],
+       'share unchanged at same strike'],
       ['Sessions', num(w.days, 0), 'total, saare indices'],
     ]));
-    main.append(card('OI walls - kahan se kahan shift hote hain', w.count + ' indices', hb,
-      'CE wall wo strike hai jahan call OI sabse zyada hai, PE wall wahi put ke liye - har session, '
+    main.append(card('Index OI walls — migration across strikes', w.count + ' indices', hb,
+      'The Call (CE) wall is the strike with the highest Call OI, and the Put (PE) wall is the strike with the highest Put OI. Per session, '
       + 'nearest expiry. Wall ek expiry ke andar median ' + (medAll == null ? '—' : num(medAll, 1))
-      + '% hilti hai aur sirf ' + (same.length ? num(Math.min.apply(null, same), 0) : '—') + '-'
-      + (same.length ? num(Math.max.apply(null, same), 0) : '—') + '% baar apni jagah par rehti hai. '
-      + 'Yaani "wall" koi fix level nahi hai - wo price ke saath chalta hai. Yeh position ka record '
-      + 'hai, price ka forecast nahi.'));
+      + '% shift strikes and only ' + (same.length ? num(Math.min.apply(null, same), 0) : '—') + '–'
+      + (same.length ? num(Math.max.apply(null, same), 0) : '—') + '% remain fixed at the same strike. '
+      + 'An OI wall is therefore dynamic and migrates with price rather than acting as a fixed barrier.'));
 
     main.append(card('Har index ka wall', '', makeTable(w.rows.map(r => ({
         index:r.index, ce:r.ce_wall, ceoi:r.ce_oi, cesh:r.ce_shift_median_pct,
@@ -14727,8 +14973,7 @@ async function renderFoHistory(main){
     sel.addEventListener('change', paintLadder);
     paintLadder();
     main.append(card('Aaj ka ladder', 'top 10 strikes', box,
-      'Nearest expiry ke top 10 strikes, open interest ke hisaab se. Bold figure us taraf ka sabse '
-      + 'bada wall hai.'));
+      'Top 10 strikes by open interest for the nearest expiry. Bold figures mark the largest concentration on each side.'));
   }
 
 
@@ -14747,18 +14992,15 @@ async function renderFoHistory(main){
     hb.append(tiles([
       ['Stocks', num(sf.symbols, 0), 'F&O, as of ' + (sf.as_of || '')],
       ['Wall shift', med(shift) == null ? '—' : num(med(shift), 1) + '%', 'median, ek expiry ke andar'],
-      ['Same strike', med(same) == null ? '—' : num(med(same), 0) + '%', 'kitni baar wall wahin raha'],
+      ['Same strike', med(same) == null ? '—' : num(med(same), 0) + '%', 'share unchanged at same strike'],
       // 99.7 ko num(v,0) 100 bana deta tha, aur "100th percentile" galat lagta hai
       ['Top PCR', sf.pcr.length ? esc(sf.pcr[0].symbol) + ' ' + num(sf.pcr[0].pcr, 2) : '—',
        sf.pcr.length ? num(sf.pcr[0].pct, 1) + 'th percentile' : ''],
     ]));
-    main.append(card('Stock-level walls aur PCR', sf.symbols + ' stocks', hb,
-      'Abhi tak yeh sirf 4 indices ka tha. Yeh 375 F&O stocks ke archive se bana hai, jisme '
-      + sf.symbols + ' abhi bhi trade kar rahe hain - 2016 se. '
-      + 'DILCHASP: index ki wall ek expiry ke andar sirf 2-7% baar apni jagah rehti hai, par '
-      + 'stock ki wall ' + (med(same) == null ? '—' : num(med(same), 0)) + '% baar wahin rehti hai. '
-      + 'Yaani stock ka wall zyada tikta hai. Par phir bhi wo support/resistance nahi - '
-      + 'yeh position ka record hai, price ka forecast nahi.'));
+    main.append(card('Single-stock OI walls & PCR', sf.symbols + ' stocks', hb,
+      'Derived from the 2016–2026 archive covering 375 historical F&O stocks (' + sf.symbols + ' currently active). '
+      + 'Notably, index walls remain unchanged only 2–7% of the time within an expiry, whereas single-stock walls remain at the same strike '
+      + (med(same) == null ? '—' : num(med(same), 0)) + '% of the time. Even so, OI walls record positioning — they are not guaranteed support or resistance levels.'));
 
     main.append(card('Har stock ka wall', sf.walls.length + ' stocks',
       makeTable(sf.walls.map(r => ({symbol:r.symbol, close:r.close, ce:r.ce_wall, ced:r.ce_dist_pct,
@@ -14774,7 +15016,7 @@ async function renderFoHistory(main){
         {k:'same', label:'Same', r:1, html:v => v == null ? '—' : num(v, 0) + '%'},
       ], {limit:120, placeholder:'Search a stock…'}), ''));
 
-    main.append(card('Stock PCR - 10 saal ka percentile', sf.pcr.length + ' stocks',
+    main.append(card('Single-stock PCR — 10-year percentile', sf.pcr.length + ' stocks',
       makeTable(sf.pcr.map(r => ({symbol:r.symbol, pcr:r.pcr, pct:r.pct, med:r.median,
         lo:r.lo, hi:r.hi, days:r.days})), [
         {k:'symbol', label:'Symbol'},
@@ -14785,9 +15027,7 @@ async function renderFoHistory(main){
         {k:'lo', label:'Low', r:1, html:v => num(v, 2)},
         {k:'hi', label:'High', r:1, html:v => num(v, 2)},
       ], {limit:120, placeholder:'Search a stock…'}),
-      'PCR = put OI / call OI us stock ke options ka. Percentile batata hai aaj ka reading apni '
-      + '10-saal history mein kahan hai. SAIL 99.7th percentile par hai - matlab uski poori history '
-      + 'mein sirf 0.3% din isse zyada PCR tha.'));
+      'Put-Call Ratio (Put OI ÷ Call OI) for each stock’s option chain. The percentile ranks today’s value against its own 10-year history (e.g., 99.7th percentile means only 0.3% of past sessions were higher).'));
 
     main.append(card('Rollover', sf.rollover.length + ' stocks',
       makeTable(sf.rollover.map(r => ({symbol:r.symbol, roll:r.roll_pct, oi:r.fut_oi,
@@ -14798,8 +15038,7 @@ async function renderFoHistory(main){
         {k:'chg', label:'OI 20d', r:1, html:v => pct(v)},
         {k:'dte', label:'Days to expiry', r:1},
       ], {limit:100, placeholder:'Search a stock…'}),
-      'Rollover = agle expiry ke OI ka hissa, total futures OI mein. Zyada rollover matlab position '
-      + 'aage le jaayi ja rahi hai; kam matlab band ki ja rahi hai.'));
+      'Rollover % represents the share of total futures OI held in next-month contracts. Higher rollover indicates positions are being carried forward; lower rollover indicates positions are being unwound.'));
   }
 
 
@@ -14819,14 +15058,12 @@ async function renderFoHistory(main){
             + '">' + num(v, 0) + '</b>'},
           {k:'spark', label:'History', html:v => '<div style="width:130px">' + foSpark(v, 130, 22) + '</div>'},
         ], {limit:10, noSearch:true}),
-        'IV rank batata hai ATM IV apni saal bhar ki range mein kahan hai - 20 ka matlab sirf 20% '
-        + 'din isse kam thi. Yeh yeh NAHI batata ki options mehnge hain; sirf apni hi history se '
-        + 'tulna hai.'));
+        'IV Rank places current ATM implied volatility within its trailing 1-year range (20 means IV was lower on only 20% of past sessions). It is a relative historical comparison, not an absolute measure of option richness.'));
     }
 
     if (om.vrp && om.vrp.length){
       const idx = om.vrp.filter(r => r.is_index);
-      main.append(card('Straddle: implied vs asli move', om.vrp.length + ' symbols',
+      main.append(card('ATM straddle: implied vs realised move', om.vrp.length + ' symbols',
         makeTable(idx.map(r => ({symbol:r.symbol, imp:r.implied, act:r.actual,
           edge:r.edge_pts, win:r.win_pct, n:r.n})), [
           {k:'symbol', label:'Index'},
@@ -14836,11 +15073,8 @@ async function renderFoHistory(main){
           {k:'win', label:'Seller win', r:1, html:v => v == null ? '—' : num(v, 1) + '%'},
           {k:'n', label:'Expiries', r:1, html:v => num(v, 0)},
         ], {limit:10, noSearch:true}),
-        'Implied move = ATM straddle ka price / futures. Actual = expiry tak ka asli move. Edge = '
-        + 'implied minus actual, yaani option seller ko average kitna mila. NIFTY ka edge -0.01% '
-        + 'aur BANKNIFTY ka -0.11% hai - yaani bade indices par straddle bechne se average kuch '
-        + 'nahi milta, balki thoda nuksan hota hai. Sirf mid-cap indices par edge positive hai. '
-        + 'Yeh average hai; spread bada hota hai aur har trade ka jeetna average ka jeetna nahi.'));
+        'Implied move = ATM straddle premium ÷ futures price; realised move = actual absolute move to expiry. '
+        + 'Edge = implied minus realised (average gross result for sellers). Major indices averaged slightly negative (NIFTY −0.01%, BANKNIFTY −0.11%), while only mid-cap indices showed positive average edge. Wide variance applies to every individual expiry.'));
     }
 
     if (om.worthless && om.worthless.length){
@@ -14851,18 +15085,15 @@ async function renderFoHistory(main){
       const hb = document.createElement('div');
       hb.append(tiles([
         ['Symbols', num(w.length, 0), 'expiry-wise measured'],
-        ['Median worthless', medAll == null ? '—' : num(medAll, 1) + '%', 'OI ka hissa jo zero hua'],
+        ['Median worthless', medAll == null ? '—' : num(medAll, 1) + '%', 'share of OI expiring at zero'],
         ['Highest', w.length ? esc(w[0].symbol) + ' ' + num(w[0].oi_pct, 1) + '%' : '—',
          w.length ? w[0].expiries + ' expiries' : ''],
         ['Lowest', w.length ? esc(w[w.length-1].symbol) + ' ' + num(w[w.length-1].oi_pct, 1) + '%' : '—', ''],
       ]));
       main.append(card('Worthless expiry', w.length + ' symbols', hb,
-        'Expiry ke ek din pehle ke OI ka kitna hissa zero par band hua. Yeh option LIKHNE wale ka '
-        + 'jeet hai - kharidne wale ke liye wahi number ulta hai. Median ' 
-        + (medAll == null ? '—' : num(medAll, 1)) + '% ka matlab hai ki aam expiry mein teen '
-        + 'chauhtai position zero par band hoti hai. Yeh 2019 se 2026 tak, 17,871 expiry-strike '
-        + 'readings ka number hai.'));
-      main.append(card('Har symbol, worthless %', top.length + ' sabse zyada',
+        'Share of open interest held one session before expiry that settled worthless at zero. This reflects the option seller’s outcome (the inverse applies to buyers). A median of '
+        + (medAll == null ? '—' : num(medAll, 1)) + '% across 17,871 expiry-strike readings (2019–2026) shows roughly three-quarters of contracts expired worthless.'));
+      main.append(card('Worthless expiry rate by symbol', top.length + ' highest',
         makeTable(top.map(r => ({symbol:r.symbol, oi:r.oi_pct, st:r.strikes_pct,
           n:r.expiries})), [
           {k:'symbol', label:'Symbol'},
@@ -14879,16 +15110,13 @@ async function renderFoHistory(main){
     const hb = document.createElement('div');
     hb.append(tiles([
       ['Events', num(d.ban.events, 0), 'ban entries, ' + (d.ban.days || 0) + ' din'],
-      ['5 session baad', pct(f5.median_pct), f5.up_pct + '% baar upar'],
-      ['20 session baad', f20.median_pct == null ? '—' : pct(f20.median_pct),
-       (f20.up_pct || 0) + '% baar upar'],
+      ['After 5 sessions', pct(f5.median_pct), f5.up_pct + '% positive'],
+      ['After 20 sessions', f20.median_pct == null ? '—' : pct(f20.median_pct),
+       (f20.up_pct || 0) + '% positive'],
       ['Spread (5d)', num(f5.p10, 1) + '% to ' + num(f5.p90, 1) + '%', '10th to 90th percentile'],
     ]));
-    main.append(card('Ban ke baad kya hota hai?', d.ban.events + ' events', hb,
-      'F&O ban mein aane ka matlab hai naye position nahi ban sakte. 2,394 events mein 5 session '
-      + 'baad median move +0.82% tha, aur 57% baar stock upar tha - yani ban koi crash ka signal '
-      + 'nahi. Par spread bada hai: 10% cases mein -5% ya usse neeche. Yeh base rate hai, '
-      + 'guarantee nahi.', 'fo_history.json', 48));
+    main.append(card('Post-ban stock performance', d.ban.events + ' events', hb,
+      'Stocks under an F&O ban prohibit fresh position buildup. Across 2,394 historical ban events, the median 5-session return was +0.82% with 57% positive — indicating bans are not inherently bearish. Tail risk remains wide (10% fell −5% or more). Base rate, not a guarantee.', 'fo_history.json', 48));
   }
 }
 
@@ -14919,12 +15147,9 @@ async function cryptoEtfCard(main, kind){
       ['BTC vol', (rows[0] && rows[0].hv != null) ? num(rows[0].hv, 0) + '%' : '\u2014', 'annualised'],
       ['BTC 1M', (rows[0] && rows[0].r1m != null) ? pct(rows[0].r1m) : '\u2014', ''],
     ]));
-    main.append(card('Crypto - fundamentals aur technicals', rows.length + ' coins', hb,
-      'Stock wala fundamental yahan nahi hai - na earnings, na P/E, na balance sheet. Jo hai wo '
-      + 'market ke numbers hain: market cap, 24h volume, rank, aur turnover (volume / market cap) '
-      + 'jo batata hai market cap ke hisaab se kitna karobar ho raha hai. Technical 120-point '
-      + 'series se hai. Volatility zyada hone ka matlab sirf yeh hai ki price zyada hilti hai.'));
-    main.append(card('Sab coins', '', makeTable(rows.map(r => ({symbol:r.symbol, name:r.name,
+    main.append(card('Cryptocurrency — Fundamentals & Technicals', rows.length + ' coins', hb,
+      'Crypto assets lack equity-style fundamentals (no earnings, P/E, or balance sheet). The panel shows verifiable market-structure metrics instead: market capitalisation, 24-hour volume, rank, and turnover ratio (volume ÷ market cap). Technicals are computed from a 120-point series. High volatility reflects wider price swings, not directional bias.'));
+    main.append(card('All cryptocurrencies', '', makeTable(rows.map(r => ({symbol:r.symbol, name:r.name,
         close:r.close, r1w:r.r1w, r1m:r.r1m, r3m:r.r3m, hv:r.hv, rsi:r.rsi, turn:r.turnover,
         rank:r.rank})), [
         {k:'rank', label:'#', r:1}, {k:'symbol', label:'Coin'}, {k:'name', label:'Name'},
@@ -14943,14 +15168,11 @@ async function cryptoEtfCard(main, kind){
       ['ETFs', String(rows.length), 'listed'],
       ['1M best', rows[0] ? esc(rows[0].symbol) + ' ' + pct(rows[0].r1m) : '\u2014', ''],
       ['Median vol', v.length ? num(v[Math.floor(v.length/2)], 0) + '%' : '\u2014', 'annualised'],
-      ['Premium data', 'NA', 'NAV nahi mila'],
+      ['Premium / Discount', 'N/A', 'NAV feed unavailable'],
     ]));
-    main.append(card('ETFs - technicals aur tracking', rows.length + ' ETFs', hb,
-      'ETF ka sabse kaam ki cheez premium/discount hota hai - market price NAV se kitna upar ya '
-      + 'neeche. Wo abhi nahi de sakte: etf_premium.json 368 ETFs ko ISIN se match karta hai par '
-      + 'unme se kisi ke paas NAV value nahi hai. Jo hai wo price action hai: 1M/3M return, '
-      + 'volatility, RSI, trend aur volume multiple.'));
-    main.append(card('Sab ETFs', '', makeTable(rows.map(r => ({symbol:r.symbol,
+    main.append(card('ETFs — Technicals & Tracking', rows.length + ' ETFs', hb,
+      'The most informative ETF metric is market-price premium or discount versus NAV. Live NAV values are currently unavailable in etf_premium.json (368 ISIN-matched ETFs carry no NAV figure). Technical price-action metrics are shown below: 1M/3M returns, annualised volatility, RSI, trend, and volume multiple.'));
+    main.append(card('All ETFs', '', makeTable(rows.map(r => ({symbol:r.symbol,
         underlying:r.underlying, close:r.close, r1m:r.r1m, r3m:r.r3m, hv:r.hv, rsi:r.rsi,
         trend:r.trend, volx:r.volx})), [
         {k:'symbol', label:'Symbol'}, {k:'underlying', label:'Tracks'},
@@ -15062,17 +15284,17 @@ async function route(){
     else if (id === 'seasonality') await renderSeasonality(main);
     else if (id === 'smc') await tabbedSection(main,
       [['Shapes', 'smc'], ['Backtest', 'smcbacktest']],
-      'Smart money shapes, aur unka apna record.');
+      'Institutional market-structure patterns and their historical test record.');
     else if (id === 'smcbacktest') await renderSmcBacktest(main);
     else if (id === 'strategyrecord') await renderStrategyRecord(main);
     else if (id === 'whatchanged') await renderWhatChanged(main);
     else if (id === 'experiments') await renderExperiments(main);
     else if (id === 'evidence') await tabbedSection(main,
       [['What survived', 'findings'], ['What failed', 'graveyard'], ['Scoreboard', 'scoreboard']],
-      'Teen sawaal ek jagah: rule kis data par chala, kahan fail hua, aur poora hisaab.');
+      'Unified evidence log: which rules survived, which failed, and the complete scoreboard.');
     else if (id === 'strategies') await tabbedSection(main,
       [['Collab', 'strategylab'], ['Record', 'strategyrecord'], ['Ledger', 'ledger']],
-      'Strategy banti kahan hai, chali kaisi, aur uska hisaab kahan likha hai.');
+      'Collaborative strategy lab, historical track record, and full audit ledger.');
     else if (id === 'findings') await renderFindings(main);
     else if (id === 'xsec') await renderXsec(main);
     else if (id === 'behaviour') await renderBehaviour(main);
@@ -15082,8 +15304,8 @@ async function route(){
     else if (id === 'ledger') await renderStrategyLedger(main);
     else if (id === 'levels2') await renderConditional(main);
     else if (id === 'conditions') await tabbedSection(main,
-      [['Daily board', 'board'], ['Conditions board', 'conditions'], ['Agar-toh levels', 'levels2']],
-      'Aaj market kaisa hai - teen tarah se dekha hua.');
+      [['Daily board', 'board'], ['Conditions board', 'conditions'], ['Conditional levels', 'levels2']],
+      'Three structured views of current market conditions.');
     else if (id === 'corporates') await renderCorporates(main);
     else if (id === 'scoreboard') await renderScoreboard(main);
     else if (id === 'salary') await renderSalaryPlan(main);
@@ -15158,7 +15380,7 @@ async function route(){
     }
     else if (id === 'rulelab') await tabbedSection(main,
       [['Write a rule', 'rulelab'], ['Rule tests', 'rules'], ['Experiment Lab', 'experiments']],
-      'Ek hi kaam ke teen hisse: rule likho, test karo, experiment chalao.');
+      'Define a rule, test it historically, and inspect controlled experiments.');
     else if (id === 'learnmft') { main.append(await renderLearnMft(main)); }
     else if (id === 'graveyard') { main.append(await renderGraveyard(main)); }
     else if (id === 'delisted') { main.append(await renderDelisted(main)); }
@@ -15173,7 +15395,7 @@ async function route(){
     }
     else if (id === 'backtest') await tabbedSection(main,
       [['Time series', 'backtest'], ['Cross-sectional', 'xsec']],
-      'Do tarah ke backtest: ek stock ka samay, ya poore market ke aar-paar.');
+      'Two backtest modes: single-instrument time series or cross-sectional market tests.');
     else if (id === 'events') await renderEvents(main);
     else if (id === 'library') await renderGeneric(main, FILES, '');
     // IN PANCH KA APNA RENDERER HAI, isliye MAP fallback se PEHLE check hote hain. Pehle ye

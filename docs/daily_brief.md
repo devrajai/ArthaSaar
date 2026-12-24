@@ -1,20 +1,20 @@
 # Aaj ka brief
 
-Data: 2026-12-23
+Data: 2026-12-24
 
 ## Market
 
-- **2,805** stocks scan hue
-- **1,149** 200-day average ke upar (41.0%)
-- **247** mein dono signals on
-- 20-day volatility ka average **62.9%**
+- **2,839** stocks scan hue
+- **1,129** 200-day average ke upar (39.8%)
+- **53** mein dono signals on
+- 20-day volatility ka average **152.7%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDSHRI | 1,136.86 | +0.8% | 100 | +2.7% | -0% |
-| SBILIQETF | 1,071.06 | +0.9% | 100 | +2.9% | - |
+| LIQUIDBETF | 1,114.84 | +0.1% | 100 | +2.1% | -3% |
+| LIQUIDSHRI | 1,137.53 | +0.1% | 100 | +2.0% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
 | GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- US stocks end higher on Nvidia but trade choppy as inflation data spurs caution _(ET Markets)_
-- Market Trading Guide: Paytm, Medanta among 3 stocks to buy on Thursday for solid returns _(ET Markets)_
-- Sebi approves removal of additional disclosure framework for FPIs. Here the key changes investors should know _(ET Markets)_
-- US stocks seesaw as megacaps decline, defensive stocks gain; rate-hike bets remain intact _(ET Markets)_
-- India bonds climb as oil slide sparks bargain buying _(ET Markets)_
-- US Market Highlights: US stocks end higher as Nvidia leads chip rally, inflation concerns keep markets choppy _(ET Markets)_
-- Bosch among 4 stocks hitting 52-week highs; stock rallies up to 33% in a month _(ET Markets)_
-- 'The first bank to bet on me was Kotak': Swatantra's founder Ananya Birla recalls first loan at 18 as company  _(ET Markets)_
+- Sebi's big rule reset! FPI relief, SME IPO overhaul and tighter market rules explained _(ET Markets)_
+- Japan bond yields steady as government plans unchanged debt issuance _(ET Markets)_
+- Rupee rises 8 paise to 92.71 against US dollar in early trade _(ET Markets)_
+- India bonds hemmed in by debt supply, oil-led caution _(ET Markets)_
+- Why is REalloys stock surging? China rare-earth curbs trigger rally _(ET Markets)_
+- Nissan shares surge 15% on Toyota tie-up talks: 5 things to know _(ET Markets)_
+- Emkay’s top stock picks for 2027: HDFC Bank, Adani Ports, 9 others with up to 37% upside potential _(ET Markets)_
+- Bosch among 3 stocks closed crossing above VWAP. Do you own any? _(ET Markets)_
 
 ## Astrology ka record
 

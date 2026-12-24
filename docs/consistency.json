@@ -4,7 +4,7 @@
  "sources": {
   "stocks.json": {
    "status": "ok",
-   "symbols": 2257
+   "symbols": 2259
   },
   "universe.json": {
    "status": "ok",
@@ -12,15 +12,15 @@
   },
   "screener.json": {
    "status": "ok",
-   "symbols": 2230
+   "symbols": 2232
   }
  },
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
-   "compared": 2234,
-   "differing": 1946,
-   "share_pct": 87.1,
+   "compared": 2236,
+   "differing": 1773,
+   "share_pct": 79.3,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,22 +29,10 @@
      "pct": 6652.94
     },
     {
-     "symbol": "MBECL",
-     "a": 6.53,
-     "b": 331.0,
-     "pct": 4968.91
-    },
-    {
-     "symbol": "SUPREMEENG",
-     "a": 1.05,
-     "b": 7.29,
-     "pct": 594.29
-    },
-    {
-     "symbol": "RAJRILTD",
-     "a": 4.25,
-     "b": 21.05,
-     "pct": 395.29
+     "symbol": "STYLAMIND",
+     "a": 644.5,
+     "b": 3203.9,
+     "pct": 397.11
     },
     {
      "symbol": "SBCL",
@@ -53,35 +41,53 @@
      "pct": 287.27
     },
     {
-     "symbol": "VIJIFIN",
-     "a": 3.18,
-     "b": 11.39,
-     "pct": 258.18
+     "symbol": "SANWARIA",
+     "a": 1.95,
+     "b": 0.18,
+     "pct": 90.77
     },
     {
-     "symbol": "QUINTEGRA",
-     "a": 1.94,
-     "b": 6.31,
-     "pct": 225.26
+     "symbol": "SETUINFRA",
+     "a": 2.2,
+     "b": 0.31,
+     "pct": 85.91
     },
     {
-     "symbol": "ONELIFECAP",
-     "a": 23.91,
-     "b": 69.35,
-     "pct": 190.05
+     "symbol": "SIMBHALS",
+     "a": 34.97,
+     "b": 5.73,
+     "pct": 83.61
+    },
+    {
+     "symbol": "INTERARCH",
+     "a": 1489.3,
+     "b": 299.95,
+     "pct": 79.86
+    },
+    {
+     "symbol": "KMEW",
+     "a": 3149.7,
+     "b": 749.85,
+     "pct": 76.19
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
-   "compared": 2230,
-   "differing": 1,
-   "share_pct": 0.0,
+   "compared": 2232,
+   "differing": 2,
+   "share_pct": 0.1,
    "worst": [
     {
+     "symbol": "DCMSIL",
+     "a": 51.68,
+     "b": 50.4,
+     "pct": 2.48
+    },
+    {
      "symbol": "COUNT",
-     "a": 2255.0,
-     "b": 2229.0,
+     "a": 2257.0,
+     "b": 2231.0,
      "pct": 1.15
     }
    ]

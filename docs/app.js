@@ -5937,6 +5937,42 @@ async function renderInsurance(main){
 
     main.append(ex);
   }
+
+  // ---- from the transcripts: what the insurance videos teach, in plain English ----
+  const les = await J('insurance_lessons.json').catch(() => null);
+  if (les && les.lessons && les.lessons.length){
+    const lw = document.createElement('div');
+    lw.style.cssText = 'margin-top:22px';
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
+      + 'color:#38bdf8;margin-bottom:6px';
+    hd.textContent = 'From the transcripts';
+    lw.append(hd);
+    if (les.sources){
+      const src = document.createElement('div');
+      src.style.cssText = 'font-size:11px;color:var(--dim);line-height:1.8;margin-bottom:10px';
+      src.textContent = les.sources.join(' · ');
+      lw.append(src);
+    }
+    les.lessons.forEach(l => {
+      const b = document.createElement('div');
+      b.style.cssText = 'padding:12px 14px;border-radius:12px;background:rgba(14,165,233,.04);'
+        + 'border:1px solid rgba(14,165,233,.16);margin-bottom:8px';
+      b.innerHTML = '<div style="font-size:12.5px;font-weight:700;margin-bottom:6px">'
+        + esc(l.topic) + '</div><ul style="margin:0;padding-left:18px;font-size:12px;line-height:1.85;'
+        + 'color:var(--dim)">' + (l.points || []).map(x => '<li>' + esc(x) + '</li>').join('')
+        + '</ul>';
+      lw.append(b);
+    });
+    if (les.note){
+      const n = document.createElement('p');
+      n.className = 'sub';
+      n.style.cssText = 'margin-top:8px';
+      n.textContent = les.note;
+      lw.append(n);
+    }
+    main.append(lw);
+  }
 }
 
 /* =====================================================================================

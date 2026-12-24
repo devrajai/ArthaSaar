@@ -4,20 +4,20 @@ Data: 2026-12-23
 
 ## Market
 
-- **2,836** stocks scan hue
-- **1,167** 200-day average ke upar (41.1%)
-- **106** mein dono signals on
-- 20-day volatility ka average **50.5%**
+- **2,805** stocks scan hue
+- **1,149** 200-day average ke upar (41.0%)
+- **247** mein dono signals on
+- 20-day volatility ka average **62.9%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDADD | 1,161.1 | +0.0% | 100 | +2.1% | -0% |
-| LIQUIDSHRI | 1,136.86 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,136.86 | +0.8% | 100 | +2.7% | -0% |
 | SBILIQETF | 1,071.06 | +0.9% | 100 | +2.9% | - |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
+| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- US stocks end higher on Nvidia but trade choppy as inflation data spurs caution _(ET Markets)_
 - Market Trading Guide: Paytm, Medanta among 3 stocks to buy on Thursday for solid returns _(ET Markets)_
 - Sebi approves removal of additional disclosure framework for FPIs. Here the key changes investors should know _(ET Markets)_
 - US stocks seesaw as megacaps decline, defensive stocks gain; rate-hike bets remain intact _(ET Markets)_
 - India bonds climb as oil slide sparks bargain buying _(ET Markets)_
-- US Market Live Updates: US stocks steady after inflation data reinforces Fed rate hike outlook _(ET Markets)_
+- US Market Highlights: US stocks end higher as Nvidia leads chip rally, inflation concerns keep markets choppy _(ET Markets)_
 - Bosch among 4 stocks hitting 52-week highs; stock rallies up to 33% in a month _(ET Markets)_
 - 'The first bank to bet on me was Kotak': Swatantra's founder Ananya Birla recalls first loan at 18 as company  _(ET Markets)_
-- Rupee dips as year-end flows, oil worries pinch _(ET Markets)_
 
 ## Astrology ka record
 

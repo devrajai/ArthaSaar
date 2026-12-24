@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T20:18:19Z",
+ "generated_at": "2026-12-24T00:38:04Z",
  "session": "2026-12-23",
  "horizon_days": 10,
  "cost_pct": 0.3223,
@@ -8,107 +8,107 @@
  "verdict_rule": "kept needs net > 0, edge > 0 and |t| >= 2; positive but unproven is shown as unproven rather than kept",
  "results": {
   "fvg_up": {
-   "n": 65132,
-   "mean": 1.036,
-   "random": 0.843,
-   "edge": 0.192,
-   "net": 0.713,
-   "win_pct": 52.7,
+   "n": 64882,
+   "mean": 1.046,
+   "random": 0.87,
+   "edge": 0.176,
+   "net": 0.724,
+   "win_pct": 52.8,
    "se": 0.037,
-   "t": 3.73,
+   "t": 3.42,
    "ci95": [
-    0.963,
-    1.108
+    0.973,
+    1.119
    ],
    "verdict": "kept"
   },
   "fvg_down": {
-   "n": 56504,
-   "mean": 0.538,
-   "random": 0.919,
-   "edge": -0.38,
-   "net": 0.216,
+   "n": 56238,
+   "mean": 0.531,
+   "random": 0.861,
+   "edge": -0.331,
+   "net": 0.208,
    "win_pct": 52.6,
    "se": 0.041,
-   "t": -6.8,
+   "t": -5.95,
    "ci95": [
-    0.459,
-    0.618
+    0.451,
+    0.61
    ],
    "verdict": "failed"
   },
   "sweep_up": {
-   "n": 6285,
-   "mean": 0.382,
-   "random": 0.777,
-   "edge": -0.395,
-   "net": 0.06,
-   "win_pct": 45.0,
-   "se": 0.095,
-   "t": -2.81,
+   "n": 6526,
+   "mean": 0.555,
+   "random": 0.691,
+   "edge": -0.136,
+   "net": 0.233,
+   "win_pct": 46.3,
+   "se": 0.092,
+   "t": -1.01,
    "ci95": [
-    0.196,
-    0.568
+    0.375,
+    0.735
    ],
    "verdict": "failed"
   },
   "sweep_down": {
-   "n": 5847,
-   "mean": 1.014,
-   "random": 0.593,
-   "edge": 0.421,
-   "net": 0.692,
-   "win_pct": 53.1,
-   "se": 0.098,
-   "t": 2.97,
+   "n": 5904,
+   "mean": 1.098,
+   "random": 0.565,
+   "edge": 0.533,
+   "net": 0.775,
+   "win_pct": 52.8,
+   "se": 0.095,
+   "t": 3.86,
    "ci95": [
-    0.822,
-    1.206
+    0.912,
+    1.283
    ],
    "verdict": "kept"
   },
   "bos_up": {
-   "n": 44454,
-   "mean": 1.014,
-   "random": 0.943,
-   "edge": 0.07,
-   "net": 0.692,
+   "n": 44244,
+   "mean": 1.033,
+   "random": 0.949,
+   "edge": 0.084,
+   "net": 0.71,
    "win_pct": 52.8,
    "se": 0.045,
-   "t": 1.14,
+   "t": 1.36,
    "ci95": [
-    0.926,
-    1.102
+    0.945,
+    1.12
    ],
    "verdict": "unproven"
   },
   "bos_down": {
-   "n": 40736,
-   "mean": 0.606,
-   "random": 0.879,
-   "edge": -0.273,
-   "net": 0.284,
-   "win_pct": 53.4,
+   "n": 40596,
+   "mean": 0.595,
+   "random": 0.797,
+   "edge": -0.202,
+   "net": 0.272,
+   "win_pct": 53.3,
    "se": 0.049,
-   "t": -4.12,
+   "t": -3.03,
    "ci95": [
-    0.51,
-    0.702
+    0.499,
+    0.691
    ],
    "verdict": "failed"
   },
   "high_52w_lowvol": {
-   "n": 4755,
-   "mean": 0.571,
-   "random": 0.803,
-   "edge": -0.232,
-   "net": 0.248,
-   "win_pct": 51.4,
-   "se": 0.085,
-   "t": -1.82,
+   "n": 4788,
+   "mean": 0.61,
+   "random": 0.61,
+   "edge": -0.0,
+   "net": 0.287,
+   "win_pct": 51.8,
+   "se": 0.086,
+   "t": -0.0,
    "ci95": [
-    0.404,
-    0.737
+    0.442,
+    0.778
    ],
    "verdict": "failed"
   },
@@ -128,8 +128,8 @@
    "verdict": "failed"
   },
   "gap_up_fill": {
-   "n": 57913,
-   "fill_pct": 92.7,
+   "n": 57759,
+   "fill_pct": 92.8,
    "verdict": "measured"
   }
  },

@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-23",
+ "checked_at": "2026-12-24",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2234,
-   "differing": 1767,
-   "share_pct": 79.1,
+   "differing": 1946,
+   "share_pct": 87.1,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,10 +29,22 @@
      "pct": 6652.94
     },
     {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 331.0,
+     "pct": 4968.91
+    },
+    {
      "symbol": "SUPREMEENG",
      "a": 1.05,
      "b": 7.29,
      "pct": 594.29
+    },
+    {
+     "symbol": "RAJRILTD",
+     "a": 4.25,
+     "b": 21.05,
+     "pct": 395.29
     },
     {
      "symbol": "SBCL",
@@ -47,28 +59,16 @@
      "pct": 258.18
     },
     {
-     "symbol": "VERANDA",
-     "a": 212.76,
-     "b": 14.63,
-     "pct": 93.12
+     "symbol": "QUINTEGRA",
+     "a": 1.94,
+     "b": 6.31,
+     "pct": 225.26
     },
     {
-     "symbol": "SANWARIA",
-     "a": 1.95,
-     "b": 0.18,
-     "pct": 90.77
-    },
-    {
-     "symbol": "SETUINFRA",
-     "a": 2.2,
-     "b": 0.31,
-     "pct": 85.91
-    },
-    {
-     "symbol": "SIMBHALS",
-     "a": 34.97,
-     "b": 5.73,
-     "pct": 83.61
+     "symbol": "ONELIFECAP",
+     "a": 23.91,
+     "b": 69.35,
+     "pct": 190.05
     }
    ]
   },

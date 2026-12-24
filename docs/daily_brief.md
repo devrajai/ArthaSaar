@@ -4,17 +4,17 @@ Data: 2026-12-24
 
 ## Market
 
-- **2,839** stocks scan hue
-- **1,129** 200-day average ke upar (39.8%)
-- **53** mein dono signals on
-- 20-day volatility ka average **152.7%**
+- **2,806** stocks scan hue
+- **1,137** 200-day average ke upar (40.5%)
+- **233** mein dono signals on
+- 20-day volatility ka average **62.2%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDBETF | 1,114.84 | +0.1% | 100 | +2.1% | -3% |
-| LIQUIDSHRI | 1,137.53 | +0.1% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,137.54 | +0.9% | 100 | +2.8% | -0% |
+| LIQUIDBETF | 1,114.83 | +0.9% | 100 | +2.8% | -3% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
 | GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
@@ -38,21 +38,21 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- Sebi's big rule reset! FPI relief, SME IPO overhaul and tighter market rules explained _(ET Markets)_
-- Japan bond yields steady as government plans unchanged debt issuance _(ET Markets)_
-- Rupee rises 8 paise to 92.71 against US dollar in early trade _(ET Markets)_
-- India bonds hemmed in by debt supply, oil-led caution _(ET Markets)_
-- Why is REalloys stock surging? China rare-earth curbs trigger rally _(ET Markets)_
-- Nissan shares surge 15% on Toyota tie-up talks: 5 things to know _(ET Markets)_
-- Emkay’s top stock picks for 2027: HDFC Bank, Adani Ports, 9 others with up to 37% upside potential _(ET Markets)_
-- Bosch among 3 stocks closed crossing above VWAP. Do you own any? _(ET Markets)_
+- Sebi proposes extending automated trading restrictions to all UPSI events _(ET Markets)_
+- US stocks rise on trade optimism, megacap gains ahead of Christmas _(ET Markets)_
+- GQG's Big India U-Turn: From Rs 37,000 Crore Bet to Heavy Selling _(ET Markets)_
+- Oil prices, corporate flows push rupee to sharpest weekly fall in sixteen _(ET Markets)_
+- India bonds post first weekly loss in three on oil spike _(ET Markets)_
+- India's sovereign green bond market tops $10 bln, steady 'greenium' underscores investor demand _(ET Markets)_
+- From Wall Street to India: How AI cyberattack fears sparked a rally in paper stocks _(ET Markets)_
+- IT Q3 preview: Where Motilal Oswal sees growth, margin pressure and value in tech stocks _(ET Markets)_
 
 ## Astrology ka record
 
-- 37 predictions jama, 28 date ke saath
+- 38 predictions jama, 28 date ke saath
 - 2026-12-22:  → **down**
-- 2026-12-23:  → **down**
-- 2026-12-24:  → **pending**
+- 2026-12-23:  → **up**
+- 2026-12-24:  → **down**
 
 _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 
@@ -62,7 +62,7 @@ _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 
 ### Jo tikte hain
 
-- **VIX gives a usable expected range for tomorrow** — held 79.0% of 2,444 sessions against 83.6% for a random band of the same width
+- **VIX gives a usable expected range for tomorrow** — held 79.0% of 2,443 sessions against 83.6% for a random band of the same width
 - **VIX divided by the square root of the periods in a year contains the close** — VIX is the market's own forecast of the range, so the band is close to a definition rather
 - **When implied volatility sits above realised, the next week calms down** — This is the variance risk premium. If implied running high reliably preceded calmer weeks,
 - **A close above the last four weeks' high is an advance indication of higher prices** — edge +0.20 points on 6,077 cases

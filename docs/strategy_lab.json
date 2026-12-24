@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-24T10:35:12Z",
- "history_from": "2016-12-23",
- "history_to": "2026-12-21",
+ "updated": "2026-12-24T18:02:18Z",
+ "history_from": "2016-12-26",
+ "history_to": "2026-12-24",
  "tests": [
   {
    "claim": "Nifty rises in December, called the Santa Rally",
@@ -16,8 +16,8 @@
    "claim": "VIX divided by the square root of the periods in a year contains the close",
    "needs": "daily VIX and index closes",
    "testable": true,
-   "result": "tomorrow's band held on 1930/2444 sessions (79%), the week's on 368/488 weeks (75%)",
-   "comparison": "a random band of the same width held 48%",
+   "result": "tomorrow's band held on 1930/2443 sessions (79%), the week's on 370/488 weeks (76%)",
+   "comparison": "a random band of the same width held 47%",
    "verdict": "holds up",
    "detail": "VIX is the market's own forecast of the range, so the band is close to a definition rather than a pattern found in past prices. That is why it clears the comparison the other claims fail."
   },
@@ -25,10 +25,10 @@
    "claim": "Nifty closes between the highest call OI strike and the highest put OI strike",
    "needs": "daily option chain with open interest per strike",
    "testable": true,
-   "result": "closed inside the walls on 43 of 53 expiries (81%)",
+   "result": "closed inside the walls on 44 of 54 expiries (81%)",
    "comparison": "a band of the same width, centred on spot, held 89%",
    "verdict": "no better than a wide band",
-   "detail": "The walls are a median 5.8% of spot wide while the median move is 1.03%. A band that wide contains almost anything, so the percentage measures the width, not the forecast."
+   "detail": "The walls are a median 5.8% of spot wide while the median move is 0.98%. A band that wide contains almost anything, so the percentage measures the width, not the forecast."
   },
   {
    "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
@@ -53,7 +53,7 @@
    "needs": "daily VIX and index closes",
    "testable": true,
    "result": "after implied sat well above realised, the next five sessions ran at 13.1% annualised; after it sat below, 17.6%",
-   "comparison": "a difference of -4.6 points, on 1,163 and 141 sessions",
+   "comparison": "a difference of -4.6 points, on 1,162 and 141 sessions",
    "verdict": "holds up",
    "detail": "This is the variance risk premium. If implied running high reliably preceded calmer weeks, selling volatility would carry a measurable edge before costs. The figures above are the whole test - the direction and the size of the gap."
   },
@@ -61,10 +61,10 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "77,569 nights, 61.4% gapped up, median +0.226%, mean +0.396%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.056% on the median",
+   "result": "76,674 nights, 61.4% gapped up, median +0.227%, mean +0.396%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.057% on the median",
    "verdict": "the costs take the edge",
-   "detail": "The mean is 1.75 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
+   "detail": "The mean is 1.74 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },
   {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",

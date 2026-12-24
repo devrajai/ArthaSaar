@@ -8,7 +8,7 @@
   },
   "universe.json": {
    "status": "ok",
-   "symbols": 2650
+   "symbols": 2646
   },
   "screener.json": {
    "status": "ok",
@@ -18,72 +18,66 @@
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
-   "compared": 2236,
-   "differing": 1773,
-   "share_pct": 79.3,
+   "compared": 2233,
+   "differing": 1199,
+   "share_pct": 53.7,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
-     "b": 287.0,
-     "pct": 6652.94
+     "b": 272.65,
+     "pct": 6315.29
+    },
+    {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 337.3,
+     "pct": 5065.39
+    },
+    {
+     "symbol": "SUPREMEENG",
+     "a": 1.05,
+     "b": 7.15,
+     "pct": 580.95
     },
     {
      "symbol": "STYLAMIND",
-     "a": 644.5,
-     "b": 3203.9,
-     "pct": 397.11
+     "a": 621.06,
+     "b": 3223.1,
+     "pct": 418.97
     },
     {
-     "symbol": "SBCL",
-     "a": 300.93,
-     "b": 1165.4,
-     "pct": 287.27
+     "symbol": "RAJRILTD",
+     "a": 4.25,
+     "b": 21.47,
+     "pct": 405.18
     },
     {
-     "symbol": "SANWARIA",
-     "a": 1.95,
-     "b": 0.18,
-     "pct": 90.77
+     "symbol": "VIJIFIN",
+     "a": 3.18,
+     "b": 11.17,
+     "pct": 251.26
     },
     {
-     "symbol": "SETUINFRA",
-     "a": 2.2,
-     "b": 0.31,
-     "pct": 85.91
+     "symbol": "QUINTEGRA",
+     "a": 1.94,
+     "b": 6.43,
+     "pct": 231.44
     },
     {
-     "symbol": "SIMBHALS",
-     "a": 34.97,
-     "b": 5.73,
-     "pct": 83.61
-    },
-    {
-     "symbol": "INTERARCH",
-     "a": 1489.3,
-     "b": 299.95,
-     "pct": 79.86
-    },
-    {
-     "symbol": "KMEW",
-     "a": 3149.7,
-     "b": 749.85,
-     "pct": 76.19
+     "symbol": "ROLLT",
+     "a": 2.1,
+     "b": 5.87,
+     "pct": 179.52
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
    "compared": 2232,
-   "differing": 2,
-   "share_pct": 0.1,
+   "differing": 1,
+   "share_pct": 0.0,
    "worst": [
-    {
-     "symbol": "DCMSIL",
-     "a": 51.68,
-     "b": 50.4,
-     "pct": 2.48
-    },
     {
      "symbol": "COUNT",
      "a": 2257.0,

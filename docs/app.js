@@ -16685,7 +16685,71 @@ async function renderRelStrength(main){
     'Click any column header to sort; type in the search box to filter.'));
 }
 
+
+/* =====================================================================================
+   PATTERNS PAGE PAR MEASURED BASE RATES.
+
+   Patterns page detections dikhata hai (kaun sa pattern, kis stock mein, aaj) - par "is
+   pattern ka record kya hai" kahin nahi tha. Wo study Learn ke field guide mein hai
+   (candle_study.json, 43 setups, 5-din forward return, baseline ke saath).
+
+   Ab wahi table Patterns page par bhi hai, kyunki jo pattern aaj detect hua wo dekhne wala
+   agla sawaal yahi poochhta hai: "isse pehle kya hua".
+   ===================================================================================== */
+async function patternBaseRatesCard(main){
+  let st = null;
+  try { st = await J('candle_study.json'); } catch (_) { st = null; }
+  if (!st || !(st.rows || []).length) return;
+
+  const rows = st.rows.filter(r => r.context !== 'downtrend');   // core setups
+  const minN = st.min_n || 30;
+  const tested = rows.filter(r => r.n >= minN);
+  const passed = tested.filter(r => r.verdict === 'passes in sample');
+  const noEdge = tested.filter(r => r.verdict === 'no edge vs baseline');
+
+  const hb = document.createElement('div');
+  hb.append(tiles([
+    ['Setups measured', String(tested.length), rows.length - tested.length + ' too few to test'],
+    ['Passed', String(passed.length), 'in sample, before cost'],
+    ['No edge', String(noEdge.length), 'same as the baseline'],
+    ['Horizon', (st.horizon_days || 5) + ' sessions', 'cost ' + (st.cost_pct || 0) + '% included'],
+  ]));
+  if (passed.length === 0){
+    hb.append(takeaway('No candlestick setup beat its baseline', 'down',
+      tested.length + ' tested over ' + (st.bars_scanned || 0).toLocaleString('en-IN') + ' bars'));
+  } else {
+    hb.append(takeaway(passed.length + ' of ' + tested.length + ' setups beat their baseline',
+      '', passed.slice(0, 3).map(r => r.pattern).join(', ')));
+  }
+
+  const wrap = document.createElement('div');
+  wrap.append(hb);
+  wrap.append(makeTable(rows.map(r => ({
+    pattern: r.pattern, ctx: r.context_label || r.context, n: r.n,
+    mean: r.mean_pct, base: r.baseline_pct, edge: r.edge_pts, net: r.net_pct,
+    win: r.win_pct, t: r.t, verdict: r.verdict,
+  })), [
+    {k:'pattern', label:'Pattern'},
+    {k:'ctx', label:'Context'},
+    {k:'n', label:'Times', r:1, html:v => v == null ? '\u2014' : num(v, 0)},
+    {k:'mean', label:'Avg 5d', r:1, html:v => v == null ? '\u2014' : pct(v)},
+    {k:'base', label:'Baseline', r:1, html:v => v == null ? '\u2014' : pct(v)},
+    {k:'edge', label:'Edge', r:1, html:v => v == null ? '\u2014' : (v > 0 ? '+' : '') + num(v, 2)},
+    {k:'net', label:'After cost', r:1, html:v => v == null ? '\u2014' : pct(v)},
+    {k:'win', label:'Up', r:1, html:v => v == null ? '\u2014' : num(v, 1) + '%'},
+    {k:'verdict', label:'Verdict'},
+  ], {limit:50, placeholder:'Search a pattern\u2026'}));
+
+  main.append(card('Measured base rates', tested.length + ' setups', wrap,
+    'Har pattern ka 5-session forward return, baseline ke saath - ' + (st.bars_scanned || 0).toLocaleString('en-IN')
+    + ' bars par. "No edge vs baseline" ka matlab hai pattern ka koi fayda nahi tha; "passes in sample" '
+    + 'matlab is sample mein baseline se behtar tha, par woh guarantee nahi. Cost ' + (st.cost_pct || 0)
+    + '% shamil hai. Yeh detections se alag cheez hai: upar wali list batati hai aaj kya bana, '
+    + 'yeh table batata hai ki banana kaam karta hai ya nahi.'));
+}
+
 async function renderPatternsPage(main){
+  await patternBaseRatesCard(main);
   let d; try { d = await J('patterns.json'); } catch (_) { d = null; }
   if (!d || !(d.rows || []).length) return renderGeneric(main, ['patterns.json'], null);
   const counts = d.counts || {};
@@ -16706,6 +16770,33 @@ async function renderPatternsPage(main){
       ? d.columns
       : ["Symbol", "Pattern", "Bias", "As of"]
     ).slice(0, 6).map((c, i) => ({k: String(i), label: String(c)}));
+
+  // VERDICT COLUMN - detection ke saath uska measured record.
+  // "bearish_engulfing" ko study ke naam "Bearish Engulfing" se jodte hain. Jo pattern study
+  // mein nahi hai uske liye khali - jhoothi verdict se behtar hai kuch na dikhana.
+  const vmap = {};
+  try {
+    const st = await J('candle_study.json');
+    (st && st.rows || []).forEach(r => {
+      const key = String(r.pattern || '').toLowerCase().replace(/\s+/g, '_');
+      if (!key) return;
+      // context 'any' wali row ko pehle rakho; warna pehli jo mile
+      if (!(key in vmap) || r.context === 'any') vmap[key] = r;
+    });
+  } catch (_) { /* study na ho to column khali rahega */ }
+  if (Object.keys(vmap).length){
+    cols.push({k: '1', label: 'Measured verdict', html: v => {
+      const r = vmap[String(v || '').toLowerCase().replace(/\s+/g, '_')];
+      if (!r || !r.verdict) return '\u2014';
+      const col = r.verdict === 'passes in sample' ? 'var(--up)'
+        : r.verdict === 'no edge vs baseline' || r.verdict === 'too few' ? 'var(--dim)' : '#f0a13c';
+      const tip = (r.n != null ? r.n + ' times' : '') +
+        (r.edge_pts != null ? ', edge ' + (r.edge_pts > 0 ? '+' : '') + r.edge_pts + ' pts' : '');
+      return '<span title="' + esc(tip) + '" style="color:' + col + ';white-space:nowrap">'
+        + esc(r.verdict) + '</span>';
+    }});
+  }
+
   main.append(card('Every detection', '', makeTable(d.rows, cols,
     {limit:120, placeholder:'Search symbol or pattern…'}), 'patterns.json'));
   // Gaps ek hi page par - dono price-behaviour checks hain

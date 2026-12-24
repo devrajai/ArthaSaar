@@ -44,6 +44,8 @@ FILES = [
     "movers.json",
     "opt_metrics.json",
     "crypto_etf.json",
+    "rolling_returns.json",
+    "card_meta.json",
 ]
 
 

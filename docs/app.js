@@ -48,7 +48,7 @@ async function fetchJson(p, url){
 const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily.json",
   "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json",
   "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
-  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json", "movers.json", "opt_metrics.json", "crypto_etf.json"]);
+  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json", "movers.json", "opt_metrics.json", "crypto_etf.json", "rolling_returns.json", "card_meta.json"]);
 
 async function fetchGz(path){
   try {
@@ -304,6 +304,17 @@ function ageBadge(src, expectedHours){
    is wrapped because a browser can refuse localStorage outright. */
 let LEVEL = 'beginner';
 try { LEVEL = localStorage.getItem('arthasaar.level') || 'beginner'; } catch (_) {}
+function _gotoCardFromUrl(){
+  try {
+    const slug = new URLSearchParams(location.search).get('card');
+    if (!slug) return;
+    const el = document.getElementById('c-' + slug);
+    if (!el) return;
+    el.scrollIntoView({block: 'start'});
+    el.classList.add('card-hit');
+    setTimeout(() => el.classList.remove('card-hit'), 2600);
+  } catch (_) {}
+}
 function applyLevel(){
   document.body.classList.toggle('hide-adv', LEVEL === 'beginner');
 }
@@ -362,12 +373,33 @@ function takeaway(text, tone, sub){
   return d;
 }
 
+function _cardSlug(t){
+  return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+}
 function card(title, tag, bodyNode, note, src, expectedHours, level){
   const c = document.createElement('section'); c.className = 'card';
   if (level === 'advanced') c.classList.add('adv');
+  // SHAREABLE. Har card ko ek id milti hai (title ka slug). Link ?card=<slug> ke saath
+  // current hash route ko jodta hai, isliye router nahi tootta. Page khulne par wahi card
+  // scroll par aata hai aur highlight hota hai.
+  const slug = _cardSlug(title);
+  if (slug && !document.getElementById('c-' + slug)) c.id = 'c-' + slug;
   const h = document.createElement('div'); h.className = 'ch';
   h.innerHTML = '<h2>' + esc(title) + '</h2>' +
-    (tag ? '<span class="tag">' + esc(tag) + '</span>' : '') + ageBadge(src, expectedHours);
+    (tag ? '<span class="tag">' + esc(tag) + '</span>' : '') + ageBadge(src, expectedHours) +
+    '<button type="button" class="clink" aria-label="Copy link to this card" title="Copy link">'
+    + '\u{1F517}</button>';
+  const lb = h.querySelector('.clink');
+  if (lb && slug){
+    lb.addEventListener('click', e => {
+      e.preventDefault();
+      const url = location.origin + location.pathname + '?card=' + slug + location.hash;
+      const done = () => { lb.classList.add('ok'); setTimeout(() => lb.classList.remove('ok'), 1200); };
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(done).catch(() => prompt('Copy this link:', url));
+      } else { prompt('Copy this link:', url); }
+    });
+  }
   c.append(h);
   if (bodyNode) c.append(bodyNode);
   const n = cleanNote(note);
@@ -4630,6 +4662,9 @@ async function renderDataHealth(main){
   try { dh = await J('data_health.json'); } catch (_) {}
   try { hf = await J('health.json'); } catch (_) {}
   try { claims = await J('astro_claims.json'); } catch (_) {}
+  let cm = null;
+  try { cm = await J('card_meta.json'); } catch (_) { cm = null; }
+  const cardsFor = f => (cm && cm.by_file && cm.by_file[f]) || [];
 
   // ONE PAGE, BOTH CHECKS. health.json walks every published file (size, row count, age, empty);
   // data_health.json checks the 127 files the app itself loads for presence and minimum age.
@@ -4658,12 +4693,15 @@ async function renderDataHealth(main){
       }));
       const nb = document.createElement('div');
       if (detail.length){
-        nb.append(makeTable(detail, [
+        // "IS FILE KA ASAR KIS CARD PAR" - card_meta.json se. Stale file ka number dekh kar
+        // yeh pata nahi chalta ki site par kya toota; ab woh bhi dikhta hai.
+        nb.append(makeTable(detail.map(r => ({...r,
+            cards: cardsFor(r.file).slice(0, 3).join(', ') + (cardsFor(r.file).length > 3 ? ' +' + (cardsFor(r.file).length - 3) : ''),
+          })), [
           {k:'file', label:'File'},
           {k:'state', label:'State'},
-          {k:'count', label:'Rows', r:1, html:v => v == null ? '\u2014' : String(v)},
-          {k:'kb', label:'Size (KB)', r:1, html:v => v == null ? '\u2014' : Number(v).toFixed(1)},
           {k:'age', label:'Age (days)', r:1, html:v => v == null ? '\u2014' : Number(v).toFixed(1)},
+          {k:'cards', label:'Cards affected', html:v => v ? esc(v) : '\u2014'},
           {k:'updated', label:'Updated', html:v => v ? dshort(String(v).slice(0, 10)) : '\u2014'},
         ], {limit:80, noSearch:true, csvName:'arthasaar-catalog-stale'}));
       } else {
@@ -13656,6 +13694,56 @@ async function fundamentalsHealthCard(){
     return box;
   }
 
+
+/* =====================================================================================
+   ROLLING RETURNS - "har 3-saal ke window mein Nifty se behtar raha?"
+
+   mf.json ka r3y ek hi window ka number hai. Window badalne par jawab badal jata hai.
+   Rolling returns wahi sawaal har window par poochhte hain - 4,590 schemes ke NAV history se,
+   3-saal ke rolling windows, har ~mahine ek.
+   ===================================================================================== */
+async function rollingReturnsCard(main){
+  let d = null;
+  try { d = await J('rolling_returns.json'); } catch (_) { d = null; }
+  if (!d || !(d.rows || []).length) return;
+  const rows = d.rows;
+  const all = rows.map(r => r.beat_pct).sort((a,b) => a-b);
+  const med = all.length ? all[Math.floor(all.length / 2)] : null;
+  const above = rows.filter(r => r.beat_pct >= 50).length;
+
+  const hb = document.createElement('div');
+  hb.append(tiles([
+    ['Schemes', String(rows.length), 'rolling windows measured'],
+    ['Beat Nifty', above + ' / ' + rows.length, 'in 50%+ of windows'],
+    ['Median beat', med == null ? '\u2014' : num(med, 0) + '%', 'of windows'],
+    ['Window', (d.window_years || 3) + ' saal', 'har ~mahine ek'],
+  ]));
+  if (med != null){
+    hb.append(takeaway(
+      'The typical fund beat Nifty in ' + num(med, 0) + '% of ' + (d.window_years || 3) + '-year windows',
+      med >= 50 ? '' : 'down',
+      'median across ' + rows.length + ' direct-growth schemes'));
+  }
+
+  const wrap = document.createElement('div');
+  wrap.append(hb);
+  wrap.append(makeTable(rows.map(r => ({name:r.name, w:r.windows, beat:r.beat_pct,
+      med:r.median_pct, worst:r.worst_pct, best:r.best_pct})), [
+    {k:'name', label:'Scheme'},
+    {k:'beat', label:'Beat Nifty', r:1, html:v => num(v, 0) + '%'},
+    {k:'w', label:'Windows', r:1, html:v => num(v, 0)},
+    {k:'med', label:'Median 3Y', r:1, html:v => pct(v)},
+    {k:'worst', label:'Worst', r:1, html:v => pct(v)},
+    {k:'best', label:'Best', r:1, html:v => pct(v)},
+  ], {limit:150, placeholder:'Search a scheme\u2026'}));
+
+  main.append(card('Rolling returns - consistency', rows.length + ' schemes', wrap,
+    'Har scheme ke ' + (d.window_years || 3) + '-saal ke rolling windows. "Beat Nifty 100%" ka '
+    + 'matlab hai ki har window mein woh Nifty se behtar raha. Yeh trailing return se alag sawaal '
+    + 'hai: 5-saal ka return ek hi window ka number hai, aur window badalne par jawab badal jata '
+    + 'hai. Past ke windows hain, guarantee nahi.'));
+}
+
 async function renderFunds(main, file, title, opts){
   opts = opts || {};
   const d = await J(file);
@@ -17520,6 +17608,7 @@ async function route(){
     else if (id === 'learn') await renderLearn(main);
     else if (id === 'ipo') await renderIpo(main);
     else if (id === 'mf') {
+      await rollingReturnsCard(main);
       const _lk = await mfLookupCard(); if (_lk) main.append(_lk);
       const _ld = await mfLeadersCard(); if (_ld) main.append(_ld);
       const _b = await mfBeatIndexCard(); if (_b) main.append(_b);
@@ -17599,6 +17688,8 @@ async function route(){
     if (fabEl) fabEl.style.display = (id === 'overview') ? 'flex' : 'none';
   } catch (_) {}
   window.scrollTo(0, 0);
+  // ?card=<slug> par us card tak scroll - render ke baad, isliye yahan
+  try { _gotoCardFromUrl(); } catch (_) {}
 }
 
 /* =====================================================================================

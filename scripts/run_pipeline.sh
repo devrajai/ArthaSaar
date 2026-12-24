@@ -162,6 +162,8 @@ run python scripts/build_movers.py || true
 run python scripts/collect_fo_snapshot.py || true
 run python scripts/build_opt_metrics.py || true
 run python scripts/build_crypto_etf.py || true
+run python scripts/build_rolling.py || true
+run python scripts/build_card_meta.py || true
 run python scripts/build_deals_followup.py || true
 run python scripts/build_attention.py || true
 run python scripts/build_correlation.py || true

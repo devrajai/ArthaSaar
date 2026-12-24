@@ -476,6 +476,7 @@ const SECTIONS = [
   ['F&O history', 'fohistory', 'Derivatives'],
   ['Options OI', 'optflow', 'Derivatives'],
   ['Delivery + OI', 'delivoi', 'Derivatives'],
+  ['OI quadrant', 'oiquad', 'Derivatives'],
 
   // WHERE MONEY COMES FROM AND GOES
   ['Economy', 'economy', 'Money flow'],
@@ -17585,6 +17586,32 @@ async function renderOptMaxPain(host){
     w.append(box);
   });
 
+  // THE STUDY BEHIND THE NUMBER. The live table above says where settlement is cheapest; this says
+  // whether price ever goes there, and the answer is no - it is worse than a random strike.
+  const st = await J('max_pain_expiry.json').catch(() => null);
+  if (st && st.pairs){
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
+      + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
+    box.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
+      + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">What the record says</div>'
+      + '<div style="font-size:12px;line-height:1.9">'
+      + '<b>Price does not drift to max pain.</b> Across ' + num(st.pairs, 0) + ' date-expiry pairs '
+      + '(' + num(st.expiries, 0) + ' expiries, up to ' + num(st.max_days_to_expiry, 0) + ' days out), '
+      + 'the gap to max pain closed <b>' + st.gap_closed_pct + '%</b> of the time. A strike picked at '
+      + 'random from the same chain closed <b>' + st.null_random_strike_pct + '%</b> of the time — '
+      + 'max pain beat that random strike in <b>' + st.beats_null_pct + '%</b> of ' + num(st.nulls, 0)
+      + ' draws.<br><br>'
+      + 'The gap does not shrink, it widens: median <b>' + st.gap_start_median_pct + '%</b> at the '
+      + 'start, <b>' + st.gap_end_median_pct + '%</b> at settlement.<br><br>'
+      + 'One caveat worth keeping. Max pain is computed from today\'s open interest, and that book '
+      + 'changes as expiry approaches — positions close and new strikes are written. A test that '
+      + 'compares settlement to a max pain computed days earlier is comparing it to a level that no '
+      + 'longer describes the book.'
+      + '</div>';
+    w.append(box);
+  }
+
   w.append(_smcNote('Nearest expiry only. Total OI is the open interest of that expiry across all '
     + 'strikes. A gap from spot is normal and grows the further the expiry is.'));
   host.append(w);
@@ -17679,6 +17706,26 @@ async function renderOptBan(host){
     w.append(t);
   }
 
+  // WHAT HAPPENED AFTER. The list above is today's; this is what followed the last 2,394 times.
+  const bs = await J('fo_ban_study.json').catch(() => null);
+  if (bs && bs.events){
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
+      + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
+    box.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
+      + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">What the record says</div>'
+      + '<div style="font-size:12px;line-height:1.9">'
+      + 'Across <b>' + num(bs.events, 0) + '</b> banned stock-days, the average move afterwards was '
+      + '<b>' + (bs.mean_f5_pct > 0 ? '+' : '') + bs.mean_f5_pct + '%</b> over 5 sessions and '
+      + '<b>' + (bs.mean_f20_pct > 0 ? '+' : '') + bs.mean_f20_pct + '%</b> over 20. '
+      + '<b>' + bs.up_f20_pct + '%</b> were higher after 20 sessions.'
+      + (bs.caveat ? '<br><br><span style="color:var(--dim)">' + esc(bs.caveat) + '</span>' : '')
+      + '<br><br><span style="color:var(--dim)">A ban is a position limit, not a judgement on the '
+      + 'company. This is the average of what happened, not a reason to expect it again.</span>'
+      + '</div>';
+    w.append(box);
+  }
+
   w.append(_smcNote('The ban list is a position limit, not a verdict on the stock. Being in it does '
     + 'not mean the stock is bad and leaving it does not mean it is good.'));
   host.append(w);
@@ -17690,6 +17737,88 @@ async function renderOptBan(host){
 // futures contracts are still open. Rising delivery says someone is taking the shares. Rising open
 // interest says someone is taking a position. Both at once is the question this page asks.
 // ---------------------------------------------------------------------------------------------------
+// ---------------------------------------------------------------------------------------------------
+// OI QUADRANT. Price and open interest, four combinations, and what followed each one.
+//
+// The story told about these quadrants is well known: price up with open interest up is strength,
+// price up with open interest falling is a short-covering rally that stalls. This page puts the four
+// states next to the base rate and lets the numbers say what they say - the quadrant called strength
+// underperformed, and the one nobody mentions did best.
+// ---------------------------------------------------------------------------------------------------
+async function renderOiQuadrant(host){
+  const d = await J('oi_quadrant.json').catch(() => null);
+  if (!d || !d.quadrants){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'The quadrant study is not available yet.'; host.append(p); return;
+  }
+  const w = document.createElement('div');
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:12px;line-height:1.9;margin-bottom:12px';
+  head.innerHTML = 'Price and futures open interest move together in four ways. Each day since the '
+    + 'data begins falls into one of them, and the next ' + num(d.forward_sessions || 5)
+    + ' sessions are measured. <b>' + num(d.quadrant_days || 0) + ' sessions classified.</b>';
+  w.append(head);
+
+  const NAMES = {
+    'long buildup': 'Long buildup — price up, OI up',
+    'short covering': 'Short covering — price up, OI down',
+    'short buildup': 'Short buildup — price down, OI up',
+    'long unwinding': 'Long unwinding — price down, OI down',
+  };
+
+  const rows = Object.keys(d.quadrants).map(k => {
+    const q = d.quadrants[k] || {};
+    return {
+      q: NAMES[k] || k,
+      n: q.n,
+      mean: (q.mean_fwd_pct > 0 ? '+' : '') + q.mean_fwd_pct + '%',
+      up: q.up_pct + '%',
+      vs: d.base && q.mean_fwd_pct != null
+        ? (q.mean_fwd_pct - d.base.mean_fwd_pct > 0 ? '+' : '')
+          + (q.mean_fwd_pct - d.base.mean_fwd_pct).toFixed(3) + ' pts'
+        : '—',
+    };
+  });
+  if (d.base){
+    rows.push({ q: 'All days (base rate)', n: d.base.n,
+      mean: (d.base.mean_fwd_pct > 0 ? '+' : '') + d.base.mean_fwd_pct + '%',
+      up: d.base.up_pct + '%', vs: '—' });
+  }
+
+  w.append(makeTable(rows, [
+    { k: 'q', label: 'State', cls: 'wrap' },
+    { k: 'n', label: 'Sessions' },
+    { k: 'mean', label: 'Next ' + (d.forward_sessions || 5) + ' sessions' },
+    { k: 'up', label: 'Higher' },
+    { k: 'vs', label: 'Against base' },
+  ], { noSearch: true }));
+
+  const box = document.createElement('div');
+  box.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
+    + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
+  box.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
+    + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">What the record says</div>'
+    + '<div style="font-size:12px;line-height:1.9">'
+    + '<b>The usual reading is inverted here.</b> The state called strength — long buildup — was '
+    + 'followed by less than the base rate, and the short-covering rally that is called a trap '
+    + 'outperformed it. <b>Long unwinding, the one nobody mentions, did best.</b>'
+    + '<br><br>'
+    + 'The counts are small: ' + Object.keys(d.quadrants).map(k => d.quadrants[k].n).join(', ')
+    + ' sessions across the four. A difference of this size on numbers this small is worth recording '
+    + 'and not worth acting on.'
+    + '</div>';
+  w.append(box);
+
+  const n = document.createElement('div');
+  n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:12px';
+  n.textContent = 'This describes what followed each state in the past. It is not a signal and it '
+    + 'does not say buy or sell.';
+  w.append(n);
+
+  host.append(w);
+}
+
 async function renderDeliveryOi(host){
   const [ds, oi] = await Promise.all([
     J('delivery_scan.json').catch(() => null),
@@ -17773,6 +17902,7 @@ async function renderSub(host, id){
     case 'optwalls': await call(renderOptWalls); break;
     case 'optban': await call(renderOptBan); break;
     case 'delivoi': await call(renderDeliveryOi); break;
+    case 'oiquad': await call(renderOiQuadrant); break;
     case 'smc': await call(renderSmc); break;
     case 'smcbacktest': await call(renderSmcBacktest); break;
     case 'backtest': await call(renderBacktest); break;
@@ -17860,6 +17990,7 @@ async function route(){
       [['PCR', 'optpcr'], ['Max pain', 'optmaxpain'], ['OI walls', 'optwalls'], ['F&O ban', 'optban']],
       'Put-call ratio, max pain, open-interest walls and the F&O ban list, built from eight years of option contracts.');
     else if (id === 'delivoi') await renderDeliveryOi(main);
+    else if (id === 'oiquad') await renderOiQuadrant(main);
     else if (id === 'smc') await tabbedSection(main,
       [['Shapes', 'smc'], ['Backtest', 'smcbacktest']],
       'Institutional market-structure patterns and their historical test record.');

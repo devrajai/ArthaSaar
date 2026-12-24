@@ -493,7 +493,6 @@ const SECTIONS = [
   // TOOLS - calculators and planners
   ['Portfolio', 'portfolio', 'Tools'],
   ['SIP planner', 'planner', 'Tools'],
-  ['Insurance planner', 'insurance', 'Tools'],
   ['Bond & G-Sec plan', 'bonds', 'Tools'],
   ['Trade journal', 'journal', 'Tools'],
   ['Salary plan', 'salary', 'Tools'],
@@ -517,6 +516,7 @@ const SECTIONS = [
 
   // HELP - how to read all of it, and who to tell when it is wrong. Kept below Research.
   ['Learn', 'learn', 'Help'],
+  ['Insurance', 'insurance', 'Help'],
   ['My First Trade', 'learnmft', 'Help'],
   ['Charges', 'charges', 'Help'],
   ['Corrections', 'corrections', 'Help'],
@@ -5840,6 +5840,70 @@ async function renderInsurance(main){
   main.append(wrap);
   form.addEventListener('input', build);
   build();
+
+  // ---- the rest of the insurance material: add-ons, exclusions, hidden terms ----
+  const extra = await J('insurance_extra.json').catch(() => null);
+  if (extra){
+    const ex = document.createElement('div');
+    ex.style.cssText = 'margin-top:20px';
+
+    const mkTable = (rows, cols, title, note) => {
+      const t = document.createElement('div');
+      t.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
+        + 'color:#38bdf8;margin:16px 0 6px';
+      t.textContent = title;
+      ex.append(t);
+      ex.append(makeTable(rows, cols, {noSearch:true}));
+      if (note){
+        const n = document.createElement('div');
+        n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:8px';
+        n.textContent = note;
+        ex.append(n);
+      }
+    };
+
+    mkTable(extra.health_addons || [], [
+      {k:'name', label:'Health add-on', cls:'wrap'},
+      {k:'what', label:'What it does', cls:'wrap'},
+      {k:'watch', label:'What to check', cls:'wrap'},
+    ], 'Health add-ons', extra.note);
+
+    mkTable(extra.motor_addons || [], [
+      {k:'name', label:'Motor add-on', cls:'wrap'},
+      {k:'what', label:'What it does', cls:'wrap'},
+      {k:'watch', label:'What to check', cls:'wrap'},
+    ], 'Car and bike add-ons', '');
+
+    mkTable((extra.health_exclusions || []).map(x => ({x})), [
+      {k:'x', label:'Commonly excluded', cls:'wrap'},
+    ], 'What is usually not covered', '');
+
+    mkTable((extra.hidden_terms || []).map(x => ({x})), [
+      {k:'x', label:'Read this line in the wording', cls:'wrap'},
+    ], 'Hidden terms — the small print', '');
+
+    if (extra.salary_question){
+      const sq = document.createElement('div');
+      sq.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
+        + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
+      sq.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
+        + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">A question people ask</div>'
+        + '<div style="font-size:12.5px;line-height:1.9"><b>' + esc(extra.salary_question.q) + '</b><br>'
+        + esc(extra.salary_question.a) + '</div>';
+      ex.append(sq);
+    }
+
+    if (extra.selector && extra.selector.steps){
+      const sel = document.createElement('div');
+      sel.style.cssText = 'margin-top:16px;font-size:12px;line-height:1.9;color:var(--dim)';
+      sel.innerHTML = '<b style="color:var(--ink)">How to pick a cover</b><ol style="margin:8px 0 0;'
+        + 'padding-left:20px">' + extra.selector.steps.map(x => '<li>' + esc(x) + '</li>').join('')
+        + '</ol>';
+      ex.append(sel);
+    }
+
+    main.append(ex);
+  }
 }
 
 /* =====================================================================================

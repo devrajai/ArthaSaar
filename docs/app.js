@@ -49,7 +49,8 @@ const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily
   "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json",
   "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
   "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json", "movers.json", "opt_metrics.json", "crypto_etf.json", "rolling_returns.json", "card_meta.json",
-  "pcr_history.json", "max_pain.json", "stock_oi.json", "delivery.json", "ban_list.json", "fo_membership.json", "oi_walls.json"]);
+  "pcr_history.json", "max_pain.json", "stock_oi.json", "delivery.json", "ban_list.json", "fo_membership.json", "oi_walls.json",
+  "sectors.json", "indices.json", "history.json", "vix.json"]);
 
 async function fetchGz(path){
   try {
@@ -1689,7 +1690,7 @@ async function renderLearn(main){
   // their verdicts; Progress is what this browser has read. Nothing was deleted - the same content,
   // behind a choice instead of in a queue.
   // ---------------------------------------------------------------------------------------------
-  const [l, mft, d100, pod, mt, wt, audit, pat, study] = await Promise.all([
+  const [l, mft, d100, pod, mt, wt, audit, pat, study, cless] = await Promise.all([
     J('learn.json').catch(() => ({})),
     J('learn_mft.json').catch(() => null),
     J('learn_100days.json').catch(() => null),
@@ -1699,6 +1700,7 @@ async function renderLearn(main){
     J('audit_ledger.json').catch(() => null),
     J('patterns_reference.json').catch(() => null),
     J('candle_study.json').catch(() => null),
+    J('candle_lessons.json').catch(() => null),
   ]);
 
   // ---- collect ----
@@ -1901,6 +1903,37 @@ async function renderLearn(main){
       pn.style.cssText = 'margin-top:12px';
       pn.textContent = pat.note;
       w.append(pn);
+    }
+
+    // ---- from the transcripts: what the candle masterclass teaches, in plain English ----
+    if (cless && cless.lessons && cless.lessons.length){
+      const hd = document.createElement('div');
+      hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+        + 'color:#38bdf8;margin:20px 0 8px';
+      hd.textContent = 'From the transcripts';
+      w.append(hd);
+      if (cless.source){
+        const src = document.createElement('div');
+        src.style.cssText = 'font-size:11px;color:var(--dim);margin-bottom:10px';
+        src.textContent = cless.source;
+        w.append(src);
+      }
+      cless.lessons.forEach(ls => {
+        const b = document.createElement('div');
+        b.style.cssText = 'padding:11px 13px;border-radius:12px;background:rgba(14,165,233,.04);'
+          + 'border:1px solid rgba(14,165,233,.16);margin-bottom:8px';
+        b.innerHTML = '<div style="font-size:12.5px;font-weight:700;margin-bottom:4px">'
+          + esc(ls.title) + '</div>'
+          + '<div style="font-size:12px;line-height:1.85;color:var(--dim)">' + esc(ls.body) + '</div>';
+        w.append(b);
+      });
+      if (cless.note){
+        const n = document.createElement('p');
+        n.className = 'sub';
+        n.style.cssText = 'margin-top:10px';
+        n.textContent = cless.note;
+        w.append(n);
+      }
     }
     return w;
   }
@@ -14374,7 +14407,12 @@ applyLevel();
     } catch (_) {}
     const part = hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning'
       : hour < 17 ? 'Good afternoon' : 'Good evening';
-    say(part + '. I am Dev — ArthaSaar’s research assistant.\n\nI answer in professional English using this platform’s verified datasets, citing the source file behind every figure. Ask to compare asset classes (e.g., Gold vs FD vs SIP vs Stocks), check current macro/market readings, run risk calculators, or explore what ArthaSaar provides.', 'a');
+    say(part + '. I am Dev — ArthaSaar\u2019s research assistant.\n\n'
+      + 'Ask me anything about the market, a stock, a fund, or the data behind this site. '
+      + 'I answer only from the files this platform publishes, and I name the file behind every number. '
+      + 'If I do not know, I will say so rather than guess.\n\n'
+      + 'Try: compare Gold vs FD vs SIP vs Stocks, the current repo rate, Nifty and VIX today, '
+      + 'or ask what data ArthaSaar provides.', 'a');
     if (!sh.querySelector('#askChips')){
       const chips = document.createElement('div');
       chips.id = 'askChips';
@@ -14569,6 +14607,28 @@ applyLevel();
     }
     if (!best || bestScore < 0.5) return null;
     return { question: best[0], section: best[1], score: bestScore };
+  };
+
+  // A LOOP FROM AN ANSWER TO THE NEXT QUESTION. The bank has 157,925 questions; after one is
+  // answered the reader has no idea what else is in there. These are other questions from the same
+  // shard that share words with the one just asked - clickable, so the conversation continues.
+  const relatedQs = (hit, n) => {
+    try {
+      const idx = QA_INDEX || [];
+      const sec = String(hit.section);
+      const base = qWords(hit.question);
+      const out = [];
+      for (let i = 0; i < idx.length && out.length < (n || 3); i++) {
+        const r = idx[i];
+        if (String(r[1]) !== sec || r[0] === hit.question) continue;
+        const ws = qWords(r[0]);
+        let shared = 0;
+        for (const w of base) if (ws.has(w)) shared++;
+        if (shared > 0) out.push({ q: r[0], shared });
+      }
+      out.sort((a, b) => b.shared - a.shared);
+      return out.slice(0, n || 3).map(x => x.q);
+    } catch (_) { return []; }
   };
 
   // Fetch one shard, find the answer by its question text, cache the shard.
@@ -15847,6 +15907,28 @@ applyLevel();
         }
         logAsk(q, 'bank:' + hit.section);
         w.append(reportLink(q, 'knowledge bank ' + hit.section, deep.text));
+        // the loop: what else can be asked from this shard
+        try {
+          const rel = relatedQs(hit, 3);
+          if (rel.length){
+            const box = document.createElement('div');
+            box.style.cssText = 'margin-top:12px;display:flex;flex-wrap:wrap;gap:6px';
+            const t = document.createElement('div');
+            t.style.cssText = 'font-size:11px;color:var(--dim);width:100%;margin-bottom:2px';
+            t.textContent = 'Ask next';
+            box.append(t);
+            rel.forEach(qq => {
+              const b = document.createElement('button');
+              b.type = 'button'; b.textContent = qq;
+              b.style.cssText = 'font:500 12px/1.2 var(--sans);padding:6px 10px;border-radius:999px;'
+                + 'border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;'
+                + 'text-align:left;max-width:100%';
+              b.addEventListener('click', () => { inp.value = qq; ask(); });
+              box.append(b);
+            });
+            w.append(box);
+          }
+        } catch (_) {}
         return;
       }
     } catch (_) {}

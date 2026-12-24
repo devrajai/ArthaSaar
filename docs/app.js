@@ -477,6 +477,8 @@ const SECTIONS = [
   ['Options OI', 'optflow', 'Derivatives'],
   ['Delivery + OI', 'delivoi', 'Derivatives'],
   ['OI quadrant', 'oiquad', 'Derivatives'],
+  ['Theta decay', 'theta', 'Derivatives'],
+  ['Gap study', 'gaptest', 'Derivatives'],
 
   // WHERE MONEY COMES FROM AND GOES
   ['Economy', 'economy', 'Money flow'],
@@ -17819,6 +17821,151 @@ async function renderOiQuadrant(host){
   host.append(w);
 }
 
+// ---------------------------------------------------------------------------------------------------
+// THETA DECAY. What an option premium actually does while the index does nothing, and what happens
+// on the days it moves. 141,817 contract-day pairs.
+//
+// The claim: the further from the money, the faster the premium melts, and an at-the-money call can
+// still fall on a day the index rises. Both are measured here. The second one is rare - about once
+// in thirty-two up days - and what is common is the slow bleed on flat days, which is theta.
+// ---------------------------------------------------------------------------------------------------
+async function renderTheta(host){
+  const d = await J('theta_decay.json').catch(() => null);
+  if (!d || !d.decay_on_flat_days){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'The theta study is not available yet.'; host.append(p); return;
+  }
+  const w = document.createElement('div');
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:12px;line-height:1.9;margin-bottom:12px';
+  head.innerHTML = 'What a call premium does while the index sits still. '
+    + '<b>' + num(d.contract_day_pairs, 0) + ' contract-day pairs</b> · '
+    + num(d.flat_days, 0) + ' days the index moved less than 0.15%.';
+  w.append(head);
+
+  const rows = Object.keys(d.decay_on_flat_days).map(k => {
+    const x = d.decay_on_flat_days[k] || {};
+    return { bucket: k, n: x.n, med: x.median_change_pct };
+  });
+
+  w.append(makeTable(rows, [
+    { k: 'bucket', label: 'How far from the money' },
+    { k: 'n', label: 'Days', html: v => num(v, 0) },
+    { k: 'med', label: 'Median change on a flat day', r: 1,
+      html: v => (v > 0 ? '+' : '') + v + '%' },
+  ], { noSearch: true }));
+
+  if (d.atm_calls_on_up_days){
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
+      + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
+    box.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
+      + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">On the days the index rose</div>'
+      + '<div style="font-size:12px;line-height:1.9">'
+      + 'On days the index rose more than 0.5%, an at-the-money call gained a median '
+      + '<b>+' + d.atm_calls_on_up_days.median_change_pct + '%</b> and only '
+      + '<b>' + d.atm_calls_on_up_days.fell_pct + '%</b> actually fell — '
+      + num(d.atm_calls_on_up_days.n, 0) + ' such calls.<br><br>'
+      + 'So the "call falls while the index rises" story is real but rare — roughly one in thirty-two '
+      + 'up days. What is common is the slow bleed on days the index does nothing, and that is theta.'
+      + '</div>';
+    w.append(box);
+  }
+
+  const n = document.createElement('div');
+  n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:12px';
+  n.innerHTML = 'These figures mix theta with any drift in implied volatility — no IV series is '
+    + 'stored, so the two cannot be separated here. Around results, where IV collapses, the decay is '
+    + 'described rather than measured.';
+  w.append(n);
+
+  host.append(w);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// GAP STUDY. A gap up, and does the price come back to fill it. 49,296 gap-up days across 80 symbols.
+//
+// The default is a fill: 75.8 per cent. But size and volume separate the two cases — a small gap on
+// light volume fills four times out of five, a large gap on heavy volume closes above the open half
+// the time.
+// ---------------------------------------------------------------------------------------------------
+async function renderGapTest(host){
+  const d = await J('gap_test.json').catch(() => null);
+  if (!d || !d.overall){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'The gap study is not available yet.'; host.append(p); return;
+  }
+  const w = document.createElement('div');
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:12px;line-height:1.9;margin-bottom:12px';
+  head.innerHTML = '<b>' + num(d.gap_days, 0) + ' gap-up days</b> of at least '
+    + d.min_gap_pct + '% across ' + num(d.symbols, 0) + ' symbols. '
+    + '<b>' + d.overall.filled_pct + '% traded back to the previous close</b> during the session; '
+    + d.overall.closed_up_pct + '% closed above the open.';
+  w.append(head);
+
+  const mk = (src, label) => {
+    const rows = Object.keys(src).map(k => ({
+      bucket: k, n: src[k].n,
+      filled: src[k].filled_pct, up: src[k].closed_up_pct,
+    }));
+    const t = document.createElement('div');
+    t.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
+      + 'color:#38bdf8;margin:16px 0 6px';
+    t.textContent = label;
+    w.append(t);
+    w.append(makeTable(rows, [
+      { k: 'bucket', label: 'Gap size' },
+      { k: 'n', label: 'Days', html: v => num(v, 0) },
+      { k: 'filled', label: 'Filled', r: 1, html: v => v + '%' },
+      { k: 'up', label: 'Closed above open', r: 1, html: v => v + '%' },
+    ], { noSearch: true }));
+  };
+
+  mk(d.by_size, 'By size of the gap');
+
+  if (d.by_volume){
+    const rows = Object.keys(d.by_volume).map(k => ({
+      bucket: k, n: d.by_volume[k].n,
+      filled: d.by_volume[k].filled_pct, up: d.by_volume[k].closed_up_pct,
+    }));
+    const t = document.createElement('div');
+    t.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
+      + 'color:#38bdf8;margin:18px 0 6px';
+    t.textContent = 'By volume against its 20-day average';
+    w.append(t);
+    w.append(makeTable(rows, [
+      { k: 'bucket', label: 'Volume' },
+      { k: 'n', label: 'Days', html: v => num(v, 0) },
+      { k: 'filled', label: 'Filled', r: 1, html: v => v + '%' },
+      { k: 'up', label: 'Closed above open', r: 1, html: v => v + '%' },
+    ], { noSearch: true }));
+  }
+
+  const box = document.createElement('div');
+  box.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
+    + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
+  box.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
+    + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">What separates the two</div>'
+    + '<div style="font-size:12px;line-height:1.9">'
+    + 'A gap on <b>light volume</b> filled 80.8% of the time and closed above the open 21.2% of the '
+    + 'time. The same gap on volume above 1.5 times its average filled 61.9% and closed above the '
+    + 'open 50.5% of the time.<br><br>'
+    + 'So the fill is the default, but it is the volume that decides whether the default holds.'
+    + '</div>';
+  w.append(box);
+
+  const n = document.createElement('div');
+  n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:12px';
+  n.textContent = 'This describes what happened after past gaps. It is not a signal and it does not '
+    + 'say buy or sell.';
+  w.append(n);
+
+  host.append(w);
+}
+
 async function renderDeliveryOi(host){
   const [ds, oi] = await Promise.all([
     J('delivery_scan.json').catch(() => null),
@@ -17903,6 +18050,8 @@ async function renderSub(host, id){
     case 'optban': await call(renderOptBan); break;
     case 'delivoi': await call(renderDeliveryOi); break;
     case 'oiquad': await call(renderOiQuadrant); break;
+    case 'theta': await call(renderTheta); break;
+    case 'gaptest': await call(renderGapTest); break;
     case 'smc': await call(renderSmc); break;
     case 'smcbacktest': await call(renderSmcBacktest); break;
     case 'backtest': await call(renderBacktest); break;
@@ -17991,6 +18140,8 @@ async function route(){
       'Put-call ratio, max pain, open-interest walls and the F&O ban list, built from eight years of option contracts.');
     else if (id === 'delivoi') await renderDeliveryOi(main);
     else if (id === 'oiquad') await renderOiQuadrant(main);
+    else if (id === 'theta') await renderTheta(main);
+    else if (id === 'gaptest') await renderGapTest(main);
     else if (id === 'smc') await tabbedSection(main,
       [['Shapes', 'smc'], ['Backtest', 'smcbacktest']],
       'Institutional market-structure patterns and their historical test record.');

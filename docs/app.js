@@ -1096,7 +1096,7 @@ async function moversCard(main){
    File 15 changes rakhti hai (index closes, breadth, PCR, VIX) aur site par iska koi card
    nahi tha. Yeh wahi cheez hai jo daily habit banati hai: "kal se kya badla".
    ===================================================================================== */
-async function whatChangedCard(main){
+async function snapshotDiffCard(main){
   let d = null;
   try { d = await J('snapshot.json'); } catch (_) { d = null; }
   if (!d || !(d.changes || []).length) return;
@@ -1132,7 +1132,7 @@ async function whatChangedCard(main){
 }
 
 async function renderMarket(main){
-  await whatChangedCard(main);
+  await snapshotDiffCard(main);
   const [ipCard, flCard] = await Promise.all([indexPeriodCard(), flowTableCard()]);
   if (ipCard) main.append(ipCard);
   if (flCard) main.append(flCard);

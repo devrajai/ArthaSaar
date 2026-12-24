@@ -7,56 +7,56 @@
    "plan": "+5 / -5",
    "target_pct": 5.0,
    "stop_pct": 5.0,
-   "target_pct_hit": 41.1,
-   "stop_pct_hit": 26.0,
-   "neither_pct": 32.9,
-   "target_ci_low": 40.1,
-   "target_ci_high": 42.2,
-   "replays": 8800
+   "target_pct_hit": 45.4,
+   "stop_pct_hit": 29.8,
+   "neither_pct": 24.8,
+   "target_ci_low": 44.3,
+   "target_ci_high": 46.5,
+   "replays": 8000
   },
   {
    "plan": "+5 / -10",
    "target_pct": 5.0,
    "stop_pct": 10.0,
-   "target_pct_hit": 53.2,
-   "stop_pct_hit": 4.1,
-   "neither_pct": 42.7,
-   "target_ci_low": 52.1,
-   "target_ci_high": 54.2,
-   "replays": 8800
+   "target_pct_hit": 60.6,
+   "stop_pct_hit": 4.3,
+   "neither_pct": 35.1,
+   "target_ci_low": 59.5,
+   "target_ci_high": 61.6,
+   "replays": 8000
   },
   {
    "plan": "+10 / -5",
    "target_pct": 10.0,
    "stop_pct": 5.0,
-   "target_pct_hit": 10.2,
-   "stop_pct_hit": 36.9,
-   "neither_pct": 52.9,
-   "target_ci_low": 9.6,
-   "target_ci_high": 10.9,
-   "replays": 8800
+   "target_pct_hit": 12.8,
+   "stop_pct_hit": 42.5,
+   "neither_pct": 44.7,
+   "target_ci_low": 12.1,
+   "target_ci_high": 13.5,
+   "replays": 8000
   },
   {
    "plan": "+10 / -10",
    "target_pct": 10.0,
    "stop_pct": 10.0,
-   "target_pct_hit": 14.2,
-   "stop_pct_hit": 6.6,
-   "neither_pct": 79.1,
-   "target_ci_low": 13.5,
-   "target_ci_high": 15.0,
-   "replays": 8800
+   "target_pct_hit": 18.1,
+   "stop_pct_hit": 7.3,
+   "neither_pct": 74.7,
+   "target_ci_low": 17.2,
+   "target_ci_high": 18.9,
+   "replays": 8000
   },
   {
    "plan": "+20 / -10",
    "target_pct": 20.0,
    "stop_pct": 10.0,
-   "target_pct_hit": 1.4,
-   "stop_pct_hit": 7.6,
-   "neither_pct": 91.1,
-   "target_ci_low": 1.1,
-   "target_ci_high": 1.6,
-   "replays": 8800
+   "target_pct_hit": 1.2,
+   "stop_pct_hit": 8.2,
+   "neither_pct": 90.7,
+   "target_ci_low": 0.9,
+   "target_ci_high": 1.4,
+   "replays": 8000
   }
  ],
  "note": "Each row replays the symbol's own daily history in blocks of 3 bars, so runs of good and bad days stay together. A bar touching both levels counts as the stop, because assuming the target is how a backtest lies. 'Neither' is the largest column for most plans, and that is the finding: inside ten sessions a plan usually does not resolve at all."

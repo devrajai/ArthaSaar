@@ -34,7 +34,7 @@
   {
    "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
    "verdict": "fails",
-   "measured": "Only 76 sessions of intraday bars are held and this run makes 34.5 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 76 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it.",
+   "measured": "Only 77 sessions of intraday bars are held and this run makes 35.6 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 77 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it.",
    "source": "strategy_lab.json"
   },
   {
@@ -52,7 +52,7 @@
   {
    "claim": "Buy at the close, sell at the next open",
    "verdict": "fails",
-   "measured": "The mean is 1.74 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge.",
+   "measured": "The mean is 1.73 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge.",
    "source": "strategy_lab.json"
   },
   {

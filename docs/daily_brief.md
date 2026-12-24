@@ -4,17 +4,17 @@ Data: 2026-12-24
 
 ## Market
 
-- **2,806** stocks scan hue
-- **1,137** 200-day average ke upar (40.5%)
-- **233** mein dono signals on
-- 20-day volatility ka average **62.2%**
+- **2,830** stocks scan hue
+- **1,155** 200-day average ke upar (40.8%)
+- **100** mein dono signals on
+- 20-day volatility ka average **50.2%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDSHRI | 1,137.54 | +0.9% | 100 | +2.8% | -0% |
-| LIQUIDBETF | 1,114.83 | +0.9% | 100 | +2.8% | -3% |
+| LIQUIDBETF | 1,114.83 | +0.1% | 100 | +2.1% | -3% |
+| LIQUIDSHRI | 1,137.54 | +0.1% | 100 | +2.0% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
 | GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Carlyle-backed Quest Global files for $1.2 billion IPO _(ET Markets)_
+- US stocks end higher on Christmas Eve on trade optimism, megacap gains _(ET Markets)_
 - Sebi proposes extending automated trading restrictions to all UPSI events _(ET Markets)_
-- US stocks rise on trade optimism, megacap gains ahead of Christmas _(ET Markets)_
 - GQG's Big India U-Turn: From Rs 37,000 Crore Bet to Heavy Selling _(ET Markets)_
 - Oil prices, corporate flows push rupee to sharpest weekly fall in sixteen _(ET Markets)_
 - India bonds post first weekly loss in three on oil spike _(ET Markets)_
 - India's sovereign green bond market tops $10 bln, steady 'greenium' underscores investor demand _(ET Markets)_
 - From Wall Street to India: How AI cyberattack fears sparked a rally in paper stocks _(ET Markets)_
-- IT Q3 preview: Where Motilal Oswal sees growth, margin pressure and value in tech stocks _(ET Markets)_
 
 ## Astrology ka record
 

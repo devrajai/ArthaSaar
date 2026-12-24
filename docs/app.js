@@ -1690,7 +1690,7 @@ async function renderLearn(main){
   // their verdicts; Progress is what this browser has read. Nothing was deleted - the same content,
   // behind a choice instead of in a queue.
   // ---------------------------------------------------------------------------------------------
-  const [l, mft, d100, pod, mt, wt, audit, pat, study, cless] = await Promise.all([
+  const [l, mft, d100, pod, mt, wt, audit, pat, study, cless, fless] = await Promise.all([
     J('learn.json').catch(() => ({})),
     J('learn_mft.json').catch(() => null),
     J('learn_100days.json').catch(() => null),
@@ -1701,6 +1701,7 @@ async function renderLearn(main){
     J('patterns_reference.json').catch(() => null),
     J('candle_study.json').catch(() => null),
     J('candle_lessons.json').catch(() => null),
+    J('fundamentals_lessons.json').catch(() => null),
   ]);
 
   // ---- collect ----
@@ -1747,6 +1748,7 @@ async function renderLearn(main){
   const TABS = [
     ['paths', 'Paths', lessons.length],
     ['field', 'Field guide', patternCount || null],
+    ['fund', 'Fundamentals', (fless?.lessons || []).length || null],
     ['glossary', 'Glossary', glossary.length],
     ['tested', 'Tested', (audit?.claims || []).length],
     ['progress', 'Progress', null],
@@ -1773,9 +1775,45 @@ async function renderLearn(main){
     panel.innerHTML = '';
     if (active === 'paths') panel.append(pathsView());
     else if (active === 'field') panel.append(fieldGuideView());
+    else if (active === 'fund') panel.append(fundamentalsView());
     else if (active === 'glossary') panel.append(glossaryView());
     else if (active === 'tested') panel.append(testedView());
     else panel.append(progressView());
+  }
+
+  // ---- fundamentals: how to read a company, one topic at a time ----
+  function fundamentalsView(){
+    const w = document.createElement('div');
+    if (!fless || !fless.lessons || !fless.lessons.length){
+      const p = document.createElement('p'); p.className = 'sub';
+      p.textContent = 'The fundamentals notes are not available yet.';
+      w.append(p); return w;
+    }
+    const intro = document.createElement('div');
+    intro.style.cssText = 'font-size:13px;line-height:1.85;color:var(--dim);margin-bottom:14px';
+    intro.innerHTML = '<b style="color:var(--ink)">' + esc(fless.title || 'Fundamentals') + '</b> — '
+      + 'the method, in plain English. Definitions and rules of thumb only. '
+      + 'Not a recommendation, and not a signal.';
+    w.append(intro);
+
+    fless.lessons.forEach((l, i) => {
+      const b = document.createElement('div');
+      b.style.cssText = 'padding:12px 14px;border-radius:12px;background:rgba(14,165,233,.04);'
+        + 'border:1px solid rgba(14,165,233,.16);margin-bottom:8px';
+      b.innerHTML = '<div style="font-size:12.5px;font-weight:700;margin-bottom:6px">'
+        + (i + 1) + '. ' + esc(l.topic) + '</div>'
+        + '<ul style="margin:0;padding-left:18px;font-size:12px;line-height:1.85;color:var(--dim)">'
+        + (l.points || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+      w.append(b);
+    });
+
+    if (fless.note){
+      const n = document.createElement('p');
+      n.className = 'sub'; n.style.cssText = 'margin-top:10px';
+      n.textContent = fless.note;
+      w.append(n);
+    }
+    return w;
   }
 
   // ---- field guide: candlestick anatomy, reversal & continuation cards, drawn as inline SVG ----
@@ -1912,12 +1950,6 @@ async function renderLearn(main){
         + 'color:#38bdf8;margin:20px 0 8px';
       hd.textContent = 'From the transcripts';
       w.append(hd);
-      if (cless.source){
-        const src = document.createElement('div');
-        src.style.cssText = 'font-size:11px;color:var(--dim);margin-bottom:10px';
-        src.textContent = cless.source;
-        w.append(src);
-      }
       cless.lessons.forEach(ls => {
         const b = document.createElement('div');
         b.style.cssText = 'padding:11px 13px;border-radius:12px;background:rgba(14,165,233,.04);'
@@ -5948,12 +5980,6 @@ async function renderInsurance(main){
       + 'color:#38bdf8;margin-bottom:6px';
     hd.textContent = 'From the transcripts';
     lw.append(hd);
-    if (les.sources){
-      const src = document.createElement('div');
-      src.style.cssText = 'font-size:11px;color:var(--dim);line-height:1.8;margin-bottom:10px';
-      src.textContent = les.sources.join(' · ');
-      lw.append(src);
-    }
     les.lessons.forEach(l => {
       const b = document.createElement('div');
       b.style.cssText = 'padding:12px 14px;border-radius:12px;background:rgba(14,165,233,.04);'

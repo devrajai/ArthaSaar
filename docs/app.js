@@ -1690,7 +1690,7 @@ async function renderLearn(main){
   // their verdicts; Progress is what this browser has read. Nothing was deleted - the same content,
   // behind a choice instead of in a queue.
   // ---------------------------------------------------------------------------------------------
-  const [l, mft, d100, pod, mt, wt, audit, pat, study, cless, fless] = await Promise.all([
+  const [l, mft, d100, pod, mt, wt, audit, pat, study, cless, fless, qk] = await Promise.all([
     J('learn.json').catch(() => ({})),
     J('learn_mft.json').catch(() => null),
     J('learn_100days.json').catch(() => null),
@@ -1702,6 +1702,7 @@ async function renderLearn(main){
     J('candle_study.json').catch(() => null),
     J('candle_lessons.json').catch(() => null),
     J('fundamentals_lessons.json').catch(() => null),
+    J('learn_quick.json').catch(() => null),
   ]);
 
   // ---- collect ----
@@ -1749,6 +1750,7 @@ async function renderLearn(main){
     ['paths', 'Paths', lessons.length],
     ['field', 'Field guide', patternCount || null],
     ['fund', 'Fundamentals', (fless?.lessons || []).length || null],
+    ['quick', 'Quick learn', (qk?.cards || []).length || null],
     ['glossary', 'Glossary', glossary.length],
     ['tested', 'Tested', (audit?.claims || []).length],
     ['progress', 'Progress', null],
@@ -1776,12 +1778,15 @@ async function renderLearn(main){
     if (active === 'paths') panel.append(pathsView());
     else if (active === 'field') panel.append(fieldGuideView());
     else if (active === 'fund') panel.append(fundamentalsView());
+    else if (active === 'quick') panel.append(quickLearnView());
     else if (active === 'glossary') panel.append(glossaryView());
     else if (active === 'tested') panel.append(testedView());
     else panel.append(progressView());
   }
 
   // ---- fundamentals: how to read a company, one topic at a time ----
+  // SHORT / DETAIL. The same topic has two readings: one line to remember, and the working behind
+  // it. A reader in a hurry gets the line; a reader who wants the why gets the points.
   function fundamentalsView(){
     const w = document.createElement('div');
     if (!fless || !fless.lessons || !fless.lessons.length){
@@ -1790,27 +1795,93 @@ async function renderLearn(main){
       w.append(p); return w;
     }
     const intro = document.createElement('div');
-    intro.style.cssText = 'font-size:13px;line-height:1.85;color:var(--dim);margin-bottom:14px';
+    intro.style.cssText = 'font-size:13px;line-height:1.85;color:var(--dim);margin-bottom:10px';
     intro.innerHTML = '<b style="color:var(--ink)">' + esc(fless.title || 'Fundamentals') + '</b> — '
       + 'the method, in plain English. Definitions and rules of thumb only. '
       + 'Not a recommendation, and not a signal.';
     w.append(intro);
 
-    fless.lessons.forEach((l, i) => {
-      const b = document.createElement('div');
-      b.style.cssText = 'padding:12px 14px;border-radius:12px;background:rgba(14,165,233,.04);'
-        + 'border:1px solid rgba(14,165,233,.16);margin-bottom:8px';
-      b.innerHTML = '<div style="font-size:12.5px;font-weight:700;margin-bottom:6px">'
-        + (i + 1) + '. ' + esc(l.topic) + '</div>'
-        + '<ul style="margin:0;padding-left:18px;font-size:12px;line-height:1.85;color:var(--dim)">'
-        + (l.points || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
-      w.append(b);
-    });
+    let mode = 'short';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;gap:6px;margin-bottom:12px';
+    const body = document.createElement('div');
+    const paint = () => {
+      bar.innerHTML = '';
+      [['short', 'Short'], ['detail', 'Detail']].forEach(([id, lbl]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = lbl;
+        const on = id === mode;
+        b.style.cssText = 'font:600 12px/1.2 var(--sans);padding:6px 14px;border-radius:999px;'
+          + 'cursor:pointer;border:1px solid ' + (on ? 'rgba(56,189,248,.45)' : 'var(--line)') + ';'
+          + 'background:' + (on ? 'rgba(56,189,248,.14)' : 'transparent') + ';'
+          + 'color:' + (on ? '#38bdf8' : 'var(--dim)');
+        b.onclick = () => { mode = id; paint(); };
+        bar.append(b);
+      });
+      body.innerHTML = '';
+      fless.lessons.forEach((l, i) => {
+        const b = document.createElement('div');
+        b.style.cssText = 'padding:12px 14px;border-radius:12px;background:rgba(14,165,233,.04);'
+          + 'border:1px solid rgba(14,165,233,.16);margin-bottom:8px';
+        let inner = '<div style="font-size:12.5px;font-weight:700;margin-bottom:6px">'
+          + (i + 1) + '. ' + esc(l.topic) + '</div>';
+        if (mode === 'short'){
+          inner += '<div style="font-size:12.5px;line-height:1.8">' + esc(l.short || (l.points || [])[0] || '') + '</div>';
+        } else {
+          inner += '<ul style="margin:0;padding-left:18px;font-size:12px;line-height:1.85;color:var(--dim)">'
+            + (l.points || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+        }
+        b.innerHTML = inner;
+        body.append(b);
+      });
+    };
+    paint();
+    w.append(bar, body);
 
     if (fless.note){
       const n = document.createElement('p');
       n.className = 'sub'; n.style.cssText = 'margin-top:10px';
       n.textContent = fless.note;
+      w.append(n);
+    }
+    return w;
+  }
+
+  // ---- quick learn: one line, then the detail, as a list of questions ----
+  function quickLearnView(){
+    const w = document.createElement('div');
+    if (!qk || !qk.cards || !qk.cards.length){
+      const p = document.createElement('p'); p.className = 'sub';
+      p.textContent = 'The quick learn cards are not available yet.';
+      w.append(p); return w;
+    }
+    const intro = document.createElement('div');
+    intro.style.cssText = 'font-size:13px;line-height:1.85;color:var(--dim);margin-bottom:12px';
+    intro.innerHTML = '<b style="color:var(--ink)">' + esc(qk.title || 'Quick learn') + '</b> — '
+      + 'one line to remember, then the detail if you want it. Tap a card to open.';
+    w.append(intro);
+
+    qk.cards.forEach(c => {
+      const d = document.createElement('details');
+      d.style.cssText = 'padding:10px 14px;border-radius:12px;background:rgba(14,165,233,.04);'
+        + 'border:1px solid rgba(14,165,233,.16);margin-bottom:8px';
+      const sm = document.createElement('summary');
+      sm.style.cssText = 'cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.6';
+      sm.textContent = c.q;
+      const line = document.createElement('div');
+      line.style.cssText = 'font-size:12.5px;line-height:1.8;margin-top:8px';
+      line.textContent = c.short || '';
+      const det = document.createElement('div');
+      det.style.cssText = 'font-size:12px;line-height:1.85;color:var(--dim);margin-top:8px';
+      det.textContent = c.detail || '';
+      d.append(sm, line, det);
+      w.append(d);
+    });
+
+    if (qk.note){
+      const n = document.createElement('p');
+      n.className = 'sub'; n.style.cssText = 'margin-top:10px';
+      n.textContent = qk.note;
       w.append(n);
     }
     return w;

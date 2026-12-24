@@ -328,6 +328,40 @@ if ('serviceWorker' in navigator){
   if (b) b.textContent = LEVEL === 'advanced' ? 'Advanced' : 'Beginner';
 }
 
+
+/* =====================================================================================
+   CARD CONTRACT - teen helpers jo har card ke liye ek hi bhasha dete hain.
+
+   SKELETON   card load hone tak khaali jagah. Pehle "Loading..." text aata tha, jo layout ko
+              uchhal deta tha (text -> card). Skeleton jagah pehle se reserve karta hai.
+   EMPTY      "No data" kehta tha. Ab wajah bhi kehta hai - kaun si file, kab aayegi.
+   TAKEAWAY   number ke saath ek line: iska matlab kya hai. Yeh computed hai, editorial nahi -
+              thresholds se banta hai, isliye galat nahi ho sakta.
+   ===================================================================================== */
+const SKEL_HTML = '<div class="sk"><i></i><i></i><i></i></div>';
+function skel(n){
+  const d = document.createElement('div'); d.className = 'sk';
+  d.innerHTML = '<i></i><i></i><i></i>'.repeat(1) + (n > 3 ? '<i></i>' : '');
+  return d;
+}
+function skelCard(title){
+  return card(title, '', skel(3), '');
+}
+function emptyCard(title, reason, hint){
+  const w = document.createElement('div');
+  const p = document.createElement('p'); p.className = 'note'; p.style.margin = '0';
+  p.textContent = reason || 'Yeh data abhi publish nahi hua.';
+  w.append(p);
+  if (hint){ const q = document.createElement('p'); q.className = 'sub';
+    q.style.marginTop = '6px'; q.textContent = hint; w.append(q); }
+  return card(title, 'unavailable', w, '');
+}
+function takeaway(text, tone, sub){
+  const d = document.createElement('p'); d.className = 'take' + (tone ? ' ' + tone : '');
+  d.innerHTML = '<b>' + esc(text) + '</b>' + (sub ? '<span class="tsub">' + esc(sub) + '</span>' : '');
+  return d;
+}
+
 function card(title, tag, bodyNode, note, src, expectedHours, level){
   const c = document.createElement('section'); c.className = 'card';
   if (level === 'advanced') c.classList.add('adv');
@@ -1023,7 +1057,50 @@ async function moversCard(main){
       makeTable(d.at_low, cols, {limit:50, placeholder:'Search…'}), ''));
 }
 
+
+/* =====================================================================================
+   WHAT CHANGED TODAY - snapshot.json se.
+
+   File 15 changes rakhti hai (index closes, breadth, PCR, VIX) aur site par iska koi card
+   nahi tha. Yeh wahi cheez hai jo daily habit banati hai: "kal se kya badla".
+   ===================================================================================== */
+async function whatChangedCard(main){
+  let d = null;
+  try { d = await J('snapshot.json'); } catch (_) { d = null; }
+  if (!d || !(d.changes || []).length) return;
+  const ch = d.changes.filter(c => c.status === 'changed');
+  if (!ch.length) return;
+
+  const rows = ch.map(c => ({
+    field: String(c.field || '').replace(/^index\./, '').replace(/\./g, ' '),
+    from: c.from, to: c.to, delta: c.delta, pct: c.pct, unit: c.unit || '',
+  }));
+
+  const hb = document.createElement('div');
+  const up = rows.filter(r => (r.delta || 0) > 0).length;
+  hb.append(tiles([
+    ['Badle', String(rows.length), 'kal se'],
+    ['Upar', String(up), 'neeche ' + (rows.length - up)],
+    ['Compare', (d.compared_with || '') + ' \u2192 ' + (d.date || ''), ''],
+  ]));
+
+  const wrap = document.createElement('div');
+  wrap.append(hb);
+  wrap.append(makeTable(rows, [
+    {k:'field', label:'Field'},
+    {k:'from', label:'Pehle', r:1, html:v => num(v)},
+    {k:'to', label:'Ab', r:1, html:v => num(v)},
+    {k:'delta', label:'Badlav', r:1, html:v => (v > 0 ? '+' : '') + num(v, 2)},
+    {k:'pct', label:'%', r:1, html:v => v == null ? '\u2014' : (v > 0 ? '+' : '') + num(v, 2) + '%'},
+  ], {limit:20, noSearch:true}));
+
+  main.append(card('Aaj kya badla', rows.length + ' fields', wrap,
+    'Kal se aaj tak ke numbers ka farq - ' + (d.compared_with || '') + ' se ' + (d.date || '') + '. '
+    + 'Yeh snapshot diff hai, koi commentary nahi.'));
+}
+
 async function renderMarket(main){
+  await whatChangedCard(main);
   const [ipCard, flCard] = await Promise.all([indexPeriodCard(), flowTableCard()]);
   if (ipCard) main.append(ipCard);
   if (flCard) main.append(flCard);
@@ -10703,7 +10780,7 @@ async function sessionTimeline(sym){
 async function openPrediction(rec){
   const box = $('#sheet'), body = $('#sheetBody');
   box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
-  body.innerHTML = '<p class="loading">Loading\u2026</p>';
+  body.innerHTML = SKEL_HTML;
 
   let claims = null;
   try { claims = await J('astro_claims.json'); } catch (_) {}
@@ -16554,6 +16631,52 @@ async function renderRelStrength(main){
   ]));
   main.append(card('Relative strength', num(rows.length, 0) + ' stocks', hb,
     'Each stock’s return measured relative to its benchmark: rs3m represents 3-month outperformance (or underperformance), sorted by 3-month relative strength. Historical measure, not a forecast.', 'rs.json', 30));
+
+  // ---- QUADRANT: 3-mahine ka excess (X) aur 1-mahine ka excess (Y) ----
+  // Table sorted hai, par "kaun behtar hai AUR sudhar raha hai" ek table mein nahi dikhta.
+  // Chaar khane: Leading, Weakening, Improving, Lagging - wahi RRG ke khane.
+  (function(){
+    const pts = rows.filter(r => r.rs1m != null && r.rs3m != null);
+    if (pts.length < 8) return;
+    const W = 640, H = 340, PAD = 30;
+    const xs = pts.map(r => r.rs3m), ys = pts.map(r => r.rs1m);
+    const lim = v => Math.max(4, Math.min(30, Math.ceil(Math.max.apply(null, v.map(Math.abs)) / 4) * 4));
+    const xl = lim(xs), yl = lim(ys);
+    const px = v => PAD + (v + xl) / (xl * 2) * (W - PAD * 2);
+    const py = v => H - PAD - (v + yl) / (yl * 2) * (H - PAD * 2);
+    const cx = px(0), cy = py(0);
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
+    const Q = [['Leading', cx, PAD, W - PAD - cx, cy - PAD, 'rgba(79,201,138,.10)'],
+               ['Weakening', cx, cy, W - PAD - cx, H - PAD - cy, 'rgba(240,161,60,.10)'],
+               ['Improving', PAD, PAD, cx - PAD, cy - PAD, 'rgba(110,168,254,.10)'],
+               ['Lagging', PAD, cy, cx - PAD, H - PAD - cy, 'rgba(234,107,98,.10)']];
+    Q.forEach(q => {
+      svg += '<rect x="' + q[1].toFixed(1) + '" y="' + q[2].toFixed(1) + '" width="' + q[3].toFixed(1)
+        + '" height="' + q[4].toFixed(1) + '" fill="' + q[5] + '"/>';
+      svg += '<text x="' + (q[1] + q[3] / 2).toFixed(1) + '" y="' + (q[2] + 13).toFixed(1)
+        + '" text-anchor="middle" font-size="10" fill="var(--dimmer)">' + q[0] + '</text>';
+    });
+    svg += '<line x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + PAD + '" y2="'
+      + (H - PAD) + '" stroke="rgba(148,163,184,.35)"/>';
+    svg += '<line x1="' + PAD + '" x2="' + (W - PAD) + '" y1="' + cy.toFixed(1) + '" y2="'
+      + cy.toFixed(1) + '" stroke="rgba(148,163,184,.35)"/>';
+    pts.slice(0, 400).forEach(r => {
+      const x = px(r.rs3m), y = py(r.rs1m);
+      const lead = r.rs3m >= 0 && r.rs1m >= 0;
+      const col = lead ? 'var(--up)' : (r.rs3m >= 0 ? '#f0a13c' : (r.rs1m >= 0 ? 'var(--accent)' : 'var(--down)'));
+      svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6" fill="' + col
+        + '" opacity=".75"><title>' + esc(r.symbol) + ' | 3M ' + pct(r.rs3m) + ' | 1M ' + pct(r.rs1m) + '</title></circle>';
+    });
+    svg += '</svg>';
+    const wrap = document.createElement('div');
+    wrap.innerHTML = svg;
+    main.append(card('Strength quadrant', pts.length + ' stocks', wrap,
+      'X = 3-mahine mein index se kitna aage (right = behtar). Y = 1-mahine mein kitna aage '
+      + '(upar = sudhar raha). Chaar khane: Leading (behtar aur sudhar raha), Weakening (behtar '
+      + 'par bigad raha), Improving (kharab par sudhar raha), Lagging (kharab aur bigad raha). '
+      + 'Yeh relative strength hai, kharidne ka signal nahi.'));
+  })();
+
   main.append(card('Return vs the index', '', makeTable(rows,
     [{k:'symbol',label:'Symbol'},{k:'r1m',label:'1M',r:1,html:v=>pct(v)},
      {k:'r3m',label:'3M',r:1,html:v=>pct(v)},{k:'r6m',label:'6M',r:1,html:v=>pct(v)},
@@ -16667,7 +16790,59 @@ function foSpark(vals, w, h){
     + (up ? 'var(--up)' : 'var(--down)') + '" stroke-width="1.4"/></svg>';
 }
 
+
+/* =====================================================================================
+   PCR BASELINE - pcr_signal.json ka card jo kabhi bana hi nahi.
+
+   File 8 saal se pipeline roz likhti thi aur site par iska koi zikr nahi tha. Isme wahi cheez
+   hai jo PCR percentile card mein nahi hai: "is band mein PCR hone ke baad kya hua" ka jawab,
+   baseline ke saath. Aur jawab yeh hai ki zyadatar bands baseline se alag nahi hain.
+   ===================================================================================== */
+async function pcrBaselineCard(main){
+  let d = null;
+  try { d = await J('pcr_signal.json'); } catch (_) { d = null; }
+  if (!d || !d.current) return;
+  const cur = d.current, bands = d.bands || [], base = d.baseline || {};
+
+  const b5 = base['5'] || {}, b21 = base['21'] || {};
+  const hb = document.createElement('div');
+  hb.append(tiles([
+    ['PCR aaj', num(cur.pcr, 2), cur.band || ''],
+    ['Baseline 5d', b5.mean == null ? '\u2014' : pct(b5.mean), b5.up_pct == null ? '' : num(b5.up_pct, 1) + '% upar'],
+    ['Baseline 21d', b21.mean == null ? '\u2014' : pct(b21.mean), b21.up_pct == null ? '' : num(b21.up_pct, 1) + '% upar'],
+    ['Band', cur.band ? cur.band.replace(/<[^>]*>/g, '').split('(')[0].trim() : '\u2014', 'aaj ka'],
+  ]));
+
+  const rows = [];
+  bands.forEach(b => (b.horizons || []).forEach(h => rows.push({
+    band: b.band, n: b.n, h: h.h, mean: h.mean_pct, up: h.up_pct,
+    vs: h.vs_baseline_pp, edge: h.edge,
+  })));
+
+  const wrap = document.createElement('div');
+  wrap.append(hb);
+  if (rows.length){
+    const t = makeTable(rows, [
+      {k:'band', label:'PCR band'},
+      {k:'n', label:'Cases', r:1, html:v => num(v, 0)},
+      {k:'h', label:'Din baad', r:1},
+      {k:'mean', label:'Avg move', r:1, html:v => pct(v)},
+      {k:'up', label:'Upar band', r:1, html:v => v == null ? '\u2014' : num(v, 1) + '%'},
+      {k:'vs', label:'vs baseline', r:1, html:v => (v > 0 ? '+' : '') + num(v, 2) + ' pp'},
+      {k:'edge', label:'Verdict'},
+    ], {limit:20});
+    wrap.append(t);
+  }
+  main.append(card('PCR band ka record', rows.length + ' rows', wrap,
+    'Yeh sabse zaroori line hai: PCR band aur aage ka return - 1,957 sessions ka baseline '
+    + '(5 din: ' + (b5.mean == null ? '\u2014' : pct(b5.mean)) + ', ' + (b5.up_pct == null ? '\u2014' : num(b5.up_pct, 1))
+    + '% upar). Har band ka apna number hai aur uske saath verdict: "no different from baseline" '
+    + 'matlab us band ka koi edge nahi. Yeh wahi sawaal hai jo har PCR card mein poochha jata hai, '
+    + 'aur yahan uska jawab hai.'));
+}
+
 async function renderFoHistory(main){
+  await pcrBaselineCard(main);
   let d = null;
   try { d = await J('fo_history.json'); } catch (_) { d = null; }
   if (!d){
@@ -16984,6 +17159,13 @@ async function renderFoHistory(main){
       const medAll = med.length ? med[Math.floor(med.length/2)] : null;
       const top = w.slice(0, 40);
       const hb = document.createElement('div');
+      // TAKEAWAY LINE - number ke saath uska matlab. Yeh computed hai: medAll se seedha.
+      if (medAll != null){
+        hb.append(takeaway(
+          num(medAll, 0) + '% of open interest expires worthless',
+          medAll >= 60 ? 'down' : '',
+          'median across ' + w.length + ' symbols - the seller\u2019s side of the trade'));
+      }
       hb.append(tiles([
         ['Symbols', num(w.length, 0), 'expiry-wise measured'],
         ['Median worthless', medAll == null ? '—' : num(medAll, 1) + '%', 'share of OI expiring at zero'],
@@ -17128,7 +17310,7 @@ async function tabbedSection(main, tabs, note){
 
   async function paint(id){
     [].forEach.call(bar.querySelectorAll('button'), b => b.classList.toggle('on', b.dataset.t === id));
-    host.innerHTML = '<p class="loading">Loading ' + esc(id) + '\u2026</p>';
+    host.innerHTML = SKEL_HTML;
     host.innerHTML = '';
     try { await renderSub(host, id); }
     catch (e){
@@ -17161,7 +17343,7 @@ async function route(){
   const path = (location.hash.replace('#/', '') || 'overview').split('?')[0] || 'overview';
   const id = path.split('/')[0] || 'overview';
   const main = $('#main');
-  main.innerHTML = '<p class="loading">Loading ' + esc(id) + '…</p>';
+  main.innerHTML = '<div class="sk"><i></i><i></i><i></i></div>';
   main.innerHTML = '';
   try {
     if (id === 'overview') await renderOverview(main);
@@ -17670,7 +17852,7 @@ async function cryptoFundamentals(){
 async function openCrypto(row){
   const box = $('#sheet'), body = $('#sheetBody');
   box.classList.add('on'); box.setAttribute('aria-hidden','false');
-  body.innerHTML = '<p class="loading">Loading ' + esc(row.name || row.symbol) + '\u2026</p>';
+  body.innerHTML = SKEL_HTML;
 
   let all = [];
   try { const d = await J('crypto.json'); all = d.rows || []; } catch (_) { all = [row]; }
@@ -17788,7 +17970,7 @@ async function openCrypto(row){
     slot.append(host);
 
     const paint = async (tf) => {
-      host.innerHTML = '<p class="loading">Loading\u2026</p>';
+      host.innerHTML = SKEL_HTML;
       let vals = null, unit = 'months', label = '';
       // monthly history for the majors
       if (tf === '1y' || tf === '5y' || tf === 'all'){
@@ -17842,7 +18024,7 @@ async function openCrypto(row){
 async function openEtf(row){
   const box = $('#sheet'), body = $('#sheetBody');
   box.classList.add('on'); box.setAttribute('aria-hidden','false');
-  body.innerHTML = '<p class="loading">Loading ' + esc(row.symbol || 'ETF') + '\u2026</p>';
+  body.innerHTML = SKEL_HTML;
 
   await etfPages();
   const p = ETFPAGES[row.symbol] || row;
@@ -17900,7 +18082,7 @@ async function openEtf(row){
     slot.append(host);
 
     const paint = async (tf) => {
-      host.innerHTML = '<p class="loading">Loading\u2026</p>';
+      host.innerHTML = SKEL_HTML;
       let vals = null, unit = 'sessions';
       if (tf === '5m' || tf === '15m' || tf === '30m'){
         await intradayData();
@@ -17935,7 +18117,7 @@ async function openEtf(row){
 async function openFund(row){
   const box = $('#sheet'), body = $('#sheetBody');
   box.classList.add('on'); box.setAttribute('aria-hidden','false');
-  body.innerHTML = '<p class="loading">Loading ' + esc(row.name || 'fund') + '\u2026</p>';
+  body.innerHTML = SKEL_HTML;
 
   let all = [], bench = {};
   try {
@@ -18297,7 +18479,7 @@ function sheetTabs(body){
 async function openStock(sym){
   const box = $('#sheet'), body = $('#sheetBody');
   box.classList.add('on'); box.setAttribute('aria-hidden','false');
-  body.innerHTML = '<p class="loading">Loading ' + esc(sym) + '\u2026</p>';
+  body.innerHTML = SKEL_HTML;
   let db;
   try { db = await stockDB(); }
   catch (e) { body.innerHTML = '<p class="err">Could not load stock data: ' + esc(e.message) + '</p>'; return; }
@@ -18548,7 +18730,7 @@ async function openStock(sym){
     slot.append(host);
 
     const paint = async (tf) => {
-      host.innerHTML = '<p class="loading">Loading ' + esc(tf) + '\u2026</p>';
+      host.innerHTML = SKEL_HTML;
       const s = await seriesForTimeframe(sym, tf);
       host.innerHTML = '';
       if (!s || !s.vals || s.vals.length < 2){

@@ -489,6 +489,20 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
   border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--dim);
   font:inherit;font-size:12.5px;cursor:pointer}
 .sec-back:hover{color:var(--fg);border-color:var(--dim)}
+/* ---- skeleton loader: card load hone tak khaali ki jagah ---- */
+.sk{display:flex;flex-direction:column;gap:calc(9 * var(--u));padding:calc(6 * var(--u)) 0}
+.sk i{display:block;height:calc(13 * var(--u));border-radius:calc(6 * var(--u));
+  background:linear-gradient(90deg,var(--line) 25%,rgba(148,163,184,.22) 37%,var(--line) 63%);
+  background-size:400% 100%;animation:sk 1.3s ease infinite}
+.sk i:nth-child(1){width:42%}.sk i:nth-child(2){width:78%}.sk i:nth-child(3){width:62%}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.sk i{animation:none}}
+/* ---- takeaway line: card ke andar ek line ka verdict ---- */
+.take{display:flex;align-items:baseline;gap:calc(7 * var(--u));margin:0 0 calc(10 * var(--u));
+  font:600 calc(13.5 * var(--u))/1.45 var(--ui);color:var(--fg)}
+.take b{font-weight:700}
+.take.up b{color:var(--up)}.take.down b{color:var(--down)}.take.warn b{color:#f0a13c}
+.take .tsub{font-weight:400;font-size:calc(11.5 * var(--u));color:var(--dim)}
 </style>
 </head>
 <body>
@@ -519,7 +533,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.min.js?v=20261223m" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261223m"></script>
+<script src="app.min.js?v=20261224b" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261224b"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

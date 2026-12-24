@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-24T00:28:42Z",
+  "generated_utc": "2026-12-24T00:53:39Z",
   "fno": {
     "date": "2026-12-23",
     "pcr": {
@@ -624,548 +624,6 @@
       "total": 2
     }
   },
-  "markets": {
-    "columns": [
-      "symbol",
-      "close",
-      "chg_pct",
-      "date"
-    ],
-    "rows": [
-      [
-        "^VIX",
-        15.68,
-        -7.76,
-        "2026-12-23"
-      ],
-      [
-        "^KS11",
-        5290.3398,
-        2.72,
-        "2026-12-21"
-      ],
-      [
-        "^GDAXI",
-        26305.6191,
-        2.01,
-        "2026-12-23"
-      ],
-      [
-        "^INDIAVIX",
-        13.62,
-        1.72,
-        "2026-12-21"
-      ],
-      [
-        "^N225",
-        61438.7617,
-        1.58,
-        "2026-12-21"
-      ],
-      [
-        "^NSEBANK",
-        62906.9492,
-        -1.57,
-        "2026-12-21"
-      ],
-      [
-        "^CNXPHARMA",
-        31227.5,
-        -1.47,
-        "2026-12-21"
-      ],
-      [
-        "^STI",
-        4774.3901,
-        1.47,
-        "2026-12-21"
-      ],
-      [
-        "^FTSE",
-        10907.4199,
-        1.43,
-        "2026-12-23"
-      ],
-      [
-        "^AXJO",
-        8875.2998,
-        0.99,
-        "2026-12-21"
-      ],
-      [
-        "^ATX",
-        6256.3799,
-        0.98,
-        "2026-12-21"
-      ],
-      [
-        "^HSI",
-        22214.8008,
-        0.95,
-        "2026-12-21"
-      ],
-      [
-        "^FCHI",
-        8221.5596,
-        0.82,
-        "2026-12-21"
-      ],
-      [
-        "^NSEI",
-        25562.5508,
-        -0.65,
-        "2026-12-21"
-      ],
-      [
-        "^STOXX50E",
-        6160.2598,
-        0.65,
-        "2026-12-21"
-      ],
-      [
-        "^DJI",
-        50106.4609,
-        0.62,
-        "2026-12-23"
-      ],
-      [
-        "^BSESN",
-        83277.8203,
-        -0.45,
-        "2026-12-21"
-      ],
-      [
-        "^GSPC",
-        7378.4399,
-        0.4,
-        "2026-12-23"
-      ],
-      [
-        "^RUT",
-        2688.7798,
-        -0.26,
-        "2026-12-23"
-      ],
-      [
-        "^BVSP",
-        166987.4375,
-        -0.24,
-        "2026-12-23"
-      ],
-      [
-        "^CNXIT",
-        32741.8008,
-        0.15,
-        "2026-12-21"
-      ],
-      [
-        "^IXIC",
-        25028.9629,
-        0.05,
-        "2026-12-23"
-      ]
-    ],
-    "total": 22
-  },
-  "commodities": {
-    "columns": [
-      "symbol",
-      "close",
-      "chg_pct",
-      "date"
-    ],
-    "rows": [
-      [
-        "NG=F",
-        3.182,
-        -11.09,
-        "2026-12-23"
-      ],
-      [
-        "BZ=F",
-        88.3,
-        -5.96,
-        "2026-12-23"
-      ],
-      [
-        "CL=F",
-        81.17,
-        -3.76,
-        "2026-12-23"
-      ],
-      [
-        "PL=F",
-        1350.5,
-        3.57,
-        "2026-12-23"
-      ],
-      [
-        "SI=F",
-        42.29,
-        3.2,
-        "2026-12-23"
-      ],
-      [
-        "HG=F",
-        5.5085,
-        2.23,
-        "2026-12-23"
-      ],
-      [
-        "GC=F",
-        3639.3999,
-        0.89,
-        "2026-12-23"
-      ]
-    ],
-    "total": 7
-  },
-  "fx": {
-    "columns": [
-      "symbol",
-      "close",
-      "chg_pct",
-      "date"
-    ],
-    "rows": [
-      [
-        "JPYINR=X",
-        0.5738,
-        0.51,
-        "2026-12-23"
-      ],
-      [
-        "INR=X",
-        92.835,
-        0.5,
-        "2026-12-23"
-      ],
-      [
-        "EURINR=X",
-        99.1361,
-        0.39,
-        "2026-12-23"
-      ],
-      [
-        "GBPINR=X",
-        118.3864,
-        0.3,
-        "2026-12-23"
-      ],
-      [
-        "EURUSD=X",
-        1.0679,
-        -0.26,
-        "2026-12-23"
-      ],
-      [
-        "USDCNY=X",
-        6.7035,
-        -0.03,
-        "2026-12-23"
-      ],
-      [
-        "USDJPY=X",
-        161.719,
-        0.02,
-        "2026-12-23"
-      ]
-    ],
-    "total": 7
-  },
-  "crypto": {
-    "columns": [
-      "symbol",
-      "close",
-      "chg_pct",
-      "date"
-    ],
-    "rows": [
-      [
-        "DOGE-USD",
-        0.0496,
-        -3.06,
-        "2026-12-23"
-      ],
-      [
-        "LINK-USD",
-        7.678,
-        -2.6,
-        "2026-12-23"
-      ],
-      [
-        "SOL-USD",
-        58.88,
-        -2.53,
-        "2026-12-23"
-      ],
-      [
-        "ADA-USD",
-        0.127,
-        -2.44,
-        "2026-12-23"
-      ],
-      [
-        "BTC-USD",
-        47002.8594,
-        -2.04,
-        "2026-12-23"
-      ],
-      [
-        "ETH-USD",
-        1518.48,
-        -1.72,
-        "2026-12-23"
-      ],
-      [
-        "BNB-USD",
-        453.86,
-        -1.6,
-        "2026-12-23"
-      ],
-      [
-        "XRP-USD",
-        0.7724,
-        -0.9,
-        "2026-12-23"
-      ],
-      [
-        "TRX-USD",
-        0.2842,
-        0.43,
-        "2026-12-23"
-      ],
-      [
-        "AVAX-USD",
-        5.808,
-        -0.2,
-        "2026-12-23"
-      ]
-    ],
-    "total": 10
-  },
-  "news": {
-    "columns": [
-      "source",
-      "title",
-      "link",
-      "published",
-      "fetched_utc"
-    ],
-    "rows": [
-      [
-        "ET Markets",
-        "US stocks end higher on Nvidia but trade choppy as inflation data spurs caution",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/us-stocks-end-higher-on-nvidia-but-trade-choppy-as-inflation-data-spurs-caution/articleshow/136996086.cms",
-        "Thu, 24 Dec 2026 02:36:28 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Market Trading Guide: Paytm, Medanta among 3 stocks to buy on Thursday for solid returns",
-        "https://economictimes.indiatimes.com/markets/stocks/news/market-trading-guide-paytm-medanta-among-3-stocks-to-buy-on-thursday-for-solid-returns/slideshow/136990469.cms",
-        "Wed, 23 Dec 2026 21:52:09 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Sebi approves removal of additional disclosure framework for FPIs. Here the key changes investors should know",
-        "https://economictimes.indiatimes.com/markets/stocks/news/sebi-approves-removal-of-additional-disclosure-framework-for-fpis-here-the-key-changes-investors-should-know/slideshow/136989090.cms",
-        "Wed, 23 Dec 2026 20:52:34 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "US stocks seesaw as megacaps decline, defensive stocks gain; rate-hike bets remain intact",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/us-stocks-open-subdued-after-inflation-data-ai-worries-linger/articleshow/136987580.cms",
-        "Wed, 23 Dec 2026 20:07:42 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "India bonds climb as oil slide sparks bargain buying",
-        "https://economictimes.indiatimes.com/markets/bonds/india-bonds-climb-as-oil-slide-sparks-bargain-buying/articleshow/136985770.cms",
-        "Wed, 23 Dec 2026 19:00:46 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "US Market Highlights: US stocks end higher as Nvidia leads chip rally, inflation concerns keep markets choppy",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/stock-market-live-updates-dow-jones-nasdaq-sp-500-fed-inflation-data-nvidia-news-23rd-december-2026/liveblog/136985721.cms",
-        "Wed, 23 Dec 2026 18:51:49 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Bosch among 4 stocks hitting 52-week highs; stock rallies up to 33% in a month",
-        "https://economictimes.indiatimes.com/markets/stocks/news/bosch-among-4-stocks-hitting-52-week-highs-stock-rallies-up-to-33-in-a-month/slideshow/136984236.cms",
-        "Wed, 23 Dec 2026 17:59:14 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "'The first bank to bet on me was Kotak': Swatantra's founder Ananya Birla recalls first loan at 18 as company lists on D-Street",
-        "https://economictimes.indiatimes.com/markets/stocks/news/the-first-bank-to-bet-on-me-was-kotak-swatantras-founder-ananya-birla-recalls-first-loan-at-18-as-company-lists-on-d-street/articleshow/136983969.cms",
-        "Wed, 23 Dec 2026 17:58:09 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Rupee dips as year-end flows, oil worries pinch",
-        "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-dips-as-year-end-flows-oil-worries-pinch/articleshow/136979373.cms",
-        "Wed, 23 Dec 2026 16:00:58 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "FIIs withdraw over Rs 10,000 crore each from 6 sectors in CY26; power, oil and auto among them",
-        "https://economictimes.indiatimes.com/markets/stocks/news/fiis-withdraw-over-rs-10000-crore-each-from-6-sectors-in-cy26-power-oil-and-auto-among-them/slideshow/136975039.cms",
-        "Wed, 23 Dec 2026 13:31:50 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Gold, silver ETFs draw big money despite correction. What's in store for 2027?",
-        "https://economictimes.indiatimes.com/markets/stocks/gold-silver-etfs-draw-big-money-despite-correction-whats-in-store-for-2027/videoshow/136973462.cms",
-        "Wed, 23 Dec 2026 12:38:02 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Intel, AMD shares tumble up to 8%: What's behind the sell-off?",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/intel-amd-shares-tumble-up-to-8-whats-behind-the-sell-off/slideshow/136973794.cms",
-        "Wed, 23 Dec 2026 11:53:42 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "MP Materials stock surges 13%: What's driving the rally?",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/mp-materials-stock-surges-13-whats-driving-the-rally/slideshow/136971333.cms",
-        "Wed, 23 Dec 2026 10:42:28 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "7 solar stocks tumble up to 82% from their peaks amid PM Surya Ghar pause. Time to buy?",
-        "https://economictimes.indiatimes.com/markets/stocks/news/7-solar-stocks-tumble-up-to-82-from-their-peaks-amid-pm-surya-ghar-pause-time-to-buy/slideshow/136970149.cms",
-        "Wed, 23 Dec 2026 10:31:46 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Looking for stock ideas for 2027? Sharekhan names 15 favourites",
-        "https://economictimes.indiatimes.com/markets/stocks/news/looking-for-stock-ideas-for-2027-sharekhan-names-15-favourites/slideshow/136970281.cms",
-        "Wed, 23 Dec 2026 10:26:50 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "India bonds boxed in; oil spike adds to caution",
-        "https://economictimes.indiatimes.com/markets/bonds/india-bonds-boxed-in-oil-spike-adds-to-caution/articleshow/136969738.cms",
-        "Wed, 23 Dec 2026 10:19:15 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Multibagger stocks: Sensex, Nifty down 3% but these 10 stocks rallied up to 430% in 2026. Do you own any?",
-        "https://economictimes.indiatimes.com/markets/stocks/news/multibagger-stocks-sensex-nifty-down-3-but-these-10-stocks-rallied-up-to-430-in-2026-do-you-own-any/slideshow/136969638.cms",
-        "Wed, 23 Dec 2026 09:58:38 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Rupee falls 13 paise to 92.95 against US dollar in early trade",
-        "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-falls-13-paise-to-92-95-against-us-dollar-in-early-trade/articleshow/136969271.cms",
-        "Wed, 23 Dec 2026 09:54:54 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Tata Capital eyes dollar debt sale in 2027, bankers say",
-        "https://economictimes.indiatimes.com/markets/bonds/tata-capital-eyes-dollar-debt-sale-in-2027-bankers-say/articleshow/136969208.cms",
-        "Wed, 23 Dec 2026 09:52:54 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Brainbees Solutions among 8 stocks that closed below VWAP",
-        "https://economictimes.indiatimes.com/markets/stocks/news/brainbees-solutions-among-8-stocks-that-closed-below-vwap/slideshow/136968634.cms",
-        "Wed, 23 Dec 2026 09:13:17 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Voltas among 5 Nifty500 stocks flashing RSI Trending Up signal",
-        "https://economictimes.indiatimes.com/markets/stocks/news/voltas-among-5-nifty500-stocks-flashing-rsi-trending-up-signal/slideshow/136968514.cms",
-        "Wed, 23 Dec 2026 09:07:17 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Negative Breakout: These 7 stocks closed below their 200-DMAs",
-        "https://economictimes.indiatimes.com/markets/stocks/news/negative-breakout-these-7-stocks-closed-below-their-200-dmas/slideshow/136967853.cms",
-        "Wed, 23 Dec 2026 08:26:58 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Dollar steadies near 21-month high as US inflation test looms",
-        "https://economictimes.indiatimes.com/markets/forex/forex-news/dollar-steadies-near-21-month-high-as-us-inflation-test-looms/articleshow/136967023.cms",
-        "Wed, 23 Dec 2026 07:39:35 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Oil prices fall slightly after Trump says no Iran attack plan",
-        "https://economictimes.indiatimes.com/markets/commodities/news/oil-prices-fall-slightly-after-trump-says-no-iran-attack-plan/articleshow/136967003.cms",
-        "Wed, 23 Dec 2026 07:38:04 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Nvidia to overhaul compliance, says CEO Jensen Huang",
-        "https://economictimes.indiatimes.com/markets/us-stocks/news/nvidia-to-overhaul-compliance-says-ceo-jensen-huang/articleshow/136966904.cms",
-        "Wed, 23 Dec 2026 07:37:56 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Gold holds ground ahead of US inflation data",
-        "https://economictimes.indiatimes.com/markets/commodities/news/gold-holds-ground-ahead-of-us-inflation-data/articleshow/136966961.cms",
-        "Wed, 23 Dec 2026 07:36:43 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Stock Market Highlights: Sensex settles 134 pts higher post CAS; Nifty above 25,500; Eternal, HUL rise up to 3%",
-        "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-nse-bse-share-price-23-december-2026/liveblog/136966536.cms",
-        "Wed, 23 Dec 2026 07:05:14 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Bitcoin bears see more pain even after a 65% plunge from peak",
-        "https://economictimes.indiatimes.com/markets/cryptocurrency/bitcoin-could-see-more-pain-even-after-a-65-plunge/articleshow/136966270.cms",
-        "Wed, 23 Dec 2026 06:41:52 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Global Market Today: Asian stocks rise as Trump cautious on chip curbs",
-        "https://economictimes.indiatimes.com/markets/us-stocks/news/global-market-today-asian-stocks-rise-as-trump-cautious-on-chip-curbs/articleshow/136966119.cms",
-        "Wed, 23 Dec 2026 06:17:27 +0530",
-        "2026-12-23T22:48:18Z"
-      ],
-      [
-        "ET Markets",
-        "Mega deals to drive global M&amp;A surge into 2027, bankers say",
-        "https://economictimes.indiatimes.com/markets/stocks/news/global-ma-boom-set-to-continue-into-2027-as-mega-deals-drive-51-trillion-surge/articleshow/136967083.cms",
-        "Wed, 23 Dec 2026 01:14:42 +0530",
-        "2026-12-23T22:48:18Z"
-      ]
-    ],
-    "total": 147
-  },
   "archive": {
     "files": 96,
     "dates": 50,
@@ -1728,6 +1186,802 @@
       ]
     ],
     "total": 1023
+  },
+  "fm3": {
+    "model": "TimesFM 2.5 200M (zero-shot)",
+    "updated": "2026-12-24T00:52:37Z",
+    "horizon_days": 21,
+    "nifty": null,
+    "columns": [
+      "symbol",
+      "last",
+      "median_chg_pct",
+      "low10_chg_pct",
+      "high90_chg_pct",
+      "direction",
+      "confidence"
+    ],
+    "rows": [
+      [
+        "20MICRONS",
+        174.94,
+        -9.72,
+        -46.47,
+        92.99,
+        null,
+        null
+      ],
+      [
+        "360ONE",
+        997.1,
+        -1.93,
+        -39.99,
+        54.48,
+        null,
+        null
+      ],
+      [
+        "3IINFOLTD",
+        26.93,
+        8.36,
+        -32.95,
+        122.55,
+        null,
+        null
+      ],
+      [
+        "5PAISA",
+        321.35,
+        -7.4,
+        -42.75,
+        73.51,
+        null,
+        null
+      ],
+      [
+        "63MOONS",
+        859.95,
+        -4.15,
+        -51.74,
+        122.83,
+        null,
+        null
+      ],
+      [
+        "A2ZINFRA",
+        12.52,
+        -9.9,
+        -52.93,
+        119.24,
+        null,
+        null
+      ],
+      [
+        "AAATECH",
+        102.24,
+        -2.45,
+        -55.94,
+        130.86,
+        null,
+        null
+      ],
+      [
+        "AAKASH",
+        7.79,
+        -10.92,
+        -40.32,
+        56.55,
+        null,
+        null
+      ],
+      [
+        "AAREYDRUGS",
+        106.73,
+        3.0,
+        -52.59,
+        152.37,
+        null,
+        null
+      ],
+      [
+        "AARTIDRUGS",
+        374.9,
+        -7.17,
+        -39.84,
+        62.08,
+        null,
+        null
+      ],
+      [
+        "AARTIIND",
+        427.55,
+        -1.52,
+        -51.19,
+        71.04,
+        null,
+        null
+      ],
+      [
+        "AARTIPHARM",
+        820.85,
+        -0.78,
+        -48.31,
+        98.62,
+        null,
+        null
+      ],
+      [
+        "AARTISURF",
+        658.55,
+        10.96,
+        -46.93,
+        244.0,
+        null,
+        null
+      ],
+      [
+        "AARVEEDEN",
+        38.05,
+        1.07,
+        -51.85,
+        171.24,
+        null,
+        null
+      ],
+      [
+        "AAVAS",
+        1114.1,
+        -6.67,
+        -42.03,
+        63.68,
+        null,
+        null
+      ],
+      [
+        "ABAN",
+        44.96,
+        -9.44,
+        -48.33,
+        103.45,
+        null,
+        null
+      ],
+      [
+        "ABB",
+        6140.0,
+        -1.14,
+        -42.48,
+        50.85,
+        null,
+        null
+      ],
+      [
+        "ABCAPITAL",
+        347.25,
+        -2.97,
+        -42.78,
+        70.22,
+        null,
+        null
+      ],
+      [
+        "ABFRL",
+        39.77,
+        -14.98,
+        -51.57,
+        70.58,
+        null,
+        null
+      ],
+      [
+        "ABSLAMC",
+        889.05,
+        -2.35,
+        -44.51,
+        80.96,
+        null,
+        null
+      ],
+      [
+        "ABSLBANETF",
+        55.53,
+        -1.4,
+        -20.1,
+        20.92,
+        null,
+        null
+      ],
+      [
+        "ACC",
+        1159.4,
+        -2.87,
+        -31.99,
+        37.87,
+        null,
+        null
+      ],
+      [
+        "ACCURACY",
+        3.92,
+        -9.17,
+        -51.42,
+        65.53,
+        null,
+        null
+      ],
+      [
+        "ACE",
+        1000.1,
+        -7.41,
+        -47.9,
+        78.0,
+        null,
+        null
+      ],
+      [
+        "ACI",
+        478.45,
+        -2.04,
+        -42.76,
+        69.19,
+        null,
+        null
+      ]
+    ],
+    "total": 1430
+  },
+  "daily": {
+    "as_of": "2026-12-24T00:53:39Z",
+    "items": [
+      "Bhavcopy archive through 2026-12-23 (96 files, 50 days)",
+      "Nifty PCR 0.89 \u00b7 max pain 25500.0",
+      "25 OI spikes in stock futures",
+      "25 volume spikes vs their own average",
+      "Corporate actions: 2 dividends, 1 bonus",
+      "1023 videos across 13 channels"
+    ]
+  },
+  "markets": {
+    "columns": [
+      "symbol",
+      "close",
+      "chg_pct",
+      "date"
+    ],
+    "rows": [
+      [
+        "^VIX",
+        15.68,
+        -7.76,
+        "2026-12-23"
+      ],
+      [
+        "^KS11",
+        5290.3398,
+        2.72,
+        "2026-12-21"
+      ],
+      [
+        "^GDAXI",
+        26305.6191,
+        2.01,
+        "2026-12-23"
+      ],
+      [
+        "^INDIAVIX",
+        13.62,
+        1.72,
+        "2026-12-21"
+      ],
+      [
+        "^N225",
+        61438.7617,
+        1.58,
+        "2026-12-21"
+      ],
+      [
+        "^NSEBANK",
+        62906.9492,
+        -1.57,
+        "2026-12-21"
+      ],
+      [
+        "^CNXPHARMA",
+        31227.5,
+        -1.47,
+        "2026-12-21"
+      ],
+      [
+        "^STI",
+        4774.3901,
+        1.47,
+        "2026-12-21"
+      ],
+      [
+        "^FTSE",
+        10907.4199,
+        1.43,
+        "2026-12-23"
+      ],
+      [
+        "^AXJO",
+        8875.2998,
+        0.99,
+        "2026-12-21"
+      ],
+      [
+        "^ATX",
+        6256.3799,
+        0.98,
+        "2026-12-21"
+      ],
+      [
+        "^HSI",
+        22214.8008,
+        0.95,
+        "2026-12-21"
+      ],
+      [
+        "^FCHI",
+        8221.5596,
+        0.82,
+        "2026-12-21"
+      ],
+      [
+        "^NSEI",
+        25562.5508,
+        -0.65,
+        "2026-12-21"
+      ],
+      [
+        "^STOXX50E",
+        6160.2598,
+        0.65,
+        "2026-12-21"
+      ],
+      [
+        "^DJI",
+        50106.4609,
+        0.62,
+        "2026-12-23"
+      ],
+      [
+        "^BSESN",
+        83277.8203,
+        -0.45,
+        "2026-12-21"
+      ],
+      [
+        "^GSPC",
+        7378.4399,
+        0.4,
+        "2026-12-23"
+      ],
+      [
+        "^RUT",
+        2688.7798,
+        -0.26,
+        "2026-12-23"
+      ],
+      [
+        "^BVSP",
+        166987.4375,
+        -0.24,
+        "2026-12-23"
+      ],
+      [
+        "^CNXIT",
+        32741.8008,
+        0.15,
+        "2026-12-21"
+      ],
+      [
+        "^IXIC",
+        25028.9629,
+        0.05,
+        "2026-12-23"
+      ]
+    ],
+    "total": 22
+  },
+  "commodities": {
+    "columns": [
+      "symbol",
+      "close",
+      "chg_pct",
+      "date"
+    ],
+    "rows": [
+      [
+        "NG=F",
+        3.182,
+        -11.09,
+        "2026-12-23"
+      ],
+      [
+        "BZ=F",
+        88.3,
+        -5.96,
+        "2026-12-23"
+      ],
+      [
+        "CL=F",
+        81.17,
+        -3.76,
+        "2026-12-23"
+      ],
+      [
+        "PL=F",
+        1350.5,
+        3.57,
+        "2026-12-23"
+      ],
+      [
+        "SI=F",
+        42.29,
+        3.2,
+        "2026-12-23"
+      ],
+      [
+        "HG=F",
+        5.5085,
+        2.23,
+        "2026-12-23"
+      ],
+      [
+        "GC=F",
+        3639.3999,
+        0.89,
+        "2026-12-23"
+      ]
+    ],
+    "total": 7
+  },
+  "fx": {
+    "columns": [
+      "symbol",
+      "close",
+      "chg_pct",
+      "date"
+    ],
+    "rows": [
+      [
+        "JPYINR=X",
+        0.5738,
+        0.51,
+        "2026-12-23"
+      ],
+      [
+        "INR=X",
+        92.835,
+        0.5,
+        "2026-12-23"
+      ],
+      [
+        "EURINR=X",
+        99.1361,
+        0.39,
+        "2026-12-23"
+      ],
+      [
+        "GBPINR=X",
+        118.3864,
+        0.3,
+        "2026-12-23"
+      ],
+      [
+        "EURUSD=X",
+        1.0679,
+        -0.26,
+        "2026-12-23"
+      ],
+      [
+        "USDCNY=X",
+        6.7035,
+        -0.03,
+        "2026-12-23"
+      ],
+      [
+        "USDJPY=X",
+        161.719,
+        0.02,
+        "2026-12-23"
+      ]
+    ],
+    "total": 7
+  },
+  "crypto": {
+    "columns": [
+      "symbol",
+      "close",
+      "chg_pct",
+      "date"
+    ],
+    "rows": [
+      [
+        "DOGE-USD",
+        0.0496,
+        -3.06,
+        "2026-12-23"
+      ],
+      [
+        "LINK-USD",
+        7.678,
+        -2.6,
+        "2026-12-23"
+      ],
+      [
+        "SOL-USD",
+        58.88,
+        -2.53,
+        "2026-12-23"
+      ],
+      [
+        "ADA-USD",
+        0.127,
+        -2.44,
+        "2026-12-23"
+      ],
+      [
+        "BTC-USD",
+        47002.8594,
+        -2.04,
+        "2026-12-23"
+      ],
+      [
+        "ETH-USD",
+        1518.48,
+        -1.72,
+        "2026-12-23"
+      ],
+      [
+        "BNB-USD",
+        453.86,
+        -1.6,
+        "2026-12-23"
+      ],
+      [
+        "XRP-USD",
+        0.7724,
+        -0.9,
+        "2026-12-23"
+      ],
+      [
+        "TRX-USD",
+        0.2842,
+        0.43,
+        "2026-12-23"
+      ],
+      [
+        "AVAX-USD",
+        5.808,
+        -0.2,
+        "2026-12-23"
+      ]
+    ],
+    "total": 10
+  },
+  "news": {
+    "columns": [
+      "source",
+      "title",
+      "link",
+      "published",
+      "fetched_utc"
+    ],
+    "rows": [
+      [
+        "ET Markets",
+        "US stocks end higher on Nvidia but trade choppy as inflation data spurs caution",
+        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/us-stocks-end-higher-on-nvidia-but-trade-choppy-as-inflation-data-spurs-caution/articleshow/136996086.cms",
+        "Thu, 24 Dec 2026 02:36:28 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Market Trading Guide: Paytm, Medanta among 3 stocks to buy on Thursday for solid returns",
+        "https://economictimes.indiatimes.com/markets/stocks/news/market-trading-guide-paytm-medanta-among-3-stocks-to-buy-on-thursday-for-solid-returns/slideshow/136990469.cms",
+        "Wed, 23 Dec 2026 21:52:09 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Sebi approves removal of additional disclosure framework for FPIs. Here the key changes investors should know",
+        "https://economictimes.indiatimes.com/markets/stocks/news/sebi-approves-removal-of-additional-disclosure-framework-for-fpis-here-the-key-changes-investors-should-know/slideshow/136989090.cms",
+        "Wed, 23 Dec 2026 20:52:34 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "US stocks seesaw as megacaps decline, defensive stocks gain; rate-hike bets remain intact",
+        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/us-stocks-open-subdued-after-inflation-data-ai-worries-linger/articleshow/136987580.cms",
+        "Wed, 23 Dec 2026 20:07:42 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "India bonds climb as oil slide sparks bargain buying",
+        "https://economictimes.indiatimes.com/markets/bonds/india-bonds-climb-as-oil-slide-sparks-bargain-buying/articleshow/136985770.cms",
+        "Wed, 23 Dec 2026 19:00:46 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "US Market Highlights: US stocks end higher as Nvidia leads chip rally, inflation concerns keep markets choppy",
+        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/stock-market-live-updates-dow-jones-nasdaq-sp-500-fed-inflation-data-nvidia-news-23rd-december-2026/liveblog/136985721.cms",
+        "Wed, 23 Dec 2026 18:51:49 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Bosch among 4 stocks hitting 52-week highs; stock rallies up to 33% in a month",
+        "https://economictimes.indiatimes.com/markets/stocks/news/bosch-among-4-stocks-hitting-52-week-highs-stock-rallies-up-to-33-in-a-month/slideshow/136984236.cms",
+        "Wed, 23 Dec 2026 17:59:14 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "'The first bank to bet on me was Kotak': Swatantra's founder Ananya Birla recalls first loan at 18 as company lists on D-Street",
+        "https://economictimes.indiatimes.com/markets/stocks/news/the-first-bank-to-bet-on-me-was-kotak-swatantras-founder-ananya-birla-recalls-first-loan-at-18-as-company-lists-on-d-street/articleshow/136983969.cms",
+        "Wed, 23 Dec 2026 17:58:09 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Rupee dips as year-end flows, oil worries pinch",
+        "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-dips-as-year-end-flows-oil-worries-pinch/articleshow/136979373.cms",
+        "Wed, 23 Dec 2026 16:00:58 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "FIIs withdraw over Rs 10,000 crore each from 6 sectors in CY26; power, oil and auto among them",
+        "https://economictimes.indiatimes.com/markets/stocks/news/fiis-withdraw-over-rs-10000-crore-each-from-6-sectors-in-cy26-power-oil-and-auto-among-them/slideshow/136975039.cms",
+        "Wed, 23 Dec 2026 13:31:50 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Gold, silver ETFs draw big money despite correction. What's in store for 2027?",
+        "https://economictimes.indiatimes.com/markets/stocks/gold-silver-etfs-draw-big-money-despite-correction-whats-in-store-for-2027/videoshow/136973462.cms",
+        "Wed, 23 Dec 2026 12:38:02 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Intel, AMD shares tumble up to 8%: What's behind the sell-off?",
+        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/intel-amd-shares-tumble-up-to-8-whats-behind-the-sell-off/slideshow/136973794.cms",
+        "Wed, 23 Dec 2026 11:53:42 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "MP Materials stock surges 13%: What's driving the rally?",
+        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/mp-materials-stock-surges-13-whats-driving-the-rally/slideshow/136971333.cms",
+        "Wed, 23 Dec 2026 10:42:28 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "7 solar stocks tumble up to 82% from their peaks amid PM Surya Ghar pause. Time to buy?",
+        "https://economictimes.indiatimes.com/markets/stocks/news/7-solar-stocks-tumble-up-to-82-from-their-peaks-amid-pm-surya-ghar-pause-time-to-buy/slideshow/136970149.cms",
+        "Wed, 23 Dec 2026 10:31:46 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Looking for stock ideas for 2027? Sharekhan names 15 favourites",
+        "https://economictimes.indiatimes.com/markets/stocks/news/looking-for-stock-ideas-for-2027-sharekhan-names-15-favourites/slideshow/136970281.cms",
+        "Wed, 23 Dec 2026 10:26:50 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "India bonds boxed in; oil spike adds to caution",
+        "https://economictimes.indiatimes.com/markets/bonds/india-bonds-boxed-in-oil-spike-adds-to-caution/articleshow/136969738.cms",
+        "Wed, 23 Dec 2026 10:19:15 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Multibagger stocks: Sensex, Nifty down 3% but these 10 stocks rallied up to 430% in 2026. Do you own any?",
+        "https://economictimes.indiatimes.com/markets/stocks/news/multibagger-stocks-sensex-nifty-down-3-but-these-10-stocks-rallied-up-to-430-in-2026-do-you-own-any/slideshow/136969638.cms",
+        "Wed, 23 Dec 2026 09:58:38 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Rupee falls 13 paise to 92.95 against US dollar in early trade",
+        "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-falls-13-paise-to-92-95-against-us-dollar-in-early-trade/articleshow/136969271.cms",
+        "Wed, 23 Dec 2026 09:54:54 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Tata Capital eyes dollar debt sale in 2027, bankers say",
+        "https://economictimes.indiatimes.com/markets/bonds/tata-capital-eyes-dollar-debt-sale-in-2027-bankers-say/articleshow/136969208.cms",
+        "Wed, 23 Dec 2026 09:52:54 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Brainbees Solutions among 8 stocks that closed below VWAP",
+        "https://economictimes.indiatimes.com/markets/stocks/news/brainbees-solutions-among-8-stocks-that-closed-below-vwap/slideshow/136968634.cms",
+        "Wed, 23 Dec 2026 09:13:17 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Voltas among 5 Nifty500 stocks flashing RSI Trending Up signal",
+        "https://economictimes.indiatimes.com/markets/stocks/news/voltas-among-5-nifty500-stocks-flashing-rsi-trending-up-signal/slideshow/136968514.cms",
+        "Wed, 23 Dec 2026 09:07:17 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Negative Breakout: These 7 stocks closed below their 200-DMAs",
+        "https://economictimes.indiatimes.com/markets/stocks/news/negative-breakout-these-7-stocks-closed-below-their-200-dmas/slideshow/136967853.cms",
+        "Wed, 23 Dec 2026 08:26:58 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Dollar steadies near 21-month high as US inflation test looms",
+        "https://economictimes.indiatimes.com/markets/forex/forex-news/dollar-steadies-near-21-month-high-as-us-inflation-test-looms/articleshow/136967023.cms",
+        "Wed, 23 Dec 2026 07:39:35 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Oil prices fall slightly after Trump says no Iran attack plan",
+        "https://economictimes.indiatimes.com/markets/commodities/news/oil-prices-fall-slightly-after-trump-says-no-iran-attack-plan/articleshow/136967003.cms",
+        "Wed, 23 Dec 2026 07:38:04 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Nvidia to overhaul compliance, says CEO Jensen Huang",
+        "https://economictimes.indiatimes.com/markets/us-stocks/news/nvidia-to-overhaul-compliance-says-ceo-jensen-huang/articleshow/136966904.cms",
+        "Wed, 23 Dec 2026 07:37:56 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Gold holds ground ahead of US inflation data",
+        "https://economictimes.indiatimes.com/markets/commodities/news/gold-holds-ground-ahead-of-us-inflation-data/articleshow/136966961.cms",
+        "Wed, 23 Dec 2026 07:36:43 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Stock Market Highlights: Sensex settles 134 pts higher post CAS; Nifty above 25,500; Eternal, HUL rise up to 3%",
+        "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-nse-bse-share-price-23-december-2026/liveblog/136966536.cms",
+        "Wed, 23 Dec 2026 07:05:14 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Bitcoin bears see more pain even after a 65% plunge from peak",
+        "https://economictimes.indiatimes.com/markets/cryptocurrency/bitcoin-could-see-more-pain-even-after-a-65-plunge/articleshow/136966270.cms",
+        "Wed, 23 Dec 2026 06:41:52 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Global Market Today: Asian stocks rise as Trump cautious on chip curbs",
+        "https://economictimes.indiatimes.com/markets/us-stocks/news/global-market-today-asian-stocks-rise-as-trump-cautious-on-chip-curbs/articleshow/136966119.cms",
+        "Wed, 23 Dec 2026 06:17:27 +0530",
+        "2026-12-23T22:48:18Z"
+      ],
+      [
+        "ET Markets",
+        "Mega deals to drive global M&amp;A surge into 2027, bankers say",
+        "https://economictimes.indiatimes.com/markets/stocks/news/global-ma-boom-set-to-continue-into-2027-as-mega-deals-drive-51-trillion-surge/articleshow/136967083.cms",
+        "Wed, 23 Dec 2026 01:14:42 +0530",
+        "2026-12-23T22:48:18Z"
+      ]
+    ],
+    "total": 147
   },
   "indicators": {
     "columns": [
@@ -3527,249 +3781,6 @@
     ],
     "rows": 18618
   },
-  "fm3": {
-    "model": "TimesFM 2.5 200M (zero-shot)",
-    "updated": "2026-12-22T05:09:31Z",
-    "horizon_days": 21,
-    "nifty": null,
-    "columns": [
-      "symbol",
-      "last",
-      "median_chg_pct",
-      "low10_chg_pct",
-      "high90_chg_pct",
-      "direction",
-      "confidence"
-    ],
-    "rows": [
-      [
-        "20MICRONS",
-        174.94,
-        -9.72,
-        -46.47,
-        92.99,
-        null,
-        null
-      ],
-      [
-        "360ONE",
-        997.1,
-        -1.93,
-        -39.99,
-        54.48,
-        null,
-        null
-      ],
-      [
-        "3IINFOLTD",
-        26.93,
-        8.36,
-        -32.95,
-        122.55,
-        null,
-        null
-      ],
-      [
-        "5PAISA",
-        321.35,
-        -7.4,
-        -42.75,
-        73.51,
-        null,
-        null
-      ],
-      [
-        "63MOONS",
-        859.95,
-        -4.15,
-        -51.74,
-        122.83,
-        null,
-        null
-      ],
-      [
-        "A2ZINFRA",
-        12.52,
-        -9.9,
-        -52.93,
-        119.24,
-        null,
-        null
-      ],
-      [
-        "AAATECH",
-        102.24,
-        -2.45,
-        -55.94,
-        130.86,
-        null,
-        null
-      ],
-      [
-        "AAKASH",
-        7.79,
-        -10.92,
-        -40.32,
-        56.55,
-        null,
-        null
-      ],
-      [
-        "AAREYDRUGS",
-        106.73,
-        3.0,
-        -52.59,
-        152.37,
-        null,
-        null
-      ],
-      [
-        "AARTIDRUGS",
-        374.9,
-        -7.17,
-        -39.84,
-        62.08,
-        null,
-        null
-      ],
-      [
-        "AARTIIND",
-        427.55,
-        -1.52,
-        -51.19,
-        71.04,
-        null,
-        null
-      ],
-      [
-        "AARTIPHARM",
-        820.85,
-        -0.78,
-        -48.31,
-        98.62,
-        null,
-        null
-      ],
-      [
-        "AARTISURF",
-        658.55,
-        10.96,
-        -46.93,
-        244.0,
-        null,
-        null
-      ],
-      [
-        "AARVEEDEN",
-        38.05,
-        1.07,
-        -51.85,
-        171.24,
-        null,
-        null
-      ],
-      [
-        "AAVAS",
-        1114.1,
-        -6.67,
-        -42.03,
-        63.68,
-        null,
-        null
-      ],
-      [
-        "ABAN",
-        44.96,
-        -9.44,
-        -48.33,
-        103.45,
-        null,
-        null
-      ],
-      [
-        "ABB",
-        6140.0,
-        -1.14,
-        -42.48,
-        50.85,
-        null,
-        null
-      ],
-      [
-        "ABCAPITAL",
-        347.25,
-        -2.97,
-        -42.78,
-        70.22,
-        null,
-        null
-      ],
-      [
-        "ABFRL",
-        39.77,
-        -14.98,
-        -51.57,
-        70.58,
-        null,
-        null
-      ],
-      [
-        "ABSLAMC",
-        889.05,
-        -2.35,
-        -44.51,
-        80.96,
-        null,
-        null
-      ],
-      [
-        "ABSLBANETF",
-        55.53,
-        -1.4,
-        -20.1,
-        20.92,
-        null,
-        null
-      ],
-      [
-        "ACC",
-        1159.4,
-        -2.87,
-        -31.99,
-        37.87,
-        null,
-        null
-      ],
-      [
-        "ACCURACY",
-        3.92,
-        -9.17,
-        -51.42,
-        65.53,
-        null,
-        null
-      ],
-      [
-        "ACE",
-        1000.1,
-        -7.41,
-        -47.9,
-        78.0,
-        null,
-        null
-      ],
-      [
-        "ACI",
-        478.45,
-        -2.04,
-        -42.76,
-        69.19,
-        null,
-        null
-      ]
-    ],
-    "total": 1431
-  },
   "quality": {
     "rows": 3553803,
     "symbols": 3510,
@@ -3835,17 +3846,5 @@
     "niftyrealty": 10,
     "niftysmallcap250": 250,
     "niftysmallcap50": 50
-  },
-  "daily": {
-    "as_of": "2026-12-24T00:28:42Z",
-    "items": [
-      "Bhavcopy archive through 2026-12-23 (96 files, 50 days)",
-      "Nifty PCR 0.89 \u00b7 max pain 25500.0",
-      "25 OI spikes in stock futures",
-      "25 volume spikes vs their own average",
-      "Corporate actions: 2 dividends, 1 bonus",
-      "1023 videos across 13 channels",
-      "147 news headlines"
-    ]
   }
 }

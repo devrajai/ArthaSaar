@@ -48,7 +48,8 @@ async function fetchJson(p, url){
 const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily.json",
   "transcript_index.json", "search_index.json", "series.json", "stocks.json", "screener.json",
   "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
-  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json", "movers.json", "opt_metrics.json", "crypto_etf.json", "rolling_returns.json", "card_meta.json"]);
+  "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json", "movers.json", "opt_metrics.json", "crypto_etf.json", "rolling_returns.json", "card_meta.json",
+  "pcr_history.json", "max_pain.json", "stock_oi.json", "delivery.json", "ban_list.json", "fo_membership.json", "oi_walls.json"]);
 
 async function fetchGz(path){
   try {
@@ -473,6 +474,8 @@ const SECTIONS = [
   ['Volume profile & GTI', 'profile', 'Derivatives'],
   ['Seasonality', 'seasonality', 'Derivatives'],
   ['F&O history', 'fohistory', 'Derivatives'],
+  ['Options OI', 'optflow', 'Derivatives'],
+  ['Delivery + OI', 'delivoi', 'Derivatives'],
 
   // WHERE MONEY COMES FROM AND GOES
   ['Economy', 'economy', 'Money flow'],
@@ -17449,6 +17452,306 @@ async function cryptoEtfCard(main, kind){
   }
 }
 
+// ---------------------------------------------------------------------------------------------------
+// OPTIONS OI. Eight years of option contracts, reduced to what a reader actually asks: how much put
+// is open against call, where would option sellers be happiest to settle, and which strikes hold the
+// most open interest right now.
+//
+// Every number here comes from fo_contracts_full.parquet - 89 million rows, 2019 to 2026 - through
+// four small files. Nothing on these pages says buy or sell.
+// ---------------------------------------------------------------------------------------------------
+function _smcNote(text){
+  const n = document.createElement('div');
+  n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:12px';
+  n.textContent = text;
+  return n;
+}
+
+async function renderOptPcr(host){
+  const d = await J('pcr_history.json').catch(() => null);
+  if (!d || !d.series){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'PCR history not loaded yet.'; host.append(p); return;
+  }
+  const w = document.createElement('div');
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:12px;line-height:1.9;margin-bottom:12px';
+  head.innerHTML = 'Put-call ratio from open interest, index options. <b>Above 1 means more put is open '
+    + 'than call.</b> It is a count of contracts, not a forecast.';
+  w.append(head);
+
+  const rows = [];
+  Object.keys(d.series).forEach(sym => {
+    const arr = d.series[sym] || [];
+    const last = arr[arr.length - 1];
+    if (!last) return;
+    const vals = arr.slice(-250).map(x => x[1]);
+    const avg = vals.reduce((a, b) => a + b, 0) / (vals.length || 1);
+    const above = arr.slice(-60).filter(x => x[1] > 1.2).length;
+    rows.push({ symbol: sym, date: last[0], pcr: last[1], avg: +avg.toFixed(3), above: above });
+  });
+  rows.sort((a, b) => b.pcr - a.pcr);
+
+  w.append(makeTable(rows, [
+    { k: 'symbol', label: 'Index' },
+    { k: 'date', label: 'As of' },
+    { k: 'pcr', label: 'PCR', r: 2 },
+    { k: 'avg', label: '250-day average', r: 2 },
+    { k: 'above', label: 'Days above 1.2 (60d)' },
+  ], { noSearch: true }));
+
+  Object.keys(d.series).forEach(sym => {
+    const arr = (d.series[sym] || []).slice(-250);
+    if (arr.length < 5) return;
+    const sp = sparkline(arr.map(x => x[1]), { h: 64 });
+    if (!sp) return;
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:14px';
+    const t = document.createElement('div');
+    t.style.cssText = 'font-size:11px;color:var(--dim);margin-bottom:4px';
+    t.textContent = sym + ' — PCR, last 250 sessions';
+    box.append(t, sp);
+    w.append(box);
+  });
+
+  w.append(_smcNote('PCR is open interest of puts divided by open interest of calls. A high reading '
+    + 'can mean protection is being bought or that writers are selling puts — the ratio alone does '
+    + 'not tell you which.'));
+  host.append(w);
+}
+
+async function renderOptMaxPain(host){
+  const [d, ix] = await Promise.all([
+    J('max_pain.json').catch(() => null),
+    J('indices.json').catch(() => null),
+  ]);
+  if (!d || !d.series){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'Max pain history not loaded yet.'; host.append(p); return;
+  }
+  const w = document.createElement('div');
+
+  const spot = {};
+  try {
+    (ix.indices || []).forEach(i => {
+      if (i.level) spot[i.id] = i.level;
+    });
+  } catch (_) {}
+  const map = { NIFTY: 'nifty50', BANKNIFTY: 'niftybank' };
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:12px;line-height:1.9;margin-bottom:12px';
+  head.innerHTML = 'Max pain is the strike where the total payout to option buyers is smallest — '
+    + '<b>where it is cheapest for writers to settle.</b> It is not a prediction of where price goes.';
+  w.append(head);
+
+  const rows = [];
+  Object.keys(d.series).forEach(sym => {
+    const arr = d.series[sym] || [];
+    const last = arr[arr.length - 1];
+    if (!last) return;
+    const sp = spot[map[sym]];
+    rows.push({
+      symbol: sym,
+      date: last[0],
+      max_pain: last[1],
+      total_oi: last[2],
+      spot: sp || null,
+      gap: sp ? +(((last[1] / sp) - 1) * 100).toFixed(2) : null,
+    });
+  });
+
+  w.append(makeTable(rows, [
+    { k: 'symbol', label: 'Index' },
+    { k: 'date', label: 'As of' },
+    { k: 'max_pain', label: 'Max pain', r: 0 },
+    { k: 'spot', label: 'Spot', r: 0 },
+    { k: 'gap', label: 'Gap from spot', r: 2, html: v => v == null ? '—' : (v > 0 ? '+' : '') + v + '%' },
+    { k: 'total_oi', label: 'Total OI', r: 0, html: v => num(v, 0) },
+  ], { noSearch: true }));
+
+  Object.keys(d.series).forEach(sym => {
+    const arr = (d.series[sym] || []).slice(-250);
+    if (arr.length < 5) return;
+    const sp = sparkline(arr.map(x => x[1]), { h: 64 });
+    if (!sp) return;
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:14px';
+    const t = document.createElement('div');
+    t.style.cssText = 'font-size:11px;color:var(--dim);margin-bottom:4px';
+    t.textContent = sym + ' — max pain, last 250 sessions';
+    box.append(t, sp);
+    w.append(box);
+  });
+
+  w.append(_smcNote('Nearest expiry only. Total OI is the open interest of that expiry across all '
+    + 'strikes. A gap from spot is normal and grows the further the expiry is.'));
+  host.append(w);
+}
+
+async function renderOptWalls(host){
+  const d = await J('oi_walls.json').catch(() => null);
+  if (!d || !d.rows){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'Open interest walls not loaded yet.'; host.append(p); return;
+  }
+  const w = document.createElement('div');
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:12px;line-height:1.9;margin-bottom:12px';
+  head.innerHTML = 'The ten strikes with the most open interest, nearest expiry, per index. '
+    + '<b>This is where option positions are concentrated</b> — not a promise that price stops there.';
+  w.append(head);
+
+  const latest = {};
+  d.rows.forEach(r => {
+    const sym = r[1];
+    if (!latest[sym] || r[0] > latest[sym][0]) latest[sym] = r;
+  });
+
+  Object.keys(latest).sort().forEach(sym => {
+    const r = latest[sym];
+    const strikes = (r[4] || []).slice(0, 10);
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-bottom:18px';
+    const t = document.createElement('div');
+    t.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
+      + 'color:#38bdf8;margin-bottom:6px';
+    t.textContent = sym + ' · ' + r[0] + ' · expiry ' + r[2];
+    box.append(t);
+
+    const rows = strikes.map(x => ({
+      strike: x[0], ce: x[1], pe: x[2], total: (x[1] || 0) + (x[2] || 0),
+    })).sort((a, b) => b.total - a.total);
+
+    box.append(makeTable(rows, [
+      { k: 'strike', label: 'Strike', r: 0 },
+      { k: 'ce', label: 'Call OI', r: 0, html: v => num(v, 0) },
+      { k: 'pe', label: 'Put OI', r: 0, html: v => num(v, 0) },
+      { k: 'total', label: 'Total OI', r: 0, html: v => num(v, 0) },
+    ], { noSearch: true }));
+    w.append(box);
+  });
+
+  w.append(_smcNote('Open interest is the number of contracts still open. A large strike is a place '
+    + 'where many positions would have to be settled — the page says nothing about direction.'));
+  host.append(w);
+}
+
+async function renderOptBan(host){
+  const d = await J('ban_list.json').catch(() => null);
+  if (!d || !d.rows){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'Ban list not loaded yet.'; host.append(p); return;
+  }
+  const w = document.createElement('div');
+
+  const dates = {};
+  const counts = {};
+  d.rows.forEach(r => {
+    dates[r[0]] = (dates[r[0]] || 0) + 1;
+    counts[r[1]] = (counts[r[1]] || 0) + 1;
+  });
+  const allDays = Object.keys(dates).sort();
+  const lastDay = allDays[allDays.length - 1];
+  const todays = d.rows.filter(r => r[0] === lastDay).map(r => r[1]).sort();
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:12px;line-height:1.9;margin-bottom:12px';
+  head.innerHTML = 'A stock enters the F&O ban list when open interest crosses a limit. '
+    + '<b>Latest session ' + esc(lastDay || '') + ': ' + todays.length + ' stocks.</b> '
+    + allDays.length + ' sessions on record.';
+  w.append(head);
+
+  const top = Object.keys(counts).map(s => ({ symbol: s, days: counts[s] }))
+    .sort((a, b) => b.days - a.days).slice(0, 30);
+
+  w.append(makeTable(top, [
+    { k: 'symbol', label: 'Stock' },
+    { k: 'days', label: 'Days in ban' },
+  ], { placeholder: 'Search a stock…', limit: 60 }));
+
+  if (todays.length){
+    const t = document.createElement('div');
+    t.style.cssText = 'font-size:11px;color:var(--dim);margin-top:12px';
+    t.textContent = 'In ban on ' + lastDay + ': ' + todays.join(', ');
+    w.append(t);
+  }
+
+  w.append(_smcNote('The ban list is a position limit, not a verdict on the stock. Being in it does '
+    + 'not mean the stock is bad and leaving it does not mean it is good.'));
+  host.append(w);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// DELIVERY + OI. Two numbers that come from different places and mean different things: delivery is
+// how much of the day's volume actually changed hands as shares, and open interest is how many
+// futures contracts are still open. Rising delivery says someone is taking the shares. Rising open
+// interest says someone is taking a position. Both at once is the question this page asks.
+// ---------------------------------------------------------------------------------------------------
+async function renderDeliveryOi(host){
+  const [ds, oi] = await Promise.all([
+    J('delivery_scan.json').catch(() => null),
+    J('stock_oi.json').catch(() => null),
+  ]);
+  if (!ds || !ds.rows || !oi || !oi.rows){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'Delivery or open interest not loaded yet.'; host.append(p); return;
+  }
+  const w = document.createElement('div');
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:12px;line-height:1.9;margin-bottom:12px';
+  head.innerHTML = 'Two different measures of the same question: <b>is someone building a position?</b> '
+    + 'Delivery is the share of traded volume that settled as shares. Open interest is the number of '
+    + 'futures contracts still open. Session <b>' + esc(ds.as_of || '') + '</b>.';
+  w.append(head);
+
+  const day = ds.as_of;
+  const oiToday = {};
+  oi.rows.forEach(r => { if (r[0] === day) oiToday[r[1]] = { oi: r[2], chg: r[3] }; });
+
+  const rows = [];
+  ds.rows.forEach(r => {
+    const o = oiToday[r.symbol];
+    if (!o) return;
+    rows.push({
+      symbol: r.symbol,
+      dlv: r.dlv,
+      avg20: r.avg20,
+      z20: r.z20,
+      flag: r.flag || '',
+      oi: o.oi,
+      oi_chg: o.chg,
+      both: (r.z20 != null && r.z20 > 1 && o.chg > 0),
+    });
+  });
+  rows.sort((a, b) => (b.z20 || 0) - (a.z20 || 0));
+
+  w.append(makeTable(rows, [
+    { k: 'symbol', label: 'Stock' },
+    { k: 'dlv', label: 'Delivery %', r: 1 },
+    { k: 'avg20', label: '20-day avg', r: 1 },
+    { k: 'z20', label: 'Z-score', r: 2 },
+    { k: 'flag', label: 'Flag' },
+    { k: 'oi', label: 'Futures OI', r: 0, html: v => num(v, 0) },
+    { k: 'oi_chg', label: 'OI change', r: 0, html: v => (v > 0 ? '+' : '') + num(v, 0) },
+    { k: 'both', label: 'Both rising', html: v => v ? 'yes' : '' },
+  ], { placeholder: 'Search a stock…', limit: 80 }));
+
+  const n = document.createElement('div');
+  n.style.cssText = 'font-size:11.5px;line-height:1.9;color:var(--dim);margin-top:12px';
+  n.innerHTML = '<b>Z-score</b> is how far today\'s delivery sits from its own 20-day average, in '
+    + 'standard deviations. <b>Both rising</b> marks a stock where delivery is more than one standard '
+    + 'deviation above its own average and futures open interest also grew — shares being taken and '
+    + 'contracts being added on the same day.<br><br>'
+    + 'That is a description of two numbers, not a reason to buy. Neither measure says anything about '
+    + 'direction, and the flags come from a fixed rule written before this data existed.';
+  w.append(n);
+  host.append(w);
+}
+
 async function renderSub(host, id){
   // kuch renderer khud host par append karte hain, kuch card return karte hain - dono sambhalo
   const call = async fn => { const r = await fn(host); if (r && r.nodeType === 1) host.append(r); };
@@ -17465,6 +17768,11 @@ async function renderSub(host, id){
     case 'board': await call(renderBoard); break;
     case 'conditions': await call(renderConditions); break;
     case 'levels2': await call(renderConditional); break;
+    case 'optpcr': await call(renderOptPcr); break;
+    case 'optmaxpain': await call(renderOptMaxPain); break;
+    case 'optwalls': await call(renderOptWalls); break;
+    case 'optban': await call(renderOptBan); break;
+    case 'delivoi': await call(renderDeliveryOi); break;
     case 'smc': await call(renderSmc); break;
     case 'smcbacktest': await call(renderSmcBacktest); break;
     case 'backtest': await call(renderBacktest); break;
@@ -17548,6 +17856,10 @@ async function route(){
     else if (id === 'games') await renderGames(main);
     else if (id === 'astro') await renderAstro(main);
     else if (id === 'seasonality') await renderSeasonality(main);
+    else if (id === 'optflow') await tabbedSection(main,
+      [['PCR', 'optpcr'], ['Max pain', 'optmaxpain'], ['OI walls', 'optwalls'], ['F&O ban', 'optban']],
+      'Put-call ratio, max pain, open-interest walls and the F&O ban list, built from eight years of option contracts.');
+    else if (id === 'delivoi') await renderDeliveryOi(main);
     else if (id === 'smc') await tabbedSection(main,
       [['Shapes', 'smc'], ['Backtest', 'smcbacktest']],
       'Institutional market-structure patterns and their historical test record.');

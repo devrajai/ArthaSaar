@@ -1,20 +1,20 @@
 # Aaj ka brief
 
-Data: 2026-12-24
+Data: 2026-12-25
 
 ## Market
 
-- **2,830** stocks scan hue
-- **1,155** 200-day average ke upar (40.8%)
-- **100** mein dono signals on
-- 20-day volatility ka average **50.2%**
+- **2,804** stocks scan hue
+- **1,053** 200-day average ke upar (37.6%)
+- **58** mein dono signals on
+- 20-day volatility ka average **49.2%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDBETF | 1,114.83 | +0.1% | 100 | +2.1% | -3% |
-| LIQUIDSHRI | 1,137.54 | +0.1% | 100 | +2.0% | -0% |
+| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
 | GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |

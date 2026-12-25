@@ -1,6 +1,6 @@
 # YouTube Brain - market-channel digest
 
-Generated 2026-12-24T22:11:17Z  |  13 channels, 1045 videos, window 2026-05-15 to 2026-12-24.
+Generated 2026-12-25T02:05:29Z  |  13 channels, 1046 videos, window 2026-05-15 to 2026-12-25.
 
 **Total views across the window:** 18,080,505  |  **net bull-bear keyword score:** 542
 
@@ -16,8 +16,8 @@ Generated 2026-12-24T22:11:17Z  |  13 channels, 1045 videos, window 2026-05-15 t
 | TCS | 10 | 6 |
 | MARUTI | 10 | 5 |
 | INDIGO | 9 | 4 |
+| WIPRO | 7 | 5 |
 | BSE | 7 | 4 |
-| ITC | 6 | 5 |
 
 ## Dominant themes
 
@@ -46,6 +46,6 @@ Generated 2026-12-24T22:11:17Z  |  13 channels, 1045 videos, window 2026-05-15 t
 | Markets by Zerodha Hindi | 79 | 8,966 | 2026-12-24 |
 | Upstox | 299 | 988 | 2026-12-24 |
 | AstroStock Insights | 37 | 495 | 2026-12-24 |
-| Kaustubhinvests | 27 | 28 | 2026-12-24 |
+| Kaustubhinvests | 28 | 27 | 2026-12-25 |
 
 _Keyword-based analysis. Not investment advice._

@@ -1751,8 +1751,7 @@ async function renderLearn(main){
     ['paths', 'Paths', lessons.length],
     ['field', 'Field guide', patternCount || null],
     ['fund', 'Fundamentals', (fless?.lessons || []).length || null],
-    ['quick', 'Quick learn', (qk?.cards || []).length || null],
-    ['qa', 'Q&A', (lqa?.groups || []).reduce((n, g) => n + (g.items || []).length, 0) || null],
+    ['quick', 'Quick learn', ((qk?.cards || []).length + (lqa?.groups || []).reduce((n, g) => n + (g.items || []).length, 0)) || null],
     ['glossary', 'Glossary', glossary.length],
     ['tested', 'Tested', (audit?.claims || []).length],
     ['progress', 'Progress', null],
@@ -1781,7 +1780,6 @@ async function renderLearn(main){
     else if (active === 'field') panel.append(fieldGuideView());
     else if (active === 'fund') panel.append(fundamentalsView());
     else if (active === 'quick') panel.append(quickLearnView());
-    else if (active === 'qa') panel.append(qaView());
     else if (active === 'glossary') panel.append(glossaryView());
     else if (active === 'tested') panel.append(testedView());
     else panel.append(progressView());
@@ -1992,6 +1990,41 @@ async function renderLearn(main){
       n.className = 'sub'; n.style.cssText = 'margin-top:10px';
       n.textContent = qk.note;
       w.append(n);
+    }
+
+    // ---- the Q&A set, grouped by level, in the same tab ----
+    if (lqa && lqa.groups && lqa.groups.length){
+      const qh = document.createElement('div');
+      qh.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+        + 'color:#38bdf8;margin:22px 0 8px';
+      qh.textContent = lqa.title || 'Q&A';
+      w.append(qh);
+      if (lqa.note){
+        const qn = document.createElement('div');
+        qn.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:10px';
+        qn.textContent = lqa.note;
+        w.append(qn);
+      }
+      lqa.groups.forEach(g => {
+        const hd = document.createElement('div');
+        hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+          + 'color:#38bdf8;margin:14px 0 8px';
+        hd.textContent = (g.level || '') + ' — ' + (g.items || []).length + ' questions';
+        w.append(hd);
+        (g.items || []).forEach(it => {
+          const d = document.createElement('details');
+          d.style.cssText = 'padding:10px 14px;border-radius:12px;background:rgba(14,165,233,.04);'
+            + 'border:1px solid rgba(14,165,233,.16);margin-bottom:8px';
+          const sm = document.createElement('summary');
+          sm.style.cssText = 'cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.6';
+          sm.textContent = it.q;
+          const a = document.createElement('div');
+          a.style.cssText = 'font-size:12.5px;line-height:1.8;margin-top:8px';
+          a.textContent = it.a || '';
+          d.append(sm, a);
+          w.append(d);
+        });
+      });
     }
     return w;
   }

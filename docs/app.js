@@ -1696,7 +1696,7 @@ async function renderLearn(main){
   // their verdicts; Progress is what this browser has read. Nothing was deleted - the same content,
   // behind a choice instead of in a queue.
   // ---------------------------------------------------------------------------------------------
-  const [l, mft, d100, pod, mt, wt, audit, pat, study, cless, fless, qk, lqa] = await Promise.all([
+  const [l, mft, d100, pod, mt, wt, audit, pat, study, cless, fless, qk, lqa, lipo] = await Promise.all([
     J('learn.json').catch(() => ({})),
     J('learn_mft.json').catch(() => null),
     J('learn_100days.json').catch(() => null),
@@ -1710,6 +1710,7 @@ async function renderLearn(main){
     J('fundamentals_lessons.json').catch(() => null),
     J('learn_quick.json').catch(() => null),
     J('learn_qa.json').catch(() => null),
+    J('learn_ipo.json').catch(() => null),
   ]);
 
   // ---- collect ----
@@ -2031,6 +2032,57 @@ async function renderLearn(main){
           w.append(d);
         });
       });
+    }
+
+    // ---- case study: how to read an IPO ----
+    if (lipo && lipo.red_flags && lipo.red_flags.length){
+      const ih = document.createElement('div');
+      ih.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+        + 'color:#38bdf8;margin:22px 0 8px';
+      ih.textContent = lipo.title || 'Case study: how to read an IPO';
+      w.append(ih);
+      if (lipo.note){
+        const inn = document.createElement('div');
+        inn.style.cssText = 'font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:10px';
+        inn.textContent = lipo.note;
+        w.append(inn);
+      }
+      if (lipo.company){
+        const c = lipo.company;
+        const box = document.createElement('div');
+        box.style.cssText = 'padding:12px 14px;border-radius:12px;background:rgba(14,165,233,.05);'
+          + 'border:1px solid rgba(14,165,233,.18);margin-bottom:10px;font-size:12px;line-height:1.8';
+        box.innerHTML = '<b>' + esc(c.name) + '</b> — ' + esc(c.issue) + '<br>'
+          + '<span style="color:var(--dim)">' + esc(c.what) + '</span>';
+        w.append(box);
+        w.append(makeTable(c.numbers || [], [
+          {k:'k', label:'Figure'}, {k:'v', label:'Value'},
+        ], {noSearch:true}));
+      }
+      lipo.red_flags.forEach(f => {
+        const d = document.createElement('details');
+        d.style.cssText = 'padding:10px 14px;border-radius:12px;background:rgba(14,165,233,.04);'
+          + 'border:1px solid rgba(14,165,233,.16);margin-bottom:8px';
+        const sm = document.createElement('summary');
+        sm.style.cssText = 'cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.6';
+        sm.textContent = f.t;
+        const dd = document.createElement('div');
+        dd.style.cssText = 'font-size:12px;line-height:1.85;color:var(--dim);margin-top:8px';
+        dd.textContent = f.d;
+        const ask = document.createElement('div');
+        ask.style.cssText = 'font-size:12px;line-height:1.8;margin-top:8px;color:#38bdf8';
+        ask.textContent = 'Ask: ' + (f.ask || '');
+        d.append(sm, dd, ask);
+        w.append(d);
+      });
+      if (lipo.how_to_read_any_ipo){
+        const hl = document.createElement('div');
+        hl.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:12px';
+        hl.innerHTML = '<b style="color:var(--ink)">How to read any IPO</b><ol style="margin:8px 0 0;'
+          + 'padding-left:20px">' + lipo.how_to_read_any_ipo.map(x => '<li>' + esc(x) + '</li>').join('')
+          + '</ol>';
+        w.append(hl);
+      }
     }
     return w;
   }

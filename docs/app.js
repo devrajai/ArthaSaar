@@ -1690,7 +1690,7 @@ async function renderLearn(main){
   // their verdicts; Progress is what this browser has read. Nothing was deleted - the same content,
   // behind a choice instead of in a queue.
   // ---------------------------------------------------------------------------------------------
-  const [l, mft, d100, pod, mt, wt, audit, pat, study, cless, fless, qk] = await Promise.all([
+  const [l, mft, d100, pod, mt, wt, audit, pat, study, cless, fless, qk, lqa] = await Promise.all([
     J('learn.json').catch(() => ({})),
     J('learn_mft.json').catch(() => null),
     J('learn_100days.json').catch(() => null),
@@ -1703,6 +1703,7 @@ async function renderLearn(main){
     J('candle_lessons.json').catch(() => null),
     J('fundamentals_lessons.json').catch(() => null),
     J('learn_quick.json').catch(() => null),
+    J('learn_qa.json').catch(() => null),
   ]);
 
   // ---- collect ----
@@ -1751,6 +1752,7 @@ async function renderLearn(main){
     ['field', 'Field guide', patternCount || null],
     ['fund', 'Fundamentals', (fless?.lessons || []).length || null],
     ['quick', 'Quick learn', (qk?.cards || []).length || null],
+    ['qa', 'Q&A', (lqa?.groups || []).reduce((n, g) => n + (g.items || []).length, 0) || null],
     ['glossary', 'Glossary', glossary.length],
     ['tested', 'Tested', (audit?.claims || []).length],
     ['progress', 'Progress', null],
@@ -1779,6 +1781,7 @@ async function renderLearn(main){
     else if (active === 'field') panel.append(fieldGuideView());
     else if (active === 'fund') panel.append(fundamentalsView());
     else if (active === 'quick') panel.append(quickLearnView());
+    else if (active === 'qa') panel.append(qaView());
     else if (active === 'glossary') panel.append(glossaryView());
     else if (active === 'tested') panel.append(testedView());
     else panel.append(progressView());
@@ -1844,6 +1847,43 @@ async function renderLearn(main){
       n.textContent = fless.note;
       w.append(n);
     }
+    return w;
+  }
+
+  // ---- Q&A: the question bank, grouped by level ----
+  function qaView(){
+    const w = document.createElement('div');
+    if (!lqa || !lqa.groups || !lqa.groups.length){
+      const p = document.createElement('p'); p.className = 'sub';
+      p.textContent = 'The Q&A set is not available yet.';
+      w.append(p); return w;
+    }
+    const intro = document.createElement('div');
+    intro.style.cssText = 'font-size:13px;line-height:1.85;color:var(--dim);margin-bottom:12px';
+    intro.innerHTML = '<b style="color:var(--ink)">' + esc(lqa.title || 'Q&A') + '</b> — '
+      + esc(lqa.note || '');
+    w.append(intro);
+
+    lqa.groups.forEach(g => {
+      const hd = document.createElement('div');
+      hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
+        + 'color:#38bdf8;margin:16px 0 8px';
+      hd.textContent = (g.level || '') + ' — ' + (g.items || []).length + ' questions';
+      w.append(hd);
+      (g.items || []).forEach(it => {
+        const d = document.createElement('details');
+        d.style.cssText = 'padding:10px 14px;border-radius:12px;background:rgba(14,165,233,.04);'
+          + 'border:1px solid rgba(14,165,233,.16);margin-bottom:8px';
+        const sm = document.createElement('summary');
+        sm.style.cssText = 'cursor:pointer;font-size:12.5px;font-weight:700;line-height:1.6';
+        sm.textContent = it.q;
+        const a = document.createElement('div');
+        a.style.cssText = 'font-size:12.5px;line-height:1.8;margin-top:8px';
+        a.textContent = it.a || '';
+        d.append(sm, a);
+        w.append(d);
+      });
+    });
     return w;
   }
 

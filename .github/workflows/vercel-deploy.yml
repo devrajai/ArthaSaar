@@ -61,6 +61,10 @@ jobs:
         with:
           node-version: "22"
 
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
       - name: Require a Vercel team token
         run: |
           if [ -z "$VERCEL_TOKEN" ]; then
@@ -83,6 +87,19 @@ jobs:
           python scripts/check_page.py
           python scripts/stamp_build.py --commit "$GITHUB_SHA"
 
+      # THE CHART ARCHIVE IS UPDATED HERE, NOT COMMITTED BY THE PIPELINE.
+      # Appending one daily bar rewrites a whole gzip shard. Committing the ~2,600 changed
+      # binary shards every night would add ~36 MB of incompressible blobs per day to git
+      # (the repo is already over 1 GB), so the pipeline only self-checks the updater and
+      # discards the result. At deploy time the latest data/stock_history and OI files are
+      # in this checkout, so the archive is brought current for production only. || true:
+      # if Yahoo or pyarrow has a bad day the deploy ships the committed base archive and
+      # the chart prints the last bar date it actually holds.
+      - name: Bring the chart archive up to date
+        run: |
+          python -m pip install --quiet "pyarrow>=14.0"
+          python scripts/build_chart_archive.py --update --out docs/chart --refresh-indices --repair-skipped || true
+
       # STAY UNDER VERCEL'S 5,000-FILE UPLOAD LIMIT. This repo commits its own data archive
       # (~5,000 files under data/) and the Vercel CLI walks the project root during build. The
       # `.vercelignore` pattern did not stop the count in practice, and deployments failed with
@@ -98,7 +115,23 @@ jobs:
               *) rm -rf -- "$entry" ;;
             esac
           done
-          echo "files to upload: $(find . -type f -not -path './.vercel/*' -not -path './scripts/*' | wc -l)"
+          # VERCEL HOBBY SOURCE BUDGET. The chart archive added ~42 MB across 3,570 files
+          # (3,569 per-symbol shards + index.json) under docs/chart. The repo also keeps a
+          # plain .json twin next to every
+          # .json.gz so local scripts can read it, but the deployed site only ever asks
+          # app.js / chart-lab.html for the .gz copy (all 29 twins are in GZ_FILES or go
+          # through fetchGzOrJson). Drop the twins, plus two generated leftovers nothing
+          # in the site serves: result_dates.csv and the 2,257 old SEO pages in docs/stock/
+          # (their sitemap still points at devrajai.github.io). Without this the upload
+          # crosses the 100 MB source limit.
+          for f in docs/*.json; do
+            [ -f "$f" ] || continue
+            if [ -f "$f.gz" ]; then rm -f -- "$f"; fi
+          done
+          rm -f -- docs/result_dates.csv
+          rm -rf -- docs/stock
+          echo "chart archive: $(find docs/chart -type f 2>/dev/null | wc -l) files, $(du -sk docs/chart 2>/dev/null | awk '{print $1}') KB"
+          echo "files to upload: $(find . -type f -not -path './.vercel/*' -not -path './.git/*' -not -path './scripts/*' | wc -l), $(du -sk --exclude=.vercel --exclude=.git --exclude=scripts . | awk '{print $1}') KB"
 
       - name: Pull production settings
         run: |

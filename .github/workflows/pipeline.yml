@@ -837,6 +837,21 @@ jobs:
       - name: "7v. Index history (Nifty, Bank Nifty, Sensex)"
         run: python scripts/build_index_history.py || true
 
+      # Chart window archive self-check. Appends any new daily sessions from
+      # data/stock_history to the ~5.1M bars under docs/chart, refreshes the 19 indices
+      # from Yahoo, repairs a symbol whose split breaks continuity, and merges today's
+      # stock/index OI. || true because a Yahoo hiccup must leave the existing archive
+      # intact rather than fail the whole pipeline.
+      #
+      # The result is NOT committed. Appending one bar rewrites every changed gzip shard,
+      # which would add ~36 MB/day of incompressible blobs to git (repo already >1 GB).
+      # vercel-deploy.yml runs the same updater on the checkout just before packaging, so
+      # production gets today's bars while git keeps only the full-build base archive.
+      - name: "7v1. Chart window archive (self-check, not committed)"
+        run: |
+          python scripts/build_chart_archive.py --update --out docs/chart --refresh-indices --repair-skipped || true
+          git checkout -- docs/chart 2>/dev/null || true
+
       # Never scheduled before - run by hand once, which is why rank_history.json
       # held a single day and the momentum card was empty.
       - name: "7r. Screener rank momentum"
@@ -1543,7 +1558,7 @@ jobs:
           # docs/cards.js added: it is hand-maintained like index.html, and without this the
           # pipeline committed its own stale copy over every edit - which is why the
           # "Report a problem" button kept reappearing after being deleted three times.
-          git reset -q -- docs/index.html docs/cards.js docs/sw.js docs/config.json docs/charges.json docs/learn.json 2>/dev/null || true
+          git reset -q -- docs/index.html docs/cards.js docs/sw.js docs/config.json docs/charges.json docs/learn.json docs/chart 2>/dev/null || true
           git commit -m "pipeline: $(date -u +%FT%TZ)" || echo "no changes to commit"
 
           # A concurrent push (a manual commit, another workflow) makes this fail with

@@ -1864,6 +1864,75 @@ async function renderLearn(main){
       + esc(lqa.note || '');
     w.append(intro);
 
+    // ---- the 10,000-card bank: search across ten shards, loaded once on demand ----
+    const bank = document.createElement('div');
+    bank.style.cssText = 'margin:6px 0 18px;padding:12px 14px;border-radius:12px;'
+      + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
+    const bh = document.createElement('div');
+    bh.style.cssText = 'font-size:12.5px;font-weight:700;margin-bottom:8px';
+    bh.textContent = 'Search the 10,000-question bank';
+    const inp = document.createElement('input');
+    inp.type = 'search';
+    inp.placeholder = 'e.g. stop loss, STT, expiry, position sizing, PEG…';
+    inp.style.cssText = 'width:100%;box-sizing:border-box;padding:9px 12px;border-radius:9px;'
+      + 'border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px';
+    const out = document.createElement('div');
+    out.style.cssText = 'margin-top:10px';
+    bank.append(bh, inp, out);
+    w.append(bank);
+
+    let BANK = null;
+    const loadBank = async () => {
+      if (BANK) return BANK;
+      const parts = [];
+      for (let i = 1; i <= 10; i++){
+        const n = 'qa10k/qa_' + String(i).padStart(2, '0') + '.json';
+        try { const sh = await fetchGz(n); if (Array.isArray(sh)) parts.push(...sh); } catch (_) {}
+      }
+      BANK = parts;
+      return BANK;
+    };
+
+    const runSearch = async () => {
+      const q = inp.value.trim().toLowerCase();
+      if (q.length < 2){ out.innerHTML = ''; return; }
+      out.textContent = 'Loading…';
+      const all = await loadBank();
+      const terms = q.split(/\s+/).filter(Boolean);
+      const hits = all.filter(c => {
+        const t = ((c.question || '') + ' ' + (c.answer || '') + ' ' + (c.tags || '')).toLowerCase();
+        return terms.every(w => t.includes(w));
+      }).slice(0, 40);
+      out.innerHTML = '';
+      if (!hits.length){
+        const p = document.createElement('p'); p.className = 'sub';
+        p.textContent = 'No question in the bank matches that.';
+        out.append(p); return;
+      }
+      const cnt = document.createElement('div');
+      cnt.style.cssText = 'font-size:11.5px;color:var(--dim);margin-bottom:8px';
+      cnt.textContent = hits.length + ' of ' + all.length + ' shown';
+      out.append(cnt);
+      hits.forEach(c => {
+        const d = document.createElement('details');
+        d.style.cssText = 'padding:9px 12px;border-radius:10px;background:rgba(14,165,233,.03);'
+          + 'border:1px solid rgba(14,165,233,.14);margin-bottom:6px';
+        const sm = document.createElement('summary');
+        sm.style.cssText = 'cursor:pointer;font-size:12.5px;font-weight:600;line-height:1.5';
+        sm.textContent = c.question;
+        const a = document.createElement('div');
+        a.style.cssText = 'font-size:12px;line-height:1.8;margin-top:6px;color:var(--dim)';
+        a.textContent = c.answer || '';
+        const tag = document.createElement('div');
+        tag.style.cssText = 'font-size:10.5px;color:#38bdf8;margin-top:6px';
+        tag.textContent = (c.section || '') + ' · ' + (c.level || '');
+        d.append(sm, a, tag);
+        out.append(d);
+      });
+    };
+    let tmr = null;
+    inp.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(runSearch, 250); });
+
     lqa.groups.forEach(g => {
       const hd = document.createElement('div');
       hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
@@ -6079,6 +6148,27 @@ async function renderInsurance(main){
     }
 
     main.append(ex);
+  }
+
+  // ---- insurance terms, in plain English ----
+  const gl = await J('insurance_glossary.json').catch(() => null);
+  if (gl && gl.terms && gl.terms.length){
+    const gw = document.createElement('div');
+    gw.style.cssText = 'margin-top:22px';
+    const gh = document.createElement('div');
+    gh.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
+      + 'color:#38bdf8;margin-bottom:6px';
+    gh.textContent = gl.title || 'Insurance terms';
+    gw.append(gh);
+    gw.append(makeTable(gl.terms.map(x => ({t: x.t, d: x.d})), [
+      {k:'t', label:'Term', cls:'wrap'},
+      {k:'d', label:'What it means', cls:'wrap'},
+    ], {placeholder:'Search a term…', limit: 40}));
+    if (gl.note){
+      const n = document.createElement('p'); n.className='sub'; n.style.cssText='margin-top:8px';
+      n.textContent = gl.note; gw.append(n);
+    }
+    main.append(gw);
   }
 
   // ---- from the transcripts: what the insurance videos teach, in plain English ----

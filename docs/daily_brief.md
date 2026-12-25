@@ -4,10 +4,10 @@ Data: 2026-12-25
 
 ## Market
 
-- **2,804** stocks scan hue
-- **1,053** 200-day average ke upar (37.6%)
-- **58** mein dono signals on
-- 20-day volatility ka average **49.2%**
+- **2,817** stocks scan hue
+- **1,055** 200-day average ke upar (37.5%)
+- **50** mein dono signals on
+- 20-day volatility ka average **48.1%**
 
 ### Sabse saaf signals
 
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- Carlyle-backed Quest Global files for $1.2 billion IPO _(ET Markets)_
-- US stocks end higher on Christmas Eve on trade optimism, megacap gains _(ET Markets)_
-- Sebi proposes extending automated trading restrictions to all UPSI events _(ET Markets)_
-- GQG's Big India U-Turn: From Rs 37,000 Crore Bet to Heavy Selling _(ET Markets)_
-- Oil prices, corporate flows push rupee to sharpest weekly fall in sixteen _(ET Markets)_
-- India bonds post first weekly loss in three on oil spike _(ET Markets)_
-- India's sovereign green bond market tops $10 bln, steady 'greenium' underscores investor demand _(ET Markets)_
-- From Wall Street to India: How AI cyberattack fears sparked a rally in paper stocks _(ET Markets)_
+- Top Nifty stocks of 2026: Eternal, Adani Ports, 8 others defy weakness as Nifty dips almost 4% _(ET Markets)_
+- Budget 2027: 10 expectations for the Indian economy and capital markets _(ET Markets)_
+- Up to 72% gains in 1 month! Cyberattack wave puts these 7 cybersecurity stocks on a tear. Own any? _(ET Markets)_
+- Top 5 wealth destroyers of 2026 plunge up to 96% YoY: Check details _(ET Markets)_
+- Japan's Nikkei falls as tech stocks mirror Wall Street losses _(ET Markets)_
+- Rupee likely to hover near 92-94/$ as dollar stays firm: UBI _(ET Markets)_
+- China's yuan weakens as US chip curbs threaten renewed trade tensions _(ET Markets)_
+- Big Short’s Michael Burry places a bet on UK housing _(ET Markets)_
 
 ## Astrology ka record
 

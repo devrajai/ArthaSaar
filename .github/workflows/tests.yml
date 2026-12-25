@@ -49,6 +49,13 @@ jobs:
       - name: Every script compiles
         run: python -m compileall -q scripts
 
+      # Security invariants for the public site and the repo: CSP parity between vercel.json and
+      # the meta tag, no third-party scripts, noopener noreferrer on every new-tab link, Actions
+      # pinned to commit SHAs, least-privilege workflow permissions, security files present, and
+      # no secret-shaped strings in shipped assets. No `|| true`.
+      - name: Site and repo security gate
+        run: python scripts/check_site_security.py
+
       # THE GATE THAT WAS MISSING. scripts/check_page.py has existed for weeks and nothing
       # called it, so it never ran - not on push, not on pull request, not in the pipeline.
       # On 10 Nov a page-breaking commit reached the live site and no check stopped it: the

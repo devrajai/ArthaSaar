@@ -89,6 +89,9 @@ async function J(p){
 const unesc = s => String(s).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
 const dshort = iso => { const p=String(iso||'').slice(0,10).split('-'); return p.length===3 ? (p[2]+'/'+p[1]+'/'+p[0].slice(2)) : iso; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// A data-driven external link may only ever be http(s). esc() stops HTML breakout but not a
+// javascript: or data: URL; this allow-list closes that gap for links that come from JSON files.
+const safeHref = (u) => { const v = String(u || '').trim(); return /^https?:\/\//i.test(v) ? v : ''; };
 function num(v, d){
   if (v === null || v === undefined || v === '') return '—';
   const n = Number(v);
@@ -496,6 +499,7 @@ const SECTIONS = [
   ['SIP planner', 'planner', 'Tools'],
   ['Bond & G-Sec plan', 'bonds', 'Tools'],
   ['Trade journal', 'journal', 'Tools'],
+  ['Algo desk', 'desk', 'Tools'],
   ['Salary plan', 'salary', 'Tools'],
   ['Games & quizzes', 'games', 'Tools'],
   ['Forecast', 'forecast', 'Tools'],
@@ -516,6 +520,7 @@ const SECTIONS = [
   ['Charts', 'charts?kind=stocks', 'Research'],
 
   // HELP - how to read all of it, and who to tell when it is wrong. Kept below Research.
+  ['Fraud & safety', 'safety', 'Help'],
   ['Learn', 'learn', 'Help'],
   ['Insurance', 'insurance', 'Help'],
   ['My First Trade', 'learnmft', 'Help'],
@@ -2687,7 +2692,7 @@ async function renderEconomy(main){
       makeTable(items.map(x => ({date: x.date, topic: x.topic, title: x.title, link: x.link})), [
         {k:'date', label:'Date'}, {k:'topic', label:'Topic'},
         {k:'title', label:'Release',
-         html:(v, r) => r.link ? '<a href="' + esc(r.link) + '" target="_blank" rel="noopener">' + esc(v) + '</a>' : esc(v)}
+         html:(v, r) => safeHref(r.link) ? '<a href="' + esc(safeHref(r.link)) + '" target="_blank" rel="noopener noreferrer">' + esc(v) + '</a>' : esc(v)}
       ], {limit:80, placeholder:'Search releases - repo, inflation, rupee\u2026'}),
       'Source: the RBI\'s own press-release feed.'));
   } else {
@@ -5139,7 +5144,7 @@ async function renderAbout(main){
   const fb = document.createElement('div');
   fb.innerHTML = '<p style="margin:0 0 12px;line-height:1.75">Data corrections, methodology questions, and feature suggestions are welcome. Verified errors are corrected publicly and recorded on the Corrections page.</p>'
     + '<p style="margin:0 0 12px;line-height:1.75;font-size:15px"><a href="mailto:devraj.resume@gmail.com" style="color:var(--accent);font-weight:600">devraj.resume@gmail.com</a> · '
-    + '<a href="https://github.com/devrajai/ArthaSaar" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">GitHub Repository ↗</a></p>';
+    + '<a href="https://github.com/devrajai/ArthaSaar" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600">GitHub Repository ↗</a></p>';
   main.append(card('Feedback & source code', 'open & verifiable', fb, ''));
 }
 
@@ -5187,7 +5192,7 @@ async function renderHowItWorks(main){
   a.href = 'https://github.com/devrajai/ArthaSaar/issues/new?labels=data-error&title=' +
     encodeURIComponent('Data looks wrong: ') +
     '&body=' + encodeURIComponent('Which card or page:\n\nWhat it shows:\n\nWhat you expected:\n\n');
-  a.target = '_blank'; a.rel = 'noopener';
+  a.target = '_blank'; a.rel = 'noopener noreferrer';
   a.textContent = 'Report a wrong number';
   a.style.cssText = 'display:inline-block;padding:10px 15px;border-radius:10px;border:1px solid var(--line);'
     + 'color:var(--accent);text-decoration:none;font:600 12.5px/1 var(--sans)';
@@ -5197,7 +5202,7 @@ async function renderHowItWorks(main){
   const learn = document.createElement('div');
   learn.innerHTML = '<p style="margin:0;line-height:1.65">For anything about how markets work, '
     + 'the regulator\'s own material is free and authoritative: '
-    + '<a href="https://investor.sebi.gov.in/" target="_blank" rel="noopener" '
+    + '<a href="https://investor.sebi.gov.in/" target="_blank" rel="noopener noreferrer" '
     + 'style="color:var(--accent)">SEBI Investor Education</a>.</p>';
   main.append(card('Learn more', 'official', learn, ''));
 }
@@ -11270,9 +11275,10 @@ async function openPrediction(rec){
   out.push('<p style="margin:0 0 6px;font-size:16px"><b>' + esc(verdict) + '</b></p>');
   out.push('<p style="margin:0;line-height:1.6;color:var(--dim)">' + esc(why) + '</p>');
 
-  if (rec.url){
+  const recUrl = safeHref(rec.url);
+  if (recUrl){
     const a = document.createElement('a');
-    a.href = rec.url; a.target = '_blank'; a.rel = 'noopener';
+    a.href = recUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.textContent = 'Open the video';
     a.style.cssText = 'display:inline-block;margin-top:14px;color:var(--accent);font:600 12.5px/1 var(--sans)';
     body.innerHTML = out.join('');
@@ -11899,8 +11905,10 @@ async function renderBehaviour(main){
   // links to the originals
   const l = document.createElement('div');
   (d.links || []).forEach(x => {
+    const url = safeHref(x.url);
+    if (!url) return;
     const a = document.createElement('a');
-    a.href = x.url; a.target = '_blank'; a.rel = 'noopener';
+    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.textContent = x.name;
     a.style.cssText = 'display:inline-block;margin:0 12px 8px 0;color:var(--accent);'
       + 'font:600 12.5px/1.4 var(--sans)';
@@ -12401,7 +12409,7 @@ async function renderExperiments(main){
       'Question:\n\nPeriod and data used:\n\nSample size:\n\n'
       + 'Effective number of independent periods:\n\nCosts included:\n\n'
       + 'Result:\n\nWhat could make it wrong:\n\n');
-  a.target = '_blank'; a.rel = 'noopener';
+  a.target = '_blank'; a.rel = 'noopener noreferrer';
   a.textContent = 'Propose an experiment';
   a.style.cssText = 'display:inline-block;padding:10px 15px;border-radius:10px;'
     + 'border:1px solid var(--line);color:var(--accent);text-decoration:none;'
@@ -15542,7 +15550,7 @@ applyLevel();
           'Question asked:\n' + q + '\n\nAnswered by: ' + how + '\n\nAnswer shown:\n'
           + String(text || '').slice(0, 600) + '\n\nWhat is wrong with it?\n');
     a.target = '_blank';
-    a.rel = 'noopener';
+    a.rel = 'noopener noreferrer';
     a.textContent = 'Wrong answer? Report it';
     a.style.cssText = 'display:inline-block;margin-top:8px;font-size:11.5px;color:var(--dim);'
       + 'text-decoration:underline';
@@ -16665,7 +16673,7 @@ async function renderFoLab(main){
     + esc(d.daily_corr_mom_vs_s2_15bps != null ? d.daily_corr_mom_vs_s2_15bps : '—') + '</div></div>'
     + '<div class="fo-row"><button type="button" class="fo-btn" id="foDigest">Copy digest</button>'
     + '<a class="fo-pill pari" id="foPari" href="https://filmiset.vercel.app" target="_blank" '
-    + 'rel="noopener" style="display:none">Market closed - Pari AI</a></div>'
+    + 'rel="noopener noreferrer" style="display:none">Market closed - Pari AI</a></div>'
     + '</div>'
     + banBar
     + '<div class="fo-row fo-ctl">'
@@ -18540,6 +18548,626 @@ async function tabbedSection(main, tabs, note){
   await paint(tabs[0][1]);
 }
 
+/* =====================================================================================
+   FRAUD & SAFETY - cyber-fraud first aid and prevention for Indian investors.
+   Static guidance, static official links and one browser-only quiz. No data file, no
+   network call, no storage. Every link goes to an official government / regulator site.
+   ===================================================================================== */
+async function renderFraudSafety(main){
+  const ext = (href, label) =>
+    '<a href="' + href + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600">' + esc(label) + ' ↗</a>';
+
+  // 1. The one rule that stops most fraud before it starts.
+  const intro = document.createElement('div');
+  intro.innerHTML =
+    '<p style="margin:0 0 10px;line-height:1.75;font-size:15px"><b>Nobody genuine will ask for your OTP, PIN, CVV, UPI PIN, password or a screen-share.</b> Not a bank, not a broker, not an exchange, not SEBI, not the police, and never this site.</p>'
+    + '<p style="margin:0;line-height:1.7;color:var(--dim);font-size:13px">ArthaSaar has no login and no broker connection. It never calls, messages or emails you, never asks for money, credentials or documents, and never places an order. If anyone claims to be from ArthaSaar and asks for any of those, it is fraud.</p>';
+  main.append(card('Fraud & safety', 'read before you pay anyone', intro,
+    'Most investment fraud is preventable with four habits, a slow pause before any payment, and one number: 1930. If money has just left your account, start with the first card below.'));
+
+  // 2. First aid when money has already moved.
+  const em = document.createElement('div');
+  em.innerHTML =
+    '<div style="padding:11px 12px;border-radius:11px;background:rgba(234,107,98,.09);border:1px solid rgba(234,107,98,.3);margin-bottom:10px">'
+    + '<b>Money left your account in the last few hours?</b> '
+    + '<span style="color:var(--dim);font-size:12.5px">Speed matters more than anything else on this page. Recovery is never guaranteed, even when reported early, but the first call gives the best chance.</span></div>'
+    + '<ol style="margin:0 0 4px;padding-left:20px;line-height:1.8;font-size:13.5px">'
+    + '<li><b>Call 1930 now</b> — the Government of India\'s National Cyber Crime Helpline for financial fraud. Say it is a financial cyber fraud, follow the operator\'s questions and note the complaint / acknowledgement number.</li>'
+    + '<li><b>File it on the portal:</b> ' + ext('https://cybercrime.gov.in/', 'cybercrime.gov.in') + ' → Report a Cyber Crime → Financial Fraud. Keep the acknowledgement number and screenshot it.</li>'
+    + '<li><b>Call your bank or broker</b> on the number printed on your card or in the official app, never a number from a message, search ad or caller. Ask them to block the transaction, card or UPI and send you a written dispute acknowledgement.</li>'
+    + '<li><b>Do not pay anyone who promises to recover it.</b> "Recovery agents", "cyber experts" and "court fee" callers are usually a second scam aimed at the first scam\'s victims.</li>'
+    + '<li><b>Secure the account from a clean device:</b> change the password, enable two-factor authentication, and if you installed an app or shared your screen, uninstall it and remove its accessibility and remote-access permissions.</li>'
+    + '<li><b>Keep the evidence together:</b> UTR / RRN, transaction IDs, dates and times, phone numbers, chat screenshots, and the app or website address. Attach the same set to the 1930 complaint and the bank dispute.</li></ol>';
+  main.append(card('If money has just left your account', 'first 30 minutes', em,
+    '1930 and cybercrime.gov.in are the Government of India\'s official channels for financial cyber fraud. ArthaSaar cannot file, fast-track or recover anything for you, and no honest person can promise that they will.'));
+
+  // 3. Four habits.
+  const habits = document.createElement('div');
+  habits.append(tiles([
+    ['Never share', 'OTP · PIN · CVV', 'also UPI PIN, passwords and screen'],
+    ['Never install on request', 'APK · remote access', 'use only the official app store'],
+    ['Never pay to receive', 'withdrawal · profit · refund', 'that demand is the scam itself'],
+    ['Verify it yourself', 'official site or card', 'never a number or link they gave you'],
+  ]));
+  const habitsP = document.createElement('p');
+  habitsP.style.cssText = 'margin:12px 0 0;line-height:1.7;font-size:13px;color:var(--dim)';
+  habitsP.textContent = 'Four habits cover almost every case below. The scammers are not hacking your phone; they are persuading you to press the button yourself. Slowing down for one callback on a number you already trust defeats most of them.';
+  habits.append(habitsP);
+  main.append(card('Four habits that stop most scams', 'the short version', habits, ''));
+
+  // 4. Scam patterns, folded so the list stays scannable.
+  const SCAMS = [
+    { t: 'Guaranteed-return tips and paid "VIP" groups',
+      tell: 'Fixed daily or monthly returns, profit screenshots, a Telegram or WhatsApp group that shows only wins, and pressure to pay an "advisory fee", "SEBI verification fee" or "SEBI refund fee".',
+      doit: 'SEBI-registered advisers cannot assure returns or promise fixed profits. Check the registration number on sebi.gov.in yourself. If the person is not registered, or the returns are guaranteed, walk away.' },
+    { t: 'Clone broker apps and fake trading platforms',
+      tell: 'An app or website that looks like a broker, shows your "profits" growing, then blocks withdrawals and demands "tax", "margin" or "release" charges first. Often sent as an APK link.',
+      doit: 'Use only the official app store listing and type the broker\'s website yourself. Check your holdings directly in the official broker app or depository. Never pay a fee to unlock a withdrawal.' },
+    { t: '"Digital arrest" calls from fake police, CBI, ED or Customs',
+      tell: 'A video call from someone in uniform, a fake FIR or a parcel supposedly containing drugs, and a demand to stay on the call and pay a "verification deposit" to avoid arrest.',
+      doit: 'No agency arrests, interrogates or fines you over a video call. Hang up. Do not pay, do not share your screen, and report it on 1930 or cybercrime.gov.in.' },
+    { t: 'UPI "collect request" and QR-code tricks',
+      tell: 'Someone sends a collect request or QR code and says "enter your UPI PIN to receive the money".',
+      doit: 'Your UPI PIN only sends money out. You never need a PIN, CVV or OTP to receive a payment. Decline unexpected collect requests and never scan a QR sent by a stranger to "receive" money.' },
+    { t: 'OTP, KYC and screen-sharing calls',
+      tell: 'A bank, wallet or "support" caller says your KYC or account will be blocked, asks you to install a remote-support app or share your screen, and reads out an OTP.',
+      doit: 'Hang up and call the number on your card or official app. No genuine support needs to see your screen, and no genuine bank asks for an OTP. Report a suspicious call or SMS on Sanchar Saathi.' },
+    { t: 'Task, part-time job and "like and earn" scams',
+      tell: 'Small payouts on day one, then a demand to deposit larger amounts to "unlock" a bigger task or withdraw your balance.',
+      doit: 'Stop at the first request for a deposit. The early payouts are bait; there is no real task and the withdrawal never arrives.' },
+    { t: 'IPO, pre-IPO and "institutional allotment" offers',
+      tell: 'A "SEBI officer" or "merchant banker" offers guaranteed IPO allotment, pre-IPO shares or block deals for a fee paid to a personal or current account.',
+      doit: 'Retail IPO allotment runs through a transparent lottery or proportionate process via your own broker, exchange and UPI mandate. Nobody can guarantee an allotment, and SEBI does not sell shares or allotments.' },
+    { t: 'Deepfake videos and voice-clone "family emergency" calls',
+      tell: 'A familiar face on a short video call, or a familiar voice on a new number, says they are in trouble and need money urgently, with no time to call back.',
+      doit: 'Hang up and call the person on their old, known number. Ask a question only they would know. Never send money on the strength of one video call or voice note.' },
+    { t: 'Recovery and "legal notice" scams',
+      tell: 'After one fraud, someone calls offering to recover your money for an upfront "court fee", "RBI charge" or "insurance".',
+      doit: 'Report the first fraud on 1930 and deal only with your bank and the official portal. Never pay anyone to recover money.' },
+    { t: 'Unregistered advisers and finfluencers pumping a stock',
+      tell: 'A social media personality or "research analyst" with no registration number urges you to buy a small-cap "right now", often in a stock they already hold.',
+      doit: 'Check SEBI registration for investment advisers and research analysts. Be especially wary of tips in illiquid small-caps, guaranteed targets and screenshots of profits.' },
+    { t: 'Fake courier, bill, FASTag and PAN-Aadhaar SMS',
+      tell: 'An SMS about a stuck parcel, an unpaid electricity bill or an expiring FASTag with a link that installs an APK or asks for card details.',
+      doit: 'Do not tap links in unexpected SMS. Open the official app or type the official website yourself. Report and delete suspicious messages through Sanchar Saathi\'s Chakshu.' },
+    { t: 'Loan-app and "processing fee" fraud',
+      tell: 'Instant loan approval with no paperwork, then a fee is demanded before disbursement. The app asks for contacts, gallery and SMS access.',
+      doit: 'Do not install loan apps from links or APKs. Borrow from RBI-regulated banks or NBFCs, and never pay a fee before a loan is credited.' },
+  ];
+  const scamBox = document.createElement('div');
+  SCAMS.forEach((s, i) => {
+    const d = document.createElement('details');
+    d.style.cssText = 'border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:7px;background:rgba(255,255,255,.02)';
+    const sm = document.createElement('summary');
+    sm.style.cssText = 'cursor:pointer;font-weight:600;font-size:13px;line-height:1.5';
+    sm.textContent = (i + 1) + '. ' + s.t;
+    const b = document.createElement('div');
+    b.style.cssText = 'margin-top:8px;font-size:12.5px;line-height:1.7;color:var(--dim)';
+    b.innerHTML = '<b style="color:var(--ink)">The tell:</b> ' + esc(s.tell) + '<br><b style="color:var(--ink)">What to do:</b> ' + esc(s.doit);
+    d.append(sm, b);
+    scamBox.append(d);
+  });
+  main.append(card('Scam patterns to recognise', SCAMS.length + ' patterns', scamBox,
+    'Tap a pattern to open it. The names change every month; the structure does not: someone you cannot verify wants you to pay quickly, keep it secret, or install something.'));
+
+  // 5. Scam or safe quiz, browser only.
+  const QUIZ = [
+    { t: 'An adviser in a WhatsApp group guarantees 4% every month on your capital.', scam: true,
+      why: 'Guaranteed high monthly returns are the classic sign of a Ponzi scheme. SEBI-registered advisers cannot assure returns or promise fixed profits.' },
+    { t: 'Bank support asks you to install a remote-access app and share your screen to "complete KYC".', scam: true,
+      why: 'No bank needs remote access or screen sharing. Once they see your screen they can read your OTPs. Hang up and call the number on your card.' },
+    { t: 'Someone sends a UPI collect request and says "enter your PIN to receive ₹5,000".', scam: true,
+      why: 'A UPI PIN only sends money out. You never enter a PIN to receive money. Decline unexpected collect requests.' },
+    { t: 'A "police officer" video-calls about a parcel in your name and demands a refundable "verification deposit".', scam: true,
+      why: 'This is the "digital arrest" scam. No agency arrests or fines you over a video call. Hang up and report it on 1930.' },
+    { t: 'A "SEBI officer" promises guaranteed IPO allotment if you pay ₹25,000 to a personal bank account today.', scam: true,
+      why: 'IPO allotment is a transparent process through your own broker and UPI mandate, and SEBI does not sell allotments. No genuine allotment fee goes to a personal account.' },
+    { t: 'A SEBI-registered adviser gives a registration number, explains the fee in writing, and says returns are not guaranteed.', scam: false,
+      why: 'That is how a legitimate adviser behaves. Still verify the registration number yourself on sebi.gov.in before paying anyone.' },
+  ];
+  const quizWrap = document.createElement('div');
+  const quizStatus = document.createElement('div');
+  quizStatus.style.cssText = 'font-size:12px;color:var(--dim);margin-bottom:10px';
+  quizStatus.setAttribute('aria-live', 'polite');
+  const quizBox = document.createElement('div');
+  let qAnswered = 0, qScore = 0;
+  const paintStatus = () => {
+    quizStatus.textContent = qAnswered
+      ? ('Checked ' + qAnswered + ' of ' + QUIZ.length + ' · correct: ' + qScore)
+      : 'Choose Scam or Looks genuine for each statement. Nothing is stored.';
+  };
+  function buildQuiz(){
+    quizBox.innerHTML = '';
+    qAnswered = 0; qScore = 0;
+    QUIZ.forEach((q, idx) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:rgba(255,255,255,.02)';
+      const qt = document.createElement('div');
+      qt.style.cssText = 'font-size:13px;line-height:1.55;margin-bottom:8px';
+      qt.textContent = (idx + 1) + '. ' + q.t;
+      const btns = document.createElement('div');
+      btns.style.cssText = 'display:flex;gap:7px;flex-wrap:wrap';
+      const res = document.createElement('div');
+      res.style.cssText = 'font-size:12.5px;line-height:1.65;margin-top:8px;display:none';
+      const mk = (label, val) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = label;
+        b.style.cssText = 'font:inherit;font-size:11.5px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;background:var(--card2);border:1px solid var(--line2);color:var(--ink)';
+        b.addEventListener('click', () => {
+          btns.querySelectorAll('button').forEach(x => { x.disabled = true; x.style.opacity = '0.5'; x.style.cursor = 'default'; });
+          const right = (val === 'scam') === q.scam;
+          if (right) qScore++;
+          qAnswered++;
+          b.style.opacity = '1';
+          b.style.borderColor = right ? 'var(--up)' : 'var(--down)';
+          b.style.color = right ? 'var(--up)' : 'var(--down)';
+          res.style.display = 'block';
+          res.innerHTML = '<b style="color:' + (right ? 'var(--up)' : 'var(--down)') + '">'
+            + (right ? 'Correct.' : 'Not quite.') + '</b> '
+            + (q.scam ? 'This is a scam. ' : 'This one looks legitimate. ') + esc(q.why);
+          paintStatus();
+        });
+        return b;
+      };
+      btns.append(mk('Scam', 'scam'), mk('Looks genuine', 'genuine'));
+      row.append(qt, btns, res);
+      quizBox.append(row);
+    });
+    paintStatus();
+  }
+  buildQuiz();
+  const quizReset = document.createElement('button');
+  quizReset.type = 'button'; quizReset.textContent = 'Reset quiz';
+  quizReset.style.cssText = 'font:inherit;font-size:11.5px;padding:6px 12px;border-radius:999px;cursor:pointer;background:transparent;border:1px solid var(--line2);color:var(--dim);margin-top:4px';
+  quizReset.addEventListener('click', buildQuiz);
+  quizWrap.append(quizStatus, quizBox, quizReset);
+  main.append(card('Scam or safe?', '6 quick checks', quizWrap,
+    'Each statement is either a scam or looks legitimate. Answer, read why, and reset to try again. This is general education, not legal or investment advice.'));
+
+  // 6. Where to verify and report - official portals only.
+  const DIR = [
+    ['National Cyber Crime Helpline — 1930', 'Call immediately if money has left your account through UPI, netbanking, a card or a fake app. Note the complaint number.', ''],
+    ['cybercrime.gov.in', 'File a financial cyber-fraud complaint online and track it with the acknowledgement number. Also hosts advisories on digital arrest, APK and investment scams.', 'https://cybercrime.gov.in/'],
+    ['SEBI — sebi.gov.in', 'Verify an investment adviser, research analyst or broker registration number, and read SEBI\'s caution lists and investor alerts.', 'https://www.sebi.gov.in/'],
+    ['SEBI SCORES — scores.sebi.gov.in', 'File a complaint against a listed company or a SEBI-registered intermediary after approaching them first.', 'https://scores.sebi.gov.in/'],
+    ['SEBI Investor — investor.sebi.gov.in', 'Free investor education, warnings and check-before-you-invest material from the regulator.', 'https://investor.sebi.gov.in/'],
+    ['RBI Sachet — sachet.rbi.org.in', 'Report or check unauthorised deposit-taking schemes and Ponzi-style investment offers.', 'https://sachet.rbi.org.in/'],
+    ['RBI CMS — cms.rbi.org.in', 'Complaints against banks, NBFCs and other RBI-regulated entities.', 'https://cms.rbi.org.in/'],
+    ['Sanchar Saathi — sancharsaathi.gov.in', 'Report fraudulent calls and SMS through Chakshu, block a lost phone and check suspicious numbers.', 'https://sancharsaathi.gov.in/'],
+  ];
+  const dirBox = document.createElement('div');
+  DIR.forEach((x, i) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'padding:10px 0;border-bottom:' + (i === DIR.length - 1 ? '0' : '1px solid var(--line)');
+    const h = document.createElement('div');
+    h.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:3px';
+    h.innerHTML = x[2] ? ext(x[2], x[0]) : esc(x[0]);
+    const p = document.createElement('div');
+    p.style.cssText = 'font-size:12px;line-height:1.65;color:var(--dim)';
+    p.textContent = x[1];
+    row.append(h, p);
+    dirBox.append(row);
+  });
+  main.append(card('Verify and report', 'official portals', dirBox,
+    'These are the Government of India and regulator websites. ArthaSaar is not affiliated with any of them, cannot file or fast-track a complaint, and cannot recover money. If a so-called helpline number is found through a search ad or a message, verify it on the official website before calling.'));
+
+  // 7. What this site will never do - a fixed reference people can hold an impostor to.
+  const never = document.createElement('div');
+  never.innerHTML = '<ul style="margin:0;padding-left:18px;line-height:1.8;font-size:13px">'
+    + '<li><b>No calls, WhatsApp, Telegram or email.</b> ArthaSaar has no support channel that contacts you first.</li>'
+    + '<li><b>No OTP, PIN, password, Aadhaar or PAN requests.</b> There is no login and no account to verify.</li>'
+    + '<li><b>No broker connection and no order punching.</b> The paper desk is a rehearsal; no real order can leave from here.</li>'
+    + '<li><b>No money, fees, subscriptions or "recovery" charges.</b> The site is free and has no payment page.</li>'
+    + '<li><b>No tips and no guaranteed returns.</b> Every number carries its data age, caveats and base rate.</li></ul>';
+  main.append(card('What ArthaSaar will never do', 'hold impostors to this', never,
+    'If someone contacts you claiming to represent this site, they are impersonating it. Stop the conversation and report them on 1930.'));
+}
+
+/* =====================================================================================
+   ALGO DESK - the free, honest half of an algo-trading platform. Analyse, test, price
+   and paper-trade without a login, broker keys or live orders. The order ticket uses the
+   last close from the free EOD file (never live), charges statutory estimates, and keeps
+   the paper book in this browser only.
+   ===================================================================================== */
+async function renderAlgoDesk(main){
+  // ---- 1. What a paid algo desk does, and where the free equivalent lives ----
+  const mapBox = document.createElement('div');
+  const STAGES = [
+    ['1', 'Analyse the market',
+      'Charts with EMA/SMA, Bollinger Bands, RSI, MACD, volume and bar-by-bar replay, plus 2,255 stock pages, sectors and breadth.',
+      [['Chart Lab', 'chart-lab.html'], ['Charts', '#/charts?kind=stocks'], ['Screener', '#/stocks']]],
+    ['2', 'Write a rule and test it',
+      'A plain-language condition builder, historical rule tests with costs, controlled experiments, and the published evidence log of what survived and what failed.',
+      [['Rule lab', '#/rulelab'], ['Backtester', '#/backtest'], ['Evidence', '#/evidence']]],
+    ['3', 'Price the trade',
+      'Black-Scholes Greeks, an IV solver, a multi-leg option payoff builder, statutory charges and the post-April-2026 STT reality check.',
+      [['Pro Tools', 'pro-tools.html'], ['F&O lab', 'fo-lab.html'], ['Charges', '#/charges']]],
+    ['4', 'Paper it first',
+      'Use the paper order ticket below for a quick rehearsal at the last close, Chart Lab\'s bar-replay paper journal for practice, or the Trade journal to record why you entered.',
+      [['Trade journal', '#/journal'], ['Bias quiz', 'bias-quiz.html'], ['Games', '#/games']]],
+    ['5', 'Live broker automation',
+      'Not offered here, on purpose. Broker-connected execution needs your API keys, a static IP, licensed real-time data, SEBI-compliant risk controls and someone accountable when an order misbehaves. A free public education site should hold none of that. If you ever go live, use your broker\'s official API and understand the risks yourself.',
+      []],
+  ];
+  STAGES.forEach(s => {
+    const d = document.createElement('div');
+    d.style.cssText = 'padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:rgba(255,255,255,.02)';
+    const head = document.createElement('div');
+    head.style.cssText = 'display:flex;gap:8px;align-items:baseline;margin-bottom:4px;font-size:13px;font-weight:700';
+    head.innerHTML = '<span style="color:var(--accent);font-family:var(--mono)">' + esc(s[0]) + '</span><span>' + esc(s[1]) + '</span>';
+    const p = document.createElement('div');
+    p.style.cssText = 'font-size:12.5px;line-height:1.7;color:var(--dim)';
+    p.textContent = s[2];
+    d.append(head, p);
+    if (s[3].length){
+      const links = document.createElement('div');
+      links.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:7px;font-size:12px';
+      s[3].forEach(l => {
+        const a = document.createElement('a');
+        a.href = l[1];
+        a.textContent = l[0] + ' →';
+        a.style.cssText = 'color:var(--accent);font-weight:600;text-decoration:none';
+        links.append(a);
+      });
+      d.append(links);
+    }
+    mapBox.append(d);
+  });
+  main.append(card('Algo desk', 'analyse · test · price · paper', mapBox,
+    'A paid algo platform sells the same basic workflow: read the market, test a rule, size the trade, paper-trade, then pay for live execution. Everything before live execution can be built honestly for free. The stages above link to the free versions already on this site. Live broker order punching is deliberately not one of them.'));
+
+  // ---- 2. Paper order ticket ----
+  let SD = null, CD = null;
+  try { const pair = await Promise.all([J('stocks.json').catch(() => null), J('charges.json').catch(() => null)]); SD = pair[0]; CD = pair[1]; } catch (_) {}
+  const raw = (SD && SD.stocks) || {};
+  const LIST = [];
+  Object.keys(raw).forEach(k => {
+    const v = raw[k];
+    if (v && typeof v === 'object' && typeof v.close === 'number' && isFinite(v.close) && v.close > 0 && v.symbol)
+      LIST.push({ ysym: k, symbol: String(v.symbol), name: String(v.name || ''), close: v.close });
+  });
+  LIST.sort((a, b) => a.symbol.localeCompare(b.symbol));
+  const byY = {};
+  LIST.forEach(it => { byY[it.ysym] = it; });
+  if (!LIST.length){
+    const p = document.createElement('p');
+    p.className = 'err';
+    p.textContent = 'stocks.json could not be loaded, so the paper order ticket is unavailable right now. The rest of the desk still works.';
+    main.append(card('Paper order ticket', 'unavailable', p, ''));
+    return;
+  }
+
+  // Statutory estimates for NSE equity, matching docs/charges.json as recorded on 25 Nov 2026.
+  // Assumptions: discount broker with zero equity brokerage, DP charge Rs 13.50 + GST on a
+  // delivery sell, NSE exchange transaction charge, SEBI turnover fee, GST 18%, no slippage.
+  const R2 = v => Math.round((Number(v) || 0) * 100) / 100;
+  const rs = v => { const n = R2(v); return (n < 0 ? '-₹' : '₹') + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  function legCharges(side, product, qty, price){
+    const turn = qty * price;
+    const delivery = product === 'delivery';
+    const stt = delivery ? turn * 0.001 : (side === 'sell' ? turn * 0.00025 : 0);
+    const exch = turn * 0.0000297;
+    const sebi = turn * 0.000001;
+    const stamp = side === 'buy' ? turn * (delivery ? 0.00015 : 0.00003) : 0;
+    const dp = (delivery && side === 'sell') ? 13.5 : 0;
+    const brokerage = 0;
+    const gst = (brokerage + exch + sebi + dp) * 0.18;
+    return { turn: turn, stt: stt, exch: exch, sebi: sebi, stamp: stamp, dp: dp, brokerage: brokerage, gst: gst, total: brokerage + stt + exch + sebi + stamp + dp + gst };
+  }
+  const dmy = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '/' + m[2] + '/' + m[1].slice(2) : '—'; };
+  const deskWhen = ts => {
+    try {
+      const p = {};
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
+        .formatToParts(new Date(ts)).forEach(x => { p[x.type] = x.value; });
+      return (p.day || '') + '/' + (p.month || '') + '/' + (p.year || '') + ', ' + String(p.hour || '').replace(/^0/, '') + ':' + (p.minute || '') + ' ' + String(p.dayPeriod || '').toUpperCase() + ' IST';
+    } catch (_) { return ''; }
+  };
+  const dataDate = dmy(SD && SD.updated);
+  const chargesDate = dmy(CD && CD.as_of);
+
+  const DEFAULT_SYMS = ['RELIANCE', 'TCS', 'HDFCBANK', 'ICICIBANK', 'INFY', 'ITC', 'LT', 'SBIN', 'BHARTIARTL', 'HINDUNILVR',
+    'AXISBANK', 'KOTAKBANK', 'MARUTI', 'SUNPHARMA', 'TATAMOTORS', 'TATASTEEL', 'BAJFINANCE', 'HCLTECH', 'WIPRO', 'NTPC',
+    'POWERGRID', 'ONGC', 'COALINDIA', 'ADANIENT', 'ASIANPAINT', 'ULTRACEMCO', 'TITAN', 'JSWSTEEL', 'HINDALCO', 'VEDL',
+    'HAL', 'BEL', 'IRCTC', 'IRFC', 'PFC', 'RECLTD', 'TATAPOWER', 'JIOFIN', 'ADANIPORTS', 'NESTLEIND'];
+  const bySym = {};
+  LIST.forEach(it => { if (!bySym[it.symbol]) bySym[it.symbol] = it; });
+  const defaults = DEFAULT_SYMS.map(s => bySym[s]).filter(Boolean);
+
+  const STORE = 'arthasaar_paper_desk_v1';
+  let state = { positions: [], closed: [] };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
+    if (saved && Array.isArray(saved.positions)) state.positions = saved.positions.filter(p => p && typeof p === 'object');
+    if (saved && Array.isArray(saved.closed)) state.closed = saved.closed.filter(p => p && typeof p === 'object');
+  } catch (_) {}
+  const saveState = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
+
+  const wrap = document.createElement('div');
+  const form = document.createElement('div');
+  form.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px;border-radius:12px;background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.18)';
+  const inpStyle = 'width:100%;box-sizing:border-box;padding:8px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:12.5px;min-height:36px;outline:none';
+  const fieldBox = (label, node, full) => {
+    const w = document.createElement('div');
+    if (full) w.style.gridColumn = '1 / -1';
+    const l = document.createElement('div');
+    l.style.cssText = 'font-size:10.5px;color:var(--dim);margin-bottom:3px';
+    l.textContent = label;
+    w.append(l, node);
+    return w;
+  };
+  const opt = (val, label) => { const o = document.createElement('option'); o.value = val; o.textContent = label; return o; };
+
+  const qIn = document.createElement('input');
+  qIn.type = 'search'; qIn.placeholder = 'Search all ' + LIST.length.toLocaleString('en-IN') + ' symbols or names: RELIANCE, Tata, HDFC…'; qIn.autocomplete = 'off';
+  qIn.setAttribute('aria-label', 'Search stocks'); qIn.style.cssText = inpStyle;
+
+  const symSel = document.createElement('select');
+  symSel.setAttribute('aria-label', 'Instrument'); symSel.style.cssText = inpStyle;
+
+  const prodSel = document.createElement('select');
+  prodSel.setAttribute('aria-label', 'Product'); prodSel.style.cssText = inpStyle;
+  prodSel.append(opt('delivery', 'Delivery (hold)'), opt('intraday', 'Intraday (square off same day)'));
+
+  const sideSel = document.createElement('select');
+  sideSel.setAttribute('aria-label', 'Side'); sideSel.style.cssText = inpStyle;
+  sideSel.append(opt('buy', 'BUY (long)'), opt('sell', 'SELL (short, intraday only)'));
+
+  const qtyIn = document.createElement('input');
+  qtyIn.type = 'number'; qtyIn.min = '1'; qtyIn.step = '1'; qtyIn.value = '10'; qtyIn.inputMode = 'numeric';
+  qtyIn.setAttribute('aria-label', 'Quantity'); qtyIn.style.cssText = inpStyle;
+
+  const pxIn = document.createElement('input');
+  pxIn.type = 'number'; pxIn.min = '0.01'; pxIn.step = '0.05';
+  pxIn.setAttribute('aria-label', 'Assumed fill price in rupees'); pxIn.style.cssText = inpStyle;
+
+  const rowFull = (nodes) => {
+    const w = document.createElement('div');
+    w.style.cssText = 'grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+    nodes.forEach(n => w.append(n));
+    return w;
+  };
+  const mkBtn = (label, primary) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label;
+    b.style.cssText = primary
+      ? 'font:inherit;font-size:12px;padding:8px 15px;border-radius:999px;cursor:pointer;border:0;background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700'
+      : 'font:inherit;font-size:11.5px;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--dim)';
+    return b;
+  };
+  const useClose = mkBtn('Use last close', false);
+  const fillBtn = mkBtn('Add paper fill', true);
+  const lastInfo = document.createElement('span');
+  lastInfo.style.cssText = 'font-size:11px;color:var(--dim)';
+
+  form.append(
+    fieldBox('Find a stock', qIn, true),
+    fieldBox('Instrument (blank search shows ' + defaults.length + ' popular names)', symSel, true),
+    fieldBox('Product', prodSel),
+    fieldBox('Side', sideSel),
+    fieldBox('Quantity (shares)', qtyIn),
+    fieldBox('Assumed fill price (₹)', pxIn),
+    rowFull([useClose, fillBtn, lastInfo])
+  );
+  wrap.append(form);
+
+  const pv = document.createElement('div');
+  pv.style.cssText = 'margin-top:11px;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.02);font-size:12.5px;line-height:1.7';
+  wrap.append(pv);
+  const msg = document.createElement('div');
+  msg.setAttribute('aria-live', 'polite');
+  msg.style.cssText = 'font-size:12px;color:var(--accent);margin-top:8px;min-height:17px';
+  wrap.append(msg);
+
+  let lastY = '';
+  let curList = [];
+  const curIt = () => byY[symSel.value] || null;
+  function fillSyms(keep){
+    const q = String(qIn.value || '').trim().toLowerCase();
+    let list;
+    if (!q) list = defaults.length ? defaults : LIST.slice(0, 40);
+    else {
+      const starts = [], rest = [];
+      for (let i = 0; i < LIST.length; i++){
+        const it = LIST[i];
+        const s = it.symbol.toLowerCase();
+        if (s.indexOf(q) === 0) starts.push(it);
+        else if (s.indexOf(q) > 0 || it.name.toLowerCase().indexOf(q) >= 0) rest.push(it);
+      }
+      list = starts.concat(rest).slice(0, 60);
+    }
+    curList = list;
+    symSel.innerHTML = '';
+    if (!list.length){
+      symSel.append(opt('', 'No match — try TCS, INFY or HDFC'));
+    } else {
+      list.forEach(it => symSel.append(opt(it.ysym, it.symbol + (it.name ? ' — ' + it.name.slice(0, 46) : ''))));
+      if (keep && list.some(it => it.ysym === keep)) symSel.value = keep;
+    }
+    onPick();
+  }
+  function onPick(){
+    const it = curIt();
+    if (it && it.ysym !== lastY){ pxIn.value = String(it.close); lastY = it.ysym; }
+    updatePreview();
+  }
+  function statusText(text, bad){
+    msg.textContent = text || '';
+    msg.style.color = bad ? 'var(--down)' : 'var(--accent)';
+  }
+  function updatePreview(){
+    const it = curIt();
+    const product = prodSel.value === 'intraday' ? 'intraday' : 'delivery';
+    const side = sideSel.value === 'sell' ? 'sell' : 'buy';
+    const qty = Math.floor(Number(qtyIn.value));
+    const px = Number(pxIn.value);
+    lastInfo.textContent = it ? ('Last close ' + rs(it.close) + ' on ' + dataDate + ' (EOD, not live)') : '';
+    const bad = [];
+    if (!it) bad.push('Pick an instrument from the list.');
+    if (!(qty > 0)) bad.push('Quantity must be a whole number above zero.');
+    if (!(px > 0)) bad.push('Enter a fill price above zero.');
+    if (product === 'delivery' && side === 'sell') bad.push('Delivery is long-only in this paper book: open with BUY and use Square off to exit.');
+    if (bad.length){
+      pv.innerHTML = '<div style="color:var(--dim)">' + esc(bad.join(' ')) + '</div>';
+      fillBtn.disabled = true; fillBtn.style.opacity = '0.45'; fillBtn.style.cursor = 'default';
+      return;
+    }
+    fillBtn.disabled = false; fillBtn.style.opacity = '1'; fillBtn.style.cursor = 'pointer';
+    const c = legCharges(side, product, qty, px);
+    const rt = legCharges('buy', product, qty, px).total + legCharges('sell', product, qty, px).total;
+    const be = (rt / (qty * px)) * 100;
+    const cell = (k, v, sub) => '<div style="min-width:0"><div style="font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em">' + esc(k) + '</div>'
+      + '<div style="font-size:13.5px;font-weight:700;margin-top:1px">' + v + '</div>'
+      + (sub ? '<div style="font-size:10.5px;color:var(--dim);line-height:1.5">' + sub + '</div>' : '') + '</div>';
+    const parts = 'STT ' + rs(c.stt) + ' · Exchange ' + rs(c.exch) + ' · SEBI ' + rs(c.sebi) + ' · Stamp ' + rs(c.stamp)
+      + (c.dp ? ' · DP ' + rs(c.dp) + ' (+GST in GST)' : '') + ' · GST ' + rs(c.gst) + ' · Brokerage ₹0 assumed';
+    pv.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'
+      + cell('Order value', rs(qty * px), qty + ' × ' + rs(px))
+      + cell('Charges on this fill', rs(c.total), parts)
+      + cell('Buy + sell round trip', rs(rt), 'about ' + be.toFixed(2) + '% of order value to break even before price moves')
+      + cell('Last close in file', it ? rs(it.close) : '—', 'as of ' + dataDate + '; the fill uses your price above')
+      + '</div>'
+      + '<div style="margin-top:9px;font-size:11px;color:var(--dim);line-height:1.6">Paper only. No broker is connected and no order is sent. Charges are estimates for NSE equity: statutory rates as of ' + chargesDate + ' (see Charges), assumed ₹0 discount brokerage and ₹13.50 + GST DP on delivery sells. Your broker\'s contract note is the only final number.</div>';
+  }
+  function addFill(){
+    const it = curIt();
+    if (!it || fillBtn.disabled) return;
+    const product = prodSel.value === 'intraday' ? 'intraday' : 'delivery';
+    const side = sideSel.value === 'sell' ? 'sell' : 'buy';
+    const qty = Math.floor(Number(qtyIn.value));
+    const px = Number(pxIn.value);
+    if (!(qty > 0) || !(px > 0) || (product === 'delivery' && side === 'sell')){ updatePreview(); return; }
+    const c = legCharges(side, product, qty, px);
+    state.positions.push({
+      id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      ts: Date.now(), ysym: it.ysym, symbol: it.symbol, side: side, product: product,
+      qty: qty, entry: px, entryCharges: R2(c.total)
+    });
+    saveState();
+    renderBook();
+    statusText('Paper fill added: ' + (side === 'buy' ? 'BUY' : 'SELL') + ' ' + qty + ' ' + it.symbol + ' at ' + rs(px) + '. Nothing was sent to any broker.');
+  }
+  qIn.addEventListener('input', () => fillSyms(symSel.value));
+  symSel.addEventListener('change', onPick);
+  [prodSel, sideSel, qtyIn, pxIn].forEach(n => { n.addEventListener('input', updatePreview); n.addEventListener('change', updatePreview); });
+  useClose.addEventListener('click', () => { const it = curIt(); if (it){ pxIn.value = String(it.close); updatePreview(); } });
+  fillBtn.addEventListener('click', addFill);
+
+  const book = document.createElement('div');
+  book.style.cssText = 'margin-top:14px';
+  wrap.append(book);
+
+  function renderBook(){
+    book.innerHTML = '';
+    const openHead = document.createElement('div');
+    openHead.style.cssText = 'font-size:12.5px;font-weight:700;margin:4px 0 7px';
+    openHead.textContent = 'Open paper positions (' + state.positions.length + ')';
+    book.append(openHead);
+    if (!state.positions.length){
+      const e = document.createElement('p');
+      e.className = 'empty'; e.style.cssText = 'padding:8px 0;text-align:left';
+      e.textContent = 'No open paper positions. A fill here is a rehearsal: no broker, no order, no real money.';
+      book.append(e);
+    }
+    state.positions.forEach((p, idx) => {
+      const it = byY[p.ysym];
+      const last = it ? it.close : (Number(p.entry) || 0);
+      const qty = Math.max(0, Math.floor(Number(p.qty) || 0));
+      const entry = Number(p.entry) || 0;
+      const product = p.product === 'intraday' ? 'intraday' : 'delivery';
+      const side = p.side === 'sell' ? 'sell' : 'buy';
+      const dir = side === 'sell' ? -1 : 1;
+      const entryC = Number(p.entryCharges) || 0;
+      const exitC = R2(legCharges(side === 'sell' ? 'buy' : 'sell', product, qty, last).total);
+      const gross = (last - entry) * qty * dir;
+      const net = R2(gross - entryC - exitC);
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:10px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:rgba(255,255,255,.02)';
+      const line1 = document.createElement('div');
+      line1.style.cssText = 'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700';
+      line1.innerHTML = '<span>' + esc(String(p.symbol || '')) + ' <span style="font-weight:500;color:var(--dim);font-size:11px">' + (side === 'buy' ? 'LONG' : 'SHORT') + ' · ' + (product === 'delivery' ? 'DELIVERY' : 'INTRADAY') + '</span></span>'
+        + '<span class="' + (net > 0 ? 'up' : net < 0 ? 'down' : '') + '">Net now ' + rs(net) + '</span>';
+      const line2 = document.createElement('div');
+      line2.style.cssText = 'font-size:12px;line-height:1.7;color:var(--dim);margin-top:3px';
+      line2.textContent = qty + ' @ ' + rs(entry) + ' → last close ' + rs(last) + (it ? ' (' + dataDate + ')' : ' (unavailable, entry used)')
+        + ' · charges paid ' + rs(entryC) + ' + est. exit ' + rs(exitC) + ' · gross ' + rs(gross) + ' · opened ' + (deskWhen(p.ts) || '—');
+      const sq = mkBtn('Square off at last close', false);
+      sq.style.marginTop = '8px';
+      sq.addEventListener('click', () => {
+        const cur = state.positions[idx];
+        if (!cur) return;
+        const it2 = byY[cur.ysym];
+        const exitPx = it2 ? it2.close : (Number(cur.entry) || 0);
+        const q2 = Math.max(0, Math.floor(Number(cur.qty) || 0));
+        const e2 = Number(cur.entry) || 0;
+        const prod2 = cur.product === 'intraday' ? 'intraday' : 'delivery';
+        const side2 = cur.side === 'sell' ? 'sell' : 'buy';
+        const dir2 = side2 === 'sell' ? -1 : 1;
+        const ec2 = R2(legCharges(side2 === 'sell' ? 'buy' : 'sell', prod2, q2, exitPx).total);
+        const net2 = R2((exitPx - e2) * q2 * dir2 - (Number(cur.entryCharges) || 0) - ec2);
+        state.closed.unshift({
+          ts: Date.now(), symbol: cur.symbol, side: side2, product: prod2, qty: q2, entry: e2, exit: exitPx,
+          entryCharges: Number(cur.entryCharges) || 0, exitCharges: ec2, net: net2
+        });
+        state.positions.splice(idx, 1);
+        saveState(); renderBook();
+        statusText('Paper position squared off at ' + rs(exitPx) + ': net ' + rs(net2) + ' after estimated charges. Still a rehearsal.');
+      });
+      row.append(line1, line2, sq);
+      book.append(row);
+    });
+
+    const closedHead = document.createElement('div');
+    closedHead.style.cssText = 'font-size:12.5px;font-weight:700;margin:14px 0 7px';
+    const closed = state.closed.slice(0, 30);
+    const tot = R2(state.closed.reduce((a, c) => a + (Number(c.net) || 0), 0));
+    const wins = state.closed.filter(c => (Number(c.net) || 0) > 0).length;
+    const rate = state.closed.length ? Math.round(wins / state.closed.length * 100) : 0;
+    closedHead.textContent = 'Closed paper trades (' + state.closed.length + ')' + (state.closed.length ? ' · realised ' + rs(tot) + ' · win rate ' + rate + '%' : '');
+    book.append(closedHead);
+    if (!closed.length){
+      const e = document.createElement('p');
+      e.className = 'empty'; e.style.cssText = 'padding:6px 0;text-align:left';
+      e.textContent = 'Nothing squared off yet.';
+      book.append(e);
+    }
+    closed.forEach(c => {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.6';
+      const net = Number(c.net) || 0;
+      row.innerHTML = '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>' + esc(String(c.symbol || '')) + '</b> '
+        + (c.side === 'sell' ? 'SHORT' : 'LONG') + ' ' + (Number(c.qty) || 0) + ' · ' + rs(Number(c.entry) || 0) + ' → ' + rs(Number(c.exit) || 0)
+        + ' <span style="color:var(--dim)">· charges ' + rs((Number(c.entryCharges) || 0) + (Number(c.exitCharges) || 0)) + '</span></span>'
+        + '<span class="' + (net > 0 ? 'up' : net < 0 ? 'down' : '') + '" style="font-weight:700">' + rs(net) + '</span></div>'
+        + '<div style="font-size:10.5px;color:var(--dim)">closed ' + esc(deskWhen(c.ts) || '—') + '</div>';
+      book.append(row);
+    });
+    if (state.positions.length || state.closed.length){
+      const clear = mkBtn('Clear paper book', false);
+      clear.style.marginTop = '12px';
+      clear.addEventListener('click', () => {
+        if (window.confirm('Clear every paper position and closed trade stored in this browser? This cannot be undone.')){
+          state = { positions: [], closed: [] };
+          saveState(); renderBook();
+          statusText('Paper book cleared on this device.');
+        }
+      });
+      book.append(clear);
+    }
+    const storeNote = document.createElement('div');
+    storeNote.style.cssText = 'font-size:10.5px;color:var(--dim);line-height:1.6;margin-top:9px';
+    storeNote.textContent = 'Paper book saved in this browser only (localStorage key ' + STORE + '). Nothing is uploaded; clearing browser data clears it. Prices are the last close in the free EOD file, not live, and paper fills do not move the market.';
+    book.append(storeNote);
+  }
+
+  qIn.value = '';
+  fillSyms('');
+  updatePreview();
+  renderBook();
+  main.append(card('Paper order ticket', 'paper only · no broker', wrap,
+    'A rehearsal desk, not an order pad. There is no login and no broker connected; every fill is simulated at the price you type and stored only in this browser. Use it to feel how charges and position size add up before risking real money.'));
+}
+
 async function route(){
   try { await glossary(); } catch (_) {}   // so ? markers resolve on the first paint
   // a route may carry a query - #/compare?symbols=A,B - so the id is everything before the ?
@@ -18568,6 +19196,7 @@ async function route(){
     else if (id === 'compare') await renderCompare(main);
     else if (id === 'portfolio') await renderPortfolio(main);
     else if (id === 'corrections') await renderCorrections(main);
+    else if (id === 'safety') await renderFraudSafety(main);
     else if (id === 'dividends') await renderDividends(main);
     else if (id === 'sip') await renderSip(main);
     else if (id === 'planner') await renderPlanner(main);
@@ -18688,6 +19317,7 @@ async function route(){
     else if (id === 'graveyard') { main.append(await renderGraveyard(main)); }
     else if (id === 'delisted') { main.append(await renderDelisted(main)); }
     else if (id === 'journal') { main.append(await renderJournal(main)); }
+    else if (id === 'desk') await renderAlgoDesk(main);
     else if (id === 'strategylab') { main.append(await renderStrategyLab(main)); }
     else if (id === 'channel') { main.append(await renderChannelRecord(main)); }
     else if (id === 'charts') {
@@ -19562,8 +20192,8 @@ async function companyBlocks(sym){
     let html = '';
     if (c.summary) html += '<p style="margin:0 0 10px;line-height:1.55">' + esc(c.summary) + '</p>';
     html += rowKV(facts);
-    if (c.website) html += '<p class="sub" style="margin-top:8px">' +
-      '<a href="' + esc(c.website) + '" target="_blank" rel="noopener">' + esc(c.website) + '</a></p>';
+    if (safeHref(c.website)) html += '<p class="sub" style="margin-top:8px">' +
+      '<a href="' + esc(safeHref(c.website)) + '" target="_blank" rel="noopener noreferrer">' + esc(safeHref(c.website)) + '</a></p>';
     box.innerHTML = html;
     out.push(['What the company does', c.name || sym, box]);
   }

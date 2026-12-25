@@ -23,11 +23,10 @@
 <meta name="twitter:description" content="Nifty, sectors, stocks, funds and F&amp;O - with base rates, caveats and the data's age on every card.">
 
 <!-- A CSP that GitHub Pages cannot set as a header. 'unsafe-inline' is needed because the page
-     is one file with its styles and script inline; everything else is locked to this origin plus
-     the font host. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://arthasaar.vercel.app; frame-ancestors 'none'; base-uri 'self'; form-action 'none'">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+     carries inline styles and one small inline script; everything else is locked to this origin.
+     vercel.json sends the identical policy as an HTTP header, plus HSTS. Keep the two in step:
+     scripts/check_site_security.py fails the build if they drift. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://arthasaar.vercel.app; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests">
 <style>
 *,*::before,*::after{box-sizing:border-box}
 :root{
@@ -539,7 +538,7 @@ td.sym{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.min.js?v=20261225c" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261225c"></script>
+<script src="app.min.js?v=20261225d" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261225d"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

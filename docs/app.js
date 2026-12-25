@@ -178,7 +178,7 @@ function makeTable(records, cols, opt){
     rs.slice(0, limit).forEach(r => {
       const row = document.createElement('tr');
       if (opt.onRow){ row.style.cursor = 'pointer'; row.title = 'Tap for the full detail';
-        row.onclick = (ev) => { if (ev.target.closest('a')) return; opt.onRow(r); }; }
+        row.onclick = (ev) => { if (ev.target.closest('a, button')) return; opt.onRow(r); }; }
       cols.forEach(c => {
         const td = document.createElement('td');
         if (c.r) td.className = 'r';
@@ -499,6 +499,7 @@ const SECTIONS = [
   ['SIP planner', 'planner', 'Tools'],
   ['Bond & G-Sec plan', 'bonds', 'Tools'],
   ['Trade journal', 'journal', 'Tools'],
+  ['Chart explorer', 'chart', 'Tools'],
   ['Algo desk', 'desk', 'Tools'],
   ['Salary plan', 'salary', 'Tools'],
   ['Games & quizzes', 'games', 'Tools'],
@@ -11158,12 +11159,24 @@ async function sessionTimeline(sym){
   const s = (d.series || {})[sym] || (d.series || {})[sym.replace(/\.NS$/, '')];
   if (!s || !Array.isArray(s.t) || !s.t.length) return null;
 
+  // the file now carries 5-minute OHLCV bars; older copies had only closes. Use o/h/l/v when
+  // present and fall back to closes so both shapes work.
+  const hasOhlc = Array.isArray(s.o) && Array.isArray(s.h) && Array.isArray(s.l)
+    && s.o.length === s.t.length && s.h.length === s.t.length && s.l.length === s.t.length;
+  const hasVol = Array.isArray(s.v) && s.v.length === s.t.length;
   // group the bars by calendar day, IST
   const byDay = {};
   s.t.forEach((ts, i) => {
     const dt = new Date(ts * 1000);
     const key = dt.toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
-    (byDay[key] = byDay[key] || []).push({t: dt, c: s.c[i]});
+    const c = Number(s.c[i]);
+    (byDay[key] = byDay[key] || []).push({
+      t: dt, c: c,
+      o: hasOhlc ? Number(s.o[i]) : c,
+      h: hasOhlc ? Number(s.h[i]) : c,
+      l: hasOhlc ? Number(s.l[i]) : c,
+      v: hasVol ? (Number(s.v[i]) || 0) : 0
+    });
   });
   const days = Object.keys(byDay).sort();
   const last = days[days.length - 1];
@@ -11171,25 +11184,35 @@ async function sessionTimeline(sym){
   if (!bars.length) return null;
 
   const closes = bars.map(b => b.c);
+  const highs = bars.map(b => b.h).filter(isFinite);
+  const lows = bars.map(b => b.l).filter(isFinite);
   const first = bars[0], final = bars[bars.length - 1];
-  const hi = Math.max.apply(null, closes), lo = Math.min.apply(null, closes);
+  const hi = highs.length ? Math.max.apply(null, highs) : Math.max.apply(null, closes);
+  const lo = lows.length ? Math.min.apply(null, lows) : Math.min.apply(null, closes);
+  const totalVol = hasVol ? bars.reduce((a, b) => a + b.v, 0) : 0;
   const fmt = dt => dt.toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata'});
 
-  const box = document.createElement('div');
-  box.innerHTML = rowKV([
+  const kv = [
     ['Session', last],
     ['Bars', bars.length + ' five-minute bars'],
-    ['Open (first bar)', num(first.c) + ' at ' + fmt(first.t)],
-    ['High of the bars', num(hi)],
-    ['Low of the bars', num(lo)],
+    ['Open (first bar)', num(first.o != null ? first.o : first.c) + ' at ' + fmt(first.t)],
+    [hasOhlc ? 'High (bar highs)' : 'High of the closes', num(hi)],
+    [hasOhlc ? 'Low (bar lows)' : 'Low of the closes', num(lo)],
     ['Last', num(final.c) + ' at ' + fmt(final.t)],
     ['Range', ((hi - lo) / (lo || 1) * 100).toFixed(2) + '%']
-  ]);
+  ];
+  if (totalVol > 0) kv.push(['Volume across bars', ceShort(totalVol) + ' shares']);
+  const box = document.createElement('div');
+  box.innerHTML = rowKV(kv);
   const p1 = document.createElement('p');
   p1.className = 'sub'; p1.style.margin = '10px 0 0';
-  p1.textContent = 'Built from 5-minute closes, not from the exchange\'s own open, high and low. '
-    + 'The high and low here are the extremes of the bar closes, so they understate the true '
-    + 'range by whatever happened inside each bar.';
+  p1.textContent = hasOhlc
+    ? 'Built from the 5-minute OHLC bars in intraday_recent.json (Yahoo Finance, unofficial and delayed), '
+      + 'not an exchange feed. The session high and low are the extremes of the individual bar highs and lows.'
+      + (totalVol > 0 ? ' Volume is the sum of the bars shown.' : ' These bars carry no volume.')
+    : 'Built from 5-minute closes, not from the exchange\'s own open, high and low. '
+      + 'The high and low here are the extremes of the bar closes, so they understate the true '
+      + 'range by whatever happened inside each bar.';
   box.append(p1);
   return box;
 }
@@ -12972,6 +12995,226 @@ async function optionChainCard(){
     'option_chain.json', 30);
 }
 
+/* =====================================================================================
+   STRIKE OI PROFILE - call and put open interest drawn strike by strike.
+
+   The option chain above is a table; a table answers "what is the OI at 25,000?" but not
+   "where is the pile?". This draws the same end-of-day snapshot sideways: calls left, puts
+   right, strikes in the middle, with lines for spot, max pain, the call wall and the put wall.
+   A second mode draws the day's CHANGE in open interest instead of the total, which is the
+   part the table compresses into two narrow columns.
+
+   One snapshot per day from the exchange's end-of-day file. Positioned strikes are where
+   writers have sold, not a promise that price stops there.
+   ===================================================================================== */
+function oiProfileCard(exp){
+  if (!exp || !exp.indices) return null;
+  const names = Object.keys(exp.indices).filter(k =>
+    ((exp.indices[k] || {}).expiries || []).some(e => (e.strikes || []).length));
+  if (!names.length) return null;
+
+  const box = document.createElement('div');
+  const ctrls = document.createElement('div');
+  ctrls.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px';
+  const idxSel = document.createElement('select');
+  idxSel.className = 'oc-sel';
+  idxSel.setAttribute('aria-label', 'Index for strike OI profile');
+  idxSel.innerHTML = names.map((k, i) =>
+    '<option value="' + esc(k) + '"' + (i === 0 ? ' selected' : '') + '>' + esc(k) + '</option>').join('');
+  const expSel = document.createElement('select');
+  expSel.className = 'oc-sel';
+  expSel.setAttribute('aria-label', 'Expiry for strike OI profile');
+  const modeRow = document.createElement('div');
+  modeRow.className = 'nchips';
+  modeRow.style.cssText = 'margin:0';
+  const btnOI = document.createElement('button');
+  btnOI.type = 'button'; btnOI.textContent = 'Open interest';
+  const btnChg = document.createElement('button');
+  btnChg.type = 'button'; btnChg.textContent = 'Change in OI';
+  modeRow.append(btnOI, btnChg);
+  ctrls.append(idxSel, expSel, modeRow);
+  box.append(ctrls);
+
+  const summary = document.createElement('div');
+  summary.style.cssText = 'display:flex;flex-wrap:wrap;gap:3px 14px;font-size:11px;color:var(--dim);margin-bottom:5px;line-height:1.6';
+  box.append(summary);
+  const stage = document.createElement('div');
+  box.append(stage);
+  const foot = document.createElement('div');
+  foot.style.cssText = 'font-size:10.5px;color:var(--dim);line-height:1.65;margin-top:7px';
+  box.append(foot);
+
+  let mode = 'oi';
+
+  function fillExp(){
+    const idx = exp.indices[idxSel.value] || {};
+    const list = (idx.expiries || []).filter(e => (e.strikes || []).length);
+    expSel._list = list;
+    expSel.innerHTML = list.map((e, i) => {
+      const dt = ceDmy(e.expiry) || String(e.expiry || '');
+      return '<option value="' + i + '">' + esc(dt)
+        + (e.label ? ' \u00b7 ' + esc(e.label) : '')
+        + (e.days_out != null ? ' \u00b7 ' + esc(String(e.days_out)) + 'd away' : '')
+        + '</option>';
+    }).join('');
+  }
+
+  function chip(color, label, val){
+    return '<span><i style="display:inline-block;width:14px;height:0;border-top:2px '
+      + (color ? 'solid ' + color : 'dashed #e2e8f0') + ';vertical-align:middle;margin-right:5px"></i>'
+      + esc(label) + ' <b style="color:var(--ink)">' + esc(val) + '</b></span>';
+  }
+
+  function paint(){
+    btnOI.classList.toggle('on', mode === 'oi');
+    btnChg.classList.toggle('on', mode === 'chg');
+    const list = expSel._list || [];
+    const e = list[Number(expSel.value)] || list[0];
+    const idxName = idxSel.value;
+    if (!e){
+      summary.innerHTML = ''; stage.innerHTML = '<p class="empty">No strikes for this expiry in the file.</p>'; foot.textContent = '';
+      return;
+    }
+    const strikes = (e.strikes || []).slice().sort((a, b) => Number(a.strike) - Number(b.strike));
+    const ceVal = s => mode === 'oi' ? (Number(s.ce_oi) || 0) : (Number(s.ce_chg) || 0);
+    const peVal = s => mode === 'oi' ? (Number(s.pe_oi) || 0) : (Number(s.pe_chg) || 0);
+    let maxV = 0;
+    strikes.forEach(s => { maxV = Math.max(maxV, Math.abs(ceVal(s)), Math.abs(peVal(s))); });
+    if (!(maxV > 0)) maxV = 1;
+
+    const n = strikes.length;
+    const W = 460, top = 22, rowH = 15, bottom = 8, sidePad = 4, centerW = 56;
+    const halfW = (W - sidePad * 2 - centerW) / 2;
+    const cx = sidePad + halfW + centerW / 2;
+    const plotH = n * rowH;
+    const H = top + plotH + bottom;
+    const yRow = i => top + (n - 1 - i) * rowH + rowH / 2;
+    const minS = Number(strikes[0].strike), maxS = Number(strikes[n - 1].strike);
+    const spot = Number(e.spot != null ? e.spot : idxSel._spot);
+    const yAt = v => {
+      if (!isFinite(v) || n < 2) return top;
+      if (v <= minS) return yRow(0) + rowH / 2;
+      if (v >= maxS) return yRow(n - 1) - rowH / 2;
+      let i = 0;
+      for (let k = 0; k < n - 1; k++){
+        if (v >= Number(strikes[k].strike) && v <= Number(strikes[k + 1].strike)){ i = k; break; }
+      }
+      const s0 = Number(strikes[i].strike), s1 = Number(strikes[i + 1].strike);
+      const t = s1 > s0 ? (v - s0) / (s1 - s0) : 0;
+      return yRow(i) - t * rowH;
+    };
+    const atm = (() => {
+      let best = Infinity, a = strikes[0].strike;
+      strikes.forEach(s => { const d = Math.abs(Number(s.strike) - spot); if (d < best){ best = d; a = s.strike; } });
+      return Number(a);
+    })();
+    const cw = Number(e.call_wall), pw = Number(e.put_wall), mp = Number(e.max_pain);
+    const barH = Math.min(10, rowH - 5);
+    const out = [];
+    out.push('<svg viewBox="0 0 ' + W + ' ' + H + '" style="display:block;width:100%;height:auto" role="img" aria-label="'
+      + esc('Strike ' + (mode === 'oi' ? 'open interest' : 'open interest change') + ' profile for ' + idxName + ', expiry ' + (e.expiry || '')) + '">');
+
+    // row highlight for the strike nearest spot, and wall rows
+    out.push('<rect x="0" y="' + (yRow(n - 1) - rowH / 2).toFixed(1) + '" width="' + W + '" height="' + top + '" fill="rgba(148,163,184,.05)"/>');
+    strikes.forEach((s, i) => {
+      if (Number(s.strike) === atm){
+        out.push('<rect x="0" y="' + (yRow(i) - rowH / 2).toFixed(1) + '" width="' + W + '" height="' + rowH + '" fill="rgba(148,163,184,.08)"/>');
+      }
+    });
+
+    // column headers
+    out.push('<text x="' + (cx - centerW / 2 - 4) + '" y="13" text-anchor="end" fill="#f87171" font-size="9.5" font-family="var(--mono)">CALLS ' + (mode === 'oi' ? 'OI' : 'OI chg') + '</text>');
+    out.push('<text x="' + (cx + centerW / 2 + 4) + '" y="13" text-anchor="start" fill="#34d399" font-size="9.5" font-family="var(--mono)">PUTS ' + (mode === 'oi' ? 'OI' : 'OI chg') + '</text>');
+    out.push('<text x="' + cx + '" y="13" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="var(--mono)">STRIKE</text>');
+
+    // bars
+    strikes.forEach((s, i) => {
+      const y = yRow(i) - barH / 2;
+      const k = Number(s.strike);
+      const ce = ceVal(s), pe = peVal(s);
+      const ceLen = Math.abs(ce) / maxV * (halfW - 4);
+      const peLen = Math.abs(pe) / maxV * (halfW - 4);
+      const ceOp = mode === 'chg' && ce < 0 ? 0.34 : 0.86;
+      const peOp = mode === 'chg' && pe < 0 ? 0.34 : 0.86;
+      const tip = 'Strike ' + num(k, 0)
+        + ' · CE OI ' + ceShort(Number(s.ce_oi) || 0) + ' (' + (Number(s.ce_chg) > 0 ? '+' : '') + ceShort(Number(s.ce_chg) || 0) + ')'
+        + ' · PE OI ' + ceShort(Number(s.pe_oi) || 0) + ' (' + (Number(s.pe_chg) > 0 ? '+' : '') + ceShort(Number(s.pe_chg) || 0) + ')';
+      if (ceLen > 0.3){
+        const x0 = cx - centerW / 2 - ceLen;
+        out.push('<g><title>' + esc(tip) + '</title><rect x="' + x0.toFixed(1) + '" y="' + y.toFixed(1)
+          + '" width="' + ceLen.toFixed(1) + '" height="' + barH + '" rx="1.5" fill="#f87171" opacity="' + ceOp + '"/></g>');
+      }
+      if (peLen > 0.3){
+        const x0 = cx + centerW / 2;
+        out.push('<g><title>' + esc(tip) + '</title><rect x="' + x0.toFixed(1) + '" y="' + y.toFixed(1)
+          + '" width="' + peLen.toFixed(1) + '" height="' + barH + '" rx="1.5" fill="#34d399" opacity="' + peOp + '"/></g>');
+      }
+      const isAtm = k === atm;
+      let col = '#94a3b8';
+      if (k === cw) col = '#f87171'; else if (k === pw) col = '#34d399'; else if (k === mp) col = '#fbbf24';
+      if (isAtm) col = '#f1f5f9';
+      out.push('<text x="' + cx + '" y="' + (yRow(i) + 3.2).toFixed(1) + '" text-anchor="middle" fill="' + col
+        + '" font-size="10" font-family="var(--mono)"' + (isAtm || k === cw || k === pw || k === mp ? ' font-weight="700"' : '') + '>'
+        + esc(num(k, 0)) + '</text>');
+    });
+
+    // markers
+    const tagYs = [];
+    const line = (v, col, dash, width, label) => {
+      if (!isFinite(v) || v <= 0) return;
+      const yy = yAt(v);
+      out.push('<line x1="' + sidePad + '" y1="' + yy.toFixed(1) + '" x2="' + (W - sidePad) + '" y2="' + yy.toFixed(1)
+        + '" stroke="' + col + '" stroke-width="' + width + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>');
+      // a small tag in the strike column labels the line; skip it when it would sit on another tag
+      if (tagYs.some(t => Math.abs(t - yy) < 11)) return;
+      tagYs.push(yy);
+      out.push('<g class="oi-mark"><title>' + esc(label) + '</title>'
+        + '<rect x="' + (cx - 24) + '" y="' + (yy - 11).toFixed(1) + '" width="48" height="11" rx="2" fill="#0b1220" opacity=".86"/>'
+        + '<text x="' + cx + '" y="' + (yy - 2.6).toFixed(1) + '" text-anchor="middle" fill="' + col
+        + '" font-size="8.5" font-family="var(--mono)">' + esc(label) + '</text></g>');
+    };
+    if (isFinite(cw) && cw > 0) line(cw, '#f87171', '4 3', 1, 'CE wall');
+    if (isFinite(pw) && pw > 0) line(pw, '#34d399', '4 3', 1, 'PE wall');
+    if (isFinite(mp) && mp > 0) line(mp, '#fbbf24', '2 2', 1, 'Max pain');
+    if (isFinite(spot) && spot > 0) line(spot, '#e2e8f0', '', 1.2, 'Spot');
+    out.push('</svg>');
+    stage.innerHTML = out.join('');
+
+    summary.innerHTML = (isFinite(spot) && spot > 0 ? chip('', 'Spot', num(spot, 2)) : '')
+      + (isFinite(mp) && mp > 0 ? chip('#fbbf24', 'Max pain', num(mp, 0)) : '')
+      + (isFinite(cw) && cw > 0 ? chip('#f87171', 'Call wall', num(cw, 0)) : '')
+      + (isFinite(pw) && pw > 0 ? chip('#34d399', 'Put wall', num(pw, 0)) : '')
+      + '<span>PCR <b style="color:var(--ink)">' + (e.pcr == null ? '\u2014' : num(e.pcr, 2)) + '</b></span>'
+      + '<span>Total CE OI <b style="color:var(--ink)">' + ceShort(Number(e.total_ce_oi) || 0) + '</b></span>'
+      + '<span>Total PE OI <b style="color:var(--ink)">' + ceShort(Number(e.total_pe_oi) || 0) + '</b></span>';
+    foot.textContent = 'Source: oi_by_expiry.json · snapshot date ' + (ceDmy(exp.date) || '\u2014')
+      + (exp.updated ? ' (built ' + ceIstStamp(exp.updated) + ')' : '')
+      + ' · Not live. Calls on the left, puts on the right, highest strike at the top. '
+      + (mode === 'oi'
+        ? 'Bar length is open interest in contracts at that strike.'
+        : 'Bar length is the day\'s change in open interest; faded bars are strikes where that leg\'s OI fell.')
+      + ' Spot, max pain, call wall and put wall are marked as lines. Positioning is not a forecast, and the walls can move tomorrow.';
+  }
+
+  idxSel.addEventListener('change', () => {
+    const idx = exp.indices[idxSel.value] || {};
+    idxSel._spot = idx.spot;
+    fillExp(); paint();
+  });
+  expSel.addEventListener('change', paint);
+  btnOI.addEventListener('click', () => { mode = 'oi'; paint(); });
+  btnChg.addEventListener('click', () => { mode = 'chg'; paint(); });
+  const firstIdx = exp.indices[idxSel.value] || {};
+  idxSel._spot = firstIdx.spot;
+  fillExp();
+  paint();
+  return card('Strike OI profile', 'calls vs puts by strike · EOD snapshot', box,
+    'Call and put open interest at each strike for the chosen expiry and index, drawn sideways from '
+    + 'the same exchange end-of-day file as the option chain. Switch to Change in OI to see where '
+    + 'positions were added or closed today. A big call wall above spot or put wall below it is where '
+    + 'writers have positioned, not a level price has to respect.', 'oi_by_expiry.json', 30);
+}
+
 async function renderFno(main){
   const [exp, walls, roll, stats] = await Promise.all([
     J('oi_by_expiry.json'), J('oi_walls.json'), J('rollover.json'), J('oi_stats.json')]);
@@ -12985,6 +13228,7 @@ async function renderFno(main){
   if (heatCard) main.append(heatCard);
   if (expCard) main.append(expCard);
   const ocCard = await optionChainCard(); if (ocCard) main.append(ocCard);
+  const profCard = oiProfileCard(exp); if (profCard) main.append(profCard);
 
   const rows = [];
   Object.keys(exp.indices || {}).forEach(k => {
@@ -13398,16 +13642,51 @@ function intradayFor(sym){
   const k = Object.keys(INTRADAY.series).find(x => x.split('.')[0].toUpperCase() === want);
   return k ? INTRADAY.series[k] : null;
 }
-/* Group consecutive 5-minute bars into 15 or 30 minute ones. The close of the last bar in a
-   group is the close of the grouped bar, which is what a line chart needs. */
+/* Group consecutive 5-minute bars into 15 or 30 minute ones, never across a session boundary.
+   The close of the last bar in a group is the close of the grouped bar (what the line charts
+   read); when the file carries open/high/low/volume those are aggregated too, so the newer
+   OHLCV shape works and the older closes-only shape still does. */
 function resampleBars(s, factor){
-  if (!s || !s.c || factor <= 1) return s;
-  const out = {t: [], c: []};
-  for (let i = 0; i < s.c.length; i += factor){
-    const chunk = s.c.slice(i, i + factor);
-    out.c.push(chunk[chunk.length - 1]);
-    out.t.push(s.t[i]);
+  if (!s || !Array.isArray(s.t) || !Array.isArray(s.c)) return s;
+  const hasOhlc = Array.isArray(s.o) && Array.isArray(s.h) && Array.isArray(s.l)
+    && s.o.length === s.t.length && s.h.length === s.t.length && s.l.length === s.t.length;
+  const hasVol = Array.isArray(s.v) && s.v.length === s.t.length;
+  if (factor <= 1){
+    if (!hasOhlc) return s;
+    return {t: s.t.slice(), c: s.c.slice(), o: s.o.slice(), h: s.h.slice(), l: s.l.slice(),
+      v: hasVol ? s.v.slice() : null};
   }
+  const out = {t: [], c: []};
+  if (hasOhlc){ out.o = []; out.h = []; out.l = []; out.v = hasVol ? [] : null; }
+  let cur = null, curDay = '', count = 0;
+  const flush = () => {
+    if (!cur) return;
+    out.t.push(cur.t); out.c.push(cur.c);
+    if (hasOhlc){
+      out.o.push(cur.o); out.h.push(cur.h); out.l.push(cur.l);
+      if (out.v) out.v.push(cur.v);
+    }
+    cur = null;
+  };
+  for (let i = 0; i < s.t.length; i++){
+    const day = new Date(s.t[i] * 1000).toLocaleDateString('en-CA', {timeZone: 'Asia/Kolkata'});
+    const c = Number(s.c[i]);
+    const o = hasOhlc ? Number(s.o[i]) : c;
+    const h = hasOhlc ? Number(s.h[i]) : c;
+    const l = hasOhlc ? Number(s.l[i]) : c;
+    const v = hasVol ? (Number(s.v[i]) || 0) : null;
+    if (!cur || count >= factor || day !== curDay){
+      flush();
+      cur = {t: s.t[i], o: o, h: h, l: l, c: c, v: v};
+      curDay = day; count = 1;
+    } else {
+      cur.t = s.t[i]; cur.c = c;
+      cur.h = Math.max(cur.h, h); cur.l = Math.min(cur.l, l);
+      if (cur.v != null && v != null) cur.v += v;
+      count++;
+    }
+  }
+  flush();
   return out;
 }
 /* Which bars each window uses, and what to call them. */
@@ -18775,7 +19054,7 @@ async function renderAlgoDesk(main){
   const STAGES = [
     ['1', 'Analyse the market',
       'Charts with EMA/SMA, Bollinger Bands, RSI, MACD, volume and bar-by-bar replay, plus 2,255 stock pages, sectors and breadth.',
-      [['Chart Lab', 'chart-lab.html'], ['Charts', '#/charts?kind=stocks'], ['Screener', '#/stocks']]],
+      [['Chart explorer', '#/chart'], ['Chart Lab', 'chart-lab.html'], ['Charts', '#/charts?kind=stocks'], ['Screener', '#/stocks']]],
     ['2', 'Write a rule and test it',
       'A plain-language condition builder, historical rule tests with costs, controlled experiments, and the published evidence log of what survived and what failed.',
       [['Rule lab', '#/rulelab'], ['Backtester', '#/backtest'], ['Evidence', '#/evidence']]],
@@ -18834,6 +19113,8 @@ async function renderAlgoDesk(main){
     p.className = 'err';
     p.textContent = 'stocks.json could not be loaded, so the paper order ticket is unavailable right now. The rest of the desk still works.';
     main.append(card('Paper order ticket', 'unavailable', p, ''));
+    // the scanner, backtest and paper algo book do not need stocks.json - keep them working
+    await renderAlgoLab(main);
     return;
   }
 
@@ -19166,6 +19447,1570 @@ async function renderAlgoDesk(main){
   renderBook();
   main.append(card('Paper order ticket', 'paper only · no broker', wrap,
     'A rehearsal desk, not an order pad. There is no login and no broker connected; every fill is simulated at the price you type and stored only in this browser. Use it to feel how charges and position size add up before risking real money.'));
+  await renderAlgoLab(main);
+}
+
+
+/* =====================================================================================
+   ALGO DESK ADDITIONS: EOD RULE SCANNER, RULE BACKTEST AND PAPER ALGO BOOK.
+
+   Built from files the site already publishes:
+     - series.json.gz  120 sessions of daily closes for 2,241 symbols (no dates per bar)
+     - screener.json   company names (and the same universe)
+     - ohlcv_top150_5y.json.gz   five years of dated daily closes for the 150 most liquid
+       names; the backtest uses this when the chosen symbol is in it, so trades have dates
+
+   Everything is computed in the browser. Four fixed rules, written as plain functions - no
+   eval, no user-supplied code, no "AI signal". The scanner says what triggered on the
+   latest bar; the backtest says what the rule would have done in the past with a cost and
+   a fixed holding period; the paper book records EOD entries at the last close in the
+   browser only. No broker is connected, nothing is sent anywhere, and none of it is data
+   you could trade on in real time.
+   ===================================================================================== */
+const ALGO_RULES = [
+  { id: 'sma_cross', name: 'SMA 20/50 cross up', short: 'SMA 20/50 cross', minBars: 52,
+    desc: 'SMA 20 closes above SMA 50 on the bar, having been at or below it on the bar before.' },
+  { id: 'rsi_oversold', name: 'RSI(14) under 30', short: 'RSI under 30', minBars: 16,
+    desc: 'RSI(14) on the bar is below 30. The classic oversold reading, and often early in a fall.' },
+  { id: 'breakout20', name: '20-session breakout', short: '20-bar breakout', minBars: 22,
+    desc: 'Close is above the highest close of the previous 20 sessions.' },
+  { id: 'momentum', name: 'Momentum: +15% in 60 bars, above SMA 50', short: 'Momentum', minBars: 61,
+    desc: '60-session return is above +15% and the close is above SMA 50.' }
+];
+const ALGO_BOOK_KEY = 'arthasaar_paper_algo_v1';
+const ALGO_BOOK_SUBS = [];
+
+function algoRule(id){
+  return ALGO_RULES.find(r => r.id === id) || ALGO_RULES[0];
+}
+function algoInd(closes){
+  return { sma20: ceSma(closes, 20), sma50: ceSma(closes, 50), rsi: ceRsi(closes, 14) };
+}
+function algoActive(id, closes, ind, i){
+  const n = closes.length;
+  if (i == null) i = n - 1;
+  if (i < 1 || i >= n) return false;
+  if (id === 'sma_cross'){
+    const a = ind.sma20[i], b = ind.sma50[i], ap = ind.sma20[i - 1], bp = ind.sma50[i - 1];
+    return a != null && b != null && ap != null && bp != null && a > b && ap <= bp;
+  }
+  if (id === 'rsi_oversold'){
+    const r = ind.rsi[i];
+    return r != null && r < 30;
+  }
+  if (id === 'breakout20'){
+    if (i < 20) return false;
+    let hi = -Infinity;
+    for (let k = i - 20; k < i; k++) if (closes[k] > hi) hi = closes[k];
+    return closes[i] > hi;
+  }
+  if (id === 'momentum'){
+    if (i < 60) return false;
+    const s = ind.sma50[i];
+    if (s == null) return false;
+    return closes[i] > s && closes[i] > closes[i - 60] * 1.15;
+  }
+  return false;
+}
+function algoDetail(id, closes, ind){
+  const i = closes.length - 1;
+  if (id === 'sma_cross'){
+    return 'SMA20 ' + num(ind.sma20[i], 2) + ' crossed above SMA50 ' + num(ind.sma50[i], 2);
+  }
+  if (id === 'rsi_oversold') return 'RSI(14) ' + num(ind.rsi[i], 1);
+  if (id === 'breakout20'){
+    let hi = -Infinity;
+    for (let k = i - 20; k < i; k++) if (closes[k] > hi) hi = closes[k];
+    return 'Close ' + num(closes[i], 2) + ' > prior 20-bar high ' + num(hi, 2);
+  }
+  if (id === 'momentum'){
+    const ret = (closes[i] / closes[i - 60] - 1) * 100;
+    return '60-bar ' + (ret > 0 ? '+' : '') + ret.toFixed(1) + '%, above SMA50 ' + num(ind.sma50[i], 2);
+  }
+  return '';
+}
+function algoLegCharges(side, product, qty, price){
+  const turn = qty * price;
+  const delivery = product !== 'intraday';
+  const stt = delivery ? turn * 0.001 : (side === 'sell' ? turn * 0.00025 : 0);
+  const exch = turn * 0.0000297;
+  const sebi = turn * 0.000001;
+  const stamp = side === 'buy' ? turn * (delivery ? 0.00015 : 0.00003) : 0;
+  const dp = (delivery && side === 'sell') ? 13.5 : 0;
+  const gst = (exch + sebi + dp) * 0.18;
+  return { total: stt + exch + sebi + stamp + dp + gst };
+}
+function algoBookLoad(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(ALGO_BOOK_KEY) || '{}');
+    return {
+      open: Array.isArray(raw.open) ? raw.open.filter(x => x && typeof x === 'object') : [],
+      closed: Array.isArray(raw.closed) ? raw.closed.filter(x => x && typeof x === 'object') : [],
+      notional: Number(raw.notional) > 0 ? Number(raw.notional) : 100000
+    };
+  } catch (_) {
+    return { open: [], closed: [], notional: 100000 };
+  }
+}
+function algoBookSave(book){
+  try { localStorage.setItem(ALGO_BOOK_KEY, JSON.stringify(book)); } catch (_) {}
+}
+function algoBookNotify(){
+  ALGO_BOOK_SUBS.slice().forEach(fn => { try { fn(); } catch (_) {} });
+}
+function algoBookAdd(input){
+  const book = algoBookLoad();
+  const dup = book.open.find(p => p.symbol === input.symbol && p.rule === input.rule);
+  if (dup) return { ok: false, msg: input.symbol + ' is already open in the paper algo book for ' + input.ruleName + '. Square it off first.' };
+  const price = Number(input.entry);
+  if (!(price > 0)) return { ok: false, msg: 'No valid last close for ' + input.symbol + ' in the price files.' };
+  const qty = Math.max(1, Math.floor(book.notional / price));
+  const charges = Math.round(algoLegCharges('buy', 'delivery', qty, price).total * 100) / 100;
+  const entry = {
+    id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    ts: Date.now(), symbol: input.symbol, rule: input.rule, ruleName: input.ruleName,
+    entry: price, qty: qty, entryCharges: charges,
+    source: input.source || '', entryLabel: input.entryLabel || ''
+  };
+  book.open.unshift(entry);
+  algoBookSave(book);
+  algoBookNotify();
+  return { ok: true, entry: entry };
+}
+
+function algoEquitySvg(curve, dates, start, bhEnd){
+  const n = (curve || []).length;
+  if (n < 2) return '';
+  const W = 560, H = 156, PL = 6, PR = 66, PT = 10, PB = 18;
+  const iw = W - PL - PR;
+  let lo = Math.min.apply(null, curve), hi = Math.max.apply(null, curve);
+  lo = Math.min(lo, start, bhEnd); hi = Math.max(hi, start, bhEnd);
+  if (!(hi > lo)){ hi += 1; lo -= 1; }
+  const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const x = i => PL + (i / (n - 1)) * iw;
+  const y = v => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB);
+  const fmtAxis = v => '\u20b9' + (v >= 1e5 ? (v / 1e5).toFixed(2) + 'L' : Math.round(v).toLocaleString('en-IN'));
+  const out = ['<svg viewBox="0 0 ' + W + ' ' + H + '" style="display:block;width:100%;height:auto" role="img" aria-label="Backtest equity curve">'];
+  [0, 0.5, 1].forEach(f => {
+    const yy = PT + (H - PT - PB) * f;
+    out.push('<line x1="' + PL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(148,163,184,.14)" stroke-width="1"/>');
+    const v = hi - (hi - lo) * f;
+    out.push('<text x="' + (W - PR + 5) + '" y="' + (yy + 3).toFixed(1) + '" fill="#64748b" font-size="9.5" font-family="var(--mono)">' + esc(fmtAxis(v)) + '</text>');
+  });
+  out.push('<line x1="' + x(0).toFixed(1) + '" y1="' + y(start).toFixed(1) + '" x2="' + x(n - 1).toFixed(1) + '" y2="' + y(bhEnd).toFixed(1) + '" stroke="#64748b" stroke-width="1" stroke-dasharray="4 3"/>');
+  const d = curve.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+  const up = curve[n - 1] >= start;
+  const col = up ? '#34d399' : '#f87171';
+  out.push('<path d="' + d + ' L ' + x(n - 1).toFixed(1) + ' ' + (H - PB) + ' L ' + x(0).toFixed(1) + ' ' + (H - PB) + ' Z" fill="' + (up ? 'rgba(52,211,153,.09)' : 'rgba(248,113,113,.09)') + '"/>');
+  out.push('<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.6" vector-effect="non-scaling-stroke"/>');
+  const lab = i => dates ? ceDmy(dates[i]) : 'bar ' + (i + 1);
+  [[0, 'start'], [Math.floor((n - 1) / 2), 'middle'], [n - 1, 'end']].forEach(pr => {
+    const i = pr[0], anchor = pr[1];
+    const tx = anchor === 'start' ? PL : anchor === 'end' ? (W - PR) : x(i);
+    out.push('<text x="' + tx.toFixed(1) + '" y="' + (H - 4) + '" text-anchor="' + anchor + '" fill="#64748b" font-size="9.5" font-family="var(--mono)">' + esc(lab(i)) + '</text>');
+  });
+  out.push('</svg>');
+  return out.join('');
+}
+
+async function renderAlgoLab(main){
+  ALGO_BOOK_SUBS.length = 0;
+  let ser = null, scr = null;
+  try {
+    const pair = await Promise.all([J('series.json').catch(() => null), J('screener.json').catch(() => null)]);
+    ser = pair[0]; scr = pair[1];
+  } catch (_) {}
+  const series = (ser && ser.series) || null;
+  const serUpdated = (ser && ser.updated) || null;
+  if (!series || !Object.keys(series).length){
+    const p = document.createElement('p'); p.className = 'err';
+    p.textContent = 'series.json could not be loaded, so the rule scanner, backtest and paper algo book are unavailable right now.';
+    main.append(card('EOD rule scanner', 'unavailable', p, ''));
+    return;
+  }
+  const names = {};
+  ((scr && scr.rows) || []).forEach(r => { if (r && r.symbol) names[String(r.symbol).toUpperCase()] = r.name || ''; });
+  const syms = [];
+  const symBy = {};
+  Object.keys(series).forEach(k => {
+    const arr = series[k];
+    if (!Array.isArray(arr) || arr.length < 3) return;
+    const closes = arr.map(Number);
+    if (closes.some(x => !isFinite(x))) return;
+    const sym = k.replace(/\.NS$/i, '');
+    const o = { key: k, sym: sym, closes: closes, name: names[sym.toUpperCase()] || '' };
+    o.ind = algoInd(closes);
+    syms.push(o);
+    if (!symBy[sym]) symBy[sym] = o;
+  });
+  syms.sort((a, b) => a.sym.localeCompare(b.sym));
+  if (!syms.length){
+    const p = document.createElement('p'); p.className = 'err';
+    p.textContent = 'series.json has no usable price series.';
+    main.append(card('EOD rule scanner', 'unavailable', p, ''));
+    return;
+  }
+  const serStamp = serUpdated ? ceIstStamp(serUpdated) : 'timestamp unavailable';
+
+  // ---------------- 1. EOD rule scanner ----------------
+  const scanBox = document.createElement('div');
+  const scanTop = document.createElement('div');
+  scanTop.className = 'nchips';
+  scanTop.style.marginBottom = '8px';
+  const scanMeta = document.createElement('div');
+  const scanTableHost = document.createElement('div');
+  const scanMsg = document.createElement('div');
+  scanMsg.style.cssText = 'font-size:11px;color:var(--accent);line-height:1.6;margin-top:8px;min-height:1px';
+  scanBox.append(scanTop, scanMeta, scanTableHost, scanMsg);
+
+  const scanResults = {};
+  ALGO_RULES.forEach(r => {
+    const rows = [];
+    syms.forEach(o => {
+      if (o.closes.length < r.minBars) return;
+      const i = o.closes.length - 1;
+      if (!algoActive(r.id, o.closes, o.ind, i)) return;
+      rows.push({
+        symbol: o.sym, name: o.name, close: o.closes[i],
+        detail: algoDetail(r.id, o.closes, o.ind),
+        rsi: o.ind.rsi[i],
+        chg20: i >= 20 ? (o.closes[i] / o.closes[i - 20] - 1) * 100 : null,
+        rule: r.id, paper: o.sym
+      });
+    });
+    rows.sort((a, b) => (Number(b.chg20) || 0) - (Number(a.chg20) || 0));
+    scanResults[r.id] = rows;
+  });
+
+  let scanRule = ALGO_RULES[0].id;
+  function paintScan(){
+    scanTop.innerHTML = '';
+    ALGO_RULES.forEach(r => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = r.short + ' (' + scanResults[r.id].length.toLocaleString('en-IN') + ')';
+      if (r.id === scanRule) b.className = 'on';
+      b.onclick = () => { scanRule = r.id; paintScan(); };
+      scanTop.append(b);
+    });
+    const rr = algoRule(scanRule);
+    const list = scanResults[scanRule];
+    scanMeta.innerHTML = '<div style="font-size:12px;line-height:1.65;margin-bottom:2px"><b>' + esc(rr.name) + '</b> \u2014 ' + esc(rr.desc) + '</div>'
+      + '<div style="font-size:10.5px;color:var(--dim);line-height:1.6;margin-bottom:6px">Triggered on the latest bar of '
+      + syms.length.toLocaleString('en-IN') + ' symbols in series.json (120-session closes; file built ' + esc(serStamp)
+      + '; per-bar dates are not stored) \u00b7 ' + list.length.toLocaleString('en-IN') + ' match' + (list.length === 1 ? '' : 'es')
+      + ' \u00b7 Not live, end-of-day only \u00b7 Sorted by 20-session change. Tap a row for the stock sheet, or + Paper to record it in the paper algo book below.</div>';
+    scanTableHost.innerHTML = '';
+    if (!list.length){
+      const p = document.createElement('p'); p.className = 'empty';
+      p.textContent = 'No symbol triggered this rule on the latest bar. That is a normal result for a strict rule; try another chip.';
+      scanTableHost.append(p);
+      return;
+    }
+    const btnStyle = 'font:inherit;font-size:10.5px;padding:4px 9px;border-radius:999px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--accent);font-weight:600;white-space:nowrap';
+    scanTableHost.append(makeTable(list, [
+      { k: 'symbol', label: 'Symbol' },
+      { k: 'name', label: 'Name', html: v => '<span style="display:block;max-width:calc(150 * var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(v || '') + '</span>' },
+      { k: 'close', label: 'Close', r: 1, html: v => num(v, 2) },
+      { k: 'detail', label: 'What triggered' },
+      { k: 'rsi', label: 'RSI 14', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+      { k: 'chg20', label: '20-session %', r: 1, html: v => v == null ? '\u2014'
+        : '<span class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + Number(v).toFixed(1) + '%</span>' },
+      { k: 'paper', label: '', html: (v, r) => '<button type="button" class="algo-paper-add" data-sym="' + esc(r.symbol)
+        + '" data-rule="' + esc(r.rule) + '" style="' + btnStyle + '">+ Paper</button>' }
+    ], { limit: 60, placeholder: 'Search symbol or name\u2026', csvName: 'arthasaar-scan-' + scanRule,
+      onRow: r => openStock(r.symbol) }));
+  }
+  scanTableHost.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button.algo-paper-add');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const o = symBy[b.dataset.sym];
+    if (!o) return;
+    const r = algoRule(b.dataset.rule);
+    const last = o.closes[o.closes.length - 1];
+    const res = algoBookAdd({
+      symbol: o.sym, rule: r.id, ruleName: r.name, entry: last,
+      source: 'series.json',
+      entryLabel: 'latest bar of series.json (file built ' + serStamp + '; per-bar dates not stored)'
+    });
+    if (res.ok){
+      scanMsg.style.color = 'var(--accent)';
+      scanMsg.textContent = 'Paper algo entry added: ' + res.entry.symbol + ' \u00b7 ' + r.name + ' \u00b7 '
+        + res.entry.qty + ' shares at \u20b9' + num(res.entry.entry, 2) + ' (\u20b9'
+        + num(res.entry.qty * res.entry.entry, 0) + ' notional). EOD paper only \u2014 nothing was sent to any broker.';
+    } else {
+      scanMsg.style.color = 'var(--down)';
+      scanMsg.textContent = res.msg;
+    }
+  });
+
+  paintScan();
+  main.append(card('EOD rule scanner', syms.length.toLocaleString('en-IN') + ' symbols', scanBox,
+    'Four fixed rules, written as plain functions and run in your browser over the last 120 sessions '
+    + 'of closes the site already publishes. A match means the rule is true on the latest bar in the '
+    + 'file, not that anyone should trade it: most rules look good on a handful of names by chance. '
+    + 'The + Paper button records a simulated entry at that last close in the paper algo book below.',
+    'series.json.gz', 30));
+
+  // ---------------- 2. Rule backtest ----------------
+  const btBox = document.createElement('div');
+  const btForm = document.createElement('div');
+  btForm.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px;border-radius:12px;background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.18);margin-bottom:12px';
+  const selStyle = 'width:100%;box-sizing:border-box;padding:8px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:12.5px;min-height:36px;outline:none';
+  const inpStyle = 'width:100%;box-sizing:border-box;padding:8px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:12.5px;min-height:36px;outline:none';
+  const btField = (label, node, full) => {
+    const w = document.createElement('div');
+    if (full) w.style.gridColumn = '1 / -1';
+    const l = document.createElement('div');
+    l.style.cssText = 'font-size:10.5px;color:var(--dim);margin-bottom:3px';
+    l.textContent = label;
+    w.append(l, node);
+    return w;
+  };
+  const btSym = document.createElement('select');
+  btSym.setAttribute('aria-label', 'Backtest instrument');
+  btSym.style.cssText = selStyle;
+  btSym.innerHTML = syms.map(o => '<option value="' + esc(o.sym) + '"' + (o.sym === 'HDFCBANK' ? ' selected' : '') + '>' + esc(o.sym) + '</option>').join('');
+  if (!symBy[btSym.value]) btSym.value = syms[0].sym;
+  const btRule = document.createElement('select');
+  btRule.setAttribute('aria-label', 'Backtest rule');
+  btRule.style.cssText = selStyle;
+  btRule.innerHTML = ALGO_RULES.map(r => '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>').join('');
+  const btHold = document.createElement('input');
+  btHold.type = 'number'; btHold.min = '1'; btHold.max = '120'; btHold.step = '1'; btHold.value = '10';
+  btHold.setAttribute('aria-label', 'Backtest holding period in sessions');
+  btHold.style.cssText = inpStyle;
+  const btCost = document.createElement('input');
+  btCost.type = 'number'; btCost.min = '0'; btCost.max = '10'; btCost.step = '0.05'; btCost.value = '0.30';
+  btCost.setAttribute('aria-label', 'Backtest round-trip cost percent');
+  btCost.style.cssText = inpStyle;
+  const btBtn = document.createElement('button');
+  btBtn.type = 'button'; btBtn.textContent = 'Run backtest';
+  btBtn.style.cssText = 'font:inherit;font-size:12px;padding:8px 15px;border-radius:999px;cursor:pointer;border:0;background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700';
+  const btHint = document.createElement('span');
+  btHint.style.cssText = 'font-size:11px;color:var(--dim);line-height:1.5';
+  btHint.textContent = 'Long only \u00b7 enters at the next session\u2019s close \u00b7 exits after the holding period \u00b7 one position at a time';
+  const btRunRow = document.createElement('div');
+  btRunRow.style.cssText = 'grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+  btRunRow.append(btBtn, btHint);
+  btForm.append(
+    btField('Instrument (' + syms.length.toLocaleString('en-IN') + ' symbols in series.json; the top 150 use dated 5-year history)', btSym, true),
+    btField('Rule', btRule),
+    btField('Hold for (sessions)', btHold),
+    btField('Round-trip cost (%) \u2014 brokerage, STT, slippage estimate', btCost),
+    btRunRow
+  );
+  const btOut = document.createElement('div');
+  btBox.append(btForm, btOut);
+  btOut.innerHTML = '<p class="sub" style="margin:0">Pick an instrument and a rule, then run. The first run for a top-150 name loads the 5-year daily OHLCV file (about 3 MB compressed); after that it is cached in this tab.</p>';
+
+  async function runBacktest(){
+    const sym = btSym.value;
+    const r = algoRule(btRule.value);
+    const hold = Math.max(1, Math.min(120, Math.floor(Number(btHold.value) || 10)));
+    const cost = Math.max(0, Math.min(10, Number(btCost.value) || 0));
+    btOut.innerHTML = '<p class="sub" style="margin:0">Running\u2026</p>';
+    let closes = null, dates = null, src = '';
+    let ohl = null;
+    try { ohl = await ceOhlcv(); } catch (_) { ohl = null; }
+    const arr = ohl && ohl.stocks ? ohl.stocks[sym] : null;
+    if (arr && arr.length > 30){
+      closes = arr.map(b => Number(b[4]));
+      dates = arr.map(b => b[0]);
+      const lastD = dates[dates.length - 1];
+      src = 'ohlcv_top150_5y.json.gz \u00b7 daily closes, ' + arr.length.toLocaleString('en-IN') + ' sessions \u00b7 last bar '
+        + ceDmy(lastD) + (ohl.updated ? ' \u00b7 file built ' + ceIstStamp(ohl.updated) : '')
+        + ' \u00b7 not live. Entries and exits are at closing prices; the file carries no intraday fills.';
+    } else {
+      const raw = series[sym + '.NS'] || series[sym];
+      if (!raw || raw.length < 3){
+        btOut.innerHTML = '<p class="empty">No price history for ' + esc(sym) + ' in the free files.</p>';
+        return;
+      }
+      closes = raw.map(Number);
+      dates = null;
+      src = 'series.json.gz \u00b7 ' + closes.length + ' sessions of closes \u00b7 file built ' + serStamp
+        + ' \u00b7 per-bar dates are not stored, so the x-axis is session order and the window is short '
+        + '\u00b7 not live.';
+    }
+    const n = closes.length;
+    const ind = algoInd(closes);
+    const trades = [];
+    let busyUntil = -1;
+    for (let t = 0; t < n; t++){
+      if (t < busyUntil) continue;
+      if (!algoActive(r.id, closes, ind, t)) continue;
+      const entryIdx = t + 1, exitIdx = t + 1 + hold;
+      if (exitIdx >= n) break;
+      const entry = closes[entryIdx], exit = closes[exitIdx];
+      const grossPct = (exit / entry - 1) * 100;
+      trades.push({ signalIdx: t, entryIdx: entryIdx, exitIdx: exitIdx, entry: entry, exit: exit,
+        grossPct: grossPct, netPct: grossPct - cost });
+      busyUntil = exitIdx;
+    }
+    const START = 100000;
+    let equity = START;
+    const effects = {};
+    trades.forEach(t => { effects[t.exitIdx] = (effects[t.exitIdx] || 1) * (1 + t.netPct / 100); });
+    const curve = [];
+    let peak = START, maxDD = 0;
+    for (let d = 0; d < n; d++){
+      let val = equity;
+      let tr = null;
+      for (let k = 0; k < trades.length; k++){
+        if (d >= trades[k].entryIdx && d <= trades[k].exitIdx){ tr = trades[k]; break; }
+      }
+      if (tr) val = equity * (closes[d] / tr.entry);
+      if (effects[d] != null){ equity = equity * effects[d]; val = equity; }
+      curve.push(val);
+      if (val > peak) peak = val;
+      const dd = (val / peak - 1) * 100;
+      if (dd < maxDD) maxDD = dd;
+    }
+    const finalEq = curve[curve.length - 1];
+    const totalRet = (finalEq / START - 1) * 100;
+    const bhEnd = START * (closes[n - 1] / closes[0]);
+    const buyHold = (closes[n - 1] / closes[0] - 1) * 100;
+    const wins = trades.filter(t => t.netPct > 0).length;
+    const avgNet = trades.length ? trades.reduce((a, t) => a + t.netPct, 0) / trades.length : null;
+    let inMkt = 0;
+    trades.forEach(t => { inMkt += t.exitIdx - t.entryIdx + 1; });
+
+    btOut.innerHTML = '';
+    const signSpan = (v, txt) => '<span class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + txt + '</span>';
+    btOut.append(tiles([
+      ['Final equity (from \u20b91,00,000)', '\u20b9' + num(finalEq, 0),
+        trades.length + ' trade' + (trades.length === 1 ? '' : 's') + ' \u00b7 ' + num(cost, 2) + '% round-trip cost per trade'],
+      ['Total return, net', signSpan(totalRet, (totalRet > 0 ? '+' : '') + totalRet.toFixed(2) + '%'),
+        'buy & hold same window ' + (buyHold > 0 ? '+' : '') + buyHold.toFixed(2) + '% before costs'],
+      ['Win rate', trades.length ? Math.round(wins / trades.length * 100) + '%' : '\u2014',
+        avgNet == null ? 'no closed trades' : 'average trade ' + (avgNet > 0 ? '+' : '') + avgNet.toFixed(2) + '% net \u00b7 ' + wins + ' of ' + trades.length + ' won'],
+      ['Max drawdown', num(maxDD, 2) + '%',
+        'marked to market daily \u00b7 in the market ' + Math.round(inMkt / n * 100) + '% of sessions']
+    ]));
+    if (trades.length){
+      const chart = document.createElement('div');
+      chart.style.cssText = 'margin-top:10px';
+      chart.innerHTML = algoEquitySvg(curve, dates, START, bhEnd);
+      btOut.append(chart);
+      const leg = document.createElement('div');
+      leg.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px 14px;font-size:10.5px;color:var(--dim);margin-top:5px';
+      leg.innerHTML = '<span><i style="display:inline-block;width:14px;height:2px;background:#34d399;vertical-align:middle;margin-right:5px"></i>Rule equity, net of cost (\u20b91,00,000 start)</span>'
+        + '<span><i style="display:inline-block;width:14px;height:0;border-top:2px dashed #64748b;vertical-align:middle;margin-right:5px"></i>Buy &amp; hold, no cost</span>';
+      btOut.append(leg);
+    } else {
+      const e = document.createElement('p');
+      e.className = 'empty';
+      e.textContent = n < r.minBars + hold + 2
+        ? 'Not enough history to test this rule: ' + esc(sym) + ' has ' + n + ' sessions and this rule needs about '
+          + (r.minBars + hold + 2) + ' at this holding period. Try a shorter hold or a top-150 name with five years of bars.'
+        : 'No trade met the rule\u2019s entry conditions with enough sessions left to exit over this history. Buy & hold over the same window was '
+          + (buyHold > 0 ? '+' : '') + buyHold.toFixed(2) + '%, before costs.';
+      btOut.append(e);
+    }
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:10.5px;color:var(--dim);line-height:1.7;margin-top:9px';
+    note.textContent = 'Rule: ' + r.desc + ' Long only. A signal on bar t enters at the close of bar t+1, holds '
+      + hold + ' sessions and exits at the close, one position at a time; signals while already in a trade are ignored. '
+      + 'Equity is marked to market daily and compounds; the cost is a flat ' + num(cost, 2)
+      + '% of turnover per round trip, an estimate rather than the full statutory schedule. '
+      + 'Source: ' + src + ' Past behaviour of a rule is not a forecast; one instrument is one sample.';
+    btOut.append(note);
+    if (trades.length){
+      const rows = trades.map(t => ({
+        entryIdx: t.entryIdx, exitIdx: t.exitIdx, entry: t.entry, exit: t.exit,
+        grossPct: t.grossPct, netPct: t.netPct
+      }));
+      const h = document.createElement('div');
+      h.style.cssText = 'font-size:12.5px;font-weight:700;margin:12px 0 6px';
+      h.textContent = 'Trades (' + trades.length + ')' + (trades.length > 15 ? ' \u00b7 latest 15 in the table, Download CSV for all' : '');
+      btOut.append(h);
+      btOut.append(makeTable(rows, [
+        { k: 'entryIdx', label: 'Entry', html: v => dates ? esc(ceDmy(dates[v])) : 'bar ' + (v + 1) },
+        { k: 'exitIdx', label: 'Exit', html: v => dates ? esc(ceDmy(dates[v])) : 'bar ' + (v + 1) },
+        { k: 'entry', label: 'Entry price', r: 1, html: v => num(v, 2) },
+        { k: 'exit', label: 'Exit price', r: 1, html: v => num(v, 2) },
+        { k: 'grossPct', label: 'Gross %', r: 1, html: v => (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%' },
+        { k: 'netPct', label: 'Net %', r: 1, html: v => '<span class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%</span>' }
+      ], { limit: 15, noSearch: true, csvName: 'arthasaar-backtest-' + sym + '-' + r.id }));
+    }
+  }
+  btBtn.addEventListener('click', runBacktest);
+  btSym.addEventListener('change', () => {
+    if (btOut.querySelector('svg') || btOut.querySelector('.tiles')){
+      btOut.innerHTML = '<p class="sub" style="margin:0">Instrument changed. Press Run backtest to test the rule on this symbol.</p>';
+    }
+  });
+
+  main.append(card('Rule backtest', 'one rule \u00b7 one instrument \u00b7 costs included', btBox,
+    'Costs are real, so the test charges a round-trip cost on every trade and enters at the next '
+    + 'session\u2019s close rather than on the signal bar. A rule that only looks good before costs, '
+    + 'or on one stock, has not shown anything. Past results do not predict future returns.',
+    'series.json.gz', 30));
+
+  // ---------------- 3. Browser-local paper algo book ----------------
+  const bookBox = document.createElement('div');
+  const bookTop = document.createElement('div');
+  bookTop.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px';
+  const nLabel = document.createElement('label');
+  nLabel.style.cssText = 'font-size:11px;color:var(--dim)';
+  nLabel.textContent = 'Notional per entry (\u20b9) ';
+  const notionalIn = document.createElement('input');
+  notionalIn.type = 'number'; notionalIn.min = '1000'; notionalIn.step = '1000';
+  notionalIn.setAttribute('aria-label', 'Notional per paper algo entry in rupees');
+  notionalIn.style.cssText = 'width:120px;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:12px;min-height:32px';
+  nLabel.append(notionalIn);
+  const bookWhen = document.createElement('span');
+  bookWhen.style.cssText = 'font-size:10.5px;color:var(--dim)';
+  bookWhen.textContent = 'Prices: last close in series.json \u00b7 file built ' + serStamp + ' \u00b7 not live';
+  bookTop.append(nLabel, bookWhen);
+  const bookBody = document.createElement('div');
+  const bookMsg = document.createElement('div');
+  bookMsg.style.cssText = 'font-size:11px;color:var(--accent);line-height:1.6;margin-top:8px;min-height:1px';
+  bookBox.append(bookTop, bookBody, bookMsg);
+
+  const mkSmallBtn = (label, primary) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label;
+    b.style.cssText = primary
+      ? 'font:inherit;font-size:11px;padding:6px 12px;border-radius:999px;cursor:pointer;border:0;background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700'
+      : 'font:inherit;font-size:11px;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--dim)';
+    return b;
+  };
+
+  function quoteFor(p){
+    const o = symBy[p.symbol];
+    const entry = Number(p.entry) || 0;
+    const last = o ? o.closes[o.closes.length - 1] : entry;
+    const qty = Math.max(0, Math.floor(Number(p.qty) || 0));
+    const exitC = Math.round(algoLegCharges('sell', 'delivery', qty, last).total * 100) / 100;
+    const gross = (last - entry) * qty;
+    const net = Math.round((gross - (Number(p.entryCharges) || 0) - exitC) * 100) / 100;
+    return { last: last, qty: qty, exitC: exitC, gross: gross, net: net, hasPrice: !!o };
+  }
+
+  function renderAlgoBook(){
+    const book = algoBookLoad();
+    if (document.activeElement !== notionalIn) notionalIn.value = String(book.notional);
+    bookBody.innerHTML = '';
+    let unreal = 0;
+    book.open.forEach(p => { unreal += quoteFor(p).net; });
+    const realised = Math.round(book.closed.reduce((a, c) => a + (Number(c.net) || 0), 0) * 100) / 100;
+    const wins = book.closed.filter(c => (Number(c.net) || 0) > 0).length;
+    bookBody.append(tiles([
+      ['Open paper algo positions', String(book.open.length), 'entries at EOD closes \u00b7 no broker'],
+      ['Unrealised net, open', '<span class="' + (unreal > 0 ? 'up' : unreal < 0 ? 'down' : '') + '">\u20b9' + num(unreal, 2) + '</span>', 'at last close, after est. entry + exit charges'],
+      ['Closed paper algo trades', String(book.closed.length), book.closed.length ? 'realised \u20b9' + num(realised, 2) : 'nothing squared off yet'],
+      ['Win rate, closed', book.closed.length ? Math.round(wins / book.closed.length * 100) + '%' : '\u2014', wins + ' of ' + book.closed.length + ' closed net positive']
+    ]));
+
+    const openHead = document.createElement('div');
+    openHead.style.cssText = 'font-size:12.5px;font-weight:700;margin:12px 0 7px';
+    openHead.textContent = 'Open (' + book.open.length + ')';
+    bookBody.append(openHead);
+    if (!book.open.length){
+      const e = document.createElement('p');
+      e.className = 'empty'; e.style.cssText = 'padding:6px 0;text-align:left';
+      e.textContent = 'No open paper algo entries. Use + Paper on a row in the EOD rule scanner above to record a simulated entry at that symbol\u2019s last close.';
+      bookBody.append(e);
+    }
+    book.open.forEach(p => {
+      const q = quoteFor(p);
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:10px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:rgba(255,255,255,.02)';
+      const line1 = document.createElement('div');
+      line1.style.cssText = 'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700';
+      line1.innerHTML = '<span>' + esc(String(p.symbol || '')) + ' <span style="font-weight:500;color:var(--dim);font-size:11px">LONG \u00b7 '
+        + esc(String(p.ruleName || p.rule || '')) + ' \u00b7 ' + q.qty + ' shares</span></span>'
+        + '<span class="' + (q.net > 0 ? 'up' : q.net < 0 ? 'down' : '') + '">Net now \u20b9' + num(q.net, 2) + '</span>';
+      const line2 = document.createElement('div');
+      line2.style.cssText = 'font-size:11.5px;line-height:1.7;color:var(--dim);margin-top:3px';
+      const ent = 'entry \u20b9' + num(p.entry, 2) + ' on ' + (p.entryLabel || 'latest bar in the price file');
+      const px = q.hasPrice ? 'last close \u20b9' + num(q.last, 2) + ' (series.json, built ' + serStamp + ')'
+        : 'last close unavailable, entry used';
+      line2.textContent = ent + ' \u2192 ' + px + ' \u00b7 charges paid \u20b9' + num(Number(p.entryCharges) || 0, 2)
+        + ' + est. exit \u20b9' + num(q.exitC, 2) + ' \u00b7 gross \u20b9' + num(q.gross, 2)
+        + ' \u00b7 added ' + (ceIstStamp(p.ts) || '\u2014');
+      const sq = mkSmallBtn('Square off at last close', false);
+      sq.style.marginTop = '8px';
+      sq.addEventListener('click', () => {
+        const b = algoBookLoad();
+        const idx = b.open.findIndex(x => x.id === p.id);
+        if (idx < 0) return;
+        const cur = b.open[idx];
+        const qq = quoteFor(cur);
+        b.closed.unshift({
+          ts: Date.now(), openedTs: cur.ts, symbol: cur.symbol, rule: cur.rule, ruleName: cur.ruleName,
+          qty: qq.qty, entry: Number(cur.entry) || 0, exit: qq.last,
+          entryCharges: Number(cur.entryCharges) || 0, exitCharges: qq.exitC, net: qq.net,
+          entryLabel: cur.entryLabel || ''
+        });
+        b.open.splice(idx, 1);
+        algoBookSave(b);
+        algoBookNotify();
+        bookMsg.style.color = 'var(--accent)';
+        bookMsg.textContent = 'Paper algo position squared off at \u20b9' + num(qq.last, 2) + ': net \u20b9' + num(qq.net, 2)
+          + ' after estimated charges. Still a simulation \u2014 no broker, no order.';
+      });
+      row.append(line1, line2, sq);
+      bookBody.append(row);
+    });
+
+    if (book.open.length){
+      const sqAll = mkSmallBtn('Square off all at last close', false);
+      sqAll.style.marginTop = '2px';
+      sqAll.addEventListener('click', () => {
+        if (!window.confirm('Square off all ' + book.open.length + ' open paper algo positions at the last close in series.json?')) return;
+        const b = algoBookLoad();
+        let tot = 0;
+        b.open.forEach(cur => {
+          const qq = quoteFor(cur);
+          tot += qq.net;
+          b.closed.unshift({
+            ts: Date.now(), openedTs: cur.ts, symbol: cur.symbol, rule: cur.rule, ruleName: cur.ruleName,
+            qty: qq.qty, entry: Number(cur.entry) || 0, exit: qq.last,
+            entryCharges: Number(cur.entryCharges) || 0, exitCharges: qq.exitC, net: qq.net,
+            entryLabel: cur.entryLabel || ''
+          });
+        });
+        b.open = [];
+        algoBookSave(b);
+        algoBookNotify();
+        bookMsg.style.color = 'var(--accent)';
+        bookMsg.textContent = 'Squared off every open paper algo position: total net \u20b9' + num(tot, 2)
+          + ' after estimated charges. Simulation only.';
+      });
+      bookBody.append(sqAll);
+    }
+
+    const closedHead = document.createElement('div');
+    closedHead.style.cssText = 'font-size:12.5px;font-weight:700;margin:14px 0 7px';
+    closedHead.textContent = 'Closed paper algo trades (' + book.closed.length + ')'
+      + (book.closed.length ? ' \u00b7 realised \u20b9' + num(realised, 2) + ' \u00b7 win rate ' + Math.round(wins / book.closed.length * 100) + '%' : '');
+    bookBody.append(closedHead);
+    if (!book.closed.length){
+      const e = document.createElement('p');
+      e.className = 'empty'; e.style.cssText = 'padding:4px 0;text-align:left';
+      e.textContent = 'Nothing squared off yet.';
+      bookBody.append(e);
+    }
+    book.closed.slice(0, 30).forEach(c => {
+      const net = Number(c.net) || 0;
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.6';
+      row.innerHTML = '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>'
+        + esc(String(c.symbol || '')) + '</b> \u00b7 ' + esc(String(c.ruleName || c.rule || '')) + ' \u00b7 ' + (Number(c.qty) || 0)
+        + ' shares \u00b7 \u20b9' + num(Number(c.entry) || 0, 2) + ' \u2192 \u20b9' + num(Number(c.exit) || 0, 2)
+        + ' <span style="color:var(--dim)">\u00b7 charges \u20b9' + num((Number(c.entryCharges) || 0) + (Number(c.exitCharges) || 0), 2) + '</span></span>'
+        + '<span class="' + (net > 0 ? 'up' : net < 0 ? 'down' : '') + '" style="font-weight:700">\u20b9' + num(net, 2) + '</span></div>'
+        + '<div style="font-size:10.5px;color:var(--dim)">entered ' + esc(ceIstStamp(c.openedTs) || '\u2014')
+        + ' \u00b7 squared off ' + esc(ceIstStamp(c.ts) || '\u2014') + '</div>';
+      bookBody.append(row);
+    });
+
+    if (book.open.length || book.closed.length){
+      const clear = mkSmallBtn('Clear paper algo book', false);
+      clear.style.marginTop = '12px';
+      clear.addEventListener('click', () => {
+        if (!window.confirm('Clear every paper algo position and closed trade stored in this browser? This cannot be undone.')) return;
+        const cur = algoBookLoad();
+        algoBookSave({ open: [], closed: [], notional: cur.notional });
+        algoBookNotify();
+        bookMsg.style.color = 'var(--accent)';
+        bookMsg.textContent = 'Paper algo book cleared on this device.';
+      });
+      bookBody.append(clear);
+    }
+    const storeNote = document.createElement('div');
+    storeNote.style.cssText = 'font-size:10.5px;color:var(--dim);line-height:1.65;margin-top:9px';
+    storeNote.textContent = 'Saved in this browser only (localStorage key ' + ALGO_BOOK_KEY
+      + '). Nothing is uploaded; clearing browser data clears it. Entries are simulated at end-of-day closes from the free files, not live, and square-offs use the last close in series.json. No broker is connected and no order is ever placed.';
+    bookBody.append(storeNote);
+  }
+
+  notionalIn.addEventListener('change', () => {
+    const v = Number(notionalIn.value);
+    if (v > 0){
+      const b = algoBookLoad();
+      b.notional = v;
+      algoBookSave(b);
+      bookMsg.style.color = 'var(--dim)';
+      bookMsg.textContent = 'Notional per new paper algo entry set to \u20b9' + num(v, 0) + '. Existing entries keep their quantity.';
+    }
+  });
+
+  ALGO_BOOK_SUBS.push(renderAlgoBook);
+  renderAlgoBook();
+  main.append(card('Paper algo book', 'EOD entries \u00b7 browser only \u00b7 no broker', bookBox,
+    'Each + Paper click opens a simulated long at the symbol\u2019s last close with roughly the notional '
+    + 'you set, whole shares only. Open entries are marked to the last close in series.json and carry '
+    + 'estimated delivery charges on both legs; square-off is simulated at that same close. The book '
+    + 'lives in this browser only and is not investment advice or a live trading system.',
+    '', null));
+}
+
+/* =====================================================================================
+   CHART EXPLORER - ONE PLACE TO LOOK UP ANY INSTRUMENT THAT HAS FREE HISTORY HERE.
+
+   Four sources, each labelled on the chart itself:
+     - ohlcv_top150_5y.json.gz   daily candles + volume for the 150 most liquid NSE stocks
+     - index_history.json        daily OHLC for Nifty 50, Bank Nifty and Sensex (10 years)
+     - intraday_recent.json      recent 5-minute bars for the most-traded names (Yahoo, delayed)
+     - charts.json / global.json / series.json   close-only history for the rest
+
+   There is no live feed. Every chart prints the date or time of its last bar and the words
+   "not live" beside it, because a chart whose last point is assumed to be today is a lie by
+   omission. Indicators are computed in the browser from the bars already loaded.
+
+   The inline SVG is hand-drawn for the same reason the rest of the site is: no chart library,
+   no CDN, no third-party request.
+   ===================================================================================== */
+const CE_DAILY_TFS = [
+  { id: '1M', days: 31 }, { id: '3M', days: 92 }, { id: '6M', days: 183 },
+  { id: '1Y', days: 366 }, { id: '3Y', days: 1096 }, { id: '5Y', days: 1826 },
+  { id: 'All', days: 99999 }
+];
+const CE_INTRA_TFS = [
+  { id: '1D', label: 'Today' }, { id: '5m', label: '5 min' },
+  { id: '15m', label: '15 min' }, { id: '30m', label: '30 min' }
+];
+const CE_OVERLAYS = [
+  { n: 20, color: '#38bdf8' }, { n: 50, color: '#fbbf24' }, { n: 200, color: '#c084fc' }
+];
+
+function ceDmy(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+  return m ? m[3] + '/' + m[2] + '/' + m[1].slice(2) : '';
+}
+function ceIstStamp(v){
+  if (v == null || v === '') return '';
+  const d = (v instanceof Date) ? v : new Date(v);
+  if (isNaN(d)) return '';
+  try {
+    const p = {};
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', year: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: true
+    }).formatToParts(d).forEach(x => { p[x.type] = x.value; });
+    return (p.day || '') + '/' + (p.month || '') + '/' + (p.year || '') + ', '
+      + String(p.hour || '').replace(/^0/, '') + ':' + (p.minute || '') + ' '
+      + String(p.dayPeriod || '').toUpperCase() + ' IST';
+  } catch (_) {
+    return d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  }
+}
+function ceIstTime(d){
+  try {
+    return d.toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true
+    }).toUpperCase();
+  } catch (_) { return ''; }
+}
+function ceShort(v){
+  if (v == null || !isFinite(v)) return '\u2014';
+  const a = Math.abs(v);
+  if (a >= 1e7) return (v / 1e7).toFixed(1) + ' Cr';
+  if (a >= 1e5) return (v / 1e5).toFixed(1) + ' L';
+  if (a >= 1e3) return Math.round(v / 1e3) + 'k';
+  return String(Math.round(v));
+}
+function ceNum(v){
+  if (v == null || v === '') return null;
+  const n = Number(v);
+  return isFinite(n) ? n : null;
+}
+function ceSma(vals, n){
+  const out = new Array(vals.length).fill(null);
+  let sum = 0;
+  for (let i = 0; i < vals.length; i++){
+    sum += vals[i];
+    if (i >= n) sum -= vals[i - n];
+    if (i >= n - 1) out[i] = sum / n;
+  }
+  return out;
+}
+function ceRsi(closes, n){
+  n = n || 14;
+  const out = new Array(closes.length).fill(null);
+  if (closes.length <= n) return out;
+  let g = 0, l = 0;
+  for (let i = 1; i <= n; i++){
+    const d = closes[i] - closes[i - 1];
+    if (d > 0) g += d; else l -= d;
+  }
+  let ag = g / n, al = l / n;
+  out[n] = al === 0 ? (ag === 0 ? 50 : 100) : 100 - 100 / (1 + ag / al);
+  for (let i = n + 1; i < closes.length; i++){
+    const d = closes[i] - closes[i - 1];
+    ag = (ag * (n - 1) + (d > 0 ? d : 0)) / n;
+    al = (al * (n - 1) + (d < 0 ? -d : 0)) / n;
+    out[i] = al === 0 ? (ag === 0 ? 50 : 100) : 100 - 100 / (1 + ag / al);
+  }
+  return out;
+}
+
+const CE_OHLC = { data: null, promise: null };
+async function ceOhlcv(){
+  if (CE_OHLC.data) return CE_OHLC.data;
+  if (CE_OHLC.promise) return CE_OHLC.promise;
+  CE_OHLC.promise = (async () => {
+    let d = null;
+    try { d = await fetchGz('ohlcv_top150_5y.json'); } catch (_) { d = null; }
+    CE_OHLC.data = (d && d.stocks) ? d : { stocks: {}, cols: [], updated: null, count: 0 };
+    return CE_OHLC.data;
+  })();
+  try { return await CE_OHLC.promise; }
+  catch (_) { CE_OHLC.promise = null; return { stocks: {}, cols: [], updated: null, count: 0 }; }
+}
+
+let CE_CAT = null;
+async function ceCatalog(){
+  if (CE_CAT) return CE_CAT;
+  const [scr, ch, gl, ixh] = await Promise.all([
+    J('screener.json').catch(() => null),
+    J('charts.json').catch(() => null),
+    J('global.json').catch(() => null),
+    J('index_history.json').catch(() => null)
+  ]);
+  const items = [], seen = {};
+  const add = it => {
+    if (!it || !it.id) return;
+    const key = String(it.id).toLowerCase();
+    if (seen[key]) return;
+    seen[key] = 1;
+    items.push(it);
+  };
+  ((ixh && ixh.indices) || []).forEach(x => add({
+    id: x.symbol, label: x.name || x.symbol, kind: 'index',
+    group: 'Index \u00b7 10Y daily OHLC', sub: 'daily OHLC, 10 years'
+  }));
+  ((scr && scr.rows) || []).forEach(r => {
+    if (!r || !r.symbol) return;
+    add({
+      id: String(r.symbol).toUpperCase(), label: r.name || r.symbol, kind: 'stock',
+      group: 'NSE stock', sub: r.close == null ? '' : 'close ' + num(r.close)
+    });
+  });
+  [['indices', 'Index \u00b7 line', 'indexline'], ['etf', 'ETF \u00b7 line', 'etf'],
+   ['forex', 'Currency \u00b7 line', 'forex'], ['commodities', 'Commodity \u00b7 line', 'com']]
+    .forEach(([cat, grp, kind]) => {
+      ((ch && ch[cat]) || []).forEach(x => {
+        if (!x || !x.symbol) return;
+        add({
+          id: x.symbol, label: x.symbol, kind: kind, src: 'charts:' + cat,
+          group: grp, sub: x.to ? 'history to ' + ceDmy(x.to) : ''
+        });
+      });
+    });
+  Object.keys((gl && gl.pages) || {}).forEach(sym => {
+    const p = gl.pages[sym];
+    if (!p) return;
+    add({
+      id: sym, label: p.name || sym, kind: 'global', group: 'Global \u00b7 line',
+      sub: (p.country ? p.country : '') + (p.sector ? ' \u00b7 ' + p.sector : '')
+    });
+  });
+  const byId = {};
+  items.forEach(it => { byId[String(it.id).toUpperCase()] = it; });
+  if (byId['^NSEI']){ byId['NIFTY'] = byId['^NSEI']; byId['NIFTY 50'] = byId['^NSEI']; }
+  if (byId['^NSEBANK']){ byId['BANKNIFTY'] = byId['^NSEBANK']; byId['BANK NIFTY'] = byId['^NSEBANK']; }
+  if (byId['^BSESN']) byId['SENSEX'] = byId['^BSESN'];
+  CE_CAT = { items: items, byId: byId };
+  return CE_CAT;
+}
+
+async function ceIntradaySeries(sym){
+  let d = null;
+  try { d = await J('intraday_recent.json'); } catch (_) { return null; }
+  if (!d || !d.series) return null;
+  const want = String(sym || '');
+  const base = want.replace(/\.NS$/i, '').toUpperCase();
+  let s = d.series[want] || null, key = s ? want : '';
+  if (!s){
+    const ks = Object.keys(d.series);
+    for (let i = 0; i < ks.length; i++){
+      const k = ks[i];
+      if (k.toUpperCase() === want.toUpperCase() || k.replace(/\.NS$/i, '').toUpperCase() === base){
+        s = d.series[k]; key = k; break;
+      }
+    }
+  }
+  if (!s || !Array.isArray(s.t) || !s.t.length) return null;
+  const ohlc = Array.isArray(s.o) && Array.isArray(s.h) && Array.isArray(s.l)
+    && s.o.length === s.t.length && s.h.length === s.t.length && s.l.length === s.t.length;
+  const bars = [];
+  for (let i = 0; i < s.t.length; i++){
+    const c = Number(s.c[i]);
+    if (!isFinite(c)) continue;
+    const dt = new Date(s.t[i] * 1000);
+    const iso = dt.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    bars.push({
+      time: s.t[i], t: dt, iso: iso,
+      o: ohlc ? Number(s.o[i]) : c,
+      h: ohlc ? Number(s.h[i]) : c,
+      l: ohlc ? Number(s.l[i]) : c,
+      c: c,
+      v: Array.isArray(s.v) && s.v.length === s.t.length ? (Number(s.v[i]) || 0) : null
+    });
+  }
+  if (bars.length < 2) return null;
+  return {
+    bars: bars, key: key, updated: d.updated, hasOhlc: ohlc,
+    hasVolume: ohlc && bars.some(b => Number(b.v) > 0),
+    note: d.note || ''
+  };
+}
+function ceResample(bars, factor){
+  if (!bars || factor <= 1) return bars;
+  const out = [];
+  let cur = null, curDay = '', count = 0;
+  bars.forEach(b => {
+    if (!cur || count >= factor || (b.iso && curDay && b.iso !== curDay)){
+      if (cur) out.push(cur);
+      cur = { time: b.time, t: b.t, iso: b.iso, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v };
+      curDay = b.iso || ''; count = 1;
+    } else {
+      cur.h = Math.max(cur.h, b.h);
+      cur.l = Math.min(cur.l, b.l);
+      cur.c = b.c; cur.time = b.time; cur.t = b.t;
+      if (cur.v != null && b.v != null) cur.v += b.v;
+      count++;
+    }
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+function ceSliceBars(bars, tfd){
+  if (!bars.length) return bars;
+  if (tfd.id === 'All') return bars.slice();
+  if (bars[0].d){
+    const lastTs = new Date(bars[bars.length - 1].d + 'T00:00:00Z').getTime();
+    const cutoff = lastTs - tfd.days * 86400000;
+    const out = bars.filter(b => new Date(b.d + 'T00:00:00Z').getTime() >= cutoff);
+    return out.length >= 2 ? out : bars.slice(-Math.min(bars.length, 2));
+  }
+  const n = tfd.days <= 31 ? 22 : tfd.days <= 92 ? 66 : tfd.days <= 183 ? 120 : bars.length;
+  return bars.slice(-Math.min(bars.length, n));
+}
+function ceAggregate(bars, factor){
+  if (!bars || factor <= 1) return bars;
+  const out = [];
+  for (let i = 0; i < bars.length; i += factor){
+    const chunk = bars.slice(i, i + factor);
+    const first = chunk[0], last = chunk[chunk.length - 1];
+    let hi = -Infinity, lo = Infinity, vol = 0;
+    chunk.forEach(b => {
+      const bh = ceNum(b.h), bl = ceNum(b.l), bv = ceNum(b.v);
+      const h = bh == null ? Number(b.c) : bh;
+      const l = bl == null ? Number(b.c) : bl;
+      if (h > hi) hi = h;
+      if (l < lo) lo = l;
+      if (bv != null) vol += bv;
+    });
+    out.push({ d: last.d, o: first.o, h: hi, l: lo, c: last.c, v: vol });
+  }
+  return out;
+}
+
+/* The chart itself: one SVG with a price panel, an optional volume panel and an optional RSI(14)
+   panel. Bars are drawn as candles when open/high/low exist, otherwise as a close line. */
+function ceChartSvg(bars, opts){
+  opts = opts || {};
+  const n = (bars || []).length;
+  if (n < 2) return '';
+  const W = opts.w || 560, PL = 6, PR = 58, PT = 10, PB = 18;
+  const closes = bars.map(b => Number(b.c));
+  const ys = [];
+  bars.forEach(b => {
+    const bh = ceNum(b.h), bl = ceNum(b.l);
+    if (bh != null) ys.push(bh);
+    if (bl != null) ys.push(bl);
+    if (bh == null && bl == null){
+      const c = ceNum(b.c);
+      if (c != null) ys.push(c);
+    }
+  });
+  const ovs = (opts.overlays || []).map(nn => ({
+    n: nn,
+    color: (CE_OVERLAYS.find(x => x.n === nn) || {}).color || '#9aa6b8',
+    vals: ceSma(closes, nn)
+  })).filter(o => o.vals.some(v => v !== null));
+  ovs.forEach(o => o.vals.forEach(v => { if (v !== null) ys.push(v); }));
+  if (!ys.length) return '';
+  let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+  if (!(hi > lo)){ const bump = Math.abs(lo) * 0.01 || 1; lo -= bump; hi += bump; }
+  const padY = (hi - lo) * 0.05; lo -= padY; hi += padY;
+
+  const hasVol = opts.volume && bars.some(b => (ceNum(b.v) || 0) > 0);
+  const rsiVals = opts.rsi ? ceRsi(closes, 14) : null;
+  const hasRsi = !!(rsiVals && rsiVals.some(v => v !== null));
+  const priceH = opts.height || 196;
+  const volH = hasVol ? 42 : 0, rsiH = hasRsi ? 52 : 0, gap = 8;
+  let cursor = PT + priceH, volTop = 0, rsiTop = 0;
+  if (hasVol){ cursor += gap; volTop = cursor; cursor += volH; }
+  if (hasRsi){ cursor += gap; rsiTop = cursor; cursor += rsiH; }
+  const H = cursor + PB;
+  const iw = W - PL - PR;
+  const x = i => PL + (i / (n - 1)) * iw;
+  const yP = v => PT + priceH - ((v - lo) / (hi - lo)) * priceH;
+  const slot = iw / n;
+  const bodyW = Math.max(1, Math.min(11, slot * 0.62));
+  const upCol = '#34d399', dnCol = '#f87171';
+  const out = [];
+  out.push('<svg viewBox="0 0 ' + W + ' ' + H + '" style="display:block;width:100%;height:auto" role="img" aria-label="Price chart">');
+
+  [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+    const gy = PT + priceH * f;
+    out.push('<line x1="' + PL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + gy.toFixed(1) + '" stroke="rgba(148,163,184,.12)" stroke-width="1"/>');
+  });
+  const labelYs = [PT + 9, PT + priceH / 2 + 3, PT + priceH - 2];
+  [hi, (hi + lo) / 2, lo].forEach((v, idx) => {
+    out.push('<text x="' + (W - PR + 5) + '" y="' + labelYs[idx].toFixed(1) + '" fill="#64748b" font-size="10" font-family="var(--mono)">' + esc(num(v, 2)) + '</text>');
+  });
+
+  if (opts.mode === 'line'){
+    const pts = [];
+    closes.forEach((c, i) => { if (Number.isFinite(c)) pts.push([x(i), yP(c)]); });
+    if (pts.length >= 2){
+      const dstr = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      const up = closes[closes.length - 1] >= closes[0];
+      const col = up ? upCol : dnCol;
+      out.push('<path d="' + dstr + ' L ' + pts[pts.length - 1][0].toFixed(1) + ' ' + (PT + priceH)
+        + ' L ' + pts[0][0].toFixed(1) + ' ' + (PT + priceH) + ' Z" fill="'
+        + (up ? 'rgba(52,211,153,.09)' : 'rgba(248,113,113,.09)') + '"/>');
+      out.push('<path d="' + dstr + '" fill="none" stroke="' + col + '" stroke-width="1.6" vector-effect="non-scaling-stroke"/>');
+    }
+  } else {
+    bars.forEach((b, i) => {
+      const c = Number(b.c);
+      if (!Number.isFinite(c)) return;
+      const o0 = ceNum(b.o), h0 = ceNum(b.h), l0 = ceNum(b.l);
+      const o = o0 == null ? c : o0;
+      const h = h0 == null ? Math.max(o, c) : h0;
+      const l = l0 == null ? Math.min(o, c) : l0;
+      const up = c >= o;
+      const col = up ? upCol : dnCol;
+      const xi = x(i);
+      out.push('<line x1="' + xi.toFixed(1) + '" y1="' + yP(h).toFixed(1) + '" x2="' + xi.toFixed(1)
+        + '" y2="' + yP(l).toFixed(1) + '" stroke="' + col + '" stroke-width="' + (bodyW < 2 ? 0.8 : 1) + '"/>');
+      const yO = yP(o), yC = yP(c);
+      const top = Math.min(yO, yC), bh = Math.max(1, Math.abs(yO - yC));
+      out.push('<rect x="' + (xi - bodyW / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="'
+        + bodyW.toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="' + col + '"/>');
+    });
+  }
+
+  ovs.forEach(o => {
+    let started = false, d = '';
+    o.vals.forEach((v, i) => {
+      if (v === null || !Number.isFinite(v) || i >= n) return;
+      d += (started ? 'L' : 'M') + x(i).toFixed(1) + ' ' + yP(v).toFixed(1);
+      started = true;
+    });
+    if (d) out.push('<path d="' + d + '" fill="none" stroke="' + o.color + '" stroke-width="1.2" vector-effect="non-scaling-stroke" opacity=".95"/>');
+  });
+
+  if (hasVol){
+    out.push('<line x1="' + PL + '" y1="' + (volTop + volH) + '" x2="' + (W - PR) + '" y2="' + (volTop + volH) + '" stroke="rgba(148,163,184,.22)" stroke-width="1"/>');
+    const maxV = Math.max.apply(null, bars.map(b => Number(b.v) || 0)) || 1;
+    bars.forEach((b, i) => {
+      const v = Number(b.v) || 0;
+      if (!(v > 0)) return;
+      const o = Number(b.o), c = Number(b.c);
+      const up = !Number.isFinite(o) || c >= o;
+      const bh = Math.max(1, (v / maxV) * (volH - 2));
+      out.push('<rect x="' + (x(i) - bodyW / 2).toFixed(1) + '" y="' + (volTop + volH - bh).toFixed(1)
+        + '" width="' + bodyW.toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="'
+        + (up ? upCol : dnCol) + '" opacity=".42"/>');
+    });
+    out.push('<text x="' + PL + '" y="' + (volTop + 10) + '" fill="#64748b" font-size="9.5" font-family="var(--mono)">VOLUME</text>');
+    out.push('<text x="' + (W - PR + 5) + '" y="' + (volTop + 10) + '" fill="#64748b" font-size="9.5" font-family="var(--mono)">' + esc(ceShort(maxV)) + '</text>');
+  }
+
+  if (hasRsi){
+    const yR = v => rsiTop + (1 - v / 100) * rsiH;
+    out.push('<rect x="' + PL + '" y="' + rsiTop + '" width="' + iw + '" height="' + rsiH + '" fill="rgba(148,163,184,.04)"/>');
+    [70, 30].forEach(v => {
+      const yy = yR(v);
+      out.push('<line x1="' + PL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(148,163,184,.22)" stroke-width="1" stroke-dasharray="3 3"/>');
+      out.push('<text x="' + (W - PR + 5) + '" y="' + (yy + 3).toFixed(1) + '" fill="#64748b" font-size="9.5" font-family="var(--mono)">' + v + '</text>');
+    });
+    let started = false, dr = '';
+    rsiVals.forEach((v, i) => {
+      if (v === null || !Number.isFinite(v) || i >= n) return;
+      dr += (started ? 'L' : 'M') + x(i).toFixed(1) + ' ' + yR(v).toFixed(1);
+      started = true;
+    });
+    out.push('<text x="' + PL + '" y="' + (rsiTop + 10) + '" fill="#64748b" font-size="9.5" font-family="var(--mono)">RSI 14</text>');
+    if (dr) out.push('<path d="' + dr + '" fill="none" stroke="#c084fc" stroke-width="1.2" vector-effect="non-scaling-stroke"/>');
+  }
+
+  const lab = typeof opts.xLabel === 'function' ? opts.xLabel : (b, i) => String(b.d || i);
+  [[0, 'start'], [Math.floor((n - 1) / 2), 'middle'], [n - 1, 'end']].forEach(pair => {
+    const i = pair[0], anchor = pair[1];
+    const txt = String(lab(bars[i], i) || '');
+    if (!txt) return;
+    const tx = anchor === 'start' ? PL : anchor === 'end' ? (W - PR) : x(i);
+    out.push('<text x="' + tx.toFixed(1) + '" y="' + (H - 4) + '" text-anchor="' + anchor
+      + '" fill="#64748b" font-size="9.5" font-family="var(--mono)">' + esc(txt) + '</text>');
+  });
+
+  out.push('</svg>');
+  return out.join('');
+}
+
+async function ceLoadFor(it){
+  const out = {
+    item: it, kind: 'line', bars: [], source: '', updated: null,
+    hasVolume: false, note: '', name: it.label || it.id
+  };
+  if (it.kind === 'index'){
+    try {
+      const ih = await J('index_history.json');
+      const x = ((ih && ih.indices) || []).find(y => y.symbol === it.id);
+      if (x && x.daily && x.daily.length){
+        out.kind = 'ohlcv';
+        out.bars = x.daily.map(b => ({ d: b[0], o: Number(b[1]), h: Number(b[2]), l: Number(b[3]), c: Number(b[4]), v: null }));
+        out.source = 'index_history.json';
+        out.updated = ih.updated || null;
+        out.hasVolume = false;
+        out.name = x.name || out.name;
+        out.note = 'Daily index OHLC; Yahoo does not carry index volume.';
+        return out;
+      }
+    } catch (_) {}
+  }
+  if (it.kind === 'stock'){
+    try {
+      const o = await ceOhlcv();
+      const id = String(it.id);
+      const arr = (o.stocks || {})[id] || (o.stocks || {})[id.replace(/\.NS$/i, '')];
+      if (arr && arr.length){
+        out.kind = 'ohlcv';
+        out.bars = arr.map(b => ({ d: b[0], o: Number(b[1]), h: Number(b[2]), l: Number(b[3]), c: Number(b[4]), v: Number(b[5]) || 0 }));
+        out.source = 'ohlcv_top150_5y.json.gz';
+        out.updated = o.updated || null;
+        out.hasVolume = out.bars.some(b => b.v > 0);
+        out.note = 'Daily OHLCV, last five years.';
+        return out;
+      }
+    } catch (_) {}
+  }
+  if (it.src && it.src.indexOf('charts:') === 0){
+    try {
+      const cat = it.src.split(':')[1];
+      const ch = await J('charts.json');
+      const x = ((ch && ch[cat]) || []).find(y => y.symbol === it.id);
+      if (x && x.series && x.series.length){
+        out.kind = 'line';
+        out.bars = x.series.map(p => ({ d: p[0], o: null, h: null, l: null, c: Number(p[1]), v: null }));
+        out.source = 'charts.json';
+        out.updated = null;
+        out.name = x.symbol;
+        out.note = 'Closing prices only; weekly points before the last year, daily after. This file carries no open, high, low or volume.';
+        return out;
+      }
+    } catch (_) {}
+  }
+  if (it.kind === 'global'){
+    try {
+      const gl = await J('global.json');
+      const p = (gl.pages || {})[it.id];
+      if (p && p.series && p.series.length){
+        out.kind = 'closes';
+        out.bars = p.series.map((v, i) => ({ d: null, i: i, o: null, h: null, l: null, c: Number(v), v: null }));
+        out.source = 'global.json';
+        out.updated = gl.updated || null;
+        out.name = p.name || it.id;
+        out.note = 'Last ' + p.series.length + ' sessions of closes; dates are not stored per point.';
+        return out;
+      }
+    } catch (_) {}
+  }
+  try {
+    const s = await J('series.json');
+    const ser = (s && s.series) || {};
+    const id = String(it.id);
+    const key = ser[id + '.NS'] ? id + '.NS' : (ser[id] ? id : null);
+    if (key && ser[key] && ser[key].length){
+      out.kind = 'closes';
+      out.bars = ser[key].map((v, i) => ({ d: null, i: i, o: null, h: null, l: null, c: Number(v), v: null }));
+      out.source = 'series.json.gz';
+      out.updated = s.updated || null;
+      out.note = 'Last ' + ser[key].length + ' sessions of closes; dates are not stored per point.';
+      return out;
+    }
+  } catch (_) {}
+  return out;
+}
+
+async function renderChartExplorer(main){
+  let cat;
+  try { cat = await ceCatalog(); } catch (_) { cat = { items: [], byId: {} }; }
+  if (!cat.items.length){
+    const p = document.createElement('p'); p.className = 'err';
+    p.textContent = 'Chart data files could not be loaded right now. The other chart pages still work.';
+    main.append(card('Chart explorer', 'unavailable', p, ''));
+    return;
+  }
+
+  const box = document.createElement('div');
+  const searchRow = document.createElement('div');
+  searchRow.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px';
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.placeholder = 'Search stocks, indices, ETFs, global \u2014 RELIANCE, Nifty, AAPL\u2026';
+  search.autocomplete = 'off';
+  search.setAttribute('aria-label', 'Search instruments to chart');
+  search.style.cssText = 'flex:1;min-width:190px;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:12.5px;outline:none';
+  searchRow.append(search);
+  box.append(searchRow);
+  const results = document.createElement('div');
+  results.style.cssText = 'display:none;max-height:242px;overflow-y:auto;border:1px solid var(--line);border-radius:9px;margin-bottom:9px;background:var(--card)';
+  box.append(results);
+
+  const quick = document.createElement('div');
+  quick.className = 'nchips';
+  quick.style.marginBottom = '10px';
+  box.append(quick);
+
+  const head = document.createElement('div');
+  head.style.cssText = 'font-size:13px;font-weight:600;margin:2px 0 2px;line-height:1.5';
+  box.append(head);
+  const headSub = document.createElement('div');
+  headSub.style.cssText = 'font-size:11px;color:var(--dim);margin-bottom:8px;line-height:1.6';
+  box.append(headSub);
+
+  const tfRow = document.createElement('div');
+  tfRow.className = 'nchips';
+  tfRow.style.marginBottom = '2px';
+  box.append(tfRow);
+  const tfNote = document.createElement('div');
+  tfNote.style.cssText = 'font-size:10.5px;color:var(--dim);margin:0 0 8px;line-height:1.6';
+  box.append(tfNote);
+  const ovRow = document.createElement('div');
+  ovRow.className = 'nchips';
+  ovRow.style.marginBottom = '8px';
+  box.append(ovRow);
+
+  const stage = document.createElement('div');
+  box.append(stage);
+  const kpi = document.createElement('div');
+  box.append(kpi);
+  const legend = document.createElement('div');
+  legend.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10.5px;color:var(--dim);margin-top:7px';
+  box.append(legend);
+  const lastLine = document.createElement('div');
+  lastLine.style.cssText = 'font-size:11px;color:var(--dim);margin-top:7px;line-height:1.7';
+  box.append(lastLine);
+  const honesty = document.createElement('div');
+  honesty.style.cssText = 'font-size:11px;color:var(--dim);line-height:1.7;margin-top:10px;padding:9px 11px;border-radius:9px;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2)';
+  box.append(honesty);
+  const links = document.createElement('div');
+  links.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:11px;font-size:12px;align-items:center';
+  box.append(links);
+
+  main.append(card('Chart explorer', 'candles \u00b7 volume \u00b7 not live', box,
+    'Candlestick and volume charts for the 150 NSE stocks in the free five-year OHLCV file and three indices, 5-minute intraday bars for the most-traded names, and close-only history for the wider universe. A stock outside the 150 draws a close-only line from series.json. Every chart prints its last bar and says plainly that it is not a live feed. Nothing here predicts or recommends.', '', null));
+
+  let active = null, activeData = null, intra = null;
+  let tf = '1Y';
+  let showSma20 = true, showSma50 = true, showSma200 = false, showRsi = true;
+  let loadSeq = 0;
+
+  function isIntraTf(id){ return id === '1D' || id === '5m' || id === '15m' || id === '30m'; }
+
+  [['Nifty 50', '^NSEI'], ['Bank Nifty', '^NSEBANK'], ['Sensex', '^BSESN'],
+   ['HDFC Bank', 'HDFCBANK'], ['Infosys', 'INFY'], ['ICICI Bank', 'ICICIBANK'],
+   ['ITC', 'ITC'], ['L&T', 'LT'], ['Bharti Airtel', 'BHARTIARTL']].forEach(pair => {
+    const it = cat.byId[String(pair[1]).toUpperCase()];
+    if (!it) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = pair[0];
+    b.onclick = () => pick(it);
+    quick.append(b);
+  });
+
+  function syncTfClasses(){
+    [].forEach.call(tfRow.querySelectorAll('button'), b => b.classList.toggle('on', b.dataset.tf === tf));
+  }
+  function paintOverlayChips(){
+    ovRow.innerHTML = '';
+    const add = (txt, on, onPick) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = txt;
+      if (on) b.className = 'on';
+      b.onclick = onPick;
+      ovRow.append(b);
+    };
+    add('SMA 20', showSma20, () => { showSma20 = !showSma20; paintOverlayChips(); paintChart(); });
+    add('SMA 50', showSma50, () => { showSma50 = !showSma50; paintOverlayChips(); paintChart(); });
+    add('SMA 200', showSma200, () => { showSma200 = !showSma200; paintOverlayChips(); paintChart(); });
+    add('RSI 14', showRsi, () => { showRsi = !showRsi; paintOverlayChips(); paintChart(); });
+  }
+  function paintTfChips(){
+    tfRow.innerHTML = '';
+    const hasDaily = !!(activeData && activeData.bars && activeData.bars.length >= 2);
+    if (hasDaily){
+      CE_DAILY_TFS.forEach(t => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = t.id; b.dataset.tf = t.id;
+        if (t.id === tf) b.className = 'on';
+        b.onclick = () => { tf = t.id; syncTfClasses(); paintChart(); };
+        tfRow.append(b);
+      });
+    }
+    if (intra){
+      CE_INTRA_TFS.forEach(t => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = t.label; b.dataset.tf = t.id;
+        if (t.id === tf) b.className = 'on';
+        b.onclick = () => { tf = t.id; syncTfClasses(); paintChart(); };
+        tfRow.append(b);
+      });
+    }
+    tfNote.textContent = intra
+      ? 'Daily windows use end-of-day history. The intraday chips (Today / 5 / 15 / 30 min) draw from intraday_recent.json \u2014 Yahoo 5-minute bars, unofficial and delayed, resampled in the browser.'
+      : 'Daily history. No intraday 5-minute file exists for this instrument, so only end-of-day windows are shown.';
+  }
+
+  function paintChart(){
+    if (!active || !activeData) return;
+    const item = active;
+    let bars = [], meta = {}, tfLabel = tf;
+    if (isIntraTf(tf) && intra){
+      const lastDay = intra.bars[intra.bars.length - 1].iso;
+      const baseBars = tf === '1D' ? intra.bars.filter(b => b.iso === lastDay) : intra.bars;
+      const factor = tf === '15m' ? 3 : tf === '30m' ? 6 : 1;
+      bars = ceResample(baseBars, factor);
+      tfLabel = ({ '1D': 'last session, 5-minute bars', '5m': '5-minute bars, last 5 sessions',
+        '15m': '15-minute bars, resampled from 5-minute', '30m': '30-minute bars, resampled from 5-minute' })[tf] || tf;
+      meta = {
+        mode: intra.hasOhlc ? 'candle' : 'line',
+        source: 'intraday_recent.json',
+        hasVolume: intra.hasVolume && intra.hasOhlc,
+        note: intra.note || '',
+        lastStamp: ceIstStamp(intra.bars[intra.bars.length - 1].t),
+        xLabel: tf === '1D'
+          ? (b) => ceIstTime(b.t)
+          : (b, idx) => (idx === 0 || idx === bars.length - 1)
+              ? ceDmy(b.iso) + ' ' + ceIstTime(b.t) : ceDmy(b.iso),
+        intra: true
+      };
+    } else {
+      if (!activeData.bars || activeData.bars.length < 2){
+        stage.innerHTML = '<p class="empty">No chart history for this instrument in the free files yet.</p>';
+        kpi.innerHTML = ''; legend.innerHTML = ''; lastLine.textContent = ''; honesty.textContent = '';
+        return;
+      }
+      const tfd = CE_DAILY_TFS.find(x => x.id === tf) || CE_DAILY_TFS[3];
+      let sliced = ceSliceBars(activeData.bars, tfd);
+      let aggLabel = '';
+      if (activeData.kind === 'ohlcv' && sliced.length > 420){
+        const factor = sliced.length > 1300 ? 10 : 5;
+        sliced = ceAggregate(sliced, factor);
+        aggLabel = factor === 5 ? 'weekly candles (5 sessions each)' : '10-session candles';
+      }
+      bars = sliced;
+      const dated = !!(bars[0] && bars[0].d);
+      const lastBar = bars[bars.length - 1];
+      tfLabel = tfd.id === 'All' ? 'all history' : tfd.id;
+      meta = {
+        mode: activeData.kind === 'ohlcv' ? 'candle' : 'line',
+        source: activeData.source,
+        hasVolume: activeData.kind === 'ohlcv' && bars.some(b => Number(b.v) > 0),
+        note: activeData.note || '',
+        aggLabel: aggLabel,
+        updated: activeData.updated,
+        shortSeries: activeData.kind === 'closes',
+        lastStamp: dated ? ceDmy(lastBar.d) : '',
+        xLabel: dated ? (b) => ceDmy(b.d)
+          : (b, idx) => idx === 0 ? 'first' : idx === bars.length - 1 ? 'last' : ''
+      };
+    }
+    if (!bars || bars.length < 2){
+      stage.innerHTML = '<p class="empty">Not enough bars in this window to draw a chart.</p>';
+      kpi.innerHTML = ''; legend.innerHTML = ''; lastLine.textContent = ''; honesty.textContent = '';
+      return;
+    }
+    const lastBar = bars[bars.length - 1], firstBar = bars[0];
+    const lastC = Number(lastBar.c), firstC = Number(firstBar.c);
+    const chg = firstC ? (lastC / firstC - 1) * 100 : null;
+    let hi = -Infinity, lo = Infinity;
+    bars.forEach(b => {
+      const bh = ceNum(b.h), bl = ceNum(b.l);
+      const h = bh == null ? Number(b.c) : bh;
+      const l = bl == null ? Number(b.c) : bl;
+      if (h > hi) hi = h;
+      if (l < lo) lo = l;
+    });
+
+    const overlays = [];
+    if (showSma20) overlays.push(20);
+    if (showSma50) overlays.push(50);
+    if (showSma200) overlays.push(200);
+    stage.innerHTML = ceChartSvg(bars, {
+      mode: meta.mode, overlays: overlays, rsi: showRsi, volume: meta.hasVolume,
+      xLabel: meta.xLabel, height: 196
+    });
+    if (!stage.innerHTML) stage.innerHTML = '<p class="empty">Not enough bars to draw a chart.</p>';
+
+    const lastSub = meta.intra ? (meta.lastStamp + ' \u00b7 not live')
+      : (meta.shortSeries ? ('file built ' + ceIstStamp(meta.updated)) : ('Last bar ' + meta.lastStamp + ' \u00b7 not live'));
+    const barSub = meta.mode === 'candle'
+      ? (meta.intra ? ('candles \u00b7 ' + tfLabel) : ('candles \u00b7 ' + (meta.aggLabel || 'daily')))
+      : (meta.shortSeries ? 'close-only line \u00b7 session order' : 'close-only line');
+    kpi.innerHTML = '';
+    kpi.append(tiles([
+      ['Last close', num(lastC, 2), lastSub],
+      ['Change in window', chg == null ? '\u2014' : '<span class="' + (chg > 0 ? 'up' : chg < 0 ? 'down' : '') + '">' + (chg > 0 ? '+' : '') + chg.toFixed(2) + '%</span>', tfLabel + ' \u00b7 first close to last'],
+      ['High / Low', num(hi, 2) + ' / ' + num(lo, 2), 'in the window shown'],
+      ['Bars drawn', String(bars.length), barSub]
+    ]));
+
+    const legParts = [];
+    if (meta.mode === 'candle') legParts.push('<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#34d399;margin-right:4px"></i>Up candle</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#f87171;margin-right:4px"></i>Down candle</span>');
+    else legParts.push('<span>Close line</span>');
+    if (showSma20) legParts.push('<span style="color:#38bdf8">\u2014 SMA 20' + (bars.length < 20 ? ' (needs 20 bars)' : '') + '</span>');
+    if (showSma50) legParts.push('<span style="color:#fbbf24">\u2014 SMA 50' + (bars.length < 50 ? ' (needs 50 bars)' : '') + '</span>');
+    if (showSma200) legParts.push('<span style="color:#c084fc">\u2014 SMA 200' + (bars.length < 200 ? ' (needs 200 bars)' : '') + '</span>');
+    if (showRsi) legParts.push('<span style="color:#c084fc">\u2014 RSI 14' + (bars.length < 16 ? ' (not enough bars)' : '') + '</span>');
+    legend.innerHTML = legParts.join('');
+
+    let lastTxt;
+    if (meta.mode === 'candle' && ceNum(lastBar.o) != null){
+      lastTxt = 'Last bar: ' + meta.lastStamp + ' \u00b7 O ' + num(lastBar.o, 2) + ' H ' + num(lastBar.h, 2)
+        + ' L ' + num(lastBar.l, 2) + ' C ' + num(lastBar.c, 2);
+      if (Number(lastBar.v) > 0) lastTxt += ' \u00b7 V ' + ceShort(lastBar.v);
+      lastTxt += ' \u00b7 not live';
+    } else {
+      lastTxt = 'Last close: ' + num(lastC, 2) + (meta.intra ? ' at ' + meta.lastStamp
+        : (meta.lastStamp ? ' on ' + meta.lastStamp
+          : ' (session ' + (Number(lastBar.i != null ? lastBar.i : bars.length - 1) + 1) + ' of the file)'))
+        + ' \u00b7 not live';
+    }
+    lastLine.textContent = lastTxt;
+
+    let htxt;
+    if (meta.intra){
+      htxt = 'Source: intraday_recent.json (Yahoo Finance 5-minute bars, unofficial and delayed; 15m/30m resampled here) \u00b7 Last bar ' + meta.lastStamp + ' \u00b7 Not live.';
+      if (!intra.hasOhlc) htxt += ' This copy of the file carries closes only, so a line is drawn instead of candles.';
+    } else if (meta.mode === 'candle'){
+      htxt = 'Source: ' + meta.source + (meta.updated ? ' (built ' + ceIstStamp(meta.updated) + ')' : '')
+        + ' \u00b7 Last bar ' + meta.lastStamp + ' \u00b7 ' + (meta.aggLabel || 'daily')
+        + ' \u00b7 Not live. End-of-day history from a free, unofficial source, not an exchange-licensed real-time feed.';
+      if (activeData.hasVolume === false) htxt += ' Volume is not carried for this instrument.';
+    } else if (meta.shortSeries){
+      htxt = 'Source: ' + meta.source + ' (file built ' + ceIstStamp(meta.updated) + ') \u00b7 Last '
+        + bars.length + ' sessions in view \u00b7 Not live. Per-bar dates are not stored in this file, so the x-axis is session order and the window chips slice by number of sessions.';
+    } else {
+      htxt = 'Source: ' + meta.source + ' (closing prices only; weekly before the last year) \u00b7 Last point '
+        + meta.lastStamp + ' \u00b7 Not live. ' + (meta.note || '');
+    }
+    honesty.textContent = htxt;
+
+    links.innerHTML = '';
+    const addLink = (txt, href, external) => {
+      const a = document.createElement('a');
+      a.href = href;
+      if (external){ a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      a.textContent = txt;
+      a.style.cssText = 'color:var(--accent);font-weight:600;text-decoration:none';
+      links.append(a);
+    };
+    if (item.kind === 'stock'){
+      const sb = document.createElement('button');
+      sb.type = 'button'; sb.textContent = 'Open stock sheet \u2192';
+      sb.style.cssText = 'font:inherit;font-size:11.5px;padding:6px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--accent);font-weight:600';
+      sb.onclick = () => openStock(item.id);
+      links.append(sb);
+    }
+    addLink('Scan & backtest a rule \u2192', '#/desk');
+    addLink('Chart Lab (bar replay) \u2197', 'chart-lab.html', true);
+    if (item.id === '^NSEI' || item.id === '^NSEBANK') addLink('Strike OI profile \u2192', '#/fno');
+    addLink('Full stock list \u2192', '#/charts?kind=stocks');
+  }
+
+  async function pick(it){
+    if (!it) return;
+    const seq = ++loadSeq;
+    active = it;
+    try { history.replaceState(null, '', '#/chart?s=' + encodeURIComponent(it.id)); } catch (_) {}
+    head.innerHTML = '<span>' + esc(it.id) + '</span> \u00b7 <span style="font-weight:500;color:var(--dim)">' + esc(it.label || '') + '</span>';
+    headSub.textContent = (it.group || '') + ' \u00b7 loading\u2026';
+    stage.innerHTML = SKEL_HTML;
+    kpi.innerHTML = ''; legend.innerHTML = ''; lastLine.textContent = ''; honesty.textContent = ''; links.innerHTML = '';
+    tfRow.innerHTML = '';
+    let data = null, intr = null;
+    try {
+      const pair = await Promise.all([
+        ceLoadFor(it).catch(() => null),
+        ceIntradaySeries(it.id).catch(() => null)
+      ]);
+      data = pair[0]; intr = pair[1];
+    } catch (_) {}
+    if (seq !== loadSeq) return;
+    activeData = data || { kind: 'line', bars: [], source: '', updated: null, hasVolume: false, note: '' };
+    intra = intr;
+    const hasDaily = !!(activeData.bars && activeData.bars.length >= 2);
+    if (isIntraTf(tf) && !intra) tf = '1Y';
+    if (!hasDaily && intra) tf = '5m';
+    head.innerHTML = '<span>' + esc(it.id) + '</span> \u00b7 <span style="font-weight:500;color:var(--dim)">' + esc(activeData.name || it.label || '') + '</span>';
+    headSub.textContent = (it.group || 'Instrument')
+      + (activeData.source ? ' \u00b7 ' + activeData.source : '')
+      + (intra ? ' \u00b7 intraday 5-minute bars available' : '');
+    paintTfChips();
+    paintOverlayChips();
+    paintChart();
+  }
+
+  function showMatches(){
+    const q = search.value.trim().toLowerCase();
+    results.innerHTML = '';
+    if (!q){ results.style.display = 'none'; return; }
+    const exact = [], starts = [], rest = [];
+    for (let i = 0; i < cat.items.length; i++){
+      const it = cat.items[i];
+      const idl = String(it.id).toLowerCase(), lab = String(it.label || '').toLowerCase();
+      if (idl === q) exact.push(it);
+      else if (idl.indexOf(q) === 0) starts.push(it);
+      else if (idl.indexOf(q) > 0 || lab.indexOf(q) >= 0) rest.push(it);
+    }
+    const list = exact.concat(starts, rest).slice(0, 25);
+    if (!list.length){ results.style.display = 'none'; return; }
+    list.forEach(it => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.style.cssText = 'display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 10px;color:inherit;font:inherit;font-size:12px;cursor:pointer';
+      b.innerHTML = '<b>' + esc(it.id) + '</b>'
+        + (it.label && it.label !== it.id ? ' <span style="color:var(--dim)">' + esc(it.label) + '</span>' : '')
+        + '<span style="float:right;font-size:10px;color:var(--dim)">' + esc(it.group || '') + '</span>';
+      b.onclick = () => { results.style.display = 'none'; search.value = ''; pick(it); };
+      results.append(b);
+    });
+    results.style.display = 'block';
+  }
+  search.addEventListener('input', showMatches);
+  search.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter'){
+      const first = results.querySelector('button');
+      if (first){ ev.preventDefault(); first.click(); }
+    } else if (ev.key === 'Escape'){ results.style.display = 'none'; }
+  });
+
+  const qs = (location.hash.split('?')[1] || '');
+  const mm = /(?:^|&)s=([^&]*)/.exec(qs);
+  const want = mm ? decodeURIComponent(mm[1].replace(/\+/g, ' ')) : '';
+  let first = null;
+  if (want){
+    first = cat.byId[want.toUpperCase()] || null;
+    if (!first && /\.NS$/i.test(want)) first = cat.byId[want.replace(/\.NS$/i, '').toUpperCase()] || null;
+    if (!first) first = cat.items.find(x => String(x.id).toUpperCase().indexOf(want.toUpperCase()) === 0) || null;
+    if (!first) first = cat.items.find(x => String(x.label || '').toLowerCase().indexOf(want.toLowerCase()) >= 0) || null;
+  }
+  if (!first) first = cat.byId['^NSEI'] || cat.items[0];
+  pick(first);
 }
 
 async function route(){
@@ -19317,6 +21162,7 @@ async function route(){
     else if (id === 'graveyard') { main.append(await renderGraveyard(main)); }
     else if (id === 'delisted') { main.append(await renderDelisted(main)); }
     else if (id === 'journal') { main.append(await renderJournal(main)); }
+    else if (id === 'chart') await renderChartExplorer(main);
     else if (id === 'desk') await renderAlgoDesk(main);
     else if (id === 'strategylab') { main.append(await renderStrategyLab(main)); }
     else if (id === 'channel') { main.append(await renderChannelRecord(main)); }
@@ -20574,6 +22420,17 @@ async function openStock(sym){
       '<button data-tf="' + t[0] + '"' + (t[0] === '1d' ? ' class="on"' : '') + '>' +
       esc(t[1]) + '</button>').join('');
     slot.append(bar);
+    // the sparkline above is close-only; the chart explorer draws candles, volume, SMAs and RSI
+    // from the same free files, including 5-minute bars where they exist.
+    const full = document.createElement('div');
+    full.style.cssText = 'margin:-2px 0 8px;font-size:11.5px';
+    const fullA = document.createElement('a');
+    fullA.href = '#/chart?s=' + encodeURIComponent(sym.replace(/\.NS$/, ''));
+    fullA.textContent = 'Open in chart explorer: candles, volume, SMA and RSI \u2192';
+    fullA.style.cssText = 'color:var(--accent);font-weight:600;text-decoration:none';
+    fullA.addEventListener('click', () => { try { closeSheet(); } catch (_) {} });
+    full.append(fullA);
+    slot.append(full);
     const host = document.createElement('div');
     slot.append(host);
 
@@ -20634,9 +22491,10 @@ async function openStock(sym){
   // the session so far, from the 5-minute bars where they exist
   try {
     const tl = await sessionTimeline(sym);
-    if (tl) body.append(card('Session timeline', '5-minute bars', tl,
-      'Rebuilt from intraday closes because the site does not carry the exchange\'s own open, '
-      + 'high and low for the day.', 'intraday_recent.json'));
+    if (tl) body.append(card('Session timeline', '5-minute bars · not live', tl,
+      'Rebuilt from the recent 5-minute bars in intraday_recent.json (Yahoo Finance, unofficial '
+      + 'and delayed) - not an exchange feed and not live. Newer copies of the file carry open, '
+      + 'high, low and volume per bar; older copies carry closes only.', 'intraday_recent.json'));
   } catch (_) {}
 
   // company profile, management and the financial history, each block its own card

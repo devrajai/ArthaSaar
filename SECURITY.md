@@ -60,6 +60,10 @@ of scope, say so politely and stop there.
 - **Security gate.** `scripts/check_site_security.py` runs in `tests.yml` and fails the build if
   CSP parity, external-link hardening, action pinning, secret-like strings or the security files
   regress.
+- **GitHub repo settings (free plan).** Secret scanning with push protection, Dependabot alerts
+  and automated security updates, private vulnerability reporting, read-only default workflow
+  tokens, and branch protection on `main` that blocks force pushes and branch deletion while
+  still letting the scheduled data bots commit normally.
 
 ## Cyber fraud
 

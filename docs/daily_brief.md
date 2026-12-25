@@ -4,10 +4,10 @@ Data: 2026-12-25
 
 ## Market
 
-- **2,817** stocks scan hue
-- **1,055** 200-day average ke upar (37.5%)
-- **50** mein dono signals on
-- 20-day volatility ka average **48.1%**
+- **2,802** stocks scan hue
+- **1,041** 200-day average ke upar (37.2%)
+- **52** mein dono signals on
+- 20-day volatility ka average **49.1%**
 
 ### Sabse saaf signals
 
@@ -49,7 +49,7 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Astrology ka record
 
-- 38 predictions jama, 28 date ke saath
+- 39 predictions jama, 28 date ke saath
 - 2026-12-22:  → **down**
 - 2026-12-23:  → **up**
 - 2026-12-24:  → **down**

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T10:37:11Z",
+ "updated": "2026-12-25T22:45:12Z",
  "history_from": "2016-12-26",
  "history_to": "2026-12-24",
  "tests": [
@@ -43,7 +43,7 @@
    "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
    "needs": "live bid and ask on four legs of one strike pair, captured at one instant",
    "testable": true,
-   "result": "10 strike pairs priced; median return 78% for the holding period, best 441%",
+   "result": "9 strike pairs priced; median return 21% for the holding period, best 238%",
    "comparison": "the repo rate is about 6.5% a year; a real box sits near it",
    "verdict": "the data cannot price it",
    "detail": "These figures are impossible, and that is the finding. A box needs four prices from the same moment; this repo stores one last-traded price per contract per day, and deep strikes trade under a rupee. The video's own first step is 'take the bid and ask', which is exactly what is missing."
@@ -61,10 +61,10 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "74,181 nights, 61.6% gapped up, median +0.265%, mean +0.455%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.095% on the median",
+   "result": "73,929 nights, 61.6% gapped up, median +0.267%, mean +0.456%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.097% on the median",
    "verdict": "the costs take the edge",
-   "detail": "The mean is 1.72 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
+   "detail": "The mean is 1.71 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },
   {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",

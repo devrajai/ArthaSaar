@@ -1,8 +1,8 @@
 # YouTube Brain - market-channel digest
 
-Generated 2026-12-26T15:29:45Z  |  13 channels, 1071 videos, window 2026-05-15 to 2026-12-26.
+Generated 2026-12-26T19:54:20Z  |  13 channels, 1075 videos, window 2026-05-15 to 2026-12-26.
 
-**Total views across the window:** 18,255,011  |  **net bull-bear keyword score:** 556
+**Total views across the window:** 18,255,011  |  **net bull-bear keyword score:** 561
 
 ## Most-talked-about symbols
 
@@ -26,7 +26,7 @@ Generated 2026-12-26T15:29:45Z  |  13 channels, 1071 videos, window 2026-05-15 t
 | Beginner/Education | 282 |
 | MF/SIP | 237 |
 | IPO | 219 |
-| Earnings/Results | 215 |
+| Earnings/Results | 216 |
 | Options/F&O | 215 |
 | Budget/Policy | 198 |
 
@@ -46,6 +46,6 @@ Generated 2026-12-26T15:29:45Z  |  13 channels, 1071 videos, window 2026-05-15 t
 | Markets by Zerodha Hindi | 80 | 8,910 | 2026-12-26 |
 | Upstox | 301 | 988 | 2026-12-26 |
 | AstroStock Insights | 39 | 470 | 2026-12-26 |
-| Kaustubhinvests | 32 | 24 | 2026-12-26 |
+| Kaustubhinvests | 36 | 21 | 2026-12-26 |
 
 _Keyword-based analysis. Not investment advice._

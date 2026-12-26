@@ -4,10 +4,10 @@ Data: 2026-12-26
 
 ## Market
 
-- **2,802** stocks scan hue
-- **1,039** 200-day average ke upar (37.1%)
-- **52** mein dono signals on
-- 20-day volatility ka average **49.2%**
+- **2,806** stocks scan hue
+- **1,046** 200-day average ke upar (37.3%)
+- **53** mein dono signals on
+- 20-day volatility ka average **49.0%**
 
 ### Sabse saaf signals
 

@@ -5,26 +5,37 @@ const $ = s => document.querySelector(s);
 const cache = {};
 
 /* ---------------------------------------------------------------------------------------------
-   COLOUR THEME - light (default), dark, or follow the device. Stored in this browser only.
+   COLOUR THEME - two modes only: light (default) and dark. Stored in this browser only.
+   The old third mode ("auto / follow device") was removed on request: if a browser still holds
+   'auto' from the earlier build it is resolved once to light or dark and pinned, so no reader is
+   ever stuck on a mode the switch can no longer reach.
    CSS variables do the page; canvases and charts listen for the 'as-theme' event and repaint.
    --------------------------------------------------------------------------------------------- */
 const THEME_KEY = 'arthasaar_theme';
-function themeMode(){
-  try { const m = localStorage.getItem(THEME_KEY); return (m === 'light' || m === 'dark' || m === 'auto') ? m : 'light'; }
-  catch (_) { return 'light'; }
-}
-let THEME = themeMode();
 function systemTheme(){
   try { return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
   catch (_) { return 'light'; }
 }
-function resolvedTheme(mode){ const m = mode || THEME; return (m === 'light' || m === 'dark') ? m : systemTheme(); }
-function nextTheme(mode){ return mode === 'light' ? 'dark' : (mode === 'dark' ? 'auto' : 'light'); }
+function themeMode(){
+  try {
+    const m = localStorage.getItem(THEME_KEY);
+    if (m === 'light' || m === 'dark') return m;
+    if (m === 'auto'){
+      const fixed = systemTheme();
+      try { localStorage.setItem(THEME_KEY, fixed); } catch (_) {}
+      return fixed;
+    }
+    return 'light';
+  } catch (_) { return 'light'; }
+}
+let THEME = themeMode();
+function resolvedTheme(mode){ return (mode === 'dark') ? 'dark' : (((mode || THEME) === 'dark') ? 'dark' : 'light'); }
+function nextTheme(mode){ return (mode || THEME) === 'light' ? 'dark' : 'light'; }
 function syncThemeBtn(){
   const b = document.getElementById('themeBtn');
   if (!b) return;
   const eff = resolvedTheme(THEME);
-  const label = THEME === 'auto' ? 'Auto' : (eff === 'light' ? 'Light' : 'Dark');
+  const label = eff === 'light' ? 'Light' : 'Dark';
   const lbl = document.getElementById('themeLbl');
   if (lbl) lbl.textContent = label;
   const ti = b.querySelector('.ti');
@@ -33,8 +44,8 @@ function syncThemeBtn(){
   b.title = 'Theme: ' + label + ' \u00b7 click for ' + nextTheme(THEME);
 }
 function applyTheme(mode, persist){
-  THEME = (mode === 'light' || mode === 'dark' || mode === 'auto') ? mode : 'light';
-  const eff = resolvedTheme(THEME);
+  THEME = (mode === 'dark') ? 'dark' : 'light';
+  const eff = THEME;
   try {
     document.documentElement.setAttribute('data-theme', eff);
     document.documentElement.setAttribute('data-theme-mode', THEME);
@@ -46,14 +57,6 @@ function applyTheme(mode, persist){
   syncThemeBtn();
   try { window.dispatchEvent(new CustomEvent('as-theme', { detail: { theme: eff, mode: THEME } })); } catch (_) {}
 }
-try {
-  if (window.matchMedia){
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => { if (THEME === 'auto') applyTheme('auto', false); };
-    if (mq.addEventListener) mq.addEventListener('change', onChange);
-    else if (mq.addListener) mq.addListener(onChange);
-  }
-} catch (_) {}
 // filename -> its own `updated` timestamp, recorded on load so a card can show its data's age.
 // This was referenced in two places and declared nowhere, which broke the whole overview page
 // with "FILE_AGE is not defined" - a single missing declaration took out the home screen.
@@ -355,11 +358,8 @@ function ageBadge(src, expectedHours){
     + (stale ? '\u26a0 ' : '') + esc(label) + '</span>';
 }
 
-/* Beginner is the default. Advanced cards still render - they are hidden by a class on the body,
-   so switching is instant and nothing has to be rebuilt. The choice is stored, and every access
-   is wrapped because a browser can refuse localStorage outright. */
-let LEVEL = 'beginner';
-try { LEVEL = localStorage.getItem('arthasaar.level') || 'beginner'; } catch (_) {}
+/* The detail-level toggle ("Beginner" / "Advanced") was removed on request: every card is always
+   shown, so nothing is hidden behind body.hide-adv any more. */
 function _gotoCardFromUrl(){
   try {
     const slug = new URLSearchParams(location.search).get('card');
@@ -371,15 +371,10 @@ function _gotoCardFromUrl(){
     setTimeout(() => el.classList.remove('card-hit'), 2600);
   } catch (_) {}
 }
-function applyLevel(){
-  document.body.classList.toggle('hide-adv', LEVEL === 'beginner');
-}
-function setLevel(v){
-  LEVEL = (v === 'advanced') ? 'advanced' : 'beginner';
-  try { localStorage.setItem('arthasaar.level', LEVEL); } catch (_) {}
-  applyLevel();
 
 // Offline reading. Registered quietly: if the browser refuses, the site works exactly as before.
+// (It used to sit by accident inside the old setLevel() function, so it only ran after clicking
+// the detail-level button. Now it is top-level and actually registers on load.)
 if ('serviceWorker' in navigator){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').then(reg => {
@@ -390,9 +385,6 @@ if ('serviceWorker' in navigator){
       } catch (_) {}
     }).catch(() => { /* no worker, no offline copy - not an error worth showing */ });
   });
-}
-  const b = $('#levelBtn');
-  if (b) b.textContent = LEVEL === 'advanced' ? 'Advanced' : 'Beginner';
 }
 
 
@@ -434,7 +426,6 @@ function _cardSlug(t){
 }
 function card(title, tag, bodyNode, note, src, expectedHours, level){
   const c = document.createElement('section'); c.className = 'card';
-  if (level === 'advanced') c.classList.add('adv');
   // SHAREABLE. Har card ko ek id milti hai (title ka slug). Link ?card=<slug> ke saath
   // current hash route ko jodta hai, isliye router nahi tootta. Page khulne par wahi card
   // scroll par aata hai aur highlight hota hai.
@@ -504,7 +495,6 @@ const SECTIONS = [
 
   // TODAY - what you open in the morning
   ['Market', 'market', 'Today'],
-  ['Screener', 'stocks', 'Today'],
   ['F&O', 'fno', 'Today'],
   ['IPOs', 'ipo', 'Today'],
   ['Repo rate', 'repo', 'Today'],
@@ -522,7 +512,6 @@ const SECTIONS = [
   // DERIVATIVES - the same market seen through volume, OI and structure
   ['Levels', 'levels', 'Derivatives'],
   ['Patterns', 'patterns', 'Derivatives'],
-  ['Volume profile & GTI', 'profile', 'Derivatives'],
   ['F&O history', 'fohistory', 'Derivatives'],
   ['Options OI', 'optflow', 'Derivatives'],
   ['Delivery + OI', 'delivoi', 'Derivatives'],
@@ -531,8 +520,7 @@ const SECTIONS = [
   ['Gap study', 'gaptest', 'Derivatives'],
 
   // CHARTS & ALGOS - the workbench: draw it, test it, paper it
-  ['Chart window', 'chart', 'Charts & algos'],
-  ['Algo desk', 'desk', 'Charts & algos'],
+  ['Chart window: algo desk, screener, GTI', 'chart', 'Charts & algos'],
   ['Backtester', 'backtest', 'Charts & algos'],
   ['Rule lab', 'rulelab', 'Charts & algos'],
   ['Strategies', 'strategies', 'Charts & algos'],
@@ -541,9 +529,8 @@ const SECTIONS = [
 
   // RESEARCH - the evidence, kept as reference
   ['Evidence', 'evidence', 'Research'],
-  ['Channel claims', 'chclaims', 'Research'],
+  ['Channel claims & record', 'channelhub', 'Research'],
   ['F&O losses', 'fnoloss', 'Research'],
-  ['Channel record', 'channel', 'Research'],
   ['Results & membership', 'corporates', 'Research'],
   ['Delisted stocks', 'delisted', 'Research'],
   ['Charts', 'charts?kind=stocks', 'Research'],
@@ -565,12 +552,7 @@ const SECTIONS = [
   ['Money basics & labs', 'basics', 'Tools'],
 
   // LEARN & HELP - how to read all of it, and who to tell when it is wrong
-  ['Learn', 'learn', 'Learn & help'],
-  ['My First Trade', 'learnmft', 'Learn & help'],
-  ['Fraud & safety', 'safety', 'Learn & help'],
-  ['Charges', 'charges', 'Learn & help'],
-  ['Insurance', 'insurance', 'Learn & help'],
-  ['Corrections', 'corrections', 'Learn & help'],
+  ['Learn & help: lessons, first trade, charges, insurance, safety', 'learnhub', 'Learn & help'],
   ['Astrology', 'astro', 'Learn & help'],
   ['About', 'about', 'Learn & help'],
 ];
@@ -2508,9 +2490,9 @@ async function renderLearn(main){
     thStatus.className = 'lr-meta';
     const paintTh = () => {
       const eff = resolvedTheme(THEME);
-      thNote.textContent = 'Light is the default because long reading is easier on a low-glare light page for most people. Dark mode reduces brightness at night; Auto follows your device. Current: '
-        + (THEME === 'auto' ? 'Auto (' + eff + ')' : (eff === 'light' ? 'Light' : 'Dark')) + '. Saved only in this browser.';
-      thStatus.textContent = THEME === 'auto' ? 'Following device' : 'Saved: ' + THEME;
+      thNote.textContent = 'Two modes only. Light is the default because long reading is easier on a low-glare light page for most people; Dark reduces brightness at night. Current: '
+        + (eff === 'light' ? 'Light' : 'Dark') + '. Saved only in this browser.';
+      thStatus.textContent = 'Saved: ' + THEME;
       [...thRow.querySelectorAll('button')].forEach(b => {
         const on = b.dataset.th === THEME;
         b.style.background = on ? 'var(--accent)' : 'transparent';
@@ -2519,7 +2501,7 @@ async function renderLearn(main){
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     };
-    [['light', '\\u2600 Light'], ['dark', '\\u263e Dark'], ['auto', 'Auto']].forEach(pair => {
+    [['light', '\u2600 Light'], ['dark', '\u263e Dark']].forEach(pair => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'lr-btn'; b.dataset.th = pair[0]; b.textContent = pair[1];
       b.onclick = () => { applyTheme(pair[0], true); paintTh(); };
@@ -2570,7 +2552,7 @@ async function renderLearn(main){
         'Open the Screener and squint: the sign in front of each percentage still tells you the direction without any colour at all.'],
       ['Light or dark? Choose for the task',
         'Dark themes lower screen brightness at night and look calm on a phone. For long reading and dense tables, many readers do better with dark text on a light background because the eye does less work adjusting to glowing text. Neither is morally better; comfort, room light and the task decide.',
-        'Use the Light / Dark / Auto buttons above or the sun button in the top bar. This site defaults to Light so a first-time reader gets the gentlest reading experience.'],
+        'Use the Light / Dark buttons above or the theme button in the top bar. This site defaults to Light so a first-time reader gets the gentlest reading experience.'],
       ['Reading well: measure, type and pace',
         'A comfortable line is roughly 55-75 characters, with generous line spacing and a type size you do not have to lean in to read. Each lesson here opens in a reading column with its own A\\u2212 / A+ control, a progress bar and an estimate of how long it takes, so a lesson is a few calm minutes instead of an endless feed.',
         'Aim for one lesson and one chart check, then close the tab. Spacing study out is how most durable learning happens.'],
@@ -7292,66 +7274,57 @@ async function renderPlanner(main){
   }
 
   function mountSearchBar(main){
+    // Theme-aware classes only: this bar used to carry hard-coded slate/dark inline colours, so
+    // it stayed dark grey in the light theme. The look now comes from .hsearch* in index.html.
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'margin:0 0 16px';
+    wrap.className = 'hsearch';
 
     const bar = document.createElement('div');
-    bar.style.cssText = 'display:flex;align-items:center;gap:8px;border-radius:999px;'
-      + 'padding:6px 6px 6px 16px;background:rgba(15,23,42,.62);'
-      + 'border:1px solid rgba(148,163,184,.24);backdrop-filter:blur(14px);'
-      + '-webkit-backdrop-filter:blur(14px);transition:border-color .18s, box-shadow .18s';
+    bar.className = 'hsearch-bar';
 
     const ic = document.createElementNS('http://www.w3.org/2000/svg','svg');
     ic.setAttribute('width','16'); ic.setAttribute('height','16'); ic.setAttribute('viewBox','0 0 24 24');
-    ic.setAttribute('fill','none'); ic.setAttribute('stroke','#64748b'); ic.setAttribute('stroke-width','2.2');
-    ic.setAttribute('stroke-linecap','round');
+    ic.setAttribute('fill','none'); ic.setAttribute('stroke-width','2.2');
+    ic.setAttribute('stroke-linecap','round'); ic.setAttribute('class','hsearch-ic');
+    ic.setAttribute('aria-hidden','true');
     ic.innerHTML = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>';
 
     const input = document.createElement('input');
     input.type = 'search';
+    input.className = 'hsearch-input';
     input.placeholder = 'Search a stock, fund, ETF or page\u2026';
-    input.style.cssText = 'flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);'
-      + 'font:500 13.5px Inter,system-ui;padding:8px 0';
     input.setAttribute('aria-label','Search the site');
 
     const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hsearch-btn';
     btn.textContent = 'Search';
-    btn.style.cssText = 'flex:0 0 auto;border:0;cursor:pointer;border-radius:999px;padding:8px 16px;'
-      + 'background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);font-weight:700;font-size:12.5px';
 
     bar.append(ic, input, btn);
     wrap.append(bar);
 
     const results = document.createElement('div');
-    results.style.cssText = 'margin-top:8px;border-radius:12px;overflow:hidden;display:none';
+    results.className = 'hsearch-res';
+    results.setAttribute('role','listbox');
+    results.setAttribute('aria-label','Site search results');
     wrap.append(results);
 
-    input.addEventListener('focus', () => {
-      bar.style.borderColor = 'rgba(56,189,248,.6)';
-      bar.style.boxShadow = '0 0 0 3px rgba(56,189,248,.14)';
-    });
-    input.addEventListener('blur', () => {
-      bar.style.borderColor = 'rgba(148,163,184,.24)';
-      bar.style.boxShadow = 'none';
-    });
-
     let idx = [];
+    const showRes = on => { results.classList.toggle('on', !!on); };
     const run = async () => {
       const q = input.value.trim().toLowerCase();
-      if (q.length < 2){ results.style.display = 'none'; return; }
+      if (q.length < 2){ showRes(false); return; }
       if (!idx.length) idx = await buildSearchIndex();
       const hits = idx.map(it => ({ it, s: searchScore(it, q) }))
         .filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 8);
 
       results.innerHTML = '';
-      results.style.display = 'block';
-      results.style.background = 'rgba(15,23,42,.95)';
-      results.style.border = '1px solid rgba(148,163,184,.24)';
+      showRes(true);
 
       if (!hits.length){
         const none = document.createElement('div');
-        none.style.cssText = 'padding:14px;font-size:12.5px;color:var(--dim);line-height:1.7';
-        none.innerHTML = 'Nothing matched <b style="color:var(--ink)">' + esc(q) + '</b>. '
+        none.className = 'hsearch-none';
+        none.innerHTML = 'Nothing matched <b>' + esc(q) + '</b>. '
           + 'This box finds stocks by symbol, ETFs, fund categories and page names. '
           + 'It will not guess at a question.';
         results.append(none);
@@ -7359,19 +7332,13 @@ async function renderPlanner(main){
       }
       hits.forEach(({ it }) => {
         const row = document.createElement('a');
+        row.className = 'hsearch-row';
         row.href = '#/' + it.route;
-        row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 14px;'
-          + 'text-decoration:none;color:inherit;border-bottom:1px solid rgba(148,163,184,.1)';
-        row.onmouseenter = () => row.style.background = 'rgba(56,189,248,.1)';
-        row.onmouseleave = () => row.style.background = 'none';
-        row.onclick = () => { results.style.display = 'none'; input.value = ''; };
-        row.innerHTML = '<span style="font-size:10px;font-weight:700;letter-spacing:.05em;'
-          + 'text-transform:uppercase;color:var(--accent);background:rgba(56,189,248,.12);'
-          + 'border-radius:5px;padding:2px 6px;white-space:nowrap">' + esc(it.kind) + '</span>'
-          + '<span style="font-weight:600;font-size:13px">' + esc(it.label) + '</span>'
-          + (it.hint ? '<span style="font-size:11.5px;color:var(--dim);margin-left:auto;'
-              + 'text-align:right;max-width:48%;overflow:hidden;text-overflow:ellipsis;'
-              + 'white-space:nowrap">' + esc(it.hint) + '</span>' : '');
+        row.setAttribute('role','option');
+        row.onclick = () => { showRes(false); input.value = ''; };
+        row.innerHTML = '<span class="hsearch-kind">' + esc(it.kind) + '</span>'
+          + '<span class="hsearch-lbl">' + esc(it.label) + '</span>'
+          + (it.hint ? '<span class="hsearch-hint">' + esc(it.hint) + '</span>' : '');
         results.append(row);
       });
     };
@@ -7383,7 +7350,7 @@ async function renderPlanner(main){
         const first = results.querySelector('a');
         if (first) first.click(); else run();
       }
-      if (e.key === 'Escape'){ results.style.display = 'none'; input.blur(); }
+      if (e.key === 'Escape'){ showRes(false); input.blur(); }
     });
     btn.onclick = run;
     main.append(wrap);
@@ -15186,7 +15153,6 @@ const MAP = {
   history:['history.json'], charges:['charges.json'], learn:['learn.json'], backtest:['backtest.json']
 };
 
-applyLevel();
 
 // Warm the files the first screen and the most-used tabs need, once the browser is idle. A tab
 // switch then reads from memory instead of waiting on a round trip. Nothing here blocks paint.
@@ -16956,8 +16922,6 @@ document.addEventListener('click', e => {
     }
     return;
   }
-  if (!e.target || e.target.id !== 'levelBtn') return;
-  setLevel(LEVEL === 'beginner' ? 'advanced' : 'beginner');
 });
 
 /* ============================================================ F&O lab ============================================================
@@ -21201,6 +21165,7 @@ function cwDecodeShard(buf){
 }
 
 const CW_SHARDS = new Map();
+const CW_INFLIGHT = new Map();
 async function cwFetchShard(ent){
   const key = ent.f;
   if (CW_SHARDS.has(key)){
@@ -21208,24 +21173,32 @@ async function cwFetchShard(ent){
     CW_SHARDS.delete(key); CW_SHARDS.set(key, hit);   // keep recently used last
     return hit;
   }
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 20000);
-  let raw;
-  try {
-    const r = await fetch('chart/' + key, { cache: 'default', signal: ctl.signal });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    raw = await r.arrayBuffer();
-  } catch (e){
-    throw new Error(e && e.name === 'AbortError' ? 'request timed out' : ((e && e.message) || 'network error'));
-  } finally {
-    clearTimeout(timer);
-  }
-  const plain = await cwGunzip(raw);
-  const rec = cwDecodeShard(plain);
-  rec.bytes = raw.byteLength;
-  CW_SHARDS.set(key, rec);
-  while (CW_SHARDS.size > 6) CW_SHARDS.delete(CW_SHARDS.keys().next().value);
-  return rec;
+  // Two clicks on the same symbol used to fire two identical network requests. Share the
+  // in-flight promise instead, and keep a few more decoded shards so going back is instant.
+  if (CW_INFLIGHT.has(key)) return CW_INFLIGHT.get(key);
+  const job = (async () => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 20000);
+    let raw;
+    try {
+      const r = await fetch('chart/' + key, { cache: 'default', signal: ctl.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      raw = await r.arrayBuffer();
+    } catch (e){
+      throw new Error(e && e.name === 'AbortError' ? 'request timed out' : ((e && e.message) || 'network error'));
+    } finally {
+      clearTimeout(timer);
+    }
+    const plain = await cwGunzip(raw);
+    const rec = cwDecodeShard(plain);
+    rec.bytes = raw.byteLength;
+    CW_SHARDS.set(key, rec);
+    while (CW_SHARDS.size > 24) CW_SHARDS.delete(CW_SHARDS.keys().next().value);
+    return rec;
+  })();
+  CW_INFLIGHT.set(key, job);
+  try { return await job; }
+  finally { CW_INFLIGHT.delete(key); }
 }
 
 // ----------------------------------------------------------------------------- intraday archive (ASI1)
@@ -21318,26 +21291,30 @@ async function cwFetchIntraShard(ent){
     CW_SHARDS.delete(key); CW_SHARDS.set(key, hit);
     return hit;
   }
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 20000);
-  let raw;
-  try {
-    const r = await fetch('chart/' + key, { cache: 'default', signal: ctl.signal });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    raw = await r.arrayBuffer();
-  } catch (e){
-    throw new Error(e && e.name === 'AbortError' ? 'request timed out' : ((e && e.message) || 'network error'));
-  } finally {
-    clearTimeout(timer);
-  }
-  const plain = await cwGunzip(raw);
-  const rec = cwIntraDecode(plain);
-  rec.bytes = raw.byteLength;
-  CW_SHARDS.set(key, rec);
-  // The cache is deliberately small: a 60-session index shard is ~4,500 bars and the browser
-  // should not hold a dozen of them after a search session.
-  while (CW_SHARDS.size > 8) CW_SHARDS.delete(CW_SHARDS.keys().next().value);
-  return rec;
+  if (CW_INFLIGHT.has(key)) return CW_INFLIGHT.get(key);
+  const job = (async () => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 20000);
+    let raw;
+    try {
+      const r = await fetch('chart/' + key, { cache: 'default', signal: ctl.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      raw = await r.arrayBuffer();
+    } catch (e){
+      throw new Error(e && e.name === 'AbortError' ? 'request timed out' : ((e && e.message) || 'network error'));
+    } finally {
+      clearTimeout(timer);
+    }
+    const plain = await cwGunzip(raw);
+    const rec = cwIntraDecode(plain);
+    rec.bytes = raw.byteLength;
+    CW_SHARDS.set(key, rec);
+    while (CW_SHARDS.size > 24) CW_SHARDS.delete(CW_SHARDS.keys().next().value);
+    return rec;
+  })();
+  CW_INFLIGHT.set(key, job);
+  try { return await job; }
+  finally { CW_INFLIGHT.delete(key); }
 }
 
 // ----------------------------------------------------------------------------- timing / range
@@ -21962,16 +21939,17 @@ function cwPriceBounds(bars, i0, i1, ind, show){
 // ----------------------------------------------------------------------------- the page
 
 async function renderChartWindow(main){
-  let cat;
-  try { cat = await cwCatalog(); } catch (_) { cat = { meta: {}, items: [], search: [], byId: {}, byAlias: {}, stockCount: 0, indexCount: 0, count: 0, bars: 0, built: '' }; }
+  // Fetch both catalogues together, not one after the other: the intraday catalogue used to add
+  // a whole extra round trip before anything at all was drawn.
+  const both = await Promise.all([cwCatalog().catch(() => null), cwIntraCatalog().catch(() => null)]);
+  const cat = both[0] || { meta: {}, items: [], search: [], byId: {}, byAlias: {}, stockCount: 0, indexCount: 0, count: 0, bars: 0, built: '' };
   if (!cat.items.length){
     const p = document.createElement('p'); p.className = 'err';
     p.textContent = 'Chart archive could not be loaded right now (chart/index.json). The other pages still work.';
     main.append(card('Chart window', 'unavailable', p, ''));
     return;
   }
-  let icat;
-  try { icat = await cwIntraCatalog(); } catch (_) { icat = { meta: {}, items: [], byId: {}, count: 0, bars: 0, from: '', to: '', updated: '' }; }
+  const icat = both[1] || { meta: {}, items: [], byId: {}, count: 0, bars: 0, from: '', to: '', updated: '' };
 
   const mk = (tag, cls, txt) => {
     const n = document.createElement(tag);
@@ -22013,22 +21991,39 @@ async function renderChartWindow(main){
   const headSub = mk('div', 'cw-sub');
   box.append(headSub);
 
-  const barRange = mk('div', 'nchips cw-bar');
-  barRange.setAttribute('role', 'group');
-  barRange.setAttribute('aria-label', 'Time range');
-  box.append(barRange);
+  // Toolbar in named groups: Timeframe, Range, Indicators, Strategy, Chart. Every control is
+  // still a .cw-bar button with its old data-iv / data-opt / data-range attribute.
+  const tools = mk('div', 'cw-tools');
+  const toolRow = (label) => {
+    const row = mk('div', 'cw-tool');
+    const lab = mk('span', 'cw-tlab', label);
+    row.append(lab);
+    tools.append(row);
+    return row;
+  };
 
-  const barOpts = mk('div', 'nchips cw-bar');
-  barOpts.setAttribute('role', 'group');
-  barOpts.setAttribute('aria-label', 'Bar interval and overlays');
+  const ivRow = toolRow('Timeframe');
+  const barIv = mk('div', 'nchips cw-bar');
+  barIv.setAttribute('role', 'group');
+  barIv.setAttribute('aria-label', 'Timeframe and range');
   CW_IVS.forEach(x => {
     const btn = document.createElement('button');
     btn.type = 'button'; btn.textContent = x.id; btn.dataset.iv = x.id; btn.title = x.title;
     btn.addEventListener('click', () => setIv(x.id));
-    barOpts.append(btn);
+    barIv.append(btn);
   });
-  const sep = mk('span', 'cw-sep'); sep.setAttribute('aria-hidden', 'true');
-  barOpts.append(sep);
+  const ivSep = mk('span', 'cw-sep');
+  ivSep.setAttribute('aria-hidden', 'true');
+  const barRange = mk('span', 'cw-rangegrp');
+  barRange.setAttribute('role', 'group');
+  barRange.setAttribute('aria-label', 'Time range');
+  barIv.append(ivSep, barRange);
+  ivRow.append(barIv);
+
+  const optRow = toolRow('Indicators');
+  const barOpts = mk('div', 'nchips cw-bar');
+  barOpts.setAttribute('role', 'group');
+  barOpts.setAttribute('aria-label', 'Indicators and overlays');
   const OPT_DEFS = [
     ['sma20', 'SMA 20', 'Simple moving average, 20 bars'],
     ['sma50', 'SMA 50', 'Simple moving average, 50 bars'],
@@ -22050,7 +22045,7 @@ async function renderChartWindow(main){
     btn.addEventListener('click', () => toggleOpt(def[0]));
     barOpts.append(btn);
   });
-  box.append(barOpts);
+  optRow.append(barOpts);
 
   const stratRow = mk('div', 'nchips cw-bar cw-stratrow');
   const stratLab = mk('span', 'cw-tag', 'Test a strategy');
@@ -22062,9 +22057,25 @@ async function renderChartWindow(main){
     o.value = st.id; o.textContent = st.name;
     stratSel.append(o);
   });
-  const stratHint = mk('span', 'cw-tag', 'Long only · signal on close · fill at next open · 0.24% round-trip cost assumed');
+  const stratHint = mk('span', 'cw-tag', 'Long only \u00b7 signal on close \u00b7 fill at next open \u00b7 0.24% round-trip cost assumed');
   stratRow.append(stratLab, stratSel, stratHint);
-  box.append(stratRow);
+  toolRow('Strategy').append(stratRow);
+
+  const chartBar = mk('div', 'nchips cw-bar cw-chartbar');
+  const fsBtn = document.createElement('button');
+  fsBtn.type = 'button'; fsBtn.className = 'cw-tbtn'; fsBtn.dataset.cwact = 'fs';
+  fsBtn.textContent = 'Fullscreen';
+  fsBtn.title = 'Expand the chart to fill the screen (works in phone landscape too)';
+  fsBtn.setAttribute('aria-pressed', 'false');
+  fsBtn.addEventListener('click', () => toggleFs());
+  const resetViewBtn = document.createElement('button');
+  resetViewBtn.type = 'button'; resetViewBtn.className = 'cw-tbtn'; resetViewBtn.dataset.cwact = 'reset';
+  resetViewBtn.textContent = 'Reset view';
+  resetViewBtn.title = 'Reset the time window and the price scale';
+  resetViewBtn.addEventListener('click', () => zoomAction('reset'));
+  chartBar.append(fsBtn, resetViewBtn);
+  toolRow('Chart').append(chartBar);
+  box.append(tools);
 
   const legend = mk('div', 'cw-legend');
   legend.innerHTML = '<div class="cw-keys"></div><div class="cw-ohlc" aria-live="off"></div>';
@@ -22095,7 +22106,7 @@ async function renderChartWindow(main){
   const lastLine = mk('div', 'cw-last');
   box.append(lastLine);
   const hint = mk('div', 'cw-hint',
-    'Drag to pan \u00b7 scroll or pinch to zoom \u00b7 double-click to reset \u00b7 keyboard: \u2190 \u2192 pan, + \u2212 zoom, 0 reset');
+    'Drag to pan \u00b7 drag the right price axis to rescale \u00b7 scroll on an axis to zoom it \u00b7 double-click to reset \u00b7 keyboard: \u2190 \u2192 pan, + \u2212 zoom, 0 reset, F fullscreen');
   box.append(hint);
   const kpi = mk('div', 'cw-kpi');
   box.append(kpi);
@@ -22139,12 +22150,44 @@ async function renderChartWindow(main){
   let legendSig = '';
   let canvasCtx = null;
   try { canvasCtx = cvs.getContext('2d'); } catch (_) { canvasCtx = null; }
-  let dragging = null;       // { id, x, a, b } for one-pointer pan
+  let dragging = null;       // { id, x, y, a, b, mode, bdLo, bdHi, bdLog } for one-pointer pan / axis drag
   let pinching = null;       // { d0, mid0, a, b, n } for two-pointer pinch
+  let priceOv = null;        // manual right-axis price scale { lo, hi }; null = auto-fit to visible bars
+  let fsMode = false;        // fullscreen overlay on/off
+  let lastChartHash = '';
   const pointers = new Map();
 
+  function toggleFs(force){
+    fsMode = (force == null) ? !fsMode : !!force;
+    if (fsMode && !document.body.contains(box)){ fsMode = false; return; }
+    try { box.classList.toggle('cw-fs', fsMode); } catch (_) {}
+    try { document.body.classList.toggle('cw-fs-lock', fsMode); } catch (_) {}
+    try {
+      fsBtn.textContent = fsMode ? 'Exit fullscreen' : 'Fullscreen';
+      fsBtn.setAttribute('aria-pressed', fsMode ? 'true' : 'false');
+    } catch (_) {}
+    // The stage changes size when it leaves/enters the card flow; repaint after layout.
+    schedule();
+    try {
+      if (window.requestAnimationFrame) window.requestAnimationFrame(() => schedule());
+      setTimeout(() => { if (document.body.contains(stage)) schedule(); }, 60);
+    } catch (_) {}
+  }
+  function onFsKey(e){
+    if (!document.body.contains(stage)){ document.removeEventListener('keydown', onFsKey); return; }
+    if (e.key === 'Escape' && fsMode){ try { e.preventDefault(); } catch (_) {} toggleFs(false); }
+  }
+  document.addEventListener('keydown', onFsKey);
+
   cwResizeHook = function(){
-    if (!document.body.contains(stage)){ cwResizeHook = null; return; }
+    if (!document.body.contains(stage)){
+      cwResizeHook = null;
+      if (fsMode){ fsMode = false; try { document.body.classList.remove('cw-fs-lock'); } catch (_) {} }
+      try { document.removeEventListener('keydown', onFsKey); } catch (_) {}
+      return;
+    }
+    // Recompute the stage box when leaving/entering fullscreen, then paint.
+    if (fsMode && stage.clientHeight < 80) return;
     schedule();
   };
   // The page theme can change while the chart is open. Swap the canvas palette, rebuild the
@@ -22171,15 +22214,21 @@ async function renderChartWindow(main){
   }
   function indList(){ return OPT_DEFS.map(d => d[0]).filter(k => !!show[k]).join(','); }
   function indChanged(){ return OPT_DEFS.some(d => !!show[d[0]] !== !!SHOW_DEFAULT[d[0]]); }
-  function updateHash(){
-    if (!active) return;
+  function chartHashString(){
+    if (!active) return '#/chart';
     const p = ['s=' + encodeURIComponent(active.id)];
     if (iv !== 'D') p.push('iv=' + encodeURIComponent(iv));
     if (rangeId !== (isIntra ? '5D' : '1Y')) p.push('range=' + encodeURIComponent(rangeId));
     if (strat !== 'none') p.push('strat=' + encodeURIComponent(strat));
     if (indChanged()) p.push('ind=' + encodeURIComponent(indList()));
-    try { history.replaceState(null, '', '#/chart?' + p.join('&')); } catch (_) {}
+    return '#/chart?' + p.join('&');
   }
+  function updateHash(){
+    if (!active) return;
+    lastChartHash = chartHashString();
+    try { history.replaceState(null, '', lastChartHash); } catch (_) {}
+  }
+  box._cwShareHash = () => lastChartHash || chartHashString();
   function cwBarWhen(b){
     if (!b) return '';
     return b.t != null ? cwIstDmy(b.t) + ' ' + cwIstHM(b.t) + ' IST' : ceDmy(b.d);
@@ -22239,12 +22288,14 @@ async function renderChartWindow(main){
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    [].forEach.call(barIv.querySelectorAll('button'), b => {
+      if (!b.dataset.iv) return;
+      const on = b.dataset.iv === iv;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     [].forEach.call(barOpts.querySelectorAll('button'), b => {
-      if (b.dataset.iv){
-        const on = b.dataset.iv === iv;
-        b.classList.toggle('on', on);
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      } else if (b.dataset.opt){
+      if (b.dataset.opt){
         const k = b.dataset.opt;
         const on = !!show[k];
         b.classList.toggle('on', on);
@@ -22275,15 +22326,20 @@ async function renderChartWindow(main){
   function updateLegend(){
     const keys = [];
     const cwW = stage.clientWidth || 640;
-    const slotApprox = (cwW - 80) / Math.max(1, view.b - view.a);
-    const lineMode = barsAll.length > 1 && slotApprox < 2.0;
+    const plotWApprox = Math.max(40, cwW - (cwW < 640 ? 78 : 90));
+    const slotApprox = plotWApprox / Math.max(1, view.b - view.a);
+    // Always candles. When each bar would be thinner than ~2 px the painter groups consecutive
+    // bars into pixel buckets and draws a candle for each bucket; it never falls back to a line.
+    const aggK = (barsAll.length > 1 && slotApprox < 2.0)
+      ? Math.max(2, Math.ceil(2.0 / Math.max(slotApprox, 1e-6))) : 1;
     if (barsAll.length){
-      if (lineMode){
-        keys.push(cwKey(CW_COLORS.accent, 'Close line (bars thinner than 2 px)'));
-      } else {
-        keys.push(cwKey(CW_COLORS.up, 'Up'));
-        keys.push(cwKey(CW_COLORS.down, 'Down'));
+      keys.push(cwKey(CW_COLORS.up, 'Up'));
+      keys.push(cwKey(CW_COLORS.down, 'Down'));
+      if (aggK > 1){
+        const nb = Math.max(1, Math.ceil((view.b - view.a) / aggK));
+        keys.push(cwKey(CW_COLORS.accent, 'Candles \u00b7 ' + nb + ' packed bars (zoomed out)'));
       }
+      if (priceOv) keys.push(cwKey(CW_COLORS.text, 'Manual price scale'));
       if (show.sma20) keys.push(cwKey(CW_COLORS.sma20, 'SMA 20' + (barsAll.length < 20 ? ' (needs 20 bars)' : '')));
       if (show.sma50) keys.push(cwKey(CW_COLORS.sma50, 'SMA 50' + (barsAll.length < 50 ? ' (needs 50 bars)' : '')));
       if (show.sma200) keys.push(cwKey(CW_COLORS.sma200, 'SMA 200' + (barsAll.length < 200 ? ' (needs 200 bars)' : '')));
@@ -22472,7 +22528,7 @@ async function renderChartWindow(main){
     const built = meta.built ? ceIstStamp(meta.built) : 'build time not stated';
     const idxCount = cat.indexCount || cat.items.filter(x => x.k === 'I').length;
     const stockCount = cat.stockCount || Math.max(0, cat.items.length - idxCount);
-    const what = 'Candlestick or close-line price chart with volume, open interest, moving averages (SMA and EMA 9/21), VWAP, Supertrend, Bollinger Bands, RSI 14, MACD, GTI volume-profile lines and optional on-chart strategy backtests, drawn in this browser from daily end-of-day bars and a small rolling 5-minute archive. Not live, no broker connection, no tips.';
+    const what = 'Candlestick price chart (bars pack into pixel buckets when zoomed far out; it never falls back to a close line) with volume, open interest, moving averages (SMA and EMA 9/21), VWAP, Supertrend, Bollinger Bands, RSI 14, MACD, GTI volume-profile lines and optional on-chart strategy backtests, drawn in this browser from daily end-of-day bars and a small rolling 5-minute archive. Not live, no broker connection, no tips.';
     let source, updated;
     if (rec && rec.src === 'i' && rec.ts.length){
       const first = rec.ts[0], last = rec.ts[rec.ts.length - 1];
@@ -22625,6 +22681,7 @@ async function renderChartWindow(main){
   function setRange(id){
     rangeId = id;
     hover = null;
+    priceOv = null;
     if (rec) view = cwRangeView(barsAll, rangeId, isIntra);
     syncChips();
     updateHash();
@@ -22672,6 +22729,7 @@ async function renderChartWindow(main){
   async function setIv(id){
     if (iv === id) return;
     const wasIntra = isIntra;
+    priceOv = null;
     iv = id; isIntra = cwIsIntraIv(id);
     if (isIntra){
       if (!CW_IRANGES.some(r => r.id === rangeId)) rangeId = '5D';
@@ -22817,11 +22875,34 @@ async function renderChartWindow(main){
     const i1 = Math.min(n - 1, Math.max(i0, Math.ceil(view.b - 1e-9) - 1));
     const startJ = Math.max(0, i0 - 1), endJ = Math.min(n - 1, i1 + 1);
     const narrow = W < 520;
-    const lineMode = slot < 2.0;
 
-    const bd = cwPriceBounds(barsAll, i0, i1, ind, show);
+    const bdAuto = cwPriceBounds(barsAll, i0, i1, ind, show);
+    let bd = bdAuto;
+    if (priceOv && isFinite(priceOv.lo) && isFinite(priceOv.hi) && priceOv.hi > priceOv.lo){
+      bd = { lo: priceOv.lo, hi: priceOv.hi, log: bdAuto.log && priceOv.lo > 0 };
+    }
     const useLog = !!bd.log;
     const logLo = useLog ? Math.log(bd.lo) : 0, logHi = useLog ? Math.log(bd.hi) : 0;
+    // Always candles. When zoomed out so far that one bar is narrower than 2 px, consecutive
+    // bars are grouped into buckets at least 2 px wide and each bucket is drawn as a candle.
+    const aggK = (n > 1 && slot < 2.0) ? Math.max(2, Math.ceil(2.0 / Math.max(slot, 1e-6))) : 1;
+    let buckets = null;
+    if (aggK > 1){
+      buckets = [];
+      for (let j0 = i0; j0 <= i1; j0 += aggK){
+        const j1 = Math.min(i1, j0 + aggK - 1);
+        let o = barsAll[j0].o, h = -Infinity, l = Infinity, c = barsAll[j1].c, v = 0;
+        for (let k = j0; k <= j1; k++){
+          const b = barsAll[k];
+          if (b.h > h) h = b.h;
+          if (b.l < l) l = b.l;
+          v += (b.v || 0);
+        }
+        buckets.push({ j0: j0, j1: j1, o: o, h: h, l: l, c: c, v: v,
+          x: plotL + (((j0 + j1) / 2) - view.a + 0.5) * slot, up: c >= o });
+      }
+    }
+    g.bd = bd; g.bdAuto = bdAuto; g.aggK = aggK;
     const yAt = v => {
       const f = useLog
         ? (logHi - Math.log(Math.max(v, 1e-9))) / (logHi - logLo)
@@ -22901,11 +22982,11 @@ async function renderChartWindow(main){
     // watermark (kept faint; the legend above the canvas carries the live readout)
     ctx.font = CW_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.fillStyle = CW_COLORS.watermark;
-    ctx.fillText(active.id + ' \u00b7 ' + cwIvLong(iv) + (iv === 'D' ? '' : ' bars') + (isIntra ? ' \u00b7 not live' : '') + ' \u00b7 \u20b9', plotL + 6, price.top + 5);
+    ctx.fillText(active.id + ' \u00b7 ' + cwIvLong(iv) + (iv === 'D' ? '' : ' bars') + ' \u00b7 not live \u00b7 \u20b9', plotL + 6, price.top + 5);
 
     const lastBarTxt = isIntra ? cwIstStampMin(rec.ts[rec.ts.length - 1]) : ceDmy(rec.dates[rec.dates.length - 1]);
     cvs.setAttribute('aria-label', active.id + (isIntra ? ' intraday ' : ' daily EOD ') + 'price chart, ' + cwIvLong(iv) + ' bars, '
-      + barsAll.length + ' bars archived, showing ' + (i1 - i0 + 1) + '. Drag to pan, scroll or pinch to zoom, arrow keys pan, plus and minus zoom. Last bar '
+      + barsAll.length + ' bars archived, showing ' + (i1 - i0 + 1) + '. Drag to pan, drag the right price axis to rescale, scroll on either axis to zoom, arrow keys pan, plus and minus zoom. Last bar '
       + lastBarTxt + ', not live.');
 
     const inv = { price: valAtY };
@@ -22966,21 +23047,22 @@ async function renderChartWindow(main){
       if (!show.sma20) strokeSeries(ind.bb.mid, CW_COLORS.bb, 1.1, [4, 3]);
     }
 
-    // candles, or a close line when each bar would be thinner than ~2 px
+    // candles always - packed into pixel buckets when zoomed far out, never switched to a line
     clipPane(price, () => {
-      if (lineMode){
-        ctx.beginPath();
-        let started = false, xFirst = 0, xLast = 0;
-        for (let j = startJ; j <= endJ; j++){
-          const x = xOf(j), y = yAt(barsAll[j].c);
-          if (!started){ ctx.moveTo(x, y); started = true; xFirst = x; } else ctx.lineTo(x, y);
-          xLast = x;
-        }
-        if (started){
-          ctx.strokeStyle = CW_COLORS.accent; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-          ctx.stroke();
-          ctx.lineTo(xLast, price.bottom); ctx.lineTo(xFirst, price.bottom); ctx.closePath();
-          ctx.fillStyle = CW_COLORS.areaFill; ctx.fill();
+      if (buckets){
+        const bw = Math.max(1, Math.min(11, slot * aggK * 0.66));
+        const bwR = Math.max(1, Math.round(bw));
+        for (let k = 0; k < buckets.length; k++){
+          const bk = buckets[k], x = bk.x;
+          if (x < plotL - 2 || x > plotR + 2) continue;
+          const col = bk.up ? CW_COLORS.up : CW_COLORS.down;
+          const yh = yAt(bk.h), yl = yAt(bk.l), yo = yAt(bk.o), yc = yAt(bk.c);
+          const xr = Math.round(x) + 0.5;
+          ctx.strokeStyle = col; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(xr, yh); ctx.lineTo(xr, yl); ctx.stroke();
+          const top = Math.min(yo, yc), bh = Math.max(1, Math.abs(yo - yc));
+          ctx.fillStyle = col;
+          ctx.fillRect(Math.round(x - bw / 2), Math.round(top), bwR, Math.max(1, Math.round(bh)));
         }
       } else {
         const bw = Math.max(1, Math.min(11, slot * 0.66));
@@ -23092,20 +23174,38 @@ async function renderChartWindow(main){
     const pv = g.byKey.vol;
     if (pv){
       let volMax = 0;
-      for (let j = i0; j <= i1; j++){ const v = barsAll[j].v || 0; if (v > volMax) volMax = v; }
+      if (buckets){
+        for (let k = 0; k < buckets.length; k++){ if (buckets[k].v > volMax) volMax = buckets[k].v; }
+      } else {
+        for (let j = i0; j <= i1; j++){ const v = barsAll[j].v || 0; if (v > volMax) volMax = v; }
+      }
       const dataTop = pv.top + 15, dataBot = pv.bottom - 2, dataH = Math.max(1, dataBot - dataTop);
       if (volMax > 0){
         clipPane(pv, () => {
-          const bw = Math.max(1, Math.min(11, slot * 0.66));
-          const bwR = Math.max(1, Math.round(bw));
-          for (let j = i0; j <= i1; j++){
-            const bar = barsAll[j], v = bar.v || 0;
-            if (!(v > 0)) continue;
-            const x = xOf(j);
-            if (x < plotL - 2 || x > plotR + 2) continue;
-            const bh = Math.max(1, (v / volMax) * dataH);
-            ctx.fillStyle = bar.c >= bar.o ? CW_COLORS.volUp : CW_COLORS.volDown;
-            ctx.fillRect(Math.round(x - bw / 2), Math.round(dataBot - bh), bwR, Math.max(1, Math.round(bh)));
+          if (buckets){
+            const bw = Math.max(1, Math.min(11, slot * aggK * 0.66));
+            const bwR = Math.max(1, Math.round(bw));
+            for (let k = 0; k < buckets.length; k++){
+              const bk = buckets[k], v = bk.v;
+              if (!(v > 0)) continue;
+              const x = bk.x;
+              if (x < plotL - 2 || x > plotR + 2) continue;
+              const bh = Math.max(1, (v / volMax) * dataH);
+              ctx.fillStyle = bk.up ? CW_COLORS.volUp : CW_COLORS.volDown;
+              ctx.fillRect(Math.round(x - bw / 2), Math.round(dataBot - bh), bwR, Math.max(1, Math.round(bh)));
+            }
+          } else {
+            const bw = Math.max(1, Math.min(11, slot * 0.66));
+            const bwR = Math.max(1, Math.round(bw));
+            for (let j = i0; j <= i1; j++){
+              const bar = barsAll[j], v = bar.v || 0;
+              if (!(v > 0)) continue;
+              const x = xOf(j);
+              if (x < plotL - 2 || x > plotR + 2) continue;
+              const bh = Math.max(1, (v / volMax) * dataH);
+              ctx.fillStyle = bar.c >= bar.o ? CW_COLORS.volUp : CW_COLORS.volDown;
+              ctx.fillRect(Math.round(x - bw / 2), Math.round(dataBot - bh), bwR, Math.max(1, Math.round(bh)));
+            }
           }
         });
         inv.vol = y => cwClamp((dataBot - y) / dataH, 0, 1) * volMax;
@@ -23481,13 +23581,79 @@ async function renderChartWindow(main){
 
   function zoomAction(kind){
     if (!rec || barsAll.length < 2) return;
-    if (kind === 'reset'){ view = cwRangeView(barsAll, rangeId, isIntra); hover = null; schedule(); return; }
+    if (kind === 'reset'){
+      view = cwRangeView(barsAll, rangeId, isIntra);
+      priceOv = null;
+      hover = null;
+      schedule();
+      return;
+    }
     zoomAt(kind === 'in' ? 1 / 1.3 : 1.3, 0.5);
+  }
+
+  // Zoom or pan the price scale only. The right axis is dragged to move the scale and scrolled
+  // to zoom it around the pointer, the same way a full trading terminal behaves.
+  function priceZoomAt(factor, py){
+    if (!geom || !geom.bd || !geom.price || !(geom.price.h > 0)) return;
+    const bd = geom.bd, price = geom.price;
+    const f = cwClamp((py - price.top) / Math.max(1, price.h), 0, 1);
+    factor = cwClamp(factor, 0.2, 5);
+    let nlo, nhi;
+    if (bd.log && bd.lo > 0){
+      const llo = Math.log(bd.lo), lhi = Math.log(bd.hi);
+      const la = lhi - f * (lhi - llo);
+      const ns = (lhi - llo) * factor;
+      nlo = Math.exp(la - (1 - f) * ns);
+      nhi = Math.exp(la + f * ns);
+    } else {
+      const span = bd.hi - bd.lo;
+      const anchor = bd.hi - f * span;
+      const ns = span * factor;
+      nlo = anchor - (1 - f) * ns;
+      nhi = anchor + f * ns;
+    }
+    if (!(isFinite(nlo) && isFinite(nhi) && nhi > nlo)) return;
+    if (bd.lo > 0 && nlo <= 0){
+      nhi = Math.exp(Math.log(nhi) - Math.log(Math.max(nlo, 1e-9)) + Math.log(1e-6));
+      nlo = 1e-6;
+    }
+    priceOv = { lo: nlo, hi: nhi };
+    hover = null;
+    schedule();
+  }
+
+  function pricePanBy(drag, dy){
+    if (!geom || !geom.price || !(geom.price.h > 0) || !drag) return;
+    const ph = Math.max(1, geom.price.h);
+    let nlo, nhi;
+    if (drag.bdLog && drag.bdLo > 0){
+      const llo = Math.log(drag.bdLo), lhi = Math.log(drag.bdHi);
+      const shift = (dy / ph) * (lhi - llo);
+      nlo = Math.exp(llo + shift); nhi = Math.exp(lhi + shift);
+    } else {
+      const span = drag.bdHi - drag.bdLo;
+      const shift = (dy / ph) * span;
+      nlo = drag.bdLo + shift; nhi = drag.bdHi + shift;
+      if (drag.bdLo > 0 && nlo <= 0){
+        const w = nhi - nlo; nlo = 1e-6; nhi = nlo + w;
+      }
+    }
+    if (!(isFinite(nlo) && isFinite(nhi) && nhi > nlo)) return;
+    priceOv = { lo: nlo, hi: nhi };
+    schedule();
   }
 
   function canvasPoint(ev){
     const r = cvs.getBoundingClientRect();
     return { mx: ev.clientX - r.left, my: ev.clientY - r.top };
+  }
+
+  function axisZone(mx, my){
+    if (!geom) return '';
+    const lastBottom = geom.panes[geom.panes.length - 1].bottom;
+    if (my > lastBottom && mx >= geom.plotL) return 'time';
+    if (mx > geom.plotR) return 'price';
+    return '';
   }
 
   function paneAt(y){
@@ -23527,7 +23693,14 @@ async function renderChartWindow(main){
     try { cvs.setPointerCapture(ev.pointerId); } catch (_) {}
     hover = null;
     if (pointers.size === 1){
-      dragging = { id: ev.pointerId, x: ev.clientX, a: view.a, b: view.b };
+      const p0 = canvasPoint(ev);
+      const zone = axisZone(p0.mx, p0.my);
+      if (zone === 'price' && geom.bd){
+        dragging = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, a: view.a, b: view.b, mode: 'price',
+          bdLo: geom.bd.lo, bdHi: geom.bd.hi, bdLog: !!geom.bd.log };
+      } else {
+        dragging = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, a: view.a, b: view.b, mode: zone === 'time' ? 'time' : 'pan' };
+      }
       pinching = null;
     } else if (pointers.size === 2){
       const two = twoPointers();
@@ -23561,6 +23734,12 @@ async function renderChartWindow(main){
       return;
     }
     if (dragging && ev.pointerId === dragging.id && pointers.size === 1){
+      if (dragging.mode === 'price'){
+        const dy = ev.clientY - dragging.y;
+        if (Math.abs(dy) < 1) return;
+        pricePanBy(dragging, dy);
+        return;
+      }
       const dx = ev.clientX - dragging.x;
       if (Math.abs(dx) < 1) return;
       const span = dragging.b - dragging.a;
@@ -23572,6 +23751,11 @@ async function renderChartWindow(main){
     }
     if (pointers.size === 0){
       const p = canvasPoint(ev);
+      const z = axisZone(p.mx, p.my);
+      try {
+        cvs.classList.toggle('cw-cur-y', z === 'price');
+        cvs.classList.toggle('cw-cur-x', z === 'time');
+      } catch (_) {}
       setHoverFromPoint(p.mx, p.my);
     }
   });
@@ -23583,7 +23767,7 @@ async function renderChartWindow(main){
       dragging = null; pinching = null;
     } else if (pointers.size === 1){
       const rest = twoPointers()[0];
-      dragging = { id: rest.id, x: rest.x, a: view.a, b: view.b };
+      dragging = { id: rest.id, x: rest.x, y: rest.y, a: view.a, b: view.b, mode: 'pan' };
       pinching = null;
     } else if (pointers.size === 2){
       const two = twoPointers();
@@ -23600,6 +23784,7 @@ async function renderChartWindow(main){
   cvs.addEventListener('pointerup', endPointer);
   cvs.addEventListener('pointercancel', endPointer);
   cvs.addEventListener('pointerleave', () => {
+    try { cvs.classList.remove('cw-cur-y'); cvs.classList.remove('cw-cur-x'); } catch (_) {}
     if (!dragging && !pinching && pointers.size === 0 && hover){ hover = null; schedule(); }
   });
 
@@ -23607,24 +23792,33 @@ async function renderChartWindow(main){
     if (!geom || !rec || barsAll.length < 2) return;
     ev.preventDefault();
     const p = canvasPoint(ev);
-    if (p.mx < geom.plotL || p.mx > geom.plotR) return;
     let dy = ev.deltaY || 0;
     if (ev.deltaMode === 1) dy *= 16; else if (ev.deltaMode === 2) dy *= 100;
     dy = cwClamp(dy, -240, 240);
     if (!dy) return;
-    const factor = Math.exp(dy * 0.002);
-    zoomAt(factor, cwClamp((p.mx - geom.plotL) / geom.plotW, 0, 1));
+    const z = axisZone(p.mx, p.my);
+    if (z === 'price'){
+      priceZoomAt(Math.exp(dy * 0.002), p.my);
+      return;
+    }
+    // plot and bottom time axis both zoom time around the pointer's x
+    if (p.mx < geom.plotL || p.mx > geom.plotR) return;
+    zoomAt(Math.exp(dy * 0.002), cwClamp((p.mx - geom.plotL) / geom.plotW, 0, 1));
   }, { passive: false });
 
   cvs.addEventListener('dblclick', ev => {
     if (!rec || barsAll.length < 2) return;
     ev.preventDefault();
+    const p = canvasPoint(ev);
+    if (axisZone(p.mx, p.my) === 'price'){ priceOv = null; schedule(); return; }
     view = cwRangeView(barsAll, rangeId, isIntra);
+    priceOv = null;
     hover = null;
     schedule();
   });
 
   cvs.addEventListener('keydown', ev => {
+    if (ev.key === 'f' || ev.key === 'F'){ ev.preventDefault(); toggleFs(); return; }
     if (!rec || barsAll.length < 2) return;
     const n = barsAll.length, span = view.b - view.a;
     let handled = true;
@@ -23640,6 +23834,10 @@ async function renderChartWindow(main){
       zoomAt(1.3, 0.5);
     } else if (ev.key === '0' || ev.key === 'Home'){
       view = cwRangeView(barsAll, rangeId, isIntra);
+      priceOv = null;
+    } else if (ev.key === 'Escape'){
+      if (fsMode){ toggleFs(false); }
+      handled = false;
     } else {
       handled = false;
     }
@@ -23655,6 +23853,7 @@ async function renderChartWindow(main){
     rec = null; recDaily = null; recIntra = null; daily = []; barsAll = []; ind = null; oiMode = ''; hasOI = false;
     stratRes = null; gtiLevels = null; behData = CW_BEH.data || null;
     hover = null; geom = null; loadErr = ''; loading = true;
+    priceOv = null;
     pointers.clear(); dragging = null; pinching = null;
     syncQuick();
     updateHash();
@@ -23708,12 +23907,285 @@ async function renderChartWindow(main){
     paintAll();
   }
 
+  // Deep links and tab switches arrive here through the merged-page hook instead of rebuilding
+  // the whole window. A plain #/chart keeps the current symbol, zoom and shard untouched.
+  function applyHashInPlace(hash){
+    const p = cwHashParams(hash);
+    const hasSpec = p.s != null || p.iv != null || p.range != null || p.strat != null || p.ind != null;
+    if (!hasSpec){ updateHash(); return true; }
+    const ent = p.s ? cwResolve(cat, p.s) : null;
+    if (p.s && !ent) return false;
+    const nIv = CW_IVS.some(x => x.id === p.iv) ? p.iv : 'D';
+    const nIntra = cwIsIntraIv(nIv);
+    let nRange = nIntra ? '5D' : '1Y';
+    if (p.range && (nIntra ? CW_IRANGES : CW_RANGES).some(x => x.id === p.range)) nRange = p.range;
+    const nStrat = CW_STRATS.some(x => x.id === p.strat) ? p.strat : 'none';
+    const nShow = Object.assign({}, SHOW_DEFAULT);
+    if (p.ind != null){
+      Object.keys(nShow).forEach(k => { nShow[k] = false; });
+      String(p.ind).split(',').forEach(k => { if (k && Object.prototype.hasOwnProperty.call(nShow, k)) nShow[k] = true; });
+    }
+    const changedSym = !!(ent && (!active || ent.id !== active.id));
+    const changedIv = nIv !== iv;
+    let changedShow = false;
+    Object.keys(nShow).forEach(k => { if (!!nShow[k] !== !!show[k]){ show[k] = !!nShow[k]; changedShow = true; } });
+    const changedRange = nRange !== rangeId;
+    const changedStrat = nStrat !== strat;
+    if (!changedSym && !changedIv){
+      if (changedRange){
+        rangeId = nRange; priceOv = null;
+        if (rec) view = cwRangeView(barsAll, rangeId, isIntra);
+      }
+      if (changedStrat){ strat = nStrat; runStrat(); renderStratCard(); }
+      syncChips(); updateHash(); paintAll();
+      return true;
+    }
+    iv = nIv; isIntra = nIntra; rangeId = nRange; strat = nStrat;
+    priceOv = null;
+    if (changedSym){
+      pick(ent);
+      return true;
+    }
+    // Same instrument, new interval from a deep link.
+    if (isIntra){ syncChips(); updateHash(); loadIntra(); return true; }
+    if (recDaily && recDaily._for === active.id){
+      rec = recDaily; loading = false; loadErr = '';
+      rebuildSeries(); setHead('ready'); renderHonesty(); syncChips(); updateHash(); paintAll();
+      return true;
+    }
+    syncChips(); updateHash();
+    (async () => {
+      const seq = ++loadSeq;
+      loading = true; rec = null; recIntra = null; loadErr = '';
+      rebuildSeries(); setHead('loading'); renderHonesty(); syncChips(); paintAll();
+      let r = null, err = '';
+      if (active.f){
+        try { r = await cwFetchShard(active); }
+        catch (e){ err = (e && e.message) ? e.message : 'load failed'; }
+      }
+      if (seq !== loadSeq) return;
+      loading = false;
+      if (!r){
+        loadErr = err || 'load failed';
+        rebuildSeries(); setHead('error'); renderHonesty(); syncChips(); paintAll();
+        return;
+      }
+      r._for = active.id; recDaily = r; rec = r; loadErr = '';
+      rebuildSeries(); setHead('ready'); renderHonesty(); syncChips(); paintAll();
+    })();
+    return true;
+  }
+  main._cwOnHash = applyHashInPlace;
+  main._cwShareHash = () => lastChartHash || chartHashString();
+  main._cwOnHide = function(){ if (fsMode) toggleFs(false); };
+
   const first = cwResolve(cat, cwHashWant(location.hash)) || cat.byId['^NSEI'] || cat.items[0];
   cwLoadGti().then(d => { if (d && active) { refreshGti(); syncChips(); paintAll(); } });
   cwLoadBeh().then(() => { if (active) refreshBeh(); });
   pick(first);
 }
 
+
+/* =====================================================================================
+   MERGED PAGES - one window with tabs instead of many near-duplicate menu entries.
+
+   The user asked for the four STAGES links (Chart window, Algo desk & pattern flags, Screener,
+   GTI profile) to live on ONE simple page, and for Learn / My First Trade / Charges / Insurance
+   and the other related cards to open in one window too. Both "Channel claims" and "Channel
+   record" described the same channel evidence, so they share a window as well.
+
+   Every old hash still works: it is an alias that picks the matching tab. Switching tabs moves
+   the hash with history.replaceState and swaps panes IN PLACE - the rendered pane is kept, so
+   going back to the chart does not refetch its shard or rebuild its canvas state, and clicking
+   the menu entry for the page you are already on does not wipe and reload it.
+   ===================================================================================== */
+const WB_TAB_OF = { chart: 'chart', desk: 'desk', stocks: 'screener', screener: 'screener', profile: 'profile' };
+const PAGE_CANON = {
+  workbench: 'workbench', chart: 'workbench', desk: 'workbench', stocks: 'workbench', profile: 'workbench',
+  learnhub: 'learnhub', learn: 'learnhub', learnmft: 'learnhub', charges: 'learnhub', insurance: 'learnhub',
+  safety: 'learnhub', corrections: 'learnhub',
+  channelhub: 'channelhub', chclaims: 'channelhub', channel: 'channelhub'
+};
+const PAGE_HOOKS = {};
+let _curCanon = '', _curId = '', _routeSeq = 0;
+
+function syncNav(id){
+  const bare = String(id || '').split('?')[0];
+  const canon = PAGE_CANON[bare] || bare;
+  document.querySelectorAll('.dg a, #drawerItems > a.d-home').forEach(a => {
+    const h = (a.getAttribute('href') || '').split('?')[0].replace(/^#\//, '');
+    const hCanon = PAGE_CANON[h] || h;
+    a.classList.toggle('on', h === bare || (!!canon && hCanon === canon));
+  });
+}
+
+async function mountTabHub(main, cfg){
+  const wrap = document.createElement('div');
+  wrap.className = 'thub';
+  if (cfg.note){
+    const p = document.createElement('p');
+    p.className = 'sub';
+    p.style.cssText = 'margin:0 0 10px;line-height:1.7';
+    p.textContent = cfg.note;
+    wrap.append(p);
+  }
+  const bar = document.createElement('div');
+  bar.className = 'nchips lv-tabs';
+  bar.setAttribute('role', 'tablist');
+  bar.setAttribute('aria-label', cfg.label || 'Sections');
+  const host = document.createElement('div');
+  wrap.append(bar, host);
+  main.append(wrap);
+
+  const panes = {}, btns = {};
+  let cur = '';
+  function findTab(key){ return cfg.tabs.find(x => x.key === key) || cfg.tabs[0]; }
+
+  async function switchTab(key, userClick){
+    const tab = findTab(key);
+    if (!tab) return;
+    key = tab.key;
+    if (cur === key && (panes[key] || !userClick)) return;
+    cur = key;
+    Object.keys(btns).forEach(k => {
+      const on = k === key;
+      btns[k].classList.toggle('on', on);
+      btns[k].setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Object.keys(panes).forEach(k => {
+      if (k !== key && !panes[k].hidden && panes[k]._cwOnHide){
+        try { panes[k]._cwOnHide(); } catch (_) {}
+      }
+      panes[k].hidden = k !== key;
+    });
+    let pane = panes[key];
+    if (!pane){
+      pane = document.createElement('div');
+      pane.className = 'hub-pane';
+      pane.dataset.pane = key;
+      pane.hidden = true;
+      host.append(pane);
+      panes[key] = pane;
+      pane.innerHTML = SKEL_HTML;
+      await new Promise(r => setTimeout(r, 0));
+      pane.innerHTML = '';
+      try { await tab.render(pane); }
+      catch (e){
+        const p0 = document.createElement('p'); p0.className = 'err';
+        p0.textContent = 'Could not load this tab: ' + ((e && e.message) || e);
+        pane.append(p0);
+      }
+      pane.hidden = (cur !== key);
+      if (cur === key && pane._cwOnHash){ try { pane._cwOnHash(location.hash); } catch (_) {} }
+    }
+    Object.keys(panes).forEach(k => { panes[k].hidden = k !== key; });
+    if (userClick){
+      const targetHash = tab.hash || key;
+      const live = (key === 'chart' && panes.chart && panes.chart._cwShareHash) ? panes.chart._cwShareHash() : null;
+      const h = live || ('#/' + targetHash);
+      try { history.replaceState(null, '', h); } catch (_) { location.hash = h; }
+      _curId = targetHash;
+      _curCanon = cfg.canon;
+      syncNav(targetHash);
+      try { window.scrollTo(0, 0); } catch (_) {}
+      try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+    }
+  }
+
+  PAGE_HOOKS[cfg.canon] = async function(hash, id){
+    const tab = cfg.tabFromRoute(id, cwHashParams(hash));
+    if (!tab) return true;
+    if (cur === tab.key){
+      const open = panes[tab.key];
+      if (open && open._cwOnHash){ try { open._cwOnHash(hash); } catch (_) {} }
+      return true;
+    }
+    await switchTab(tab.key, false);
+    return true;
+  };
+
+  cfg.tabs.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.tab = t.key; b.textContent = t.label;
+    b.setAttribute('role', 'tab');
+    b.addEventListener('click', () => switchTab(t.key, true));
+    bar.append(b); btns[t.key] = b;
+  });
+
+  await switchTab(cfg.startKey, false);
+  return wrap;
+}
+
+async function renderWorkbench(main, startKey){
+  if (!startKey) startKey = 'chart';
+  const tabs = [
+    { key: 'chart', label: 'Chart window', hash: 'chart',
+      render: async host => { await renderChartWindow(host); } },
+    { key: 'desk', label: 'Algo desk & pattern flags', hash: 'desk',
+      render: async host => { await renderAlgoDesk(host); } },
+    { key: 'screener', label: 'Screener', hash: 'stocks',
+      render: async host => {
+        const _hs = await hourlySummaryCard(); if (_hs) host.append(_hs);
+        await renderStocks(host);
+        await renderCompounder(host);
+      } },
+    { key: 'profile', label: 'GTI profile', hash: 'profile',
+      render: async host => { await renderProfile(host); } }
+  ];
+  return mountTabHub(main, {
+    canon: 'workbench', label: 'Workbench',
+    note: 'Chart window, Algo desk & pattern flags, Screener and GTI profile are one page now. Pick a tab - each keeps its state when you switch back.',
+    tabs: tabs, startKey: startKey,
+    tabFromRoute: function(id, p){
+      if (id === 'workbench'){
+        const t = WB_TAB_OF[String((p && p.tab) || 'chart').toLowerCase()] || 'chart';
+        return tabs.find(x => x.key === t) || tabs[0];
+      }
+      const t = WB_TAB_OF[id];
+      return tabs.find(x => x.key === t) || tabs[0];
+    }
+  });
+}
+
+async function renderLearnHub(main, startKey){
+  const tabs = [
+    { key: 'learn', label: 'Learn', hash: 'learn', render: async host => { await renderLearn(host); } },
+    { key: 'learnmft', label: 'My First Trade', hash: 'learnmft', render: async host => { host.append(await renderLearnMft(host)); } },
+    { key: 'charges', label: 'Charges', hash: 'charges', render: async host => { await renderCharges(host); } },
+    { key: 'insurance', label: 'Insurance', hash: 'insurance', render: async host => { await renderInsurance(host); } },
+    { key: 'safety', label: 'Fraud & safety', hash: 'safety', render: async host => { await renderFraudSafety(host); } },
+    { key: 'corrections', label: 'Corrections', hash: 'corrections', render: async host => { await renderCorrections(host); } }
+  ];
+  return mountTabHub(main, {
+    canon: 'learnhub', label: 'Learn & help',
+    note: 'Learn, My First Trade, Charges, Insurance, Fraud & safety and Corrections now share one window. Each old link opens its own tab here.',
+    tabs: tabs, startKey: startKey || 'learn',
+    tabFromRoute: function(id){ return tabs.find(x => x.key === id) || tabs[0]; }
+  });
+}
+
+async function renderChannelHub(main, startKey){
+  const tabs = [
+    { key: 'chclaims', label: 'Claims & strategy record', hash: 'chclaims',
+      render: async host => {
+        await renderStrategyLab(host); await renderStrategyTester(host); await renderBuilder(host);
+        await renderChanged(host); await renderFailed(host); await renderConsensus(host);
+        await renderOptionStrategies(host); await renderTimeMachine(host);
+        await renderYouTubeBrain(host); await renderChannelClaims(host);
+      } },
+    { key: 'channel', label: 'Channel record', hash: 'channel',
+      render: async host => { host.append(await renderChannelRecord(host)); } }
+  ];
+  return mountTabHub(main, {
+    canon: 'channelhub', label: 'Channel claims & record',
+    note: 'What channels said, what was measured, and what could not be scored - both views in one window.',
+    tabs: tabs, startKey: startKey || 'chclaims',
+    tabFromRoute: function(id, p){
+      if (id === 'channelhub') return (p && p.tab === 'channel') ? tabs[1] : tabs[0];
+      return tabs.find(x => x.key === id) || tabs[0];
+    }
+  });
+}
 
 async function route(){
   try { await glossary(); } catch (_) {}   // so ? markers resolve on the first paint
@@ -23725,31 +24197,44 @@ async function route(){
   // location.hash.split('/')[2]; it simply could never be reached.
   const path = (location.hash.replace('#/', '') || 'overview').split('?')[0] || 'overview';
   const id = path.split('/')[0] || 'overview';
+  const hashNow = location.hash || '#/overview';
+  const canon = PAGE_CANON[id] || id;
+  // Re-selecting a merged page (or arriving at another tab of it) is handled in place by the
+  // page's own hook: nothing is wiped, re-fetched or scrolled. Clicking the menu entry for the
+  // page already open therefore keeps the chart, its shard and its zoom exactly where they were.
+  if (canon === _curCanon && PAGE_HOOKS[canon]){
+    let handled = false;
+    try { handled = await PAGE_HOOKS[canon](hashNow, id); } catch (_) {}
+    if (handled){ _curId = id; syncNav(id); return; }
+  }
+  _curCanon = canon; _curId = id; _routeSeq++;
   const main = $('#main');
-  main.innerHTML = '<div class="sk"><i></i><i></i><i></i></div>';
   main.innerHTML = '';
+  // If a fullscreen chart or an open chart was torn down, release the body scroll lock and
+  // detach its listeners right now instead of waiting for the next resize event.
+  try { if (cwResizeHook) cwResizeHook(); } catch (_) {}
   try {
     if (id === 'overview') await renderOverview(main);
     else if (id === 'market') { await renderVixRange(main); await renderMarket(main); }
     else if (id === 'sectors') await renderSectors(main);
-    else if (id === 'stocks') {
-      const _hs = await hourlySummaryCard(); if (_hs) main.append(_hs);
-      await renderStocks(main);
-      // The compounder screen was its own drawer entry showing a slice of the same universe the
-      // screener already lists. Two names in the menu for one job is a menu that has to be
-      // learned; it renders here now, under the screener it belongs to.
-      await renderCompounder(main);
+    else if (id === 'workbench' || id === 'chart' || id === 'desk' || id === 'stocks' || id === 'profile'){
+      const hp = cwHashParams(hashNow);
+      let start = id === 'workbench' ? (WB_TAB_OF[String(hp.tab || 'chart').toLowerCase()] || 'chart') : (WB_TAB_OF[id] || 'chart');
+      await renderWorkbench(main, start);
+    }
+    else if (id === 'learnhub' || id === 'learn' || id === 'learnmft' || id === 'charges' || id === 'insurance' || id === 'safety' || id === 'corrections'){
+      await renderLearnHub(main, id === 'learnhub' ? 'learn' : id);
+    }
+    else if (id === 'channelhub' || id === 'chclaims' || id === 'channel'){
+      const cp = cwHashParams(hashNow);
+      await renderChannelHub(main, id === 'channelhub' ? (cp.tab === 'channel' ? 'channel' : 'chclaims') : id);
     }
     else if (id === 'compare') await renderCompare(main);
     else if (id === 'portfolio') await renderPortfolio(main);
-    else if (id === 'corrections') await renderCorrections(main);
-    else if (id === 'safety') await renderFraudSafety(main);
     else if (id === 'dividends') await renderDividends(main);
     else if (id === 'sip') await renderSip(main);
     else if (id === 'planner') await renderPlanner(main);
-    else if (id === 'insurance') await renderInsurance(main);
     else if (id === 'bonds') await renderBonds(main);
-    else if (id === 'profile') await renderProfile(main);
     else if (id === 'games') await renderGames(main);
     else if (id === 'astro') await renderAstro(main);
     else if (id === 'seasonality') await renderSeasonality(main);
@@ -23792,7 +24277,6 @@ async function route(){
     else if (id === 'howitworks') await renderHowItWorks(main);
     else if (id === 'datahealth') await renderDataHealth(main);
     else if (id === 'repo') await renderRepo(main);
-    else if (id === 'chclaims') { await renderStrategyLab(main); await renderStrategyTester(main); await renderBuilder(main); await renderChanged(main); await renderFailed(main); await renderConsensus(main); await renderOptionStrategies(main); await renderTimeMachine(main); await renderYouTubeBrain(main); await renderChannelClaims(main); }
     else if (id === 'fnoloss') await renderFnoLoss(main);
     else if (id === 'funddata') await renderFundData(main);
     else if (id === 'about') await renderAbout(main);
@@ -23816,8 +24300,6 @@ async function route(){
     else if (id === 'breadth') await renderBreadth(main);
     else if (id === 'correlation') await renderCorrelation(main);
     else if (id === 'economy') await renderEconomy(main);
-    else if (id === 'charges') await renderCharges(main);
-    else if (id === 'learn') await renderLearn(main);
     else if (id === 'ipo') await renderIpo(main);
     else if (id === 'mf') {
       await rollingReturnsCard(main);
@@ -23860,14 +24342,10 @@ async function route(){
     else if (id === 'rulelab') await tabbedSection(main,
       [['Write a rule', 'rulelab'], ['Rule tests', 'rules'], ['Experiment Lab', 'experiments']],
       'Define a rule, test it historically, and inspect controlled experiments.');
-    else if (id === 'learnmft') { main.append(await renderLearnMft(main)); }
     else if (id === 'graveyard') { main.append(await renderGraveyard(main)); }
     else if (id === 'delisted') { main.append(await renderDelisted(main)); }
     else if (id === 'journal') { main.append(await renderJournal(main)); }
-    else if (id === 'chart') await renderChartWindow(main);
-    else if (id === 'desk') await renderAlgoDesk(main);
     else if (id === 'strategylab') { main.append(await renderStrategyLab(main)); }
-    else if (id === 'channel') { main.append(await renderChannelRecord(main)); }
     else if (id === 'charts') {
       // Charts aur History dono "purana data dekho" hain - ek hi page par.
       await renderHistoryPage(main);
@@ -23891,7 +24369,7 @@ async function route(){
   } catch (e){
     main.innerHTML = '<p class="err">Could not load ' + esc(id) + ': ' + esc(e.message) + '</p>';
   }
-  document.querySelectorAll('.dg a, #drawerItems > a.d-home').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#/' + id));
+  syncNav(id);
   // openGroupFor removed: it opened the card for the current page on every navigation.
 
   // THE ASSISTANT BUTTON BELONGS ON THE OVERVIEW AND NOWHERE ELSE. It sat fixed to the body, so it
@@ -23916,6 +24394,9 @@ async function route(){
 const SECTION_KEYS = {
   overview: 'home start dashboard',
   market: 'nifty sensex market today open closed vix',
+  workbench: 'chart window algo desk screener gti profile volume candles intraday 5m 15m 1h 4h 6h indicators supertrend vwap ema strategy backtest paper trade order intent gtt broker api bridge pattern flags whale shark volume spike oi behaviour poc vah val supply demand chaos',
+  learnhub: 'learn read lessons glossary paths colour psychology reading my first trade beginner charges brokerage stt stamp gst insurance term life health fraud safety scam 1930 cyber corrections fixes',
+  channelhub: 'channel claims record youtube what channels said measured',
   stocks: 'screener filter scan stocks shares',
   fno: 'options futures derivatives chain strikes',
   ipo: 'ipo listing allotment',
@@ -23937,7 +24418,7 @@ const SECTION_KEYS = {
   oiquad: 'oi quadrant buildup',
   theta: 'theta decay options',
   gaptest: 'gap study gaps',
-  chart: 'chart window candles intraday 5m 15m 1h 4h 6h indicators supertrend vwap ema strategy backtest gti',
+  chart: 'chart window algo desk screener gti profile volume candles intraday 5m 15m 30m 1h 4h 6h indicators supertrend vwap ema strategy backtest paper trade order intent gtt broker api bridge pattern flags whale shark volume spike oi behaviour poc vah val supply demand chaos',
   desk: 'algo desk scanner paper trade order intent gtt broker api bridge pattern flags whale shark volume spike oi behaviour',
   backtest: 'backtest time series cross section',
   rulelab: 'rule lab condition builder strategy test',

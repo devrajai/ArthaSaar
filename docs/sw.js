@@ -52,7 +52,11 @@
 // theme (default light), a grouped searchable drawer, a calmer Learn reader with Colour & calm,
 // and the Algo desk gained pattern flags, daily behaviour, SL/target/GTT paper intents and a
 // bring-your-own-broker bridge. Bump so a returning visitor drops the v34 shell and chart JS.
-const CACHE = 'arthasaar-v35';
+// v36. Two-mode light/dark theme only (legacy auto migrated), detail-level toggle removed, home
+// search themed by CSS variables, Workbench / Learn+help / Channel claims+record merged into tabbed
+// windows that keep state on re-select, and the chart gains candlesticks at every zoom, draggable
+// price/time axes, grouped toolbar and an inline fullscreen mode.
+const CACHE = 'arthasaar-v36';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {

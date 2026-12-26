@@ -83,7 +83,6 @@ button{font-family:inherit}
 
 /* content */
 main{padding:calc(12 * var(--u)) 0 calc(40 * var(--u))}
-body.hide-adv .adv{display:none}
 /* Accessibility: a visible focus ring for keyboard users, a skip link, and larger tap targets.
    Nothing here changes how the site looks with a mouse. */
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
@@ -541,6 +540,38 @@ html[data-theme="light"] .fo-hm td{color:#0b1220}
 .dsearch:focus{border-color:var(--accent)}
 .dno{padding:calc(14 * var(--u)) calc(16 * var(--u));font:400 calc(12 * var(--u))/1.6 var(--mono);color:var(--dim)}
 
+/* ---------- home search bar (theme-aware) ---------- */
+.hsearch{margin:0 0 calc(16 * var(--u))}
+.hsearch-bar{display:flex;align-items:center;gap:calc(8 * var(--u));border-radius:999px;
+  padding:calc(6 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)) calc(16 * var(--u));
+  background:var(--card);border:calc(1 * var(--u)) solid var(--line2);
+  transition:border-color .18s, box-shadow .18s}
+.hsearch-bar:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.hsearch-ic{flex:0 0 auto;stroke:var(--dim)}
+.hsearch-input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);
+  font:500 calc(13.5 * var(--u))/1.4 var(--sans);padding:calc(8 * var(--u)) 0}
+.hsearch-input::placeholder{color:var(--dimmer)}
+.hsearch-btn{flex:0 0 auto;border:0;cursor:pointer;border-radius:999px;
+  padding:calc(8 * var(--u)) calc(16 * var(--u));
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);
+  font:700 calc(12.5 * var(--u))/1 var(--sans)}
+.hsearch-res{display:none;margin-top:calc(8 * var(--u));border-radius:calc(12 * var(--u));overflow:hidden;
+  background:var(--card);border:calc(1 * var(--u)) solid var(--line2);box-shadow:0 12px 26px var(--shadow)}
+.hsearch-res.on{display:block}
+.hsearch-row{display:flex;align-items:center;gap:calc(10 * var(--u));
+  padding:calc(10 * var(--u)) calc(14 * var(--u));text-decoration:none;color:var(--ink);
+  border-bottom:calc(1 * var(--u)) solid var(--line)}
+.hsearch-row:last-child{border-bottom:0}
+.hsearch-row:hover,.hsearch-row:focus{background:var(--accent-dim)}
+.hsearch-kind{font:700 calc(10 * var(--u))/1 var(--sans);letter-spacing:.05em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-dim);border-radius:calc(5 * var(--u));
+  padding:calc(2 * var(--u)) calc(6 * var(--u));white-space:nowrap}
+.hsearch-lbl{font:600 calc(13 * var(--u))/1.3 var(--sans)}
+.hsearch-hint{font:400 calc(11.5 * var(--u))/1.3 var(--sans);color:var(--dim);margin-left:auto;
+  text-align:right;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hsearch-none{padding:calc(14 * var(--u));font:400 calc(12.5 * var(--u))/1.7 var(--sans);color:var(--dim)}
+.hsearch-none b{color:var(--ink)}
+
 /* ---------- chart window ---------- */
 .cw{min-width:0}
 .cw [hidden]{display:none}
@@ -604,6 +635,30 @@ html[data-theme="light"] .fo-hm td{color:#0b1220}
 .cw-links{display:flex;flex-wrap:wrap;gap:calc(6 * var(--u)) calc(12 * var(--u));margin-top:calc(10 * var(--u))}
 .cw-links a{font:600 calc(11.5 * var(--u))/1.4 var(--sans);color:var(--accent);text-decoration:none}
 .cw-links a:hover{text-decoration:underline}
+/* grouped chart toolbar, axis cursors and fullscreen overlay */
+.cw-tools{display:flex;flex-direction:column;gap:calc(5 * var(--u));margin:calc(10 * var(--u)) 0 0}
+.cw-tool{display:flex;align-items:flex-start;gap:calc(8 * var(--u));flex-wrap:wrap}
+.cw-tlab{flex:0 0 calc(66 * var(--u));padding-top:calc(6 * var(--u));font:700 calc(9 * var(--u))/1.3 var(--mono);
+  letter-spacing:.08em;text-transform:uppercase;color:var(--dimmer)}
+.cw-tool .cw-bar{margin:0;flex:1 1 0;min-width:0}
+.cw-rangegrp{display:inline-flex;align-items:center;gap:calc(7 * var(--u))}
+.cw-chartbar{align-items:center}
+.cw-tbtn{flex:0 0 auto;display:inline-flex;align-items:center;gap:calc(5 * var(--u));
+  background:var(--card);border:calc(1 * var(--u)) solid var(--line);border-radius:999px;
+  padding:calc(5 * var(--u)) calc(11 * var(--u));color:var(--dim);cursor:pointer;
+  font:600 calc(11.5 * var(--u))/1.2 var(--sans)}
+.cw-tbtn:hover{color:var(--ink);border-color:var(--accent)}
+.cw-canvas.cw-cur-y{cursor:ns-resize}
+.cw-canvas.cw-cur-x{cursor:ew-resize}
+body.cw-fs-lock{overflow:hidden}
+.cw.cw-fs{position:fixed;inset:0;z-index:9000;background:var(--bg);padding:calc(8 * var(--u));
+  display:flex;flex-direction:column;overflow:auto;min-width:0}
+.cw.cw-fs .cw-stage{flex:1 1 auto;height:auto;min-height:240px}
+.cw.cw-fs .cw-hon,.cw.cw-fs .cw-kpi,.cw.cw-fs .cw-strat,.cw.cw-fs .cw-beh,.cw.cw-fs .cw-links,
+.cw.cw-fs .cw-hint,.cw.cw-fs .cw-quick{display:none}
+@media (max-width:640px){
+  .cw-tlab{flex-basis:100%;padding-top:0}
+}
 @media (min-width:700px){.cw-kpi .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){
   .cw-sym{font-size:16px}
@@ -670,11 +725,14 @@ html[data-theme="light"] .cw-quick button,html[data-theme="light"] .cw-bar butto
 <script>
 /* Theme is applied before first paint so a stored choice never flashes the other palette. */
 (function(){try{
-  var m=localStorage.getItem('arthasaar_theme')||'light';
+  var m=localStorage.getItem('arthasaar_theme');
+  /* Two modes only: light and dark. A legacy 'auto' from the three-mode build is resolved once
+     to the device preference and pinned, so the attribute is always a real mode. */
   var dark = (m==='dark') || (m==='auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.setAttribute('data-theme', dark?'dark':'light');
-  document.documentElement.setAttribute('data-theme-mode', m);
-}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+  document.documentElement.setAttribute('data-theme-mode', dark?'dark':'light');
+  if (m==='auto'){ try { localStorage.setItem('arthasaar_theme', dark?'dark':'light'); } catch(_){} }
+}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.setAttribute('data-theme-mode','light');}})();
 </script>
 </head>
 <body>
@@ -692,10 +750,6 @@ html[data-theme="light"] .cw-quick button,html[data-theme="light"] .cw-bar butto
 
 <aside class="drawer" id="drawer">
   <div class="dh"><span class="as">AS</span><b>All sections</b><button id="dclose" aria-label="Close menu">×</button></div>
-  <div style="display:flex;align-items:center;gap:8px;padding:0 16px 10px">
-    <span class="sub" style="font-size:11.5px">Detail level</span>
-    <button id="levelBtn" style="cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--accent);padding:5px 12px;border-radius:999px;font:600 11.5px/1 var(--sans)">Beginner</button>
-  </div>
   <div class="dsearchwrap"><input class="dsearch" id="drawerSearch" type="search" placeholder="Search sections — chart, OI, SIP, safety…" aria-label="Search sections" autocomplete="off" spellcheck="false"></div>
   <div id="drawerItems"></div>
 </aside>
@@ -707,7 +761,7 @@ html[data-theme="light"] .cw-quick button,html[data-theme="light"] .cw-bar butto
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.min.js?v=20261226d" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261226d"></script>
+<script src="app.min.js?v=20261226e" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261226e"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

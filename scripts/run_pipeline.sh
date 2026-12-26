@@ -51,6 +51,8 @@ run python scripts/fetch_youtube.py || true
 
 step "4. YouTube analysis (the brain)"
 run python scripts/analyze_youtube.py || true
+run python scripts/build_astro_predictions.py || true
+run python scripts/astro_vs_random.py --out docs/astro_vs_random.json || true
 
 # ---------------------------------------------------------------- 3. derived data
 step "5. Candle archive from bhavcopy"

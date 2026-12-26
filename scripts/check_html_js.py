@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from _pagesrc import local_scripts  # noqa: E402
 
 PAGES = ["docs/index.html"]
-REQUIRED = ["async function J(", "const SECTIONS", "function renderOverview", "applyLevel()"]
+REQUIRED = ["async function J(", "const SECTIONS", "function renderOverview", "function renderChartWindow", "function route("]
 
 
 def blocks(html: str) -> list[str]:

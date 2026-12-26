@@ -7,19 +7,19 @@
    "20d": {
     "trigger_n": 1891,
     "trigger_mean_pct": 1.932,
-    "baseline_n": 22719,
-    "baseline_mean_pct": 1.383,
-    "edge_pts": 0.549,
-    "net_after_cost_pct": 0.379,
+    "baseline_n": 22761,
+    "baseline_mean_pct": 1.394,
+    "edge_pts": 0.538,
+    "net_after_cost_pct": 0.368,
     "verdict": "survives"
    },
    "60d": {
-    "trigger_n": 1873,
-    "trigger_mean_pct": 5.717,
-    "baseline_n": 22177,
-    "baseline_mean_pct": 4.336,
-    "edge_pts": 1.381,
-    "net_after_cost_pct": 1.211,
+    "trigger_n": 1874,
+    "trigger_mean_pct": 5.724,
+    "baseline_n": 22218,
+    "baseline_mean_pct": 4.341,
+    "edge_pts": 1.383,
+    "net_after_cost_pct": 1.213,
     "verdict": "survives"
    }
   },
@@ -44,5 +44,5 @@
    }
   }
  },
- "note": "A trigger day is one where USD/INR rose at least 2.0 per cent over 20 sessions. Forward returns compare against the same sector's own non-trigger days, so a market-wide fall is not counted as a rupee effect. IT      20d: rupee-fall days +1.932% vs other days +1.383% | edge +0.549 pts | net +0.379% -> survives IT      60d: rupee-fall days +5.717% vs other days +4.336% | edge +1.381 pts | net +1.211% -> survives PHARMA  20d: rupee-fall days +4.556% vs other days +1.334% | edge +3.222 pts | net +3.052% -> survives PHARMA  60d: rupee-fall days +8.248% vs other days +4.572% | edge +3.676 pts | net +3.506% -> survives"
+ "note": "A trigger day is one where USD/INR rose at least 2.0 per cent over 20 sessions. Forward returns compare against the same sector's own non-trigger days, so a market-wide fall is not counted as a rupee effect. IT      20d: rupee-fall days +1.932% vs other days +1.394% | edge +0.538 pts | net +0.368% -> survives IT      60d: rupee-fall days +5.724% vs other days +4.341% | edge +1.383 pts | net +1.213% -> survives PHARMA  20d: rupee-fall days +4.556% vs other days +1.334% | edge +3.222 pts | net +3.052% -> survives PHARMA  60d: rupee-fall days +8.248% vs other days +4.572% | edge +3.676 pts | net +3.506% -> survives"
 }

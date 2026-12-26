@@ -1,12 +1,12 @@
 # Aaj ka brief
 
-Data: 2026-12-25
+Data: 2026-12-26
 
 ## Market
 
 - **2,802** stocks scan hue
-- **1,041** 200-day average ke upar (37.2%)
-- **52** mein dono signals on
+- **1,039** 200-day average ke upar (37.1%)
+- **51** mein dono signals on
 - 20-day volatility ka average **49.1%**
 
 ### Sabse saaf signals

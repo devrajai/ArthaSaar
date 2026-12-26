@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-25",
+ "checked_at": "2026-12-26",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2233,
-   "differing": 1206,
-   "share_pct": 54.0,
+   "differing": 1219,
+   "share_pct": 54.6,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -45,12 +45,6 @@
      "a": 621.06,
      "b": 3223.1,
      "pct": 418.97
-    },
-    {
-     "symbol": "RAJRILTD",
-     "a": 4.25,
-     "b": 21.47,
-     "pct": 405.18
     },
     {
      "symbol": "VIJIFIN",

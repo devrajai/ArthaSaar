@@ -95,18 +95,21 @@ function allowed(req) {
   return list.includes(o);
 }
 
-function numbersIn(t) { return new Set(String(t).match(/-?\d+(?:\.\d+)?/g) || []); }
+export { ADVICE, ADVICE_SCRIPT, numbersIn, cacheKey, trim, orderFilesByQuestion };
+
+function numbersIn(t) {
+  return new Set((String(t).match(/-?\d+(?:\.\d+)?/g) || []).map(x => String(Number(x))));
+}
 
 function trim(obj) {
   const drop = new Set(['sessions', 'series', 'rows', 'trades', 'trades_list', 'entries', 'detail']);
   return JSON.parse(JSON.stringify(obj, (k, v) => (drop.has(k) && Array.isArray(v) ? v.slice(0, 3) : v)));
 }
 
-// DATA IS LOADED ONCE PER INSTANCE, NOT ONCE PER QUESTION. Every question used to fetch up to twelve
-// JSON files again, which is the single largest cost in the handler - more than the model call on a
-// cached answer, and paid by every visitor whether or not the model is reached. The data changes once
-// a day, so a ten-minute window is far inside the staleness the site already accepts.
-const DATA_CACHE = { at: 0, origin: null, data: null };
+// DATA IS CACHED PER ORIGIN + FILE ORDER (bounded LRU), not globally per origin, so one
+// question's prioritized subset never locks out another topic for 10 minutes.
+const DATA_CACHE = new Map();
+const DATA_CACHE_MAX = 8;
 const DATA_TTL_MS = 10 * 60 * 1000;
 
 // QUESTION-AWARE ORDER. loadData walked FILES in a fixed order and stopped when the character budget
@@ -140,33 +143,38 @@ function orderFilesByQuestion(q, files){
 
 async function loadData(origin, q) {
   const now = Date.now();
-  if (DATA_CACHE.data && DATA_CACHE.origin === origin && (now - DATA_CACHE.at) < DATA_TTL_MS) {
-    return DATA_CACHE.data;
+  const ordered = orderFilesByQuestion(q, FILES);
+  const key = origin + '|' + ordered.join(',');
+  const cached = DATA_CACHE.get(key);
+  if (cached && (now - cached.at) < DATA_TTL_MS) {
+    DATA_CACHE.delete(key);
+    DATA_CACHE.set(key, cached);
+    return cached.data;
   }
   const out = {};
   let budget = MAX_CHARS;
-  for (const f of orderFilesByQuestion(q, FILES)) {
+  for (const f of ordered) {
     if (budget <= 0) break;
     try {
-      const r = await fetch(`${origin}/${f}`);
+      const r = await fetch(`${origin}/${f}`, { signal: AbortSignal.timeout(8000) });
       if (!r.ok) continue;
-      const j = await r.json();
-      const s = JSON.stringify(trim(j));
+      const t = trim(await r.json());
+      const s = JSON.stringify(t);
       if (s.length > budget) continue;
       budget -= s.length;
-      out[f] = j;
+      out[f] = t;
     } catch (_) {}
   }
-  DATA_CACHE.at = now;
-  DATA_CACHE.origin = origin;
-  DATA_CACHE.data = out;
+  if (DATA_CACHE.has(key)) DATA_CACHE.delete(key);
+  DATA_CACHE.set(key, { at: now, data: out });
+  while (DATA_CACHE.size > DATA_CACHE_MAX) {
+    DATA_CACHE.delete(DATA_CACHE.keys().next().value);
+  }
   return out;
 }
 
-// SAVED ONCE PER INSTANCE. This used to call Google's model list on every question, so each one
-// cost two requests against the free quota instead of one. The list changes when Google ships a new
-// model, not between two questions in the same minute, so the name is resolved once and reused until
-// the instance is recycled.
+// SAVED ONCE PER INSTANCE. Prefer standard text Flash models over arbitrary highest version
+// (avoids picking TTS/image/embedding/thinking preview models blindly).
 let MODEL_NAME = null;
 
 async function pickModel(key) {
@@ -175,46 +183,51 @@ async function pickModel(key) {
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models`, {
       headers: { 'x-goog-api-key': key },
+      signal: AbortSignal.timeout(8000),
     });
     if (!r.ok) return null;
     const j = await r.json();
     const names = (j.models || [])
       .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
-      .map(m => String(m.name || '').replace('models/', ''));
-    // newest first: Google retires old names, and gemini-2.5-flash already 404s for new users
-    names.sort((a, b) => {
-      const v = n => { const m = n.match(/(\d+)\.(\d+)/); return m ? +m[1] * 100 + +m[2] : 0; };
-      return v(b) - v(a);
-    });
+      .map(m => String(m.name || '').replace('models/', ''))
+      .filter(n => !/(tts|image|audio|embed|aqa|vision|live|robotics|computer)/i.test(n));
+    const score = n => {
+      const m = n.match(/(\d+)\.(\d+)/);
+      const ver = m ? +m[1] * 100 + +m[2] : 0;
+      const flashBonus = /flash/i.test(n) && !/lite/i.test(n) ? 10000 : (/flash/i.test(n) ? 5000 : 0);
+      const stableBonus = /(preview|exp)/i.test(n) ? 0 : 1000;
+      return flashBonus + stableBonus + ver;
+    };
+    names.sort((a, b) => score(b) - score(a));
     MODEL_NAME = names[0] || null;
     return MODEL_NAME;
   } catch (_) { return null; }
 }
 
-// ANSWER CACHE. Many visitors ask the same things, and every repeat was another request against the
-// free quota. The cache is small and bounded because a serverless instance has little memory and is
-// recycled often - it catches the questions asked twice within one instance's life, which is where
-// most of the repetition sits. It is keyed on the normalised question and holds the whole response
-// body, so a cached answer is identical to a fresh one down to the sources list.
+// ANSWER CACHE with TTL so daily data updates are not stuck behind old cached answers.
 const ANSWER_CACHE = new Map();
 const CACHE_MAX = 60;
+const ANSWER_TTL_MS = 10 * 60 * 1000;
 
 function cacheKey(q) {
-  return String(q || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(q || '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function cacheGet(k) {
   if (!ANSWER_CACHE.has(k)) return null;
-  const v = ANSWER_CACHE.get(k);
-  // refresh on use, so a question asked repeatedly stays in the cache
+  const entry = ANSWER_CACHE.get(k);
+  if ((Date.now() - entry.at) >= ANSWER_TTL_MS) {
+    ANSWER_CACHE.delete(k);
+    return null;
+  }
   ANSWER_CACHE.delete(k);
-  ANSWER_CACHE.set(k, v);
-  return v;
+  ANSWER_CACHE.set(k, entry);
+  return entry.val;
 }
 
 function cacheSet(k, v) {
   if (ANSWER_CACHE.has(k)) ANSWER_CACHE.delete(k);
-  ANSWER_CACHE.set(k, v);
+  ANSWER_CACHE.set(k, { at: Date.now(), val: v });
   while (ANSWER_CACHE.size > CACHE_MAX) {
     ANSWER_CACHE.delete(ANSWER_CACHE.keys().next().value);
   }
@@ -321,6 +334,7 @@ export default async function handler(req, res) {
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: 'POST',
+        signal: AbortSignal.timeout(12000),
         // the key goes in a header, not the URL, so it never lands in a request log
         headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({
@@ -342,7 +356,7 @@ export default async function handler(req, res) {
     if (!txt || txt === 'NOT_IN_DATA') {
       return res.status(200).json({ answer: 'This site does not hold that.', sources: [] });
     }
-    if (ADVICE.test(txt)) {
+    if (ADVICE.test(txt) || ADVICE_SCRIPT.test(txt)) {
       return res.status(200).json({ answer: 'That would be a recommendation, and this site does not give them.', sources: [] });
     }
     // the same number check the build pipeline uses: nothing may appear that was not in the data

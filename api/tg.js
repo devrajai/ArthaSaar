@@ -23,15 +23,32 @@
  * questions are logged - which is the only defensible position without a privacy policy.
  */
 
+import { gunzipSync } from 'node:zlib';
+
 const BASE = 'https://arthasaar.vercel.app/';
 
 // Every answer is a lookup in a file the site already publishes. Nothing is generated.
 async function grab(file) {
-  const r = await fetch(BASE + file, { headers: { 'cache-control': 'no-cache' } });
-  if (!r.ok) throw new Error(file + ' ' + r.status);
-  return r.json();
+  const r = await fetch(BASE + file, {
+    headers: { 'cache-control': 'no-cache' },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (r.ok) return r.json();
+  // Vercel deploys drop plain .json twins when a .json.gz sibling exists (e.g. indices.json).
+  if (r.status === 404 && file.endsWith('.json')) {
+    const rg = await fetch(BASE + file + '.gz', {
+      headers: { 'cache-control': 'no-cache' },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (rg.ok) {
+      const buf = Buffer.from(await rg.arrayBuffer());
+      return JSON.parse(gunzipSync(buf).toString('utf-8'));
+    }
+  }
+  throw new Error(file + ' ' + r.status);
 }
 
+const escMd = (v) => String(v == null ? '' : v).replace(/([_*`\[])/g, '\\$1');
 const inr = (v, d = 2) => (v == null ? '\u2014' : Number(v).toLocaleString('en-IN',
   { minimumFractionDigits: d, maximumFractionDigits: d }));
 const pct = (v, d = 2) => (v == null ? '\u2014' : (v > 0 ? '+' : '') + Number(v).toFixed(d) + '%');
@@ -42,7 +59,7 @@ const COMMANDS = {
     const a = (d.assets || []).filter(x => /gold|silver/i.test(x.asset || ''));
     if (!a.length) return 'No gold series is published.';
     return '*Gold and silver, ten years*\n\n' + a.map(x =>
-      `${x.asset}\n  return ${pct(x.cagr)} a year\n  worst fall ${inr(x.mdd, 1)}%\n  volatility ${inr(x.vol, 1)}%`
+      `${escMd(x.asset)}\n  return ${pct(x.cagr)} a year\n  worst fall ${inr(x.mdd, 1)}%\n  volatility ${inr(x.vol, 1)}%`
     ).join('\n\n') + '\n\nFrom planner.json. Past record, not a forecast.';
   },
 
@@ -52,9 +69,9 @@ const COMMANDS = {
     const lines = Object.keys(bands).slice(0, 6).map(k => {
       const v = bands[k];
       if (typeof v === 'object') {
-        return `${k}: ${v.mean != null ? pct(v.mean) : ''} over ${v.n || '?'} sessions`;
+        return `${escMd(k)}: ${v.mean != null ? pct(v.mean) : ''} over ${v.n || '?'} sessions`;
       }
-      return `${k}: ${v}`;
+      return `${escMd(k)}: ${escMd(v)}`;
     });
     return '*VIX bands, and what followed*\n\n' + (lines.join('\n') || 'No bands published.')
       + '\n\nFrom vix_bands.json.';
@@ -67,8 +84,7 @@ const COMMANDS = {
     return '*Repo rate: ' + inr(d.current, 2) + '%*\n\n'
       + `After a cut: ${c.n || 0} times, median Nifty over 3 months ${pct(c.median_3m)}, rose ${c.up || 0} of ${c.n || 0}\n`
       + `After a hike: ${h.n || 0} times, median ${pct(h.median_3m)}, rose ${h.up || 0} of ${h.n || 0}\n\n`
-      + 'Hikes were followed by better returns than cuts on this sample, because the RBI hikes into '
-      + 'strength. Eight hikes is not enough to call a rule.\n\nFrom repo.json.';
+      + `Hikes were followed by better returns than cuts on this sample, because the RBI hikes into strength. ${h.n || 0} hikes is not enough to call a rule.\n\nFrom repo.json.`;
   },
 
   sebi: async () => {
@@ -93,7 +109,7 @@ const COMMANDS = {
       const last = v.close ?? v.last ?? (v.c && v.c.length ? v.c[v.c.length - 1] : null);
       const chg = v.chg_pct ?? v.change_pct;
       if (last == null) continue;
-      lines.push(`${v.name || k}: ${inr(last, 2)}${chg != null ? '  ' + pct(chg) : ''}`);
+      lines.push(`${escMd(v.name || k)}: ${inr(last, 2)}${chg != null ? '  ' + pct(chg) : ''}`);
     }
     return '*The market*\n\n' + (lines.slice(0, 6).join('\n') || 'No index data published.')
       + '\n\nFrom indices.json.';
@@ -120,7 +136,7 @@ export async function handle(text) {
   try {
     return await fn();
   } catch (e) {
-    return 'Could not read that file just now (' + String(e).slice(0, 60) + '). The site still works.';
+    return 'Could not read that file just now (' + escMd(String(e).slice(0, 60)) + '). The site still works.';
   }
 }
 
@@ -128,6 +144,7 @@ async function reply(token, chatId, text) {
   await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
+    signal: AbortSignal.timeout(8000),
     body: JSON.stringify({
       chat_id: chatId,
       text,
@@ -138,16 +155,6 @@ async function reply(token, chatId, text) {
 }
 
 export default async function handler(req, res) {
-  // ---------------------------------------------------------------------------------------------
-  // SELF-SETUP. Visit /api/tg?setup=1 in a browser and the server registers its own webhook.
-  //
-  // This exists because copying a 46-character token into a phone browser did not work, twice.
-  // The token is already in Vercel, so there is no reason for a person to handle it at all - the
-  // function can read it and tell Telegram where to send messages. One link, one tap.
-  //
-  // It can only point the webhook at this deployment's own /api/tg, so the worst a stranger can do
-  // is re-register the same URL.
-  // ---------------------------------------------------------------------------------------------
   if (req.method === 'GET' && req.query && req.query.setup != null) {
     const token = process.env.TG_TOKEN || process.env.TELEGRAM;
     if (!token) {
@@ -158,21 +165,23 @@ export default async function handler(req, res) {
            + 'redeploy. Environment variables only apply to a new deployment.',
       });
     }
-
-    // THE HOST COMES FROM AN ALLOWLIST. x-forwarded-host is set by the caller, so a spoofed value
-    // registered a webhook pointing at somebody else's server - which then received every message the
-    // bot handled.
-    const HOSTS = ['arthasaar.vercel.app', 'devrajai.github.io'];
-    const claimed = String(req.headers['x-forwarded-host'] || req.headers.host || '')
-      .split(':')[0].toLowerCase();
-    const host = HOSTS.includes(claimed) ? claimed : HOSTS[0];
-    const url = 'https://' + host + '/api/tg';
     const secret = process.env.TG_WEBHOOK_SECRET;
+    if (!secret) {
+      return res.status(503).json({
+        ok: false,
+        step: 'secret missing',
+        fix: 'Add TG_WEBHOOK_SECRET in Vercel first so webhook registration matches POST verification.',
+      });
+    }
 
-    // first prove the token works, so a failure below is not ambiguous
+    // Only arthasaar.vercel.app serves /api/tg (GitHub Pages is static-only).
+    const url = 'https://arthasaar.vercel.app/api/tg';
+
     let me;
     try {
-      me = await fetch('https://api.telegram.org/bot' + token + '/getMe').then(r => r.json());
+      me = await fetch('https://api.telegram.org/bot' + token + '/getMe', {
+        signal: AbortSignal.timeout(8000),
+      }).then(r => r.json());
     } catch (e) {
       return res.status(200).json({ ok: false, step: 'getMe', error: String(e).slice(0, 120) });
     }
@@ -180,18 +189,16 @@ export default async function handler(req, res) {
       return res.status(200).json({
         ok: false,
         step: 'token rejected by Telegram',
-        telegram: me,
-        fix: 'The TG_TOKEN in Vercel is not a valid bot token. Open BotFather, /mybots, pick the bot, '
-           + 'API Token, and paste the whole thing into Vercel again, then redeploy.',
+        fix: 'The TG_TOKEN in Vercel is not a valid bot token. Update it in Vercel and redeploy.',
       });
     }
 
-    const qs = '?url=' + encodeURIComponent(url)
-      + (secret ? '&secret_token=' + encodeURIComponent(secret) : '');
+    const qs = '?url=' + encodeURIComponent(url) + '&secret_token=' + encodeURIComponent(secret);
     let set;
     try {
-      set = await fetch('https://api.telegram.org/bot' + token + '/setWebhook' + qs)
-        .then(r => r.json());
+      set = await fetch('https://api.telegram.org/bot' + token + '/setWebhook' + qs, {
+        signal: AbortSignal.timeout(8000),
+      }).then(r => r.json());
     } catch (e) {
       return res.status(200).json({ ok: false, step: 'setWebhook', error: String(e).slice(0, 120) });
     }
@@ -200,8 +207,8 @@ export default async function handler(req, res) {
       ok: !!set.ok,
       bot: me.result ? me.result.username : null,
       webhook_url: url,
-      secret_used: !!secret,
-      telegram: set,
+      secret_used: true,
+      description: set.description || null,
       next: set.ok
         ? 'Open Telegram, go to @' + (me.result ? me.result.username : 'your bot')
           + ', and send /help'

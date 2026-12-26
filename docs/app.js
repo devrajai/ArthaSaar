@@ -107,18 +107,28 @@ const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily
   "sectors.json", "indices.json", "history.json", "vix.json"]);
 
 async function fetchGz(path){
+  const parseSafe = (txt) => {
+    try { return JSON.parse(txt); }
+    catch (_) { return JSON.parse(txt.replace(/([:\[,]\s*)(-?Infinity|NaN)\b/g, '$1null')); }
+  };
+  const getWithTimeout = async (url) => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 20000);
+    try { return await fetch(url, {cache: 'no-cache', signal: ctl.signal}); }
+    finally { clearTimeout(timer); }
+  };
   try {
-    const r = await fetch(path + '.gz', {cache: 'default'});
+    const r = await getWithTimeout(path + '.gz');
     if (!r.ok) throw new Error('no gz');
     if (typeof DecompressionStream === 'undefined') throw new Error('no DecompressionStream');
     const ds = new DecompressionStream('gzip');
     const stream = r.body.pipeThrough(ds);
     const text = await new Response(stream).text();
-    return JSON.parse(text);
+    return parseSafe(text);
   } catch (_) {
-    const r2 = await fetch(path, {cache: 'default'});
+    const r2 = await getWithTimeout(path);
     if (!r2.ok) throw new Error('shard ' + path + ' unavailable');
-    return await r2.json();
+    return parseSafe(await r2.text());
   }
 }
 
@@ -13478,10 +13488,31 @@ async function renderFno(main){
       [{k:'symbol',label:'Symbol'},{k:'roll',label:'Roll %',r:1,html:v=>num(v,1)},
        {k:'near',label:'Near OI',r:1,html:v=>num(v,1)},{k:'next',label:'Next OI',r:1,html:v=>num(v,1)},
        {k:'expiry',label:'Expiry'}], {limit:60}), 'rollover.json'));
-  const w = walls.ladder || {};
-  const wr = Object.keys(w).map(k => ({index:k, expiry:w[k].expiry, pcr:w[k].pcr,
+  const w = walls && walls.ladder ? walls.ladder : {};
+  let wr = Object.keys(w).map(k => ({index:k, expiry:w[k].expiry, pcr:w[k].pcr,
     call_wall:w[k].call_wall, put_wall:w[k].put_wall, ce_oi:w[k].total_ce_oi, pe_oi:w[k].total_pe_oi}));
-  if (wr.length) main.append(card('Walls', walls.count + ' indices',
+  if (!wr.length && walls && Array.isArray(walls.rows)){
+    const latest = {};
+    walls.rows.forEach(r => {
+      if (!r || r.length < 5) return;
+      const sym = r[1];
+      if (!latest[sym] || r[0] > latest[sym][0]) latest[sym] = r;
+    });
+    wr = Object.keys(latest).sort().map(sym => {
+      const r = latest[sym];
+      const strikes = Array.isArray(r[4]) ? r[4] : [];
+      let ceMax = -1, peMax = -1, callW = null, putW = null, ceTot = 0, peTot = 0;
+      strikes.forEach(x => {
+        const ce = Number(x[1]) || 0, pe = Number(x[2]) || 0;
+        ceTot += ce; peTot += pe;
+        if (ce > ceMax){ ceMax = ce; callW = x[0]; }
+        if (pe > peMax){ peMax = pe; putW = x[0]; }
+      });
+      return {index: sym, expiry: r[2] || '', pcr: ceTot > 0 ? peTot / ceTot : null,
+        call_wall: callW, put_wall: putW, ce_oi: ceTot, pe_oi: peTot};
+    });
+  }
+  if (wr.length) main.append(card('Walls', wr.length + ' indices',
     makeTable(wr, [{k:'index',label:'Index'},{k:'expiry',label:'Expiry'},{k:'pcr',label:'PCR',r:1,html:v=>num(v)},
       {k:'call_wall',label:'Call wall',r:1,html:v=>num(v,0)},{k:'put_wall',label:'Put wall',r:1,html:v=>num(v,0)},
       {k:'ce_oi',label:'Call OI',r:1,html:v=>num(v,0)},{k:'pe_oi',label:'Put OI',r:1,html:v=>num(v,0)}], {limit:10}),
@@ -19281,8 +19312,8 @@ async function renderAlgoDesk(main){
   const mapBox = document.createElement('div');
   const STAGES = [
     ['1', 'Analyse the market',
-      'Charts with 10+ years of daily bars plus a rolling 5-minute archive (5m, 15m, 30m, 1h, 4h, 6h), EMA 9/21, VWAP, Supertrend, GTI POC/VAH/VAL lines, on-chart strategy backtests, 3,571 stock pages, sectors, breadth and the pattern-flag board further down this page.',
-      [['Chart window', '#/chart'], ['Algo desk & pattern flags', '#/desk'], ['Screener', '#/stocks'], ['GTI profile', '#/profile']]],
+      'One merged Workbench window with four tabs — Chart (10+ years daily + rolling 5m, EMA 9/21, VWAP, Supertrend, GTI levels, strategy backtests), Algo desk & pattern flags, Screener, and GTI profile.',
+      [['Open Chart tab', '#/chart'], ['Screener tab', '#/stocks'], ['GTI profile tab', '#/profile']]],
     ['2', 'Write a rule and test it',
       'A plain-language condition builder, historical rule tests with costs, controlled experiments, and the published evidence log of what survived and what failed.',
       [['Rule lab', '#/rulelab'], ['Backtester', '#/backtest'], ['Evidence', '#/evidence']]],
@@ -19865,19 +19896,19 @@ function renderBrokerBridgeCard(main){
   const h = (tag, css, html) => { const e = document.createElement(tag); e.style.cssText = css; if (html != null) e.innerHTML = html; return e; };
   const p = (html) => h('p', 'margin:0 0 8px;font-size:12.5px;line-height:1.75;color:var(--dim)', html);
   const link = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:none">' + esc(label) + '</a>';
-  box.append(p('<b style="color:var(--text)">What the website will never do:</b> store broker API keys, client IDs, PINs or TOTP secrets; call a broker API from this page (the CSP allows connections only to this site, a static page has no server to hide a secret, and broker APIs do not allow browser cross-origin calls); punch live orders; place or monitor GTT, stop-loss or target orders; stream live prices; or claim real-time data. A key typed into a public web page is visible to anyone using that device, and SEBI/broker rules expect a static-IP whitelist, TOTP and accountable risk controls.'));
-  box.append(p('<b style="color:var(--text)">What you can do yourself, for free, in your own environment:</b>'));
+  box.append(p('<b style="color:var(--ink)">What the website will never do:</b> store broker API keys, client IDs, PINs or TOTP secrets; call a broker API from this page (the CSP allows connections only to this site, a static page has no server to hide a secret, and broker APIs do not allow browser cross-origin calls); punch live orders; place or monitor GTT, stop-loss or target orders; stream live prices; or claim real-time data. A key typed into a public web page is visible to anyone using that device, and SEBI/broker rules expect a static-IP whitelist, TOTP and accountable risk controls.'));
+  box.append(p('<b style="color:var(--ink)">What you can do yourself, for free, in your own environment:</b>'));
   const ol = document.createElement('ol');
   ol.style.cssText = 'margin:0 0 10px;padding-left:20px;font-size:12.5px;line-height:1.8;color:var(--dim)';
   ol.innerHTML = ''
-    + '<li><b style="color:var(--text)">Rehearse and export.</b> Use the paper order ticket above: fill in stop-loss, target, GTT intent and an optional risk budget, then <i>Download order-intent JSON</i>. The file records the order, levels, estimated charges and a timestamped data reference (last EOD close, never live).</li>'
-    + '<li><b style="color:var(--text)">Download the reference bridge.</b> ' + link(RAW + 'scripts/broker_bridge.py', 'scripts/broker_bridge.py (raw)') + ' or ' + link(REPO + 'scripts/broker_bridge.py', 'view it on GitHub') + '. It validates an intent file and prints the exact request it would make. <code>--dry-run</code> is the default; sending anything needs both <code>--live</code> and <code>--yes-live</code>. Adapters for <b>Angel One SmartAPI</b>, <b>Zerodha Kite Connect</b>, <b>Upstox</b>, <b>Groww</b> and <b>Dhan</b> are sketches written from public API docs and are <b>untested against real accounts</b> &mdash; read the code and your broker&rsquo;s current docs before risking money.</li>'
-    + '<li><b style="color:var(--text)">Keep secrets on your machine only.</b> Export them as environment variables (<code>BROKER_API_KEY</code>, <code>BROKER_API_SECRET</code>, <code>BROKER_CLIENT_ID</code>, <code>BROKER_PIN</code>, <code>BROKER_TOTP_SECRET</code>), never in this website, never in a commit, never in a screenshot. A free static site has no vault for them.</li>'
-    + '<li><b style="color:var(--text)">Own the live loop.</b> Your bridge, not this website, has to monitor prices, trigger SL/target/GTT, reconcile order status, respect rate limits, keep a kill switch and max-loss limits, and log every call. GTT behaves differently at every broker; an intent file is a hand-off, not a guarantee of execution.</li>'
-    + '<li><b style="color:var(--text)">More free intraday data, if you want it.</b> Open ' + link('https://colab.research.google.com/github/devrajai/ArthaSaar/blob/main/colab/artha_collect_intraday.ipynb', 'colab/artha_collect_intraday.ipynb in your own free Colab') + ', enter a list of NSE symbols, and download the JSON of 5-minute bars it collects from the free chart source (no API key needed). Feed that file to <code>scripts/build_intraday_archive.py</code> locally and open a pull request if you want it on the site.</li>';
+    + '<li><b style="color:var(--ink)">Rehearse and export.</b> Use the paper order ticket above: fill in stop-loss, target, GTT intent and an optional risk budget, then <i>Download order-intent JSON</i>. The file records the order, levels, estimated charges and a timestamped data reference (last EOD close, never live).</li>'
+    + '<li><b style="color:var(--ink)">Download the reference bridge.</b> ' + link(RAW + 'scripts/broker_bridge.py', 'scripts/broker_bridge.py (raw)') + ' or ' + link(REPO + 'scripts/broker_bridge.py', 'view it on GitHub') + '. It validates an intent file and prints the exact request it would make. <code>--dry-run</code> is the default; sending anything needs both <code>--live</code> and <code>--yes-live</code>. Adapters for <b>Angel One SmartAPI</b>, <b>Zerodha Kite Connect</b>, <b>Upstox</b>, <b>Groww</b> and <b>Dhan</b> are sketches written from public API docs and are <b>untested against real accounts</b> &mdash; read the code and your broker&rsquo;s current docs before risking money.</li>'
+    + '<li><b style="color:var(--ink)">Keep secrets on your machine only.</b> Export them as environment variables (<code>BROKER_API_KEY</code>, <code>BROKER_API_SECRET</code>, <code>BROKER_CLIENT_ID</code>, <code>BROKER_PIN</code>, <code>BROKER_TOTP_SECRET</code>), never in this website, never in a commit, never in a screenshot. A free static site has no vault for them.</li>'
+    + '<li><b style="color:var(--ink)">Own the live loop.</b> Your bridge, not this website, has to monitor prices, trigger SL/target/GTT, reconcile order status, respect rate limits, keep a kill switch and max-loss limits, and log every call. GTT behaves differently at every broker; an intent file is a hand-off, not a guarantee of execution.</li>'
+    + '<li><b style="color:var(--ink)">More free intraday data, if you want it.</b> Open ' + link('https://colab.research.google.com/github/devrajai/ArthaSaar/blob/main/colab/artha_collect_intraday.ipynb', 'colab/artha_collect_intraday.ipynb in your own free Colab') + ', enter a list of NSE symbols, and download the JSON of 5-minute bars it collects from the free chart source (no API key needed). Feed that file to <code>scripts/build_intraday_archive.py</code> locally and open a pull request if you want it on the site.</li>';
   box.append(ol);
   const warn = h('div', 'padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:9px;background:var(--card2);font-size:12px;line-height:1.75;color:var(--dim)',
-    '<b style="color:var(--text)">Honest status of the bridge:</b> reference code, not a product. It has never placed a live order, adapters may drift as brokers change their APIs, and Angel One/Zerodha/Upstox/Groww/Dhan each have their own onboarding, static-IP, TOTP, product-type and GTT rules. Nothing here is investment advice or a solicitation to trade. If you ever go live, use your broker&rsquo;s official API, start with tiny size, and accept that you alone are accountable for every order.');
+    '<b style="color:var(--ink)">Honest status of the bridge:</b> reference code, not a product. It has never placed a live order, adapters may drift as brokers change their APIs, and Angel One/Zerodha/Upstox/Groww/Dhan each have their own onboarding, static-IP, TOTP, product-type and GTT rules. Nothing here is investment advice or a solicitation to trade. If you ever go live, use your broker&rsquo;s official API, start with tiny size, and accept that you alone are accountable for every order.');
   box.append(warn);
   main.append(card('Bring your own broker API', 'your keys · your machine · outside this website', box,
     'How to connect ArthaSaar to a broker without ever putting an API key in the website: export a JSON order intent from the free paper desk, run a reference bridge on your own computer, and keep live data, order punching, stop-loss, target and GTT logic entirely in your own environment.',
@@ -21996,6 +22027,38 @@ async function renderChartWindow(main){
   const headSub = mk('div', 'cw-sub');
   box.append(headSub);
 
+  // Compact 1-row toggle bar for phones and fullscreen so candlesticks sit above the fold.
+  // All original .cw-bar controls stay mounted inside .cw-tools (just CSS-collapsed until opened).
+  const mbar = mk('div', 'cw-mbar');
+  mbar.setAttribute('role', 'toolbar');
+  mbar.setAttribute('aria-label', 'Compact chart controls');
+  let toolsOpen = false;
+  const setToolsOpen = (open) => {
+    toolsOpen = !!open;
+    tools.classList.toggle('cw-open', toolsOpen);
+    mbTf.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
+    mbInd.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
+    mbStrat.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
+  };
+  const mkMbtn = (label, act) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cw-tbtn'; b.textContent = label; b.dataset.cwm = act;
+    mbar.append(b);
+    return b;
+  };
+  const mbTf = mkMbtn('D \u00b7 1Y \u25be', 'tf');
+  const mbInd = mkMbtn('Indicators \u25be', 'ind');
+  const mbStrat = mkMbtn('Strategy \u25be', 'strat');
+  const mbFs = mkMbtn('Fullscreen', 'fs');
+  const mbRst = mkMbtn('Reset', 'reset');
+  mbTf.setAttribute('aria-expanded', 'false');
+  mbInd.setAttribute('aria-expanded', 'false');
+  mbStrat.setAttribute('aria-expanded', 'false');
+  [mbTf, mbInd, mbStrat].forEach(b => b.addEventListener('click', () => setToolsOpen(!toolsOpen)));
+  mbFs.addEventListener('click', () => toggleFs());
+  mbRst.addEventListener('click', () => zoomAction('reset'));
+  box.append(mbar);
+
   // Toolbar in named groups: Timeframe, Range, Indicators, Strategy, Chart. Every control is
   // still a .cw-bar button with its old data-iv / data-opt / data-range attribute.
   const tools = mk('div', 'cw-tools');
@@ -22133,19 +22196,35 @@ async function renderChartWindow(main){
 
   const SHOW_DEFAULT = { sma20: true, sma50: true, sma200: false, ema9: false, ema21: false, vwap: false, st: false,
     bb: false, rsi: true, macd: false, log: false, oi: true, gti: true };
+  const CW_STATE_KEY = 'arthasaar_chart_state_v1';
+  let savedCw = {};
+  try { savedCw = JSON.parse(localStorage.getItem(CW_STATE_KEY) || '{}') || {}; } catch (_) { savedCw = {}; }
   const hp0 = cwHashParams(location.hash);
   let active = null, rec = null, recDaily = null, recIntra = null, daily = [], barsAll = [], ind = null, oiMode = '', hasOI = false;
   let gtiLevels = null, stratRes = null, behData = null;
-  let iv = CW_IVS.some(x => x.id === hp0.iv) ? hp0.iv : 'D';
+  const ivInit = hp0.iv != null ? hp0.iv : savedCw.iv;
+  let iv = CW_IVS.some(x => x.id === ivInit) ? ivInit : 'D';
   let isIntra = cwIsIntraIv(iv);
   const RANGE_DEF = isIntra ? '5D' : '1Y';
   let rangeId = RANGE_DEF;
-  if (hp0.range && (isIntra ? CW_IRANGES : CW_RANGES).some(x => x.id === hp0.range)) rangeId = hp0.range;
-  let strat = CW_STRATS.some(x => x.id === hp0.strat) ? hp0.strat : 'none';
+  const rangeInit = hp0.range != null ? hp0.range : savedCw.range;
+  if (rangeInit && (isIntra ? CW_IRANGES : CW_RANGES).some(x => x.id === rangeInit)) rangeId = rangeInit;
+  const stratInit = hp0.strat != null ? hp0.strat : savedCw.strat;
+  let strat = CW_STRATS.some(x => x.id === stratInit) ? stratInit : 'none';
   const show = Object.assign({}, SHOW_DEFAULT);
   if (hp0.ind != null){
     Object.keys(show).forEach(k => { show[k] = false; });
     String(hp0.ind).split(',').forEach(k => { if (k && Object.prototype.hasOwnProperty.call(show, k)) show[k] = true; });
+  } else if (savedCw.ind && typeof savedCw.ind === 'object'){
+    Object.keys(show).forEach(k => { if (Object.prototype.hasOwnProperty.call(savedCw.ind, k)) show[k] = !!savedCw.ind[k]; });
+  }
+  function saveCwState(){
+    try {
+      localStorage.setItem(CW_STATE_KEY, JSON.stringify({
+        s: active ? active.id : (savedCw.s || ''),
+        iv: iv, range: rangeId, strat: strat, ind: show
+      }));
+    } catch (_) {}
   }
   let view = { a: 0, b: 0 };
   let hover = null;          // { idx, py, pane } while the crosshair is on the plot
@@ -22170,6 +22249,9 @@ async function renderChartWindow(main){
     try {
       fsBtn.textContent = fsMode ? 'Exit fullscreen' : 'Fullscreen';
       fsBtn.setAttribute('aria-pressed', fsMode ? 'true' : 'false');
+      mbFs.textContent = fsMode ? 'Exit' : 'Fullscreen';
+      mbFs.setAttribute('aria-pressed', fsMode ? 'true' : 'false');
+      if (fsMode) setToolsOpen(false);
     } catch (_) {}
     // The stage changes size when it leaves/enters the card flow; repaint after layout.
     schedule();
@@ -22231,6 +22313,7 @@ async function renderChartWindow(main){
   function updateHash(){
     if (!active) return;
     lastChartHash = chartHashString();
+    saveCwState();
     try { history.replaceState(null, '', lastChartHash); } catch (_) {}
   }
   box._cwShareHash = () => lastChartHash || chartHashString();
@@ -22310,6 +22393,14 @@ async function renderChartWindow(main){
       }
     });
     if (stratSel.value !== strat) stratSel.value = strat;
+    try {
+      const indCount = OPT_DEFS.filter(d => !!show[d[0]] && (d[0] !== 'oi' || hasOI) && (d[0] !== 'gti' || !!gtiLevels)).length;
+      mbTf.textContent = iv + ' \u00b7 ' + rangeId + ' \u25be';
+      mbInd.textContent = 'Ind (' + indCount + ') \u25be';
+      mbInd.classList.toggle('on', indCount > 0);
+      mbStrat.textContent = strat !== 'none' ? 'Strategy \u2022 \u25be' : 'Strategy \u25be';
+      mbStrat.classList.toggle('on', strat !== 'none');
+    } catch (_) {}
     [].forEach.call(stratRow.querySelectorAll('button'), b => { /* no buttons today */ });
   }
   paintRangeChips();
@@ -23984,7 +24075,7 @@ async function renderChartWindow(main){
   main._cwShareHash = () => lastChartHash || chartHashString();
   main._cwOnHide = function(){ if (fsMode) toggleFs(false); };
 
-  const first = cwResolve(cat, cwHashWant(location.hash)) || cat.byId['^NSEI'] || cat.items[0];
+  const first = cwResolve(cat, cwHashWant(location.hash) || savedCw.s) || cat.byId['^NSEI'] || cat.items[0];
   cwLoadGti().then(d => { if (d && active) { refreshGti(); syncChips(); paintAll(); } });
   cwLoadBeh().then(() => { if (active) refreshBeh(); });
   pick(first);

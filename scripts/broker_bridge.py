@@ -817,6 +817,33 @@ def selftest() -> int:
     check(inr(1234567.5) == "Rs 12,34,567.50", "inr grouping: %s" % inr(1234567.5))
     check(inr(100) == "Rs 100.00", "inr small")
 
+    # playlist-derived helper checks (symbol mapper, strike resolver, webhook, basket)
+    check(normalize_symbol("reliance.ns") == "RELIANCE", "normalize .NS suffix")
+    check(normalize_symbol("INFY-EQ") == "INFY", "normalize -EQ suffix")
+    check(normalize_symbol("ETHUSDT", market="crypto") == "ETH", "normalize crypto USDT")
+    check(normalize_symbol("btc-usd", market="crypto") == "BTC", "normalize crypto -USD")
+    check(resolve_option_strike(24312, 50, offset=0, kind="CE")["strike"] == 24300, "ATM strike rounding")
+    check(resolve_option_strike(24312, 50, offset=2, kind="CE")["strike"] == 24400, "OTM CE strike offset")
+    check(resolve_option_strike(24312, 50, offset=1, kind="PE")["strike"] == 24250, "OTM PE strike offset")
+    wh = webhook_to_intent({
+        "schema": WEBHOOK_SCHEMA, "symbol": "RELIANCE.NS", "action": "BUY",
+        "price": 1250.0, "qty": 10, "slippage_bps": 10,
+        "stop_loss": 1220.0, "target": 1310.0, "product": "CNC",
+    })
+    check(wh["symbol"] == "RELIANCE" and wh["side"] == "BUY" and wh["limit_price"] == 1251.25,
+          "webhook converts action to LIMIT with slippage buffer")
+    check(validate_intent(wh) == [], "webhook intent passes strict validator")
+    wh_exit = webhook_to_intent({
+        "schema": WEBHOOK_SCHEMA, "symbol": "INFY", "action": "EXIT_AND_REVERSE",
+        "price": 1500.0, "qty": 5, "current_net_qty": 5, "product": "MIS", "holdings_confirmed": True,
+    })
+    check(wh_exit["side"] == "SELL" and wh_exit["qty"] == 10, "exit-and-reverse doubles qty across flat")
+    b_res = validate_basket([good, sample_intent(symbol="TCS", qty=2, limit_price=4000.0,
+                                                 stop_loss={"trigger_price": 3900.0},
+                                                 target={"limit_price": 4200.0})], max_total_value=50000.0)
+    check(b_res["ok"] and b_res["total_value"] == 20505.0, "basket validates within cap: %s" % b_res)
+    check(not validate_basket([good], max_total_value=1000.0)["ok"], "basket enforces max total value cap")
+
     # every adapter: plan + preview requests for GTT and non-GTT intents, without any env vars set
     saved = {k: os.environ.pop(k, None) for k in list(os.environ) if k.startswith(("ANGEL_", "KITE_", "UPSTOX_", "GROWW_", "DHAN_"))}
     try:
@@ -862,6 +889,142 @@ def selftest() -> int:
     return 0
 
 
+# --------------------------------------------------------------------------- playlist-derived helpers
+
+WEBHOOK_SCHEMA = "arthasaar.signal_webhook.v1"
+
+
+def normalize_symbol(raw: str, market: str = "nse") -> str:
+    """Canonical ticker mapper across TradingView/Yahoo/exchange naming quirks.
+
+    Addresses the real-world mismatch (e.g. ETHUSDT vs ETH, RELIANCE.NS vs RELIANCE-EQ).
+    """
+    s = str(raw or "").strip().upper()
+    if ":" in s:
+        s = s.split(":")[-1]
+    if market.lower() == "crypto":
+        for suf in ("-USDT", "USDT", "-USD", "USD", "-INR", "INR", "-PERP", "PERP"):
+            if s.endswith(suf) and len(s) > len(suf):
+                s = s[:-len(suf)]
+                break
+        return s.strip()
+    for suf in (".NS", ".BO", "-EQ", "-BE"):
+        if s.endswith(suf) and len(s) > len(suf):
+            s = s[:-len(suf)]
+            break
+    return s.strip()
+
+
+def resolve_option_strike(spot: float, step: float, offset: int = 0, kind: str = "CE") -> dict:
+    """Resolve dynamic ATM / ITM / OTM option strike from spot without guessing lot sizes."""
+    sp = _num(spot)
+    st = _num(step)
+    if sp is None or sp <= 0 or st is None or st <= 0:
+        raise ValueError("spot and step must be positive numbers")
+    k = str(kind or "CE").upper()
+    if k not in ("CE", "PE"):
+        raise ValueError("kind must be CE or PE")
+    atm = round(sp / st) * st
+    # Positive offset moves OTM: higher for CE, lower for PE.
+    strike = atm + (offset * st if k == "CE" else -offset * st)
+    if strike <= 0:
+        raise ValueError("resolved strike must be positive")
+    return {
+        "spot": sp,
+        "step": st,
+        "atm": int(atm) if float(atm).is_integer() else round(atm, 2),
+        "strike": int(strike) if float(strike).is_integer() else round(strike, 2),
+        "kind": k,
+        "offset": int(offset),
+    }
+
+
+def webhook_to_intent(payload: dict) -> dict:
+    """Convert an arthasaar.signal_webhook.v1 alert into a strict LIMIT order intent.
+
+    Always applies a configurable slippage buffer (never blind MARKET orders). Supports BUY,
+    SELL, and EXIT_AND_REVERSE (using current_net_qty so a reversal crosses cleanly through flat).
+    """
+    if not isinstance(payload, dict):
+        raise ValueError("webhook payload must be a JSON object")
+    if payload.get("schema") != WEBHOOK_SCHEMA:
+        raise ValueError("webhook schema must be %r" % WEBHOOK_SCHEMA)
+    sym = normalize_symbol(payload.get("symbol", ""), market=str(payload.get("market", "nse")))
+    if not sym:
+        raise ValueError("webhook symbol is required")
+    action = str(payload.get("action", "")).upper()
+    price = _num(payload.get("price"))
+    if price is None or price <= 0:
+        raise ValueError("webhook price must be positive")
+    qty = payload.get("qty")
+    if not isinstance(qty, int) or isinstance(qty, bool) or qty <= 0:
+        raise ValueError("webhook qty must be a positive integer")
+    slip_bps = _num(payload.get("slippage_bps"), 10.0)
+    if slip_bps is None or slip_bps < 0 or slip_bps > 500:
+        raise ValueError("slippage_bps must be between 0 and 500")
+    cur_net = int(payload.get("current_net_qty", 0) or 0)
+    if action == "BUY":
+        side, order_qty = "BUY", qty
+    elif action == "SELL":
+        side, order_qty = "SELL", qty
+    elif action == "EXIT_AND_REVERSE":
+        if cur_net > 0:
+            side, order_qty = "SELL", abs(cur_net) + qty
+        elif cur_net < 0:
+            side, order_qty = "BUY", abs(cur_net) + qty
+        else:
+            raise ValueError("EXIT_AND_REVERSE requires non-zero current_net_qty")
+    else:
+        raise ValueError("action must be BUY, SELL, or EXIT_AND_REVERSE")
+    buf = price * (slip_bps / 10000.0)
+    limit_px = round(price + buf if side == "BUY" else max(0.05, price - buf), 2)
+    sl_val = _num(payload.get("stop_loss"))
+    tg_val = _num(payload.get("target"))
+    intent = {
+        "schema": INTENT_SCHEMA,
+        "symbol": sym,
+        "exchange": "NSE",
+        "side": side,
+        "qty": order_qty,
+        "product": str(payload.get("product", "CNC")).upper(),
+        "order_type": "LIMIT",
+        "limit_price": limit_px,
+        "mode": "paper_intent_only",
+        "holdings_confirmed": bool(payload.get("holdings_confirmed", False)),
+        "stop_loss": {"trigger_price": sl_val} if sl_val is not None else None,
+        "target": {"limit_price": tg_val} if tg_val is not None else None,
+        "gtt": payload.get("gtt"),
+        "source": "webhook:" + WEBHOOK_SCHEMA,
+    }
+    errs = validate_intent(intent)
+    if errs:
+        raise ValueError("converted intent failed validation: " + "; ".join(errs))
+    return intent
+
+
+def validate_basket(intents: list, max_total_value: float = 100000.0) -> dict:
+    """Validate a multi-order watchlist basket and enforce a total notional cap (dry-run safe)."""
+    if not isinstance(intents, list) or not intents:
+        return {"ok": False, "count": 0, "total_value": 0.0, "errors": ["basket must be a non-empty list"]}
+    total = 0.0
+    errors = []
+    for idx, it in enumerate(intents):
+        errs = validate_intent(it)
+        if errs:
+            errors.append("item[%d]: %s" % (idx, "; ".join(errs)))
+        else:
+            total += float(it["qty"]) * float(it["limit_price"])
+    if total > max_total_value:
+        errors.append("total value %s exceeds cap %s" % (inr(total), inr(max_total_value)))
+    return {
+        "ok": len(errors) == 0,
+        "count": len(intents),
+        "total_value": round(total, 2),
+        "max_total_value": float(max_total_value),
+        "errors": errors,
+    }
+
+
 # --------------------------------------------------------------------------- CLI
 
 def main(argv=None) -> int:
@@ -870,9 +1033,11 @@ def main(argv=None) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="Examples:\n"
                "  python scripts/broker_bridge.py --intent intent.json --broker angelone\n"
+               "  python scripts/broker_bridge.py --basket basket.json --max-value 50000\n"
                "  python scripts/broker_bridge.py --intent intent.json --broker zerodha --tokens tokens.json --live --yes-live\n"
                "  python scripts/broker_bridge.py --selftest\n")
     ap.add_argument("--intent", help="path to an ArthaSaar order-intent JSON (schema %s)" % INTENT_SCHEMA)
+    ap.add_argument("--basket", help="path to a JSON list of order intents for dry-run basket validation")
     ap.add_argument("--broker", choices=BROKERS, default="angelone", help="broker adapter to preview (default angelone)")
     ap.add_argument("--tokens", default="", help="optional JSON mapping broker -> NSE symbol -> instrument token")
     ap.add_argument("--dry-run", action="store_true", help="explicit dry run (already the default; cannot be combined with --live)")
@@ -896,8 +1061,23 @@ def main(argv=None) -> int:
             print("            GTT sketched: %s   docs: %s" % ("yes" if m["gtt"] else "no (plain SL/target orders)", m["docs"]))
             print("            auth: %s" % m["login"])
         return 0
+    if args.basket:
+        if args.live:
+            print("REFUSED: --basket is dry-run validation only; never auto-sends multiple live orders.")
+            return 2
+        try:
+            items = json.loads(Path(args.basket).read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            print("REFUSED: %s" % exc)
+            return 2
+        rep = validate_basket(items, max_total_value=args.max_value)
+        print("basket check: ok=%s | count=%d | total=%s | cap=%s"
+              % (rep["ok"], rep["count"], inr(rep["total_value"]), inr(rep["max_total_value"])))
+        for err in rep["errors"]:
+            print("  - " + err)
+        return 0 if rep["ok"] else 2
     if not args.intent:
-        ap.error("--intent FILE is required (or use --selftest / --list-brokers)")
+        ap.error("--intent FILE is required (or use --basket / --selftest / --list-brokers)")
     if args.dry_run and args.live:
         print("REFUSED: --dry-run and --live cannot be combined. Pick one.")
         return 2

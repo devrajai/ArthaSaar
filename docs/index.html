@@ -651,18 +651,32 @@ html[data-theme="light"] .fo-hm td{color:#0b1220}
 .cw-canvas.cw-cur-y{cursor:ns-resize}
 .cw-canvas.cw-cur-x{cursor:ew-resize}
 body.cw-fs-lock{overflow:hidden}
-.cw.cw-fs{position:fixed;inset:0;z-index:9000;background:var(--bg);padding:calc(8 * var(--u));
+.cw-mbar{display:none;align-items:center;gap:calc(6 * var(--u));margin:calc(8 * var(--u)) 0 0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.cw-mbar::-webkit-scrollbar{display:none}
+.cw-mbar .cw-tbtn{padding:calc(5 * var(--u)) calc(9 * var(--u));font-size:calc(11 * var(--u));white-space:nowrap}
+.cw-mbar .cw-tbtn.on{color:var(--accent);border-color:var(--accent);background:rgba(110,168,254,.12)}
+.cw.cw-fs{position:fixed;inset:0;z-index:9000;background:var(--bg);padding:calc(6 * var(--u)) calc(8 * var(--u));
   display:flex;flex-direction:column;overflow:auto;min-width:0}
-.cw.cw-fs .cw-stage{flex:1 1 auto;height:auto;min-height:240px}
-.cw.cw-fs .cw-hon,.cw.cw-fs .cw-kpi,.cw.cw-fs .cw-strat,.cw.cw-fs .cw-beh,.cw.cw-fs .cw-links,
-.cw.cw-fs .cw-hint,.cw.cw-fs .cw-quick{display:none}
+.cw.cw-fs .cw-mbar{display:flex;margin-top:calc(4 * var(--u))}
+.cw.cw-fs .cw-tools{display:none;margin-top:calc(6 * var(--u));padding:calc(8 * var(--u));background:var(--card2);
+  border:calc(1 * var(--u)) solid var(--line);border-radius:calc(10 * var(--u))}
+.cw.cw-fs .cw-tools.cw-open{display:flex}
+.cw.cw-fs .cw-stage{flex:1 1 auto;height:auto;min-height:220px}
+.cw.cw-fs .cw-canvas{touch-action:none}
+.cw.cw-fs .cw-searchrow,.cw.cw-fs .cw-results,.cw.cw-fs .cw-hon,.cw.cw-fs .cw-kpi,.cw.cw-fs .cw-strat,
+.cw.cw-fs .cw-beh,.cw.cw-fs .cw-links,.cw.cw-fs .cw-hint,.cw.cw-fs .cw-quick,.cw.cw-fs .cw-sub,.cw.cw-fs .cw-last{display:none}
+.cw.cw-fs .cw-legend{margin:calc(4 * var(--u)) 0;min-height:0}
 @media (max-width:640px){
+  .cw-mbar{display:flex}
+  .cw-tools{display:none;padding:calc(8 * var(--u));background:var(--card2);
+    border:calc(1 * var(--u)) solid var(--line);border-radius:calc(10 * var(--u))}
+  .cw-tools.cw-open{display:flex}
   .cw-tlab{flex-basis:100%;padding-top:0}
 }
 @media (min-width:700px){.cw-kpi .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){
   .cw-sym{font-size:16px}
-  .cw-stage{height:clamp(420px, 62vh, 520px)}
+  .cw-stage{height:clamp(380px, 60vh, 520px)}
   .cw-zoom{right:78px}
   .cw-zbtn{width:24px;height:22px}
   .cw-res{flex-wrap:wrap}
@@ -761,7 +775,7 @@ html[data-theme="light"] .cw-quick button,html[data-theme="light"] .cw-bar butto
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.min.js?v=20261226e" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261226e"></script>
+<script src="app.min.js?v=20261226f" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261226f';document.body.appendChild(s);"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

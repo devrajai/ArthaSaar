@@ -130,13 +130,32 @@ def main() -> int:
 
     import pandas as pd
 
-    day = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
-    print(f"option chain for {day}")
-    try:
-        new = fetch_chain(day)
-    except Exception as e:
-        print(f"fetch failed: {str(e)[:160]}")
-        return 1
+    if args.date:
+        day = dt.date.fromisoformat(args.date)
+        print(f"option chain for {day}")
+        try:
+            new = fetch_chain(day)
+        except Exception as e:
+            print(f"fetch failed: {str(e)[:160]}")
+            return 1
+    else:
+        day = dt.date.today()
+        new = None
+        last_err = ""
+        for back in range(6):
+            cand = day - dt.timedelta(days=back)
+            if cand.weekday() >= 5:
+                continue
+            print(f"option chain try {cand}")
+            try:
+                new = fetch_chain(cand)
+                day = cand
+                break
+            except Exception as e:
+                last_err = str(e)[:160]
+        if new is None:
+            print(f"fetch failed: {last_err}")
+            return 1
 
     if not new.len if hasattr(new, "len") else not len(new):
         print("no rows")

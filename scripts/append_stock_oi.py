@@ -125,13 +125,32 @@ def main() -> int:
 
     import pandas as pd
 
-    day = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
-    print(f"stock OI for {day}")
-    try:
-        new = fetch_fo(day)
-    except Exception as e:
-        print(f"fetch failed: {str(e)[:140]}")
-        return 1
+    if args.date:
+        day = dt.date.fromisoformat(args.date)
+        print(f"stock OI for {day}")
+        try:
+            new = fetch_fo(day)
+        except Exception as e:
+            print(f"fetch failed: {str(e)[:140]}")
+            return 1
+    else:
+        day = dt.date.today()
+        new = None
+        last_err = ""
+        for back in range(6):
+            cand = day - dt.timedelta(days=back)
+            if cand.weekday() >= 5:
+                continue
+            print(f"stock OI try {cand}")
+            try:
+                new = fetch_fo(cand)
+                day = cand
+                break
+            except Exception as e:
+                last_err = str(e)[:140]
+        if new is None:
+            print(f"fetch failed: {last_err}")
+            return 1
 
     if not len(new):
         print("no rows")

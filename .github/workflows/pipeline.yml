@@ -109,6 +109,11 @@ jobs:
       - name: "7y2. Astrology claims vs random dates (the baseline)"
         run: python scripts/astro_vs_random.py --out docs/astro_vs_random.json || true
 
+      # The Nakshatra calendar was built by hand and went stale; it reads the same Nifty history
+      # and states its own multiple-testing correction, so it runs with the other astrology files.
+      - name: "7y3. Astrology calendar divisions (Nakshatra test)"
+        run: python scripts/astro_calendar_test.py --history docs/history.json --out docs/astro_calendar.json || true
+
       - name: "5. Candle archive from bhavcopy"
         run: python scripts/candles_from_bhavcopy.py --from-local
 

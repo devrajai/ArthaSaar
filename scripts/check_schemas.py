@@ -72,6 +72,14 @@ ALLOW_EMPTY = {
     ("report_cards.json", "cautions"): "cautions are optional prose",
     ("_guard_report.json", "repaired"): "empty means nothing needed repairing",
     ("watchlists.json", "ban"): "no ban list entries today",
+    ("muhurat.json", "sessions"): "most Muhurat dates fall on weekends, absent from the weekday price archive - zero scored sessions is honest",
+}
+
+# For these files `count` describes one named collection rather than every list/dict in the
+# payload. muhurat.json's `count` is len(sessions); `missing` lists dates the archive does not
+# hold and `upcoming`/`cautions` are metadata objects, so the generic rule misreads them.
+COUNT_COLLECTION = {
+    "muhurat.json": "sessions",
 }
 
 
@@ -113,14 +121,20 @@ def check_file(path: Path) -> tuple[list[str], list[str]]:
     # A declared count its payload contradicts is a lie the page will repeat in a header.
     if isinstance(payload, dict) and isinstance(payload.get("count"), int):
         cnt = payload["count"]
-        collections = [(k, v) for k, v in payload.items()
-                       if k != "count" and isinstance(v, (list, dict))]
-        for k, v in collections:
-            if v and cnt == 0:
-                errs.append(f"{name}: count says 0 but '{k}' has {len(v)} entries")
-        # declares rows and carries none anywhere - the empty-publish case
-        if cnt > 0 and collections and all(len(v) == 0 for _, v in collections):
-            errs.append(f"{name}: count says {cnt} but every collection in it is empty")
+        named = COUNT_COLLECTION.get(name)
+        if named:
+            coll = payload.get(named)
+            if isinstance(coll, (list, dict)) and len(coll) != cnt:
+                errs.append(f"{name}: count says {cnt} but '{named}' has {len(coll)} entries")
+        else:
+            collections = [(k, v) for k, v in payload.items()
+                           if k != "count" and isinstance(v, (list, dict))]
+            for k, v in collections:
+                if v and cnt == 0:
+                    errs.append(f"{name}: count says 0 but '{k}' has {len(v)} entries")
+            # declares rows and carries none anywhere - the empty-publish case
+            if cnt > 0 and collections and all(len(v) == 0 for _, v in collections):
+                errs.append(f"{name}: count says {cnt} but every collection in it is empty")
 
     # empty collections that are not on the allowed list
     if isinstance(payload, dict):

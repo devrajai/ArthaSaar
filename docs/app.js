@@ -737,17 +737,66 @@ async function whatChangedCard(){
     box, 'Counted from this site\'s own files, not from commentary.', 'brief.json');
 }
 
+/* Watchlist card on Home: the symbols the reader pinned from the Chart window. Rows link
+   straight back to the chart; removal is local to this browser. */
+function watchlistCard(scr){
+  const box = document.createElement('div');
+  const holder = document.createElement('div');
+  holder.className = 'wl';
+  box.append(holder);
+  const all = (scr && scr.rows) || [];
+  function draw(){
+    holder.innerHTML = '';
+    const ids = wlGet();
+    if (!ids.length){
+      const p = document.createElement('p');
+      p.className = 'sub';
+      p.style.cssText = 'margin:0;line-height:1.7';
+      p.textContent = 'Nothing pinned yet. Open the Chart window, pick a stock or index and press '
+        + '\u2606 Watch to keep it here. Stored in this browser only - it never leaves this device.';
+      holder.append(p);
+      return;
+    }
+    ids.forEach(id => {
+      const r = all.find(x => x && String(x.symbol) === id) || null;
+      const row = document.createElement('div');
+      row.className = 'wl-row';
+      const a = document.createElement('a');
+      a.className = 'wl-item';
+      a.href = '#/chart?s=' + encodeURIComponent(id);
+      const px = r && r.close != null ? '<span class="wl-px">' + num(r.close) + '</span>' : '';
+      const chg = r && r.chg_pct != null ? ' <span class="' + (r.chg_pct >= 0 ? 'up' : 'dn') + '">' + pct(r.chg_pct) + '</span>' : '';
+      a.innerHTML = '<b>' + esc(id) + '</b><span class="wl-name">' + esc(r && r.name ? r.name : '') + '</span>' + px + chg;
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'wl-x';
+      x.setAttribute('aria-label', 'Remove ' + id + ' from watchlist');
+      x.textContent = '\u00d7';
+      x.onclick = () => { wlRemove(id); draw(); };
+      row.append(a, x);
+      holder.append(row);
+    });
+  }
+  draw();
+  return card('Watchlist', 'stored in this browser', box,
+    'Your pinned symbols, kept in localStorage on this device only. A watchlist is not a recommendation.');
+}
+
 async function renderOverview(main){
   try { mountSearchBar(main); } catch (_) {}
   try { await liveStrip(main); } catch (_) {}
-  // A BUILD MARKER. "Still no change" has come up repeatedly and there was no way to tell a stale
-  // copy from a failed deploy. The date is baked into the file, so a screenshot answers the question:
-  // if the date below is older than the last commit, the browser is serving cache, not the site.
+  // BUILD MARKER. It used to be a hand-typed date that went stale within a week. It now reads
+  // the ?v= version off the app script tag itself, so if this is older than the latest deploy the
+  // browser is serving a cached bundle, not the new one - and the marker never lies by accident.
   try {
-    const bm = document.createElement('div');
-    bm.style.cssText = 'font-size:10px;color:#64748b;margin:0 0 10px;letter-spacing:.03em';
-    bm.textContent = 'build 17 Dec 11:06 UTC';
-    main.append(bm);
+    const sc = [...document.scripts].find(x => /app(\.min)?\.js/.test(x.src || ''));
+    const vm = sc && /[?&]v=([A-Za-z0-9._-]+)/.exec(sc.src || '');
+    if (vm){
+      const bm = document.createElement('div');
+      bm.className = 'buildmark';
+      bm.textContent = 'build ' + vm[1];
+      bm.title = 'Bundle version from the app script tag. If it is older than the latest deploy, the browser is showing a cached copy.';
+      main.append(bm);
+    }
   } catch (_) {}
   // EIGHT FILES, AND ONE SLOW ONE USED TO HOLD THE WHOLE PAGE. Every load already had a catch, so a
   // missing file left a blank card rather than a blank page - but a request that neither resolves nor
@@ -781,6 +830,7 @@ async function renderOverview(main){
   if (tl) main.append(tl);
   const wc = await whatChangedCard();
   if (wc) main.append(wc);
+  try { main.append(watchlistCard(scr)); } catch (_) {}
 
   // ---- 1. where the index is ----
   const head = document.createElement('div');
@@ -22092,6 +22142,26 @@ function cwLoadBeh(){
   return CW_BEH.promise;
 }
 
+/* Watchlist - symbols the reader pinned, stored in this browser only. No server, no account,
+   no recommendation: the list is whatever they chose to keep. */
+const WL_KEY = 'arthasaar_watchlist_v1';
+function wlGet(){
+  try {
+    const a = JSON.parse(localStorage.getItem(WL_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x).slice(0, 50) : [];
+  } catch (_) { return []; }
+}
+function wlSet(a){
+  try { localStorage.setItem(WL_KEY, JSON.stringify(a.slice(0, 50))); } catch (_) {}
+}
+function wlToggle(id){
+  const a = wlGet(), i = a.indexOf(id);
+  if (i >= 0) a.splice(i, 1); else a.unshift(id);
+  wlSet(a);
+  return i < 0;
+}
+function wlRemove(id){ wlSet(wlGet().filter(x => x !== id)); }
+
 function cwHashParams(hash){
   const qs = String(hash == null ? location.hash : hash || '').split('?')[1] || '';
   const out = {};
@@ -22450,7 +22520,18 @@ async function renderChartWindow(main){
   resetViewBtn.textContent = 'Reset view';
   resetViewBtn.title = 'Reset the time window and the price scale';
   resetViewBtn.addEventListener('click', () => zoomAction('reset'));
-  chartBar.append(fsBtn, resetViewBtn);
+  const watchBtn = document.createElement('button');
+  watchBtn.type = 'button'; watchBtn.className = 'cw-tbtn'; watchBtn.dataset.cwact = 'watch';
+  watchBtn.textContent = '\u2606 Watch';
+  watchBtn.title = 'Pin this instrument to the Watchlist on Home (stored in this browser only)';
+  watchBtn.setAttribute('aria-pressed', 'false');
+  watchBtn.addEventListener('click', () => {
+    if (!active) return;
+    const on = wlToggle(active.id);
+    watchBtn.textContent = on ? '\u2605 Watching' : '\u2606 Watch';
+    watchBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  chartBar.append(watchBtn, fsBtn, resetViewBtn);
   toolRow('Chart').append(chartBar);
   box.append(tools);
 
@@ -22643,9 +22724,18 @@ async function renderChartWindow(main){
     if (gtiLevels && !isFinite(gtiLevels.poc)) gtiLevels = null;
   }
 
+  function syncWatchBtn(){
+    try {
+      const on = !!active && wlGet().indexOf(active.id) >= 0;
+      watchBtn.textContent = on ? '\u2605 Watching' : '\u2606 Watch';
+      watchBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    } catch (_) {}
+  }
+
   function setHead(state){
     if (!active) return;
     const e = active;
+    syncWatchBtn();
     head.innerHTML = '<b class="cw-sym">' + esc(e.id) + '</b>'
       + '<span class="cw-name">' + esc(e.n || e.id) + '</span>'
       + '<span class="cw-badge">' + (isIntra ? esc(iv) + ' intraday \u00b7 not live' : 'EOD \u00b7 not live') + '</span>';
@@ -24563,8 +24653,12 @@ async function renderLearnHub(main, startKey){
   ];
   return mountTabHub(main, {
     canon: 'learnhub', label: 'Learn & help',
-    tabs: tabs, startKey: startKey || 'learn',
-    tabFromRoute: function(id){ return tabs.find(x => x.key === id) || tabs[0]; }
+    tabs: tabs,
+    startKey: tabs.some(t => t.key === startKey) ? startKey : 'learn',
+    tabFromRoute: function(id, p){
+      if (id === 'learnhub' && p && p.tab) return tabs.find(x => x.key === p.tab) || tabs[0];
+      return tabs.find(x => x.key === id) || tabs[0];
+    }
   });
 }
 
@@ -24627,7 +24721,8 @@ async function route(){
       await renderWorkbench(main, start);
     }
     else if (id === 'learnhub' || id === 'learn' || id === 'learnmft' || id === 'charges' || id === 'insurance' || id === 'safety' || id === 'corrections'){
-      await renderLearnHub(main, id === 'learnhub' ? 'learn' : id);
+      const lstart = id === 'learnhub' ? (cwHashParams(hashNow).tab || 'learn') : id;
+      await renderLearnHub(main, lstart);
     }
     else if (id === 'channelhub' || id === 'chclaims' || id === 'channel'){
       const cp = cwHashParams(hashNow);
@@ -26190,6 +26285,233 @@ function closeSheet(){
   const b = $('#sheet'); b.classList.remove('on'); b.setAttribute('aria-hidden','true');
 }
 
+/* =====================================================================================
+   COMMAND PALETTE (Ctrl/Cmd+K, / or the header search button) AND SHORTCUT HELP (?).
+   One search box for every page in SECTIONS plus every stock, index and ETF in the chart
+   catalogue. It runs entirely in the browser on files the site already ships; nothing is
+   sent anywhere and nothing is suggested - it only opens what the reader typed.
+   ===================================================================================== */
+let _palette = null, _kbdHelp = null;
+
+function initPalette(){
+  if (_palette || !document.body) return _palette;
+  const ov = document.createElement('div');
+  ov.id = 'cpal'; ov.className = 'cpal'; ov.hidden = true;
+  ov.innerHTML = '<div class="cpal-box" role="dialog" aria-modal="true" aria-label="Search pages, stocks and indices">'
+    + '<div class="cpal-top"><input class="cpal-input" id="cpalInput" type="search" placeholder="Jump to a page or stock, index or ETF\u2026" aria-label="Search pages and instruments" autocomplete="off" spellcheck="false">'
+    + '<button type="button" class="cpal-close" id="cpalClose" aria-label="Close search">\u00d7</button></div>'
+    + '<div class="cpal-res" id="cpalRes" role="listbox" aria-label="Results"></div>'
+    + '<div class="cpal-foot">\u2191\u2193 move \u00b7 Enter open \u00b7 Esc close \u00b7 ? keyboard shortcuts</div></div>';
+  document.body.append(ov);
+  const input = ov.querySelector('#cpalInput');
+  const res = ov.querySelector('#cpalRes');
+  const closeBtn = ov.querySelector('#cpalClose');
+  const pages = SECTIONS.map(s => ({
+    kind: 'page', label: s[0], hint: s[2], route: s[1],
+    hay: (s[0] + ' ' + s[2] + ' ' + (SECTION_KEYS[s[1]] || '')).toLowerCase()
+  }));
+  let syms = [], symsLoaded = false, symsLoading = false, activeIdx = -1, hits = [], paletteReturn = null;
+
+  async function loadSyms(){
+    if (symsLoaded || symsLoading) return;
+    symsLoading = true;
+    try {
+      const d = await J('chart/index.json');
+      const list = d.symbols || d.items || [];
+      syms = list.map(e => {
+        const id = String(e.id || '');
+        if (!id) return null;
+        const name = String(e.n || '');
+        const kind = e.k === 'I' ? 'index' : (/ETF/i.test(name) ? 'ETF' : 'stock');
+        return { kind: kind, label: id, hint: name, route: 'chart?s=' + encodeURIComponent(id),
+          id: id, hay: (id + ' ' + name + ' ' + (Array.isArray(e.a) ? e.a.join(' ') : '')).toLowerCase() };
+      }).filter(Boolean);
+    } catch (_) {}
+    symsLoading = false; symsLoaded = true;
+  }
+
+  function score(it, q){
+    const lab = it.label.toLowerCase();
+    if (it.kind === 'page'){
+      if (lab === q) return 130;
+      if (lab.startsWith(q)) return 105;
+      if (lab.indexOf(q) >= 0) return 85;
+      return it.hay.indexOf(q) >= 0 ? 45 : 0;
+    }
+    if (lab === q) return 125;
+    if (lab.startsWith(q)) return 100;
+    if (lab.indexOf(q) >= 0) return 80;
+    const hint = (it.hint || '').toLowerCase();
+    if (hint.startsWith(q)) return 60;
+    if (hint.indexOf(q) >= 0) return 35;
+    return it.hay.indexOf(q) >= 0 ? 20 : 0;
+  }
+
+  function rowEl(it, i){
+    const a = document.createElement('a');
+    a.className = 'cpal-row'; a.id = 'cpalRow' + i;
+    a.setAttribute('role', 'option');
+    a.setAttribute('aria-selected', 'false');
+    a.href = '#/' + it.route;
+    a.innerHTML = '<span class="cpal-kind">' + esc(it.kind) + '</span>'
+      + '<span class="cpal-lbl">' + esc(it.label) + '</span>'
+      + (it.hint ? '<span class="cpal-hint">' + esc(it.hint) + '</span>' : '');
+    a.onclick = () => closePalette();
+    return a;
+  }
+
+  function setActive(n){
+    const rows = [...res.querySelectorAll('.cpal-row')];
+    if (!rows.length){ activeIdx = -1; return; }
+    activeIdx = ((n % rows.length) + rows.length) % rows.length;
+    rows.forEach((r, i) => {
+      const on = i === activeIdx;
+      r.classList.toggle('on', on);
+      r.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on){
+        try { input.setAttribute('aria-activedescendant', r.id); } catch (_) {}
+        try { r.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      }
+    });
+  }
+
+  function draw(){
+    const q = input.value.trim().toLowerCase();
+    res.innerHTML = '';
+    let list;
+    if (!q){
+      list = pages;
+    } else {
+      const scored = pages.map(it => ({ it, s: score(it, q) }))
+        .concat(syms.map(it => ({ it, s: score(it, q) })))
+        .filter(x => x.s > 0)
+        .sort((a, b) => b.s - a.s || a.it.label.length - b.it.label.length);
+      list = scored.slice(0, 14).map(x => x.it);
+    }
+    hits = list;
+    if (!list.length){
+      const none = document.createElement('div');
+      none.className = 'cpal-none';
+      none.innerHTML = 'Nothing matched <b>' + esc(q) + '</b>. This box finds pages and stock, '
+        + 'index or ETF symbols - it does not answer questions.';
+      res.append(none);
+      activeIdx = -1;
+      return;
+    }
+    list.forEach((it, i) => res.append(rowEl(it, i)));
+    setActive(q ? 0 : -1);
+  }
+
+  function openPalette(){
+    if (ov.hidden) paletteReturn = document.activeElement;
+    ov.hidden = false;
+    try { document.body.classList.add('cpal-lock'); } catch (_) {}
+    input.value = '';
+    draw();
+    try { input.focus(); } catch (_) {}
+    if (!symsLoaded) loadSyms().then(draw);
+  }
+  function closePalette(){
+    if (ov.hidden) return;
+    ov.hidden = true;
+    try { document.body.classList.remove('cpal-lock'); } catch (_) {}
+    const back = paletteReturn;
+    paletteReturn = null;
+    try {
+      if (back && document.body.contains(back) && !back.closest('[hidden]')) back.focus();
+      else if (document.activeElement && ov.contains(document.activeElement)) document.activeElement.blur();
+    } catch (_) {}
+  }
+
+  input.addEventListener('input', draw);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); setActive(activeIdx < 0 ? 0 : activeIdx + 1); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); setActive(activeIdx <= 0 ? hits.length - 1 : activeIdx - 1); }
+    else if (e.key === 'Enter'){
+      e.preventDefault();
+      const rows = [...res.querySelectorAll('.cpal-row')];
+      const pick = rows[activeIdx >= 0 ? activeIdx : 0];
+      if (pick) pick.click();
+    } else if (e.key === 'Escape'){ e.preventDefault(); closePalette(); }
+    else if (e.key === 'Tab'){ e.preventDefault(); try { closeBtn.focus(); } catch (_) {} }
+  });
+  closeBtn.addEventListener('keydown', e => {
+    if (e.key === 'Tab'){ e.preventDefault(); try { input.focus(); } catch (_) {} }
+  });
+  ov.addEventListener('mousedown', e => { if (e.target === ov) closePalette(); });
+  closeBtn.onclick = closePalette;
+  _palette = { ov, input, open: openPalette, close: closePalette, isOpen: () => !ov.hidden, redraw: draw };
+  return _palette;
+}
+
+function initKbdHelp(){
+  if (_kbdHelp || !document.body) return _kbdHelp;
+  const rows = [
+    ['Ctrl K / \u2318 K', 'Open the command palette (or tap the \u2315 search button in the header)'],
+    ['/', 'Open the command palette from anywhere outside a text box'],
+    ['?', 'Show this shortcut list'],
+    ['Esc', 'Close the palette, this list, the drawer or a fullscreen chart'],
+    ['Chart \u2190 \u2192', 'Pan by 10% when the chart canvas has focus'],
+    ['Chart + \u2212', 'Zoom in and out'],
+    ['Chart 0 / Home', 'Reset the time window and price scale'],
+    ['Chart F', 'Toggle fullscreen'],
+    ['Chart double-click', 'Reset the price or time axis under the pointer']
+  ];
+  const ov = document.createElement('div');
+  ov.id = 'kbdHelp'; ov.className = 'cpal'; ov.hidden = true;
+  ov.innerHTML = '<div class="cpal-box" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">'
+    + '<div class="cpal-top"><b style="flex:1;font:600 13px/1.4 var(--sans);color:var(--ink)">Keyboard shortcuts</b>'
+    + '<button type="button" class="cpal-close" id="kbdClose" aria-label="Close shortcuts">\u00d7</button></div>'
+    + '<div class="kbd-grid">' + rows.map(r => '<span class="kbd-key">' + esc(r[0])
+      + '</span><span class="kbd-what">' + esc(r[1]) + '</span>').join('') + '</div>'
+    + '<div class="cpal-foot">Chart keys work when the chart canvas has focus (click it once). '
+    + 'Nothing here is financial advice.</div></div>';
+  document.body.append(ov);
+  let helpReturn = null;
+  function open(){
+    if (ov.hidden) helpReturn = document.activeElement;
+    ov.hidden = false;
+    try { ov.querySelector('#kbdClose').focus(); } catch (_) {}
+  }
+  function close(){
+    if (ov.hidden) return;
+    ov.hidden = true;
+    const back = helpReturn;
+    helpReturn = null;
+    try {
+      if (back && document.body.contains(back) && !back.closest('[hidden]')) back.focus();
+      else if (document.activeElement && ov.contains(document.activeElement)) document.activeElement.blur();
+    } catch (_) {}
+  }
+  ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  ov.querySelector('#kbdClose').onclick = close;
+  _kbdHelp = { ov, open, close, isOpen: () => !ov.hidden };
+  return _kbdHelp;
+}
+
+function initGlobalKeys(){
+  document.addEventListener('keydown', e => {
+    const t = e.target || {};
+    const tag = String(t.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || t.isContentEditable === true;
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && !e.altKey && (e.key === 'k' || e.key === 'K')){
+      e.preventDefault();
+      const p = initPalette();
+      if (p){ if (p.isOpen()) p.close(); else p.open(); }
+      return;
+    }
+    if (e.key === 'Escape'){
+      if (_palette && _palette.isOpen()){ _palette.close(); return; }
+      if (_kbdHelp && _kbdHelp.isOpen()){ _kbdHelp.close(); return; }
+      return;
+    }
+    if (typing || mod || e.altKey) return;
+    if (e.key === '/' && !e.shiftKey){ e.preventDefault(); const p = initPalette(); if (p) p.open(); return; }
+    if (e.key === '?'){ e.preventDefault(); const h = initKbdHelp(); if (h){ if (h.isOpen()) h.close(); else h.open(); } return; }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   applyTheme(THEME, false);
   try {
@@ -26199,8 +26521,11 @@ document.addEventListener('DOMContentLoaded', () => {
   buildDrawer();
   const drawer = $('#drawer'), scrim = $('#scrim');
   const ds = $('#drawerSearch');
+  const menuBtn = $('#menuBtn');
   const open = () => {
     drawer.classList.add('on'); scrim.classList.add('on');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
     // Cards start closed, except the one group holding the page you are on - so you can step to
     // a sibling in the same group without opening it again. Nothing else is remembered.
     drawer.querySelectorAll('details.dg').forEach(d => { d.open = false; });
@@ -26209,22 +26534,51 @@ document.addEventListener('DOMContentLoaded', () => {
       const hit = drawer.querySelector('details.dg a[href="' + CSS.escape(h) + '"]');
       if (hit) { const d = hit.closest('details.dg'); if (d) d.open = true; }
     } catch (_) {}
+    try { if (ds) ds.focus(); } catch (_) {}
   };
   const close = () => {
+    const wasOpen = drawer.classList.contains('on');
     drawer.classList.remove('on'); scrim.classList.remove('on');
+    drawer.setAttribute('aria-hidden', 'true');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
     if (ds && ds.value){ ds.value = ''; filterDrawer(''); }
+    if (wasOpen){ try { if (menuBtn) menuBtn.focus(); } catch (_) {} }
   };
-  $('#menuBtn').onclick = open;
+  if (menuBtn) menuBtn.onclick = open;
   $('#dclose').onclick = close;
   scrim.onclick = close;
   drawer.addEventListener('click', e => { if (e.target.tagName === 'A') close(); });
   if (ds) ds.addEventListener('input', () => filterDrawer(ds.value));
   $('#newsBtn').onclick = () => { location.hash = '#/news'; };
+  const cmdBtn = $('#cmdBtn');
+  if (cmdBtn) cmdBtn.onclick = () => { const p = initPalette(); if (p) p.open(); };
+  initGlobalKeys();
 
   // stock sheet: close handlers + a delegated tap on any symbol-looking cell
   $('#sheetX').onclick = closeSheet;
   $('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      closeSheet();
+      if (drawer.classList.contains('on')) close();
+    }
+    // Focus trap while the drawer is open: Tab cycles inside it instead of walking the page behind.
+    if (e.key === 'Tab' && drawer.classList.contains('on')){
+      const f = [...drawer.querySelectorAll('a[href],button,input,summary')].filter(el => {
+        if (el.hidden || el.style.display === 'none') return false;
+        const d = el.closest('details.dg');
+        if (d && !d.open && el.tagName !== 'SUMMARY') return false;
+        return !el.closest('[hidden]');
+      });
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))){
+        e.preventDefault(); try { last.focus(); } catch (_) {}
+      } else if (!e.shiftKey && document.activeElement === last){
+        e.preventDefault(); try { first.focus(); } catch (_) {}
+      }
+    }
+  });
   document.addEventListener('click', async e => {
     const td = e.target.closest && e.target.closest('td');
     if (!td || td.classList.contains('sym')) return;

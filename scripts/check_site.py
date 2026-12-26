@@ -116,8 +116,14 @@ def main():
         html = page_source(INDEX)   # html + docs/app.js
         wanted = set(re.findall(r'"([a-z0-9_]+\.json)"', html))
         for name in sorted(wanted):
-            if not os.path.exists(os.path.join(DOCS, name)):
-                hard.append("%s is requested by index.html but does not exist" % name)
+            if os.path.exists(os.path.join(DOCS, name)):
+                continue
+            # fetchGz() asks for name + '.gz' first and only falls back to the plain path.
+            # A file that is shipped gzipped only is published, not missing.
+            if os.path.exists(os.path.join(DOCS, name + ".gz")):
+                notes.append("%s is shipped gzipped only (.json.gz) - fetched by fetchGz" % name)
+                continue
+            hard.append("%s is requested by index.html but does not exist" % name)
         notes.append("index.html asks for %d json files" % len(wanted))
     else:
         hard.append("docs/index.html is missing")

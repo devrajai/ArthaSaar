@@ -103,8 +103,12 @@ def main():
     # ---------------------------------------------------------------- 3. fetched files
     refs = sorted(set(re.findall(r'"([A-Za-z0-9_]+\.json)"', html)))
     for r in refs:
-        if not os.path.exists(os.path.join(DOCS, r)):
-            warn.append("%s is referenced by the page but not published" % r)
+        if os.path.exists(os.path.join(DOCS, r)):
+            continue
+        # A gzipped-only file is published: fetchGz() in app.js requests r + '.gz' first.
+        if os.path.exists(os.path.join(DOCS, r + ".gz")):
+            continue
+        warn.append("%s is referenced by the page but not published" % r)
 
     # ---------------------------------------------------------------- 4. stub check
     for r in refs:

@@ -735,6 +735,57 @@ html[data-theme="light"] #drawerItems details.dg>a{color:var(--ink)}
 html[data-theme="light"] #drawerItems details.dg>a.on{color:var(--accent)}
 html[data-theme="light"] .cw-badge{color:#8a5a00;border-color:rgba(138,90,0,.35);background:rgba(180,120,10,.08)}
 html[data-theme="light"] .cw-quick button,html[data-theme="light"] .cw-bar button{color:var(--dim)}
+/* ---------- build marker, watchlist, command palette and shortcut help ---------- */
+.buildmark{font-size:10px;color:var(--dimmer);margin:0 0 10px;letter-spacing:.03em}
+#cmdBtn{color:var(--dim);font-size:calc(15 * var(--u));line-height:1}
+#cmdBtn:hover{color:var(--ink);border-color:var(--accent)}
+.wl{display:flex;flex-direction:column;gap:calc(6 * var(--u))}
+.wl-row{display:flex;align-items:center;gap:calc(6 * var(--u))}
+.wl-item{flex:1;min-width:0;display:flex;align-items:baseline;gap:calc(8 * var(--u));flex-wrap:wrap;
+  text-decoration:none;color:var(--ink);padding:calc(7 * var(--u)) calc(10 * var(--u));
+  border-radius:calc(9 * var(--u));background:var(--card2);border:calc(1 * var(--u)) solid var(--line)}
+.wl-item:hover{border-color:var(--accent)}
+.wl-name{color:var(--dim);font-size:calc(11.5 * var(--u));overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;max-width:100%}
+.wl-px{margin-left:auto;font-family:var(--mono);font-size:calc(11.5 * var(--u))}
+.wl-x{flex:0 0 auto;width:calc(28 * var(--u));height:calc(28 * var(--u));border-radius:calc(8 * var(--u));
+  border:calc(1 * var(--u)) solid var(--line);background:transparent;color:var(--dim);cursor:pointer;
+  font-size:calc(15 * var(--u));line-height:1}
+.wl-x:hover{color:var(--ink);border-color:var(--accent)}
+.cpal{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;
+  justify-content:center;padding:9vh calc(14 * var(--u)) calc(14 * var(--u))}
+.cpal[hidden]{display:none}
+.cpal-box{width:min(620px,100%);max-height:76vh;display:flex;flex-direction:column;background:var(--card);
+  border:calc(1 * var(--u)) solid var(--line2);border-radius:calc(14 * var(--u));
+  box-shadow:0 18px 50px var(--shadow);overflow:hidden}
+.cpal-top{display:flex;align-items:center;gap:calc(8 * var(--u));padding:calc(10 * var(--u)) calc(12 * var(--u));
+  border-bottom:calc(1 * var(--u)) solid var(--line)}
+.cpal-input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);
+  font:500 calc(15 * var(--u))/1.4 var(--sans);padding:calc(4 * var(--u)) calc(2 * var(--u))}
+.cpal-input::placeholder{color:var(--dimmer)}
+.cpal-close{width:calc(30 * var(--u));height:calc(30 * var(--u));border-radius:calc(8 * var(--u));
+  border:calc(1 * var(--u)) solid var(--line);background:transparent;color:var(--dim);cursor:pointer;
+  font-size:calc(17 * var(--u));line-height:1}
+.cpal-close:hover{color:var(--ink);border-color:var(--accent)}
+.cpal-res{overflow:auto;padding:calc(6 * var(--u))}
+.cpal-row{display:flex;align-items:baseline;gap:calc(8 * var(--u));padding:calc(8 * var(--u)) calc(10 * var(--u));
+  border-radius:calc(9 * var(--u));text-decoration:none;color:var(--ink)}
+.cpal-row:hover,.cpal-row.on{background:var(--accent-dim);color:var(--ink)}
+.cpal-kind{flex:0 0 auto;font:600 calc(9.5 * var(--u))/1 var(--mono);letter-spacing:.06em;
+  text-transform:uppercase;color:var(--dim);min-width:calc(54 * var(--u))}
+.cpal-lbl{font:600 calc(13 * var(--u))/1.4 var(--sans);overflow-wrap:anywhere}
+.cpal-hint{margin-left:auto;font:400 calc(10.5 * var(--u))/1.4 var(--mono);color:var(--dim);text-align:right;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
+.cpal-none{padding:calc(16 * var(--u)) calc(12 * var(--u));font:400 calc(12 * var(--u))/1.7 var(--mono);color:var(--dim)}
+.cpal-foot{padding:calc(7 * var(--u)) calc(12 * var(--u));border-top:calc(1 * var(--u)) solid var(--line);
+  font:400 calc(10 * var(--u))/1.4 var(--mono);color:var(--dimmer)}
+.kbd-grid{display:grid;grid-template-columns:auto 1fr;gap:calc(7 * var(--u)) calc(14 * var(--u));
+  padding:calc(10 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));overflow:auto}
+.kbd-key{font:600 calc(10.5 * var(--u))/1.5 var(--mono);color:var(--ink);background:var(--card2);
+  border:calc(1 * var(--u)) solid var(--line);border-radius:calc(6 * var(--u));
+  padding:calc(3 * var(--u)) calc(7 * var(--u));white-space:nowrap;justify-self:start}
+.kbd-what{font:400 calc(12 * var(--u))/1.6 var(--sans);color:var(--dim)}
+body.cpal-lock{overflow:hidden}
 </style>
 <script>
 /* Theme is applied before first paint so a stored choice never flashes the other palette. */
@@ -752,7 +803,8 @@ html[data-theme="light"] .cw-quick button,html[data-theme="light"] .cw-bar butto
 <body>
 <header class="bar">
   <div class="brow">
-    <button class="ico" id="menuBtn" aria-label="Sections"><span></span><span></span><span></span></button>
+    <button class="ico" id="menuBtn" type="button" aria-label="Sections" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+    <button class="ico" id="cmdBtn" type="button" aria-label="Search pages and symbols (Ctrl K)" title="Search pages and symbols (Ctrl K)">⌕</button>
     <span class="brand"><i></i>ArthaSaar</span>
     <button class="themebtn" id="themeBtn" type="button" aria-label="Colour theme"><span class="ti" aria-hidden="true">☀</span><span class="tl" id="themeLbl">Light</span></button>
     <button class="newsbtn" id="newsBtn">News</button>
@@ -762,7 +814,7 @@ html[data-theme="light"] .cw-quick button,html[data-theme="light"] .cw-bar butto
 <a class="skip" href="#main">Skip to content</a>
 <div class="wrap"><main id="main" tabindex="-1"></main></div>
 
-<aside class="drawer" id="drawer">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="All sections" aria-hidden="true">
   <div class="dh"><span class="as">AS</span><b>All sections</b><button id="dclose" aria-label="Close menu">×</button></div>
   <div class="dsearchwrap"><input class="dsearch" id="drawerSearch" type="search" placeholder="Search sections — chart, OI, SIP, safety…" aria-label="Search sections" autocomplete="off" spellcheck="false"></div>
   <div id="drawerItems"></div>
@@ -775,7 +827,7 @@ html[data-theme="light"] .cw-quick button,html[data-theme="light"] .cw-bar butto
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.min.js?v=20261226k" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261226k';document.body.appendChild(s);"></script>
+<script src="app.min.js?v=20261226l" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261226l';document.body.appendChild(s);"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

@@ -19321,9 +19321,6 @@ async function renderAlgoDesk(main){
     ['4', 'Paper it first',
       'Use the paper order ticket below for a quick rehearsal at the last close, including stop-loss, target, GTT intent and risk-based quantity, then export an order-intent JSON. Record why you entered in the Trade journal.',
       [['Trade journal', '#/journal'], ['Bias quiz', 'bias-quiz.html'], ['Games', '#/games']]],
-    ['5', 'Your own broker API (outside this site)',
-      'Not offered from this page, on purpose. Broker-connected execution needs your API keys, a static IP whitelisted with the broker, TOTP, real-time licensed data, SEBI-compliant risk controls and someone accountable when an order misbehaves. A free public site must never hold any of that. Bring your own keys in your own environment: export an order-intent JSON from the paper ticket and feed it to the local reference bridge scripts/broker_bridge.py (dry-run by default, untested adapter sketches for Angel One, Zerodha, Upstox, Groww and Dhan). The site stays offline, paper-only.',
-      [['Broker bridge reference (repo)', 'https://github.com/devrajai/ArthaSaar/blob/main/scripts/broker_bridge.py'], ['Free intraday collector notebook (Colab)', 'https://colab.research.google.com/github/devrajai/ArthaSaar/blob/main/colab/artha_collect_intraday.ipynb']]],
   ];
   STAGES.forEach(s => {
     const d = document.createElement('div');
@@ -19350,8 +19347,8 @@ async function renderAlgoDesk(main){
     }
     mapBox.append(d);
   });
-  main.append(card('Algo desk', 'analyse · test · price · paper · bring your own broker bridge', mapBox,
-    'A paid algo platform sells the same basic workflow: read the market, test a rule, size the trade, paper-trade, then pay for live execution. Everything before live execution can be built honestly for free and is linked above. Live broker order punching is deliberately not part of the website: no API key ever touches this page, CSP allows requests only to this site, and a browser cannot keep a secret. For a live setup you run yourself, the order-intent export and local reference bridge are explained at the bottom of this page.'));
+  main.append(card('Algo desk', 'analyse · test · price · paper', mapBox,
+    'A paid algo platform sells the same basic workflow: read the market, test a rule, size the trade, paper-trade, then pay for live execution. Everything before live execution can be built honestly for free and is linked above. Live broker order punching is deliberately not part of the website: no API key ever touches this page, CSP allows requests only to this site, and a browser cannot keep a secret.'));
 
   // ---- 2. Paper order ticket ----
   let SD = null, CD = null;
@@ -19517,7 +19514,7 @@ async function renderAlgoDesk(main){
   msg.style.cssText = 'font-size:12px;color:var(--accent);margin-top:8px;min-height:17px';
   wrap.append(msg);
 
-  // Order-intent export: a plain JSON file you can inspect and hand to your own external bridge.
+  // Order-intent export: a plain JSON file recording the trade, its levels and its risk budget.
   // The page cannot call a broker (no keys in the browser, CORS, CSP, SEBI rules), so this is the
   // honest hand-off point between the free paper desk and any live system you run yourself.
   const intentWrap = document.createElement('div');
@@ -19527,7 +19524,7 @@ async function renderAlgoDesk(main){
   const showIntentBtn = (function(){ const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Show JSON'; b.style.cssText = 'font:inherit;font-size:11.5px;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--dim)'; return b; })();
   const intentNote = document.createElement('span');
   intentNote.style.cssText = 'font-size:11px;color:var(--dim);line-height:1.5;flex:1 1 200px';
-  intentNote.textContent = 'Intent only \u2014 nothing is sent to any broker. Bring your own bridge outside this site.';
+  intentNote.textContent = 'Intent only \u2014 nothing is sent to any broker.';
   const intentMsg = document.createElement('span');
   intentMsg.setAttribute('aria-live', 'polite');
   intentMsg.style.cssText = 'font-size:11px;color:var(--accent)';
@@ -19678,13 +19675,12 @@ async function renderAlgoDesk(main){
       limit_price: R2(px),
       validity: 'DAY',
       data_reference: { last_close: it.close, last_close_date: dataDate, source: 'stocks.json (free EOD, not live)' },
-      stop_loss: sl == null ? null : { trigger_price: R2(sl), order_type: 'SL-M', note: 'a separate stop-loss or GTT order; your bridge/broker must place and monitor it' },
+      stop_loss: sl == null ? null : { trigger_price: R2(sl), order_type: 'SL-M', note: 'a separate stop-loss or GTT order; your broker app must place and monitor it' },
       target: tgt == null ? null : { limit_price: R2(tgt), note: 'optional profit-taking limit; not a guarantee of fill' },
       gtt: gtt ? { enabled: true, validity: gtt, trigger_price: R2(sl != null ? sl : tgt), note: 'Good-till-triggered is a broker-side feature; trigger rules differ by broker and are not simulated here' } : null,
       risk: sl == null ? null : { per_share: R2(Math.abs(px - sl)), budget: risk == null ? null : risk, budget_qty: risk == null ? null : Math.floor(risk / Math.abs(px - sl)) },
       charges_estimate: { total: R2(c.total), breakdown: c, note: 'NSE equity estimate, zero discount brokerage assumed, statutory rates as of ' + chargesDate },
-      disclaimer: 'Paper desk artefact only. Not investment advice. Nothing was sent to any broker. Any live use is your own responsibility through your broker\u2019s official API and a bridge you control.',
-      bridge_example: 'python scripts/broker_bridge.py --intent ' + String(it.symbol).toLowerCase() + '_intent.json --dry-run'
+      disclaimer: 'Paper desk artefact only. Not investment advice. Nothing was sent to any broker.'
     };
   }
   function intentText(){
@@ -19876,42 +19872,10 @@ async function renderAlgoDesk(main){
   updatePreview();
   renderBook();
   main.append(card('Paper order ticket', 'paper only · no broker · SL/target/GTT as intent', wrap,
-    'A rehearsal desk, not an order pad. There is no login and no broker connected; every fill is simulated at the price you type and stored only in this browser. Stop-loss, target and GTT are recorded as intentions \u2014 the page never watches prices, so nothing triggers. Export the order-intent JSON to hand a fully specified order to a local bridge you run yourself; the website itself cannot and does not contact any broker.'));
+    'A rehearsal desk, not an order pad. There is no login and no broker connected; every fill is simulated at the price you type and stored only in this browser. Stop-loss, target and GTT are recorded as intentions \u2014 the page never watches prices, so nothing triggers. Export the order-intent JSON as a record of the trade, its levels and its risk budget. The website cannot and does not contact any broker.'));
   await renderAlgoLab(main);
-  renderBrokerBridgeCard(main);
 }
 
-/* =====================================================================================
-   BRING YOUR OWN BROKER API (OUTSIDE THE WEBSITE).
-   No key, token or TOTP secret ever touches this page. The site hands the reader an order-intent
-   JSON and links to a reference bridge they run themselves. This card is deliberately explicit
-   about what is untested and what the website cannot do.
-   ===================================================================================== */
-function renderBrokerBridgeCard(main){
-  const box = document.createElement('div');
-  const REPO = 'https://github.com/devrajai/ArthaSaar/blob/main/';
-  const RAW = 'https://raw.githubusercontent.com/devrajai/ArthaSaar/main/';
-  const h = (tag, css, html) => { const e = document.createElement(tag); e.style.cssText = css; if (html != null) e.innerHTML = html; return e; };
-  const p = (html) => h('p', 'margin:0 0 8px;font-size:12.5px;line-height:1.75;color:var(--dim)', html);
-  const link = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:none">' + esc(label) + '</a>';
-  box.append(p('<b style="color:var(--ink)">What the website will never do:</b> store broker API keys, client IDs, PINs or TOTP secrets; call a broker API from this page (the CSP allows connections only to this site, a static page has no server to hide a secret, and broker APIs do not allow browser cross-origin calls); punch live orders; place or monitor GTT, stop-loss or target orders; stream live prices; or claim real-time data. A key typed into a public web page is visible to anyone using that device, and SEBI/broker rules expect a static-IP whitelist, TOTP and accountable risk controls.'));
-  box.append(p('<b style="color:var(--ink)">What you can do yourself, for free, in your own environment:</b>'));
-  const ol = document.createElement('ol');
-  ol.style.cssText = 'margin:0 0 10px;padding-left:20px;font-size:12.5px;line-height:1.8;color:var(--dim)';
-  ol.innerHTML = ''
-    + '<li><b style="color:var(--ink)">Rehearse and export.</b> Use the paper order ticket above: fill in stop-loss, target, GTT intent and an optional risk budget, then <i>Download order-intent JSON</i>. The file records the order, levels, estimated charges and a timestamped data reference (last EOD close, never live).</li>'
-    + '<li><b style="color:var(--ink)">Download the reference bridge.</b> ' + link(RAW + 'scripts/broker_bridge.py', 'scripts/broker_bridge.py (raw)') + ' or ' + link(REPO + 'scripts/broker_bridge.py', 'view it on GitHub') + '. It validates an intent file and prints the exact request it would make. <code>--dry-run</code> is the default; sending anything needs both <code>--live</code> and <code>--yes-live</code>. Adapters for <b>Angel One SmartAPI</b>, <b>Zerodha Kite Connect</b>, <b>Upstox</b>, <b>Groww</b> and <b>Dhan</b> are sketches written from public API docs and are <b>untested against real accounts</b> &mdash; read the code and your broker&rsquo;s current docs before risking money.</li>'
-    + '<li><b style="color:var(--ink)">Keep secrets on your machine only.</b> Export them as environment variables (<code>BROKER_API_KEY</code>, <code>BROKER_API_SECRET</code>, <code>BROKER_CLIENT_ID</code>, <code>BROKER_PIN</code>, <code>BROKER_TOTP_SECRET</code>), never in this website, never in a commit, never in a screenshot. A free static site has no vault for them.</li>'
-    + '<li><b style="color:var(--ink)">Own the live loop.</b> Your bridge, not this website, has to monitor prices, trigger SL/target/GTT, reconcile order status, respect rate limits, keep a kill switch and max-loss limits, and log every call. GTT behaves differently at every broker; an intent file is a hand-off, not a guarantee of execution.</li>'
-    + '<li><b style="color:var(--ink)">More free intraday data, if you want it.</b> Open ' + link('https://colab.research.google.com/github/devrajai/ArthaSaar/blob/main/colab/artha_collect_intraday.ipynb', 'colab/artha_collect_intraday.ipynb in your own free Colab') + ', enter a list of NSE symbols, and download the JSON of 5-minute bars it collects from the free chart source (no API key needed). Feed that file to <code>scripts/build_intraday_archive.py</code> locally and open a pull request if you want it on the site.</li>';
-  box.append(ol);
-  const warn = h('div', 'padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:9px;background:var(--card2);font-size:12px;line-height:1.75;color:var(--dim)',
-    '<b style="color:var(--ink)">Honest status of the bridge:</b> reference code, not a product. It has never placed a live order, adapters may drift as brokers change their APIs, and Angel One/Zerodha/Upstox/Groww/Dhan each have their own onboarding, static-IP, TOTP, product-type and GTT rules. Nothing here is investment advice or a solicitation to trade. If you ever go live, use your broker&rsquo;s official API, start with tiny size, and accept that you alone are accountable for every order.');
-  box.append(warn);
-  main.append(card('Bring your own broker API', 'your keys · your machine · outside this website', box,
-    'How to connect ArthaSaar to a broker without ever putting an API key in the website: export a JSON order intent from the free paper desk, run a reference bridge on your own computer, and keep live data, order punching, stop-loss, target and GTT logic entirely in your own environment.',
-    'scripts/broker_bridge.py (reference bridge, dry-run default) and colab/artha_collect_intraday.ipynb in the public repository', null));
-}
 
 /* =====================================================================================
    ALGO DESK ADDITIONS: EOD RULE SCANNER, RULE BACKTEST AND PAPER ALGO BOOK.
@@ -24487,7 +24451,7 @@ async function route(){
 const SECTION_KEYS = {
   overview: 'home start dashboard',
   market: 'nifty sensex market today open closed vix',
-  workbench: 'chart window algo desk screener gti profile volume candles intraday 5m 15m 1h 4h 6h indicators supertrend vwap ema strategy backtest paper trade order intent gtt broker api bridge pattern flags whale shark volume spike oi behaviour poc vah val supply demand chaos',
+  workbench: 'chart window algo desk screener gti profile volume candles intraday 5m 15m 1h 4h 6h indicators supertrend vwap ema strategy backtest paper trade order intent gtt pattern flags whale shark volume spike oi behaviour poc vah val supply demand chaos',
   learnhub: 'learn read lessons glossary paths colour psychology reading my first trade beginner charges brokerage stt stamp gst insurance term life health fraud safety scam 1930 cyber corrections fixes',
   channelhub: 'channel claims record youtube what channels said measured',
   stocks: 'screener filter scan stocks shares',
@@ -24511,8 +24475,8 @@ const SECTION_KEYS = {
   oiquad: 'oi quadrant buildup',
   theta: 'theta decay options',
   gaptest: 'gap study gaps',
-  chart: 'chart window algo desk screener gti profile volume candles intraday 5m 15m 30m 1h 4h 6h indicators supertrend vwap ema strategy backtest paper trade order intent gtt broker api bridge pattern flags whale shark volume spike oi behaviour poc vah val supply demand chaos',
-  desk: 'algo desk scanner paper trade order intent gtt broker api bridge pattern flags whale shark volume spike oi behaviour',
+  chart: 'chart window algo desk screener gti profile volume candles intraday 5m 15m 30m 1h 4h 6h indicators supertrend vwap ema strategy backtest paper trade order intent gtt pattern flags whale shark volume spike oi behaviour poc vah val supply demand chaos',
+  desk: 'algo desk scanner paper trade order intent gtt pattern flags whale shark volume spike oi behaviour',
   backtest: 'backtest time series cross section',
   rulelab: 'rule lab condition builder strategy test',
   strategies: 'strategies collab record ledger',

@@ -2861,18 +2861,20 @@ async function renderCharges(main){
 /* Movers radar - what actually happened today, described rather than prescribed. Same rule as
    the circuit radar: state the event, do not suggest an action. */
 async function moversRadarCard(){
-  let st, cir;
-  try { st = await J('stocks.json'); } catch (_) { return null; }
+  // READS screener.json, NOT stocks.json. stocks.json is 328 KB gzipped and the home page already
+  // has screener.json in memory - the same from_52w_high, above_52w_low and vol_x fields are there,
+  // so this card was pulling a third of a megabyte for three counts and eight rows.
+  let sc, cir;
+  try { sc = await J('screener.json'); } catch (_) { return null; }
   try { cir = await J('circuits.json'); } catch (_) { cir = {}; }
-  const S = st.stocks || {};
+  const S = (sc && sc.rows) || [];
   const hi = [], lo = [], vol = [];
-  Object.keys(S).forEach(k => {
-    const r = S[k]; if (!r || !r.tech) return;
-    const t = r.tech, c = r.close;
-    if (c == null) return;
-    if (t.high_52w && c >= t.high_52w * 0.999) hi.push({symbol: r.symbol, close: c, chg_pct: r.chg_pct});
-    if (t.low_52w && c <= t.low_52w * 1.001) lo.push({symbol: r.symbol, close: c, chg_pct: r.chg_pct});
-    if (t.vol_x && t.vol_x >= 3) vol.push({symbol: r.symbol, close: c, chg_pct: r.chg_pct, vol_x: t.vol_x});
+  S.forEach(r => {
+    if (!r || r.symbol == null || r.close == null) return;
+    const c = r.close, ch = r.chg_1d;
+    if (r.from_52w_high != null && r.from_52w_high >= -0.1) hi.push({symbol: r.symbol, close: c, chg_pct: ch});
+    if (r.above_52w_low != null && r.above_52w_low <= 0.1) lo.push({symbol: r.symbol, close: c, chg_pct: ch});
+    if (r.vol_x != null && r.vol_x >= 3) vol.push({symbol: r.symbol, close: c, chg_pct: ch, vol_x: r.vol_x});
   });
   vol.sort((a, b) => b.vol_x - a.vol_x);
   if (!hi.length && !lo.length && !vol.length) return null;

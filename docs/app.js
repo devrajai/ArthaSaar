@@ -562,7 +562,7 @@ const SECTIONS = [
   ['Money basics & labs', 'basics', 'Tools'],
 
   // LEARN & HELP - how to read all of it, and who to tell when it is wrong
-  ['Learn & help: lessons, first trade, charges, insurance, safety', 'learnhub', 'Learn & help'],
+  ['Learn', 'learnhub', 'Learn & help'],
   ['Astrology', 'astro', 'Learn & help'],
   ['About', 'about', 'Learn & help'],
 ];
@@ -1795,7 +1795,6 @@ async function renderLearn(main){
     ['field', 'Field guide', patternCount || null],
     ['fund', 'Fundamentals', (fless?.lessons || []).length || null],
     ['quick', 'Quick learn', ((qk?.cards || []).length + (lqa?.groups || []).reduce((n, g) => n + (g.items || []).length, 0)) || null],
-    ['colour', 'Colour & calm', null],
     ['glossary', 'Glossary', glossary.length],
     ['tested', 'Tested', (audit?.claims || []).length],
     ['progress', 'Progress', null],
@@ -1824,7 +1823,6 @@ async function renderLearn(main){
     else if (active === 'field') panel.append(fieldGuideView());
     else if (active === 'fund') panel.append(fundamentalsView());
     else if (active === 'quick') panel.append(quickLearnView());
-    else if (active === 'colour') panel.append(colourView());
     else if (active === 'glossary') panel.append(glossaryView());
     else if (active === 'tested') panel.append(testedView());
     else panel.append(progressView());
@@ -24254,7 +24252,6 @@ async function renderLearnHub(main, startKey){
   ];
   return mountTabHub(main, {
     canon: 'learnhub', label: 'Learn & help',
-    note: 'Learn, My First Trade, Charges, Insurance, Fraud & safety and Corrections now share one window. Each old link opens its own tab here.',
     tabs: tabs, startKey: startKey || 'learn',
     tabFromRoute: function(id){ return tabs.find(x => x.key === id) || tabs[0]; }
   });
@@ -25893,9 +25890,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const ds = $('#drawerSearch');
   const open = () => {
     drawer.classList.add('on'); scrim.classList.add('on');
-    // Every card starts closed each time the drawer opens, even if one was opened by hand or
-    // by a search before closing it. Nothing about the open state is remembered.
+    // Cards start closed, except the one group holding the page you are on - so you can step to
+    // a sibling in the same group without opening it again. Nothing else is remembered.
     drawer.querySelectorAll('details.dg').forEach(d => { d.open = false; });
+    try {
+      const h = location.hash || '#/overview';
+      const hit = drawer.querySelector('details.dg a[href="' + CSS.escape(h) + '"]');
+      if (hit) { const d = hit.closest('details.dg'); if (d) d.open = true; }
+    } catch (_) {}
   };
   const close = () => {
     drawer.classList.remove('on'); scrim.classList.remove('on');

@@ -58,7 +58,7 @@
 // price/time axes, grouped toolbar and an inline fullscreen mode.
 // v37. Fixes index.html onerror quote, compact mobile TradingView-style chart toolbar with
 // persisted state, oi_walls schema fallback, and SWR caching for .json.gz data shards.
-const CACHE = 'arthasaar-v37';
+const CACHE = 'arthasaar-v38';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {

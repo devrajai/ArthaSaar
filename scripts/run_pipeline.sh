@@ -225,6 +225,9 @@ run python scripts/build_intraday_trap.py || true
 step "11c. Candlestick pattern study"
 run python scripts/candle_study.py || true
 
+step "11d. Re-sync gzipped twins"
+run python scripts/gzip_docs.py || true
+
 step "12. Freshness check (watchdog)"
 run python scripts/check_freshness.py --max-age 4 || true
 

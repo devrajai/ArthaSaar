@@ -174,13 +174,20 @@ export default async function handler(req, res) {
     p = req.query || {};
   }
 
-  if (!p.kind || !CALC[p.kind]) {
+  if (!p.kind || !Object.hasOwn(CALC, p.kind)) {
     return res.status(200).json({ kinds: KINDS,
       note: 'Send { kind, ...inputs }. Every result includes its working, so it can be checked by hand.' });
   }
 
   try {
     const out = CALC[p.kind](p);
+    if (!out || out.error) {
+      return res.status(out && out.error ? 400 : 400).json({ kind: p.kind, error: (out && out.error) || 'bad_input' });
+    }
+    const badNum = Object.keys(out).find(k => typeof out[k] === 'number' && !Number.isFinite(out[k]));
+    if (badNum) {
+      return res.status(400).json({ kind: p.kind, error: 'bad_input', detail: `Non-finite result for ${badNum}. Check input values.` });
+    }
     return res.status(200).json({ kind: p.kind, ...out,
       source: 'ArthaSaar quant_math - computed, not generated.' });
   } catch (e) {

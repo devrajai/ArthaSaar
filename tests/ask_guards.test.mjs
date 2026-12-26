@@ -9,22 +9,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 
-// the same expressions as api/ask.js, kept in one place so a change there breaks a test here
-const ADVICE = new RegExp(
-  '\\b(' + [
-    'buy(?!back)', 'sell(?![- ]?off)', 'should i', 'should you', 'should we', 'target price', 'recommend',
-    'best fund', 'which fund', 'multibagger',
-    'worth buying', 'worth investing', 'good time to (buy|invest|enter|sell)',
-    'is it a good (buy|investment)', 'put money (in|into)', 'invest in',
-    'your (view|opinion|call) on', 'what would you do', 'would you (buy|sell)',
-    'hold or sell', 'enter now', 'add more', 'book profit', 'exit now',
-    'guaranteed', 'sure shot', 'will it go up', 'how high will', 'how low will',
-  ].join('|') + ')\\b',
-  'i');
+import { ADVICE, ADVICE_SCRIPT, numbersIn, cacheKey, trim } from '../api/ask.js';
 
-const numbersIn = (s) => new Set(
-  (String(s || '').match(/-?\d+(?:\.\d+)?/g) || []).map((n) => String(Number(n)))
-);
+test('non-ASCII cache keys do not collapse and trim slices arrays', () => {
+  const k1 = cacheKey('निफ्टी क्या है');
+  const k2 = cacheKey('बैंक निफ्टी क्या है');
+  assert.ok(k1.length > 0 && k2.length > 0 && k1 !== k2, `Hindi cache keys collided: "${k1}" vs "${k2}"`);
+  assert.ok(ADVICE_SCRIPT.test('कौन सा शेयर खरीदूं'));
+  const big = { rows: [1, 2, 3, 4, 5, 6] };
+  assert.strictEqual(trim(big).rows.length, 3);
+});
 
 // ---- the advice filter ------------------------------------------------------------------------
 test('advice filter catches the direct asks', () => {

@@ -56,7 +56,9 @@
 // search themed by CSS variables, Workbench / Learn+help / Channel claims+record merged into tabbed
 // windows that keep state on re-select, and the chart gains candlesticks at every zoom, draggable
 // price/time axes, grouped toolbar and an inline fullscreen mode.
-const CACHE = 'arthasaar-v36';
+// v37. Fixes index.html onerror quote, compact mobile TradingView-style chart toolbar with
+// persisted state, oi_walls schema fallback, and SWR caching for .json.gz data shards.
+const CACHE = 'arthasaar-v37';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {
@@ -68,6 +70,7 @@ self.addEventListener('install', (e) => {
     try {
       const c = await caches.open(CACHE);
       await c.add(new Request('./index.html', {cache: 'reload'}));
+      await c.add(new Request('./app.min.js?v=20261226f', {cache: 'reload'}));
     } catch (_) { /* a failed precache must not stop the worker installing */ }
     await self.skipWaiting();
   })());
@@ -88,7 +91,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isData = url.pathname.endsWith('.json');
+  const isData = url.pathname.endsWith('.json') || url.pathname.endsWith('.json.gz');
 
   // DATA: serve from cache at once, refresh in the background.
   //

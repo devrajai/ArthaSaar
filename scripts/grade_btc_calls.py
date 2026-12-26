@@ -88,13 +88,15 @@ def main() -> int:
 
     rows, conflicts, unclear = [], [], 0
     for f in files:
-        m = re.match(r"(\d+)\s*-\s*(\d{4}-\d{2}-\d{2})\s*-\s*(.+)", f.stem)
+        safe_stem = f.stem.encode("utf-8", "replace").decode("utf-8")
+        safe_name = f.name.encode("utf-8", "replace").decode("utf-8")
+        m = re.match(r"(\d+)\s*-\s*(\d{4}-\d{2}-\d{2})\s*-\s*(.+)", safe_stem)
         if not m:
             continue
         date, title = m.group(2), m.group(3).replace("_", " ").strip()
         named = title_day(title, date[:4])
         if named and named != date:
-            conflicts.append({"file": f.name[:70], "filename_date": date, "title_says": named})
+            conflicts.append({"file": safe_name[:70], "filename_date": date, "title_says": named})
         try:
             text = f.read_text(encoding="utf-8", errors="replace")
         except Exception:

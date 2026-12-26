@@ -109,7 +109,7 @@ def main():
             out["historical"].append({
                 "study": "Early warning, tested on 10 years",
                 "cases": em.get("sessions"),
-                "finding": ("The top 5% of scores preceded a big move %.1f%% of the time, "
+                "finding": ("The top 5%% of scores preceded a big move %.1f%% of the time, "
                             "against a %.1f%% base rate - a %.1fx lift."
                             % (top.get("big_day_rate_pct", 0), em.get("base_rate_pct", 0),
                                top.get("lift", 0))),

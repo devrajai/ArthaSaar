@@ -104,7 +104,8 @@ def main() -> int:
     lessons, stories = {}, {}
     skipped = 0
     for f in files:
-        m = re.match(r"(\d+)\s*-\s*(\d{4}-\d{2}-\d{2})\s*-\s*(.+)", f.stem)
+        safe_stem = f.stem.encode("utf-8", "replace").decode("utf-8")
+        m = re.match(r"(\d+)\s*-\s*(\d{4}-\d{2}-\d{2})\s*-\s*(.+)", safe_stem)
         if not m:
             skipped += 1
             continue

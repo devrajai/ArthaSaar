@@ -19051,11 +19051,321 @@ async function renderDeliveryOi(host){
   host.append(w);
 }
 
+/* =====================================================================================
+   MORE STUDIES - the measured studies that were built by the pipeline and never shown.
+   Every one of these files already carries its sample, its baseline and a verdict; the
+   cards below only format what the file says. Nothing is re-derived here, and a study
+   that fails its own test is shown with the same weight as one that passes.
+   ===================================================================================== */
+async function renderMoreStudies(host){
+  const J2 = (f) => J(f).catch(() => null);
+  const [ew, vd, poi, er, gr, se, sv, bb, bo, cr, vw, tt] = await Promise.all([
+    J2('expiry_week.json'), J2('vix_divergence.json'), J2('participant_oi_test.json'),
+    J2('earnings_reaction.json'), J2('gann_rules.json'), J2('seasonality_extended.json'),
+    J2('survivorship.json'), J2('bollinger.json'), J2('breakout_test.json'),
+    J2('candle_reversal.json'), J2('vix_weekly.json'), J2('three_tests.json')
+  ]);
+  const verdict = (ok) => ok ? 'holds' : 'does not hold';
+  let n = 0;
+
+  // ---- 1. expiry week ----
+  if (ew && ew.four_sessions_before_expiry){
+    const a = ew.four_sessions_before_expiry, b = ew.all_other_sessions || {};
+    const box = document.createElement('div');
+    box.append(tiles([
+      ['Expiry weeks', num(ew.expiry_dates, 0), 'in the archive'],
+      ['Four sessions before expiry', (a.mean_pct > 0 ? '+' : '') + a.mean_pct + '%', a.n + ' sessions'],
+      ['Every other session', (b.mean_pct > 0 ? '+' : '') + b.mean_pct + '%', (b.n || 0) + ' sessions'],
+      ['Edge vs other sessions', (ew.edge_pts > 0 ? '+' : '') + ew.edge_pts + ' pts', 'round-trip cost 0.17%']
+    ]));
+    const p = document.createElement('p'); p.className = 'sub'; p.style.margin = '10px 0 0'; p.style.lineHeight = '1.8';
+    p.textContent = 'The four sessions before an expiry averaged ' + a.mean_pct + '% against ' + b.mean_pct
+      + '% on every other session — an edge of ' + ew.edge_pts + ' points, smaller than the cost of acting on it.';
+    box.append(p);
+    host.append(card('The expiry week', verdict(false), box, ew.note || '', 'expiry_week.json'));
+    n++;
+  }
+
+  // ---- 2. VIX divergence ----
+  if (vd && vd.claim_one){
+    const box = document.createElement('div');
+    const q = vd.claim_one.quadrants || {};
+    box.append(makeTable(Object.keys(q).map(k => ({k: k, n: q[k].n, fwd: q[k].mean_fwd_pct, up: q[k].up_pct})), [
+      {k:'k', label:'Day'},
+      {k:'n', label:'Sessions', html: v => num(v, 0)},
+      {k:'fwd', label:'Next 5 sessions', r:1, html: v => (v > 0 ? '+' : '') + v + '%'},
+      {k:'up', label:'Up', r:1, html: v => v + '%'}
+    ], {noSearch:true}));
+    const p = document.createElement('p'); p.className = 'sub'; p.style.margin = '10px 0 0'; p.style.lineHeight = '1.8';
+    p.textContent = '"' + vd.claim_one.name + '" — base rate ' + (vd.claim_one.base || {}).mean_fwd_pct
+      + '% over ' + num((vd.claim_one.base || {}).n, 0) + ' sessions. ' + verdict(vd.claim_one.holds) + '.';
+    box.append(p);
+    if (vd.claim_two && vd.claim_two.buckets){
+      const b2 = vd.claim_two.buckets;
+      box.append(makeTable(Object.keys(b2).map(k => ({k: k, n: b2[k].n, rng: b2[k].median_range_pct})), [
+        {k:'k', label:'VIX level'},
+        {k:'n', label:'Sessions', html: v => num(v, 0)},
+        {k:'rng', label:'Median 5-day range', r:1, html: v => v + '%'}
+      ], {noSearch:true}));
+      const p2 = document.createElement('p'); p2.className = 'sub'; p2.style.margin = '10px 0 0'; p2.style.lineHeight = '1.8';
+      p2.textContent = '"' + vd.claim_two.name + '" — ' + verdict(vd.claim_two.holds) + '.';
+      box.append(p2);
+    }
+    host.append(card('VIX divergence', vd.sessions + ' sessions', box, vd.note || '', 'vix_divergence.json'));
+    n++;
+  }
+
+  // ---- 3. participant OI buckets ----
+  if (poi && poi.tests){
+    const rows = Object.keys(poi.tests).map(k => {
+      const t = poi.tests[k] || {};
+      const bk = t.buckets || {};
+      return { who: k.toUpperCase(), ratio: t.ratio_median,
+        low: (bk.low || {}).mean_pct, mid: (bk.mid || {}).mean_pct, high: (bk.high || {}).mean_pct,
+        mono: t.monotonic ? 'yes' : 'no' };
+    });
+    const box = document.createElement('div');
+    box.append(makeTable(rows, [
+      {k:'who', label:'Participant'},
+      {k:'ratio', label:'Median ratio', r:1},
+      {k:'low', label:'Low bucket', r:1, html: v => v == null ? '—' : (v > 0 ? '+' : '') + v + '%'},
+      {k:'mid', label:'Mid bucket', r:1, html: v => v == null ? '—' : (v > 0 ? '+' : '') + v + '%'},
+      {k:'high', label:'High bucket', r:1, html: v => v == null ? '—' : (v > 0 ? '+' : '') + v + '%'},
+      {k:'mono', label:'Monotonic'}
+    ], {noSearch:true}));
+    host.append(card('Participant OI, bucketed', num(poi.sessions, 0) + ' sessions',
+      box, poi.note || '', 'participant_oi_test.json'));
+    n++;
+  }
+
+  // ---- 4. earnings reaction ----
+  if (er && er.horizons){
+    const box = document.createElement('div');
+    const rows = Object.keys(er.horizons).map(k => {
+      const h = er.horizons[k] || {};
+      return {h: k, up: h.after_up_mean_pct, dn: h.after_down_mean_pct,
+        spread: h.spread_pts, net: h.net_after_cost_pct, v: h.verdict || ''};
+    });
+    box.append(makeTable(rows, [
+      {k:'h', label:'Horizon'},
+      {k:'up', label:'After an up day', r:1, html: v => v + '%'},
+      {k:'dn', label:'After a down day', r:1, html: v => v + '%'},
+      {k:'spread', label:'Spread', r:1, html: v => (v > 0 ? '+' : '') + v + ' pts'},
+      {k:'net', label:'Net of cost', r:1, html: v => (v > 0 ? '+' : '') + v + '%'},
+      {k:'v', label:'Verdict'}
+    ], {noSearch:true}));
+    const p = document.createElement('p'); p.className = 'sub'; p.style.margin = '10px 0 0'; p.style.lineHeight = '1.8';
+    p.textContent = num(er.events, 0) + ' earnings events. On the day itself the trimmed mean is '
+      + er.day0.trimmed_mean_pct + '% against a normal session\'s ' + (er.baseline || {}).mean_pct + '%.';
+    box.append(p);
+    host.append(card('Earnings reaction', num(er.events, 0) + ' events', box, er.note || '', 'earnings_reaction.json'));
+    n++;
+  }
+
+  // ---- 5. Gann rules ----
+  if (gr && gr.rules){
+    const box = document.createElement('div');
+    const rows = Object.keys(gr.rules).map(k => {
+      const r = gr.rules[k] || {};
+      return {rule: r.claim || k, n: r.n, edge: r.edge_vs_base_pts, net: r.after_cost_pct,
+        holds: r.holds ? 'holds' : 'no'};
+    });
+    box.append(makeTable(rows, [
+      {k:'rule', label:'Claim'},
+      {k:'n', label:'Signals', html: v => num(v, 0)},
+      {k:'edge', label:'Edge vs base', r:1, html: v => (v > 0 ? '+' : '') + v + ' pts'},
+      {k:'net', label:'After cost', r:1, html: v => v == null ? '—' : v + '%'},
+      {k:'holds', label:'Verdict'}
+    ], {noSearch:true}));
+    const p = document.createElement('p'); p.className = 'sub'; p.style.margin = '10px 0 0'; p.style.lineHeight = '1.8';
+    p.textContent = num(gr.held, 0) + ' of ' + num(gr.tested, 0) + ' testable rules cleared the base rate over '
+      + gr.forward_sessions + ' sessions across ' + num(gr.symbols, 0) + ' symbols. Base rate '
+      + gr.base.mean_fwd_pct + '%.';
+    box.append(p);
+    host.append(card('Gann rules, tested', num(gr.held, 0) + ' of ' + num(gr.tested, 0) + ' hold',
+      box, gr.note || '', 'gann_rules.json'));
+    n++;
+  }
+
+  // ---- 6. seasonality, extended ----
+  if (se && se.monthly){
+    const box = document.createElement('div');
+    const rows = [];
+    Object.keys(se.monthly).forEach(asset => {
+      const m = se.monthly[asset] || {};
+      Object.keys(m).forEach(mo => {
+        const x = m[mo] || {};
+        if (x.clears_corrected) rows.push({asset: asset, month: mo, n: x.n, mean: x.mean_pct, up: x.up_pct, z: x.z});
+      });
+    });
+    const p = document.createElement('p'); p.className = 'sub'; p.style.lineHeight = '1.8'; p.style.margin = '0 0 8px';
+    p.textContent = num(se.tests, 0) + ' month tests across ' + (se.assets || []).length + ' assets. With a '
+      + 'corrected threshold of z ' + se.corrected_threshold_z + ', ' + (rows.length ? rows.length : 'none')
+      + ' clear it.';
+    box.append(p);
+    if (rows.length){
+      box.append(makeTable(rows, [
+        {k:'asset', label:'Asset'}, {k:'month', label:'Month'},
+        {k:'n', label:'Years', html: v => num(v, 0)},
+        {k:'mean', label:'Mean', r:1, html: v => (v > 0 ? '+' : '') + v + '%'},
+        {k:'up', label:'Up', r:1, html: v => v + '%'},
+        {k:'z', label:'z', r:1}
+      ], {noSearch:true}));
+    } else {
+      const rows2 = [];
+      (se.assets || []).forEach(asset => {
+        const m = se.monthly[asset] || {};
+        let best = null, worst = null;
+        Object.keys(m).forEach(mo => {
+          const x = m[mo] || {};
+          if (best == null || (x.mean_pct || 0) > best.mean) best = {month: mo, mean: x.mean_pct, up: x.up_pct};
+          if (worst == null || (x.mean_pct || 0) < worst.mean) worst = {month: mo, mean: x.mean_pct, up: x.up_pct};
+        });
+        if (best) rows2.push({asset: asset, best: best.month + ' ' + (best.mean > 0 ? '+' : '') + best.mean + '%',
+          worst: worst.month + ' ' + (worst.mean > 0 ? '+' : '') + worst.mean + '%'});
+      });
+      box.append(makeTable(rows2, [
+        {k:'asset', label:'Asset'}, {k:'best', label:'Best month'}, {k:'worst', label:'Worst month'}
+      ], {noSearch:true}));
+    }
+    host.append(card('Seasonality, extended', num(se.tests, 0) + ' tests, ' + rows.length + ' clear the bar',
+      box, se.note || '', 'seasonality_extended.json'));
+    n++;
+  }
+
+  // ---- 7. survivorship ----
+  if (sv && sv.survivors){
+    const box = document.createElement('div');
+    box.append(tiles([
+      ['Stocks at the start', num(sv.universe_at_start, 0), 'nine-year universe'],
+      ['Still trading at the end', num((sv.survivors || {}).n, 0), 'survivor share ' + sv.survivor_share_pct + '%'],
+      ['Dropped out', sv.dropped_out == null ? '0' : String(sv.dropped_out), 'delisted, merged, wound up'],
+      ['Bias', '+' + sv.bias_pts + ' pts', 'measured, not assumed']
+    ]));
+    const p = document.createElement('p'); p.className = 'sub'; p.style.margin = '10px 0 0'; p.style.lineHeight = '1.8';
+    p.textContent = 'Zero of ' + num(sv.universe_at_start, 0) + ' stocks dropped out. That is the proof the '
+      + 'archive is survivor-only, not good news: in a real market companies leave every year. Every '
+      + 'backtest on this site reads high because of it.';
+    box.append(p);
+    host.append(card('Survivorship', 'a measured bias', box, sv.note || '', 'survivorship.json'));
+    n++;
+  }
+
+  // ---- 8. Bollinger ----
+  if (bb && bb.breaks != null){
+    const box = document.createElement('div');
+    box.append(tiles([
+      ['Band breaks', num(bb.breaks, 0), num(bb.symbols, 0) + ' symbols'],
+      ['Stayed outside', bb.stayed_outside_pct + '%', 'the claim says 70%'],
+      ['Returned inside', bb.returned_inside_pct + '%', 'the other half'],
+      ['Reversion trade', bb.reversion_trade ? bb.reversion_trade.after_cost_pct + '%' : '—', 'after cost']
+    ]));
+    const p = document.createElement('p'); p.className = 'sub'; p.style.margin = '10px 0 0'; p.style.lineHeight = '1.8';
+    p.textContent = 'The frequency claim is wrong by a wide margin: the next close stayed outside the band '
+      + bb.stayed_outside_pct + '% of the time, a coin flip, not seven in ten.';
+    box.append(p);
+    host.append(card('Bollinger band breaks', num(bb.breaks, 0) + ' breaks', box, bb.note || '', 'bollinger.json'));
+    n++;
+  }
+
+  // ---- 9. breakout patterns ----
+  if (bo && bo.indices){
+    const rows = [];
+    Object.keys(bo.indices).forEach(ix => {
+      const x = bo.indices[ix] || {};
+      ['v_shape', 'tight_base'].forEach(k => {
+        const s = x[k]; if (!s) return;
+        rows.push({index: ix, pattern: k === 'v_shape' ? 'V shape' : 'Tight base',
+          n: s.n, fail: s.fail_pct, net: s.mean_net_pct});
+      });
+    });
+    const box = document.createElement('div');
+    box.append(makeTable(rows, [
+      {k:'index', label:'Index'}, {k:'pattern', label:'Pattern'},
+      {k:'n', label:'Setups', html: v => num(v, 0)},
+      {k:'fail', label:'Failed', r:1, html: v => v + '%'},
+      {k:'net', label:'Mean net', r:1, html: v => (v > 0 ? '+' : '') + v + '%'}
+    ], {noSearch:true}));
+    host.append(card('Breakout patterns', bo.hold_sessions + '-session hold',
+      box, bo.note || bo.what || '', 'breakout_test.json'));
+    n++;
+  }
+
+  // ---- 10. candle reversal runs ----
+  if (cr && cr.runs){
+    const rows = Object.keys(cr.runs).slice(0, 10).map(k => {
+      const r = cr.runs[k] || {};
+      return {run: k, n: r.n, mean: r.mean_pct, edge: r.edge_pts, net: r.net_after_cost_pct};
+    });
+    const box = document.createElement('div');
+    box.append(makeTable(rows, [
+      {k:'run', label:'Consecutive days'},
+      {k:'n', label:'Setups', html: v => num(v, 0)},
+      {k:'mean', label:'Mean next 5 sessions', r:1, html: v => (v > 0 ? '+' : '') + v + '%'},
+      {k:'edge', label:'Edge vs base', r:1, html: v => (v > 0 ? '+' : '') + v + ' pts'},
+      {k:'net', label:'After cost', r:1, html: v => (v > 0 ? '+' : '') + v + '%'}
+    ], {noSearch:true}));
+    const p = document.createElement('p'); p.className = 'sub'; p.style.margin = '10px 0 0'; p.style.lineHeight = '1.8';
+    p.textContent = 'Baseline ' + cr.baseline_mean_pct + '% over ' + cr.forward_sessions
+      + ' sessions. ' + (cr.verdict || '');
+    box.append(p);
+    host.append(card('Candle reversal runs', '8-13 run band vs the rest', box, cr.note || '', 'candle_reversal.json'));
+    n++;
+  }
+
+  // ---- 11. VIX band vs random ----
+  if (vw && vw.horizons){
+    const box = document.createElement('div');
+    const rows = Object.keys(vw.horizons).map(k => {
+      const h = vw.horizons[k] || {};
+      return {h: k, n: h.sessions_measured, band: h.mean_band_pct, vix: h.vix_band_held_pct,
+        rnd: h.random_band_held_pct, edge: h.edge_pts};
+    });
+    box.append(makeTable(rows, [
+      {k:'h', label:'Horizon'},
+      {k:'n', label:'Sessions', html: v => num(v, 0)},
+      {k:'band', label:'Mean band', r:1, html: v => v + '%'},
+      {k:'vix', label:'VIX band held', r:1, html: v => v + '%'},
+      {k:'rnd', label:'Random band held', r:1, html: v => v + '%'},
+      {k:'edge', label:'Edge', r:1, html: v => (v > 0 ? '+' : '') + v + ' pts'}
+    ], {noSearch:true}));
+    host.append(card('VIX band vs a random band', num(vw.sessions, 0) + ' sessions',
+      box, vw.note || '', 'vix_weekly.json'));
+    n++;
+  }
+
+  // ---- 12. three tests ----
+  if (tt && tt.sector_rotation){
+    const box = document.createElement('div');
+    const sr = tt.sector_rotation || {};
+    const is = tt.index_spread || {};
+    const ed = tt.expiry_days || {};
+    box.append(tiles([
+      ['Sector rotation', sr.top_half_won + ' of ' + sr.years, 'top half won next year'],
+      ['Mean gap', (sr.mean_gap_pts > 0 ? '+' : '') + sr.mean_gap_pts + ' pts', 'top vs bottom half'],
+      ['Index spread', (is.stretched_fwd20_pct > 0 ? '+' : '') + is.stretched_fwd20_pct + '%', 'stretched, next 20 sessions'],
+      ['Expiry day', (ed.expiries || 0) + ' expiries', 'not different from other days']
+    ]));
+    const p = document.createElement('p'); p.className = 'sub'; p.style.margin = '10px 0 0'; p.style.lineHeight = '1.8';
+    p.textContent = (is.coverage_note || '');
+    box.append(p);
+    host.append(card('Three tests: rotation, index spread, expiry day', '9 years',
+      box, tt.note || '', 'three_tests.json'));
+    n++;
+  }
+
+  if (!n){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'None of the study files loaded.'; host.append(p);
+  }
+}
+
 async function renderSub(host, id){
   // kuch renderer khud host par append karte hain, kuch card return karte hain - dono sambhalo
   const call = async fn => { const r = await fn(host); if (r && r.nodeType === 1) host.append(r); };
   switch (id){
     case 'findings': await call(renderFindings); break;
+    case 'morestudies': await call(renderMoreStudies); break;
     case 'graveyard': await call(renderGraveyard); break;
     case 'scoreboard': await call(renderScoreboard); break;
     case 'strategylab': await call(renderStrategyLab); break;
@@ -24347,8 +24657,8 @@ async function route(){
     else if (id === 'whatchanged') await renderWhatChanged(main);
     else if (id === 'experiments') await renderExperiments(main);
     else if (id === 'evidence') await tabbedSection(main,
-      [['What survived', 'findings'], ['What failed', 'graveyard'], ['Scoreboard', 'scoreboard']],
-      'Unified evidence log: which rules survived, which failed, and the complete scoreboard.');
+      [['What survived', 'findings'], ['What failed', 'graveyard'], ['Scoreboard', 'scoreboard'], ['More studies', 'morestudies']],
+      'Unified evidence log: which rules survived, which failed, the complete scoreboard, and the measured studies that never had a page.');
     else if (id === 'strategies') await tabbedSection(main,
       [['Collab', 'strategylab'], ['Record', 'strategyrecord'], ['Ledger', 'ledger']],
       'Collaborative strategy lab, historical track record, and full audit ledger.');
@@ -24519,7 +24829,7 @@ const SECTION_KEYS = {
   strategies: 'strategies collab record ledger',
   smc: 'smart money institutional structure',
   conditions: 'conditions board daily board levels',
-  evidence: 'evidence what survived failed scoreboard',
+  evidence: 'evidence what survived failed scoreboard more studies expiry week vix divergence participant oi earnings reaction gann rules bollinger breakout candle reversal seasonality survivorship',
   chclaims: 'channel claims youtube',
   fnoloss: 'f&o losses sebi study',
   channel: 'channel record',

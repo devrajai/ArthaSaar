@@ -5202,9 +5202,10 @@ async function renderRepo(main){
 }
 
 async function renderDataHealth(main){
-  let dh = null, claims = null, hf = null;
+  let dh = null, claims = null, hf = null, dm = null;
   try { dh = await J('data_health.json'); } catch (_) {}
   try { hf = await J('health.json'); } catch (_) {}
+  try { dm = await J('data_manifest.json'); } catch (_) {}
   try { claims = await J('astro_claims.json'); } catch (_) {}
   let cm = null;
   try { cm = await J('card_meta.json'); } catch (_) { cm = null; }
@@ -5294,6 +5295,27 @@ async function renderDataHealth(main){
         'These are served, but labelled. A stale figure shown without its age is the failure this page exists to prevent.'));
     }
   }
+  // THE SESSION DATE OF EVERY FILE. health.json gives age in hours; this gives the session a file
+  // actually covers, which is the question a reader asks when a number looks old.
+  if (dm && dm.files){
+    const mb = document.createElement('div');
+    mb.append(tiles([
+      ['Files with a session date', String(dm.dated || 0), 'of ' + String(dm.files || 0)],
+      ['Newest session', dm.newest_session || '\u2014', 'the latest file in the folder'],
+      ['Behind', String(dm.behind || 0), 'more than ' + String(dm.max_lag_days || 3) + ' days back'],
+      ['No session date', String(dm.undated || 0), 'cannot be checked at all']
+    ]));
+    main.append(card('Session dates', 'the date each file covers', mb, dm.what || ''));
+    if ((dm.behind_list || []).length){
+      const bl = document.createElement('div');
+      bl.append(makeTable(dm.behind_list.slice(0, 60).map(x => ({file: x.file, session: x.session, lag: x.lag_days})), [
+        {k:'file', label:'File'},
+        {k:'session', label:'Session it covers'},
+        {k:'lag', label:'Days behind', r:0}
+      ], {limit:60, noSearch:true, csvName:'arthasaar-session-lag'}));
+      main.append(card('Behind the newest session', (dm.behind_list || []).length + ' files', bl, dm.note || ''));
+    }
+  }
   if (claims && claims.claims){
     const rows = claims.claims.map(c => ({ date: c.for_date, pos: (c.positive || []).length,
       neg: (c.negative || []).length, source: c.source || 'transcript' }))
@@ -5338,6 +5360,19 @@ async function renderAbout(main){
   hp.textContent = 'Display standards across the platform: dates in DD/MM/YY, timestamps in 12-hour AM/PM IST, and Indian prices in INR (₹) with lakh/crore formatting.';
   held.append(hp);
   main.append(card('Platform scale & standards', 'the archive', held, ''));
+
+  // ---- where the data comes from ----
+  const src = await J('data_sources.json').catch(() => null);
+  if (src && src.sources && src.sources.length){
+    main.append(card('Data sources', src.sources.length + ' sources',
+      makeTable(src.sources.map(x => ({source: x.source, gives: x.gives, range: x.range, terms: x.terms})), [
+        {k:'source', label:'Source'},
+        {k:'gives', label:'What it gives'},
+        {k:'range', label:'Date range'},
+        {k:'terms', label:'Terms'}
+      ], {limit:20, placeholder:'Filter sources…'}),
+      src.note || 'Every source is free and public.'));
+  }
 
   const dataRows = [
     { dataset: 'Indian Equities & Indices', coverage: '2,200+ NSE stocks · Nifty, Bank Nifty, Sensex & sector indices', cadence: 'Daily EOD' },

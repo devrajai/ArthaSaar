@@ -61,7 +61,10 @@
 // v43. Ctrl/Cmd+K command palette (pages + symbols), browser-only watchlist with a Watch button in
 // the Chart toolbar, shortcut help (?), drawer focus trap/Escape handling, learn-hub ?tab= links,
 // a build marker read from the script version, refreshed astrology calendar and matching gates.
-const CACHE = 'arthasaar-v43';
+// v44. Surfaces Crypto Funding & Crowding (Kraken Futures), MCX Spot Snapshot, Astro vs Random,
+// Chart V2 compare-vs-index overlay + volume-spike markers + one-tap paper ticket handoff,
+// and Stock Dossier quick jumps. Also syncs precached app.min.js?v=20261226m.
+const CACHE = 'arthasaar-v44';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {
@@ -73,7 +76,7 @@ self.addEventListener('install', (e) => {
     try {
       const c = await caches.open(CACHE);
       await c.add(new Request('./index.html', {cache: 'reload'}));
-      await c.add(new Request('./app.min.js?v=20261226f', {cache: 'reload'}));
+      await c.add(new Request('./app.min.js?v=20261226m', {cache: 'reload'}));
     } catch (_) { /* a failed precache must not stop the worker installing */ }
     await self.skipWaiting();
   })());

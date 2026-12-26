@@ -76,5 +76,18 @@ jobs:
 
       # Every nightly-generated answer carries needs_verify and names its source file. This audit
       # checks the published shard still has that shape and that every cited source exists.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4
+        with:
+          node-version: "22"
+
+      - name: Ask Dev AI guard tests (real api/ask.js exports)
+        run: node --test tests/ask_guards.test.mjs
+
+      - name: F&O Black-Scholes & Greeks tests
+        run: python tests/test_fno_math.py
+
+      - name: Time Machine synthetic replay tests
+        run: python tests/test_time_machine.py
+
       - name: Dev AI daily answers self-audit
         run: python scripts/devai_daily_learn.py --docs docs --out docs/devai_bank/dl01.json --self-audit

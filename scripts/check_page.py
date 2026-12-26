@@ -100,15 +100,20 @@ def main():
                     "the call. This throws and blanks the page."
                     % (var, field, f, field, type(d.get(field)).__name__))
 
-    # ---------------------------------------------------------------- 3. fetched files
-    refs = sorted(set(re.findall(r'"([A-Za-z0-9_]+\.json)"', html)))
+    # ---------------------------------------------------------------- 3. fetched files (FILES + J() + gz twins)
+    j_refs = sorted(set(re.findall(r"\bJ\(\s*['\"]([A-Za-z0-9_]+\.json)['\"]\s*\)", html)))
+    refs = sorted(set(re.findall(r'"([A-Za-z0-9_]+\.json)"', html)) | set(j_refs))
+    gz_present = 0
     for r in refs:
-        if os.path.exists(os.path.join(DOCS, r)):
+        p_plain = os.path.join(DOCS, r)
+        p_gz = p_plain + ".gz"
+        if os.path.exists(p_plain):
             continue
         # A gzipped-only file is published: fetchGz() in app.js requests r + '.gz' first.
-        if os.path.exists(os.path.join(DOCS, r + ".gz")):
+        if os.path.exists(p_gz):
+            gz_present += 1
             continue
-        warn.append("%s is referenced by the page but not published" % r)
+        warn.append("%s is referenced by the page but not published (neither .json nor .json.gz)" % r)
 
     # ---------------------------------------------------------------- 4. stub check
     for r in refs:
@@ -122,7 +127,8 @@ def main():
     print("=" * 70)
     print("PAGE GATE")
     print("=" * 70)
-    print("  bindings: %d | json referenced: %d" % (len(binds), len(refs)))
+    print("  legacy bindings: %d | J() calls: %d | json referenced: %d | gz-only ok: %d"
+          % (len(binds), len(j_refs), len(refs), gz_present))
     for w in warn:
         print("  warn  %s" % w)
     for h in hard:

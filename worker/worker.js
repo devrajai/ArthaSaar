@@ -35,9 +35,22 @@ function ttlFor(interval) {
   return 600;
 }
 
-function cors(res, origin) {
+const ALLOWED_ORIGINS = new Set([
+  "https://arthasaar.vercel.app",
+  "https://devrajai.github.io",
+]);
+
+function allowedOrigin(request) {
+  const o = (request && request.headers && request.headers.get("Origin")) || "";
+  return ALLOWED_ORIGINS.has(o) ? o : "";
+}
+
+function cors(res, requestOrOrigin) {
+  const origin = typeof requestOrOrigin === "string"
+    ? (ALLOWED_ORIGINS.has(requestOrOrigin) ? requestOrOrigin : "")
+    : allowedOrigin(requestOrOrigin);
   const h = new Headers(res.headers);
-  h.set("Access-Control-Allow-Origin", origin || "*");
+  h.set("Access-Control-Allow-Origin", origin || "null");
   h.set("Access-Control-Allow-Methods", "GET, OPTIONS");
   h.set("Access-Control-Allow-Headers", "Content-Type, X-Token");
   h.set("Access-Control-Max-Age", "86400");
@@ -79,6 +92,16 @@ async function hmacSha1Hex(secret, bodyBytes) {
   return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+function isValidYouTubeTopic(raw) {
+  try {
+    const u = new URL(raw);
+    const hostOk = u.hostname === "www.youtube.com" || u.hostname === "youtube.com";
+    return u.protocol === "https:" && hostOk && u.pathname === "/xml/feeds/videos.xml";
+  } catch (_) {
+    return false;
+  }
+}
+
 async function youtubeHook(request, env) {
   const url = new URL(request.url);
 
@@ -88,9 +111,7 @@ async function youtubeHook(request, env) {
     const challenge = url.searchParams.get("hub.challenge");
     const topic = url.searchParams.get("hub.topic") || "";
     if (mode && challenge) {
-      // Only accept subscriptions aimed at a YouTube feed, so this cannot be used to
-      // register us for arbitrary third-party notifications.
-      if (!topic.includes("youtube.com/xml/feeds/videos.xml")) {
+      if (!isValidYouTubeTopic(topic)) {
         return new Response("bad topic", { status: 400 });
       }
       console.log("youtube-hook verify:", mode, topic.slice(0, 90));
@@ -112,26 +133,17 @@ async function youtubeHook(request, env) {
       return new Response("bad signature", { status: 401 });
     }
   } else {
-    // FAIL CLOSED. An unset secret used to mean "accept anything", which turns a missing environment
-    // variable into an open endpoint that dispatches GitHub Actions. A misconfiguration must stop the
-    // thing, not unlock it.
     console.log("youtube-hook: YT_HUB_SECRET not set - refusing");
-    return cors(json({ error: "not configured" }, 503));
+    return cors(json({ error: "not configured" }, 503), request);
   }
 
   const body = new TextDecoder().decode(raw);
 
-  // ---- what arrived -------------------------------------------------------------
-  // Scope to the <entry> block first. The feed itself also carries a <title> - the channel
-  // name - and matching the whole body picks that up instead of the video title. Caught by
-  // testing against a real Atom body, where the title came back as "Groww Edge".
-  const entry = (body.match(/<entry>([\s\S]*?)<\/entry>/) || [])[1] || body;
+  const entry = (body.match(/<entry[^>]*>([\s\S]*?)<\/entry>/) || [])[1] || body;
   const videoId = (entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1] || "";
   const channelId = (entry.match(/<yt:channelId>([^<]+)<\/yt:channelId>/) || [])[1] || "";
   const title = (entry.match(/<title[^>]*>([^<]*)<\/title>/) || [])[1] || "";
 
-  // The hub can send the same video more than once. Remember recent ids at the edge so
-  // one upload cannot queue several workflow runs.
   const cache = caches.default;
   const seenKey = new Request("https://arthasaar.internal/yt-seen/" + (videoId || "unknown"), { method: "GET" });
   if (videoId && await cache.match(seenKey)) {
@@ -139,7 +151,6 @@ async function youtubeHook(request, env) {
     return new Response("duplicate", { status: 200 });
   }
 
-  // ---- fire the workflow --------------------------------------------------------
   const token = env && env.GITHUB_DISPATCH_TOKEN;
   const repo = (env && env.DISPATCH_REPO) || "devrajai/ArthaSaar";
   if (!token) {
@@ -149,6 +160,7 @@ async function youtubeHook(request, env) {
 
   const res = await fetch("https://api.github.com/repos/" + repo + "/dispatches", {
     method: "POST",
+    signal: AbortSignal.timeout(8000),
     headers: {
       "Authorization": "Bearer " + token,
       "Accept": "application/vnd.github+json",
@@ -174,8 +186,6 @@ async function youtubeHook(request, env) {
   return new Response("ok", { status: 200 });
 }
 
-// CONSTANT-TIME COMPARE. sent !== want returns as soon as two characters differ, and the time it
-// takes is a signal an attacker can measure. This walks the whole string either way.
 function timingSafeEqual(a, b){
   const x = String(a || ''), y = String(b || '');
   if (x.length !== y.length) return false;
@@ -188,8 +198,6 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // The YouTube webhook must be handled before the GET-only guard below, because the
-    // hub sends a POST and the verification is a GET with a challenge parameter.
     if (url.pathname === "/youtube-hook") {
       try {
         return await youtubeHook(request, env);
@@ -199,29 +207,24 @@ export default {
       }
     }
 
-    if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
-    if (request.method !== "GET") return cors(json({ error: "GET only" }, 405));
+    if (request.method === "OPTIONS") return cors(new Response(null, { status: 204 }), request);
+    if (request.method !== "GET") return cors(json({ error: "GET only" }, 405), request);
 
-    // A simple shared secret so this is not a free public proxy. Optional: if TOKEN
-    // is unset the worker runs open, which is fine for a personal terminal but means
-    // anyone who knows the URL can use it.
     if (env && env.TOKEN) {
       const sent = request.headers.get("X-Token") || url.searchParams.get("token");
-      if (!timingSafeEqual(sent, env.TOKEN)) return cors(json({ error: "unauthorised" }, 401));
+      if (!timingSafeEqual(sent, env.TOKEN)) return cors(json({ error: "unauthorised" }, 401), request);
     }
 
     const symbol = (url.searchParams.get("symbol") || "").trim();
     const interval = (url.searchParams.get("interval") || "1d").trim();
     const range = (url.searchParams.get("range") || "1d").trim();
 
-    if (!SYMBOL_RE.test(symbol)) return cors(json({ error: "bad symbol" }, 400));
-    if (!ALLOWED_INTERVALS.has(interval)) return cors(json({ error: "bad interval" }, 400));
-    if (!ALLOWED_RANGES.has(range)) return cors(json({ error: "bad range" }, 400));
+    if (!SYMBOL_RE.test(symbol)) return cors(json({ error: "bad symbol" }, 400), request);
+    if (!ALLOWED_INTERVALS.has(interval)) return cors(json({ error: "bad interval" }, 400), request);
+    if (!ALLOWED_RANGES.has(range)) return cors(json({ error: "bad range" }, 400), request);
 
-    // Yahoo rejects 1-minute requests beyond 7 days; fail clearly instead of passing
-    // the 422 through, so the client can show a sensible message.
     if (interval === "1m" && !["1d", "5d", "7d"].includes(range)) {
-      return cors(json({ error: "1m data is limited to 7 days" }, 400));
+      return cors(json({ error: "1m data is limited to 7 days" }, 400), request);
     }
 
     const target = "https://query1.finance.yahoo.com/v8/finance/chart/" +
@@ -230,31 +233,35 @@ export default {
       "&range=" + encodeURIComponent(range) +
       "&includePrePost=false";
 
-    // Cloudflare edge cache - keeps us well inside any rate limit and makes repeat
-    // loads instant. Keyed on the full query so different timeframes cache separately.
+    // Strip any ?token= from the cache key URL so secrets are never stored in cache keys.
+    const cacheUrl = new URL(url.origin + url.pathname);
+    cacheUrl.searchParams.set("symbol", symbol);
+    cacheUrl.searchParams.set("interval", interval);
+    cacheUrl.searchParams.set("range", range);
     const cache = caches.default;
-    const cacheKey = new Request(url.toString(), { method: "GET" });
+    const cacheKey = new Request(cacheUrl.toString(), { method: "GET" });
     let hit = await cache.match(cacheKey);
     if (hit) {
       const r = new Response(hit.body, hit);
       r.headers.set("X-Cache", "HIT");
-      return cors(r);
+      return cors(r, request);
     }
 
     let upstream;
     try {
       upstream = await fetch(target, {
+        signal: AbortSignal.timeout(8000),
         headers: {
           "User-Agent": "Mozilla/5.0 (compatible; ArthaSaar/1.0)",
           "Accept": "application/json",
         },
       });
     } catch (e) {
-      return cors(json({ error: "upstream fetch failed", detail: String(e).slice(0, 120) }, 502));
+      return cors(json({ error: "upstream fetch failed", detail: String(e).slice(0, 120) }, 502), request);
     }
 
     if (!upstream.ok) {
-      return cors(json({ error: "upstream " + upstream.status }, upstream.status === 404 ? 404 : 502));
+      return cors(json({ error: "upstream " + upstream.status }, upstream.status === 404 ? 404 : 502), request);
     }
 
     const body = await upstream.text();
@@ -267,8 +274,7 @@ export default {
       },
     });
 
-    // Store in the edge cache without blocking the response.
     ctx.waitUntil(cache.put(cacheKey, res.clone()));
-    return cors(res);
+    return cors(res, request);
   },
 };

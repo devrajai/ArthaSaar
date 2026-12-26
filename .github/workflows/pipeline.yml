@@ -1554,6 +1554,11 @@ jobs:
           python scripts/build_structure_engine.py || true
           python scripts/build_intraday_trap.py || true
 
+      - name: "7ak. Publish crypto funding & MCX spot snapshots"
+        run: |
+          python scripts/build_crypto_funding.py || true
+          python scripts/build_mcx_spot.py || true
+
       - name: "7z-final. Re-sync gzipped twins before commit"
         # Ensures every .json.gz matches the final .json written by late steps (7z4/7z5/oi_walls/delivery).
         run: python scripts/gzip_docs.py || true

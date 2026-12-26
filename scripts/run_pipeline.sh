@@ -226,6 +226,10 @@ run python scripts/build_intraday_trap.py || true
 step "11c. Candlestick pattern study"
 run python scripts/candle_study.py || true
 
+step "11c2. Publish crypto funding & MCX spot snapshots"
+run python scripts/build_crypto_funding.py || true
+run python scripts/build_mcx_spot.py || true
+
 step "11d. Re-sync gzipped twins"
 run python scripts/gzip_docs.py || true
 

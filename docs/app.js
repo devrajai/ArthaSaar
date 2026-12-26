@@ -1,5 +1,6 @@
 const FILES = ["_guard_report.json", "affordable.json", "attention.json", "audit.json", "backtest.json", "behaviour.json", "breadth.json", "breakers.json", "brief.json", "calendar.json", "candle_study.json", "cases.json", "charges.json", "charts.json", "checklist.json", "circuits.json", "claim_ledger.json", "claim_vs_base.json", "claims.json", "commodities.json", "config.json", "corp_actions.json", "corrections.json", "correlation.json", "crypto.json", "crypto_history.json", "data.json", "data_asof.json", "data_errors.json", "data_gaps.json", "data_health.json", "deals.json", "deals_followup.json", "delivery.json", "earlymove.json", "etf.json", "etf_premium.json", "events.json", "feed_history.json", "fii_dii.json", "fo_ban.json", "forecast.json", "fundamentals.json", "gann_fib.json", "gaps.json", "global.json", "global_market.json", "gti.json", "health.json", "history.json", "home_facts.json", "index_history.json", "indices.json", "insider.json", "ipo.json", "ipo_doc.json", "leadlag.json", "learn.json", "levels.json", "listings.json", "macro.json", "manifest.json", "market_stats.json", "market_status.json", "metals.json", "mf.json", "money_radar.json", "muhurat.json", "news_feed.json", "oi_by_expiry.json", "oi_history.json", "oi_stats.json", "oi_strikes.json", "oi_walls.json", "option_chain.json", "patterns.json", "patterns_reference.json", "pcr_signal.json", "premium_base_rates.json", "premium_movers.json", "presentations.json", "ranges.json", "rank_momentum.json", "rebalance.json", "recap.json", "report_cards.json", "rollover.json", "rs.json", "scenarios.json", "scoreboard.json", "scorecard.json", "screener.json", "search.json", "seasonality.json", "sebi.json", "sector_fund.json", "sector_rotation.json", "sector_trend.json", "sectors.json", "series.json", "setup_history.json", "shareholding.json", "snapshot.json", "stocks.json", "story.json", "strategies.json", "telegram.json", "telegram_accuracy.json", "telegram_pcr.json", "telegram_vs_chain.json", "timemachine.json", "timesfm_score.json", "universe.json", "unusual.json", "version.json", "video_vs_chain.json", "vix.json", "volume_profile.json", "vrp.json", "watchlists.json", "weekday.json", "whatif.json",
   "money_flow.json", "index_periods.json", "sebi_fno.json", "mf_data.json", "economy.json", "devai_extra.json",
+  "crypto_funding.json", "mcx_spot.json",
   "quiz_and_curriculum_DRAFT.json",];
 const $ = s => document.querySelector(s);
 const cache = {};
@@ -12879,6 +12880,37 @@ async function renderAstro(main){
     + 'passed, so the record builds slowly and honestly.</p>';
   main.append(card('Astrology and the market', 'a claim, not a guide', intro, ''));
 
+  // ---- dated claims vs random baseline (astro_vs_random.json) ----
+  try {
+    const ar = await J('astro_vs_random.json');
+    if (ar && ar.dated_directional_claims > 0){
+      const ab = document.createElement('div');
+      ab.append(tiles([
+        ['Dated claims', String(ar.dated_directional_claims), (ar.hits || 0) + ' matched direction'],
+        ['Hit rate', (ar.hit_pct != null ? ar.hit_pct.toFixed(1) + '%' : '\u2014'), 'market up ' + (ar.market_base_up_pct != null ? ar.market_base_up_pct.toFixed(1) + '%' : '\u2014')],
+        ['Always-up random', (ar.random_always_up_median_pct != null ? ar.random_always_up_median_pct.toFixed(1) + '%' : '\u2014'), 'random matches this ' + (ar.random_reaches_this_pct != null ? ar.random_reaches_this_pct.toFixed(0) + '%' : '\u2014') + ' of runs']
+      ]));
+      if (Array.isArray(ar.claims) && ar.claims.length){
+        ab.append(makeTable(ar.claims.map(c => ({
+          date: c.date, said: c.said, moved: c.moved, right: c.right ? 'Right' : 'Wrong'
+        })), [
+          {k:'date', label:'Date'},
+          {k:'said', label:'Claimed'},
+          {k:'moved', label:'Actual'},
+          {k:'right', label:'Result', html: v => '<span class="' + (v === 'Right' ? 'up' : 'dn') + '">' + v + '</span>'}
+        ], {limit:25, noSearch:true, csvName:'arthasaar-astro-vs-random'}));
+      }
+      if (ar.note){
+        const p = document.createElement('p');
+        p.className = 'sub'; p.style.cssText = 'margin:10px 0 0;line-height:1.65';
+        p.textContent = ar.note;
+        ab.append(p);
+      }
+      main.append(card('Dated claims vs random baseline', ar.dated_directional_claims + ' scored calls (tiny sample)', ab,
+        'astro_vs_random.json \u00b7 A record, not a statistically valid rate until many more dated calls accumulate.'));
+    }
+  } catch (_) {}
+
   // ---- the one computable test: does the weekday move the market ----
   let hist;
   try { hist = await J('history.json'); } catch (_) { hist = null; }
@@ -14472,8 +14504,32 @@ async function renderGlobal(main){
     return box;
   }
 
+async function mcxSpotCard(){
+  let d;
+  try { d = await J('mcx_spot.json'); } catch (_) { return null; }
+  if (!d || !Array.isArray(d.rows) || !d.rows.length) return null;
+  const box = document.createElement('div');
+  box.append(makeTable(d.rows, [
+    {k:'commodity', label:'Commodity'},
+    {k:'unit', label:'Unit'},
+    {k:'location', label:'Location'},
+    {k:'price_inr', label:'Spot (\u20b9)', r:1, html: v => '\u20b9' + num(v, 2)},
+    {k:'chg_pct', label:'Chg %', r:1, html: v => v == null ? '\u2014' : pct(v)},
+    {k:'date', label:'As of'}
+  ], {limit:40, placeholder:'Search MCX spot\u2026', csvName:'arthasaar-mcx-spot'}));
+  if (d.note){
+    const p = document.createElement('p');
+    p.className = 'sub'; p.style.cssText = 'margin:8px 0 0;line-height:1.6';
+    p.textContent = d.note;
+    box.append(p);
+  }
+  return card('MCX spot snapshot', d.count + ' commodities \u00b7 ' + (d.as_of || '').slice(0, 10), box,
+    'mcx_spot.json \u00b7 Latest saved MCX spot prices from data/mcx/spot_recent.csv.');
+}
+
 async function renderCommodities(main){
   try { const _mc = await mcxProxyCard(); if (_mc) main.append(_mc); } catch (_) {}
+  try { const _ms = await mcxSpotCard(); if (_ms) main.append(_ms); } catch (_) {}
   const [cm, mt] = await Promise.all([
     J('commodities.json').catch(()=>({})), J('metals.json').catch(()=>({}))
   ]);
@@ -14651,6 +14707,50 @@ async function fundamentalsHealthCard(){
       what: 'Does crypto move more when the US market opens?',
       key: 'usopen', unit: 'x', good: true },
   ];
+
+  async function cryptoFundingCard(){
+    let d;
+    try { d = await J('crypto_funding.json'); } catch (_) { return null; }
+    if (!d || !d.available || !Array.isArray(d.symbols) || !d.symbols.length) return null;
+    const box = document.createElement('div');
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:13px;font-weight:600;margin-bottom:6px';
+    hd.textContent = 'Perpetual funding rates & crowding (Kraken Futures)';
+    box.append(hd);
+    const sub = document.createElement('div');
+    sub.style.cssText = 'font-size:12px;line-height:1.7;color:var(--dim);margin-bottom:10px';
+    sub.textContent = d.rows.toLocaleString('en-IN') + ' hourly readings (' + (d.range && d.range[0] ? d.range[0].slice(0, 10) : '') + ' to ' + (d.range && d.range[1] ? d.range[1].slice(0, 10) : '') + '). Positive relative % means longs pay shorts (crowding).';
+    box.append(sub);
+    box.append(makeTable(d.symbols, [
+      {k:'symbol', label:'Contract'},
+      {k:'latest_pct', label:'Latest %', r:1, html: v => v.toFixed(5) + '%'},
+      {k:'annualised_latest_pct', label:'Ann. latest', r:1, html: v => pct(v)},
+      {k:'annualised_mean_pct', label:'Ann. mean', r:1, html: v => pct(v)},
+      {k:'positive_pct', label:'% positive', r:1, html: v => v.toFixed(1) + '%'},
+      {k:'count', label:'Rows', r:1}
+    ], {limit:10, noSearch:true, csvName:'arthasaar-crypto-funding'}));
+    if (Array.isArray(d.extremes) && d.extremes.length){
+      const eh = document.createElement('div');
+      eh.style.cssText = 'font-size:11.5px;font-weight:600;margin:12px 0 6px;color:var(--ink)';
+      eh.textContent = 'Top extreme funding days (gross rate, before fees & slippage)';
+      box.append(eh);
+      box.append(makeTable(d.extremes.slice(0, 12), [
+        {k:'symbol', label:'Contract'},
+        {k:'ts', label:'Timestamp', html: v => esc(String(v).slice(0, 16).replace('T', ' '))},
+        {k:'relative_pct', label:'Rate %', r:1, html: v => v.toFixed(5) + '%'},
+        {k:'annualised_pct', label:'Ann. %', r:1, html: v => pct(v)},
+        {k:'side', label:'Crowding'}
+      ], {limit:12, noSearch:true, csvName:'arthasaar-crypto-funding-extremes'}));
+    }
+    if (d.note){
+      const p = document.createElement('p');
+      p.className = 'sub'; p.style.cssText = 'margin:8px 0 0;line-height:1.6';
+      p.textContent = d.note;
+      box.append(p);
+    }
+    return card('Crypto funding & carry reality', 'real exchange history', box,
+      'crypto_funding.json \u00b7 Kraken Futures historicalfundingrates (not a model, not advice).');
+  }
 
   async function cryptoTestsCard(){
     const box = document.createElement('div');
@@ -20265,7 +20365,15 @@ async function renderAlgoDesk(main){
   }
 
   qIn.value = '';
-  fillSyms('');
+  const deskSymMatch = String(location.hash || '').match(/[?&]sym=([^&]+)/i);
+  const deskWant = deskSymMatch ? decodeURIComponent(deskSymMatch[1]).replace(/\.NS$/i, '').toUpperCase() : '';
+  if (deskWant){
+    qIn.value = deskWant;
+    const hit = LIST.find(it => it.symbol.toUpperCase() === deskWant);
+    fillSyms(hit ? hit.ysym : '');
+  } else {
+    fillSyms('');
+  }
   updatePreview();
   renderBook();
   main.append(card('Paper order ticket', 'paper only · no broker · SL/target/GTT as intent', wrap,
@@ -22484,7 +22592,8 @@ async function renderChartWindow(main){
     ['macd', 'MACD', 'MACD 12/26/9, separate pane'],
     ['log', 'Log', 'Logarithmic price scale'],
     ['oi', 'OI', 'Open interest pane, where the free archive carries it'],
-    ['gti', 'GTI', 'Volume-profile POC / VAH / VAL lines from gti.json (daily profile, stocks only)']
+    ['gti', 'GTI', 'Volume-profile POC / VAH / VAL lines from gti.json (daily profile, stocks only)'],
+    ['spikes', 'Vol 2.5x', 'Mark bars where volume is at least 2.5x the trailing 20-bar average (measured activity, not identity)']
   ];
   OPT_DEFS.forEach(def => {
     const btn = document.createElement('button');
@@ -22504,8 +22613,17 @@ async function renderChartWindow(main){
     o.value = st.id; o.textContent = st.name;
     stratSel.append(o);
   });
+  const cmpLab = mk('span', 'cw-tag', 'Compare');
+  const cmpSel = document.createElement('select');
+  cmpSel.className = 'cw-sel';
+  cmpSel.setAttribute('aria-label', 'Compare against index');
+  [['', 'Off'], ['^NSEI', 'vs Nifty 50'], ['^NSEBANK', 'vs Bank Nifty'], ['^BSESN', 'vs Sensex']].forEach(p => {
+    const o = document.createElement('option');
+    o.value = p[0]; o.textContent = p[1];
+    cmpSel.append(o);
+  });
   const stratHint = mk('span', 'cw-tag', 'Long only \u00b7 signal on close \u00b7 fill at next open \u00b7 0.24% round-trip cost assumed');
-  stratRow.append(stratLab, stratSel, stratHint);
+  stratRow.append(stratLab, stratSel, cmpLab, cmpSel, stratHint);
   toolRow('Strategy').append(stratRow);
 
   const chartBar = mk('div', 'nchips cw-bar cw-chartbar');
@@ -22585,13 +22703,15 @@ async function renderChartWindow(main){
   // --------------------------------------------------------------------------- state
 
   const SHOW_DEFAULT = { sma20: true, sma50: true, sma200: false, ema9: false, ema21: false, vwap: false, st: false,
-    bb: false, rsi: true, macd: false, log: false, oi: true, gti: true };
+    bb: false, rsi: true, macd: false, log: false, oi: true, gti: true, spikes: true };
   const CW_STATE_KEY = 'arthasaar_chart_state_v1';
   let savedCw = {};
   try { savedCw = JSON.parse(localStorage.getItem(CW_STATE_KEY) || '{}') || {}; } catch (_) { savedCw = {}; }
   const hp0 = cwHashParams(location.hash);
   let active = null, rec = null, recDaily = null, recIntra = null, daily = [], barsAll = [], ind = null, oiMode = '', hasOI = false;
   let gtiLevels = null, stratRes = null, behData = null;
+  let cmpSym = typeof savedCw.cmp === 'string' ? savedCw.cmp : '';
+  let cmpMap = null;   // { date -> close } for daily Compare overlay
   const ivInit = hp0.iv != null ? hp0.iv : savedCw.iv;
   let iv = CW_IVS.some(x => x.id === ivInit) ? ivInit : 'D';
   let isIntra = cwIsIntraIv(iv);
@@ -22608,11 +22728,34 @@ async function renderChartWindow(main){
   } else if (savedCw.ind && typeof savedCw.ind === 'object'){
     Object.keys(show).forEach(k => { if (Object.prototype.hasOwnProperty.call(savedCw.ind, k)) show[k] = !!savedCw.ind[k]; });
   }
+  async function loadCompare(sym){
+    cmpSym = sym || '';
+    cmpMap = null;
+    if (!cmpSym || isIntra || (active && cmpSym === active.id)){ schedule(); return; }
+    const ent = cat.byId[cmpSym];
+    if (!ent || !ent.f){ schedule(); return; }
+    try {
+      const r = await cwFetchShard(ent);
+      if (cmpSym !== sym || !r || !Array.isArray(r.dates)) return;
+      const m = Object.create(null);
+      for (let i = 0; i < r.dates.length; i++){
+        const c = Number(r.c[i]);
+        if (r.dates[i] && isFinite(c) && c > 0) m[r.dates[i]] = c;
+      }
+      cmpMap = m;
+    } catch (_) { cmpMap = null; }
+    legendSig = '';
+    paintAll();
+  }
+  try {
+    cmpSel.value = cmpSym;
+    cmpSel.addEventListener('change', () => { saveCwState(); loadCompare(cmpSel.value); });
+  } catch (_) {}
   function saveCwState(){
     try {
       localStorage.setItem(CW_STATE_KEY, JSON.stringify({
         s: active ? active.id : (savedCw.s || ''),
-        iv: iv, range: rangeId, strat: strat, ind: show
+        iv: iv, range: rangeId, strat: strat, ind: show, cmp: cmpSym
       }));
     } catch (_) {}
   }
@@ -22865,6 +23008,12 @@ async function renderChartWindow(main){
         if (gtiLevels.vah != null) keys.push(cwKey(CW_COLORS.gtiVah, 'VAH \u20b9' + num(gtiLevels.vah, 2)));
         if (gtiLevels.val != null) keys.push(cwKey(CW_COLORS.gtiVal, 'VAL \u20b9' + num(gtiLevels.val, 2)));
       }
+      if (show.spikes && rec && rec.hasVolume){
+        keys.push(cwKey('#f59e0b', 'Vol \u2265 2.5\u00d7 avg20'));
+      }
+      if (cmpSym && cmpMap && !isIntra && active && cmpSym !== active.id){
+        keys.push(cwKey('#a855f7', 'vs ' + cmpSym + ' (rebased)'));
+      }
       if (strat !== 'none' && stratRes && stratRes.ok && stratRes.trades.length){
         keys.push(cwKey(CW_COLORS.trade, 'Strategy fills (B buy, X exit)'));
       }
@@ -23004,6 +23153,13 @@ async function renderChartWindow(main){
       }
       t += ' \u00b7 not live';
       lastLine.textContent = t;
+      if (active.k === 'S'){
+        const a = document.createElement('a');
+        a.href = '#/desk?sym=' + encodeURIComponent(active.id);
+        a.textContent = '  \u00b7  Rehearse on Desk \u2192';
+        a.style.cssText = 'color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap';
+        lastLine.append(a);
+      }
     } else if (isIntra && loadErr === 'none'){
       const it = icat.byId[String(active.id).toUpperCase()];
       lastLine.textContent = 'No 5-minute archive for ' + active.id + ' \u00b7 not live'
@@ -23620,6 +23776,74 @@ async function renderChartWindow(main){
           ctx.font = CW_MONO_S; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = row[2];
           ctx.fillText(row[0] + ' \u20b9' + num(v, 2), plotR - 4, y - 2);
         });
+      });
+    }
+
+    // Compare overlay (daily bars only): rebased to the first visible bar's close so relative
+    // trajectory rides directly next to the candlesticks without disturbing the rupee price axis.
+    if (cmpSym && cmpMap && !isIntra && active && cmpSym !== active.id){
+      let baseC = null, cmpBase = null;
+      for (let j = i0; j <= i1; j++){
+        const d = barsAll[j] && barsAll[j].d;
+        const cc = d ? cmpMap[d] : null;
+        if (cc != null && barsAll[j].c > 0){ baseC = barsAll[j].c; cmpBase = cc; break; }
+      }
+      if (baseC && cmpBase){
+        const scale = baseC / cmpBase;
+        let lastRel = null;
+        clipPane(price, () => {
+          ctx.save();
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          let started = false;
+          for (let j = startJ; j <= endJ; j++){
+            const d = barsAll[j] && barsAll[j].d;
+            const cc = d ? cmpMap[d] : null;
+            if (cc == null) continue;
+            const y = yAt(cc * scale);
+            const x = xOf(j);
+            if (!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+            lastRel = (cc / cmpBase - 1) * 100;
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          if (lastRel != null){
+            ctx.font = CW_MONO_S; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+            ctx.fillStyle = '#a855f7';
+            ctx.fillText('vs ' + cmpSym + ' ' + (lastRel >= 0 ? '+' : '') + lastRel.toFixed(1) + '%', plotL + 6, price.top + 20);
+          }
+          ctx.restore();
+        });
+      }
+    }
+
+    // Measured volume-spike activity markers (vol >= 2.5x trailing 20-bar mean). Flags unusual
+    // participation purely from archived volume; never claims institutional/whale identity.
+    if (show.spikes && rec && rec.hasVolume && !buckets && barsAll.length > 20){
+      clipPane(price, () => {
+        ctx.fillStyle = '#f59e0b';
+        for (let j = Math.max(20, i0); j <= i1; j++){
+          const b = barsAll[j];
+          if (!b || !(b.v > 0)) continue;
+          let sum = 0, cnt = 0;
+          for (let k = j - 20; k < j; k++){
+            const kv = barsAll[k] && barsAll[k].v;
+            if (kv > 0){ sum += kv; cnt++; }
+          }
+          if (cnt < 10) continue;
+          if (b.v >= 2.5 * (sum / cnt)){
+            const x = xOf(j);
+            if (x < plotL - 4 || x > plotR + 4) continue;
+            const up = b.c >= b.o;
+            const y = yAt(up ? b.l : b.h) + (up ? 7 : -7);
+            ctx.beginPath();
+            ctx.moveTo(x, y - 3.5); ctx.lineTo(x + 3.5, y); ctx.lineTo(x, y + 3.5); ctx.lineTo(x - 3.5, y);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
       });
     }
 
@@ -24478,6 +24702,7 @@ async function renderChartWindow(main){
   cwLoadGti().then(d => { if (d && active) { refreshGti(); syncChips(); paintAll(); } });
   cwLoadBeh().then(() => { if (active) refreshBeh(); });
   pick(first);
+  if (cmpSym) loadCompare(cmpSym);
 }
 
 
@@ -24832,6 +25057,7 @@ async function route(){
       const _cs = await cryptoSummaryCard(); if (_cs) main.append(_cs);
       const _ctx = await cryptoTaxCard(); if (_ctx) main.append(_ctx);
       const _ct = await cryptoTestsCard(); if (_ct) main.append(_ct);
+      const _cf = await cryptoFundingCard(); if (_cf) main.append(_cf);
       await renderFunds(main, 'crypto.json', 'Crypto',
       {kind:'crypto', cols:[{k:'symbol',label:'Pair'},{k:'name',label:'Name'},{k:'close',label:'Price',r:1},
              {k:'chg_pct',label:'Change',r:1,html:v=>pct(v)},{k:'rsi_14',label:'RSI',r:1},
@@ -25983,7 +26209,12 @@ async function openStock(sym){
     }
   } catch (_) { /* no behaviour file is not an error - the rest of the page still works */ }
 
-  out += '<div style="display:flex;gap:8px;margin:10px 0 4px">'
+  const _symBare = encodeURIComponent(String(sym).replace(/\.NS$/i, '').toUpperCase());
+  out += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px">'
+    + '<a href="#/chart?s=' + _symBare + '" onclick="var sh=document.getElementById(\'sheet\');if(sh){sh.classList.remove(\'on\');sh.setAttribute(\'aria-hidden\',\'true\');}" style="padding:8px 13px;border-radius:9px;border:1px solid var(--accent);'
+    + 'background:rgba(110,168,254,.12);color:var(--accent);font:600 12px/1 var(--sans);text-decoration:none">Open in Chart \u2192</a>'
+    + '<a href="#/desk?sym=' + _symBare + '" onclick="var sh=document.getElementById(\'sheet\');if(sh){sh.classList.remove(\'on\');sh.setAttribute(\'aria-hidden\',\'true\');}" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:transparent;color:var(--ink);font:600 12px/1 var(--sans);text-decoration:none">Rehearse on Desk \u2192</a>'
     + '<button id="shShare" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
     + 'background:transparent;color:var(--accent);font:600 12px/1 var(--sans);cursor:pointer">Share</button>'
     + '<button id="shPrint" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'

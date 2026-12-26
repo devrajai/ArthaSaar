@@ -1,14 +1,14 @@
 # YouTube Brain - market-channel digest
 
-Generated 2026-12-26T08:13:35Z  |  13 channels, 1063 videos, window 2026-05-15 to 2026-12-26.
+Generated 2026-12-26T10:33:15Z  |  13 channels, 1064 videos, window 2026-05-15 to 2026-12-26.
 
-**Total views across the window:** 18,241,735  |  **net bull-bear keyword score:** 553
+**Total views across the window:** 18,241,747  |  **net bull-bear keyword score:** 552
 
 ## Most-talked-about symbols
 
 | Symbol | Mentions | Channels |
 |---|---|---|
-| NIFTY50 | 207 | 7 |
+| NIFTY50 | 208 | 7 |
 | SENSEX | 77 | 6 |
 | BANKNIFTY | 74 | 5 |
 | RELIANCE | 38 | 9 |
@@ -28,7 +28,7 @@ Generated 2026-12-26T08:13:35Z  |  13 channels, 1063 videos, window 2026-05-15 t
 | IPO | 217 |
 | Options/F&O | 213 |
 | Earnings/Results | 211 |
-| Budget/Policy | 196 |
+| Budget/Policy | 197 |
 
 ## Channels by reach
 
@@ -45,7 +45,7 @@ Generated 2026-12-26T08:13:35Z  |  13 channels, 1063 videos, window 2026-05-15 t
 | Markets by Zerodha | 101 | 9,503 | 2026-12-26 |
 | Markets by Zerodha Hindi | 80 | 8,910 | 2026-12-26 |
 | Upstox | 301 | 988 | 2026-12-26 |
-| AstroStock Insights | 38 | 482 | 2026-12-25 |
+| AstroStock Insights | 39 | 470 | 2026-12-26 |
 | Kaustubhinvests | 32 | 24 | 2026-12-26 |
 
 _Keyword-based analysis. Not investment advice._

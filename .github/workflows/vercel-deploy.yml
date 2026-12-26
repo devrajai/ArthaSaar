@@ -29,6 +29,7 @@ on:
       - "docs/sw.js"
       - "docs/manifest.webmanifest"
       - "docs/404.html"
+      - "api/**"
       - "vercel.json"
       - ".github/workflows/vercel-deploy.yml"
   # The pipeline writes many JSON files in one run. A small fixed schedule avoids spending

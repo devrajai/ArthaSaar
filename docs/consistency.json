@@ -19,14 +19,20 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2233,
-   "differing": 555,
-   "share_pct": 24.9,
+   "differing": 1239,
+   "share_pct": 55.5,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
      "b": 272.65,
      "pct": 6315.29
+    },
+    {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 337.3,
+     "pct": 5065.39
     },
     {
      "symbol": "SUPREMEENG",
@@ -63,12 +69,6 @@
      "a": 2.1,
      "b": 5.87,
      "pct": 179.52
-    },
-    {
-     "symbol": "PANACHE",
-     "a": 439.4,
-     "b": 899.0,
-     "pct": 104.6
     }
    ]
   },

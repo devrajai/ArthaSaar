@@ -7,19 +7,19 @@
    "20d": {
     "trigger_n": 1891,
     "trigger_mean_pct": 1.932,
-    "baseline_n": 23055,
-    "baseline_mean_pct": 1.465,
-    "edge_pts": 0.468,
-    "net_after_cost_pct": 0.298,
+    "baseline_n": 22719,
+    "baseline_mean_pct": 1.383,
+    "edge_pts": 0.549,
+    "net_after_cost_pct": 0.379,
     "verdict": "survives"
    },
    "60d": {
-    "trigger_n": 1881,
-    "trigger_mean_pct": 5.763,
-    "baseline_n": 22505,
-    "baseline_mean_pct": 4.389,
-    "edge_pts": 1.373,
-    "net_after_cost_pct": 1.203,
+    "trigger_n": 1873,
+    "trigger_mean_pct": 5.717,
+    "baseline_n": 22177,
+    "baseline_mean_pct": 4.336,
+    "edge_pts": 1.381,
+    "net_after_cost_pct": 1.211,
     "verdict": "survives"
    }
   },
@@ -27,22 +27,22 @@
    "20d": {
     "trigger_n": 2358,
     "trigger_mean_pct": 4.556,
-    "baseline_n": 27973,
-    "baseline_mean_pct": 1.355,
-    "edge_pts": 3.201,
-    "net_after_cost_pct": 3.031,
+    "baseline_n": 27805,
+    "baseline_mean_pct": 1.338,
+    "edge_pts": 3.218,
+    "net_after_cost_pct": 3.048,
     "verdict": "survives"
    },
    "60d": {
-    "trigger_n": 2356,
+    "trigger_n": 2352,
     "trigger_mean_pct": 8.25,
-    "baseline_n": 27335,
-    "baseline_mean_pct": 4.577,
-    "edge_pts": 3.672,
-    "net_after_cost_pct": 3.502,
+    "baseline_n": 27171,
+    "baseline_mean_pct": 4.576,
+    "edge_pts": 3.674,
+    "net_after_cost_pct": 3.504,
     "verdict": "survives"
    }
   }
  },
- "note": "A trigger day is one where USD/INR rose at least 2.0 per cent over 20 sessions. Forward returns compare against the same sector's own non-trigger days, so a market-wide fall is not counted as a rupee effect. IT      20d: rupee-fall days +1.932% vs other days +1.465% | edge +0.468 pts | net +0.298% -> survives IT      60d: rupee-fall days +5.763% vs other days +4.389% | edge +1.373 pts | net +1.203% -> survives PHARMA  20d: rupee-fall days +4.556% vs other days +1.355% | edge +3.201 pts | net +3.031% -> survives PHARMA  60d: rupee-fall days +8.250% vs other days +4.577% | edge +3.672 pts | net +3.502% -> survives"
+ "note": "A trigger day is one where USD/INR rose at least 2.0 per cent over 20 sessions. Forward returns compare against the same sector's own non-trigger days, so a market-wide fall is not counted as a rupee effect. IT      20d: rupee-fall days +1.932% vs other days +1.383% | edge +0.549 pts | net +0.379% -> survives IT      60d: rupee-fall days +5.717% vs other days +4.336% | edge +1.381 pts | net +1.211% -> survives PHARMA  20d: rupee-fall days +4.556% vs other days +1.338% | edge +3.218 pts | net +3.048% -> survives PHARMA  60d: rupee-fall days +8.250% vs other days +4.576% | edge +3.674 pts | net +3.504% -> survives"
 }

@@ -4,17 +4,17 @@ Data: 2026-12-26
 
 ## Market
 
-- **2,827** stocks scan hue
-- **1,130** 200-day average ke upar (40.0%)
-- **55** mein dono signals on
-- 20-day volatility ka average **47.0%**
+- **2,802** stocks scan hue
+- **1,039** 200-day average ke upar (37.1%)
+- **52** mein dono signals on
+- 20-day volatility ka average **49.2%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDBETF | 1,114.83 | +0.1% | 100 | +2.1% | -3% |
-| LIQUIDSHRI | 1,137.54 | +0.1% | 100 | +2.0% | -0% |
+| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
 | GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
@@ -38,6 +38,7 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Adani Beats Tata &amp; Reliance in 2026: What Went Right? _(ET Markets)_
 - Cheers to the new year! 3 alcohol stocks to buy before welcoming 2027 _(ET Markets)_
 - Dalal Street Week Ahead: Can bulls regain control in final week of 2026? _(ET Markets)_
 - TCS and Infosys among 5 stocks with highest dividend yield. Check these income generators _(ET Markets)_
@@ -45,7 +46,6 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 - Concurrent Gainers: 4 stocks gain for 5 days in a row _(ET Markets)_
 - Worst Nifty losers of 2026: Infosys, HDFC Bank, 8 others that dragged the benchmark lower. See full list _(ET Markets)_
 - Adani Group steals the Dalal Street show, leaves Tata and Reliance behind in 2026 _(ET Markets)_
-- EM stocks, currencies gain as US-China trade truce extended _(ET Markets)_
 
 ## Astrology ka record
 

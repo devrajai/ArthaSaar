@@ -20963,10 +20963,15 @@ async function ceOhlcv(){
 
    WHAT THE WINDOW DOES
      - Search all 3,571 symbols by code, alias or name (NIFTY -> ^NSEI and so on).
-     - Draw daily, weekly or monthly bars on a native canvas: candles, or a close line when
-       bars would be thinner than ~2 px. Overlays: SMA 20/50/200, Bollinger Bands (20, 2),
-       log scale. Separate panes: volume, open interest, RSI 14, MACD 12/26/9.
-     - Wheel or pinch to zoom, drag to pan, double-click to reset, arrow keys when focused.
+     - Always candlesticks on a native canvas: daily/weekly/monthly or intraday 5m-6h. When
+       bars would be thinner than ~2 px they pack into pixel buckets and stay candles (never a
+       close line). Overlays: SMA 20/50/200, EMA 9/21, VWAP, Supertrend, Bollinger Bands
+       (20, 2), log scale, GTI POC/VAH/VAL; optional on-chart strategy tests. Separate panes:
+       volume, open interest, RSI 14, MACD 12/26/9. Toolbar is grouped Timeframe (with range),
+       Indicators, Strategy and Chart (fullscreen / reset).
+     - Wheel or pinch to zoom, drag the plot to pan, drag or wheel the right price axis to
+       rescale it, drag or wheel the bottom time axis, double-click to reset, arrow keys when
+       focused, F toggles the fullscreen overlay.
      - Volume only where the free source carries it (never for indices). Open interest only
        where the free NSE archives carry it: sparse stock futures OI (F&O symbols, 2019+)
        or index option OI / PCR / max pain for Nifty 50 and Bank Nifty.

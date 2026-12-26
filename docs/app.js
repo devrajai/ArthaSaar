@@ -3,6 +3,57 @@ const FILES = ["_guard_report.json", "affordable.json", "attention.json", "audit
   "quiz_and_curriculum_DRAFT.json",];
 const $ = s => document.querySelector(s);
 const cache = {};
+
+/* ---------------------------------------------------------------------------------------------
+   COLOUR THEME - light (default), dark, or follow the device. Stored in this browser only.
+   CSS variables do the page; canvases and charts listen for the 'as-theme' event and repaint.
+   --------------------------------------------------------------------------------------------- */
+const THEME_KEY = 'arthasaar_theme';
+function themeMode(){
+  try { const m = localStorage.getItem(THEME_KEY); return (m === 'light' || m === 'dark' || m === 'auto') ? m : 'light'; }
+  catch (_) { return 'light'; }
+}
+let THEME = themeMode();
+function systemTheme(){
+  try { return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  catch (_) { return 'light'; }
+}
+function resolvedTheme(mode){ const m = mode || THEME; return (m === 'light' || m === 'dark') ? m : systemTheme(); }
+function nextTheme(mode){ return mode === 'light' ? 'dark' : (mode === 'dark' ? 'auto' : 'light'); }
+function syncThemeBtn(){
+  const b = document.getElementById('themeBtn');
+  if (!b) return;
+  const eff = resolvedTheme(THEME);
+  const label = THEME === 'auto' ? 'Auto' : (eff === 'light' ? 'Light' : 'Dark');
+  const lbl = document.getElementById('themeLbl');
+  if (lbl) lbl.textContent = label;
+  const ti = b.querySelector('.ti');
+  if (ti) ti.textContent = eff === 'light' ? '\u2600' : '\u263e';
+  b.setAttribute('aria-label', 'Colour theme: ' + label + '. Switch to ' + nextTheme(THEME));
+  b.title = 'Theme: ' + label + ' \u00b7 click for ' + nextTheme(THEME);
+}
+function applyTheme(mode, persist){
+  THEME = (mode === 'light' || mode === 'dark' || mode === 'auto') ? mode : 'light';
+  const eff = resolvedTheme(THEME);
+  try {
+    document.documentElement.setAttribute('data-theme', eff);
+    document.documentElement.setAttribute('data-theme-mode', THEME);
+    if (persist !== false) localStorage.setItem(THEME_KEY, THEME);
+  } catch (_) {}
+  try {
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', eff === 'light' ? '#f3f5f9' : '#22252a'));
+  } catch (_) {}
+  syncThemeBtn();
+  try { window.dispatchEvent(new CustomEvent('as-theme', { detail: { theme: eff, mode: THEME } })); } catch (_) {}
+}
+try {
+  if (window.matchMedia){
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => { if (THEME === 'auto') applyTheme('auto', false); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  }
+} catch (_) {}
 // filename -> its own `updated` timestamp, recorded on load so a card can show its data's age.
 // This was referenced in two places and declared nowhere, which broke the whole overview page
 // with "FILE_AGE is not defined" - a single missing declaration took out the home screen.
@@ -446,16 +497,9 @@ function autoCols(records, max){
 
 /* ---------- sections ---------- */
 const SECTIONS = [
-  // THE ORDER IS THE ORDER A READER NEEDS THINGS, NOT THE ORDER THEY WERE BUILT.
-  //
-  // HOME sits on its own at the top, above the groups. Home is where you return to, and it is the
-  // only single destination: every other entry is a fold-out card with a count next to it.
-  //
-  // After the market, depth, money flow, funds and tools comes Research, and the Help group sits
-  // at the very bottom. Evidence and backtests are reference material, not the first thing a
-  // reader needs; Help is the fallback when something needs explaining or correcting.
-
-  // TOP - the single destination
+  // HOME is the single destination. Everything else lives in eight fold-out cards, ordered by
+  // the question a reader is asking: what is moving today, what the market is made of, the
+  // derivatives view, the chart/algo workbench, research, products, tools, and help.
   ['Home', 'overview', 'Home'],
 
   // TODAY - what you open in the morning
@@ -464,19 +508,21 @@ const SECTIONS = [
   ['F&O', 'fno', 'Today'],
   ['IPOs', 'ipo', 'Today'],
   ['Repo rate', 'repo', 'Today'],
+  ['Global', 'global', 'Today'],
+  ['Economy', 'economy', 'Today'],
 
-  // THE MARKET - what it is made of
-  ['Indices', 'indices', 'Stocks'],
-  ['Breadth', 'breadth', 'Stocks'],
-  ['Sectors', 'sectors', 'Stocks'],
-  ['Rel. strength', 'rs', 'Stocks'],
-  ['Correlation', 'correlation', 'Stocks'],
+  // MARKET MAP - what the market is made of
+  ['Indices', 'indices', 'Market map'],
+  ['Breadth', 'breadth', 'Market map'],
+  ['Sectors', 'sectors', 'Market map'],
+  ['Rel. strength', 'rs', 'Market map'],
+  ['Correlation', 'correlation', 'Market map'],
+  ['Seasonality', 'seasonality', 'Market map'],
 
-  // DEPTH - the same market seen through derivatives and volume structure
+  // DERIVATIVES - the same market seen through volume, OI and structure
   ['Levels', 'levels', 'Derivatives'],
   ['Patterns', 'patterns', 'Derivatives'],
   ['Volume profile & GTI', 'profile', 'Derivatives'],
-  ['Seasonality', 'seasonality', 'Derivatives'],
   ['F&O history', 'fohistory', 'Derivatives'],
   ['Options OI', 'optflow', 'Derivatives'],
   ['Delivery + OI', 'delivoi', 'Derivatives'],
@@ -484,14 +530,28 @@ const SECTIONS = [
   ['Theta decay', 'theta', 'Derivatives'],
   ['Gap study', 'gaptest', 'Derivatives'],
 
-  // WHERE MONEY COMES FROM AND GOES
-  ['Economy', 'economy', 'Money flow'],
-  ['Global', 'global', 'Money flow'],
-  ['Crypto', 'crypto', 'Funds'],
+  // CHARTS & ALGOS - the workbench: draw it, test it, paper it
+  ['Chart window', 'chart', 'Charts & algos'],
+  ['Algo desk', 'desk', 'Charts & algos'],
+  ['Backtester', 'backtest', 'Charts & algos'],
+  ['Rule lab', 'rulelab', 'Charts & algos'],
+  ['Strategies', 'strategies', 'Charts & algos'],
+  ['Smart money', 'smc', 'Charts & algos'],
+  ['Conditions', 'conditions', 'Charts & algos'],
 
-  // PRODUCTS YOU CAN HOLD
+  // RESEARCH - the evidence, kept as reference
+  ['Evidence', 'evidence', 'Research'],
+  ['Channel claims', 'chclaims', 'Research'],
+  ['F&O losses', 'fnoloss', 'Research'],
+  ['Channel record', 'channel', 'Research'],
+  ['Results & membership', 'corporates', 'Research'],
+  ['Delisted stocks', 'delisted', 'Research'],
+  ['Charts', 'charts?kind=stocks', 'Research'],
+
+  // FUNDS - products you can hold
   ['Funds & ETFs', 'mf', 'Funds'],
   ['Dividends', 'dividends', 'Funds'],
+  ['Crypto', 'crypto', 'Funds'],
   ['Commodities', 'commodities', 'Funds'],
 
   // TOOLS - calculators and planners
@@ -499,36 +559,20 @@ const SECTIONS = [
   ['SIP planner', 'planner', 'Tools'],
   ['Bond & G-Sec plan', 'bonds', 'Tools'],
   ['Trade journal', 'journal', 'Tools'],
-  ['Chart window', 'chart', 'Tools'],
-  ['Algo desk', 'desk', 'Tools'],
   ['Salary plan', 'salary', 'Tools'],
   ['Games & quizzes', 'games', 'Tools'],
   ['Forecast', 'forecast', 'Tools'],
   ['Money basics & labs', 'basics', 'Tools'],
 
-  // RESEARCH - the evidence, kept near the bottom as reference
-  ['Channel claims', 'chclaims', 'Research'],
-  ['F&O losses', 'fnoloss', 'Research'],
-  ['Evidence', 'evidence', 'Research'],
-  ['Strategies', 'strategies', 'Research'],
-  ['Rule lab', 'rulelab', 'Research'],
-  ['Conditions', 'conditions', 'Research'],
-  ['Smart money', 'smc', 'Research'],
-  ['Backtester', 'backtest', 'Research'],
-  ['Delisted stocks', 'delisted', 'Research'],
-  ['Channel record', 'channel', 'Research'],
-  ['Results & membership', 'corporates', 'Research'],
-  ['Charts', 'charts?kind=stocks', 'Research'],
-
-  // HELP - how to read all of it, and who to tell when it is wrong. Kept below Research.
-  ['Fraud & safety', 'safety', 'Help'],
-  ['Learn', 'learn', 'Help'],
-  ['Insurance', 'insurance', 'Help'],
-  ['My First Trade', 'learnmft', 'Help'],
-  ['Charges', 'charges', 'Help'],
-  ['Corrections', 'corrections', 'Help'],
-  ['Astrology', 'astro', 'Help'],
-  ['About', 'about', 'Help'],
+  // LEARN & HELP - how to read all of it, and who to tell when it is wrong
+  ['Learn', 'learn', 'Learn & help'],
+  ['My First Trade', 'learnmft', 'Learn & help'],
+  ['Fraud & safety', 'safety', 'Learn & help'],
+  ['Charges', 'charges', 'Learn & help'],
+  ['Insurance', 'insurance', 'Learn & help'],
+  ['Corrections', 'corrections', 'Learn & help'],
+  ['Astrology', 'astro', 'Learn & help'],
+  ['About', 'about', 'Learn & help'],
 ];
 
 /* =====================================================================================
@@ -1302,7 +1346,7 @@ function svgFrame(w, h, inner, label){
     + 'background:rgba(148,163,184,.06)">' + inner + '</svg>';
 }
 function _arrowhead(x, y, dir, color){
-  const c = color || '#38bdf8';
+  const c = color || 'var(--accent)';
   // dir: 'u' up, 'd' down
   return dir === 'u'
     ? '<path d="M' + x + ' ' + (y - 9) + ' L' + (x - 6) + ' ' + (y + 3) + ' L' + (x + 6) + ' ' + (y + 3) + ' Z" fill="' + c + '"/>'
@@ -1441,7 +1485,7 @@ const _PATTERN_DRAW = {
 };
 function chartPatternSVG(name){
   const d = _PATTERN_DRAW[name];
-  if (!d) return svgFrame(260, 130, '<text x="130" y="68" text-anchor="middle" fill="#94a3b8" font-size="13">Schematic</text>', name);
+  if (!d) return svgFrame(260, 130, '<text x="130" y="68" text-anchor="middle" fill="var(--dim)" font-size="13">Schematic</text>', name);
   let inner = '';
   inner += '<line x1="10" y1="108" x2="250" y2="108" stroke="rgba(148,163,184,.16)" stroke-width="1"/>';
   inner += '<line x1="10" y1="64" x2="250" y2="64" stroke="rgba(148,163,184,.10)" stroke-width="1"/>';
@@ -1456,21 +1500,21 @@ function chartPatternSVG(name){
     inner += '<line x1="' + lv.x1 + '" y1="' + lv.y + '" x2="' + lv.x2 + '" y2="' + lv.y
       + '" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="6 4"/>';
     inner += '<text x="' + (lv.x2 - 2) + '" y="' + (lv.y - 6)
-      + '" text-anchor="end" fill="#fbbf24" font-size="9.5" font-family="system-ui,sans-serif">'
+      + '" text-anchor="end" fill="var(--warn)" font-size="9.5" font-family="system-ui,sans-serif">'
       + esc(lv.label) + '</text>';
   }
   if (d.pts){
     inner += '<polyline points="' + d.pts.map(p => p.join(',')).join(' ')
-      + '" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+      + '" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
     const last = d.pts[d.pts.length - 1];
-    inner += '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="3" fill="#38bdf8"/>';
+    inner += '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="3" fill="var(--accent)"/>';
   }
   if (d.path){
-    inner += '<path d="' + d.path + '" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>';
+    inner += '<path d="' + d.path + '" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>';
   }
   if (d.dir) inner += _arrowhead(238, d.dir === 'u' ? 16 : 114, d.dir, d.dir === 'u' ? '#3ddc84' : '#ff6b6b');
   if (d.label){
-    inner += '<text x="18" y="16" fill="#94a3b8" font-size="9.5" font-family="system-ui,sans-serif">'
+    inner += '<text x="18" y="16" fill="var(--dim)" font-size="9.5" font-family="system-ui,sans-serif">'
       + esc(d.label) + '</text>';
   }
   return svgFrame(260, 130, inner, name + ' schematic');
@@ -1543,7 +1587,7 @@ function candleStudyCard(st){
   const bullet = (head, body) => '<div style="margin-top:8px"><b style="color:var(--ink)">' + head + '</b> ' + body + '</div>';
   let html = '<div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:2px">'
     + 'What the data says: ' + esc(String((s.core_patterns || 0) + (s.context_variants || 0))) + ' candlestick setups, measured</div>'
-    + '<div style="font-size:11px;color:#94a3b8;letter-spacing:.02em">'
+    + '<div style="font-size:11px;color:var(--dim);letter-spacing:.02em">'
     + esc(st.universe || 0) + ' liquid NSE stocks · ' + esc(_studyDate(st.first_date)) + ' to ' + esc(_studyDate(st.last_date))
     + ' · ' + Number(st.bars_scanned || 0).toLocaleString('en-IN') + ' daily bars · entry at the next open, exit '
     + esc(st.horizon_days || 5) + ' sessions later · round-trip cost ' + esc(st.cost_pct) + '%</div>';
@@ -1582,7 +1626,7 @@ function candleStudyCard(st){
           ? 'only <b style="color:var(--ink)">' + (cf.pass_strict || []).map(esc).join('</b> and <b style="color:var(--ink)">') + '</b> cleared every bar.'
           : 'none cleared every bar.'));
   }
-  html += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(148,163,184,.18);font-size:11.5px;color:#94a3b8">'
+  html += '<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(148,163,184,.18);font-size:11.5px;color:var(--dim)">'
     + '<b style="color:var(--dim)">Read it honestly.</b> '
     + ((st.caveats || []).slice(0, 2).map(esc).join(' ')) + ' '
     + ((st.what_would_prove_it_wrong || []).slice(0, 2).map(esc).join(' ')) + '</div>';
@@ -1666,21 +1710,21 @@ const CANDLE_ANATOMY_SVG = (() => {
       + '" stroke="' + col + '" stroke-width="2.4" stroke-linecap="round"/>'
       + '<rect x="' + (x - 12) + '" y="' + top + '" width="24" height="' + hgt
       + '" rx="2.5" fill="' + col + '" fill-opacity=".75" stroke="' + col + '" stroke-width="1.5"/>'
-      + '<text x="' + x + '" y="124" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="system-ui,sans-serif">' + tag + '</text>';
+      + '<text x="' + x + '" y="124" text-anchor="middle" fill="var(--dim)" font-size="10" font-family="system-ui,sans-serif">' + tag + '</text>';
   };
   let inner = '';
   inner += one(82, 36, 86, 98, 26, '#3ddc84', 'Bullish: close above open');
   inner += one(200, 86, 36, 98, 26, '#ff6b6b', 'Bearish: close below open');
   // labels for the first candle
-  inner += '<text x="20" y="15" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">High (upper wick)</text>'
-    + '<line x1="54" y1="18" x2="78" y2="24" stroke="#94a3b8" stroke-width="1"/>';
-  inner += '<text x="18" y="60" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">Open</text>'
-    + '<line x1="42" y1="58" x2="68" y2="50" stroke="#94a3b8" stroke-width="1"/>';
-  inner += '<text x="18" y="86" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">Close</text>'
-    + '<line x1="42" y1="84" x2="68" y2="76" stroke="#94a3b8" stroke-width="1"/>';
-  inner += '<text x="104" y="27" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">Body = open to close</text>';
-  inner += '<text x="285" y="15" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">Low (lower wick)</text>'
-    + '<line x1="284" y1="20" x2="212" y2="92" stroke="#94a3b8" stroke-width="1"/>';
+  inner += '<text x="20" y="15" fill="var(--ink)" font-size="9.5" font-family="system-ui,sans-serif">High (upper wick)</text>'
+    + '<line x1="54" y1="18" x2="78" y2="24" stroke="var(--dim)" stroke-width="1"/>';
+  inner += '<text x="18" y="60" fill="var(--ink)" font-size="9.5" font-family="system-ui,sans-serif">Open</text>'
+    + '<line x1="42" y1="58" x2="68" y2="50" stroke="var(--dim)" stroke-width="1"/>';
+  inner += '<text x="18" y="86" fill="var(--ink)" font-size="9.5" font-family="system-ui,sans-serif">Close</text>'
+    + '<line x1="42" y1="84" x2="68" y2="76" stroke="var(--dim)" stroke-width="1"/>';
+  inner += '<text x="104" y="27" fill="var(--ink)" font-size="9.5" font-family="system-ui,sans-serif">Body = open to close</text>';
+  inner += '<text x="285" y="15" fill="var(--ink)" font-size="9.5" font-family="system-ui,sans-serif">Low (lower wick)</text>'
+    + '<line x1="284" y1="20" x2="212" y2="92" stroke="var(--dim)" stroke-width="1"/>';
   return svgFrame(360, 132, inner, 'Anatomy of a candlestick');
 })();
 
@@ -1759,6 +1803,7 @@ async function renderLearn(main){
     ['field', 'Field guide', patternCount || null],
     ['fund', 'Fundamentals', (fless?.lessons || []).length || null],
     ['quick', 'Quick learn', ((qk?.cards || []).length + (lqa?.groups || []).reduce((n, g) => n + (g.items || []).length, 0)) || null],
+    ['colour', 'Colour & calm', null],
     ['glossary', 'Glossary', glossary.length],
     ['tested', 'Tested', (audit?.claims || []).length],
     ['progress', 'Progress', null],
@@ -1775,7 +1820,7 @@ async function renderLearn(main){
       b.style.cssText = 'font:inherit;font-size:11.5px;padding:6px 13px;border-radius:999px;'
         + 'cursor:pointer;border:1px solid ' + (on ? 'rgba(56,189,248,.45)' : 'var(--line)') + ';'
         + 'background:' + (on ? 'rgba(56,189,248,.14)' : 'transparent') + ';'
-        + 'color:' + (on ? '#38bdf8' : 'var(--dim)');
+        + 'color:' + (on ? 'var(--accent)' : 'var(--dim)');
       b.onclick = () => { active = id; tabBtn(); paint(); };
       tabs.append(b);
     });
@@ -1787,6 +1832,7 @@ async function renderLearn(main){
     else if (active === 'field') panel.append(fieldGuideView());
     else if (active === 'fund') panel.append(fundamentalsView());
     else if (active === 'quick') panel.append(quickLearnView());
+    else if (active === 'colour') panel.append(colourView());
     else if (active === 'glossary') panel.append(glossaryView());
     else if (active === 'tested') panel.append(testedView());
     else panel.append(progressView());
@@ -1822,7 +1868,7 @@ async function renderLearn(main){
         b.style.cssText = 'font:600 12px/1.2 var(--sans);padding:6px 14px;border-radius:999px;'
           + 'cursor:pointer;border:1px solid ' + (on ? 'rgba(56,189,248,.45)' : 'var(--line)') + ';'
           + 'background:' + (on ? 'rgba(56,189,248,.14)' : 'transparent') + ';'
-          + 'color:' + (on ? '#38bdf8' : 'var(--dim)');
+          + 'color:' + (on ? 'var(--accent)' : 'var(--dim)');
         b.onclick = () => { mode = id; paint(); };
         bar.append(b);
       });
@@ -1929,7 +1975,7 @@ async function renderLearn(main){
         a.style.cssText = 'font-size:12px;line-height:1.8;margin-top:6px;color:var(--dim)';
         a.textContent = c.answer || '';
         const tag = document.createElement('div');
-        tag.style.cssText = 'font-size:10.5px;color:#38bdf8;margin-top:6px';
+        tag.style.cssText = 'font-size:10.5px;color:var(--accent);margin-top:6px';
         tag.textContent = (c.section || '') + ' · ' + (c.level || '');
         d.append(sm, a, tag);
         out.append(d);
@@ -1941,7 +1987,7 @@ async function renderLearn(main){
     lqa.groups.forEach(g => {
       const hd = document.createElement('div');
       hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-        + 'color:#38bdf8;margin:16px 0 8px';
+        + 'color:var(--accent);margin:16px 0 8px';
       hd.textContent = (g.level || '') + ' — ' + (g.items || []).length + ' questions';
       w.append(hd);
       (g.items || []).forEach(it => {
@@ -2003,7 +2049,7 @@ async function renderLearn(main){
     if (lqa && lqa.groups && lqa.groups.length){
       const qh = document.createElement('div');
       qh.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-        + 'color:#38bdf8;margin:22px 0 8px';
+        + 'color:var(--accent);margin:22px 0 8px';
       qh.textContent = lqa.title || 'Q&A';
       w.append(qh);
       if (lqa.note){
@@ -2015,7 +2061,7 @@ async function renderLearn(main){
       lqa.groups.forEach(g => {
         const hd = document.createElement('div');
         hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-          + 'color:#38bdf8;margin:14px 0 8px';
+          + 'color:var(--accent);margin:14px 0 8px';
         hd.textContent = (g.level || '') + ' — ' + (g.items || []).length + ' questions';
         w.append(hd);
         (g.items || []).forEach(it => {
@@ -2038,7 +2084,7 @@ async function renderLearn(main){
     if (lipo && lipo.red_flags && lipo.red_flags.length){
       const ih = document.createElement('div');
       ih.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-        + 'color:#38bdf8;margin:22px 0 8px';
+        + 'color:var(--accent);margin:22px 0 8px';
       ih.textContent = lipo.title || 'Case study: how to read an IPO';
       w.append(ih);
       if (lipo.note){
@@ -2070,7 +2116,7 @@ async function renderLearn(main){
         dd.style.cssText = 'font-size:12px;line-height:1.85;color:var(--dim);margin-top:8px';
         dd.textContent = f.d;
         const ask = document.createElement('div');
-        ask.style.cssText = 'font-size:12px;line-height:1.8;margin-top:8px;color:#38bdf8';
+        ask.style.cssText = 'font-size:12px;line-height:1.8;margin-top:8px;color:var(--accent)';
         ask.textContent = 'Ask: ' + (f.ask || '');
         d.append(sm, dd, ask);
         w.append(d);
@@ -2122,7 +2168,7 @@ async function renderLearn(main){
         const isCandle = /candle/i.test(gr.title || '');
         const hd = document.createElement('div');
         hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-          + 'color:#38bdf8;margin:16px 0 8px';
+          + 'color:var(--accent);margin:16px 0 8px';
         hd.textContent = gr.title || 'Patterns';
         w.append(hd);
         const grid = document.createElement('div');
@@ -2144,7 +2190,7 @@ async function renderLearn(main){
             + '<div style="font-size:11.5px;color:var(--dim);line-height:1.6;margin-bottom:5px">'
             + '<i>' + esc(shape) + '</i></div>'
             + (how ? '<div style="font-size:12px;line-height:1.7;color:var(--dim)">' + esc(how) + '</div>' : '')
-            + det.map(x => '<div style="font-size:11px;line-height:1.6;color:#94a3b8;margin-top:6px">'
+            + det.map(x => '<div style="font-size:11px;line-height:1.6;color:var(--dim);margin-top:6px">'
               + '<b style="color:var(--ink)">Numeric check:</b> ' + esc(x.hint || '') + '</div>').join('');
           grid.append(pc);
         });
@@ -2218,7 +2264,7 @@ async function renderLearn(main){
     if (cless && cless.lessons && cless.lessons.length){
       const hd = document.createElement('div');
       hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-        + 'color:#38bdf8;margin:20px 0 8px';
+        + 'color:var(--accent);margin:20px 0 8px';
       hd.textContent = 'From the transcripts';
       w.append(hd);
       cless.lessons.forEach(ls => {
@@ -2278,7 +2324,7 @@ async function renderLearn(main){
         b.style.cssText = 'font:inherit;font-size:10.5px;padding:4px 10px;border-radius:999px;'
           + 'cursor:pointer;border:1px solid ' + (on ? 'rgba(56,189,248,.45)' : 'var(--line)') + ';'
           + 'background:' + (on ? 'rgba(56,189,248,.14)' : 'transparent') + ';'
-          + 'color:' + (on ? '#38bdf8' : 'var(--dim)');
+          + 'color:' + (on ? 'var(--accent)' : 'var(--dim)');
       });
     };
     stylePills();
@@ -2300,7 +2346,7 @@ async function renderLearn(main){
         const items = byMod[mod];
         const hd = document.createElement('div');
         hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;'
-          + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 6px';
+          + 'text-transform:uppercase;color:var(--accent);margin:16px 0 6px';
         hd.textContent = mod + ' · ' + items.length;
         list.append(hd);
 
@@ -2311,7 +2357,7 @@ async function renderLearn(main){
           const isRead = done.has(key);
           row.style.cssText = 'display:block;width:100%;text-align:left;font:inherit;cursor:pointer;'
             + 'padding:10px 12px;border-radius:10px;margin-bottom:6px;'
-            + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.16);'
+            + 'background:' + (isRead ? 'var(--card2)' : 'var(--accent-dim)') + ';border:1px solid var(--line);'
             + 'color:inherit';
           row.innerHTML = '<span style="font-size:12.5px;font-weight:600">'
             + (isRead ? '✓ ' : '') + esc((x.id ? x.id + '  ' : '') + x.title) + '</span>'
@@ -2331,32 +2377,75 @@ async function renderLearn(main){
     return w;
   }
 
+  // Reading comfort: type size is stored per browser. The reader is the one place on the site
+  // meant for long-form reading, so it gets its own measure (46em), leading (1.9) and a progress bar.
+  const FS_KEY = 'arthasaar_reader_scale_v1';
+  const FS_STEPS = [1, 1.12, 1.26, 1.4];
+  let fsIdx = 0;
+  try { const v = parseInt(localStorage.getItem(FS_KEY) || '0', 10); if (v >= 0 && v < FS_STEPS.length) fsIdx = v; } catch (_) {}
+  function setFs(next){
+    fsIdx = Math.max(0, Math.min(FS_STEPS.length - 1, next));
+    try { localStorage.setItem(FS_KEY, String(fsIdx)); } catch (_) {}
+  }
+
   function reader(items, i){
     const w = document.createElement('div');
+    w.className = 'lr';
+    w.style.setProperty('--rfs', String(FS_STEPS[fsIdx]));
     const x = items[i];
-    const back = document.createElement('button');
-    back.type = 'button'; back.textContent = '← All paths';
-    back.style.cssText = 'font:inherit;font-size:11px;padding:5px 12px;border-radius:999px;'
-      + 'cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--dim);'
-      + 'margin-bottom:12px';
-    back.onclick = () => paint();
-    w.append(back);
+    const key = (x.id || '') + '|' + x.title;
+    const isRead = read().has(key);
+    const words = [x.concept, x.why, x.example, x.wrong].filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length;
+    const mins = Math.max(1, Math.round(words / 180));
 
-    const t = document.createElement('div');
-    t.style.cssText = 'font-size:14px;font-weight:600;margin-bottom:8px';
+    // top bar: back, progress, position, type controls
+    const bar = document.createElement('div');
+    bar.className = 'lr-bar';
+    const back = document.createElement('button');
+    back.type = 'button'; back.className = 'lr-btn'; back.textContent = '\u2190 All paths';
+    back.onclick = () => paint();
+    const prog = document.createElement('div');
+    prog.className = 'lr-prog'; prog.setAttribute('role', 'progressbar');
+    prog.setAttribute('aria-valuemin', '0'); prog.setAttribute('aria-valuemax', String(items.length));
+    prog.setAttribute('aria-valuenow', String(i + 1));
+    prog.innerHTML = '<i style="width:' + Math.round((i + 1) / items.length * 100) + '%"></i>';
+    const meta = document.createElement('span');
+    meta.className = 'lr-meta';
+    meta.textContent = (i + 1) + ' / ' + items.length + ' \u00b7 ' + mins + ' min read' + (isRead ? ' \u00b7 read' : '');
+    const fsm = document.createElement('button');
+    fsm.type = 'button'; fsm.className = 'lr-btn'; fsm.textContent = 'A\u2212';
+    fsm.title = 'Smaller reading text'; fsm.setAttribute('aria-label', 'Smaller reading text');
+    fsm.disabled = fsIdx <= 0;
+    fsm.onclick = () => { setFs(fsIdx - 1); const host = w.parentNode; if (host){ host.innerHTML = ''; host.append(reader(items, i)); } };
+    const fsp = document.createElement('button');
+    fsp.type = 'button'; fsp.className = 'lr-btn'; fsp.textContent = 'A+';
+    fsp.title = 'Larger reading text'; fsp.setAttribute('aria-label', 'Larger reading text');
+    fsp.disabled = fsIdx >= FS_STEPS.length - 1;
+    fsp.onclick = () => { setFs(fsIdx + 1); const host = w.parentNode; if (host){ host.innerHTML = ''; host.append(reader(items, i)); } };
+    bar.append(back, prog, meta, fsm, fsp);
+    w.append(bar);
+
+    const kicker = document.createElement('div');
+    kicker.className = 'lr-label';
+    kicker.style.marginTop = '2px';
+    kicker.textContent = (x.module || 'Lesson') + (x.from ? ' \u00b7 ' + x.from : '') + (x.channel ? ' \u00b7 ' + x.channel : '');
+    w.append(kicker);
+
+    const t = document.createElement('h2');
+    t.className = 'lr-title';
     t.textContent = (x.id ? x.id + '  ' : '') + x.title;
     w.append(t);
 
     const body = document.createElement('div');
-    body.style.cssText = 'font-size:12.5px;line-height:1.9';
+    body.className = 'lr-body';
     let html = '';
-    if (x.concept) html += '<p style="margin:0 0 8px">' + esc(x.concept) + '</p>';
-    if (x.why) html += '<p style="margin:0 0 8px">' + esc(x.why) + '</p>';
-    if (x.example) html += '<p style="margin:0 0 8px;color:var(--dim)">' + esc(x.example) + '</p>';
-    if (x.wrong) html += '<div style="padding:9px 11px;border-radius:9px;margin-top:10px;'
-      + 'background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);font-size:11.5px;'
-      + 'line-height:1.85"><b style="color:#34d399">What would prove it wrong</b><br>'
-      + esc(x.wrong) + '</div>';
+    if (x.concept){ html += '<div class="lr-label" style="margin-top:0">The idea</div><p>' + esc(x.concept) + '</p>'; }
+    if (x.why){ html += '<div class="lr-label">Why it matters</div><p>' + esc(x.why) + '</p>'; }
+    if (x.example){ html += '<div class="lr-label">Worked example</div><p class="lr-dim">' + esc(x.example) + '</p>'; }
+    if (x.wrong){
+      html += '<div class="lr-wrong"><b>What would prove it wrong</b><br>' + esc(x.wrong) + '</div>';
+    }
+    if (!html) html = '<p class="lr-dim">This lesson has no body text yet.</p>';
     body.innerHTML = html;
     w.append(body);
 
@@ -2365,31 +2454,154 @@ async function renderLearn(main){
     if (tool) {
       const a = document.createElement('a');
       a.href = '#/' + tool.route;
-      a.textContent = tool.label + ' →';
-      a.style.cssText = 'display:inline-block;margin-top:12px;font-size:11px;padding:6px 12px;'
-        + 'border-radius:999px;text-decoration:none;background:rgba(56,189,248,.12);'
-        + 'border:1px solid rgba(56,189,248,.3);color:#38bdf8';
+      a.className = 'lr-btn';
+      a.textContent = tool.label + ' \u2192';
+      a.style.cssText = 'display:inline-block;margin-top:14px;text-decoration:none;border-color:var(--accent);color:var(--accent)';
       w.append(a);
     }
 
     const nav = document.createElement('div');
-    nav.style.cssText = 'display:flex;gap:8px;margin-top:16px;flex-wrap:wrap';
+    nav.style.cssText = 'display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;align-items:center';
     const mk = (label, to, primary) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.textContent = label; b.disabled = to < 0 || to >= items.length;
-      b.style.cssText = 'font:inherit;font-size:11px;padding:6px 13px;border-radius:999px;'
-        + 'cursor:pointer;border:1px solid var(--line);'
-        + (primary ? 'background:rgba(56,189,248,.14);color:#38bdf8;' : 'background:transparent;color:var(--dim);')
-        + (b.disabled ? 'opacity:.4;cursor:default;' : '');
+      b.type = 'button'; b.className = 'lr-btn' + (primary ? ' pri' : '');
+      b.textContent = label; b.disabled = to < 0 || to >= items.length;
       b.onclick = () => {
         if (to < 0 || to >= items.length) return;
-        if (primary) markRead((x.id || '') + '|' + x.title);
+        markRead(key);
         panel.innerHTML = ''; panel.append(reader(items, to));
+        try { w.scrollIntoView({ block: 'start' }); } catch (_) {}
       };
       return b;
     };
-    nav.append(mk('← Previous', i - 1, false), mk('Mark read · Next →', i + 1, true));
+    nav.append(mk('\u2190 Previous', i - 1, false), mk('Mark read \u00b7 Next \u2192', i + 1, true));
+    const lastHint = document.createElement('span');
+    lastHint.className = 'lr-meta';
+    lastHint.textContent = i === items.length - 1 ? 'Last lesson in this list' : 'Next: ' + items[i + 1].title;
+    nav.append(lastHint);
     w.append(nav);
+    return w;
+  }
+
+  // ---- colour & calm: colour psychology, reading comfort and the theme switch ----
+  function colourView(){
+    const w = document.createElement('div');
+    w.className = 'lr';
+    const intro = document.createElement('div');
+    intro.className = 'lr-body';
+    intro.innerHTML = '<div class="lr-label" style="margin-top:0">Reading room</div>'
+      + '<p>Colour is not decoration on a trading screen. It decides how long you can read, what you notice first, and whether a page makes you feel calm or hurried. This tab is about using it deliberately: what the research actually supports, how apps use colour to nudge behaviour, and the comfort controls on this site.</p>'
+      + '<p class="lr-dim">The short version: colour associations are learned and cultural, not universal laws. Treat colour as a comfort and clarity tool, never as a reason to trade.</p>';
+    w.append(intro);
+
+    // theme switch
+    const th = document.createElement('div');
+    th.style.cssText = 'margin:6px 0 16px;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card2)';
+    const thHead = document.createElement('div');
+    thHead.style.cssText = 'font:600 13px/1.4 var(--sans);margin-bottom:3px';
+    thHead.textContent = 'Page theme on this device';
+    const thNote = document.createElement('div');
+    thNote.style.cssText = 'font-size:12px;line-height:1.65;color:var(--dim);margin-bottom:9px';
+    const thRow = document.createElement('div');
+    thRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+    const thStatus = document.createElement('span');
+    thStatus.className = 'lr-meta';
+    const paintTh = () => {
+      const eff = resolvedTheme(THEME);
+      thNote.textContent = 'Light is the default because long reading is easier on a low-glare light page for most people. Dark mode reduces brightness at night; Auto follows your device. Current: '
+        + (THEME === 'auto' ? 'Auto (' + eff + ')' : (eff === 'light' ? 'Light' : 'Dark')) + '. Saved only in this browser.';
+      thStatus.textContent = THEME === 'auto' ? 'Following device' : 'Saved: ' + THEME;
+      [...thRow.querySelectorAll('button')].forEach(b => {
+        const on = b.dataset.th === THEME;
+        b.style.background = on ? 'var(--accent)' : 'transparent';
+        b.style.color = on ? 'var(--on-accent)' : 'var(--dim)';
+        b.style.borderColor = on ? 'var(--accent)' : 'var(--line2)';
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    [['light', '\\u2600 Light'], ['dark', '\\u263e Dark'], ['auto', 'Auto']].forEach(pair => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'lr-btn'; b.dataset.th = pair[0]; b.textContent = pair[1];
+      b.onclick = () => { applyTheme(pair[0], true); paintTh(); };
+      thRow.append(b);
+    });
+    thRow.append(thStatus);
+    th.append(thHead, thNote, thRow);
+    w.append(th);
+
+    // swatches
+    const SW = [
+      ['#1d5fd0', 'Trust blue', 'Blue is the most common "trust and steadiness" colour in finance interfaces. This site uses one blue accent for links, the active chart line and focus rings, so blue always means "interactive or selected".', 'Contrast on white is 6.1:1. In dark mode the accent lifts to a lighter blue (#6ea8fe) to keep the same contrast.', 'Accent, links, focus'],
+      ['#15803d', 'Growth green', 'In most trading apps green means price up (and in India also auspicious). It is a strong "go" cue, which is why big green buttons can make buying feel safer than it is.', 'Never the only cue: every up move here also carries a + sign or an arrow. About 1 in 12 men have red-green colour vision deficiency.', 'Up moves, buy side'],
+      ['#c02626', 'Loss red', 'Red raises attention and arousal. On a P&L screen it can amplify stress and push people to "do something". It also means price up on some Indian TV channels and in China, so convention is not universal.', 'Used for down moves only, never as a giant call-to-action. Losses are described in words as well as colour.', 'Down moves, warnings'],
+      ['#b45309', 'Caution amber', 'Amber sits between green and red: attention without alarm. Good for "check this" notes, stale data badges and point-of-control lines.', 'Darker amber on white and lighter on dark keeps legible contrast in both themes.', 'Warnings, POC, OI'],
+      ['#0f766e', 'Calm teal', 'Teal reads as neutral and technical. It is used for Bollinger Bands and secondary notes rather than for direction, so it does not compete with green/red.', 'Semi-transparent fills keep it in the background.', 'Bollinger Bands, info'],
+      ['#6d28d9', 'Rare violet', 'Violet is uncommon on trading screens, so it draws the eye without saying bullish or bearish - useful for slow indicators like RSI or a 200-day average.', 'One clear meaning per colour; it is never used for up/down.', 'RSI, SMA 200'],
+      ['#f3f5f9', 'Paper light', 'A cool off-white page with white cards lowers glare compared with pure white and reads like a well-lit document. This is the default here because long lessons and tables are easier on the eyes.', 'Dark ink on light reaches WCAG AA. Background stays flat so text, not texture, carries the page.', 'Default Light theme'],
+      ['#22252a', 'Quiet graphite', 'Soft charcoal rather than pure black. It lowers luminance at night while keeping warm-cool contrast gentle.', 'Not pure black, and text is soft white (#eef1f6) rather than #fff, which reduces halation for many readers. Toggle any time from the top bar.', 'Dark theme']
+    ];
+    const swLabel = document.createElement('div');
+    swLabel.className = 'lr-label';
+    swLabel.textContent = 'A small palette, one meaning per hue';
+    w.append(swLabel);
+    const grid = document.createElement('div');
+    grid.className = 'psy-grid';
+    SW.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'psy-card';
+      const dark = c[0] === '#f3f5f9';
+      card.innerHTML = '<div class="psy-sw" style="background:' + c[0] + ';color:' + (dark ? '#152033' : '#ffffff') + '">' + esc(c[0].toUpperCase()) + '</div>'
+        + '<div class="psy-tx"><b>' + esc(c[1]) + '</b><span>' + esc(c[2]) + '</span>'
+        + '<div class="psy-note"><code>' + esc(c[4]) + '</code> ' + esc(c[3]) + '</div></div>';
+      grid.append(card);
+    });
+    w.append(grid);
+
+    // lessons
+    const LESSONS = [
+      ['Why colour matters more on a money screen',
+        'Every number on a P&L screen arrives wrapped in a colour. Saturated red and green speed up reading, but they also raise arousal, and high arousal is when people override their own rules. A calmer palette does not make you smarter; it makes it easier to stay with the plan you wrote when you were calm.',
+        'Compare two versions of the same loss: a flashing red -\\u20b912,400 and a quiet sentence with a minus sign. The information is identical, the urge to act is not.'],
+      ['How some apps use colour to keep you trading',
+        'Bright gradient buy buttons, confetti on profits, red sell buttons placed in a hurry, blinking tickers and winner lists are engagement patterns borrowed from games. They increase screen time and trades; brokers earn from activity, not from your patience.',
+        'A useful test: if the colours vanished and the screen went grey, would the trade still look obvious? If not, colour was doing the persuading.'],
+      ['Red and green are not universal',
+        'In most Indian and US broker apps green is up and red is down. Several Indian TV channels and most Chinese markets use red for up. Colour-blind readers (about 8% of men) may not separate red and green at all. That is why every price move on ArthaSaar also has a + or \\u2212 sign, an arrow or a word.',
+        'Open the Screener and squint: the sign in front of each percentage still tells you the direction without any colour at all.'],
+      ['Light or dark? Choose for the task',
+        'Dark themes lower screen brightness at night and look calm on a phone. For long reading and dense tables, many readers do better with dark text on a light background because the eye does less work adjusting to glowing text. Neither is morally better; comfort, room light and the task decide.',
+        'Use the Light / Dark / Auto buttons above or the sun button in the top bar. This site defaults to Light so a first-time reader gets the gentlest reading experience.'],
+      ['Reading well: measure, type and pace',
+        'A comfortable line is roughly 55-75 characters, with generous line spacing and a type size you do not have to lean in to read. Each lesson here opens in a reading column with its own A\\u2212 / A+ control, a progress bar and an estimate of how long it takes, so a lesson is a few calm minutes instead of an endless feed.',
+        'Aim for one lesson and one chart check, then close the tab. Spacing study out is how most durable learning happens.'],
+      ['A sober-interface checklist',
+        'When you build or choose a trading screen, prefer: one accent colour; colour never used as the only cue; muted fills instead of glowing blocks; no animation on prices or P&L; tabular numerals so digits do not jump; and a reading-friendly light theme for anything longer than a table.',
+        'Try turning the theme to Light and back to Dark while looking at the chart window - the candles, levels and warnings keep the same meaning in both.']
+    ];
+    const lLabel = document.createElement('div');
+    lLabel.className = 'lr-label';
+    lLabel.textContent = 'Six short lessons on colour, attention and calm';
+    w.append(lLabel);
+    LESSONS.forEach((pair, idx) => {
+      const d = document.createElement('details');
+      d.className = 'psy-card';
+      d.style.cssText = 'margin-bottom:8px;background:var(--card2)';
+      const sm = document.createElement('summary');
+      sm.style.cssText = 'cursor:pointer;padding:11px 13px;font:600 13px/1.45 var(--sans);color:var(--ink);list-style:none';
+      sm.textContent = (idx + 1) + '. ' + pair[0];
+      const bd = document.createElement('div');
+      bd.className = 'lr-body';
+      bd.style.cssText = 'padding:0 13px 12px;font-size:calc(13.5px * var(--rfs));line-height:1.85';
+      bd.innerHTML = '<p style="margin:0 0 9px">' + esc(pair[1]) + '</p>'
+        + '<p class="lr-dim" style="margin:0"><b style="color:var(--ink)">Try it:</b> ' + esc(pair[2]) + '</p>';
+      d.append(sm, bd);
+      w.append(d);
+    });
+
+    const foot = document.createElement('p');
+    foot.className = 'psy-note';
+    foot.textContent = 'Honesty note: colour psychology studies are often small and context-dependent, so none of this is a promise that a colour will improve your returns. The practical claims here are narrower: contrast, legibility, not relying on hue alone, and reducing unnecessary urgency cues.';
+    w.append(foot);
     return w;
   }
 
@@ -2437,7 +2649,7 @@ async function renderLearn(main){
           a.textContent = live.label + ' \u2192';
           a.style.cssText = 'display:inline-block;margin-top:6px;font-size:10.5px;padding:3px 9px;'
             + 'border-radius:999px;text-decoration:none;background:rgba(56,189,248,.1);'
-            + 'border:1px solid rgba(56,189,248,.28);color:#38bdf8';
+            + 'border:1px solid rgba(56,189,248,.28);color:var(--accent)';
           d.append(a);
         }
         list.append(d);
@@ -2486,7 +2698,7 @@ async function renderLearn(main){
     if (claims.length) {
       const hd = document.createElement('div');
       hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-        + 'color:#38bdf8;margin:20px 0 8px';
+        + 'color:var(--accent);margin:20px 0 8px';
       hd.textContent = 'Claims with no test behind them';
       w.append(hd);
       const n = document.createElement('div');
@@ -2502,7 +2714,7 @@ async function renderLearn(main){
     if (stories.length) {
       const hd = document.createElement('div');
       hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-        + 'color:#38bdf8;margin:20px 0 8px';
+        + 'color:var(--accent);margin:20px 0 8px';
       hd.textContent = 'Survivorship: one person\u2019s outcome';
       w.append(hd);
       const n = document.createElement('div');
@@ -2535,7 +2747,7 @@ async function renderLearn(main){
     bar.style.cssText = 'height:6px;border-radius:999px;background:var(--line);margin:14px 0;overflow:hidden';
     const fill = document.createElement('div');
     fill.style.cssText = 'height:100%;width:' + pct + '%;'
-      + 'background:linear-gradient(90deg,#38bdf8,#0ea5e9)';
+      + 'background:linear-gradient(90deg,var(--accent),var(--accent-2))';
     bar.append(fill);
     w.append(bar);
 
@@ -5409,7 +5621,7 @@ async function renderGames(main){
       b.style.cssText = 'font:inherit;font-size:11.5px;padding:6px 13px;border-radius:999px;'
         + 'cursor:pointer;border:1px solid ' + (on ? 'rgba(56,189,248,.45)' : 'var(--line)') + ';'
         + 'background:' + (on ? 'rgba(56,189,248,.14)' : 'transparent') + ';'
-        + 'color:' + (on ? '#38bdf8' : 'var(--dim)');
+        + 'color:' + (on ? 'var(--accent)' : 'var(--dim)');
       b.onclick = () => { active = id; tabBtn(); paint(); };
       tabs.append(b);
     });
@@ -5448,7 +5660,7 @@ async function renderGames(main){
         const again = document.createElement('button');
         again.type = 'button'; again.textContent = 'Play again';
         again.style.cssText = 'margin-top:12px;font:inherit;font-size:12px;padding:7px 14px;border-radius:999px;'
-          + 'cursor:pointer;background:var(--accent);color:#08243d;border:0;font-weight:700';
+          + 'cursor:pointer;background:var(--accent);color:var(--on-accent);border:0;font-weight:700';
         again.onclick = () => { idx = 0; score = 0; chosen = -1; draw(); };
         done.append(again);
         wrap.append(done);
@@ -5461,7 +5673,7 @@ async function renderGames(main){
         + 'border:1px solid rgba(14,165,233,.16)';
       const head = document.createElement('div');
       head.style.cssText = 'display:flex;justify-content:space-between;gap:8px;font-size:11px;'
-        + 'letter-spacing:.04em;text-transform:uppercase;color:#38bdf8;margin-bottom:8px;font-weight:700';
+        + 'letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;font-weight:700';
       head.innerHTML = '<span>' + esc(it.tag || 'Question') + '</span>'
         + '<span>' + (idx + 1) + ' / ' + items.length + '</span>';
       const prompt = document.createElement('div');
@@ -5481,7 +5693,7 @@ async function renderGames(main){
       const next = document.createElement('button');
       next.type = 'button'; next.textContent = idx === items.length - 1 ? 'See score' : 'Next question';
       next.style.cssText = 'margin-top:12px;font:inherit;font-size:12px;padding:7px 14px;border-radius:999px;'
-        + 'cursor:pointer;background:var(--accent);color:#08243d;border:0;font-weight:700;display:none';
+        + 'cursor:pointer;background:var(--accent);color:var(--on-accent);border:0;font-weight:700;display:none';
       it.options.forEach((opt, oi) => {
         const b = document.createElement('button');
         b.type = 'button'; b.textContent = opt;
@@ -5625,7 +5837,7 @@ async function renderGames(main){
       c.style.cssText = 'padding:18px;border-radius:12px;background:rgba(14,165,233,.05);'
         + 'border:1px solid rgba(14,165,233,.18);min-height:120px';
       c.innerHTML = '<div style="font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;'
-        + 'color:#38bdf8;margin-bottom:8px">Glossary term</div>'
+        + 'color:var(--accent);margin-bottom:8px">Glossary term</div>'
         + '<div style="font-size:17px;font-weight:700;margin-bottom:10px">' + esc(term.term) + '</div>'
         + (revealed
           ? '<div style="font-size:13px;line-height:1.8;color:var(--dim)">' + esc(term.meaning) + '</div>'
@@ -5637,7 +5849,7 @@ async function renderGames(main){
         const b = document.createElement('button');
         b.type = 'button'; b.textContent = label;
         b.style.cssText = 'font:inherit;font-size:12px;padding:7px 14px;border-radius:999px;cursor:pointer;'
-          + (primary ? 'background:var(--accent);color:#08243d;border:0;font-weight:700'
+          + (primary ? 'background:var(--accent);color:var(--on-accent);border:0;font-weight:700'
             : 'background:transparent;border:1px solid var(--line);color:var(--dim)');
         b.onclick = fn; return b;
       };
@@ -5687,7 +5899,7 @@ async function renderGames(main){
         + 'border:1px solid rgba(14,165,233,.16)';
       const move = cl.implied_move_pct != null ? (Math.abs(cl.implied_move_pct).toFixed(1) + '% '
         + (cl.implied_move_pct >= 0 ? 'up' : 'down')) : '';
-      box.innerHTML = '<div style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#38bdf8;'
+      box.innerHTML = '<div style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);'
         + 'font-weight:700;margin-bottom:5px">' + esc(cl.source || 'Claim') + '</div>'
         + '<div style="font-size:14px;font-weight:600;margin-bottom:6px">' + esc(cl.claim_text || '') + '</div>'
         + '<div style="font-size:12px;line-height:1.7;color:var(--dim);margin-bottom:10px">'
@@ -5712,10 +5924,10 @@ async function renderGames(main){
             + (right ? 'Correct.' : 'The answer is ' + esc(correctTxt) + '.') + '</b><br>'
             + keys.map(k => '<span style="display:inline-block;margin:4px 10px 0 0">'
               + esc(fmtKey(k)) + ': <b style="color:var(--ink)">' + esc(String(rates[k])) + '%</b>'
-              + (cl.sample_n && cl.sample_n[k] ? ' <span style="color:#94a3b8">(n=' + cl.sample_n[k] + ')</span>' : '')
+              + (cl.sample_n && cl.sample_n[k] ? ' <span style="color:var(--dim)">(n=' + cl.sample_n[k] + ')</span>' : '')
               + '</span>').join('')
             + '<div style="margin-top:8px">' + esc(cl.plain_reading || '') + '</div>'
-            + (cl.caveat ? '<div style="margin-top:6px;color:#94a3b8"><i>' + esc(cl.caveat) + '</i></div>' : '');
+            + (cl.caveat ? '<div style="margin-top:6px;color:var(--dim)"><i>' + esc(cl.caveat) + '</i></div>' : '');
         };
         optBox.append(b);
       });
@@ -5743,8 +5955,8 @@ async function renderGames(main){
       a.href = file;
       a.style.cssText = 'display:block;text-decoration:none;padding:13px;border-radius:12px;margin-bottom:10px;'
         + 'background:rgba(14,165,233,.06);border:1px solid rgba(14,165,233,.18);color:inherit';
-      a.innerHTML = '<div style="font-size:14px;font-weight:700;margin-bottom:4px;color:#e2e8f0">'
-        + esc(title) + ' <span style="font-size:11px;color:#38bdf8">opens in a new page →</span></div>'
+      a.innerHTML = '<div style="font-size:14px;font-weight:700;margin-bottom:4px;color:var(--ink)">'
+        + esc(title) + ' <span style="font-size:11px;color:var(--accent)">opens in a new page →</span></div>'
         + '<div style="font-size:12px;line-height:1.75;color:var(--dim)">' + esc(desc) + '</div>';
       host.append(a);
     });
@@ -5774,13 +5986,13 @@ function volumeProfileBarsSVG(levels, poc, vah, val){
     const w = Math.max(2, (r[1] / maxV) * 216);
     const isPoc = poc != null && Math.abs(r[0] - poc) < 1e-9;
     const inVa = val != null && vah != null && r[0] >= val && r[0] <= vah;
-    const col = isPoc ? '#f59e0b' : (inVa ? '#38bdf8' : 'rgba(148,163,184,.45)');
+    const col = isPoc ? '#f59e0b' : (inVa ? 'var(--accent)' : 'rgba(148,163,184,.45)');
     inner += '<text x="56" y="' + (y + 9) + '" text-anchor="end" fill="' + (isPoc ? '#fbbf24' : '#94a3b8')
       + '" font-size="9.5" font-family="ui-monospace,monospace">' + esc(Number(r[0]).toFixed(2)) + '</text>';
     inner += '<rect x="64" y="' + y + '" width="' + w.toFixed(1) + '" height="11" rx="2.5" fill="' + col
       + '" fill-opacity="' + (isPoc ? '.95' : (inVa ? '.72' : '.5')) + '"/>';
     if (isPoc){
-      inner += '<text x="' + (68 + w) + '" y="' + (y + 9) + '" fill="#fbbf24" font-size="9" '
+      inner += '<text x="' + (68 + w) + '" y="' + (y + 9) + '" fill="var(--warn)" font-size="9" '
         + 'font-family="system-ui,sans-serif">POC</text>';
     }
   });
@@ -5822,7 +6034,7 @@ async function renderProfile(main){
         b.style.cssText = 'font:inherit;font-size:12px;padding:6px 14px;border-radius:999px;cursor:pointer;'
           + 'border:1px solid ' + (on ? 'rgba(56,189,248,.45)' : 'var(--line)') + ';'
           + 'background:' + (on ? 'rgba(56,189,248,.14)' : 'transparent') + ';'
-          + 'color:' + (on ? '#38bdf8' : 'var(--dim)');
+          + 'color:' + (on ? 'var(--accent)' : 'var(--dim)');
         b.onclick = () => { which = id; paintTabs(); paint(); };
         tabBar.append(b);
       });
@@ -6166,7 +6378,7 @@ async function renderInsurance(main){
       + 'The standalone guide has an IRDAI metric scorer (CSR, ASR, solvency, complaints), a room-rent '
       + 'proportionate deduction calculator and a 28-term glossary.</p>'
       + '<a href="insurance-guide.html" style="color:var(--accent);font-weight:600;text-decoration:none">Open the Insurance Learning Guide &amp; Glossary →</a>'
-      + ' <span style="color:#94a3b8;font-size:12px">· also</span> '
+      + ' <span style="color:var(--dim);font-size:12px">· also</span> '
       + '<a href="#/salary" style="color:var(--accent);font-weight:600;text-decoration:none">Salary plan</a>';
     out.append(card('More insurance tools', 'free and local', links,
       'No insurer names are promoted and no affiliate link is used anywhere on the site.'));
@@ -6186,7 +6398,7 @@ async function renderInsurance(main){
     const mkTable = (rows, cols, title, note) => {
       const t = document.createElement('div');
       t.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
-        + 'color:#38bdf8;margin:16px 0 6px';
+        + 'color:var(--accent);margin:16px 0 6px';
       t.textContent = title;
       ex.append(t);
       ex.append(makeTable(rows, cols, {noSearch:true}));
@@ -6223,7 +6435,7 @@ async function renderInsurance(main){
       sq.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
         + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
       sq.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
-        + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">A question people ask</div>'
+        + 'text-transform:uppercase;color:var(--accent);margin-bottom:6px">A question people ask</div>'
         + '<div style="font-size:12.5px;line-height:1.9"><b>' + esc(extra.salary_question.q) + '</b><br>'
         + esc(extra.salary_question.a) + '</div>';
       ex.append(sq);
@@ -6248,7 +6460,7 @@ async function renderInsurance(main){
     gw.style.cssText = 'margin-top:22px';
     const gh = document.createElement('div');
     gh.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
-      + 'color:#38bdf8;margin-bottom:6px';
+      + 'color:var(--accent);margin-bottom:6px';
     gh.textContent = gl.title || 'Insurance terms';
     gw.append(gh);
     gw.append(makeTable(gl.terms.map(x => ({t: x.t, d: x.d})), [
@@ -6269,7 +6481,7 @@ async function renderInsurance(main){
     lw.style.cssText = 'margin-top:22px';
     const hd = document.createElement('div');
     hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
-      + 'color:#38bdf8;margin-bottom:6px';
+      + 'color:var(--accent);margin-bottom:6px';
     hd.textContent = 'From the transcripts';
     lw.append(hd);
     les.lessons.forEach(l => {
@@ -6317,7 +6529,7 @@ async function renderBonds(main){
   const warn = document.createElement('div');
   warn.style.cssText = 'padding:12px 14px;border-radius:12px;background:rgba(245,158,11,.09);'
     + 'border:1px solid rgba(245,158,11,.35);font-size:12.5px;line-height:1.8;color:var(--dim);margin-bottom:14px';
-  warn.innerHTML = '<b style="color:#fbbf24">This is a reconstructed 10-year G-Sec yield, not the RBI series.</b> '
+  warn.innerHTML = '<b style="color:var(--warn)">This is a reconstructed 10-year G-Sec yield, not the RBI series.</b> '
     + esc(bond.note || bond.derived_from || '') + ' Latest reading: <b style="color:var(--ink)">'
     + (isFinite(latest) ? latest.toFixed(2) + '%' : '\u2014') + '</b> on ' + esc(dshort(latestDate)) + '.';
   main.append(warn);
@@ -6346,12 +6558,12 @@ async function renderBonds(main){
     const svg = svgFrame(460, 130,
       '<line x1="12" y1="104" x2="448" y2="104" stroke="rgba(148,163,184,.2)" stroke-width="1"/>'
       + '<line x1="12" y1="20" x2="448" y2="20" stroke="rgba(148,163,184,.12)" stroke-width="1"/>'
-      + '<path d="' + path + '" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>'
-      + '<text x="12" y="15" fill="#94a3b8" font-size="9.5" font-family="system-ui,sans-serif">'
+      + '<path d="' + path + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>'
+      + '<text x="12" y="15" fill="var(--dim)" font-size="9.5" font-family="system-ui,sans-serif">'
       + hi.toFixed(2) + '%</text>'
-      + '<text x="12" y="122" fill="#94a3b8" font-size="9.5" font-family="system-ui,sans-serif">'
+      + '<text x="12" y="122" fill="var(--dim)" font-size="9.5" font-family="system-ui,sans-serif">'
       + lo.toFixed(2) + '% y</text>'
-      + '<text x="448" y="122" text-anchor="end" fill="#e2e8f0" font-size="9.5" font-family="system-ui,sans-serif">'
+      + '<text x="448" y="122" text-anchor="end" fill="var(--ink)" font-size="9.5" font-family="system-ui,sans-serif">'
       + esc(dshort(latestDate)) + ' · ' + Number(latest).toFixed(2) + '%</text>',
       'Reconstructed 10-year G-Sec yield history');
     const hb = document.createElement('div');
@@ -6858,8 +7070,8 @@ async function renderPlanner(main){
     ].map(([title, href, desc, tag]) =>
       '<a href="' + href + '" style="display:block;text-decoration:none;padding:12px;border-radius:12px;'
       + 'background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.16);color:inherit">'
-      + '<div style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#38bdf8;font-weight:700;margin-bottom:4px">'
-      + esc(tag) + '</div><div style="font-size:13.5px;font-weight:700;margin-bottom:4px;color:#e2e8f0">'
+      + '<div style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:4px">'
+      + esc(tag) + '</div><div style="font-size:13.5px;font-weight:700;margin-bottom:4px;color:var(--ink)">'
       + esc(title) + ' →</div><div style="font-size:12px;line-height:1.65;color:var(--dim)">'
       + esc(desc) + '</div></a>').join('')
     + '</div>';
@@ -7105,7 +7317,7 @@ async function renderPlanner(main){
     const btn = document.createElement('button');
     btn.textContent = 'Search';
     btn.style.cssText = 'flex:0 0 auto;border:0;cursor:pointer;border-radius:999px;padding:8px 16px;'
-      + 'background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700;font-size:12.5px';
+      + 'background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);font-weight:700;font-size:12.5px';
 
     bar.append(ic, input, btn);
     wrap.append(bar);
@@ -7154,7 +7366,7 @@ async function renderPlanner(main){
         row.onmouseleave = () => row.style.background = 'none';
         row.onclick = () => { results.style.display = 'none'; input.value = ''; };
         row.innerHTML = '<span style="font-size:10px;font-weight:700;letter-spacing:.05em;'
-          + 'text-transform:uppercase;color:#38bdf8;background:rgba(56,189,248,.12);'
+          + 'text-transform:uppercase;color:var(--accent);background:rgba(56,189,248,.12);'
           + 'border-radius:5px;padding:2px 6px;white-space:nowrap">' + esc(it.kind) + '</span>'
           + '<span style="font-weight:600;font-size:13px">' + esc(it.label) + '</span>'
           + (it.hint ? '<span style="font-size:11.5px;color:var(--dim);margin-left:auto;'
@@ -7384,7 +7596,7 @@ async function renderSip(main){
     'padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px"></label>' +
     '</div>' +
     '<button id="sipGo" style="margin-top:12px;width:100%;padding:11px;border-radius:10px;border:0;cursor:pointer;' +
-    'background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700;font-size:13px">Show the working</button>';
+    'background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);font-weight:700;font-size:13px">Show the working</button>';
   main.append(card('SIP planner', 'illustrative', box,
     'Arithmetic on an assumed return, not a forecast. Nothing here knows what the market will do, '
     + 'and a range is shown precisely because one number would look like a promise.'));
@@ -7408,13 +7620,13 @@ async function renderSip(main){
     close.setAttribute('aria-label','Close');
     close.textContent = '\u00d7';
     close.style.cssText = 'position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;'
-      + 'border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.9);color:#e2e8f0;'
+      + 'border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.9);color:var(--ink);'
       + 'font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center';
     close.onclick = () => ov.remove();
     panel.append(close);
 
     const head = document.createElement('div');
-    head.style.cssText = 'font-size:15px;font-weight:700;margin:0 34px 4px 0;color:#e2e8f0';
+    head.style.cssText = 'font-size:15px;font-weight:700;margin:0 34px 4px 0;color:var(--ink)';
     head.textContent = 'What it works out to';
     panel.append(head);
 
@@ -7486,7 +7698,7 @@ async function renderSip(main){
       // ---- which categories actually delivered, from the measured file ----
       const sep = document.createElement('div');
       sep.style.cssText = 'margin:18px 0 10px;border-top:1px solid rgba(148,163,184,.18);'
-        + 'padding-top:14px;font-size:13px;font-weight:600;color:#e2e8f0';
+        + 'padding-top:14px;font-size:13px;font-weight:600;color:var(--ink)';
       sep.textContent = 'Which categories delivered';
       host.append(sep);
 
@@ -7617,7 +7829,7 @@ function showTour(step){
     + (i > 0 ? '<button id="tourPrev" style="padding:9px 14px;border-radius:9px;border:1px solid var(--line);'
       + 'background:transparent;color:var(--accent);font:600 12.5px/1 var(--sans);cursor:pointer">Back</button>' : '')
     + '<button id="tourNext" style="padding:9px 16px;border-radius:9px;border:0;background:var(--accent);'
-    + 'color:#04121f;font:600 12.5px/1 var(--sans);cursor:pointer">'
+    + 'color:var(--on-accent);font:600 12.5px/1 var(--sans);cursor:pointer">'
     + (i === TOUR_STEPS.length - 1 ? 'Done' : 'Next') + '</button></div></div>';
   const close = () => { ov.remove(); tourMark(); };
   const nx = document.getElementById('tourNext');
@@ -7647,7 +7859,7 @@ async function renderPortfolio(main){
     '<input id="pfAvg" type="number" step="0.01" placeholder="Avg cost" style="width:95px;padding:9px;' +
     'border-radius:9px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:13px">' +
     '<button id="pfAdd" style="padding:9px 14px;border-radius:9px;border:0;background:var(--accent);' +
-    'color:#04121f;font:600 12.5px/1 var(--sans);cursor:pointer">Add</button></div>';
+    'color:var(--on-accent);font:600 12.5px/1 var(--sans);cursor:pointer">Add</button></div>';
   main.append(card('Portfolio', 'held in this browser', box,
     'Held in localStorage on this device only - no account, no server, nothing sent anywhere. '
     + 'Clear your browser data and it is gone. Values come from the closes this site already '
@@ -7999,7 +8211,7 @@ async function renderCompare(main){
     'style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);' +
     'background:var(--card);color:inherit;font:inherit;font-size:13px">' +
     '<button id="cmpGo" style="margin-top:10px;padding:10px 16px;border-radius:10px;border:0;' +
-    'background:var(--accent);color:#04121f;font:600 13px/1 var(--sans);cursor:pointer">Compare</button>';
+    'background:var(--accent);color:var(--on-accent);font:600 13px/1 var(--sans);cursor:pointer">Compare</button>';
   main.append(card('Compare stocks', raw.length ? raw.length + ' selected' : 'pick up to three', box,
     'Side by side on the same fields. A dash means the field is missing for that stock, not that '
     + 'it is zero.'));
@@ -8129,11 +8341,11 @@ async function renderCompare(main){
         + 'margin-bottom:12px;background:rgba(14,165,233,.07);'
         + 'border:1px solid rgba(14,165,233,.2);color:inherit';
       card.innerHTML =
-        '<div style="font-size:14px;font-weight:700;margin-bottom:6px;color:#e2e8f0">'
-        + pg.title + ' <span style="font-size:11px;color:#38bdf8">opens in a new page →</span></div>'
+        '<div style="font-size:14px;font-weight:700;margin-bottom:6px;color:var(--ink)">'
+        + pg.title + ' <span style="font-size:11px;color:var(--accent)">opens in a new page →</span></div>'
         + '<div style="font-size:12px;line-height:1.8;color:var(--dim);margin-bottom:6px">'
         + pg.what + '</div>'
-        + '<div style="font-size:11px;color:#94a3b8;font-style:italic">' + pg.why + '</div>';
+        + '<div style="font-size:11px;color:var(--dim);font-style:italic">' + pg.why + '</div>';
       wrap.append(card);
     }
 
@@ -8371,7 +8583,7 @@ async function renderCompare(main){
         + 'A healthy 30-year-old pays roughly ₹500-900 a month for ₹1 crore of term cover; '
         + 'the exact premium depends on the insurer and your health. Health cover of ₹5-10 lakh '
         + 'separately, because term insurance does not pay for hospital bills. '
-        + '<span style="color:#94a3b8">This is the step almost everyone skips and it is the one '
+        + '<span style="color:var(--dim)">This is the step almost everyone skips and it is the one '
         + 'that decides whether the plan survives a bad year.</span> '
         + '<a href="#/insurance" style="color:var(--accent);font-weight:600;text-decoration:none">'
         + 'Work out your exact cover gap in the Insurance planner →</a>']);
@@ -8393,7 +8605,7 @@ async function renderCompare(main){
         + '· 3 years a year <b>' + (REF.threeYear > 0 ? '+' : '') + REF.threeYear.toFixed(2) + '%</b><br>'
         + '· 5 years a year <b>' + (REF.fiveYear > 0 ? '+' : '') + REF.fiveYear.toFixed(2) + '%</b><br>'
         + '· worst fall along the way <b style="color:#ff6b6b">' + REF.maxDrawdown.toFixed(1) + '%</b><br>'
-        + '<span style="color:#94a3b8">Nobody can tell you the next ten years from these. They are '
+        + '<span style="color:var(--dim)">Nobody can tell you the next ten years from these. They are '
         + 'here so a plan is built against a line that wobbles, not one that climbs.</span>']);
 
       const sipNote = (() => {
@@ -8441,7 +8653,7 @@ async function renderCompare(main){
       + '<b style="color:var(--ink)">Health</b> - a separate ₹5 to 10 lakh family floater, because '
       + 'term insurance pays your family when you die and pays nothing for a hospital bill. Employer '
       + 'cover disappears the day you leave the job.<br>'
-      + '<span style="color:#94a3b8">Premiums vary by insurer, age and health. Get three quotes; '
+      + '<span style="color:var(--dim)">Premiums vary by insurer, age and health. Get three quotes; '
       + 'the cheapest is usually cheap for a reason, and the claim-settlement ratio matters more '
       + 'than the premium.</span><br>'
       + '<a href="#/insurance" style="color:var(--accent);font-weight:600;text-decoration:none">'
@@ -8540,7 +8752,7 @@ async function renderCompare(main){
         + '<b style="color:#ff6b6b">\u20b9' + Number(m.difference_20y).toLocaleString('en-IN')
         + '</b> after 20. A top-quartile fund loses more, because the gap grows with the return: '
         + '\u20b9' + Number(tq.difference_20y).toLocaleString('en-IN') + ' over 20 years.<br>'
-        + '<span style="color:#94a3b8">Computed from ' + dr.funds
+        + '<span style="color:var(--dim)">Computed from ' + dr.funds
         + ' real direct plans, re-run with one per cent more expense - regular-plan NAVs are not '
         + 'in the data, so the gap is arithmetic on measured returns rather than an observation.</span>'
         + '</div>';
@@ -8772,7 +8984,7 @@ async function renderCompare(main){
             + 'rule would have deployed more than you hold.<br>' : '')
         + 'Take <b style="color:var(--ink)">' + shares + ' shares</b>, ' + rupee(deployed)
         + ' deployed, maximum loss ' + rupee(maxLoss) + '.'
-        + '<br><span style="font-size:11px;color:#94a3b8">Two rules, and they disagree often. A '
+        + '<br><span style="font-size:11px;color:var(--dim)">Two rules, and they disagree often. A '
         + 'worked example circulating with this idea said 62 shares on these numbers. That is neither '
         + 'the risk rule (' + byRisk + ' here) nor the whole capital (' + byCap + ') - it is a 20 per '
         + 'cent position cap, which is a third rule the example never names.</span>';
@@ -9456,7 +9668,7 @@ x;
         const ol = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         ol.setAttribute('d', od);
         ol.setAttribute('fill', 'none');
-        ol.setAttribute('stroke', '#38bdf8');
+        ol.setAttribute('stroke', 'var(--accent)');
         ol.setAttribute('stroke-width', '1.2');
         ol.setAttribute('stroke-dasharray', '4 3');
         ol.setAttribute('vector-effect', 'non-scaling-stroke');
@@ -9587,7 +9799,7 @@ x;
     const s = document.createElement('summary');
     s.style.cssText = 'cursor:pointer;padding:11px 13px;font-size:12.5px;font-weight:600;'
       + 'list-style:none;display:flex;gap:8px;align-items:baseline';
-    s.innerHTML = '<span style="font-size:10px;color:#38bdf8;font-weight:700;min-width:22px">'
+    s.innerHTML = '<span style="font-size:10px;color:var(--accent);font-weight:700;min-width:22px">'
       + esc(l.id) + '</span><span>' + esc(l.title) + '</span>';
     d.append(s);
 
@@ -9608,7 +9820,7 @@ x;
     add('How it works', l.how_it_works);
     add('Why it matters', l.why_it_matters);
     add('Worked example', l.worked_example,
-        { bg: 'rgba(56,189,248,.07)', bd: 'rgba(56,189,248,.22)', fg: '#38bdf8' });
+        { bg: 'rgba(56,189,248,.07)', bd: 'rgba(56,189,248,.22)', fg: 'var(--accent)' });
     add('Common mistake', l.common_mistake,
         { bg: 'rgba(248,113,113,.06)', bd: 'rgba(248,113,113,.2)', fg: '#f87171' });
     add('What would prove this wrong', l.what_would_prove_it_wrong,
@@ -9619,7 +9831,7 @@ x;
       const q = document.createElement('div');
       q.style.cssText = 'margin-top:8px;padding:9px 10px;border-radius:9px;'
         + 'background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2)';
-      q.innerHTML = '<b style="color:#fbbf24;font-size:11px;letter-spacing:.04em;'
+      q.innerHTML = '<b style="color:var(--warn);font-size:11px;letter-spacing:.04em;'
         + 'text-transform:uppercase">Ask this of any claim</b><br>'
         + l.ask_this.map(x => '\u00b7 ' + esc(x)).join('<br>');
       body.append(q);
@@ -9649,7 +9861,7 @@ x;
     (d.sections || []).forEach(sec => {
       const sh = document.createElement('div');
       sh.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
-        + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 8px';
+        + 'text-transform:uppercase;color:var(--accent);margin:16px 0 8px';
       sh.textContent = sec.id + ' \u00b7 ' + sec.title;
       box.append(sh);
       (sec.lessons || []).forEach(l => box.append(lessonBlock(l)));
@@ -9686,7 +9898,7 @@ x;
     const st = document.createElement('div');
     st.style.cssText = 'font-size:12px;line-height:1.8;padding:9px 12px;border-radius:10px;'
       + 'margin-bottom:12px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.26)';
-    st.innerHTML = '<b style="color:#fbbf24">' + esc(d.status) + '</b><br>' + esc(d.headline);
+    st.innerHTML = '<b style="color:var(--warn)">' + esc(d.status) + '</b><br>' + esc(d.headline);
     box.append(st);
 
     box.append(makeTable(d.current_rules.map(r => ({
@@ -9712,7 +9924,7 @@ x;
     // the numbers, with the window on each - a figure without its window is the thing this site fixes
     const nh = document.createElement('div');
     nh.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
-      + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 8px';
+      + 'text-transform:uppercase;color:var(--accent);margin:16px 0 8px';
     nh.textContent = 'What the report put on record';
     box.append(nh);
 
@@ -9737,7 +9949,7 @@ x;
     const why = document.createElement('div');
     why.style.cssText = 'font-size:12px;line-height:1.9;margin-top:12px;padding:11px 12px;'
       + 'border-radius:10px;background:rgba(14,165,233,.07);border:1px solid rgba(14,165,233,.24)';
-    why.innerHTML = '<b style="color:#38bdf8">Why this is on a price page</b><br>' + esc(d.why_this_matters_here);
+    why.innerHTML = '<b style="color:var(--accent)">Why this is on a price page</b><br>' + esc(d.why_this_matters_here);
     box.append(why);
 
     const src = document.createElement('div');
@@ -9779,7 +9991,7 @@ x;
     // family summary
     const fam = document.createElement('div');
     fam.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
-      + 'text-transform:uppercase;color:#38bdf8;margin:14px 0 8px';
+      + 'text-transform:uppercase;color:var(--accent);margin:14px 0 8px';
     fam.textContent = 'By signal family';
     box.append(fam);
 
@@ -9796,7 +10008,7 @@ x;
     // closest failures
     const nm = document.createElement('div');
     nm.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
-      + 'text-transform:uppercase;color:#fbbf24;margin:16px 0 8px';
+      + 'text-transform:uppercase;color:var(--warn);margin:16px 0 8px';
     nm.textContent = 'Closest failures';
     box.append(nm);
 
@@ -9858,7 +10070,7 @@ x;
     cmp.style.cssText = 'margin:14px 0;padding:12px;border-radius:12px;'
       + 'background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.22)';
     cmp.innerHTML = '<div style="font-size:11px;letter-spacing:.05em;text-transform:uppercase;'
-      + 'color:#34d399;font-weight:700;margin-bottom:8px">Survivorship, measured</div>'
+      + 'color:var(--up);font-weight:700;margin-bottom:8px">Survivorship, measured</div>'
       + '<div style="font-size:12.5px;line-height:1.9">'
       + 'Delisted symbols: median ' + s.delisted_median_return_pct + ' per cent, '
       + s.delisted_negative_pct + ' per cent of them negative.<br>'
@@ -9877,7 +10089,7 @@ x;
 
     const dh = document.createElement('div');
     dh.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
-      + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 8px';
+      + 'text-transform:uppercase;color:var(--accent);margin:16px 0 8px';
     dh.textContent = 'The delisted names';
     box.append(dh);
 
@@ -9977,7 +10189,7 @@ x;
     const d = document.createElement('div');
     d.style.cssText = 'margin-top:12px;padding:11px 13px;border-radius:10px;font-size:12px;'
       + 'line-height:1.85;background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.3)';
-    d.innerHTML = '<b style="color:#f87171">This is outside what a page about markets can help with.</b><br>'
+    d.innerHTML = '<b style="color:var(--down)">This is outside what a page about markets can help with.</b><br>'
       + 'Please talk to a person - someone you trust, or a professional. In India, Tele-MANAS is on '
       + '14416 and is free. A trading loss is not a reason to be alone with this.';
     return d;
@@ -10067,7 +10279,7 @@ x;
     const save = document.createElement('button');
     save.type = 'button'; save.textContent = 'Add entry';
     save.style.cssText = 'font:inherit;font-size:11.5px;padding:7px 14px;border-radius:999px;'
-      + 'cursor:pointer;border:0;background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;'
+      + 'cursor:pointer;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);'
       + 'font-weight:700';
     actions.append(save);
     box.append(actions);
@@ -10103,7 +10315,7 @@ x;
         if (s.by_reason.length) {
           const rh = document.createElement('div');
           rh.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
-            + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 8px';
+            + 'text-transform:uppercase;color:var(--accent);margin:16px 0 8px';
           rh.textContent = 'By the reason you wrote down';
           out.append(rh);
 
@@ -10125,7 +10337,7 @@ x;
 
       const lh = document.createElement('div');
       lh.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
-        + 'text-transform:uppercase;color:#38bdf8;margin:16px 0 8px';
+        + 'text-transform:uppercase;color:var(--accent);margin:16px 0 8px';
       lh.textContent = 'Entries';
       out.append(lh);
 
@@ -10386,7 +10598,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
     go.type = 'button'; go.textContent = 'Check and generate';
     go.style.cssText = 'margin:10px 0 4px;font:inherit;font-size:11.5px;padding:7px 14px;'
       + 'border-radius:999px;cursor:pointer;border:0;'
-      + 'background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700';
+      + 'background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);font-weight:700';
     box.append(go);
 
     const out = document.createElement('div');
@@ -10408,7 +10620,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
         const w = document.createElement('div');
         w.style.cssText = 'padding:12px;border-radius:12px;font-size:12px;line-height:1.9;'
           + 'background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.26)';
-        w.innerHTML = '<b style="color:#f87171">This one cannot be measured here, so no script.</b><br>'
+        w.innerHTML = '<b style="color:var(--down)">This one cannot be measured here, so no script.</b><br>'
           + blockers.map(b => '<b>' + esc(b.what) + ':</b> ' + esc(b.why)).join('<br><br>');
         out.append(w);
         return;
@@ -10426,7 +10638,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
       const pv = document.createElement('div');
       pv.style.cssText = 'padding:11px 12px;border-radius:10px;font-size:11.5px;line-height:1.9;'
         + 'margin-bottom:10px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.22)';
-      pv.innerHTML = '<b style="color:#34d399">What will be tested</b><br>'
+      pv.innerHTML = '<b style="color:var(--up)">What will be tested</b><br>'
         + '<b>Instrument:</b> ' + esc(inst.label) + '<br>'
         + '<b>Timeframe:</b> ' + esc(tf.label) + '<br>'
         + '<b>Hold:</b> ' + cfg.hold + ' sessions<br>'
@@ -10505,7 +10717,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
     if (ipo) {
       const s = document.createElement('div');
       s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-        + 'color:#38bdf8;margin:0 0 8px';
+        + 'color:var(--accent);margin:0 0 8px';
       s.textContent = 'IPO reviews';
       box.append(s);
 
@@ -10522,7 +10734,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
       n.innerHTML = enough
         ? 'Outcome by verdict is shown below. Every figure is the stock\'s own move after listing, '
           + 'not the channel\'s.'
-        : '<b style="color:#fbbf24">Not enough matched cases to score.</b> The avoid side holds '
+        : '<b style="color:var(--warn)">Not enough matched cases to score.</b> The avoid side holds '
           + 'fewer than twenty observations, and this site hides any result below that. '
           + 'Most of the unmatched titles are IPOs from the last eighteen months that have not '
           + 'listed yet, so there is no outcome to grade. That number falls on its own as they list.';
@@ -10547,7 +10759,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
     if (claims) {
       const s = document.createElement('div');
       s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-        + 'color:#38bdf8;margin:20px 0 8px';
+        + 'color:var(--accent);margin:20px 0 8px';
       s.textContent = 'Daily direction calls';
       box.append(s);
 
@@ -10563,7 +10775,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
       const w = document.createElement('div');
       w.style.cssText = 'margin-top:12px;padding:11px 13px;border-radius:10px;font-size:11.5px;'
         + 'line-height:1.9;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.24)';
-      w.innerHTML = '<b style="color:#fbbf24">Two classifiers on the same transcripts disagree about '
+      w.innerHTML = '<b style="color:var(--warn)">Two classifiers on the same transcripts disagree about '
         + 'which way this channel leaned.</b><br>One found it bearish two times in three; the other '
         + 'found it neutral two times in three, and their results point in opposite directions. If the '
         + 'wording carried a signal, both would find it. The gap is in the classifier, not the channel.';
@@ -10596,7 +10808,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
       if (btc && btc.transcripts) {
         const s = document.createElement('div');
         s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
-          + 'text-transform:uppercase;color:#38bdf8;margin:20px 0 8px';
+          + 'text-transform:uppercase;color:var(--accent);margin:20px 0 8px';
         s.textContent = 'BTC live streams';
         box.append(s);
 
@@ -10612,7 +10824,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
         n.innerHTML = btc.published
           ? 'Scored. ' + num(btc.clear_calls) + ' clear calls against a minimum of '
             + btc.minimum_for_publication + '.'
-          : '<b style="color:#fbbf24">Not published.</b> ' + num(btc.clear_calls)
+          : '<b style="color:var(--warn)">Not published.</b> ' + num(btc.clear_calls)
             + ' clear calls against a minimum of ' + btc.minimum_for_publication
             + '. These are live streams that argue both directions across an hour, so a single '
             + 'direction is a choice about which sentence to weigh rather than a measurement.';
@@ -10637,7 +10849,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
       if (dc && dc.transcripts) {
         const s = document.createElement('div');
         s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;'
-          + 'text-transform:uppercase;color:#38bdf8;margin:20px 0 8px';
+          + 'text-transform:uppercase;color:var(--accent);margin:20px 0 8px';
         s.textContent = 'Direction grader';
         box.append(s);
 
@@ -10658,7 +10870,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
       if (learn && learn.sections) {
         const s = document.createElement('div');
         s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-          + 'color:#38bdf8;margin:20px 0 8px';
+          + 'color:var(--accent);margin:20px 0 8px';
         s.textContent = 'Teaching series';
         box.append(s);
 
@@ -10685,7 +10897,7 @@ print("\\nCost applied: %.2f%% per trade. A rule that beats zero on a rising ind
     if (idx) {
       const s = document.createElement('div');
       s.style.cssText = 'font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-        + 'color:#38bdf8;margin:20px 0 8px';
+        + 'color:var(--accent);margin:20px 0 8px';
       s.textContent = 'Searchable';
       box.append(s);
 
@@ -12265,7 +12477,7 @@ async function renderStrategyRecord(main){
   if (prof && prof.profiles && prof.profiles.length) {
     const hd = document.createElement('div');
     hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-      + 'color:#38bdf8;margin:16px 0 8px';
+      + 'color:var(--accent);margin:16px 0 8px';
     hd.textContent = 'Four approaches, one scorecard';
     w.append(hd);
 
@@ -12304,7 +12516,7 @@ async function renderStrategyRecord(main){
   if (list && list.strategies) {
     const hd = document.createElement('div');
     hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-      + 'color:#38bdf8;margin:22px 0 8px';
+      + 'color:var(--accent);margin:22px 0 8px';
     hd.textContent = 'Forty-five approaches, and what happened to each';
     w.append(hd);
 
@@ -12331,7 +12543,7 @@ async function renderStrategyRecord(main){
   if (pre && pre.rules) {
     const hd = document.createElement('div');
     hd.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;'
-      + 'color:#38bdf8;margin:22px 0 8px';
+      + 'color:var(--accent);margin:22px 0 8px';
     hd.textContent = 'Rules written down before the test';
     w.append(hd);
 
@@ -13113,7 +13325,7 @@ function oiProfileCard(exp){
 
   function chip(color, label, val){
     return '<span><i style="display:inline-block;width:14px;height:0;border-top:2px '
-      + (color ? 'solid ' + color : 'dashed #e2e8f0') + ';vertical-align:middle;margin-right:5px"></i>'
+      + (color ? 'solid ' + color : 'dashed var(--dim)') + ';vertical-align:middle;margin-right:5px"></i>'
       + esc(label) + ' <b style="color:var(--ink)">' + esc(val) + '</b></span>';
   }
 
@@ -13175,8 +13387,8 @@ function oiProfileCard(exp){
     });
 
     // column headers
-    out.push('<text x="' + (cx - centerW / 2 - 4) + '" y="13" text-anchor="end" fill="#f87171" font-size="9.5" font-family="var(--mono)">CALLS ' + (mode === 'oi' ? 'OI' : 'OI chg') + '</text>');
-    out.push('<text x="' + (cx + centerW / 2 + 4) + '" y="13" text-anchor="start" fill="#34d399" font-size="9.5" font-family="var(--mono)">PUTS ' + (mode === 'oi' ? 'OI' : 'OI chg') + '</text>');
+    out.push('<text x="' + (cx - centerW / 2 - 4) + '" y="13" text-anchor="end" fill="var(--down)" font-size="9.5" font-family="var(--mono)">CALLS ' + (mode === 'oi' ? 'OI' : 'OI chg') + '</text>');
+    out.push('<text x="' + (cx + centerW / 2 + 4) + '" y="13" text-anchor="start" fill="var(--up)" font-size="9.5" font-family="var(--mono)">PUTS ' + (mode === 'oi' ? 'OI' : 'OI chg') + '</text>');
     out.push('<text x="' + cx + '" y="13" text-anchor="middle" fill="#64748b" font-size="9.5" font-family="var(--mono)">STRIKE</text>');
 
     // bars
@@ -13194,12 +13406,12 @@ function oiProfileCard(exp){
       if (ceLen > 0.3){
         const x0 = cx - centerW / 2 - ceLen;
         out.push('<g><title>' + esc(tip) + '</title><rect x="' + x0.toFixed(1) + '" y="' + y.toFixed(1)
-          + '" width="' + ceLen.toFixed(1) + '" height="' + barH + '" rx="1.5" fill="#f87171" opacity="' + ceOp + '"/></g>');
+          + '" width="' + ceLen.toFixed(1) + '" height="' + barH + '" rx="1.5" fill="var(--down)" opacity="' + ceOp + '"/></g>');
       }
       if (peLen > 0.3){
         const x0 = cx + centerW / 2;
         out.push('<g><title>' + esc(tip) + '</title><rect x="' + x0.toFixed(1) + '" y="' + y.toFixed(1)
-          + '" width="' + peLen.toFixed(1) + '" height="' + barH + '" rx="1.5" fill="#34d399" opacity="' + peOp + '"/></g>');
+          + '" width="' + peLen.toFixed(1) + '" height="' + barH + '" rx="1.5" fill="var(--up)" opacity="' + peOp + '"/></g>');
       }
       const isAtm = k === atm;
       let col = '#94a3b8';
@@ -14099,7 +14311,7 @@ async function renderGlobal(main){
     const b = document.createElement('span');
     b.style.cssText = 'display:inline-block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;'
       + 'padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:middle;'
-      + 'background:rgba(251,191,36,.14);color:#fbbf24;border:1px solid rgba(251,191,36,.35)';
+      + 'background:rgba(251,191,36,.14);color:var(--warn);border:1px solid rgba(251,191,36,.35)';
     b.textContent = 'estimated';
     return b;
   }
@@ -14134,7 +14346,7 @@ async function renderGlobal(main){
     note.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:12px;'
       + 'padding:12px;border-radius:12px;background:rgba(251,191,36,.06);'
       + 'border:1px solid rgba(251,191,36,.22)';
-    note.innerHTML = '<b style="color:#fbbf24">This is not the RBI series.</b> '
+    note.innerHTML = '<b style="color:var(--warn)">This is not the RBI series.</b> '
       + 'RBI publishes no free daily 10-year G-Sec series, so this is reconstructed: FRED\u2019s '
       + 'monthly number sets the level, and gilt fund NAV returns set the day-to-day change. '
       + 'The source file\u2019s own columns - gilt_tri_index and fund_count - are what give it away.<br><br>'
@@ -14166,7 +14378,7 @@ async function renderGlobal(main){
     note.style.cssText = 'font-size:12px;line-height:1.9;color:var(--dim);margin-top:12px;'
       + 'padding:12px;border-radius:12px;background:rgba(251,191,36,.06);'
       + 'border:1px solid rgba(251,191,36,.22)';
-    note.innerHTML = '<b style="color:#fbbf24">This is not an MCX price.</b> '
+    note.innerHTML = '<b style="color:var(--warn)">This is not an MCX price.</b> '
       + 'MCX has no free endpoint. What is here is COMEX in dollars, times USD/INR, times one plus '
       + 'the customs duty in force that day - which is why the series carries '
       + (d.duty_rates_seen || []).length + ' different duty rates across its length: '
@@ -14659,7 +14871,7 @@ async function renderNews(main){
       chip('bonds','blue','Bonds',n.counts.bonds) +
       chip('global','green','Global',n.counts.global) +
       chip('general','amber','General',n.counts.general) +
-      '<button data-opinion="1" id="nopinion" style="border-color:rgba(248,113,113,.35);color:#f87171">Hide opinion</button>' +
+      '<button data-opinion="1" id="nopinion" style="border-color:rgba(248,113,113,.35);color:var(--down)">Hide opinion</button>' +
     '</div>' +
     '<div class="nchips" id="nage">' +
       '<button class="on" data-age="all">All</button>' +
@@ -16517,7 +16729,7 @@ applyLevel();
           const badge = document.createElement('div');
           badge.style.cssText = 'display:inline-block;margin-bottom:8px;padding:3px 9px;border-radius:999px;'
             + 'font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;'
-            + 'color:#fbbf24;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.45)';
+            + 'color:var(--warn);background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.45)';
           badge.textContent = 'Needs verification';
           badge.title = 'Generated automatically and not reviewed before publication';
           w.append(badge);
@@ -16535,7 +16747,7 @@ applyLevel();
         w.append(src);
         if (deep.needs_verify){
           const nv = document.createElement('div');
-          nv.style.cssText = 'margin-top:6px;font-size:11.5px;line-height:1.65;color:#fbbf24';
+          nv.style.cssText = 'margin-top:6px;font-size:11.5px;line-height:1.65;color:var(--warn)';
           nv.textContent = deep.note || 'This answer was generated nightly from repo files and has not '
             + 'been reviewed by a person. Verify the figure against the source file before acting on it.';
           w.append(nv);
@@ -18377,7 +18589,7 @@ async function renderOptMaxPain(host){
     box.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
       + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
     box.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
-      + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">What the record says</div>'
+      + 'text-transform:uppercase;color:var(--accent);margin-bottom:6px">What the record says</div>'
       + '<div style="font-size:12px;line-height:1.9">'
       + '<b>Price does not drift to max pain.</b> Across ' + num(st.pairs, 0) + ' date-expiry pairs '
       + '(' + num(st.expiries, 0) + ' expiries, up to ' + num(st.max_days_to_expiry, 0) + ' days out), '
@@ -18427,7 +18639,7 @@ async function renderOptWalls(host){
     box.style.cssText = 'margin-bottom:18px';
     const t = document.createElement('div');
     t.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
-      + 'color:#38bdf8;margin-bottom:6px';
+      + 'color:var(--accent);margin-bottom:6px';
     t.textContent = sym + ' · ' + r[0] + ' · expiry ' + r[2];
     box.append(t);
 
@@ -18496,7 +18708,7 @@ async function renderOptBan(host){
     box.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
       + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
     box.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
-      + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">What the record says</div>'
+      + 'text-transform:uppercase;color:var(--accent);margin-bottom:6px">What the record says</div>'
       + '<div style="font-size:12px;line-height:1.9">'
       + 'Across <b>' + num(bs.events, 0) + '</b> banned stock-days, the average move afterwards was '
       + '<b>' + (bs.mean_f5_pct > 0 ? '+' : '') + bs.mean_f5_pct + '%</b> over 5 sessions and '
@@ -18581,7 +18793,7 @@ async function renderOiQuadrant(host){
   box.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
     + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
   box.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
-    + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">What the record says</div>'
+    + 'text-transform:uppercase;color:var(--accent);margin-bottom:6px">What the record says</div>'
     + '<div style="font-size:12px;line-height:1.9">'
     + '<b>The usual reading is inverted here.</b> The state called strength — long buildup — was '
     + 'followed by less than the base rate, and the short-covering rally that is called a trap '
@@ -18642,7 +18854,7 @@ async function renderTheta(host){
     box.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
       + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
     box.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
-      + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">On the days the index rose</div>'
+      + 'text-transform:uppercase;color:var(--accent);margin-bottom:6px">On the days the index rose</div>'
       + '<div style="font-size:12px;line-height:1.9">'
       + 'On days the index rose more than 0.5%, an at-the-money call gained a median '
       + '<b>+' + d.atm_calls_on_up_days.median_change_pct + '%</b> and only '
@@ -18694,7 +18906,7 @@ async function renderGapTest(host){
     }));
     const t = document.createElement('div');
     t.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
-      + 'color:#38bdf8;margin:16px 0 6px';
+      + 'color:var(--accent);margin:16px 0 6px';
     t.textContent = label;
     w.append(t);
     w.append(makeTable(rows, [
@@ -18714,7 +18926,7 @@ async function renderGapTest(host){
     }));
     const t = document.createElement('div');
     t.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
-      + 'color:#38bdf8;margin:18px 0 6px';
+      + 'color:var(--accent);margin:18px 0 6px';
     t.textContent = 'By volume against its 20-day average';
     w.append(t);
     w.append(makeTable(rows, [
@@ -18729,7 +18941,7 @@ async function renderGapTest(host){
   box.style.cssText = 'margin-top:16px;padding:12px 14px;border-radius:10px;'
     + 'background:rgba(14,165,233,.04);border:1px solid rgba(14,165,233,.18)';
   box.innerHTML = '<div style="font-size:11px;font-weight:700;letter-spacing:.04em;'
-    + 'text-transform:uppercase;color:#38bdf8;margin-bottom:6px">What separates the two</div>'
+    + 'text-transform:uppercase;color:var(--accent);margin-bottom:6px">What separates the two</div>'
     + '<div style="font-size:12px;line-height:1.9">'
     + 'A gap on <b>light volume</b> filled 80.8% of the time and closed above the open 21.2% of the '
     + 'time. The same gap on volume above 1.5 times its average filled 61.9% and closed above the '
@@ -19105,8 +19317,8 @@ async function renderAlgoDesk(main){
   const mapBox = document.createElement('div');
   const STAGES = [
     ['1', 'Analyse the market',
-      'Charts with EMA/SMA, Bollinger Bands, RSI, MACD, volume and bar-by-bar replay, plus 2,255 stock pages, sectors and breadth.',
-      [['Chart window', '#/chart'], ['Chart Lab', 'chart-lab.html'], ['Charts', '#/charts?kind=stocks'], ['Screener', '#/stocks']]],
+      'Charts with 10+ years of daily bars plus a rolling 5-minute archive (5m, 15m, 30m, 1h, 4h, 6h), EMA 9/21, VWAP, Supertrend, GTI POC/VAH/VAL lines, on-chart strategy backtests, 3,571 stock pages, sectors, breadth and the pattern-flag board further down this page.',
+      [['Chart window', '#/chart'], ['Algo desk & pattern flags', '#/desk'], ['Screener', '#/stocks'], ['GTI profile', '#/profile']]],
     ['2', 'Write a rule and test it',
       'A plain-language condition builder, historical rule tests with costs, controlled experiments, and the published evidence log of what survived and what failed.',
       [['Rule lab', '#/rulelab'], ['Backtester', '#/backtest'], ['Evidence', '#/evidence']]],
@@ -19114,11 +19326,11 @@ async function renderAlgoDesk(main){
       'Black-Scholes Greeks, an IV solver, a multi-leg option payoff builder, statutory charges and the post-April-2026 STT reality check.',
       [['Pro Tools', 'pro-tools.html'], ['F&O lab', 'fo-lab.html'], ['Charges', '#/charges']]],
     ['4', 'Paper it first',
-      'Use the paper order ticket below for a quick rehearsal at the last close, Chart Lab\'s bar-replay paper journal for practice, or the Trade journal to record why you entered.',
+      'Use the paper order ticket below for a quick rehearsal at the last close, including stop-loss, target, GTT intent and risk-based quantity, then export an order-intent JSON. Record why you entered in the Trade journal.',
       [['Trade journal', '#/journal'], ['Bias quiz', 'bias-quiz.html'], ['Games', '#/games']]],
-    ['5', 'Live broker automation',
-      'Not offered here, on purpose. Broker-connected execution needs your API keys, a static IP, licensed real-time data, SEBI-compliant risk controls and someone accountable when an order misbehaves. A free public education site should hold none of that. If you ever go live, use your broker\'s official API and understand the risks yourself.',
-      []],
+    ['5', 'Your own broker API (outside this site)',
+      'Not offered from this page, on purpose. Broker-connected execution needs your API keys, a static IP whitelisted with the broker, TOTP, real-time licensed data, SEBI-compliant risk controls and someone accountable when an order misbehaves. A free public site must never hold any of that. Bring your own keys in your own environment: export an order-intent JSON from the paper ticket and feed it to the local reference bridge scripts/broker_bridge.py (dry-run by default, untested adapter sketches for Angel One, Zerodha, Upstox, Groww and Dhan). The site stays offline, paper-only.',
+      [['Broker bridge reference (repo)', 'https://github.com/devrajai/ArthaSaar/blob/main/scripts/broker_bridge.py'], ['Free intraday collector notebook (Colab)', 'https://colab.research.google.com/github/devrajai/ArthaSaar/blob/main/colab/artha_collect_intraday.ipynb']]],
   ];
   STAGES.forEach(s => {
     const d = document.createElement('div');
@@ -19138,14 +19350,15 @@ async function renderAlgoDesk(main){
         a.href = l[1];
         a.textContent = l[0] + ' →';
         a.style.cssText = 'color:var(--accent);font-weight:600;text-decoration:none';
+        if (/^https:\/\//.test(l[1])){ a.target = '_blank'; a.rel = 'noopener noreferrer'; }
         links.append(a);
       });
       d.append(links);
     }
     mapBox.append(d);
   });
-  main.append(card('Algo desk', 'analyse · test · price · paper', mapBox,
-    'A paid algo platform sells the same basic workflow: read the market, test a rule, size the trade, paper-trade, then pay for live execution. Everything before live execution can be built honestly for free. The stages above link to the free versions already on this site. Live broker order punching is deliberately not one of them.'));
+  main.append(card('Algo desk', 'analyse · test · price · paper · bring your own broker bridge', mapBox,
+    'A paid algo platform sells the same basic workflow: read the market, test a rule, size the trade, paper-trade, then pay for live execution. Everything before live execution can be built honestly for free and is linked above. Live broker order punching is deliberately not part of the website: no API key ever touches this page, CSP allows requests only to this site, and a browser cannot keep a secret. For a live setup you run yourself, the order-intent export and local reference bridge are explained at the bottom of this page.'));
 
   // ---- 2. Paper order ticket ----
   let SD = null, CD = null;
@@ -19254,6 +19467,21 @@ async function renderAlgoDesk(main){
   pxIn.type = 'number'; pxIn.min = '0.01'; pxIn.step = '0.05';
   pxIn.setAttribute('aria-label', 'Assumed fill price in rupees'); pxIn.style.cssText = inpStyle;
 
+  // Optional risk fields: recorded with the paper fill and written into the order-intent JSON.
+  // They are never watched or triggered here - nothing in this page monitors prices live.
+  const slIn = document.createElement('input');
+  slIn.type = 'number'; slIn.min = '0.01'; slIn.step = '0.05'; slIn.placeholder = 'Optional, e.g. 24.10';
+  slIn.setAttribute('aria-label', 'Stop-loss price in rupees (optional)'); slIn.style.cssText = inpStyle;
+  const tgtIn = document.createElement('input');
+  tgtIn.type = 'number'; tgtIn.min = '0.01'; tgtIn.step = '0.05'; tgtIn.placeholder = 'Optional, e.g. 27.50';
+  tgtIn.setAttribute('aria-label', 'Target price in rupees (optional)'); tgtIn.style.cssText = inpStyle;
+  const gttSel = document.createElement('select');
+  gttSel.setAttribute('aria-label', 'Good-till-triggered validity (optional)'); gttSel.style.cssText = inpStyle;
+  gttSel.append(opt('', 'No GTT'), opt('1D', 'GTT \u00b7 valid 1 day'), opt('1W', 'GTT \u00b7 valid 1 week'), opt('1M', 'GTT \u00b7 valid 1 month'));
+  const riskIn = document.createElement('input');
+  riskIn.type = 'number'; riskIn.min = '0'; riskIn.step = '500'; riskIn.placeholder = 'Optional, e.g. 2000';
+  riskIn.setAttribute('aria-label', 'Risk budget in rupees (optional)'); riskIn.style.cssText = inpStyle;
+
   const rowFull = (nodes) => {
     const w = document.createElement('div');
     w.style.cssText = 'grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
@@ -19264,7 +19492,7 @@ async function renderAlgoDesk(main){
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = label;
     b.style.cssText = primary
-      ? 'font:inherit;font-size:12px;padding:8px 15px;border-radius:999px;cursor:pointer;border:0;background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700'
+      ? 'font:inherit;font-size:12px;padding:8px 15px;border-radius:999px;cursor:pointer;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);font-weight:700'
       : 'font:inherit;font-size:11.5px;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--dim)';
     return b;
   };
@@ -19280,6 +19508,10 @@ async function renderAlgoDesk(main){
     fieldBox('Side', sideSel),
     fieldBox('Quantity (shares)', qtyIn),
     fieldBox('Assumed fill price (₹)', pxIn),
+    fieldBox('Stop-loss (₹, optional)', slIn),
+    fieldBox('Target (₹, optional)', tgtIn),
+    fieldBox('GTT validity (optional, for the order intent)', gttSel),
+    fieldBox('Risk budget (₹, optional) — suggests quantity from stop distance', riskIn),
     rowFull([useClose, fillBtn, lastInfo])
   );
   wrap.append(form);
@@ -19291,6 +19523,26 @@ async function renderAlgoDesk(main){
   msg.setAttribute('aria-live', 'polite');
   msg.style.cssText = 'font-size:12px;color:var(--accent);margin-top:8px;min-height:17px';
   wrap.append(msg);
+
+  // Order-intent export: a plain JSON file you can inspect and hand to your own external bridge.
+  // The page cannot call a broker (no keys in the browser, CORS, CSP, SEBI rules), so this is the
+  // honest hand-off point between the free paper desk and any live system you run yourself.
+  const intentWrap = document.createElement('div');
+  intentWrap.style.cssText = 'margin-top:9px;display:none;flex-wrap:wrap;gap:8px;align-items:center';
+  const copyIntentBtn = (function(){ const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy order-intent JSON'; b.style.cssText = 'font:inherit;font-size:11.5px;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--dim)'; return b; })();
+  const dlIntentBtn = (function(){ const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Download order-intent JSON'; b.style.cssText = 'font:inherit;font-size:11.5px;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--dim)'; return b; })();
+  const showIntentBtn = (function(){ const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Show JSON'; b.style.cssText = 'font:inherit;font-size:11.5px;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--dim)'; return b; })();
+  const intentNote = document.createElement('span');
+  intentNote.style.cssText = 'font-size:11px;color:var(--dim);line-height:1.5;flex:1 1 200px';
+  intentNote.textContent = 'Intent only \u2014 nothing is sent to any broker. Bring your own bridge outside this site.';
+  const intentMsg = document.createElement('span');
+  intentMsg.setAttribute('aria-live', 'polite');
+  intentMsg.style.cssText = 'font-size:11px;color:var(--accent)';
+  const intentPre = document.createElement('pre');
+  intentPre.hidden = true;
+  intentPre.style.cssText = 'flex:1 1 100%;box-sizing:border-box;margin:0;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:inherit;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto';
+  intentWrap.append(copyIntentBtn, dlIntentBtn, showIntentBtn, intentNote, intentMsg, intentPre);
+  wrap.append(intentWrap);
 
   let lastY = '';
   let curList = [];
@@ -19328,24 +19580,50 @@ async function renderAlgoDesk(main){
     msg.textContent = text || '';
     msg.style.color = bad ? 'var(--down)' : 'var(--accent)';
   }
+  function readLevels(){
+    const slRaw = String(slIn.value || '').trim(), tgtRaw = String(tgtIn.value || '').trim(), riskRaw = String(riskIn.value || '').trim();
+    return {
+      sl: slRaw === '' ? null : Number(slRaw),
+      tgt: tgtRaw === '' ? null : Number(tgtRaw),
+      risk: riskRaw === '' ? null : Number(riskRaw),
+      gtt: gttSel.value || ''
+    };
+  }
+  function gttLabel(v){ return v === '1D' ? '1 day' : v === '1W' ? '1 week' : v === '1M' ? '1 month' : ''; }
   function updatePreview(){
     const it = curIt();
     const product = prodSel.value === 'intraday' ? 'intraday' : 'delivery';
     const side = sideSel.value === 'sell' ? 'sell' : 'buy';
     const qty = Math.floor(Number(qtyIn.value));
     const px = Number(pxIn.value);
+    const lv = readLevels();
+    const sl = lv.sl, tgt = lv.tgt, risk = lv.risk, gtt = lv.gtt;
+    const longSide = side === 'buy';
     lastInfo.textContent = it ? ('Last close ' + rs(it.close) + ' on ' + dataDate + ' (EOD, not live)') : '';
     const bad = [];
     if (!it) bad.push('Pick an instrument from the list.');
     if (!(qty > 0)) bad.push('Quantity must be a whole number above zero.');
     if (!(px > 0)) bad.push('Enter a fill price above zero.');
     if (product === 'delivery' && side === 'sell') bad.push('Delivery is long-only in this paper book: open with BUY and use Square off to exit.');
+    if (sl != null){
+      if (!(sl > 0)) bad.push('Stop-loss must be a price above zero (or leave it blank).');
+      else if (longSide && !(sl < px)) bad.push('For a BUY, the stop-loss must be below the fill price.');
+      else if (!longSide && !(sl > px)) bad.push('For a SELL, the stop-loss must be above the fill price.');
+    }
+    if (tgt != null){
+      if (!(tgt > 0)) bad.push('Target must be a price above zero (or leave it blank).');
+      else if (longSide && !(tgt > px)) bad.push('For a BUY, the target must be above the fill price.');
+      else if (!longSide && !(tgt < px)) bad.push('For a SELL, the target must be below the fill price.');
+    }
+    if (risk != null && !(risk > 0)) bad.push('Risk budget must be an amount above zero (or leave it blank).');
     if (bad.length){
       pv.innerHTML = '<div style="color:var(--dim)">' + esc(bad.join(' ')) + '</div>';
       fillBtn.disabled = true; fillBtn.style.opacity = '0.45'; fillBtn.style.cursor = 'default';
+      intentWrap.style.display = 'none';
       return;
     }
     fillBtn.disabled = false; fillBtn.style.opacity = '1'; fillBtn.style.cursor = 'pointer';
+    intentWrap.style.display = 'flex';
     const c = legCharges(side, product, qty, px);
     const rt = legCharges('buy', product, qty, px).total + legCharges('sell', product, qty, px).total;
     const be = (rt / (qty * px)) * 100;
@@ -19354,13 +19632,71 @@ async function renderAlgoDesk(main){
       + (sub ? '<div style="font-size:10.5px;color:var(--dim);line-height:1.5">' + sub + '</div>' : '') + '</div>';
     const parts = 'STT ' + rs(c.stt) + ' · Exchange ' + rs(c.exch) + ' · SEBI ' + rs(c.sebi) + ' · Stamp ' + rs(c.stamp)
       + (c.dp ? ' · DP ' + rs(c.dp) + ' (+GST in GST)' : '') + ' · GST ' + rs(c.gst) + ' · Brokerage ₹0 assumed';
+    let lvlCell = '';
+    if (sl != null || tgt != null || gtt){
+      const bits = [];
+      if (sl != null) bits.push('SL ' + rs(sl));
+      if (tgt != null) bits.push('Target ' + rs(tgt));
+      if (gtt) bits.push('GTT ' + gttLabel(gtt));
+      let sub2 = '';
+      if (sl != null) sub2 += 'stop ' + ((sl / px - 1) * 100).toFixed(2) + '% from fill';
+      if (tgt != null) sub2 += (sub2 ? ' · ' : '') + 'target ' + ((tgt / px - 1) * 100 >= 0 ? '+' : '') + ((tgt / px - 1) * 100).toFixed(2) + '% from fill';
+      if (sl != null && tgt != null) sub2 += ' · reward:risk ' + (Math.abs(tgt - px) / Math.abs(px - sl)).toFixed(2) + ' : 1';
+      lvlCell = cell('Levels (paper / intent)', bits.join(' · '), sub2);
+    }
+    let sizeCell = '';
+    if (sl != null && risk != null){
+      const perShare = Math.abs(px - sl);
+      const sug = Math.floor(risk / perShare);
+      sizeCell = cell('Risk-based quantity', sug > 0 ? sug.toLocaleString('en-IN') + ' shares' : 'Budget too small for 1 share',
+        'risk per share ' + rs(perShare) + ' · ' + risk.toLocaleString('en-IN') + ' budget' + (sug > 0 ? ' · ' + sug + ' × ' + rs(perShare) + ' = ' + rs(sug * perShare) + ' at risk before costs and gaps' : ''));
+    }
     pv.innerHTML = '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'
       + cell('Order value', rs(qty * px), qty + ' × ' + rs(px))
       + cell('Charges on this fill', rs(c.total), parts)
       + cell('Buy + sell round trip', rs(rt), 'about ' + be.toFixed(2) + '% of order value to break even before price moves')
       + cell('Last close in file', it ? rs(it.close) : '—', 'as of ' + dataDate + '; the fill uses your price above')
+      + lvlCell + sizeCell
       + '</div>'
-      + '<div style="margin-top:9px;font-size:11px;color:var(--dim);line-height:1.6">Paper only. No broker is connected and no order is sent. Charges are estimates for NSE equity: statutory rates as of ' + chargesDate + ' (see Charges), assumed ₹0 discount brokerage and ₹13.50 + GST DP on delivery sells. Your broker\'s contract note is the only final number.</div>';
+      + '<div style="margin-top:9px;font-size:11px;color:var(--dim);line-height:1.6">Paper only. No broker is connected and no order is sent. Stop-loss, target and GTT are recorded as intentions: this page does not watch prices and nothing triggers them. Charges are estimates for NSE equity: statutory rates as of ' + chargesDate + ' (see Charges), assumed ₹0 discount brokerage and ₹13.50 + GST DP on delivery sells. Your broker\u2019s contract note is the only final number.</div>';
+  }
+  function buildIntent(){
+    const it = curIt();
+    if (!it || fillBtn.disabled) return null;
+    const product = prodSel.value === 'intraday' ? 'intraday' : 'delivery';
+    const side = sideSel.value === 'sell' ? 'sell' : 'buy';
+    const qty = Math.floor(Number(qtyIn.value)), px = Number(pxIn.value);
+    const lv = readLevels();
+    const sl = lv.sl, tgt = lv.tgt, risk = lv.risk, gtt = lv.gtt;
+    const c = legCharges(side, product, qty, px);
+    return {
+      schema: 'arthasaar.order_intent.v1',
+      created: new Date().toISOString(),
+      mode: 'paper_intent_only',
+      broker_connected: false,
+      sent_to_broker: false,
+      exchange: 'NSE',
+      symbol: it.symbol,
+      yahoo_symbol: it.ysym,
+      side: side === 'buy' ? 'BUY' : 'SELL',
+      product: product === 'intraday' ? 'MIS' : 'CNC',
+      order_type: 'LIMIT',
+      qty: qty,
+      limit_price: R2(px),
+      validity: 'DAY',
+      data_reference: { last_close: it.close, last_close_date: dataDate, source: 'stocks.json (free EOD, not live)' },
+      stop_loss: sl == null ? null : { trigger_price: R2(sl), order_type: 'SL-M', note: 'a separate stop-loss or GTT order; your bridge/broker must place and monitor it' },
+      target: tgt == null ? null : { limit_price: R2(tgt), note: 'optional profit-taking limit; not a guarantee of fill' },
+      gtt: gtt ? { enabled: true, validity: gtt, trigger_price: R2(sl != null ? sl : tgt), note: 'Good-till-triggered is a broker-side feature; trigger rules differ by broker and are not simulated here' } : null,
+      risk: sl == null ? null : { per_share: R2(Math.abs(px - sl)), budget: risk == null ? null : risk, budget_qty: risk == null ? null : Math.floor(risk / Math.abs(px - sl)) },
+      charges_estimate: { total: R2(c.total), breakdown: c, note: 'NSE equity estimate, zero discount brokerage assumed, statutory rates as of ' + chargesDate },
+      disclaimer: 'Paper desk artefact only. Not investment advice. Nothing was sent to any broker. Any live use is your own responsibility through your broker\u2019s official API and a bridge you control.',
+      bridge_example: 'python scripts/broker_bridge.py --intent ' + String(it.symbol).toLowerCase() + '_intent.json --dry-run'
+    };
+  }
+  function intentText(){
+    const obj = buildIntent();
+    return obj ? JSON.stringify(obj, null, 2) : '';
   }
   function addFill(){
     const it = curIt();
@@ -19370,21 +19706,61 @@ async function renderAlgoDesk(main){
     const qty = Math.floor(Number(qtyIn.value));
     const px = Number(pxIn.value);
     if (!(qty > 0) || !(px > 0) || (product === 'delivery' && side === 'sell')){ updatePreview(); return; }
+    const lv = readLevels();
     const c = legCharges(side, product, qty, px);
     state.positions.push({
       id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       ts: Date.now(), ysym: it.ysym, symbol: it.symbol, side: side, product: product,
-      qty: qty, entry: px, entryCharges: R2(c.total)
+      qty: qty, entry: px, entryCharges: R2(c.total),
+      sl: lv.sl == null ? null : R2(lv.sl), tgt: lv.tgt == null ? null : R2(lv.tgt),
+      gtt: lv.gtt || '', risk: lv.risk == null ? null : lv.risk
     });
     saveState();
     renderBook();
-    statusText('Paper fill added: ' + (side === 'buy' ? 'BUY' : 'SELL') + ' ' + qty + ' ' + it.symbol + ' at ' + rs(px) + '. Nothing was sent to any broker.');
+    statusText('Paper fill added: ' + (side === 'buy' ? 'BUY' : 'SELL') + ' ' + qty + ' ' + it.symbol + ' at ' + rs(px)
+      + (lv.sl != null ? ' · SL ' + rs(lv.sl) : '') + (lv.tgt != null ? ' · target ' + rs(lv.tgt) : '')
+      + (lv.gtt ? ' · GTT ' + gttLabel(lv.gtt) + ' (intent only)' : '') + '. Nothing was sent to any broker.');
   }
   qIn.addEventListener('input', () => fillSyms(symSel.value));
   symSel.addEventListener('change', onPick);
-  [prodSel, sideSel, qtyIn, pxIn].forEach(n => { n.addEventListener('input', updatePreview); n.addEventListener('change', updatePreview); });
+  [prodSel, sideSel, qtyIn, pxIn, slIn, tgtIn, gttSel, riskIn].forEach(n => { n.addEventListener('input', updatePreview); n.addEventListener('change', updatePreview); });
   useClose.addEventListener('click', () => { const it = curIt(); if (it){ pxIn.value = String(it.close); updatePreview(); } });
   fillBtn.addEventListener('click', addFill);
+  showIntentBtn.addEventListener('click', () => {
+    const txt = intentText();
+    if (!txt) return;
+    intentPre.textContent = txt;
+    intentPre.hidden = !intentPre.hidden;
+    showIntentBtn.textContent = intentPre.hidden ? 'Show JSON' : 'Hide JSON';
+  });
+  copyIntentBtn.addEventListener('click', () => {
+    const txt = intentText();
+    if (!txt) return;
+    const done = ok => { intentMsg.textContent = ok ? 'Copied to clipboard.' : 'Copy failed \u2014 open Show JSON and copy it by hand.'; };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); }
+      else {
+        const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+        document.body.append(ta); ta.select();
+        let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove(); done(ok);
+      }
+    } catch (_) { done(false); }
+  });
+  dlIntentBtn.addEventListener('click', () => {
+    const txt = intentText();
+    if (!txt) return;
+    const it = curIt();
+    const name = 'arthasaar_' + (it ? String(it.symbol).toLowerCase() : 'order') + '_intent.json';
+    try {
+      const blob = new Blob([txt], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name; a.style.display = 'none';
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 2000);
+      intentMsg.textContent = 'Downloaded ' + name + '. It is an intent file, not an order.';
+    } catch (_) { intentMsg.textContent = 'Download not supported here \u2014 use Show JSON and copy it.'; }
+  });
 
   const book = document.createElement('div');
   book.style.cssText = 'margin-top:14px';
@@ -19422,8 +19798,17 @@ async function renderAlgoDesk(main){
         + '<span class="' + (net > 0 ? 'up' : net < 0 ? 'down' : '') + '">Net now ' + rs(net) + '</span>';
       const line2 = document.createElement('div');
       line2.style.cssText = 'font-size:12px;line-height:1.7;color:var(--dim);margin-top:3px';
+      let lvlTxt = '';
+      if (p.sl != null && isFinite(Number(p.sl))){
+        const slPx = Number(p.sl);
+        const slC = R2(legCharges(side === 'sell' ? 'buy' : 'sell', product, qty, slPx).total);
+        const slNet = R2((slPx - entry) * qty * dir - entryC - slC);
+        lvlTxt += ' · SL ' + rs(slPx) + ' (if hit, net ≈ ' + rs(slNet) + ')';
+      }
+      if (p.tgt != null && isFinite(Number(p.tgt))) lvlTxt += ' · target ' + rs(Number(p.tgt));
+      if (p.gtt) lvlTxt += ' · GTT ' + esc(gttLabel(p.gtt) || String(p.gtt)) + ' (recorded, not monitored)';
       line2.textContent = qty + ' @ ' + rs(entry) + ' → last close ' + rs(last) + (it ? ' (' + dataDate + ')' : ' (unavailable, entry used)')
-        + ' · charges paid ' + rs(entryC) + ' + est. exit ' + rs(exitC) + ' · gross ' + rs(gross) + ' · opened ' + (deskWhen(p.ts) || '—');
+        + ' · charges paid ' + rs(entryC) + ' + est. exit ' + rs(exitC) + ' · gross ' + rs(gross) + lvlTxt + ' · opened ' + (deskWhen(p.ts) || '—');
       const sq = mkBtn('Square off at last close', false);
       sq.style.marginTop = '8px';
       sq.addEventListener('click', () => {
@@ -19497,11 +19882,43 @@ async function renderAlgoDesk(main){
   fillSyms('');
   updatePreview();
   renderBook();
-  main.append(card('Paper order ticket', 'paper only · no broker', wrap,
-    'A rehearsal desk, not an order pad. There is no login and no broker connected; every fill is simulated at the price you type and stored only in this browser. Use it to feel how charges and position size add up before risking real money.'));
+  main.append(card('Paper order ticket', 'paper only · no broker · SL/target/GTT as intent', wrap,
+    'A rehearsal desk, not an order pad. There is no login and no broker connected; every fill is simulated at the price you type and stored only in this browser. Stop-loss, target and GTT are recorded as intentions \u2014 the page never watches prices, so nothing triggers. Export the order-intent JSON to hand a fully specified order to a local bridge you run yourself; the website itself cannot and does not contact any broker.'));
   await renderAlgoLab(main);
+  renderBrokerBridgeCard(main);
 }
 
+/* =====================================================================================
+   BRING YOUR OWN BROKER API (OUTSIDE THE WEBSITE).
+   No key, token or TOTP secret ever touches this page. The site hands the reader an order-intent
+   JSON and links to a reference bridge they run themselves. This card is deliberately explicit
+   about what is untested and what the website cannot do.
+   ===================================================================================== */
+function renderBrokerBridgeCard(main){
+  const box = document.createElement('div');
+  const REPO = 'https://github.com/devrajai/ArthaSaar/blob/main/';
+  const RAW = 'https://raw.githubusercontent.com/devrajai/ArthaSaar/main/';
+  const h = (tag, css, html) => { const e = document.createElement(tag); e.style.cssText = css; if (html != null) e.innerHTML = html; return e; };
+  const p = (html) => h('p', 'margin:0 0 8px;font-size:12.5px;line-height:1.75;color:var(--dim)', html);
+  const link = (href, label) => '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:none">' + esc(label) + '</a>';
+  box.append(p('<b style="color:var(--text)">What the website will never do:</b> store broker API keys, client IDs, PINs or TOTP secrets; call a broker API from this page (the CSP allows connections only to this site, a static page has no server to hide a secret, and broker APIs do not allow browser cross-origin calls); punch live orders; place or monitor GTT, stop-loss or target orders; stream live prices; or claim real-time data. A key typed into a public web page is visible to anyone using that device, and SEBI/broker rules expect a static-IP whitelist, TOTP and accountable risk controls.'));
+  box.append(p('<b style="color:var(--text)">What you can do yourself, for free, in your own environment:</b>'));
+  const ol = document.createElement('ol');
+  ol.style.cssText = 'margin:0 0 10px;padding-left:20px;font-size:12.5px;line-height:1.8;color:var(--dim)';
+  ol.innerHTML = ''
+    + '<li><b style="color:var(--text)">Rehearse and export.</b> Use the paper order ticket above: fill in stop-loss, target, GTT intent and an optional risk budget, then <i>Download order-intent JSON</i>. The file records the order, levels, estimated charges and a timestamped data reference (last EOD close, never live).</li>'
+    + '<li><b style="color:var(--text)">Download the reference bridge.</b> ' + link(RAW + 'scripts/broker_bridge.py', 'scripts/broker_bridge.py (raw)') + ' or ' + link(REPO + 'scripts/broker_bridge.py', 'view it on GitHub') + '. It validates an intent file and prints the exact request it would make. <code>--dry-run</code> is the default; sending anything needs both <code>--live</code> and <code>--yes-live</code>. Adapters for <b>Angel One SmartAPI</b>, <b>Zerodha Kite Connect</b>, <b>Upstox</b>, <b>Groww</b> and <b>Dhan</b> are sketches written from public API docs and are <b>untested against real accounts</b> &mdash; read the code and your broker&rsquo;s current docs before risking money.</li>'
+    + '<li><b style="color:var(--text)">Keep secrets on your machine only.</b> Export them as environment variables (<code>BROKER_API_KEY</code>, <code>BROKER_API_SECRET</code>, <code>BROKER_CLIENT_ID</code>, <code>BROKER_PIN</code>, <code>BROKER_TOTP_SECRET</code>), never in this website, never in a commit, never in a screenshot. A free static site has no vault for them.</li>'
+    + '<li><b style="color:var(--text)">Own the live loop.</b> Your bridge, not this website, has to monitor prices, trigger SL/target/GTT, reconcile order status, respect rate limits, keep a kill switch and max-loss limits, and log every call. GTT behaves differently at every broker; an intent file is a hand-off, not a guarantee of execution.</li>'
+    + '<li><b style="color:var(--text)">More free intraday data, if you want it.</b> Open ' + link('https://colab.research.google.com/github/devrajai/ArthaSaar/blob/main/colab/artha_collect_intraday.ipynb', 'colab/artha_collect_intraday.ipynb in your own free Colab') + ', enter a list of NSE symbols, and download the JSON of 5-minute bars it collects from the free chart source (no API key needed). Feed that file to <code>scripts/build_intraday_archive.py</code> locally and open a pull request if you want it on the site.</li>';
+  box.append(ol);
+  const warn = h('div', 'padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:9px;background:var(--card2);font-size:12px;line-height:1.75;color:var(--dim)',
+    '<b style="color:var(--text)">Honest status of the bridge:</b> reference code, not a product. It has never placed a live order, adapters may drift as brokers change their APIs, and Angel One/Zerodha/Upstox/Groww/Dhan each have their own onboarding, static-IP, TOTP, product-type and GTT rules. Nothing here is investment advice or a solicitation to trade. If you ever go live, use your broker&rsquo;s official API, start with tiny size, and accept that you alone are accountable for every order.');
+  box.append(warn);
+  main.append(card('Bring your own broker API', 'your keys · your machine · outside this website', box,
+    'How to connect ArthaSaar to a broker without ever putting an API key in the website: export a JSON order intent from the free paper desk, run a reference bridge on your own computer, and keep live data, order punching, stop-loss, target and GTT logic entirely in your own environment.',
+    'scripts/broker_bridge.py (reference bridge, dry-run default) and colab/artha_collect_intraday.ipynb in the public repository', null));
+}
 
 /* =====================================================================================
    ALGO DESK ADDITIONS: EOD RULE SCANNER, RULE BACKTEST AND PAPER ALGO BOOK.
@@ -19672,6 +20089,13 @@ async function renderAlgoLab(main){
     const pair = await Promise.all([J('series.json').catch(() => null), J('screener.json').catch(() => null)]);
     ser = pair[0]; scr = pair[1];
   } catch (_) {}
+  // Extra evidence files load in the background so the scanner and backtest are not held up by
+  // them. They feed the Pattern flags and Daily behaviour cards appended after renderAlgoLab.
+  const algoExtras = Promise.all([
+    J('delivery_scan.json').catch(() => null), J('bulk_deals.json').catch(() => null),
+    J('stock_oi.json').catch(() => null), J('volume_spike.json').catch(() => null),
+    J('gti.json').catch(() => null), J('behaviour.json').catch(() => null)
+  ]);
   const series = (ser && ser.series) || null;
   const serUpdated = (ser && ser.updated) || null;
   if (!series || !Object.keys(series).length){
@@ -19839,7 +20263,7 @@ async function renderAlgoLab(main){
   btCost.style.cssText = inpStyle;
   const btBtn = document.createElement('button');
   btBtn.type = 'button'; btBtn.textContent = 'Run backtest';
-  btBtn.style.cssText = 'font:inherit;font-size:12px;padding:8px 15px;border-radius:999px;cursor:pointer;border:0;background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700';
+  btBtn.style.cssText = 'font:inherit;font-size:12px;padding:8px 15px;border-radius:999px;cursor:pointer;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);font-weight:700';
   const btHint = document.createElement('span');
   btHint.style.cssText = 'font-size:11px;color:var(--dim);line-height:1.5';
   btHint.textContent = 'Long only \u00b7 enters at the next session\u2019s close \u00b7 exits after the holding period \u00b7 one position at a time';
@@ -20026,7 +20450,7 @@ async function renderAlgoLab(main){
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = label;
     b.style.cssText = primary
-      ? 'font:inherit;font-size:11px;padding:6px 12px;border-radius:999px;cursor:pointer;border:0;background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#04121f;font-weight:700'
+      ? 'font:inherit;font-size:11px;padding:6px 12px;border-radius:999px;cursor:pointer;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--on-accent);font-weight:700'
       : 'font:inherit;font-size:11px;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--dim)';
     return b;
   };
@@ -20200,6 +20624,282 @@ async function renderAlgoLab(main){
     + 'estimated delivery charges on both legs; square-off is simulated at that same close. The book '
     + 'lives in this browser only and is not investment advice or a live trading system.',
     '', null));
+  // Pattern flags and past behaviour are independent add-ons: a failure in either never blocks the scanner.
+  renderFlagsAndBehaviour(main, names, scr, algoExtras).catch(() => {});
+}
+
+/* =====================================================================================
+   PATTERN FLAGS AND DAILY BEHAVIOUR.
+   "Whale", "shark", volume spike, OI up and accumulation are just observable EOD footprints,
+   not instructions. Each flag below names the file it came from, its date and its definition;
+   the historical caveats sit in the card note so a flag is never read as a tip.
+   ===================================================================================== */
+async function renderFlagsAndBehaviour(main, names, scr, extrasPromise){
+  let dlv = null, bul = null, soi = null, vsp = null, gtiD = null, behD = null;
+  try {
+    const a = await extrasPromise;
+    dlv = a[0]; bul = a[1]; soi = a[2]; vsp = a[3]; gtiD = a[4]; behD = a[5];
+  } catch (_) {}
+  const scDate = scr && scr.updated ? ceDmy(scr.updated) : '';
+  const scrBy = {};
+  ((scr && scr.rows) || []).forEach(r => { if (r && r.symbol) scrBy[String(r.symbol).toUpperCase()] = r; });
+
+  const bySym = {};
+  const ensure = sym => {
+    const k = String(sym || '').toUpperCase();
+    if (!k) return null;
+    if (!bySym[k]) bySym[k] = { symbol: k, name: names[k] || '', close: null, flags: {}, evidence: [], sources: {}, chg20: null };
+    return bySym[k];
+  };
+  const add = (sym, flag, evidence, source, date, extra) => {
+    const r = ensure(sym);
+    if (!r) return;
+    r.flags[flag] = true;
+    if (evidence && r.evidence.indexOf(evidence) < 0) r.evidence.push(evidence);
+    if (source) r.sources[source] = date || '';
+    if (extra){
+      if (extra.name && !r.name) r.name = String(extra.name);
+      if (extra.close != null && isFinite(Number(extra.close)) && r.close == null) r.close = Number(extra.close);
+      if (extra.chg20 != null && isFinite(Number(extra.chg20)) && r.chg20 == null) r.chg20 = Number(extra.chg20);
+    }
+  };
+  const pct = (v, d) => (v == null || !isFinite(v)) ? '\u2014' : ((v > 0 ? '+' : '') + Number(v).toFixed(d == null ? 1 : d) + '%');
+
+  // 1. Volume spike and breakout / momentum from screener.json
+  ((scr && scr.rows) || []).forEach(r => {
+    if (!r || !r.symbol) return;
+    const sym = String(r.symbol).toUpperCase();
+    const volx = Number(r.vol_x);
+    if (isFinite(volx) && volx >= 3){
+      add(sym, 'vol', 'volume ' + volx.toFixed(1) + '\u00d7 its 20-session average', 'Screener', scDate,
+        { name: r.name, close: r.close, chg20: r.chg_20d });
+    }
+    const c = Number(r.close), s50 = Number(r.sma_50), s200 = Number(r.sma_200), vx = Number(r.vol_x);
+    if (r.trend === 'up' && isFinite(c) && isFinite(s50) && isFinite(s200) && c > s50 && s50 > s200 && isFinite(vx) && vx >= 1.5){
+      add(sym, 'breakout', 'close \u20b9' + num(c, 2) + ' above 50-DMA \u20b9' + num(s50, 2) + ' above 200-DMA \u20b9' + num(s200, 2)
+        + ' \u00b7 volume ' + vx.toFixed(1) + '\u00d7 \u00b7 20-session move ' + pct(r.chg_20d), 'Screener', scDate,
+        { name: r.name, close: r.close, chg20: r.chg_20d });
+    }
+  });
+
+  // 2. Delivery scan: spikes / accumulation / flat-plus-delivery and distribution
+  const dlvDate = dlv ? ceDmy(dlv.as_of || dlv.updated) : '';
+  ((dlv && dlv.rows) || []).forEach(r => {
+    if (!r || !r.symbol) return;
+    const sym = String(r.symbol).toUpperCase();
+    const base = 'delivery ' + Number(r.dlv).toFixed(1) + '% vs 20-day average ' + Number(r.avg20).toFixed(1) + '% (z ' + Number(r.z20).toFixed(2)
+      + ') \u00b7 ' + String(r.flag || '') + ' \u00b7 streak ' + (Number(r.streak) || 0) + ' \u00b7 20-session price ' + pct(r.px20);
+    if (r.flag === 'spike' || r.flag === 'accumulation' || r.flag === 'flat + delivery'){
+      add(sym, 'delivery', base, 'Delivery scan', dlvDate, { close: r.close, chg20: r.px20 });
+    } else if (r.flag === 'distribution'){
+      add(sym, 'dist', base, 'Delivery scan', dlvDate, { close: r.close, chg20: r.px20 });
+    }
+  });
+
+  // 3. Futures open interest up: latest two archived observations per symbol, 5%+ rise.
+  if (soi && Array.isArray(soi.rows)){
+    const perSym = {};
+    soi.rows.forEach(r => {
+      if (!Array.isArray(r) || r.length < 3) return;
+      const sym = String(r[1]).toUpperCase(), oi = Number(r[2]);
+      if (!sym || !(oi > 0)) return;
+      (perSym[sym] = perSym[sym] || []).push([String(r[0]), oi]);
+    });
+    Object.keys(perSym).forEach(sym => {
+      const arr = perSym[sym];
+      arr.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+      if (arr.length < 2) return;
+      const a = arr[arr.length - 2], b = arr[arr.length - 1];
+      const chg = (b[1] / a[1] - 1) * 100;
+      if (!(chg >= 5)) return;
+      const sc = scrBy[sym];
+      add(sym, 'oi', 'futures OI ' + ceShort(b[1]) + ' on ' + ceDmy(b[0]) + ', ' + pct(chg) + ' vs ' + ceDmy(a[0])
+        + ' (' + ceShort(a[1]) + ') \u00b7 change alone has no long/short direction', 'NSE F&O OI', ceDmy(b[0]),
+        { name: sc && sc.name, close: sc && sc.close, chg20: sc && sc.chg_20d });
+    });
+  }
+
+  // 4. GTI accumulation / distribution states (daily-bar approximation)
+  const gtiDate = gtiD && gtiD.updated ? ceDmy(gtiD.updated) : '';
+  if (gtiD && gtiD.stocks){
+    Object.keys(gtiD.stocks).forEach(sym => {
+      const r = gtiD.stocks[sym];
+      if (!r) return;
+      const st = String(r.ad_state || '').toLowerCase();
+      if (st !== 'accumulation' && st !== 'distribution') return;
+      const ev = 'GTI A/D ' + st + ' \u00b7 A/D slope ' + (r.ad_slope == null ? 'n/a' : Number(r.ad_slope).toFixed(2))
+        + ' \u00b7 close \u20b9' + num(r.close, 2) + ' \u00b7 POC \u20b9' + num(r.poc_daily, 2) + ' \u00b7 VAH \u20b9' + num(r.vah, 2) + ' / VAL \u20b9' + num(r.val, 2);
+      add(sym, st === 'accumulation' ? 'acc' : 'dist', ev, 'GTI', gtiDate, { close: r.close, chg20: r.ret20 });
+    });
+  }
+
+  // 5. Whale / bulk-deal footprints, aggregated per symbol for the archived session(s)
+  const bulDate = bul && bul.as_of ? ceDmy(bul.as_of) : '';
+  if (bul && Array.isArray(bul.rows)){
+    const agg = {};
+    bul.rows.forEach(r => {
+      if (!r || !r.symbol) return;
+      const sym = String(r.symbol).toUpperCase();
+      const a = agg[sym] = agg[sym] || { buy: 0, sell: 0, deals: 0, clients: {}, total: 0 };
+      const val = Number(r.value_cr) || 0;
+      if (r.side === 'BUY') a.buy += val; else if (r.side === 'SELL') a.sell += val;
+      a.total += val; a.deals++;
+      if (r.client) a.clients[r.client] = (a.clients[r.client] || 0) + val;
+    });
+    Object.keys(agg).forEach(sym => {
+      const a = agg[sym];
+      const top = Object.keys(a.clients).sort((x, y) => a.clients[y] - a.clients[x])[0] || '';
+      const sc = scrBy[sym];
+      add(sym, 'whale', 'bulk/block deals \u20b9' + a.total.toFixed(1) + ' Cr (buy \u20b9' + a.buy.toFixed(1) + ' Cr, sell \u20b9'
+        + a.sell.toFixed(1) + ' Cr) \u00b7 ' + a.deals + ' deal' + (a.deals === 1 ? '' : 's') + ' \u00b7 largest client: ' + top.slice(0, 46),
+        'Bulk deals', bulDate, { name: r0name(sc, bul, sym), close: r0close(sc, bul, sym), chg20: sc && sc.chg_20d });
+    });
+  }
+  function r0name(sc, bul, sym){
+    if (sc && sc.name) return sc.name;
+    const row = (bul.rows || []).find(x => x && String(x.symbol).toUpperCase() === sym && x.company);
+    return row ? row.company : '';
+  }
+  function r0close(sc, bul, sym){
+    if (sc && isFinite(Number(sc.close))) return Number(sc.close);
+    const row = (bul.rows || []).find(x => x && String(x.symbol).toUpperCase() === sym);
+    if (row && isFinite(Number(row.price))) return Number(row.price);
+    return null;
+  }
+
+  // ---------- build the Pattern flags card ----------
+  const FLAG_DEFS = [
+    ['all', 'All flags', 'Every symbol with at least one footprint below, most-flagged first.'],
+    ['vol', 'Volume spike', 'Traded volume at least 3\u00d7 its 20-session average (screener.json vol_x \u2265 3).'],
+    ['delivery', 'Delivery spike', 'Delivery % far above its 20-session average: spike, accumulation or flat-plus-delivery (delivery_scan.json).'],
+    ['oi', 'OI up', 'Futures open interest up 5% or more between the latest two archived observations for that symbol (stock_oi.json).'],
+    ['acc', 'Accumulation (GTI)', 'GTI accumulation state built from daily bars and Chaikin-style A/D slope (gti.json).'],
+    ['dist', 'Distribution', 'GTI distribution state, or a delivery-scan distribution flag.'],
+    ['whale', 'Whale / bulk deals', 'NSE bulk or block deals aggregated per symbol for the archived session. A completed trade, not a signal.'],
+    ['breakout', 'Breakout / momentum', 'Close above the 50-DMA which is above the 200-DMA, with volume at least 1.5\u00d7 average (screener.json).']
+  ];
+  const flagShort = { vol: 'Volume \u22653\u00d7', delivery: 'Delivery spike', oi: 'OI up \u22655%', acc: 'Accumulation', dist: 'Distribution', whale: 'Bulk deals', breakout: 'Breakout' };
+
+  const flagBox = document.createElement('div');
+  const flagTop = document.createElement('div');
+  flagTop.className = 'nchips';
+  flagTop.style.marginBottom = '8px';
+  const flagMeta = document.createElement('div');
+  const flagTable = document.createElement('div');
+  const flagFoot = document.createElement('div');
+  flagFoot.style.cssText = 'font-size:10.5px;color:var(--dim);line-height:1.65;margin-top:8px';
+  flagBox.append(flagTop, flagMeta, flagTable, flagFoot);
+
+  const rowsFor = id => {
+    const out = [];
+    Object.keys(bySym).forEach(k => {
+      const r = bySym[k];
+      const fl = Object.keys(r.flags);
+      if (id !== 'all' && !r.flags[id]) return;
+      out.push({
+        symbol: r.symbol, name: r.name || '', flagTxt: fl.map(f => flagShort[f] || f),
+        evidence: r.evidence.join(' \u00b7 '),
+        sourceTxt: Object.keys(r.sources).map(s => s + (r.sources[s] ? ' ' + r.sources[s] : '')).join(' \u00b7 '),
+        close: r.close, chg20: r.chg20, nflags: fl.length
+      });
+    });
+    if (id === 'all') out.sort((a, b) => (b.nflags - a.nflags) || a.symbol.localeCompare(b.symbol));
+    else out.sort((a, b) => ((b.chg20 == null ? -1e9 : b.chg20) - (a.chg20 == null ? -1e9 : a.chg20)) || a.symbol.localeCompare(b.symbol));
+    return out;
+  };
+  const tagStyle = 'display:inline-block;margin:1px 3px 1px 0;padding:1px 7px;border-radius:999px;border:1px solid var(--line2);font-size:10px;font-weight:600;color:var(--accent);white-space:nowrap';
+  let flagSel = 'all';
+  function paintFlags(){
+    flagTop.innerHTML = '';
+    FLAG_DEFS.forEach(def => {
+      const rows = rowsFor(def[0]);
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = def[1] + ' (' + rows.length.toLocaleString('en-IN') + ')';
+      if (def[0] === flagSel) b.className = 'on';
+      b.onclick = () => { flagSel = def[0]; paintFlags(); };
+      flagTop.append(b);
+    });
+    const def = FLAG_DEFS.find(x => x[0] === flagSel) || FLAG_DEFS[0];
+    const rows = rowsFor(flagSel);
+    flagMeta.innerHTML = '<div style="font-size:12px;line-height:1.65;margin-bottom:2px"><b>' + esc(def[1]) + '</b> \u2014 ' + esc(def[2]) + '</div>'
+      + '<div style="font-size:10.5px;color:var(--dim);line-height:1.6;margin-bottom:6px">'
+      + rows.length.toLocaleString('en-IN') + ' symbol' + (rows.length === 1 ? '' : 's')
+      + ' \u00b7 built in this browser from free end-of-day files \u00b7 file dates: Screener ' + esc(scDate || 'n/a')
+      + ', Delivery scan ' + esc(dlvDate || 'n/a') + ', F&O OI ' + esc(soi && soi.generated_at ? ceDmy(soi.generated_at) : 'n/a')
+      + ', GTI ' + esc(gtiDate || 'n/a') + ', Bulk deals ' + esc(bulDate || 'n/a') + ' \u00b7 not live, not a signal, not advice.</div>';
+    flagTable.innerHTML = '';
+    if (!rows.length){
+      const p = document.createElement('p'); p.className = 'empty';
+      p.textContent = 'No symbol carries this flag in the archived files. Nothing is wrong; it just means the data does not show it today.';
+      flagTable.append(p);
+      return;
+    }
+    flagTable.append(makeTable(rows, [
+      { k: 'symbol', label: 'Symbol', html: (v, r) => '<b>' + esc(v) + '</b>' + (r.name ? '<div style="font-size:10px;color:var(--dim);max-width:calc(140 * var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r.name) + '</div>' : '') },
+      { k: 'flagTxt', label: 'Flags', html: v => v.map(f => '<span style="' + tagStyle + '">' + esc(f) + '</span>').join('') },
+      { k: 'evidence', label: 'What the file shows', html: v => '<span style="display:block;max-width:calc(420 * var(--u));line-height:1.55">' + esc(v) + '</span>' },
+      { k: 'close', label: 'Close', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+      { k: 'sourceTxt', label: 'Source & file date', html: v => '<span style="display:block;max-width:calc(170 * var(--u));line-height:1.5;font-size:10.5px;color:var(--dim)">' + esc(v) + '</span>' }
+    ], { limit: 60, placeholder: 'Search symbol or name\u2026', onRow: r => openStock(r.symbol) }));
+  }
+  paintFlags();
+
+  const flagNotes = [];
+  flagNotes.push('Flags are footprints in end-of-day files, not buy or sell calls, and nothing here is live.');
+  if (vsp && vsp.note) flagNotes.push('Volume spike: the site\u2019s own historical test of 3\u00d7 volume spikes alone found the edge negative after costs over 5, 10 and 20 sessions (volume_spike.json: ' + String(vsp.note).replace(/\s+/g, ' ').trim().slice(0, 260) + ').');
+  if (bul && bul.caveat) flagNotes.push('Bulk deals: ' + String(bul.caveat).replace(/\s+/g, ' ').trim());
+  if (gtiD && gtiD.note) flagNotes.push('GTI: ' + String(gtiD.note).replace(/\s+/g, ' ').trim());
+  flagNotes.push('OI up: futures OI rising only says positions were added; it is not long or short without price direction, and the OI file lags the latest session (each row shows its observation date).');
+  flagFoot.textContent = flagNotes.join(' ');
+  main.append(card('Pattern flags', 'whale footprints, volume spike, OI up, delivery, accumulation, breakout \u00b7 EOD only',
+    flagBox,
+    'One board for the footprints usually sold as "whale entry", "shark entry", "volume spike", "OI up" or "accumulation" signals. Each flag is a plain, documented query over free end-of-day files (screener, delivery scan, F&O open interest, GTI, NSE bulk deals), with its source and file date printed on every row. None of them is a prediction or a recommendation, and several have already failed the site\u2019s own historical tests.',
+    'screener.json, delivery_scan.json, stock_oi.json, gti.json, bulk_deals.json, volume_spike.json',
+    null));
+
+  // ---------- build the Daily behaviour card ----------
+  const behBox = document.createElement('div');
+  const rows = [];
+  const brow = (behD && behD.rows) || {};
+  Object.keys(brow).forEach(k => {
+    const r = brow[k];
+    if (!r || r.mdd == null) return;
+    const sym = k.replace(/_NS$/i, '');
+    rows.push({
+      symbol: sym, name: names[sym.toUpperCase()] || '', mdd: Number(r.mdd), peak: r.mdd_peak || '', trough: r.mdd_trough || '',
+      rec: r.mdd_recover_days, ymed: r.yr_median, yworst: r.yr_worst, ybest: r.yr_best, ypos: r.yr_positive, total: r.total,
+      bars: r.bars, from: r.from, to: r.to
+    });
+  });
+  rows.sort((a, b) => b.mdd - a.mdd);
+  const pctCell = (v, d) => v == null ? '\u2014' : '<span class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + Number(v).toFixed(d == null ? 1 : d) + '%</span>';
+  if (!rows.length || !behD){
+    const p = document.createElement('p'); p.className = 'sub';
+    p.textContent = 'behaviour.json could not be loaded right now, so the daily-behaviour table is unavailable. The rest of the desk still works.';
+    behBox.append(p);
+  } else {
+    const lead = document.createElement('div');
+    lead.style.cssText = 'font-size:11px;color:var(--dim);line-height:1.6;margin-bottom:8px';
+    lead.textContent = 'Per-stock behaviour from the ten-year daily archive, ' + rows.length.toLocaleString('en-IN') + ' stocks with 500+ sessions'
+      + ' \u00b7 file built ' + (behD.updated ? ceIstStamp(behD.updated) : 'time not stated') + ' \u00b7 sorted by worst fall, deepest first. '
+      + 'Tap a row to open the stock sheet. Past ranges are what happened, not what will happen.';
+    behBox.append(lead);
+    behBox.append(makeTable(rows, [
+      { k: 'symbol', label: 'Symbol', html: (v, r) => '<b>' + esc(v) + '</b>' + (r.name ? '<div style="font-size:10px;color:var(--dim);max-width:calc(130 * var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r.name) + '</div>' : '') },
+      { k: 'mdd', label: 'Worst fall', r: 1, html: v => '<span class="down">\u2212' + Number(v).toFixed(1) + '%</span>' },
+      { k: 'peak', label: 'Peak \u2192 trough', html: (v, r) => esc((v ? ceDmy(v) : '?') + ' \u2192 ' + (r.trough ? ceDmy(r.trough) : '?')) },
+      { k: 'rec', label: 'Recovery (sessions)', r: 1, html: (v, r) => v == null ? '<span style="color:var(--dim)">not yet by ' + esc(r.to ? ceDmy(r.to) : 'end') + '</span>' : esc(String(v)) },
+      { k: 'ymed', label: '1Y median', r: 1, html: v => pctCell(v, 1) },
+      { k: 'yworst', label: '1Y worst', r: 1, html: v => pctCell(v, 1) },
+      { k: 'ybest', label: '1Y best', r: 1, html: v => pctCell(v, 1) },
+      { k: 'ypos', label: '1Y positive', r: 1, html: v => v == null ? '\u2014' : Number(v).toFixed(0) + '%' },
+      { k: 'total', label: 'Whole archive', r: 1, html: v => pctCell(v, 1) },
+      { k: 'bars', label: 'Sessions', r: 1, html: (v, r) => esc(Number(v).toLocaleString('en-IN')) + '<div style="font-size:10px;color:var(--dim)">' + esc((r.from ? ceDmy(r.from) : '?') + ' \u2192 ' + (r.to ? ceDmy(r.to) : '?')) + '</div>' }
+    ], { limit: 60, placeholder: 'Search symbol or name\u2026', onRow: r => openStock(r.symbol) }));
+  }
+  main.append(card('Daily behaviour', 'worst fall, recovery time and one-year range \u00b7 past only', behBox,
+    'How each stock actually behaved in the daily archive: its deepest fall from a peak, how many sessions it took to recover (or that it had not by the last bar), the median, worst and best one-year return, the share of rolling one-year windows that were positive, and the total change since the first bar. This is a description of the past, not a forecast or a recommendation.',
+    'behaviour.json (ten-year daily archive)', null));
 }
 
 function ceDmy(iso){
@@ -20325,20 +21025,70 @@ const CW_RANGES = [
   { id: '10Y', days: 3653, title: 'Last 10 years' },
   { id: 'Max', title: 'Full archived history' }
 ];
+// Intraday ranges are counted in sessions, not calendar days, because one day is 75 five-minute
+// bars and five sessions are what the rolling stock archive holds.
+const CW_IRANGES = [
+  { id: '1D', sessions: 1, title: 'Last session only' },
+  { id: '5D', sessions: 5, title: 'Last 5 sessions' },
+  { id: '1M', days: 31, title: 'Last 1 month (about 22 sessions)' },
+  { id: '3M', days: 92, title: 'Last 3 months' },
+  { id: 'Max', title: 'Every archived 5-minute session' }
+];
 const CW_IVS = [
   { id: 'D', title: 'Daily bars', long: 'daily' },
   { id: 'W', title: 'Weekly bars (Monday-Sunday groups)', long: 'weekly' },
-  { id: 'M', title: 'Monthly bars', long: 'monthly' }
+  { id: 'M', title: 'Monthly bars', long: 'monthly' },
+  { id: '5m', title: '5-minute bars (rolling archive, indices and 60 recent stocks)', long: '5-minute', intra: true, mins: 5 },
+  { id: '15m', title: '15-minute bars, resampled from 5-minute, session-anchored at 09:15 IST', long: '15-minute', intra: true, mins: 15 },
+  { id: '30m', title: '30-minute bars, resampled from 5-minute, session-anchored at 09:15 IST', long: '30-minute', intra: true, mins: 30 },
+  { id: '1h', title: '1-hour bars, resampled from 5-minute, session-anchored at 09:15 IST', long: 'hourly', intra: true, mins: 60 },
+  { id: '4h', title: '4-hour bars (09:15-13:15 and a partial 13:15-15:30 bucket), from 5-minute bars', long: '4-hour', intra: true, mins: 240 },
+  { id: '6h', title: '6-hour bars: the whole session in one bucket, from 5-minute bars', long: '6-hour', intra: true, mins: 360 }
 ];
-const CW_COLORS = {
-  up: '#4fc98a', down: '#ea6b62', accent: '#6ea8fe',
-  sma20: '#38bdf8', sma50: '#fbbf24', sma200: '#c084fc', bb: '#2dd4bf',
-  volUp: 'rgba(79,201,138,.55)', volDown: 'rgba(234,107,98,.55)',
-  oi: '#e2b04a', ce: '#f59e0b', pe: '#38bdf8', rsi: '#c084fc',
-  macd: '#38bdf8', signal: '#fbbf24', zero: 'rgba(148,163,184,.28)',
-  grid: 'rgba(148,163,184,.10)', gridStrong: 'rgba(148,163,184,.18)',
-  text: '#9aa3b2', dim: '#7f8794', cross: 'rgba(200,208,220,.55)', bg: '#353a42'
+// Canvas colours live in one place per theme. The paint code reads this object, and an
+// 'as-theme' event swaps it and asks the chart to repaint, so the canvas follows the page.
+const CW_THEMES = {
+  dark: {
+    up: '#4fc98a', down: '#ea6b62', accent: '#6ea8fe',
+    sma20: '#38bdf8', sma50: '#fbbf24', sma200: '#c084fc', bb: '#2dd4bf',
+    ema9: '#f0c674', ema21: '#f472b6', vwap: '#5eead4', stUp: '#4fc98a', stDown: '#ea6b62',
+    gtiPoc: '#f0a13c', gtiVah: '#c084fc', gtiVal: '#60a5fa', trade: '#f0c674',
+    volUp: 'rgba(79,201,138,.55)', volDown: 'rgba(234,107,98,.55)',
+    oi: '#e2b04a', ce: '#f59e0b', pe: '#38bdf8', rsi: '#c084fc',
+    macd: '#38bdf8', signal: '#fbbf24', zero: 'rgba(148,163,184,.28)',
+    grid: 'rgba(148,163,184,.10)', gridStrong: 'rgba(148,163,184,.18)',
+    text: '#9aa3b2', dim: '#7f8794', cross: 'rgba(200,208,220,.55)', bg: '#353a42',
+    pane: 'rgba(0,0,0,.10)', border: 'rgba(148,163,184,.18)', axis: 'rgba(148,163,184,.10)',
+    vgrid: 'rgba(148,163,184,.07)', bbFill: 'rgba(45,212,191,.07)', areaFill: 'rgba(110,168,254,.10)',
+    watermark: 'rgba(170,177,188,.55)', lastUp: 'rgba(79,201,138,.8)', lastDown: 'rgba(234,107,98,.8)',
+    badgeUp: '#2f8f65', badgeDown: '#b84c45', crossBadge: '#4b5563', crossFg: '#ffffff',
+    dateBadge: '#6ea8fe', dateFg: '#081b2e', oiLabel: 'rgba(200,208,220,.82)',
+    rsiBand: 'rgba(148,163,184,.05)', rsiLine: 'rgba(148,163,184,.22)'
+  },
+  light: {
+    up: '#15803d', down: '#c02626', accent: '#1d5fd0',
+    sma20: '#0284c7', sma50: '#b45309', sma200: '#7c3aed', bb: '#0f766e',
+    ema9: '#b45309', ema21: '#be185d', vwap: '#0f766e', stUp: '#15803d', stDown: '#c02626',
+    gtiPoc: '#b45309', gtiVah: '#7c3aed', gtiVal: '#1d5fd0', trade: '#b45309',
+    volUp: 'rgba(21,128,61,.42)', volDown: 'rgba(192,38,38,.40)',
+    oi: '#b45309', ce: '#b45309', pe: '#1d5fd0', rsi: '#7c3aed',
+    macd: '#1d5fd0', signal: '#b45309', zero: 'rgba(71,85,105,.30)',
+    grid: 'rgba(15,23,42,.08)', gridStrong: 'rgba(15,23,42,.16)',
+    text: '#334155', dim: '#64748b', cross: 'rgba(51,65,85,.55)', bg: '#ffffff',
+    pane: 'rgba(15,23,42,.035)', border: 'rgba(15,23,42,.14)', axis: 'rgba(15,23,42,.12)',
+    vgrid: 'rgba(15,23,42,.06)', bbFill: 'rgba(15,118,110,.07)', areaFill: 'rgba(29,95,208,.08)',
+    watermark: 'rgba(71,85,105,.42)', lastUp: 'rgba(21,128,61,.75)', lastDown: 'rgba(192,38,38,.75)',
+    badgeUp: '#15803d', badgeDown: '#c02626', crossBadge: '#475569', crossFg: '#ffffff',
+    dateBadge: '#1d5fd0', dateFg: '#ffffff', oiLabel: 'rgba(51,65,85,.85)',
+    rsiBand: 'rgba(15,23,42,.035)', rsiLine: 'rgba(71,85,105,.28)'
+  }
 };
+let CW_COLORS = CW_THEMES[resolvedTheme()] || CW_THEMES.light;
+let cwThemeHook = null;
+window.addEventListener('as-theme', function(){
+  CW_COLORS = CW_THEMES[resolvedTheme()] || CW_THEMES.light;
+  if (cwThemeHook){ try { cwThemeHook(); } catch (_) {} }
+});
 const CW_MONO = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const CW_MONO_S = '9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const CW_MONO_B = '600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
@@ -20478,30 +21228,169 @@ async function cwFetchShard(ent){
   return rec;
 }
 
+// ----------------------------------------------------------------------------- intraday archive (ASI1)
+
+/* Mirror of decode_asi() in scripts/build_intraday_archive.py.
+   An ASI1 shard stores 5-minute bars: timestamps as minutes from the Unix epoch (IST), OHLC in
+   paise, and volume when flag bit 0 is set. Prices come back in rupees; t stays in UTC minutes,
+   d is the IST calendar date. No open interest or index volume is invented here. */
+function cwIstParts(tsMin){
+  const dt = new Date((tsMin + 330) * 60000);
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, day: dt.getUTCDate(),
+    hh: dt.getUTCHours(), mm: dt.getUTCMinutes(), dow: dt.getUTCDay() };
+}
+function cwP2(n){ return n < 10 ? '0' + n : '' + n; }
+function cwIstIso(tsMin){ const p = cwIstParts(tsMin); return p.y + '-' + cwP2(p.m) + '-' + cwP2(p.day); }
+function cwIstDmy(tsMin){ const p = cwIstParts(tsMin); return cwP2(p.day) + '/' + cwP2(p.m) + '/' + String(p.y).slice(2); }
+function cwIstHM(tsMin){
+  const p = cwIstParts(tsMin), h = p.hh, ampm = h >= 12 ? 'PM' : 'AM';
+  return String(h % 12 || 12) + ':' + cwP2(p.mm) + ' ' + ampm;
+}
+function cwIstStampMin(tsMin){ return cwIstDmy(tsMin) + ', ' + cwIstHM(tsMin) + ' IST'; }
+function cwIntraDecode(buf){
+  const u8 = (buf instanceof Uint8Array) ? buf : new Uint8Array(buf);
+  if (u8.length < 5 || u8[0] !== 0x41 || u8[1] !== 0x53 || u8[2] !== 0x49 || u8[3] !== 0x31){
+    throw new Error('not an ASI1 intraday shard');
+  }
+  const flags = u8[4];
+  let pos = 5;
+  const len = u8.length;
+  function ruv(){
+    let shift = 0, val = 0, b;
+    do {
+      if (pos >= len) throw new Error('truncated intraday shard');
+      b = u8[pos++];
+      val += (b & 0x7f) * Math.pow(2, shift);
+      shift += 7;
+      if (shift > 56) throw new Error('bad varint in intraday shard');
+    } while (b & 0x80);
+    return val;
+  }
+  function rsv(){ const n = ruv(); return (n % 2) ? -Math.floor((n + 1) / 2) : Math.floor(n / 2); }
+  const n = ruv();
+  if (!n) throw new Error('empty intraday shard');
+  const ts = new Array(n);
+  let t = ruv();
+  for (let i = 0; i < n; i++){ if (i) t += ruv(); ts[i] = t; }
+  const closes = new Array(n);
+  let c = ruv(); closes[0] = c;
+  for (let i = 1; i < n; i++){ c += rsv(); closes[i] = c; }
+  const opens = new Array(n), highs = new Array(n), lows = new Array(n);
+  for (let i = 0; i < n; i++){ const prev = i ? closes[i - 1] : closes[0]; opens[i] = prev + rsv(); }
+  for (let i = 0; i < n; i++) highs[i] = Math.max(opens[i], closes[i]) + rsv();
+  for (let i = 0; i < n; i++) lows[i] = Math.min(opens[i], closes[i]) + rsv();
+  const hasVolume = !!(flags & 1);
+  const vols = new Array(n);
+  if (hasVolume){ for (let i = 0; i < n; i++) vols[i] = ruv(); }
+  else { for (let i = 0; i < n; i++) vols[i] = 0; }
+  const dates = new Array(n), o = new Array(n), h = new Array(n), l = new Array(n), cl = new Array(n);
+  for (let i = 0; i < n; i++){
+    dates[i] = cwIstIso(ts[i]);
+    o[i] = opens[i] / 100; h[i] = highs[i] / 100; l[i] = lows[i] / 100; cl[i] = closes[i] / 100;
+  }
+  return { flags: flags, src: 'i', hasVolume: hasVolume, dates: dates, ts: ts, o: o, h: h, l: l, c: cl, v: vols, soi: [], ioi: [] };
+}
+
+const CW_ICAT = { data: null, promise: null };
+async function cwIntraCatalog(){
+  if (CW_ICAT.data) return CW_ICAT.data;
+  if (CW_ICAT.promise) return CW_ICAT.promise;
+  CW_ICAT.promise = (async () => {
+    let raw = null;
+    try { raw = await J('chart/i/index.json'); } catch (_) { raw = null; }
+    const items = (raw && Array.isArray(raw.symbols)) ? raw.symbols.filter(x => x && x.id && x.f) : [];
+    const byId = {};
+    items.forEach(it => { byId[String(it.id).toUpperCase()] = it; });
+    const cat = { meta: raw || {}, items: items, byId: byId, count: items.length,
+      bars: (raw && raw.bars) || 0, from: (raw && raw.from) || '', to: (raw && raw.to) || '',
+      updated: (raw && raw.updated) || '', note: (raw && raw.note) || '' };
+    CW_ICAT.data = cat;
+    return cat;
+  })();
+  try { return await CW_ICAT.promise; }
+  catch (_) { CW_ICAT.promise = null; return { meta: {}, items: [], byId: {}, count: 0, bars: 0, from: '', to: '', updated: '', note: '' }; }
+}
+
+async function cwFetchIntraShard(ent){
+  const key = String(ent.f);
+  if (CW_SHARDS.has(key)){
+    const hit = CW_SHARDS.get(key);
+    CW_SHARDS.delete(key); CW_SHARDS.set(key, hit);
+    return hit;
+  }
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 20000);
+  let raw;
+  try {
+    const r = await fetch('chart/' + key, { cache: 'default', signal: ctl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    raw = await r.arrayBuffer();
+  } catch (e){
+    throw new Error(e && e.name === 'AbortError' ? 'request timed out' : ((e && e.message) || 'network error'));
+  } finally {
+    clearTimeout(timer);
+  }
+  const plain = await cwGunzip(raw);
+  const rec = cwIntraDecode(plain);
+  rec.bytes = raw.byteLength;
+  CW_SHARDS.set(key, rec);
+  // The cache is deliberately small: a 60-session index shard is ~4,500 bars and the browser
+  // should not hold a dozen of them after a search session.
+  while (CW_SHARDS.size > 8) CW_SHARDS.delete(CW_SHARDS.keys().next().value);
+  return rec;
+}
+
 // ----------------------------------------------------------------------------- timing / range
 
+function cwClamp(x, lo, hi){ return x < lo ? lo : (x > hi ? hi : x); }
+function cwIsIntraIv(id){ return id === '5m' || id === '15m' || id === '30m' || id === '1h' || id === '4h' || id === '6h'; }
+function cwIvDef(id){ return CW_IVS.find(x => x.id === id) || CW_IVS[0]; }
+
 // Owner: view. A window is a range of bar indices [a, b) in the current interval series.
-function cwRangeView(bars, rangeId){
+// Daily uses calendar ranges; intraday counts sessions for 1D/5D and calendar days for 1M/3M.
+function cwRangeView(bars, rangeId, intra){
   const n = bars.length;
   if (!n) return { a: 0, b: 0 };
   if (n === 1) return { a: 0, b: 1 };
-  const lastTs = Date.parse(bars[n - 1].d + 'T00:00:00Z');
   let a = 0;
-  if (rangeId === 'YTD'){
-    const cutoff = bars[n - 1].d.slice(0, 4) + '-01-01';
-    for (let i = 0; i < n; i++){ if (bars[i].d >= cutoff){ a = i; break; } }
-  } else if (rangeId !== 'Max'){
-    const def = CW_RANGES.find(x => x.id === rangeId) || CW_RANGES.find(x => x.id === '1Y');
-    const cutoff = lastTs - def.days * 86400000;
-    for (let i = 0; i < n; i++){
-      if (Date.parse(bars[i].d + 'T00:00:00Z') >= cutoff){ a = i; break; }
+  if (intra){
+    if (rangeId === 'Max') return { a: 0, b: n };
+    if (rangeId === '1D' || rangeId === '5D'){
+      const want = rangeId === '1D' ? 1 : 5;
+      let seen = 1;
+      a = 0;
+      for (let i = n - 1; i > 0; i--){
+        if (bars[i].d !== bars[i - 1].d){
+          if (seen >= want){ a = i; break; }
+          seen++;
+        }
+      }
+      if (seen < want) a = 0;
+    } else {
+      const def = CW_IRANGES.find(x => x.id === rangeId) || CW_IRANGES.find(x => x.id === '5D');
+      const lastTs = Date.parse(bars[n - 1].d + 'T00:00:00Z');
+      const cutoff = lastTs - def.days * 86400000;
+      for (let i = 0; i < n; i++){
+        if (Date.parse(bars[i].d + 'T00:00:00Z') >= cutoff){ a = i; break; }
+      }
+    }
+  } else {
+    const lastTs = Date.parse(bars[n - 1].d + 'T00:00:00Z');
+    if (rangeId === 'YTD'){
+      const cutoff = bars[n - 1].d.slice(0, 4) + '-01-01';
+      for (let i = 0; i < n; i++){ if (bars[i].d >= cutoff){ a = i; break; } }
+    } else if (rangeId !== 'Max'){
+      const def = CW_RANGES.find(x => x.id === rangeId) || CW_RANGES.find(x => x.id === '1Y');
+      const cutoff = lastTs - def.days * 86400000;
+      for (let i = 0; i < n; i++){
+        if (Date.parse(bars[i].d + 'T00:00:00Z') >= cutoff){ a = i; break; }
+      }
     }
   }
-  if (a >= n - 1) a = Math.max(0, n - 2);
+  if (a >= n - 1 && !(intra && (rangeId === '1D' || rangeId === '5D'))) a = Math.max(0, n - 2);
+  if (a >= n) a = n - 1;
   return { a: a, b: n };
 }
-
-function cwClamp(x, lo, hi){ return x < lo ? lo : (x > hi ? hi : x); }
 
 // Keep a float window inside [0, n] and never narrower than minSpan bars or wider than n.
 function cwClampView(a, b, n, minSpan){
@@ -20525,10 +21414,19 @@ function cwDailyBars(rec){
   const out = new Array(n);
   for (let i = 0; i < n; i++){
     out[i] = {
-      d: rec.dates[i], o: rec.o[i], h: rec.h[i], l: rec.l[i], c: rec.c[i],
+      d: rec.dates[i], t: null, o: rec.o[i], h: rec.h[i], l: rec.l[i], c: rec.c[i],
       v: rec.hasVolume ? rec.v[i] : 0,
       soi: soi[i], ioi: ioi[i] ? [ioi[i][1], ioi[i][2], ioi[i][3], ioi[i][4]] : null
     };
+  }
+  return out;
+}
+
+function cwIntraBars(rec){
+  const n = rec.ts.length, out = new Array(n);
+  for (let i = 0; i < n; i++){
+    out[i] = { d: rec.dates[i], t: rec.ts[i], o: rec.o[i], h: rec.h[i], l: rec.l[i], c: rec.c[i],
+      v: rec.hasVolume ? rec.v[i] : 0, soi: null, ioi: null };
   }
   return out;
 }
@@ -20551,7 +21449,7 @@ function cwAggregate(bars, iv){
       key = dt.toISOString().slice(0, 10);
     }
     if (!cur || key !== curKey){
-      cur = { d: b.d, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v, soi: b.soi, ioi: b.ioi };
+      cur = { d: b.d, t: null, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v, soi: b.soi, ioi: b.ioi };
       curKey = key;
       out.push(cur);
     } else {
@@ -20566,6 +21464,54 @@ function cwAggregate(bars, iv){
   return out;
 }
 
+/* Resample 5-minute bars to 15m / 30m / 1h / 4h / 6h in the browser. Buckets are anchored at
+   09:15 IST, not at midnight or the previous bar: 09:15-09:30, 09:30-09:45 and so on. When the
+   last bucket of a session is thinner than 35% of a normal bucket (the single 15:30 print, for
+   example) it is merged into the bucket before it. That is why a normal index session gives
+   25 / 13 / 6 / 2 / 1 bars. The 4h afternoon bucket is genuinely partial (about 28 of 48 five-
+   minute bars) and is labelled partial instead of being padded or dropped. */
+function cwResampleIntra(bars, iv){
+  if (!bars || !bars.length || !iv || iv === '5m') return (bars || []).slice();
+  const def = cwIvDef(iv);
+  const bucketMin = def.mins || 15;
+  const expected = bucketMin / 5;
+  const out = [];
+  let i = 0;
+  const n = bars.length;
+  while (i < n){
+    const day = bars[i].d;
+    const groups = [];
+    let curK = null, cur = null;
+    while (i < n && bars[i].d === day){
+      const b = bars[i];
+      const p = cwIstParts(b.t);
+      const off = p.hh * 60 + p.mm - 555;               // minutes since 09:15 IST
+      const k = Math.max(0, Math.floor(Math.max(0, off) / bucketMin));
+      if (!cur || k !== curK){ cur = { k: k, bars: [b] }; curK = k; groups.push(cur); }
+      else cur.bars.push(b);
+      i++;
+    }
+    if (groups.length > 1){
+      const last = groups[groups.length - 1];
+      if (last.bars.length < expected * 0.35){
+        const prev = groups[groups.length - 2];
+        prev.bars = prev.bars.concat(last.bars);
+        prev.mergedTail = true;
+        groups.pop();
+      }
+    }
+    groups.forEach(g => {
+      const gb = g.bars, first = gb[0], lastB = gb[gb.length - 1];
+      let hi = -Infinity, lo = Infinity, v = 0;
+      gb.forEach(x => { if (x.h > hi) hi = x.h; if (x.l < lo) lo = x.l; v += (x.v || 0); });
+      out.push({ d: day, t: first.t, o: first.o, h: hi, l: lo, c: lastB.c, v: v,
+        soi: null, ioi: null, n5: gb.length, exp: expected, mergedTail: !!g.mergedTail,
+        partial: gb.length < expected && !g.mergedTail });
+    });
+  }
+  return out;
+}
+
 function cwEma(vals, period){
   const out = new Array(vals.length);
   if (!vals.length) return out;
@@ -20575,10 +21521,62 @@ function cwEma(vals, period){
   return out;
 }
 
-function cwIndicators(bars){
+// Supertrend (ATR 10, multiplier 3), Wilder ATR. The first value prints at bar 11.
+function cwSupertrend(bars, period, mult){
+  const n = bars.length;
+  const st = new Array(n).fill(null), dir = new Array(n).fill(0);
+  if (n <= period) return { st: st, dir: dir };
+  const tr = new Array(n).fill(0);
+  for (let i = 1; i < n; i++){
+    const h = bars[i].h, l = bars[i].l, pc = bars[i - 1].c;
+    tr[i] = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+  }
+  let atr = 0;
+  for (let i = 1; i <= period; i++) atr += tr[i];
+  atr /= period;
+  let prevFu = 0, prevFl = 0, prevClose = 0, curDir = 1;
+  for (let i = period; i < n; i++){
+    if (i > period) atr = (atr * (period - 1) + tr[i]) / period;
+    const hl2 = (bars[i].h + bars[i].l) / 2;
+    const bu = hl2 + mult * atr, bl = hl2 - mult * atr;
+    if (i === period){
+      prevFu = bu; prevFl = bl; prevClose = bars[i].c;
+      curDir = bars[i].c >= hl2 ? 1 : -1;
+      st[i] = curDir > 0 ? prevFl : prevFu; dir[i] = curDir;
+      continue;
+    }
+    const fu = (bu < prevFu || prevClose > prevFu) ? bu : prevFu;
+    const fl = (bl > prevFl || prevClose < prevFl) ? bl : prevFl;
+    if (curDir > 0 && bars[i].c < prevFl) curDir = -1;
+    else if (curDir < 0 && bars[i].c > prevFu) curDir = 1;
+    st[i] = curDir > 0 ? fl : fu;
+    dir[i] = curDir;
+    prevFu = fu; prevFl = fl; prevClose = bars[i].c;
+  }
+  return { st: st, dir: dir };
+}
+
+// Volume-weighted average price, reset at each session (date change). It needs volume, so it is
+// not available for indices; and it is computed from the bars on screen, which means a resampled
+// VWAP uses bucket typical price x bucket volume - an approximation, stated in the notes.
+function cwVwap(bars){
+  const n = bars.length, out = new Array(n).fill(null);
+  let day = '', sumPV = 0, sumV = 0;
+  for (let i = 0; i < n; i++){
+    const b = bars[i];
+    if (b.d !== day){ day = b.d; sumPV = 0; sumV = 0; }
+    const v = b.v || 0;
+    if (v > 0){ sumPV += ((b.h + b.l + b.c) / 3) * v; sumV += v; }
+    if (sumV > 0) out[i] = sumPV / sumV;
+  }
+  return out;
+}
+
+function cwIndicators(bars, intra, hasVolume){
   const closes = bars.map(b => b.c);
   const n = closes.length;
   const sma20 = ceSma(closes, 20), sma50 = ceSma(closes, 50), sma200 = ceSma(closes, 200);
+  const ema9 = cwEma(closes, 9), ema21 = cwEma(closes, 21);
   const upper = new Array(n).fill(null), lower = new Array(n).fill(null);
   for (let i = 19; i < n; i++){
     const mid = sma20[i];
@@ -20594,7 +21592,116 @@ function cwIndicators(bars){
   for (let i = 0; i < n; i++) macd[i] = e12[i] - e26[i];
   const signal = cwEma(macd, 9);
   for (let i = 0; i < n; i++) hist[i] = macd[i] - signal[i];
-  return { sma20: sma20, sma50: sma50, sma200: sma200, bb: { upper: upper, mid: sma20, lower: lower }, rsi: rsi, macd: { line: macd, signal: signal, hist: hist } };
+  const stx = cwSupertrend(bars, 10, 3);
+  const vwap = (intra && hasVolume) ? cwVwap(bars) : new Array(n).fill(null);
+  return { sma20: sma20, sma50: sma50, sma200: sma200, ema9: ema9, ema21: ema21,
+    vwap: vwap, st: stx.st, stDir: stx.dir,
+    bb: { upper: upper, mid: sma20, lower: lower }, rsi: rsi, macd: { line: macd, signal: signal, hist: hist } };
+}
+
+// ----------------------------------------------------------------------------- on-chart strategies
+
+const CW_STRATS = [
+  { id: 'none', name: 'Off \u2014 no strategy overlay' },
+  { id: 'ema_cross', name: 'EMA 9/21 cross \u00b7 long on cross up, exit on cross down' },
+  { id: 'st_flip', name: 'Supertrend (10,3) flip \u00b7 long when trend turns up, exit on down flip' },
+  { id: 'rsi_mr', name: 'RSI 14 mean reversion \u00b7 buy crossing back above 30, exit crossing above 65' },
+  { id: 'breakout20', name: '20-bar breakout \u00b7 buy above prior 20-bar high, exit below prior 10-bar low' },
+  { id: 'vwap_reclaim', name: 'VWAP reclaim \u00b7 intraday + volume: buy close above VWAP, exit close below' }
+];
+const CW_STRAT_COST_SIDE = 0.0012;   // 0.12% per side, 0.24% round trip, shown in the stats card
+
+/* Long-only, signal at a bar's close, executed at the NEXT bar's open. No look-ahead, no shorting,
+   no leverage. The open trade at the right edge (if any) is marked to the last close after an
+   assumed exit cost and flagged "open". Returns per-trade records and simple statistics. */
+function cwRunStrategy(bars, id, ind, ctx){
+  const def = CW_STRATS.find(x => x.id === id) || CW_STRATS[0];
+  const res = { id: def.id, name: def.name, ok: true, reason: '', trades: [], stats: null };
+  if (id === 'none' || !bars || bars.length < 3) return res;
+  if (id === 'vwap_reclaim' && (!ctx || !ctx.intra || !ctx.hasVolume || !ind.vwap || !ind.vwap.some(v => v != null))){
+    res.ok = false;
+    res.reason = 'VWAP reclaim needs intraday bars with volume. Pick 5m-6h on a stock; indices have no volume in the free source.';
+    return res;
+  }
+  const n = bars.length;
+  const entry = new Array(n).fill(false), exit = new Array(n).fill(false);
+  if (id === 'ema_cross'){
+    for (let i = 1; i < n; i++){
+      if (ind.ema9[i - 1] <= ind.ema21[i - 1] && ind.ema9[i] > ind.ema21[i]) entry[i] = true;
+      if (ind.ema9[i - 1] >= ind.ema21[i - 1] && ind.ema9[i] < ind.ema21[i]) exit[i] = true;
+    }
+  } else if (id === 'st_flip'){
+    for (let i = 1; i < n; i++){
+      if (ind.stDir[i] === 1 && ind.stDir[i - 1] === -1) entry[i] = true;
+      if (ind.stDir[i] === -1 && ind.stDir[i - 1] === 1) exit[i] = true;
+    }
+  } else if (id === 'rsi_mr'){
+    for (let i = 1; i < n; i++){
+      const a = ind.rsi[i - 1], b = ind.rsi[i];
+      if (a == null || b == null) continue;
+      if (a <= 30 && b > 30) entry[i] = true;
+      if (a < 65 && b >= 65) exit[i] = true;
+    }
+  } else if (id === 'breakout20'){
+    for (let i = 20; i < n; i++){
+      let hi = -Infinity;
+      for (let k = i - 20; k < i; k++) if (bars[k].h > hi) hi = bars[k].h;
+      if (bars[i].c > hi) entry[i] = true;
+    }
+    for (let i = 10; i < n; i++){
+      let lo = Infinity;
+      for (let k = i - 10; k < i; k++) if (bars[k].l < lo) lo = bars[k].l;
+      if (bars[i].c < lo) exit[i] = true;
+    }
+  } else if (id === 'vwap_reclaim'){
+    for (let i = 1; i < n; i++){
+      const pv = ind.vwap[i - 1], v = ind.vwap[i];
+      if (pv == null || v == null) continue;
+      if (bars[i - 1].c <= pv && bars[i].c > v) entry[i] = true;
+      if (bars[i - 1].c >= pv && bars[i].c < v) exit[i] = true;
+    }
+  }
+  const trades = [];
+  let pos = null;
+  const closeTrade = (t, exitIdx, exitPx, isOpen) => {
+    const netEntry = t.entry * (1 + CW_STRAT_COST_SIDE);
+    const netExit = exitPx * (1 - CW_STRAT_COST_SIDE);
+    const retPct = (netExit / netEntry - 1) * 100;
+    trades.push({ entryIdx: t.entryIdx, exitIdx: exitIdx, entry: t.entry, exit: exitPx,
+      retPct: retPct, open: !!isOpen });
+  };
+  for (let i = 0; i < n; i++){
+    if (!pos){
+      if (entry[i] && i + 1 < n){
+        pos = { entryIdx: i + 1, entry: bars[i + 1].o };
+      }
+    } else if (exit[i] && i + 1 < n){
+      closeTrade(pos, i + 1, bars[i + 1].o, false);
+      pos = null;
+    }
+  }
+  if (pos) closeTrade(pos, n - 1, bars[n - 1].c, true);
+  let wins = 0, sum = 0, eq = 1, peak = 1, mdd = 0;
+  trades.forEach(t => {
+    if (t.retPct > 0) wins++;
+    sum += t.retPct;
+    eq *= (1 + t.retPct / 100);
+    if (eq > peak) peak = eq;
+    const dd = (eq / peak - 1) * 100;
+    if (dd < mdd) mdd = dd;
+  });
+  res.trades = trades;
+  res.stats = {
+    trades: trades.length, wins: wins,
+    winRate: trades.length ? wins / trades.length * 100 : null,
+    avgPct: trades.length ? sum / trades.length : null,
+    cumPct: trades.length ? (eq - 1) * 100 : 0,
+    maxDD: mdd,
+    bhPct: (bars[n - 1].c / bars[0].c - 1) * 100,
+    open: !!(trades.length && trades[trades.length - 1].open),
+    from: bars[0].d, to: bars[n - 1].d, bars: n
+  };
+  return res;
 }
 
 // ----------------------------------------------------------------------------- catalog + search
@@ -20638,11 +21745,49 @@ async function cwCatalog(){
   catch (_) { CW_CAT.promise = null; return { meta: {}, items: [], search: [], byId: {}, byAlias: {}, stockCount: 0, indexCount: 0, count: 0, bars: 0, built: '', note: '' }; }
 }
 
+// GTI volume-profile levels and behaviour history are optional extras for the chart. They are
+// loaded once, lazily, and any failure simply hides the extra lines/card; the chart still works.
+const CW_GTI = { data: null, promise: null };
+function cwLoadGti(){
+  if (CW_GTI.data) return Promise.resolve(CW_GTI.data);
+  if (CW_GTI.promise) return CW_GTI.promise;
+  CW_GTI.promise = J('gti.json').then(d => {
+    CW_GTI.data = (d && typeof d === 'object') ? d : { stocks: {} };
+    CW_GTI.promise = null;
+    return CW_GTI.data;
+  }).catch(() => { CW_GTI.promise = null; return null; });
+  return CW_GTI.promise;
+}
+const CW_BEH = { data: null, promise: null };
+function cwLoadBeh(){
+  if (CW_BEH.data) return Promise.resolve(CW_BEH.data);
+  if (CW_BEH.promise) return CW_BEH.promise;
+  CW_BEH.promise = J('behaviour.json').then(d => {
+    CW_BEH.data = (d && typeof d === 'object') ? d : { rows: {} };
+    CW_BEH.promise = null;
+    return CW_BEH.data;
+  }).catch(() => { CW_BEH.promise = null; return null; });
+  return CW_BEH.promise;
+}
+
+function cwHashParams(hash){
+  const qs = String(hash == null ? location.hash : hash || '').split('?')[1] || '';
+  const out = {};
+  if (!qs) return out;
+  qs.split('&').forEach(part => {
+    if (!part) return;
+    const eq = part.indexOf('=');
+    const k = eq < 0 ? part : part.slice(0, eq);
+    const v = eq < 0 ? '' : part.slice(eq + 1);
+    try { out[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' ')); }
+    catch (_) { out[k] = v; }
+  });
+  return out;
+}
+
 function cwHashWant(hash){
-  const qs = String(hash || location.hash || '').split('?')[1] || '';
-  const mm = /(?:^|&)s=([^&]*)/.exec(qs);
-  if (!mm) return '';
-  try { return decodeURIComponent(mm[1].replace(/\+/g, ' ')); } catch (_) { return mm[1]; }
+  const p = cwHashParams(hash);
+  return p.s || '';
 }
 
 function cwResolve(cat, want){
@@ -20802,6 +21947,10 @@ function cwPriceBounds(bars, i0, i1, ind, show){
   if (show.sma20) add(ind.sma20);
   if (show.sma50) add(ind.sma50);
   if (show.sma200) add(ind.sma200);
+  if (show.ema9) add(ind.ema9);
+  if (show.ema21) add(ind.ema21);
+  if (show.vwap) add(ind.vwap);
+  if (show.st) add(ind.st);
   if (show.bb){ add(ind.bb.upper); add(ind.bb.lower); }
   if (!isFinite(lo) || !isFinite(hi)) return { lo: 0, hi: 1, log: false };
   if (!(hi > lo)){ const bump = Math.abs(lo) * 0.02 || 1; lo -= bump; hi += bump; }
@@ -20821,6 +21970,8 @@ async function renderChartWindow(main){
     main.append(card('Chart window', 'unavailable', p, ''));
     return;
   }
+  let icat;
+  try { icat = await cwIntraCatalog(); } catch (_) { icat = { meta: {}, items: [], byId: {}, count: 0, bars: 0, from: '', to: '', updated: '' }; }
 
   const mk = (tag, cls, txt) => {
     const n = document.createElement(tag);
@@ -20865,12 +22016,6 @@ async function renderChartWindow(main){
   const barRange = mk('div', 'nchips cw-bar');
   barRange.setAttribute('role', 'group');
   barRange.setAttribute('aria-label', 'Time range');
-  CW_RANGES.forEach(r => {
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.textContent = r.id; btn.dataset.range = r.id; btn.title = r.title;
-    btn.addEventListener('click', () => setRange(r.id));
-    barRange.append(btn);
-  });
   box.append(barRange);
 
   const barOpts = mk('div', 'nchips cw-bar');
@@ -20888,11 +22033,16 @@ async function renderChartWindow(main){
     ['sma20', 'SMA 20', 'Simple moving average, 20 bars'],
     ['sma50', 'SMA 50', 'Simple moving average, 50 bars'],
     ['sma200', 'SMA 200', 'Simple moving average, 200 bars'],
+    ['ema9', 'EMA 9', 'Exponential moving average, 9 bars'],
+    ['ema21', 'EMA 21', 'Exponential moving average, 21 bars'],
+    ['vwap', 'VWAP', 'Session-reset volume-weighted average price (intraday bars with volume only)'],
+    ['st', 'Supertrend', 'Supertrend: ATR 10, multiplier 3'],
     ['bb', 'BB (20,2)', 'Bollinger Bands: 20-bar SMA plus/minus 2 standard deviations'],
     ['rsi', 'RSI 14', 'Relative Strength Index (14 bars), separate pane'],
     ['macd', 'MACD', 'MACD 12/26/9, separate pane'],
     ['log', 'Log', 'Logarithmic price scale'],
-    ['oi', 'OI', 'Open interest pane, where the free archive carries it']
+    ['oi', 'OI', 'Open interest pane, where the free archive carries it'],
+    ['gti', 'GTI', 'Volume-profile POC / VAH / VAL lines from gti.json (daily profile, stocks only)']
   ];
   OPT_DEFS.forEach(def => {
     const btn = document.createElement('button');
@@ -20901,6 +22051,20 @@ async function renderChartWindow(main){
     barOpts.append(btn);
   });
   box.append(barOpts);
+
+  const stratRow = mk('div', 'nchips cw-bar cw-stratrow');
+  const stratLab = mk('span', 'cw-tag', 'Test a strategy');
+  const stratSel = document.createElement('select');
+  stratSel.className = 'cw-sel';
+  stratSel.setAttribute('aria-label', 'On-chart strategy backtest');
+  CW_STRATS.forEach(st => {
+    const o = document.createElement('option');
+    o.value = st.id; o.textContent = st.name;
+    stratSel.append(o);
+  });
+  const stratHint = mk('span', 'cw-tag', 'Long only · signal on close · fill at next open · 0.24% round-trip cost assumed');
+  stratRow.append(stratLab, stratSel, stratHint);
+  box.append(stratRow);
 
   const legend = mk('div', 'cw-legend');
   legend.innerHTML = '<div class="cw-keys"></div><div class="cw-ohlc" aria-live="off"></div>';
@@ -20935,19 +22099,38 @@ async function renderChartWindow(main){
   box.append(hint);
   const kpi = mk('div', 'cw-kpi');
   box.append(kpi);
+  const stratBox = mk('div', 'cw-strat');
+  stratBox.hidden = true;
+  box.append(stratBox);
+  const behBox = mk('div', 'cw-beh');
+  behBox.hidden = true;
+  box.append(behBox);
   const honesty = mk('div', 'cw-hon');
   box.append(honesty);
   const links = mk('div', 'cw-links');
   box.append(links);
 
   const nSyms = (cat.stockCount + cat.indexCount) || cat.items.length;
-  main.append(card('Chart window', nSyms.toLocaleString('en-IN') + ' symbols \u00b7 daily EOD \u00b7 not live', box, '', '', null));
+  main.append(card('Chart window', nSyms.toLocaleString('en-IN') + ' symbols \u00b7 daily EOD + rolling 5m archive \u00b7 not live', box, '', '', null));
 
   // --------------------------------------------------------------------------- state
 
-  let active = null, rec = null, daily = [], barsAll = [], ind = null, oiMode = '', hasOI = false;
-  let iv = 'D', rangeId = '1Y';
-  const show = { sma20: true, sma50: true, sma200: false, bb: false, log: false, rsi: true, macd: false, oi: true };
+  const SHOW_DEFAULT = { sma20: true, sma50: true, sma200: false, ema9: false, ema21: false, vwap: false, st: false,
+    bb: false, rsi: true, macd: false, log: false, oi: true, gti: true };
+  const hp0 = cwHashParams(location.hash);
+  let active = null, rec = null, recDaily = null, recIntra = null, daily = [], barsAll = [], ind = null, oiMode = '', hasOI = false;
+  let gtiLevels = null, stratRes = null, behData = null;
+  let iv = CW_IVS.some(x => x.id === hp0.iv) ? hp0.iv : 'D';
+  let isIntra = cwIsIntraIv(iv);
+  const RANGE_DEF = isIntra ? '5D' : '1Y';
+  let rangeId = RANGE_DEF;
+  if (hp0.range && (isIntra ? CW_IRANGES : CW_RANGES).some(x => x.id === hp0.range)) rangeId = hp0.range;
+  let strat = CW_STRATS.some(x => x.id === hp0.strat) ? hp0.strat : 'none';
+  const show = Object.assign({}, SHOW_DEFAULT);
+  if (hp0.ind != null){
+    Object.keys(show).forEach(k => { show[k] = false; });
+    String(hp0.ind).split(',').forEach(k => { if (k && Object.prototype.hasOwnProperty.call(show, k)) show[k] = true; });
+  }
   let view = { a: 0, b: 0 };
   let hover = null;          // { idx, py, pane } while the crosshair is on the plot
   let geom = null;           // last canvas layout, used to turn pointer coordinates into indices
@@ -20964,23 +22147,72 @@ async function renderChartWindow(main){
     if (!document.body.contains(stage)){ cwResizeHook = null; return; }
     schedule();
   };
+  // The page theme can change while the chart is open. Swap the canvas palette, rebuild the
+  // legend (its colour dots are inline styles) and repaint the canvas; the data is untouched.
+  cwThemeHook = function(){
+    if (!document.body.contains(stage)){ cwThemeHook = null; return; }
+    CW_COLORS = CW_THEMES[resolvedTheme()] || CW_THEMES.light;
+    legendSig = '';
+    paintAll();
+  };
 
   // --------------------------------------------------------------------------- small UI pieces
+
+  function rangeDefs(){ return isIntra ? CW_IRANGES : CW_RANGES; }
+  function paintRangeChips(){
+    barRange.innerHTML = '';
+    rangeDefs().forEach(r => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.textContent = r.id; btn.dataset.range = r.id; btn.title = r.title;
+      btn.addEventListener('click', () => setRange(r.id));
+      barRange.append(btn);
+    });
+    syncChips();
+  }
+  function indList(){ return OPT_DEFS.map(d => d[0]).filter(k => !!show[k]).join(','); }
+  function indChanged(){ return OPT_DEFS.some(d => !!show[d[0]] !== !!SHOW_DEFAULT[d[0]]); }
+  function updateHash(){
+    if (!active) return;
+    const p = ['s=' + encodeURIComponent(active.id)];
+    if (iv !== 'D') p.push('iv=' + encodeURIComponent(iv));
+    if (rangeId !== (isIntra ? '5D' : '1Y')) p.push('range=' + encodeURIComponent(rangeId));
+    if (strat !== 'none') p.push('strat=' + encodeURIComponent(strat));
+    if (indChanged()) p.push('ind=' + encodeURIComponent(indList()));
+    try { history.replaceState(null, '', '#/chart?' + p.join('&')); } catch (_) {}
+  }
+  function cwBarWhen(b){
+    if (!b) return '';
+    return b.t != null ? cwIstDmy(b.t) + ' ' + cwIstHM(b.t) + ' IST' : ceDmy(b.d);
+  }
+  function refreshGti(){
+    gtiLevels = null;
+    const g = CW_GTI.data;
+    if (g && g.stocks && active && active.k === 'S'){
+      const row = g.stocks[String(active.id).toUpperCase()];
+      if (row && isFinite(Number(row.poc_daily))){
+        gtiLevels = { poc: Number(row.poc_daily), vah: isFinite(Number(row.vah)) ? Number(row.vah) : null,
+          val: isFinite(Number(row.val)) ? Number(row.val) : null, ad: row.ad_state || '' };
+      }
+    }
+    if (gtiLevels && !isFinite(gtiLevels.poc)) gtiLevels = null;
+  }
 
   function setHead(state){
     if (!active) return;
     const e = active;
     head.innerHTML = '<b class="cw-sym">' + esc(e.id) + '</b>'
       + '<span class="cw-name">' + esc(e.n || e.id) + '</span>'
-      + '<span class="cw-badge">EOD \u00b7 not live</span>';
+      + '<span class="cw-badge">' + (isIntra ? esc(iv) + ' intraday \u00b7 not live' : 'EOD \u00b7 not live') + '</span>';
     let srcTxt;
     if (state === 'loading') srcTxt = 'loading \u2026';
+    else if (rec && isIntra) srcTxt = 'price: Yahoo 5-minute bars (rolling archive, not live)';
     else if (rec) srcTxt = rec.src === 'y' ? 'price: Yahoo 10y split-adjusted' : 'price: local fallback (shorter, unadjusted)';
-    else srcTxt = 'price: archive entry';
+    else srcTxt = isIntra ? 'price: no 5-minute archive for this symbol' : 'price: archive entry';
     headSub.textContent = (e.k === 'I' ? 'Index' : 'NSE stock / ETF')
       + ' \u00b7 ' + (e.e || 'NSE')
       + (e.u ? '' : ' \u00b7 not in active stock list')
       + ' \u00b7 ' + srcTxt
+      + (isIntra ? ' \u00b7 interval ' + cwIvLong(iv) + (iv !== '5m' ? ' (resampled from 5m in this browser)' : '') : '')
       + (rec && oiMode ? ' \u00b7 OI: ' + (oiMode === 'index' ? 'index options (CE/PE, PCR, max pain)' : 'futures (sparse, 2019+)') : '');
   }
 
@@ -20999,7 +22231,9 @@ async function renderChartWindow(main){
     add('Full stock list \u2192', '#/charts?kind=stocks');
   }
 
+  let chipsIntra = null;
   function syncChips(){
+    if (chipsIntra !== isIntra){ chipsIntra = isIntra; paintRangeChips(); return; }
     [].forEach.call(barRange.querySelectorAll('button'), b => {
       const on = b.dataset.range === rangeId;
       b.classList.toggle('on', on);
@@ -21016,9 +22250,21 @@ async function renderChartWindow(main){
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         if (k === 'oi') b.hidden = !hasOI;
+        if (k === 'gti') b.hidden = !gtiLevels;
       }
     });
+    if (stratSel.value !== strat) stratSel.value = strat;
+    [].forEach.call(stratRow.querySelectorAll('button'), b => { /* no buttons today */ });
   }
+  paintRangeChips();
+  stratSel.value = strat;
+  stratSel.addEventListener('change', () => {
+    strat = stratSel.value;
+    runStrat();
+    syncChips();
+    updateHash();
+    paintAll();
+  });
 
   // --------------------------------------------------------------------------- legend / readout
 
@@ -21041,6 +22287,14 @@ async function renderChartWindow(main){
       if (show.sma20) keys.push(cwKey(CW_COLORS.sma20, 'SMA 20' + (barsAll.length < 20 ? ' (needs 20 bars)' : '')));
       if (show.sma50) keys.push(cwKey(CW_COLORS.sma50, 'SMA 50' + (barsAll.length < 50 ? ' (needs 50 bars)' : '')));
       if (show.sma200) keys.push(cwKey(CW_COLORS.sma200, 'SMA 200' + (barsAll.length < 200 ? ' (needs 200 bars)' : '')));
+      if (show.ema9) keys.push(cwKey(CW_COLORS.ema9, 'EMA 9'));
+      if (show.ema21) keys.push(cwKey(CW_COLORS.ema21, 'EMA 21'));
+      if (show.vwap){
+        if (!isIntra) keys.push(cwKey(CW_COLORS.dim, 'VWAP: intraday bars only'));
+        else if (!rec || !rec.hasVolume) keys.push(cwKey(CW_COLORS.dim, 'VWAP: volume not published for indices'));
+        else keys.push(cwKey(CW_COLORS.vwap, 'VWAP (session reset' + (iv !== '5m' ? ', from resampled bars' : '') + ')'));
+      }
+      if (show.st) keys.push(cwKey(CW_COLORS.stUp, 'Supertrend (10,3)' + (barsAll.length < 11 ? ' (needs 11 bars)' : '')));
       if (show.bb) keys.push(cwKey(CW_COLORS.bb, 'BB (20,2)' + (barsAll.length < 20 ? ' (needs 20 bars)' : '')));
       if (show.log) keys.push(cwKey(CW_COLORS.text, 'Log scale'));
       if (rec && rec.hasVolume) keys.push(cwKey(CW_COLORS.up, 'Volume'));
@@ -21055,6 +22309,14 @@ async function renderChartWindow(main){
       }
       if (show.rsi) keys.push(cwKey(CW_COLORS.rsi, 'RSI 14' + (barsAll.length < 15 ? ' (needs 15 bars)' : '')));
       if (show.macd) keys.push(cwKey(CW_COLORS.macd, 'MACD 12/26/9' + (barsAll.length < 26 ? ' (needs 26 bars)' : '')));
+      if (show.gti && gtiLevels){
+        keys.push(cwKey(CW_COLORS.gtiPoc, 'POC \u20b9' + num(gtiLevels.poc, 2)));
+        if (gtiLevels.vah != null) keys.push(cwKey(CW_COLORS.gtiVah, 'VAH \u20b9' + num(gtiLevels.vah, 2)));
+        if (gtiLevels.val != null) keys.push(cwKey(CW_COLORS.gtiVal, 'VAL \u20b9' + num(gtiLevels.val, 2)));
+      }
+      if (strat !== 'none' && stratRes && stratRes.ok && stratRes.trades.length){
+        keys.push(cwKey(CW_COLORS.trade, 'Strategy fills (B buy, X exit)'));
+      }
     }
     const sig = keys.join('|');
     if (sig === legendSig && legendOhlc){ updateReadout(); return; }
@@ -21077,11 +22339,12 @@ async function renderChartWindow(main){
   function readoutFor(j){
     const b = barsAll[j];
     if (!b) return '';
-    let t = ceDmy(b.d) + ' \u00b7 O \u20b9' + num(b.o, 2) + ' H \u20b9' + num(b.h, 2)
+    let t = cwBarWhen(b) + ' \u00b7 O \u20b9' + num(b.o, 2) + ' H \u20b9' + num(b.h, 2)
       + ' L \u20b9' + num(b.l, 2) + ' C \u20b9' + num(b.c, 2);
     if (rec && rec.hasVolume) t += ' \u00b7 V ' + ceShort(b.v);
     else t += (active && active.k === 'I') ? ' \u00b7 V n/a (index)' : ' \u00b7 V n/a';
     if (show.oi && hasOI) t += barOIText(b);
+    if (b.partial) t += ' \u00b7 partial bucket (' + b.n5 + ' of ' + b.exp + ' five-minute bars)';
     return t;
   }
 
@@ -21100,10 +22363,10 @@ async function renderChartWindow(main){
   // --------------------------------------------------------------------------- tiles, last bar, honesty
 
   function updateTiles(){
-    if (!active || !rec || !daily.length){ kpi.innerHTML = ''; return; }
-    const n = daily.length, bn = barsAll.length;
-    if (!bn){ kpi.innerHTML = ''; return; }
-    const last = daily[n - 1];
+    if (!active || !rec || !barsAll.length){ kpi.innerHTML = ''; return; }
+    const bn = barsAll.length;
+    const lastB = barsAll[bn - 1];
+    const last = lastB;
     const i0 = Math.max(0, Math.min(bn - 1, Math.floor(view.a + 1e-9)));
     const i1 = Math.max(i0, Math.min(bn - 1, Math.ceil(view.b - 1e-9) - 1));
     const vis = barsAll.slice(i0, i1 + 1);
@@ -21119,31 +22382,44 @@ async function renderChartWindow(main){
     }
     if (!isFinite(hi)){ hi = last.h; lo = last.l; }
     const ivLong = cwIvLong(iv);
+    const lastWhen = isIntra ? cwBarWhen(lastB) : ceDmy(last.d);
+    let archivedTxt;
+    if (isIntra){
+      const sess = new Set();
+      for (let i = 0; i < rec.ts.length; i++) sess.add(rec.dates[i]);
+      archivedTxt = sess.size + ' session' + (sess.size === 1 ? '' : 's') + ' \u00b7 ' + rec.ts.length.toLocaleString('en-IN') + ' five-minute bars from ' + ceDmy(rec.dates[0]) + ' to ' + ceDmy(rec.dates[rec.dates.length - 1]);
+    } else {
+      archivedTxt = daily.length.toLocaleString('en-IN') + ' daily bars archived';
+    }
     const items = [];
-    items.push(['Last close', '\u20b9' + num(last.c, 2), ceDmy(last.d) + ' \u00b7 not live']);
+    items.push(['Last close', '\u20b9' + num(last.c, 2), lastWhen + ' \u00b7 not live']);
     items.push(['Change in view', chg == null ? '\u2014' : '<span class="' + (chg > 0 ? 'up' : chg < 0 ? 'down' : '') + '">' + (chg > 0 ? '+' : '') + chg.toFixed(2) + '%</span>',
-      ivLong + ' \u00b7 first close to last in view']);
+      ivLong + ' \u00b7 first close to last in view' + (isIntra && rangeId === '1M' ? ' (about 22 sessions)' : '')]);
     items.push(['High / Low', '\u20b9' + num(hi, 2) + ' / \u20b9' + num(lo, 2), 'visible window \u00b7 ' + vis.length + ' ' + ivLong + ' bar' + (vis.length === 1 ? '' : 's')]);
-    items.push(['Bars in view', String(vis.length), ivLong + ' bars shown \u00b7 ' + daily.length + ' daily bars archived']);
+    items.push(['Bars in view', String(vis.length), ivLong + ' bars shown \u00b7 ' + archivedTxt]);
     if (rec.hasVolume){
-      items.push(['Volume \u00b7 last bar', ceShort(last.v), vcnt ? ('view average ' + ceShort(vsum / vcnt) + ' \u00b7 ' + vcnt + ' ' + ivLong + ' bar' + (vcnt === 1 ? '' : 's') + ' with volume') : 'no volume in this window']);
+      items.push(['Volume \u00b7 last bar', ceShort(last.v), vcnt ? ('view average ' + ceShort(vsum / vcnt) + ' \u00b7 ' + vcnt + ' ' + ivLong + ' bar' + (vcnt === 1 ? '' : 's') + ' with volume' + (isIntra && iv !== '5m' ? ' (bucket volumes summed from 5m)' : '')) : 'no volume in this window']);
     } else {
       items.push(['Volume', '\u2014', active.k === 'I' ? 'free source does not publish index volume' : 'not carried in the free archive']);
     }
-    if (rec.ioi.length){
-      const row = rec.ioi[rec.ioi.length - 1];
-      const pcr = row[3] / 1000;
-      const d = rec.dates[row[0]] || '';
-      items.push(['Index option OI \u00b7 PCR', pcr.toFixed(2),
-        'max pain \u20b9' + num(row[4] / 100, 0) + ' \u00b7 CE ' + ceShort(row[1]) + ' / PE ' + ceShort(row[2])
-        + ' \u00b7 ' + ceDmy(d)]);
-    } else if (rec.soi.length){
-      const row = rec.soi[rec.soi.length - 1];
-      const d = rec.dates[row[0]] || '';
-      items.push(['Futures OI \u00b7 latest', ceShort(row[1]),
-        'NSE F&O \u00b7 ' + ceDmy(d) + ' \u00b7 ' + rec.soi.length + ' sessions archived (sparse)']);
+    if (!isIntra){
+      if (rec.ioi.length){
+        const row = rec.ioi[rec.ioi.length - 1];
+        const pcr = row[3] / 1000;
+        const d = rec.dates[row[0]] || '';
+        items.push(['Index option OI \u00b7 PCR', pcr.toFixed(2),
+          'max pain \u20b9' + num(row[4] / 100, 0) + ' \u00b7 CE ' + ceShort(row[1]) + ' / PE ' + ceShort(row[2])
+          + ' \u00b7 ' + ceDmy(d)]);
+      } else if (rec.soi.length){
+        const row = rec.soi[rec.soi.length - 1];
+        const d = rec.dates[row[0]] || '';
+        items.push(['Futures OI \u00b7 latest', ceShort(row[1]),
+          'NSE F&O \u00b7 ' + ceDmy(d) + ' \u00b7 ' + rec.soi.length + ' sessions archived (sparse)']);
+      } else {
+        items.push(['Open interest', '\u2014', 'not in the free files for this symbol']);
+      }
     } else {
-      items.push(['Open interest', '\u2014', 'not in the free files for this symbol']);
+      items.push(['Open interest', '\u2014', 'not carried in the free 5-minute files']);
     }
     kpi.innerHTML = '';
     kpi.append(tiles(items));
@@ -21151,7 +22427,16 @@ async function renderChartWindow(main){
 
   function updateLastLine(){
     if (!active){ lastLine.textContent = ''; return; }
-    if (rec && rec.dates.length){
+    if (rec && rec.src === 'i' && rec.ts.length){
+      const j = rec.ts.length - 1;
+      let t = 'Last bar: ' + cwIstStampMin(rec.ts[j])
+        + ' \u00b7 O \u20b9' + num(rec.o[j], 2) + ' H \u20b9' + num(rec.h[j], 2)
+        + ' L \u20b9' + num(rec.l[j], 2) + ' C \u20b9' + num(rec.c[j], 2);
+      if (rec.hasVolume) t += ' \u00b7 V ' + ceShort(rec.v[j]);
+      else t += active.k === 'I' ? ' \u00b7 V n/a (index)' : ' \u00b7 V n/a';
+      t += ' \u00b7 5-minute bar, archive ends here \u00b7 not live';
+      lastLine.textContent = t;
+    } else if (rec && rec.dates.length){
       const j = rec.dates.length - 1;
       let t = 'Last bar: ' + ceDmy(rec.dates[j])
         + ' \u00b7 O \u20b9' + num(rec.o[j], 2) + ' H \u20b9' + num(rec.h[j], 2)
@@ -21168,6 +22453,12 @@ async function renderChartWindow(main){
       }
       t += ' \u00b7 not live';
       lastLine.textContent = t;
+    } else if (isIntra && loadErr === 'none'){
+      const it = icat.byId[String(active.id).toUpperCase()];
+      lastLine.textContent = 'No 5-minute archive for ' + active.id + ' \u00b7 not live'
+        + (it ? ' \u00b7 the rolling 5-minute archive started ' + (icat.from ? ceDmy(icat.from) : 'recently') + ' and covers 19 indices (60 sessions) plus 60 active stocks (5 recent sessions)' : '');
+    } else if (isIntra && active.to && active.b){
+      lastLine.textContent = 'Last 5-minute bar could not be loaded (' + (loadErr || 'not available') + ') \u00b7 not live';
     } else if (active.to && active.b){
       lastLine.textContent = 'Last bar in catalog: ' + ceDmy(active.to) + ' \u00b7 not live'
         + (loadErr && loadErr !== 'empty' && loadErr !== 'none' ? ' (shard did not load: ' + loadErr + ')' : '');
@@ -21181,9 +22472,26 @@ async function renderChartWindow(main){
     const built = meta.built ? ceIstStamp(meta.built) : 'build time not stated';
     const idxCount = cat.indexCount || cat.items.filter(x => x.k === 'I').length;
     const stockCount = cat.stockCount || Math.max(0, cat.items.length - idxCount);
-    const what = 'Candlestick or close-line price chart with volume, open interest, moving averages, Bollinger Bands, RSI 14 and MACD, drawn in this browser from daily end-of-day bars. Not live, no broker connection, no tips.';
+    const what = 'Candlestick or close-line price chart with volume, open interest, moving averages (SMA and EMA 9/21), VWAP, Supertrend, Bollinger Bands, RSI 14, MACD, GTI volume-profile lines and optional on-chart strategy backtests, drawn in this browser from daily end-of-day bars and a small rolling 5-minute archive. Not live, no broker connection, no tips.';
     let source, updated;
-    if (rec && rec.dates.length){
+    if (rec && rec.src === 'i' && rec.ts.length){
+      const first = rec.ts[0], last = rec.ts[rec.ts.length - 1];
+      const sess = {};
+      for (let i = 0; i < rec.dates.length; i++) sess[rec.dates[i]] = 1;
+      const nSess = Object.keys(sess).length;
+      source = esc('Yahoo Finance 5-minute bars repacked as ASI1 shards (chart/i/), fetched only when an intraday interval is selected. The rolling archive is traded-only and shallow: it covers 19 indices with about 60 recent sessions and 60 active stocks with 5 recent sessions, so many catalog symbols have no intraday shard. Resampled 15m/30m/1h/4h/6h bars are built in this browser, session-anchored at 09:15 IST, by merging a thin tail bucket into the one before it; the 4-hour 13:15-15:30 bucket is genuinely partial and labelled so.')
+        + ' Volume: ' + esc(rec.hasVolume ? 'NSE 5-minute traded quantity where the free source carries it; resampled bucket volumes are sums of 5-minute volume, and a resampled VWAP uses bucket typical price x bucket volume (an approximation).' : (active.k === 'I' ? 'not shown, because the free source does not publish index volume. VWAP therefore stays off for indices.' : 'not carried in this shard.'))
+        + ' Open interest: not carried in the free 5-minute files.';
+      updated = 'Intraday archive built ' + esc(icat.updated ? ceIstStamp(icat.updated) : built) + '. Bars ' + esc(ceDmy(rec.dates[0])) + ' ' + esc(cwIstHM(first)) + ' IST to ' + esc(ceDmy(rec.dates[rec.dates.length - 1])) + ' ' + esc(cwIstHM(last)) + ' IST (' + nSess + ' session' + (nSess === 1 ? '' : 's') + ', ' + rec.ts.length.toLocaleString('en-IN') + ' five-minute bars in this shard). Last bar ' + esc(cwIstStampMin(last)) + ' \u00b7 not live.';
+    } else if (loading){
+      source = 'charts are read from the built-in archive (chart/index.json, chart/s/*.bin.gz for daily bars and chart/i/*.bin.gz for 5-minute bars).';
+      updated = 'Archive built ' + esc(built) + ' \u00b7 shard loading\u2026';
+    } else if (isIntra){
+      const it = icat.byId[String(active && active.id || '').toUpperCase()];
+      if (!it) source = 'No 5-minute shard is archived for this instrument. The rolling 5-minute archive currently lists ' + icat.count + ' instruments (' + (icat.from ? esc(ceDmy(icat.from)) + ' to ' + esc(ceDmy(icat.to)) : 'recent sessions only') + '): 19 indices and 60 active stocks. Daily, weekly and monthly bars are still available for the full catalog; 1-minute and 13-minute bars are not offered because the free data is 5-minute and 13 minutes is not an exchange interval.';
+      else source = 'The 5-minute shard for this instrument could not be loaded' + (loadErr && loadErr !== 'none' ? ' (' + esc(loadErr) + ')' : '') + '. It is listed in chart/i/index.json with ' + (it.bars || 0) + ' five-minute bars from ' + (it.from ? esc(ceDmy(it.from)) : '?') + ' to ' + (it.to ? esc(ceDmy(it.to)) : '?') + '. No daily bars are substituted under an intraday label.';
+      updated = 'Intraday archive built ' + esc(icat.updated ? ceIstStamp(icat.updated) : 'time not stated') + ' \u00b7 last bar in catalog ' + (it && it.last ? esc(cwIstStampMin(it.last)) : 'not stated') + ' \u00b7 not live.';
+    } else if (rec && rec.dates.length){
       const first = rec.dates[0], last = rec.dates[rec.dates.length - 1];
       const srcTxt = rec.src === 'y'
         ? 'Yahoo Finance daily history, 10 years, split-adjusted (src=y)'
@@ -21203,17 +22511,17 @@ async function renderChartWindow(main){
         : (active.k === 'I' ? 'Not shown: the free source does not publish index volume.' : 'Not carried in the free archive for this symbol.');
       source = esc(srcTxt) + '. Open interest: ' + esc(oiTxt) + ' Volume: ' + esc(volTxt);
       updated = 'Archive built ' + esc(built) + '. Bars ' + esc(ceDmy(first)) + ' to ' + esc(ceDmy(last)) + ' (' + rec.dates.length + ' sessions). Last bar ' + esc(ceDmy(last)) + ' \u00b7 not live.';
-    } else if (loading){
-      source = 'charts are read from the built-in archive (chart/index.json and chart/s/*.bin.gz).';
-      updated = 'Archive built ' + esc(built) + ' \u00b7 shard loading\u2026';
     } else {
       source = loadErr === 'empty' || (active && !active.f)
         ? 'No shard was archived for this instrument: it has 0 bars in the free sources.'
         : 'The shard for this instrument could not be loaded' + (loadErr ? ' (' + esc(loadErr) + ')' : '') + '. The catalog lists ' + ((active && active.b) || 0) + ' bars.';
       updated = 'Archive built ' + esc(built) + ' \u00b7 last catalog date ' + (active && active.to ? esc(ceDmy(active.to)) : 'not stated') + ' \u00b7 not live.';
     }
+    const extra = isIntra
+      ? ' Intraday: rolling 5-minute archive only (not tick data, not live); 1-minute and 13-minute bars are not offered. Resampled buckets are approximate and the 4-hour afternoon bucket is partial.'
+      : ' On-chart strategies are long-only illustrations on past bars with a flat 0.24% round-trip cost assumption; they are not tested claims, tips or advice.';
     const note = 'Coverage: ' + stockCount.toLocaleString('en-IN') + ' NSE-history stock/ETF symbols (active, delisted and ETFs) plus ' + idxCount.toLocaleString('en-IN')
-      + ' indices. BSE-only companies are not included because reliable free daily history was not available. Absent OI is missing data, not zero OI. Daily EOD bars from free, unofficial sources; not live, not exchange-licensed real-time data, and not investment advice.';
+      + ' indices for daily bars; 5-minute coverage is the smaller rolling set described above. BSE-only companies are not included because reliable free daily history was not available. Absent OI is missing data, not zero OI. Data from free, unofficial sources; not live, not exchange-licensed real-time data, and not investment advice.' + extra;
     honesty.innerHTML = '<p><b>What</b> ' + what + '</p>'
       + '<p><b>Source</b> ' + source + '</p>'
       + '<p><b>Updated</b> ' + updated + '</p>'
@@ -21222,38 +22530,192 @@ async function renderChartWindow(main){
 
   // --------------------------------------------------------------------------- state changes
 
+  function cwIntraMissingMsg(){
+    if (loadErr === 'none'){
+      const it = icat.byId[String(active && active.id || '').toUpperCase()];
+      if (!it) return 'No 5-minute archive for ' + (active ? active.id : 'this symbol') + ' yet. The free rolling 5-minute archive covers 19 indices (about 60 recent sessions) and 60 active stocks (5 recent sessions); it started ' + (icat.from ? ceDmy(icat.from) : 'recently') + '. Daily, weekly and monthly charts still work for this symbol \u2014 pick D, W or M above.';
+      return 'This intraday interval has fewer bars than expected in the archive for ' + active.id + '.';
+    }
+    return 'The 5-minute archive for ' + (active ? active.id : 'this symbol') + ' could not be loaded' + (loadErr ? ' (' + loadErr + ')' : '') + '. Daily, weekly and monthly charts still work.';
+  }
+
+  function cwAxisWhen(b){
+    if (!b) return '';
+    if (b.t != null){
+      const tp = cwIstParts(b.t);
+      return cwIstDmy(b.t) + ' ' + cwP2(tp.hh % 12 || 12) + ':' + cwP2(tp.mm) + ' ' + (tp.hh >= 12 ? 'PM' : 'AM');
+    }
+    return ceDmy(b.d);
+  }
+
+  function renderStratCard(){
+    if (strat === 'none'){ stratBox.hidden = true; stratBox.innerHTML = ''; return; }
+    stratBox.hidden = false;
+    const def = CW_STRATS.find(x => x.id === strat) || CW_STRATS[0];
+    const headTxt = 'On-chart backtest \u00b7 ' + esc(def.name);
+    if (!stratRes || !stratRes.ok){
+      const why = (stratRes && stratRes.reason) || (loading ? 'Loading bars\u2026' : 'No bars to test.');
+      stratBox.innerHTML = '<div class="cw-subhead">' + headTxt + '</div><p class="cw-foot">' + esc(why) + '</p>';
+      return;
+    }
+    const st = stratRes.stats;
+    const cells = [];
+    cells.push(['Bars tested', st.bars.toLocaleString('en-IN'), (isIntra ? cwBarWhen(barsAll[0]) : ceDmy(barsAll[0].d)) + ' \u2192 ' + (isIntra ? cwBarWhen(barsAll[st.bars - 1]) : ceDmy(barsAll[st.bars - 1].d))]);
+    cells.push(['Completed trades', String(st.trades), st.open ? 'the last one is still open and marked to the last close' : 'all closed inside the loaded series']);
+    if (st.trades){
+      cells.push(['Win rate', st.winRate.toFixed(1) + '%', st.wins + ' of ' + st.trades + ' trades closed above entry after costs']);
+      cells.push(['Average trade', (st.avgPct > 0 ? '+' : '') + st.avgPct.toFixed(2) + '%', 'net of 0.12% per side']);
+      cells.push(['Cumulative', (st.cumPct > 0 ? '+' : '') + st.cumPct.toFixed(2) + '%', 'compounded, net of costs, one position at a time']);
+      cells.push(['Max drawdown', st.maxDD.toFixed(2) + '%', 'on the trade-by-trade equity curve']);
+      cells.push(['Buy & hold same bars', (st.bhPct > 0 ? '+' : '') + st.bhPct.toFixed(2) + '%', 'first close to last close, no costs or dividends']);
+    } else {
+      cells.push(['Trades', '0', 'the rule did not trigger on these bars']);
+      cells.push(['Buy & hold same bars', (st.bhPct > 0 ? '+' : '') + st.bhPct.toFixed(2) + '%', 'first close to last close, no costs or dividends']);
+    }
+    stratBox.innerHTML = '<div class="cw-subhead">' + headTxt + '</div>'
+      + '<div class="cw-grid">' + cells.map(c => '<div class="cw-cell"><i>' + esc(c[0]) + '</i><b>' + esc(c[1]) + '</b><span>' + esc(c[2]) + '</span></div>').join('') + '</div>'
+      + '<p class="cw-foot">Long only, one position at a time, signal on the bar close and fill at the next bar\u2019s open, 0.12% cost per side (0.24% round trip). Tested on every bar loaded for ' + esc(cwIvLong(iv)) + ' (not just the visible window). No shorting, no leverage, no extra slippage, no taxes or dividends. Past behaviour of a rule on past bars is not a forecast. Not advice.</p>';
+  }
+
+  function runStrat(){
+    if (!rec || strat === 'none' || !barsAll.length || !ind){ stratRes = null; renderStratCard(); return; }
+    try { stratRes = cwRunStrategy(barsAll, strat, ind, { intra: isIntra, hasVolume: !!rec.hasVolume }); }
+    catch (e){ stratRes = { ok: false, reason: 'Strategy could not be computed: ' + ((e && e.message) || 'error'), trades: [] }; }
+    renderStratCard();
+  }
+
+  function renderBehCard(){
+    if (!behData || !behData.rows || !active || active.k !== 'S'){ behBox.hidden = true; behBox.innerHTML = ''; return; }
+    const row = behData.rows[String(active.id).toUpperCase() + '_NS'];
+    if (!row){ behBox.hidden = true; behBox.innerHTML = ''; return; }
+    const cells = [];
+    cells.push(['Worst fall from a peak', '\u2212' + Number(row.mdd).toFixed(1) + '%', (row.mdd_peak ? ceDmy(row.mdd_peak) : '') + ' peak \u2192 ' + (row.mdd_trough ? ceDmy(row.mdd_trough) : '') + ' trough']);
+    cells.push(['Recovery time', row.mdd_recover_days == null ? 'Not recovered by ' + ceDmy(row.to) : row.mdd_recover_days + ' sessions', row.mdd_recover_days == null ? 'still below the old peak in the archive' : 'sessions from the trough back to the old peak']);
+    cells.push(['1-year returns', (row.yr_median == null ? '\u2014' : (row.yr_median > 0 ? '+' : '') + Number(row.yr_median).toFixed(1) + '% median'), 'worst ' + (row.yr_worst > 0 ? '+' : '') + Number(row.yr_worst).toFixed(1) + '% \u00b7 best +' + Number(row.yr_best).toFixed(1) + '% \u00b7 positive in ' + Number(row.yr_positive).toFixed(1) + '% of rolling years']);
+    cells.push(['Whole archive', (row.total > 0 ? '+' : '') + Number(row.total).toFixed(1) + '%', row.bars.toLocaleString('en-IN') + ' sessions \u00b7 ' + ceDmy(row.from) + ' \u2192 ' + ceDmy(row.to)]);
+    behBox.innerHTML = '<div class="cw-subhead">How this stock behaved before \u00b7 daily archive, past only</div>'
+      + '<div class="cw-grid">' + cells.map(c => '<div class="cw-cell"><i>' + esc(c[0]) + '</i><b>' + esc(c[1]) + '</b><span>' + esc(c[2]) + '</span></div>').join('') + '</div>'
+      + '<p class="cw-foot">' + esc(behData.note || '') + '</p>';
+    behBox.hidden = false;
+  }
+  function refreshBeh(){
+    behData = CW_BEH.data || null;
+    renderBehCard();
+  }
+
   function rebuildSeries(){
     hover = null;
-    if (!rec){ daily = []; barsAll = []; ind = null; oiMode = ''; hasOI = false; view = { a: 0, b: 0 }; return; }
+    stratRes = null;
+    if (!rec){ daily = []; barsAll = []; ind = null; oiMode = ''; hasOI = false; view = { a: 0, b: 0 }; renderStratCard(); return; }
     daily = cwDailyBars(rec);
     oiMode = rec.ioi.length ? 'index' : (rec.soi.length ? 'stock' : '');
     hasOI = !!oiMode;
-    barsAll = cwAggregate(daily, iv);
-    ind = cwIndicators(barsAll);
-    view = cwRangeView(barsAll, rangeId);
+    if (rec.src === 'i'){
+      const raw5 = cwIntraBars(rec);
+      const tgt = CW_IVS.find(x => x.id === iv && x.intra);
+      barsAll = (tgt && tgt.id !== '5m') ? cwResampleIntra(raw5, tgt.id) : raw5;
+    } else {
+      barsAll = cwAggregate(daily, iv);
+    }
+    ind = cwIndicators(barsAll, isIntra, !!(rec && rec.hasVolume));
+    view = cwRangeView(barsAll, rangeId, isIntra);
+    runStrat();
   }
 
   function setRange(id){
-    if (rangeId === id && barsAll.length) { view = cwRangeView(barsAll, rangeId); hover = null; paintAll(); return; }
     rangeId = id;
     hover = null;
-    if (rec) view = cwRangeView(barsAll, rangeId);
+    if (rec) view = cwRangeView(barsAll, rangeId, isIntra);
     syncChips();
+    updateHash();
     paintAll();
   }
 
-  function setIv(id){
+  /* Fetch (or reuse) the 5-minute shard for the active symbol. Called whenever the active
+     interval is intraday: on symbol pick, on switching from D/W/M to an intraday interval, and
+     when a new symbol is chosen while an intraday interval is selected. The daily shard is not
+     needed for intraday bars, so a symbol with intraday data still draws even if its daily shard
+     failed. If the symbol has no intraday shard the chart says so honestly instead of falling
+     back to daily bars under an intraday label. */
+  async function loadIntra(){
+    const seq = ++loadSeq;
+    const ent = active;
+    const it = ent ? icat.byId[String(ent.id).toUpperCase()] : null;
+    if (recIntra && recIntra._for === ent.id){
+      rec = recIntra; loading = false; loadErr = '';
+      rebuildSeries(); setHead('ready'); renderHonesty(); syncChips(); paintAll();
+      return;
+    }
+    recIntra = null; rec = null; loading = true; loadErr = '';
+    rebuildSeries(); setHead('loading'); renderHonesty(); syncChips(); paintAll();
+    if (!it || !it.f){
+      if (seq !== loadSeq) return;
+      loading = false; loadErr = 'none';
+      rebuildSeries(); setHead('error'); renderHonesty(); syncChips(); paintAll();
+      return;
+    }
+    let r = null, err = '';
+    try { r = await cwFetchIntraShard(it); }
+    catch (e){ err = (e && e.message) ? e.message : 'load failed'; }
+    if (seq !== loadSeq) return;
+    loading = false;
+    if (!r){
+      loadErr = err || 'load failed';
+      rebuildSeries(); setHead('error'); renderHonesty(); syncChips(); paintAll();
+      return;
+    }
+    r._for = ent.id; r._iv = iv;
+    rec = r; recIntra = r; loadErr = '';
+    rebuildSeries(); setHead('ready'); renderHonesty(); syncChips(); paintAll();
+  }
+
+  async function setIv(id){
     if (iv === id) return;
-    iv = id;
-    if (rec) rebuildSeries();
+    const wasIntra = isIntra;
+    iv = id; isIntra = cwIsIntraIv(id);
+    if (isIntra){
+      if (!CW_IRANGES.some(r => r.id === rangeId)) rangeId = '5D';
+    } else if (!CW_RANGES.some(r => r.id === rangeId)){
+      rangeId = '1Y';
+    }
     hover = null;
     syncChips();
-    paintAll();
+    updateHash();
+    if (isIntra){
+      await loadIntra();
+      return;
+    }
+    if (!active) return;
+    if (recDaily && recDaily._for === active.id){
+      rec = recDaily; loading = false; loadErr = '';
+      rebuildSeries(); setHead('ready'); renderHonesty(); syncChips(); paintAll();
+      return;
+    }
+    // Daily was never fetched for this symbol (intraday was requested first): fetch it now.
+    const seq = ++loadSeq;
+    loading = true; rec = null; recIntra = null; loadErr = '';
+    rebuildSeries(); setHead('loading'); renderHonesty(); syncChips(); paintAll();
+    let r = null, err = '';
+    if (active.f){
+      try { r = await cwFetchShard(active); }
+      catch (e){ err = (e && e.message) ? e.message : 'load failed'; }
+    }
+    if (seq !== loadSeq) return;
+    loading = false;
+    if (!r){
+      loadErr = active.f ? (err || 'load failed') : 'empty';
+      rebuildSeries(); setHead('error'); renderHonesty(); syncChips(); paintAll();
+      return;
+    }
+    r._for = active.id;
+    recDaily = r; rec = r; loadErr = '';
+    rebuildSeries(); setHead('ready'); renderHonesty(); syncChips(); paintAll();
   }
 
   function toggleOpt(key){
     show[key] = !show[key];
     syncChips();
+    updateHash();
     paintAll();
   }
 
@@ -21299,6 +22761,7 @@ async function renderChartWindow(main){
     if (!ctx){
       let msg = 'This browser cannot draw the canvas chart, so the price pane is hidden here. The legend, last-bar line and tiles below are still filled from the same bars.';
       if (loading) msg = 'Loading chart\u2026';
+      else if (!rec && isIntra) msg = cwIntraMissingMsg();
       else if (!rec && (loadErr === 'empty' || (active && !active.f))) msg = 'No chart history was archived for this instrument (0 bars in the free sources).';
       else if (!rec && loadErr) msg = 'Could not load this chart shard (' + loadErr + ').';
       else if (rec && barsAll.length < 2) msg = 'Not enough bars to draw a chart: the archive has ' + barsAll.length + ' bar' + (barsAll.length === 1 ? '' : 's') + ' for this instrument.';
@@ -21316,8 +22779,11 @@ async function renderChartWindow(main){
       let msg;
       if (loading) msg = 'Loading chart\u2026';
       else if (!rec){
-        if (loadErr === 'empty' || (active && !active.f)) msg = 'No chart history was archived for this instrument (0 bars in the free sources).';
+        if (isIntra) msg = cwIntraMissingMsg();
+        else if (loadErr === 'empty' || (active && !active.f)) msg = 'No chart history was archived for this instrument (0 bars in the free sources).';
         else msg = 'Could not load this chart shard' + (loadErr ? ' (' + loadErr + ')' : '') + '.';
+      } else if (isIntra && n < 2){
+        msg = 'Not enough 5-minute bars to draw an intraday chart (' + n + ' bar' + (n === 1 ? '' : 's') + ' for this interval in the archive).';
       } else {
         msg = 'Not enough bars to draw a chart: the archive has ' + n + ' bar' + (n === 1 ? '' : 's') + ' for this instrument.';
       }
@@ -21332,7 +22798,8 @@ async function renderChartWindow(main){
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    view = cwClampView(view.a, view.b, n, 8);
+    // A range like 1D on 6h bars legitimately holds fewer than 8 bars; do not widen it on paint.
+    view = cwClampView(view.a, view.b, n, Math.min(8, Math.max(1, view.b - view.a)));
     if (hover && hover.idx != null) hover.idx = cwClamp(hover.idx, 0, n - 1);
 
     const g = cwLayout(W, H, {
@@ -21390,24 +22857,24 @@ async function renderChartWindow(main){
     for (let pi = 0; pi < panes.length; pi++){
       const p = panes[pi];
       if (p.key !== 'price'){
-        ctx.fillStyle = 'rgba(0,0,0,.10)';
+        ctx.fillStyle = CW_COLORS.pane;
         ctx.fillRect(plotL, p.top, plotW, p.h);
       }
-      ctx.strokeStyle = 'rgba(148,163,184,.18)';
+      ctx.strokeStyle = CW_COLORS.border;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(plotL, Math.round(p.bottom) + 0.5);
       ctx.lineTo(plotR, Math.round(p.bottom) + 0.5);
       ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(148,163,184,.10)';
+    ctx.strokeStyle = CW_COLORS.axis;
     ctx.beginPath();
     ctx.moveTo(plotR + 0.5, price.top);
     ctx.lineTo(plotR + 0.5, lastPane.bottom);
     ctx.stroke();
 
     // vertical grid at date ticks
-    ctx.strokeStyle = 'rgba(148,163,184,.07)';
+    ctx.strokeStyle = CW_COLORS.vgrid;
     ctx.lineWidth = 1;
     for (let k = 0; k < tickIdx.length; k++){
       const x = Math.round(xOf(tickIdx[k])) + 0.5;
@@ -21433,12 +22900,13 @@ async function renderChartWindow(main){
 
     // watermark (kept faint; the legend above the canvas carries the live readout)
     ctx.font = CW_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillStyle = 'rgba(170,177,188,.55)';
-    ctx.fillText(active.id + ' \u00b7 ' + cwIvLong(iv) + (iv === 'D' ? '' : ' bars') + ' \u00b7 \u20b9', plotL + 6, price.top + 5);
+    ctx.fillStyle = CW_COLORS.watermark;
+    ctx.fillText(active.id + ' \u00b7 ' + cwIvLong(iv) + (iv === 'D' ? '' : ' bars') + (isIntra ? ' \u00b7 not live' : '') + ' \u00b7 \u20b9', plotL + 6, price.top + 5);
 
-    cvs.setAttribute('aria-label', active.id + ' daily EOD price chart, ' + cwIvLong(iv) + ' bars, '
+    const lastBarTxt = isIntra ? cwIstStampMin(rec.ts[rec.ts.length - 1]) : ceDmy(rec.dates[rec.dates.length - 1]);
+    cvs.setAttribute('aria-label', active.id + (isIntra ? ' intraday ' : ' daily EOD ') + 'price chart, ' + cwIvLong(iv) + ' bars, '
       + barsAll.length + ' bars archived, showing ' + (i1 - i0 + 1) + '. Drag to pan, scroll or pinch to zoom, arrow keys pan, plus and minus zoom. Last bar '
-      + ceDmy(rec.dates[rec.dates.length - 1]) + ', not live.');
+      + lastBarTxt + ', not live.');
 
     const inv = { price: valAtY };
     const invFmt = {
@@ -21483,7 +22951,7 @@ async function renderChartWindow(main){
               ctx.lineTo(xOf(j), yAt(ind.bb.lower[j]));
             }
             ctx.closePath();
-            ctx.fillStyle = 'rgba(45,212,191,.07)';
+            ctx.fillStyle = CW_COLORS.bbFill;
             ctx.fill();
           }
           seg = [];
@@ -21512,7 +22980,7 @@ async function renderChartWindow(main){
           ctx.strokeStyle = CW_COLORS.accent; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
           ctx.stroke();
           ctx.lineTo(xLast, price.bottom); ctx.lineTo(xFirst, price.bottom); ctx.closePath();
-          ctx.fillStyle = 'rgba(110,168,254,.10)'; ctx.fill();
+          ctx.fillStyle = CW_COLORS.areaFill; ctx.fill();
         }
       } else {
         const bw = Math.max(1, Math.min(11, slot * 0.66));
@@ -21535,6 +23003,73 @@ async function renderChartWindow(main){
     if (show.sma20) strokeSeries(ind.sma20, CW_COLORS.sma20, 1.25);
     if (show.sma50) strokeSeries(ind.sma50, CW_COLORS.sma50, 1.25);
     if (show.sma200) strokeSeries(ind.sma200, CW_COLORS.sma200, 1.3);
+    if (show.ema9) strokeSeries(ind.ema9, CW_COLORS.ema9, 1.3);
+    if (show.ema21) strokeSeries(ind.ema21, CW_COLORS.ema21, 1.3);
+    if (show.vwap && ind.vwap && ind.vwap.some(v => v != null)) strokeSeries(ind.vwap, CW_COLORS.vwap, 1.5, [5, 3]);
+
+    // Supertrend: one segment per trend leg, coloured up or down. A flip breaks the line so the
+    // step between the bands is not drawn as a false move.
+    if (show.st && ind.st){
+      clipPane(price, () => {
+        ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+        let prevJ = -1, prevDir = 0;
+        for (let j = startJ; j <= endJ; j++){
+          const v = ind.st[j], d = ind.stDir[j];
+          if (v == null || !isFinite(v)){ prevJ = -1; prevDir = 0; continue; }
+          if (prevJ >= 0 && prevJ === j - 1 && d === prevDir){
+            ctx.strokeStyle = d > 0 ? CW_COLORS.stUp : CW_COLORS.stDown;
+            ctx.beginPath(); ctx.moveTo(xOf(prevJ), yAt(ind.st[prevJ])); ctx.lineTo(xOf(j), yAt(v)); ctx.stroke();
+          }
+          prevJ = j; prevDir = d;
+        }
+      });
+    }
+
+    // GTI volume-profile levels (daily profile from gti.json). Drawn only inside the price pane
+    // and only when the level falls in the visible range, because a level off-screen is noise.
+    if (show.gti && gtiLevels){
+      clipPane(price, () => {
+        const lv = [['POC', gtiLevels.poc, CW_COLORS.gtiPoc, []],
+          ['VAH', gtiLevels.vah, CW_COLORS.gtiVah, [5, 4]], ['VAL', gtiLevels.val, CW_COLORS.gtiVal, [5, 4]]];
+        lv.forEach(row => {
+          const v = row[1];
+          if (v == null || !isFinite(v)) return;
+          const y = yAt(v);
+          if (y < price.top + 1 || y > price.bottom - 1) return;
+          ctx.save();
+          ctx.strokeStyle = row[2]; ctx.lineWidth = 1.1; ctx.setLineDash(row[3]);
+          ctx.beginPath(); ctx.moveTo(plotL, Math.round(y) + 0.5); ctx.lineTo(plotR, Math.round(y) + 0.5); ctx.stroke();
+          ctx.restore();
+          ctx.font = CW_MONO_S; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = row[2];
+          ctx.fillText(row[0] + ' \u20b9' + num(v, 2), plotR - 4, y - 2);
+        });
+      });
+    }
+
+    // Strategy fills: a small B under the bar that buys at the next open and an X above the bar
+    // that sells. Fills are markers on the bars that executed, never on the signal bar.
+    if (strat !== 'none' && stratRes && stratRes.ok && stratRes.trades.length){
+      clipPane(price, () => {
+        ctx.font = CW_MONO_B; ctx.textAlign = 'center';
+        stratRes.trades.forEach(t => {
+          const drawMark = (j, txt, up) => {
+            if (j < startJ - 1 || j > endJ + 1) return;
+            const x = xOf(j), b = barsAll[j];
+            if (!b || x < plotL - 8 || x > plotR + 8) return;
+            const y = yAt(up ? b.l : b.h) + (up ? 13 : -13);
+            ctx.fillStyle = CW_COLORS.trade;
+            ctx.beginPath();
+            if (up){ ctx.moveTo(x, y - 10); ctx.lineTo(x - 5, y - 1); ctx.lineTo(x + 5, y - 1); }
+            else { ctx.moveTo(x, y + 10); ctx.lineTo(x - 5, y + 1); ctx.lineTo(x + 5, y + 1); }
+            ctx.closePath(); ctx.fill();
+            ctx.textBaseline = up ? 'top' : 'bottom';
+            ctx.fillText(txt, x, up ? y + 1 : y - 1);
+          };
+          drawMark(t.entryIdx, 'B', true);
+          drawMark(t.exitIdx, 'X', false);
+        });
+      });
+    }
 
     // last traded close line + right-axis badge (only while the latest bar is in view)
     const lastBar = barsAll[n - 1], lastX = xOf(n - 1);
@@ -21544,12 +23079,12 @@ async function renderChartWindow(main){
         const prevC = n >= 2 ? barsAll[n - 2].c : lastBar.o;
         const up = lastBar.c >= prevC;
         ctx.save();
-        ctx.strokeStyle = up ? 'rgba(79,201,138,.8)' : 'rgba(234,107,98,.8)';
+        ctx.strokeStyle = up ? CW_COLORS.lastUp : CW_COLORS.lastDown;
         ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(plotL, Math.round(ly) + 0.5); ctx.lineTo(plotR, Math.round(ly) + 0.5); ctx.stroke();
         ctx.restore();
         const lyc = cwClamp(ly, price.top + 9, price.bottom - 9);
-        cwBadge(ctx, plotR + 2, lyc, g.PR - 4, cwPriceTick(lastBar.c, narrow), up ? '#2f8f65' : '#b84c45', '#ffffff');
+        cwBadge(ctx, plotR + 2, lyc, g.PR - 4, cwPriceTick(lastBar.c, narrow), up ? CW_COLORS.badgeUp : CW_COLORS.badgeDown, CW_COLORS.crossFg);
       }
     }
 
@@ -21650,7 +23185,7 @@ async function renderChartWindow(main){
         ctx.fillText(label1, plotL + 6, po.top + 3);
         if (label2){
           ctx.font = '9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-          ctx.fillStyle = 'rgba(200,208,220,.82)';
+          ctx.fillStyle = CW_COLORS.oiLabel;
           ctx.fillText(label2, plotL + 6, po.top + 14);
         }
         ctx.font = CW_MONO_S; ctx.textBaseline = 'middle'; ctx.fillStyle = CW_COLORS.text;
@@ -21663,9 +23198,9 @@ async function renderChartWindow(main){
     const pr = g.byKey.rsi;
     if (pr){
       const yR = v => pr.top + (1 - v / 100) * pr.h;
-      ctx.fillStyle = 'rgba(148,163,184,.05)';
+      ctx.fillStyle = CW_COLORS.rsiBand;
       ctx.fillRect(plotL, yR(70), plotW, yR(30) - yR(70));
-      ctx.strokeStyle = 'rgba(148,163,184,.22)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = CW_COLORS.rsiLine; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
       [70, 30].forEach(v => {
         const yy = Math.round(yR(v)) + 0.5;
         ctx.beginPath(); ctx.moveTo(plotL, yy); ctx.lineTo(plotR, yy); ctx.stroke();
@@ -21753,11 +23288,23 @@ async function renderChartWindow(main){
       ctx.fillText((-lim).toFixed(mdec), plotR + 5, pm.bottom - 6);
     }
 
-    // date axis labels
+    // date axis labels. Intraday ticks are bootstrapped with the date on the first tick and
+    // whenever the calendar day changes, otherwise just HH:MM AM/PM, so the axis stays readable.
     ctx.font = narrow ? CW_MONO_S : CW_MONO;
     ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = CW_COLORS.text;
+    let prevTickDay = '';
     for (let k = 0; k < tickIdx.length; k++){
-      const txt = ceDmy(barsAll[tickIdx[k]].d);
+      const tb = barsAll[tickIdx[k]];
+      let txt;
+      if (isIntra && tb.t != null){
+        const tp = cwIstParts(tb.t);
+        const hm = cwP2(tp.hh % 12 || 12) + ':' + cwP2(tp.mm) + ' ' + (tp.hh >= 12 ? 'PM' : 'AM');
+        const dayTxt = cwP2(tp.day) + '/' + cwP2(tp.m);
+        txt = (k === 0 || tb.d !== prevTickDay) ? (dayTxt + ' ' + hm) : hm;
+        prevTickDay = tb.d;
+      } else {
+        txt = cwAxisWhen(tb);
+      }
       const tw = ctx.measureText(txt).width;
       const x = cwClamp(xOf(tickIdx[k]), plotL + tw / 2 + 1, plotR - tw / 2 - 1);
       ctx.fillText(txt, x, H - g.PB + 6);
@@ -21786,7 +23333,7 @@ async function renderChartWindow(main){
           else if (hover.pane === 'rsi') txt = invFmt.rsi(val);
           else txt = invFmt.macd(val);
           const by = cwClamp(py, pp.top + 8, pp.bottom - 8);
-          cwBadge(ctx, plotR + 2, by, g.PR - 4, txt, '#4b5563', '#ffffff', narrow ? CW_MONO_S : CW_MONO_B);
+          cwBadge(ctx, plotR + 2, by, g.PR - 4, txt, CW_COLORS.crossBadge, CW_COLORS.crossFg, narrow ? CW_MONO_S : CW_MONO_B);
         }
         ctx.restore();
         const cy = yAt(barsAll[hj].c);
@@ -21794,11 +23341,11 @@ async function renderChartWindow(main){
           ctx.fillStyle = CW_COLORS.accent;
           ctx.beginPath(); ctx.arc(hx, cy, 2.6, 0, Math.PI * 2); ctx.fill();
         }
-        const dtxt = ceDmy(barsAll[hj].d);
+        const dtxt = cwAxisWhen(barsAll[hj]);
         ctx.font = CW_MONO_B;
         const bw = Math.max(52, ctx.measureText(dtxt).width + 14);
         const bx = cwClamp(hx - bw / 2, plotL, plotR - bw);
-        cwBadge(ctx, bx, H - g.PB + 10, bw, dtxt, '#6ea8fe', '#081b2e');
+        cwBadge(ctx, bx, H - g.PB + 10, bw, dtxt, CW_COLORS.dateBadge, CW_COLORS.dateFg);
       }
     }
   }
@@ -21934,7 +23481,7 @@ async function renderChartWindow(main){
 
   function zoomAction(kind){
     if (!rec || barsAll.length < 2) return;
-    if (kind === 'reset'){ view = cwRangeView(barsAll, rangeId); hover = null; schedule(); return; }
+    if (kind === 'reset'){ view = cwRangeView(barsAll, rangeId, isIntra); hover = null; schedule(); return; }
     zoomAt(kind === 'in' ? 1 / 1.3 : 1.3, 0.5);
   }
 
@@ -22072,7 +23619,7 @@ async function renderChartWindow(main){
   cvs.addEventListener('dblclick', ev => {
     if (!rec || barsAll.length < 2) return;
     ev.preventDefault();
-    view = cwRangeView(barsAll, rangeId);
+    view = cwRangeView(barsAll, rangeId, isIntra);
     hover = null;
     schedule();
   });
@@ -22092,7 +23639,7 @@ async function renderChartWindow(main){
     } else if (ev.key === '-' || ev.key === '_'){
       zoomAt(1.3, 0.5);
     } else if (ev.key === '0' || ev.key === 'Home'){
-      view = cwRangeView(barsAll, rangeId);
+      view = cwRangeView(barsAll, rangeId, isIntra);
     } else {
       handled = false;
     }
@@ -22105,11 +23652,14 @@ async function renderChartWindow(main){
     if (!ent) return;
     const seq = ++loadSeq;
     active = ent;
-    try { history.replaceState(null, '', '#/chart?s=' + encodeURIComponent(ent.id)); } catch (_) {}
-    rec = null; daily = []; barsAll = []; ind = null; oiMode = ''; hasOI = false;
+    rec = null; recDaily = null; recIntra = null; daily = []; barsAll = []; ind = null; oiMode = ''; hasOI = false;
+    stratRes = null; gtiLevels = null; behData = CW_BEH.data || null;
     hover = null; geom = null; loadErr = ''; loading = true;
     pointers.clear(); dragging = null; pinching = null;
     syncQuick();
+    updateHash();
+    refreshGti();
+    refreshBeh();
     setHead('loading');
     renderLinks();
     renderHonesty();
@@ -22119,8 +23669,17 @@ async function renderChartWindow(main){
     legendSig = '';
     legend.innerHTML = '<div class="cw-keys"></div><div class="cw-ohlc" aria-live="off"></div>';
     legendOhlc = legend.querySelector('.cw-ohlc');
+    renderStratCard();
     updateReadout();
     paintChart();
+    // Optional extras load once, in the background. A failure hides the extra, never the chart.
+    cwLoadGti().then(() => { if (active !== ent) return; refreshGti(); syncChips(); paintAll(); });
+    cwLoadBeh().then(() => { if (active !== ent) return; refreshBeh(); });
+
+    if (isIntra){
+      await loadIntra();
+      return;
+    }
 
     let r = null, err = '';
     if (ent.f){
@@ -22139,7 +23698,8 @@ async function renderChartWindow(main){
       paintAll();
       return;
     }
-    rec = r;
+    r._for = ent.id;
+    recDaily = r; rec = r;
     loadErr = '';
     rebuildSeries();
     setHead('ready');
@@ -22149,6 +23709,8 @@ async function renderChartWindow(main){
   }
 
   const first = cwResolve(cat, cwHashWant(location.hash)) || cat.byId['^NSEI'] || cat.items[0];
+  cwLoadGti().then(d => { if (d && active) { refreshGti(); syncChips(); paintAll(); } });
+  cwLoadBeh().then(() => { if (active) refreshBeh(); });
   pick(first);
 }
 
@@ -22350,8 +23912,70 @@ async function route(){
    you left it open, and the group holding the page you are on opens itself - otherwise landing on
    "Conditions board" from a link would leave its card shut and the reader hunting.
    ===================================================================================== */
+/* Extra search words per route, so "candles", "whale" or "scam" find the right card. */
+const SECTION_KEYS = {
+  overview: 'home start dashboard',
+  market: 'nifty sensex market today open closed vix',
+  stocks: 'screener filter scan stocks shares',
+  fno: 'options futures derivatives chain strikes',
+  ipo: 'ipo listing allotment',
+  repo: 'rbi repo rate interest',
+  global: 'us dow nasdaq gold oil world',
+  economy: 'inflation gdp cpi rbi money flow',
+  indices: 'nifty bank nifty sector indices',
+  breadth: 'advance decline breadth',
+  sectors: 'sector heatmap rotation rrg',
+  rs: 'relative strength',
+  correlation: 'correlation pairs',
+  seasonality: 'seasonality monthly returns',
+  levels: 'support resistance levels',
+  patterns: 'candlestick patterns chart patterns',
+  profile: 'gti volume profile poc vah val supply demand chaos',
+  fohistory: 'f&o history futures open interest',
+  optflow: 'pcr max pain oi walls ban options oi',
+  delivoi: 'delivery oi volume',
+  oiquad: 'oi quadrant buildup',
+  theta: 'theta decay options',
+  gaptest: 'gap study gaps',
+  chart: 'chart window candles intraday 5m 15m 1h 4h 6h indicators supertrend vwap ema strategy backtest gti',
+  desk: 'algo desk scanner paper trade order intent gtt broker api bridge pattern flags whale shark volume spike oi behaviour',
+  backtest: 'backtest time series cross section',
+  rulelab: 'rule lab condition builder strategy test',
+  strategies: 'strategies collab record ledger',
+  smc: 'smart money institutional structure',
+  conditions: 'conditions board daily board levels',
+  evidence: 'evidence what survived failed scoreboard',
+  chclaims: 'channel claims youtube',
+  fnoloss: 'f&o losses sebi study',
+  channel: 'channel record',
+  corporates: 'results membership corporate actions',
+  delisted: 'delisted stocks',
+  'charts?kind=stocks': 'charts history archive',
+  mf: 'mutual funds etf sip nav',
+  dividends: 'dividends yield',
+  crypto: 'crypto bitcoin etf',
+  commodities: 'commodities gold silver crude',
+  portfolio: 'portfolio holdings tracker',
+  planner: 'sip planner goal calculator',
+  bonds: 'bonds g-sec yield',
+  journal: 'trade journal diary',
+  salary: 'salary plan tax',
+  games: 'games quizzes learn',
+  forecast: 'forecast projection',
+  basics: 'money basics labs calculators',
+  learn: 'learn read lessons glossary paths colour psychology reading',
+  learnmft: 'my first trade beginner',
+  safety: 'fraud safety scam 1930 cyber',
+  charges: 'charges brokerage stt stamp gst',
+  insurance: 'insurance term life health',
+  corrections: 'corrections fixes',
+  astro: 'astrology',
+  about: 'about data sources'
+};
+
 function buildDrawer(){
   const box = $('#drawerItems');
+  if (!box) return;
   const groups = {};
   const order = [];
   SECTIONS.forEach(s => {
@@ -22360,28 +23984,54 @@ function buildDrawer(){
   });
 
   box.innerHTML = order.map(g => {
-    // Home is the single destination, not a folder: one link, no summary, no count. It keeps
-    // id="dHome" (the old static markup). Every other group is a fold-out card.
+    // Home is the single destination, not a folder: one link, no summary, no count.
     if (g === 'Home' && groups[g].length === 1) {
-      return '<a class="d-home" id="dHome" href="#/' + groups[g][0][1] + '">'
+      return '<a class="d-home" id="dHome" href="#/' + groups[g][0][1] + '" data-q="' + esc(groups[g][0][0] + ' home ' + (SECTION_KEYS.overview || '')) + '">'
         + '\u2302 ' + esc(groups[g][0][0]) + '</a>';
     }
     const key = 'dg_' + g.replace(/[^a-z0-9]+/gi, '_').toLowerCase();
-    // ALWAYS CLOSED, EVERY TIME THE DRAWER OPENS. Two things used to open a card uninvited: a saved
-    // localStorage choice from a previous visit, and openGroupFor() below, which opened the group
-    // holding whatever page you were on. Both are gone. A drawer is a list you scan; a card that is
-    // already unfolded is a card you have to fold before you can see the rest.
+    // ALWAYS CLOSED, EVERY TIME THE DRAWER OPENS - unless the reader is typing a search, in
+    // which case the matching cards open on their own and close again when the search clears.
     return '<details class="dg" data-g="' + esc(key) + '">'
       + '<summary><span>' + esc(g) + '</span><span class="dg-n">' + groups[g].length + '</span></summary>'
-      + groups[g].map(s => '<a href="#/' + s[1] + '">' + esc(s[0]) + '</a>').join('')
-      // ONE PAGE IS NOT AN APP ROUTE. fo-lab.html carries the five F&O panels in one file, so it
-      // is a plain link rather than a #/ route - and it belongs inside the group it describes,
-      // not above the groups where the two standalone pages used to sit.
+      + groups[g].map(s => '<a href="#/' + s[1] + '" data-q="' + esc((s[0] + ' ' + g + ' ' + (SECTION_KEYS[s[1]] || '')).toLowerCase()) + '">' + esc(s[0]) + '</a>').join('')
       + '</details>';
-  }).join('');
+  }).join('') + '<div class="dno" id="drawerNoMatch" hidden></div>';
 
   // Nothing is stored. Persisting the open state is what made yesterday's choice reopen a card
   // today, and the complaint was that cards were open when the drawer was opened.
+}
+
+/* Filter the drawer as the reader types. Matching links stay, empty groups disappear, and the
+   cards holding matches open; clearing the box restores the always-closed cards. */
+function filterDrawer(raw){
+  const box = $('#drawerItems');
+  if (!box) return;
+  const q = String(raw || '').trim().toLowerCase();
+  const terms = q.split(/\s+/).filter(Boolean);
+  const links = box.querySelectorAll('a[href]');
+  const vis = new Map();
+  links.forEach(a => {
+    const hay = ((a.dataset && a.dataset.q) || '') + ' ' + (a.textContent || '').toLowerCase();
+    const ok = !terms.length || terms.every(t => hay.indexOf(t) >= 0);
+    a.hidden = !ok;
+    a.style.display = ok ? '' : 'none';
+    const host = a.closest('details.dg');
+    if (host) vis.set(host, (vis.get(host) || 0) + (ok ? 1 : 0));
+  });
+  let shown = 0;
+  box.querySelectorAll('details.dg').forEach(d => {
+    const n = vis.get(d) || 0;
+    d.hidden = n === 0;
+    d.style.display = n === 0 ? 'none' : '';
+    if (n > 0) shown += n;
+    d.open = terms.length > 0 && n > 0;
+  });
+  const no = $('#drawerNoMatch');
+  if (no){
+    no.hidden = !terms.length || shown > 0;
+    no.textContent = (!terms.length || shown > 0) ? '' : 'No section matches "' + raw.trim() + '". Try chart, OI, learn, safety or SIP.';
+  }
 }
 
 /* Open the card that holds the current page, without closing the others. */
@@ -23656,14 +25306,29 @@ function closeSheet(){
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  applyTheme(THEME, false);
+  try {
+    const tb = document.getElementById('themeBtn');
+    if (tb) tb.onclick = () => applyTheme(nextTheme(THEME), true);
+  } catch (_) {}
   buildDrawer();
   const drawer = $('#drawer'), scrim = $('#scrim');
-  const open = () => { drawer.classList.add('on'); scrim.classList.add('on'); };
-  const close = () => { drawer.classList.remove('on'); scrim.classList.remove('on'); };
+  const ds = $('#drawerSearch');
+  const open = () => {
+    drawer.classList.add('on'); scrim.classList.add('on');
+    // Every card starts closed each time the drawer opens, even if one was opened by hand or
+    // by a search before closing it. Nothing about the open state is remembered.
+    drawer.querySelectorAll('details.dg').forEach(d => { d.open = false; });
+  };
+  const close = () => {
+    drawer.classList.remove('on'); scrim.classList.remove('on');
+    if (ds && ds.value){ ds.value = ''; filterDrawer(''); }
+  };
   $('#menuBtn').onclick = open;
   $('#dclose').onclick = close;
   scrim.onclick = close;
   drawer.addEventListener('click', e => { if (e.target.tagName === 'A') close(); });
+  if (ds) ds.addEventListener('input', () => filterDrawer(ds.value));
   $('#newsBtn').onclick = () => { location.hash = '#/news'; };
 
   // stock sheet: close handlers + a delegated tap on any symbol-looking cell

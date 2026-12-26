@@ -47,7 +47,12 @@
 // v34. The old SVG chart explorer was replaced by the canvas chart window (its own styles and
 // per-symbol shards under chart/). v33 shipped the IPO case study a few minutes earlier, so this
 // bump is what makes a returning visitor drop that shell and pick up the chart window.
-const CACHE = 'arthasaar-v34';
+// v35. The chart window gained the rolling 5-minute archive (resampled 15m/30m/1h/4h/6h), EMA 9/21,
+// VWAP, Supertrend, GTI levels and on-chart strategy tests; the site gained a light/dark/auto
+// theme (default light), a grouped searchable drawer, a calmer Learn reader with Colour & calm,
+// and the Algo desk gained pattern flags, daily behaviour, SL/target/GTT paper intents and a
+// bring-your-own-broker bridge. Bump so a returning visitor drops the v34 shell and chart JS.
+const CACHE = 'arthasaar-v35';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {

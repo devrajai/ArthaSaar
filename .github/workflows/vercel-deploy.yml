@@ -100,6 +100,16 @@ jobs:
           python -m pip install --quiet "pyarrow>=14.0"
           python scripts/build_chart_archive.py --update --out docs/chart --refresh-indices --repair-skipped || true
 
+      # THE 5-MINUTE ARCHIVE IS ALSO REFRESHED AT DEPLOY TIME. The committed base shards under
+      # docs/chart/i hold 60 days of Yahoo 5m for the indices and 5 recent sessions of the 60
+      # liquid names in intraday_recent.json. The accumulated index parquet in
+      # data/intraday_index (kept by intraday-index.yml) extends the index history, and a fresh
+      # 60-day fetch keeps the rolling window current. || true: the committed base still ships if
+      # Yahoo or pyarrow has a bad day.
+      - name: Bring the 5-minute intraday archive up to date
+        run: |
+          python scripts/build_intraday_archive.py --out docs/chart/i --parquet-dir data/intraday_index --fetch-indices --quiet || true
+
       # STAY UNDER VERCEL'S 5,000-FILE UPLOAD LIMIT. This repo commits its own data archive
       # (~5,000 files under data/) and the Vercel CLI walks the project root during build. The
       # `.vercelignore` pattern did not stop the count in practice, and deployments failed with

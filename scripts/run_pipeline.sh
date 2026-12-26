@@ -156,6 +156,7 @@ run python scripts/build_min.py || true
 run python scripts/gzip_docs.py || true
 run python scripts/build_fo_history.py || true
 run python scripts/build_chart_archive.py --update --out docs/chart --refresh-indices --repair-skipped || true
+run python scripts/build_intraday_archive.py --out docs/chart/i --parquet-dir data/intraday_index --fetch-indices --quiet || true
 run python scripts/build_delivery_scan.py || true
 run python scripts/build_stock_fo.py || true
 run python scripts/build_vol.py || true

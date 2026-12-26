@@ -4,9 +4,9 @@ Data: 2026-12-26
 
 ## Market
 
-- **2,802** stocks scan hue
-- **1,039** 200-day average ke upar (37.1%)
-- **51** mein dono signals on
+- **2,800** stocks scan hue
+- **1,041** 200-day average ke upar (37.2%)
+- **52** mein dono signals on
 - 20-day volatility ka average **49.1%**
 
 ### Sabse saaf signals
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- D-Street's defence darlings! These 8 stocks rally up to 400% returns in 2026 _(ET Markets)_
+- Concurrent Gainers: 4 stocks gain for 5 days in a row _(ET Markets)_
+- Worst Nifty losers of 2026: Infosys, HDFC Bank, 8 others that dragged the benchmark lower. See full list _(ET Markets)_
+- Adani Group steals the Dalal Street show, leaves Tata and Reliance behind in 2026 _(ET Markets)_
+- EM stocks, currencies gain as US-China trade truce extended _(ET Markets)_
+- A year of market shocks leaves Wall Street split on 2027 trades _(ET Markets)_
 - Top Nifty stocks of 2026: Eternal, Adani Ports, 8 others defy weakness as Nifty dips almost 4% _(ET Markets)_
 - Budget 2027: 10 expectations for the Indian economy and capital markets _(ET Markets)_
-- Up to 72% gains in 1 month! Cyberattack wave puts these 7 cybersecurity stocks on a tear. Own any? _(ET Markets)_
-- Top 5 wealth destroyers of 2026 plunge up to 96% YoY: Check details _(ET Markets)_
-- Japan's Nikkei falls as tech stocks mirror Wall Street losses _(ET Markets)_
-- Rupee likely to hover near 92-94/$ as dollar stays firm: UBI _(ET Markets)_
-- China's yuan weakens as US chip curbs threaten renewed trade tensions _(ET Markets)_
-- Big Short’s Michael Burry places a bet on UK housing _(ET Markets)_
 
 ## Astrology ka record
 

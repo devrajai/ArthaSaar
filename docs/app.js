@@ -1239,6 +1239,7 @@ async function renderMarket(main){
   // teen orphan files jo kabhi kisi page par nahi dikhi
   await crashDivergenceCards(main);
   await moversCard(main);
+  { const syn = await dailySynopsisCard(); if (syn) main.append(syn); }
 
   const [idx, d, vix] = await Promise.all([J('indices.json'), J('data.json'), J('vix.json')]);
   const byId = {};
@@ -11371,6 +11372,7 @@ async function renderStocks(main){
   if (sc) main.append(sc);
   const qs = await qualityScoresCard(); if (qs) main.append(qs);
   const asm = await asmSurveillanceCard(); if (asm) main.append(asm);
+  const lq = await liquidityFinderCard(); if (lq) main.append(lq);
 }
 
 /* QUALITY SCORES. Two files the pipeline writes nightly and no page reads: the 0-7 financial
@@ -11677,6 +11679,343 @@ async function timesfmLedgerCard(){
   box.append(p);
   return card('Forecast ledger', num(d.ledger_entries, 0) + ' entries', box,
     'timesfm_live.json \u00b7 nothing is graded before its horizon passes, and nothing is dropped.', 'timesfm_live.json', 26);
+}
+
+/* UNUSUAL ACTIVITY. unusual.json - 56 flagged sessions across 56 symbols where volume, trade
+   count or open interest sat far outside the stock's own range. Facts, not signals. */
+async function unusualActivityCard(){
+  let d;
+  try { d = await J('unusual.json'); } catch (_) { return null; }
+  const rows = (d && d.flagged) || [];
+  if (!rows.length) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Flagged sessions', String(d.total_flagged || rows.length), 'z-score far outside own range'],
+    ['Symbols', String(Object.keys(d.symbols_impact || {}).length), 'one or more days each'],
+    ['Sessions scanned', String(d.sessions || 0), 'recent sessions only']
+  ]));
+  const p0 = document.createElement('p');
+  p0.style.cssText = 'margin:10px 0;line-height:1.7';
+  p0.textContent = d.note || '';
+  box.append(p0);
+  box.append(makeTable(rows.map(r => ({
+    date: r.date, symbol: r.symbol, volume_z: r.volume_z, trades_z: r.trades_z,
+    oi_z: r.oi_z, spt_z: r.spt_z, shares_per_trade: r.shares_per_trade,
+    price_chg_pct: r.price_chg_pct, nifty_chg_pct: r.nifty_chg_pct
+  })), [
+    { k: 'date', label: 'Date' }, { k: 'symbol', label: 'Symbol' },
+    { k: 'volume_z', label: 'Volume z', r: 1, html: v => num(v, 1) },
+    { k: 'trades_z', label: 'Trades z', r: 1, html: v => num(v, 1) },
+    { k: 'oi_z', label: 'OI z', r: 1, html: v => num(v, 1) },
+    { k: 'spt_z', label: 'Shares/trade z', r: 1, html: v => num(v, 1) },
+    { k: 'price_chg_pct', label: 'Price %', r: 1, html: v => pct(v) },
+    { k: 'nifty_chg_pct', label: 'Nifty %', r: 1, html: v => pct(v) }
+  ], { limit: 80, placeholder: 'Search a symbol…', csvName: 'arthasaar-unusual-activity' }));
+  const caut = document.createElement('p');
+  caut.className = 'note';
+  caut.textContent = Object.values(d.cautions || {}).join(' ');
+  box.append(caut);
+  return card('Unusual activity', rows.length + ' flagged', box,
+    'unusual.json · volume, trade count or open interest far from the stock\u2019s own recent range. '
+    + 'A fact about what happened, not a signal.', 'unusual.json', 26);
+}
+
+/* OPENING-RANGE TRAPS. intraday_traps.json - a break of the first 15 minutes that closed back
+   through it. Small sample, and the file says so. */
+async function trapIndicatorCard(){
+  let d;
+  try { d = await J('intraday_traps.json'); } catch (_) { return null; }
+  if (!d || !d.summary) return null;
+  const s = d.summary;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Bull trap to close', String((s.or_bull_trap_to_eod || {}).n || 0),
+      'mean ' + num((s.or_bull_trap_to_eod || {}).mean_pct, 2) + '% · up ' + num((s.or_bull_trap_to_eod || {}).up_pct, 1) + '%'],
+    ['Bear trap to close', String((s.or_bear_trap_to_eod || {}).n || 0),
+      'mean ' + num((s.or_bear_trap_to_eod || {}).mean_pct, 2) + '% · up ' + num((s.or_bear_trap_to_eod || {}).up_pct, 1) + '%'],
+    ['Baseline, any 30 min', String((s.baseline_30m || {}).n || 0),
+      'mean ' + num((s.baseline_30m || {}).mean_pct, 2) + '% · up ' + num((s.baseline_30m || {}).up_pct, 1) + '%'],
+    ['Session scanned', String(d.sessions_scanned || 0), d.symbols + ' symbols, ' + d.or_minutes + '-min range']
+  ]));
+  const ev = (d.recent_events || []).slice(0, 40);
+  if (ev.length){
+    box.append(makeTable(ev.map(e => ({ sym: e.sym, date: e.d, time: e.t,
+      kind: e.kind === 'or_bull_trap' ? 'Bull trap' : 'Bear trap',
+      or_lvl: e.or_lvl, px: e.px, to_eod_pct: e.to_eod_pct })), [
+      { k: 'sym', label: 'Symbol' }, { k: 'date', label: 'Date' }, { k: 'time', label: 'Time' },
+      { k: 'kind', label: 'Trap' },
+      { k: 'or_lvl', label: 'Opening range level', r: 1, html: v => num(v, 2) },
+      { k: 'px', label: 'Price at the break', r: 1, html: v => num(v, 2) },
+      { k: 'to_eod_pct', label: 'To the close %', r: 1, html: v => pct(v) }
+    ], { limit: 40, placeholder: 'Search a symbol…', csvName: 'arthasaar-opening-range-traps' }));
+  }
+  const c = document.createElement('p');
+  c.className = 'note';
+  c.textContent = d.caveat || '';
+  box.append(c);
+  return card('Opening-range trap indicator', ev.length + ' recent breaks', box,
+    'intraday_traps.json · a break of the first ' + (d.or_minutes || 15) + ' minutes that came back '
+    + 'through the range. ' + (d.sessions_scanned || 0) + ' sessions only.', 'intraday_traps.json', 26);
+}
+
+/* INDEX CONTRIBUTORS. indices.json carries points per constituent - how many index points that
+   stock added or took away. The page listed the members and never said which one moved the index. */
+async function indexContributorCard(){
+  let d;
+  try { d = await J('indices.json'); } catch (_) { return null; }
+  const list = (d && d.indices) || [];
+  const withPts = list.filter(ix => (ix.constituents || []).some(c => c.points != null));
+  if (!withPts.length) return null;
+  const box = document.createElement('div');
+  const pick = withPts.find(ix => ix.id === 'nifty50') || withPts[0];
+  const cons = (pick.constituents || []).filter(c => c.points != null)
+    .slice().sort((a, b) => b.points - a.points);
+  box.append(tiles([
+    ['Index', pick.name || pick.id, 'level ' + num(pick.level, 1)],
+    ['Index move', (pick.chg_pct > 0 ? '+' : '') + num(pick.chg_pct, 2) + '%',
+      num(pick.points, 1) + ' points'],
+    ['Top contributor', cons.length ? cons[0].symbol : '—',
+      cons.length ? '+' + num(cons[0].points, 1) + ' pts' : ''],
+    ['Biggest drag', cons.length ? cons[cons.length - 1].symbol : '—',
+      cons.length ? num(cons[cons.length - 1].points, 1) + ' pts' : '']
+  ]));
+  box.append(makeTable(cons.map(c => ({ symbol: c.symbol, name: c.name,
+    industry: c.industry, close: c.close, chg_pct: c.chg_pct, points: c.points })), [
+    { k: 'symbol', label: 'Symbol' }, { k: 'name', label: 'Name' },
+    { k: 'industry', label: 'Industry' },
+    { k: 'close', label: 'Close', r: 1, html: v => num(v) },
+    { k: 'chg_pct', label: 'Change', r: 1, html: v => pct(v) },
+    { k: 'points', label: 'Index points', r: 1, html: v => (v > 0 ? '+' : '') + num(v, 2) }
+  ], { limit: 60, placeholder: 'Search a member…', csvName: 'arthasaar-index-contributors' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = 'Points = the share of the index move that came from this stock on the day. '
+    + 'A large contributor is arithmetic, not a reason to own or avoid it.';
+  box.append(n);
+  return card('Index contributors', pick.name || '', box,
+    'indices.json · how many index points each member added or took away.', 'indices.json', 26);
+}
+
+/* DAILY SYNOPSIS. daily_stories.json - the day's story log, each one logged and later graded. */
+async function dailySynopsisCard(){
+  let d;
+  try { d = await J('daily_stories.json'); } catch (_) { return null; }
+  if (!d || !(d.stories || []).length) return null;
+  const ms = d.macro_stress || {};
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Stories on file', String(d.story_count || (d.stories || []).length), 'logged, not graded yet'],
+    ['Logged today', String(d.new_logged_today || 0), d.as_of || ''],
+    ['Macro read', (ms.status || '—').replace(/_/g, ' '), 'crash base rate ' + num(ms.crash_base_rate_pct, 1) + '%'],
+    ['Nifty', num(ms.nifty_close, 0) + ' · ' + pct(ms.nifty_chg_pct), 'VIX ' + num(ms.vix, 2)]
+  ]));
+  if (ms.reading){
+    const r = document.createElement('p');
+    r.style.cssText = 'margin:10px 0;line-height:1.7';
+    r.textContent = ms.reading;
+    box.append(r);
+  }
+  box.append(makeTable(d.stories.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .map(x => ({ date: x.date, type: (x.type || '').replace(/_/g, ' '), title: x.title,
+      source: x.source, check: (x.reality_check || [])[0] || '' })), [
+    { k: 'date', label: 'Date' }, { k: 'type', label: 'Type' },
+    { k: 'title', label: 'Headline' }, { k: 'source', label: 'Source' },
+    { k: 'check', label: 'Reality check' }
+  ], { limit: 40, placeholder: 'Search a headline…', csvName: 'arthasaar-daily-synopsis' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Daily synopsis', (d.stories || []).length + ' stories', box,
+    'daily_stories.json · the day\u2019s story log with a reality check on each.', 'daily_stories.json', 26);
+}
+
+/* LIQUIDITY FINDER. delivery.json carries the day's turnover per stock (t, in ₹ lakh). The
+   page never showed it. A stock you cannot exit is not a position, so this sorts by turnover. */
+async function liquidityFinderCard(){
+  let d;
+  try { d = await J('delivery.json'); } catch (_) { return null; }
+  const items = (d && d.items) || [];
+  if (!items.length) return null;
+  const rows = items.filter(x => x.t > 0).map(x => ({
+    symbol: x.s, close: x.c, chg_pct: x.chg, delivery_pct: x.d,
+    turnover_cr: Math.round(x.t / 100), score: x.score
+  })).sort((a, b) => b.turnover_cr - a.turnover_cr);
+  const box = document.createElement('div');
+  const tot = rows.reduce((s, r) => s + r.turnover_cr, 0);
+  box.append(tiles([
+    ['Stocks with turnover', String(rows.length), 'session ' + (d.date || '')],
+    ['Most traded', rows.length ? rows[0].symbol : '—', rows.length ? '₹' + num(rows[0].turnover_cr, 0) + ' cr' : ''],
+    ['Median turnover', rows.length ? '₹' + num(rows[Math.floor(rows.length / 2)].turnover_cr, 0) + ' cr' : '—', 'half the market trades less'],
+    ['Total', '₹' + num(tot, 0) + ' cr', 'cash segment, delivery file']
+  ]));
+  box.append(makeTable(rows, [
+    { k: 'symbol', label: 'Symbol' },
+    { k: 'close', label: 'Close', r: 1, html: v => num(v) },
+    { k: 'chg_pct', label: 'Change', r: 1, html: v => pct(v) },
+    { k: 'turnover_cr', label: 'Turnover ₹ cr', r: 1, html: v => num(v, 0) },
+    { k: 'delivery_pct', label: 'Delivery %', r: 1 },
+    { k: 'score', label: 'Delivery score', r: 1 }
+  ], { limit: 80, placeholder: 'Search a stock…', csvName: 'arthasaar-liquidity-finder' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = 'Turnover is the day\u2019s traded value in ₹ crore, from the exchange delivery file. '
+    + 'A thin stock can gap through a stop with nobody on the other side; this is the size of the '
+    + 'queue you would join.';
+  box.append(n);
+  return card('Liquidity finder', rows.length + ' stocks by turnover', box,
+    'delivery.json · turnover per stock on the session, with its delivery share.', 'delivery.json', 26);
+}
+
+/* PRICE × OI %. Price change against the change in futures open interest over the same 20
+   sessions, for every stock that has both. The four corners are the classic build-up read. */
+async function priceOiCard(){
+  let ds, oi;
+  try { ds = await J('delivery_scan.json'); } catch (_) { ds = null; }
+  try { oi = await J('stock_oi.json'); } catch (_) { oi = null; }
+  if (!ds || !(ds.rows || []).length || !oi || !(oi.rows || []).length) return null;
+  const days = oi.days || [];
+  const asOf = ds.as_of;
+  const i = days.indexOf(asOf);
+  if (i < 20) return null;
+  const start = days[i - 20];
+  const bySym = {};
+  oi.rows.forEach(r => {
+    if (r[0] === start || r[0] === asOf){
+      bySym[r[1]] = bySym[r[1]] || {};
+      bySym[r[1]][r[0]] = r[2];
+    }
+  });
+  const rows = [];
+  ds.rows.forEach(r => {
+    const o = bySym[r.symbol];
+    if (!o || !o[start] || !o[asOf]) return;
+    const oiPct = (o[asOf] / o[start] - 1) * 100;
+    const pxPct = r.px20;
+    if (pxPct == null) return;
+    rows.push({ symbol: r.symbol, px20: pxPct, oi_pct: oiPct,
+      quadrant: (pxPct >= 0 ? (oiPct >= 0 ? 'Long build-up' : 'Short covering')
+                            : (oiPct >= 0 ? 'Short build-up' : 'Long unwinding')) });
+  });
+  if (!rows.length) return null;
+  const cnt = {};
+  rows.forEach(r => { cnt[r.quadrant] = (cnt[r.quadrant] || 0) + 1; });
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Long build-up', String(cnt['Long build-up'] || 0), 'price up, OI up'],
+    ['Short covering', String(cnt['Short covering'] || 0), 'price up, OI down'],
+    ['Short build-up', String(cnt['Short build-up'] || 0), 'price down, OI up'],
+    ['Long unwinding', String(cnt['Long unwinding'] || 0), 'price down, OI down']
+  ]));
+  box.append(makeTable(rows.slice().sort((a, b) => Math.abs(b.oi_pct) - Math.abs(a.oi_pct)), [
+    { k: 'symbol', label: 'Symbol' },
+    { k: 'px20', label: 'Price 20 sessions %', r: 1, html: v => pct(v) },
+    { k: 'oi_pct', label: 'OI change %', r: 1, html: v => pct(v) },
+    { k: 'quadrant', label: 'Build-up' }
+  ], { limit: 80, placeholder: 'Search a stock…', csvName: 'arthasaar-price-oi' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = 'Price change over 20 sessions ending ' + asOf + ', against the change in futures '
+    + 'open interest over the same window (' + start + ' to ' + asOf + '). The four labels are a '
+    + 'description of two numbers that already happened.';
+  box.append(n);
+  return card('Price × OI % change', rows.length + ' stocks', box,
+    'stock_oi.json + delivery_scan.json · price and open interest over the same 20 sessions.',
+    'stock_oi.json', 26);
+}
+
+/* OPTION GAIN. premium_movers.json - option contracts whose premium multiplied 3x or more inside
+   3 sessions. Rare, and the base rate says how rarely it ends well. */
+async function optionGainCard(){
+  let d;
+  try { d = await J('premium_movers.json'); } catch (_) { return null; }
+  const rows = (d && d.rows) || [];
+  if (!rows.length) return null;
+  const box = document.createElement('div');
+  const top = rows.slice().sort((a, b) => b.multiple - a.multiple);
+  box.append(tiles([
+    ['Contracts that 3x\u2019d', String(d.count || rows.length), 'in ' + (d.window_sessions || 3) + ' sessions'],
+    ['Biggest', top.length ? top[0].symbol + ' ' + top[0].strike + ' ' + top[0].type : '—',
+      top.length ? num(top[0].multiple, 0) + 'x' : ''],
+    ['Entry floor', '₹0.50', 'premium at entry'],
+    ['Median multiple', rows.length ? num(rows.map(r => r.multiple).sort((a, b) => a - b)[Math.floor(rows.length / 2)], 1) + 'x' : '—', '']
+  ]));
+  box.append(makeTable(top.map(r => ({ symbol: r.symbol, strike: r.strike, type: r.type,
+    expiry: r.expiry, from_px: r.from_px, to_px: r.to_px, multiple: r.multiple,
+    volume: r.volume, oi: r.oi, from_date: r.from_date, to_date: r.to_date })), [
+    { k: 'symbol', label: 'Underlying' }, { k: 'strike', label: 'Strike' },
+    { k: 'type', label: 'CE/PE' }, { k: 'expiry', label: 'Expiry' },
+    { k: 'from_px', label: 'From ₹', r: 1, html: v => num(v, 2) },
+    { k: 'to_px', label: 'To ₹', r: 1, html: v => num(v, 2) },
+    { k: 'multiple', label: 'Multiple', r: 1, html: v => num(v, 1) + 'x' },
+    { k: 'from_date', label: 'From' }, { k: 'to_date', label: 'To' }
+  ], { limit: 60, placeholder: 'Search an underlying…', csvName: 'arthasaar-option-gain' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.note || '') + ' Picking the winner after the fact is the easiest backtest '
+    + 'there is: the row is here because it moved, not because it was predictable.';
+  box.append(n);
+  return card('Option gain: contracts that multiplied', rows.length + ' contracts', box,
+    'premium_movers.json · options whose premium rose 3x or more inside 3 sessions, volume on '
+    + 'both days.', 'premium_movers.json', 48);
+}
+
+/* VOL TRADER: VRP. vrp.json - implied move against what the index actually delivered. */
+async function vrpCard(){
+  let d;
+  try { d = await J('vrp.json'); } catch (_) { return null; }
+  if (!d || d.implied_pct == null) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Implied move (30d)', num(d.implied_pct, 2) + '%', 'India VIX scaled'],
+    ['Realised move (30d)', num(d.realised_pct, 2) + '%', 'what the index delivered'],
+    ['Premium', (d.premium_pct > 0 ? '+' : '') + num(d.premium_pct, 2) + '%', 'implied minus realised'],
+    ['1-year average', num(d.premium_avg_1y, 2) + '%', 'options paid ' + num(d.paid_pct_1y, 1) + '% of days']
+  ]));
+  const hist = (d.history || []).map(x => x.prem);
+  const sp = sparkline(hist, { w: 320, h: 64, unit: 'sessions' });
+  if (sp) box.append(sp);
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Volatility risk premium', num(d.premium_pct, 2) + '% on ' + (d.date || ''), box,
+    'vrp.json · implied 30-day move minus the realised one. Positive for long stretches: that is '
+    + 'the cost of buying options, not a signal.', 'vrp.json', 48);
+}
+
+/* OI MEASURES TESTED. oi_measures.json - four OI measures, a corrected bar, zero survivors. */
+async function oiMeasuresCard(){
+  let d;
+  try { d = await J('oi_measures.json'); } catch (_) { return null; }
+  if (!d || !(d.tests || []).length) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Measures tested', String(d.tests_run || d.tests.length), d.symbol || ''],
+    ['Survivors', String(d.survivors || 0), 'after the correction'],
+    ['Raw bar', num(d.alpha * 100, 1) + '%', 'before correction'],
+    ['Corrected bar', num(d.corrected_alpha * 100, 2) + '%', 'alpha ÷ tests']
+  ]));
+  box.append(makeTable(d.tests.map(t => ({ measure: t.measure, rule: t.rule,
+    n_high: t.n_high, n_low: t.n_low,
+    mean_high_pct: t.mean_high_pct, mean_low_pct: t.mean_low_pct,
+    edge_pts: t.edge_pts, after_cost_pct: t.after_cost_pct,
+    shuffle_beat_pct: t.shuffle_beat_pct, survives: t.survives_correction })), [
+    { k: 'measure', label: 'Measure' }, { k: 'rule', label: 'Rule' },
+    { k: 'n_high', label: 'High days', r: 1 }, { k: 'n_low', label: 'Low days', r: 1 },
+    { k: 'edge_pts', label: 'Edge (pts)', r: 1, html: v => num(v, 3) },
+    { k: 'after_cost_pct', label: 'After cost %', r: 1, html: v => num(v, 3) },
+    { k: 'shuffle_beat_pct', label: 'Beats shuffle %', r: 1 },
+    { k: 'survives', label: 'Survives', html: v => v ? 'yes' : 'no' }
+  ], { noSearch: true, csvName: 'arthasaar-oi-measures' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.note || '') + ' Sessions ' + (d.from || '') + ' to ' + (d.to || '') + ', forward '
+    + (d.forward_sessions || 1) + ' session, cost ' + num(d.cost_pct, 2) + '% per trade.';
+  box.append(n);
+  return card('OI measures tested', (d.tests_run || d.tests.length) + ' tests, ' + (d.survivors || 0) + ' survived', box,
+    'oi_measures.json · each OI measure tested against a shuffled baseline and a corrected bar.',
+    'oi_measures.json', 48);
 }
 
 /* FULL SCREENER. Every field in screener.json, and its own saved presets as chips. The preset
@@ -14203,6 +14542,10 @@ async function renderFno(main){
     makeTable(st, autoCols(st, 8), {limit:60}), 'oi_stats.json'));
   const pl = await pairLedgerCard(); if (pl) main.append(pl);
   const pb = await participantBucketsCard(); if (pb) main.append(pb);
+  const ua = await unusualActivityCard(); if (ua) main.append(ua);
+  const tr = await trapIndicatorCard(); if (tr) main.append(tr);
+  const poi = await priceOiCard(); if (poi) main.append(poi);
+  const oim = await oiMeasuresCard(); if (oim) main.append(oim);
 }
 
 async function renderDeals(main){
@@ -15185,6 +15528,7 @@ async function renderIndices(main){
 
   const first = list.find(x => x.id === 'nifty50') || list[0];
   if (first) pickIndex(first.id);
+  { const ic = await indexContributorCard(); if (ic) main.append(ic); }
 }
 
 /* Scheme names run to 70+ characters ("SBI HEALTHCARE OPPORTUNITIES FUND - Regular Plan -
@@ -19169,6 +19513,8 @@ async function renderFoHistory(main){
       'Stocks under an F&O ban prohibit fresh position buildup. Across 2,394 historical ban events, the median 5-session return was +0.82% with 57% positive — indicating bans are not inherently bearish. Tail risk remains wide (10% fell −5% or more). Base rate, not a guarantee.', 'fo_history.json', 48));
   }
   { const oc = await optionContractsCard(); if (oc) main.append(oc); }
+  { const og = await optionGainCard(); if (og) main.append(og); }
+  { const vr = await vrpCard(); if (vr) main.append(vr); }
 }
 
 /* =====================================================================================

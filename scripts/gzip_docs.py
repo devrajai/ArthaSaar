@@ -57,6 +57,14 @@ FILES = [
     "vix.json",
     "delivery.json",
     "oi_walls.json",
+    "charts_mf.json",
+    "strategy_board.json",
+    "intraday_recent.json",
+    "builder_series.json",
+    "devai_presets.json",
+    "conditions_board.json",
+    "mf_lookup.json",
+    "ipo_history.json",
 ]
 
 

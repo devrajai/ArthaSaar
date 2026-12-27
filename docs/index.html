@@ -689,6 +689,13 @@ body.cw-fs-lock{overflow:hidden}
 .cw-num{width:calc(64 * var(--u));font-family:var(--mono)}
 .cw-sel:focus,.cw-num:focus{border-color:var(--accent)}
 .cw-stratrow{gap:calc(6 * var(--u)) calc(8 * var(--u));align-items:center}
+.cw-cmpin{width:calc(108 * var(--u))}
+.cw-replay{display:flex;flex-wrap:wrap;gap:calc(6 * var(--u));align-items:center;margin-top:calc(8 * var(--u));
+  padding:calc(7 * var(--u)) calc(10 * var(--u));background:var(--card2);border:calc(1 * var(--u)) solid var(--accent);border-radius:calc(10 * var(--u))}
+.cw-replay[hidden]{display:none}
+.cw-gloss{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-left:3px;
+  border-radius:999px;border:1px solid var(--line2);font:700 9px/1 var(--mono);color:var(--accent);text-decoration:none}
+.cw-gloss:hover,.cw-gloss:focus{background:rgba(110,168,254,.16);border-color:var(--accent)}
 .cw-tag{font:400 calc(10 * var(--u))/1.4 var(--mono);color:var(--dimmer)}
 .cw-strat,.cw-beh{margin-top:calc(9 * var(--u));padding:calc(10 * var(--u)) calc(12 * var(--u));background:var(--card2);
   border:calc(1 * var(--u)) solid var(--line);border-radius:calc(11 * var(--u))}
@@ -825,7 +832,7 @@ body.cpal-lock{overflow:hidden}
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.min.js?v=20261227i" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261227i';document.body.appendChild(s);"></script>
+<script src="app.min.js?v=20261227j" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261227j';document.body.appendChild(s);"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

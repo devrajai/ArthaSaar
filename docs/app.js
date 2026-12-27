@@ -1,7 +1,7 @@
 const FILES = ["_guard_report.json", "affordable.json", "attention.json", "audit.json", "backtest.json", "behaviour.json", "breadth.json", "breakers.json", "brief.json", "calendar.json", "candle_study.json", "cases.json", "charges.json", "charts.json", "checklist.json", "circuits.json", "claim_ledger.json", "claim_vs_base.json", "claims.json", "commodities.json", "config.json", "corp_actions.json", "corrections.json", "correlation.json", "crypto.json", "crypto_history.json", "data.json", "data_asof.json", "data_errors.json", "data_gaps.json", "data_health.json", "deals.json", "deals_followup.json", "delivery.json", "earlymove.json", "etf.json", "etf_premium.json", "events.json", "feed_history.json", "fii_dii.json", "fo_ban.json", "forecast.json", "fundamentals.json", "gann_fib.json", "gaps.json", "global.json", "global_market.json", "gti.json", "health.json", "history.json", "home_facts.json", "index_history.json", "indices.json", "insider.json", "ipo.json", "ipo_doc.json", "leadlag.json", "learn.json", "levels.json", "listings.json", "macro.json", "manifest.json", "market_stats.json", "market_status.json", "metals.json", "mf.json", "money_radar.json", "muhurat.json", "news_feed.json", "oi_by_expiry.json", "oi_history.json", "oi_stats.json", "oi_strikes.json", "oi_walls.json", "option_chain.json", "patterns.json", "patterns_reference.json", "pcr_signal.json", "premium_base_rates.json", "premium_movers.json", "presentations.json", "ranges.json", "rank_momentum.json", "rebalance.json", "recap.json", "report_cards.json", "rollover.json", "rs.json", "scenarios.json", "scoreboard.json", "scorecard.json", "screener.json", "search.json", "seasonality.json", "sebi.json", "sector_fund.json", "sector_rotation.json", "sector_trend.json", "sectors.json", "series.json", "setup_history.json", "shareholding.json", "snapshot.json", "stocks.json", "story.json", "strategies.json", "telegram.json", "telegram_accuracy.json", "telegram_pcr.json", "telegram_vs_chain.json", "timemachine.json", "timesfm_score.json", "universe.json", "unusual.json", "version.json", "video_vs_chain.json", "vix.json", "volume_profile.json", "vrp.json", "watchlists.json", "weekday.json", "whatif.json",
   "money_flow.json", "index_periods.json", "sebi_fno.json", "mf_data.json", "economy.json", "devai_extra.json",
   "crypto_funding.json", "mcx_spot.json",
-  "quiz_and_curriculum_DRAFT.json",];
+  "home_movers.json", "transcript_timing.json", "stock_history.json", "quiz_and_curriculum_DRAFT.json",];
 const $ = s => document.querySelector(s);
 const cache = {};
 
@@ -105,7 +105,9 @@ const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily
   "levels.json", "forecast.json", "report_cards.json", "behaviour.json", "checklist.json",
   "rs.json", "pf_risk.json", "delivery_scan.json", "stock_fo.json", "volatility.json", "movers.json", "opt_metrics.json", "crypto_etf.json", "rolling_returns.json", "card_meta.json",
   "pcr_history.json", "max_pain.json", "stock_oi.json", "delivery.json", "ban_list.json", "fo_membership.json", "oi_walls.json",
-  "sectors.json", "indices.json", "history.json", "vix.json"]);
+  "sectors.json", "indices.json", "history.json", "vix.json",
+  "charts_mf.json", "strategy_board.json", "intraday_recent.json", "builder_series.json",
+  "devai_presets.json", "conditions_board.json", "mf_lookup.json", "ipo_history.json"]);
 
 async function fetchGz(path){
   const parseSafe = (txt) => {
@@ -566,6 +568,18 @@ const SECTIONS = [
   ['Learn', 'learnhub', 'Learn & help'],
   ['Astrology', 'astro', 'Learn & help'],
   ['About', 'about', 'Learn & help'],
+
+  // MORE - previously unlinked views, now reachable from the menu and Ctrl+K
+  ['Compare', 'compare', 'More'],
+  ['What changed', 'whatchanged', 'More'],
+  ['Data health', 'datahealth', 'More'],
+  ['Money flow & deals', 'deals', 'More'],
+  ['Level map', 'levelmap', 'More'],
+  ['Fund data', 'funddata', 'More'],
+  ['Behaviour biases', 'behaviour', 'More'],
+  ['How it works', 'howitworks', 'More'],
+  ['File library', 'library', 'More'],
+  ['Guided tour', 'tour', 'More'],
 ];
 
 /* =====================================================================================
@@ -745,7 +759,8 @@ function watchlistCard(scr){
   const holder = document.createElement('div');
   holder.className = 'wl';
   box.append(holder);
-  const all = (scr && scr.rows) || [];
+  let all = (scr && scr.rows) || [];
+  let fetched = !!all.length;
   function draw(){
     holder.innerHTML = '';
     const ids = wlGet();
@@ -758,6 +773,10 @@ function watchlistCard(scr){
       holder.append(p);
       return;
     }
+    if (!fetched){
+      fetched = true;
+      J('screener.json').then(d => { all = (d && d.rows) || []; draw(); }).catch(() => {});
+    }
     ids.forEach(id => {
       const r = all.find(x => x && String(x.symbol) === id) || null;
       const row = document.createElement('div');
@@ -766,7 +785,8 @@ function watchlistCard(scr){
       a.className = 'wl-item';
       a.href = '#/chart?s=' + encodeURIComponent(id);
       const px = r && r.close != null ? '<span class="wl-px">' + num(r.close) + '</span>' : '';
-      const chg = r && r.chg_pct != null ? ' <span class="' + (r.chg_pct >= 0 ? 'up' : 'dn') + '">' + pct(r.chg_pct) + '</span>' : '';
+      const cv = r && (r.chg_pct != null ? r.chg_pct : r.chg_1d);
+      const chg = cv != null ? ' <span class="' + (cv >= 0 ? 'up' : 'dn') + '">' + pct(cv) + '</span>' : '';
       a.innerHTML = '<b>' + esc(id) + '</b><span class="wl-name">' + esc(r && r.name ? r.name : '') + '</span>' + px + chg;
       const x = document.createElement('button');
       x.type = 'button'; x.className = 'wl-x';
@@ -809,9 +829,9 @@ async function renderOverview(main){
   ]);
   const L = (f) => withTimeout(J(f), 6000).catch(() => ({}));
 
-  const [facts, hist, br, idx, circ, scr, secs, vix] = await Promise.all([
+  const [facts, hist, br, idx, circ, hm, secs, vix] = await Promise.all([
     L('home_facts.json'), L('history.json'), L('breadth.json'), L('indices.json'),
-    L('circuits.json'), L('screener.json'), L('sectors.json'), L('vix.json')
+    L('circuits.json'), L('home_movers.json'), L('sectors.json'), L('vix.json')
   ]);
 
   // If every one of them failed the page would render as a set of empty cards, which reads as a broken
@@ -831,7 +851,7 @@ async function renderOverview(main){
   if (tl) main.append(tl);
   const wc = await whatChangedCard();
   if (wc) main.append(wc);
-  try { main.append(watchlistCard(scr)); } catch (_) {}
+  try { main.append(watchlistCard(null)); } catch (_) {}
 
   // ---- 1. where the index is ----
   const head = document.createElement('div');
@@ -860,11 +880,11 @@ async function renderOverview(main){
     if (lg){ box.insertBefore(lg, box.firstChild); }
     main.append(card('Nifty, the whole record', tenY.length + ' sessions', box,
       'history.json \u00b7 every session the pipeline holds. A long line flatters nothing: the '
-      + 'same chart shows the falls.'));
+      + 'same chart shows the falls.', 'history.json', 36));
   }
   main.append(card('Where the market is', 'Nifty 50', head,
     'The line is the last 30 sessions. Breadth and circuits below say whether the index move is '
-    + 'being carried by the whole market or a handful of stocks.'));
+    + 'being carried by the whole market or a handful of stocks.', 'home_facts.json', 36));
 
   // ---- 2. breadth and risk, side by side ----
   const tilesBox = tiles([
@@ -877,7 +897,7 @@ async function renderOverview(main){
   ]);
   main.append(card('Breadth and risk', 'one line per measure', tilesBox,
     'A 28% reading on the 50-day means most stocks are below it, whatever the index did. That is '
-    + 'the difference between a market rising and an index rising.'));
+    + 'the difference between a market rising and an index rising.', 'breadth.json', 36));
 
   // ---- 3. the index move against its own constituents ----
   const ix = (idx.indices || []).find(x => x.id === 'nifty50');
@@ -892,35 +912,36 @@ async function renderOverview(main){
       ' Nifty 50 stocks</p>';
     main.append(card('Inside the index', 'Nifty 50 members', bar,
       'The index can rise while most of its members fall, if a few heavyweights carry it. This bar '
-      + 'shows which happened.'));
+      + 'shows which happened.', 'indices.json', 36));
   }
 
-  // ---- 4. biggest movers ----
-  const srows = (scr.rows || []).filter(r => r && r.symbol);
-  if (srows.length){
-    const byChg = srows.slice().sort((a,b) => (b.chg_pct||0) - (a.chg_pct||0));
-    const fmt = r => ({symbol: r.symbol, name: r.name, close: r.close, chg_pct: r.chg_pct});
-    main.append(card('Biggest gainers', 'today',
-      makeTable(byChg.slice(0,8).map(fmt),
+  // ---- 4. biggest movers (tiny home_movers.json using chg_1d; skips suspect corporate actions) ----
+  const gList = (hm && Array.isArray(hm.gainers)) ? hm.gainers : [];
+  const lList = (hm && Array.isArray(hm.losers)) ? hm.losers : [];
+  if (gList.length || lList.length){
+    const fmt = r => ({symbol: r.symbol, name: r.name, close: r.close, chg_1d: r.chg_1d != null ? r.chg_1d : r.chg_pct});
+    const mvNote = 'Tap a row for the full-screen detail.' + (hm && hm.skipped_suspect ? ' ' + hm.skipped_suspect + ' suspect corporate-action moves excluded.' : '');
+    if (gList.length) main.append(card('Biggest gainers', hm.asof ? dshort(hm.asof) : 'today',
+      makeTable(gList.slice(0,8).map(fmt),
         [{k:'symbol',label:'Symbol'},{k:'name',label:'Name'},{k:'close',label:'Close',r:1},
-         {k:'chg_pct',label:'Change',r:1,html:v=>pct(v)}],
+         {k:'chg_1d',label:'Change',r:1,html:v=>pct(v)}],
         {limit:8, placeholder:'Search\u2026', onRow: r => openStock(r.symbol)}),
-      'Tap a row for the full-screen detail.'));
-    main.append(card('Biggest losers', 'today',
-      makeTable(byChg.slice(-8).reverse().map(fmt),
+      mvNote, 'home_movers.json', 36));
+    if (lList.length) main.append(card('Biggest losers', hm.asof ? dshort(hm.asof) : 'today',
+      makeTable(lList.slice(0,8).map(fmt),
         [{k:'symbol',label:'Symbol'},{k:'name',label:'Name'},{k:'close',label:'Close',r:1},
-         {k:'chg_pct',label:'Change',r:1,html:v=>pct(v)}],
+         {k:'chg_1d',label:'Change',r:1,html:v=>pct(v)}],
         {limit:8, placeholder:'Search\u2026', onRow: r => openStock(r.symbol)}),
-      'Tap a row for the full-screen detail.'));
+      mvNote, 'home_movers.json', 36));
   }
 
   // ---- 5. sectors at a glance ----
   const hs = (secs.sectors || []).map(s => ({name: s.name, chg_pct: s.avg_chg}))
     .sort((a,b) => (b.chg_pct||0) - (a.chg_pct||0)).slice(0, 12);
   if (hs.length) main.append(card('Sectors', 'top 12 by move', heatMap(hs),
-    'Colour is the average move across each sector. Full list under Sectors.'));
+    'Colour is the average move across each sector. Full list under Sectors.', 'sectors.json', 36));
 
-  const mv = await moversRadarCard();
+  const mv = await moversRadarCard(hm);
   if (mv) main.append(mv);
 
   // ---- 6. what is locked ----
@@ -934,7 +955,7 @@ async function renderOverview(main){
                     mk(lc, 'down', 'Lower circuit \u00b7 sellers stuck');
     main.append(card('Circuit radar', (circ.n_uc||0) + ' up \u00b7 ' + (circ.n_lc||0) + ' down', box,
       'A stock locked at its upper circuit has more buyers than sellers and no price left to '
-      + 'clear them. Full list under F&O.'));
+      + 'clear them. Full list under F&O.', 'circuits.json', 36));
   }
 }
 
@@ -2915,24 +2936,29 @@ async function renderCharges(main){
    ===================================================================================== */
 /* Movers radar - what actually happened today, described rather than prescribed. Same rule as
    the circuit radar: state the event, do not suggest an action. */
-async function moversRadarCard(){
-  // READS screener.json, NOT stocks.json. stocks.json is 328 KB gzipped and the home page already
-  // has screener.json in memory - the same from_52w_high, above_52w_low and vol_x fields are there,
-  // so this card was pulling a third of a megabyte for three counts and eight rows.
-  let sc, cir;
-  try { sc = await J('screener.json'); } catch (_) { return null; }
+async function moversRadarCard(hm){
+  let cir;
   try { cir = await J('circuits.json'); } catch (_) { cir = {}; }
-  const S = (sc && sc.rows) || [];
-  const hi = [], lo = [], vol = [];
-  S.forEach(r => {
-    if (!r || r.symbol == null || r.close == null) return;
-    const c = r.close, ch = r.chg_1d;
-    if (r.from_52w_high != null && r.from_52w_high >= -0.1) hi.push({symbol: r.symbol, close: c, chg_pct: ch});
-    if (r.above_52w_low != null && r.above_52w_low <= 0.1) lo.push({symbol: r.symbol, close: c, chg_pct: ch});
-    if (r.vol_x != null && r.vol_x >= 3) vol.push({symbol: r.symbol, close: c, chg_pct: ch, vol_x: r.vol_x});
-  });
-  vol.sort((a, b) => b.vol_x - a.vol_x);
-  if (!hi.length && !lo.length && !vol.length) return null;
+  let hi = [], lo = [], vol = [], hiN = 0, loN = 0, volN = 0, srcFile = 'home_movers.json';
+  if (hm && hm.radar){
+    const mapR = r => ({symbol: r.symbol, close: r.close, chg_pct: r.chg_1d, vol_x: r.vol_x});
+    hi = (hm.radar.hi || []).map(mapR); lo = (hm.radar.lo || []).map(mapR); vol = (hm.radar.vol || []).map(mapR);
+    hiN = hm.radar.hi_count || hi.length; loN = hm.radar.lo_count || lo.length; volN = hm.radar.vol_count || vol.length;
+  } else {
+    let sc; srcFile = 'screener.json';
+    try { sc = await J('screener.json'); } catch (_) { return null; }
+    const S = (sc && sc.rows) || [];
+    S.forEach(r => {
+      if (!r || r.symbol == null || r.close == null || r.suspect_move) return;
+      const c = r.close, ch = r.chg_1d;
+      if (r.from_52w_high != null && r.from_52w_high >= -0.1) hi.push({symbol: r.symbol, close: c, chg_pct: ch});
+      if (r.above_52w_low != null && r.above_52w_low <= 0.1) lo.push({symbol: r.symbol, close: c, chg_pct: ch});
+      if (r.vol_x != null && r.vol_x >= 3) vol.push({symbol: r.symbol, close: c, chg_pct: ch, vol_x: r.vol_x});
+    });
+    vol.sort((a, b) => b.vol_x - a.vol_x);
+    hiN = hi.length; loN = lo.length; volN = vol.length;
+  }
+  if (!hiN && !loN && !volN) return null;
 
   const box = document.createElement('div');
   const tbl = (arr, label, extra) => {
@@ -2960,8 +2986,8 @@ async function moversRadarCard(){
       + 'under F&O.';
     box.append(p1);
   }
-  return card('Movers today', (hi.length + lo.length + vol.length) + ' flagged', box,
-    'A volume spike or a fresh extreme is a description of the session, not a reason to act.');
+  return card('Movers today', (hiN + loN + volN) + ' flagged', box,
+    'A volume spike or a fresh extreme is a description of the session, not a reason to act.', srcFile, 36);
 }
 
 async function renderEconomy(main){
@@ -5285,7 +5311,8 @@ async function renderDataHealth(main){
     hb.append(tiles([
       ['Published files', String(hf.files), 'every JSON the site ships'],
       ['Total size', hf.total_kb != null ? (Number(hf.total_kb) / 1024).toFixed(1) + ' MB' : '\u2014', hf.total_kb != null ? num(hf.total_kb, 0) + ' KB' : ''],
-      ['Older than two days', String(stale.length), 'listed below, still served'],
+      ['Daily files >2d old', String(stale.length), 'listed below, still served'],
+      ['Reference archives', String((hf.archive || []).length), 'monthly / static'],
       ['Empty files', String(empty.length), empty.length ? empty.join(', ') : 'none reported'],
       ['Catalog built', dshort((hf.updated || '').slice(0, 10)), 'UTC']
     ]));
@@ -5424,6 +5451,39 @@ async function renderDataHealth(main){
     main.append(card('Files the page asks for', rf.present + ' of ' + rf.referenced + ' present', rb,
       rf.what || ''));
   }
+  try {
+    const hfacts = await J('home_facts.json').catch(() => null);
+    const sh = await J('stock_history.json').catch(() => null);
+    if (hfacts && hfacts.facts){
+      const cfRows = Object.keys(hfacts.facts).map(k => {
+        const f = hfacts.facts[k] || {};
+        return { figure: k.toUpperCase(), value: typeof f.v === 'object' ? JSON.stringify(f.v).slice(0, 48) : String(f.v ?? '—'),
+          date: f.d || '—', source: f.src || '—' };
+      });
+      main.append(card('Canonical headline sources', 'one value per figure',
+        makeTable(cfRows, [
+          {k:'figure', label:'Figure'}, {k:'value', label:'Current value'},
+          {k:'date', label:'As-of date'}, {k:'source', label:'Canonical source'}
+        ], {noSearch:true, limit:20}),
+        'Options PCR and max pain always read the nearest expiry only (never summed across expiries) so two pages cannot disagree.',
+        'home_facts.json', 36));
+    }
+    if (sh && sh.count != null){
+      const staleN = Array.isArray(sh.stale_symbols) ? sh.stale_symbols.length : Number(sh.stale_symbols || 0);
+      const activeN = Math.max(0, Number(sh.count) - staleN);
+      const sb = document.createElement('div');
+      sb.append(tiles([
+        ['OHLC symbols', num(sh.count, 0), 'stock_history.json'],
+        ['Active', num(activeN, 0), 'current session'],
+        ['Stale / inactive', num(staleN, 0), 'survivorship check'],
+        ['Latest date', dshort(sh.latest_date || ''), 'archive session']
+      ]));
+      main.append(card('Archive coverage & survivorship flag', num(staleN, 0) + ' inactive', sb,
+        (sh.note || 'Stale symbols stay listed so survivorship bias stays visible.') + ' Historical returns computed on survivors alone overstate what a typical listed stock delivered. See <a href="#/delisted" style="color:var(--accent);font-weight:600">Delisted stocks →</a> for the measured gap.',
+        'stock_history.json', 24 * 7));
+    }
+  } catch (_) {}
+
   const nb = document.createElement('div');
   nb.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">Every figure on this site is arithmetic on prices the pipeline collected, or a count of what happened. Nothing is forecast, and nothing is a recommendation.</p>'
     + '<p style="margin:0;line-height:1.65">Where a series does not exist - Indian debt, ETFs, government bonds - the page says so rather than showing an estimate beside measured numbers, which would make the two look equally solid.</p>';
@@ -13878,7 +13938,7 @@ async function renderFindings(main){
 
   const intro = document.createElement('div');
   intro.innerHTML = '<p style="margin:0;line-height:1.7">' + esc(d.headline || '') + '</p>';
-  main.append(card('What survived', 'the short answer', intro, ''));
+  main.append(card('What survived', 'the short answer', intro, 'Compare session-to-session updates on <a href="#/whatchanged" style="color:var(--accent);font-weight:600">What changed →</a> or inspect all files on <a href="#/datahealth" style="color:var(--accent);font-weight:600">Data health →</a>.'));
 
   (d.survived || []).forEach(x => {
     const b = document.createElement('div');
@@ -24308,12 +24368,17 @@ async function renderChartWindow(main){
   const mbTf = mkMbtn('D \u00b7 1Y \u25be', 'tf');
   const mbInd = mkMbtn('Indicators \u25be', 'ind');
   const mbStrat = mkMbtn('Strategy \u25be', 'strat');
+  const mbRep = mkMbtn('Replay', 'replay');
+  const mbCsv = mkMbtn('\u2193 CSV', 'csv');
   const mbFs = mkMbtn('Fullscreen', 'fs');
   const mbRst = mkMbtn('Reset', 'reset');
   mbTf.setAttribute('aria-expanded', 'false');
   mbInd.setAttribute('aria-expanded', 'false');
   mbStrat.setAttribute('aria-expanded', 'false');
+  mbRep.setAttribute('aria-pressed', 'false');
   [mbTf, mbInd, mbStrat].forEach(b => b.addEventListener('click', () => setToolsOpen(!toolsOpen)));
+  mbRep.addEventListener('click', () => toggleReplay());
+  mbCsv.addEventListener('click', () => exportCsv());
   mbFs.addEventListener('click', () => toggleFs());
   mbRst.addEventListener('click', () => zoomAction('reset'));
   box.append(mbar);
@@ -24459,9 +24524,38 @@ async function renderChartWindow(main){
     watchBtn.textContent = on ? '\u2605 Watching' : '\u2606 Watch';
     watchBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  chartBar.append(watchBtn, fsBtn, resetViewBtn);
+  const replayBtn = document.createElement('button');
+  replayBtn.type = 'button'; replayBtn.className = 'cw-tbtn'; replayBtn.dataset.cwact = 'replay';
+  replayBtn.textContent = 'Replay';
+  replayBtn.title = 'Blind bar replay (steps forward one bar at a time, zero look-ahead, no signals)';
+  replayBtn.setAttribute('aria-pressed', 'false');
+  replayBtn.addEventListener('click', () => toggleReplay());
+  const csvBtn = document.createElement('button');
+  csvBtn.type = 'button'; csvBtn.className = 'cw-tbtn'; csvBtn.dataset.cwact = 'csv';
+  csvBtn.textContent = '\u2193 CSV';
+  csvBtn.title = 'Download visible chart series (OHLCV + OI when present) as CSV';
+  csvBtn.addEventListener('click', () => exportCsv());
+  chartBar.append(watchBtn, replayBtn, csvBtn, fsBtn, resetViewBtn);
   toolRow('Chart').append(chartBar);
   box.append(tools);
+
+  const replayBar = mk('div', 'cw-replay');
+  replayBar.hidden = true;
+  replayBar.setAttribute('role', 'toolbar');
+  replayBar.setAttribute('aria-label', 'Blind bar replay controls');
+  const rpBack = document.createElement('button'); rpBack.type = 'button'; rpBack.className = 'cw-tbtn'; rpBack.textContent = '\u2190 \u22121';
+  const rpPlay = document.createElement('button'); rpPlay.type = 'button'; rpPlay.className = 'cw-tbtn'; rpPlay.textContent = 'Play';
+  const rpStep = document.createElement('button'); rpStep.type = 'button'; rpStep.className = 'cw-tbtn'; rpStep.textContent = '+1 \u2192';
+  const rpStep5 = document.createElement('button'); rpStep5.type = 'button'; rpStep5.className = 'cw-tbtn'; rpStep5.textContent = '+5';
+  const rpExit = document.createElement('button'); rpExit.type = 'button'; rpExit.className = 'cw-tbtn'; rpExit.textContent = 'Exit';
+  const rpInfo = mk('span', 'cw-tag');
+  rpBack.addEventListener('click', () => stepReplay(-1));
+  rpStep.addEventListener('click', () => stepReplay(1));
+  rpStep5.addEventListener('click', () => stepReplay(5));
+  rpPlay.addEventListener('click', () => toggleReplayPlay());
+  rpExit.addEventListener('click', () => stopReplay(true));
+  replayBar.append(rpBack, rpPlay, rpStep, rpStep5, rpExit, rpInfo);
+  box.append(replayBar);
 
   const legend = mk('div', 'cw-legend');
   legend.innerHTML = '<div class="cw-keys"></div><div class="cw-ohlc" aria-live="off"></div>';
@@ -24519,7 +24613,8 @@ async function renderChartWindow(main){
   let savedCw = {};
   try { savedCw = JSON.parse(localStorage.getItem(CW_STATE_KEY) || '{}') || {}; } catch (_) { savedCw = {}; }
   const hp0 = cwHashParams(location.hash);
-  let active = null, rec = null, recDaily = null, recIntra = null, daily = [], barsAll = [], ind = null, oiMode = '', hasOI = false;
+  let active = null, rec = null, recDaily = null, recIntra = null, daily = [], barsAllFull = [], barsAll = [], ind = null, oiMode = '', hasOI = false;
+  let replayOn = false, replayEnd = 0, replayTimer = 0;
   let gtiLevels = null, stratRes = null, behData = null;
   let cmpSym = typeof savedCw.cmp === 'string' ? savedCw.cmp : '';
   let cmpMap = null;   // { date -> close } for daily Compare overlay
@@ -24740,6 +24835,7 @@ async function renderChartWindow(main){
 
   cwResizeHook = function(){
     if (!document.body.contains(stage)){
+      stopReplayTimer();
       cwResizeHook = null;
       if (fsMode){ fsMode = false; try { document.body.classList.remove('cw-fs-lock'); } catch (_) {} }
       try { document.removeEventListener('keydown', onFsKey); } catch (_) {}
@@ -24818,9 +24914,14 @@ async function renderChartWindow(main){
     if (!active) return;
     const e = active;
     syncWatchBtn();
+    const lastD = (rec && rec.src === 'i' && rec.ts && rec.ts.length)
+      ? cwIstStampMin(rec.ts[rec.ts.length - 1])
+      : (rec && rec.dates && rec.dates.length ? ceDmy(rec.dates[rec.dates.length - 1]) : (e.to ? ceDmy(e.to) : ''));
+    const basisTxt = rec && !isIntra ? (rec.src === 'y' ? ' \u00b7 Adjusted' : ' \u00b7 Unadjusted') : '';
     head.innerHTML = '<b class="cw-sym">' + esc(e.id) + '</b>'
       + '<span class="cw-name">' + esc(e.n || e.id) + '</span>'
-      + '<span class="cw-badge">' + (isIntra ? esc(iv) + ' intraday \u00b7 not live' : 'EOD \u00b7 not live') + '</span>';
+      + '<span class="cw-badge">' + (isIntra ? esc(iv) + ' intraday' : 'EOD')
+      + (lastD ? ' \u00b7 as of ' + esc(lastD) : '') + basisTxt + ' \u00b7 not live</span>';
     let srcTxt;
     if (state === 'loading') srcTxt = 'loading \u2026';
     else if (rec && isIntra) srcTxt = 'price: Yahoo 5-minute bars (rolling archive, not live)';
@@ -24902,8 +25003,114 @@ async function renderChartWindow(main){
 
   // --------------------------------------------------------------------------- legend / readout
 
-  function cwKey(color, label){
-    return '<span class="cw-key"><i style="background:' + color + '"></i>' + esc(label) + '</span>';
+  function csvSafe(v){
+    const s = String(v == null ? '' : v);
+    const safe = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+    return /[",\n\r]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+  }
+  function exportCsv(){
+    if (!active || !barsAll || !barsAll.length) return;
+    const cols = ['date_or_ist', 'open', 'high', 'low', 'close'];
+    if (rec && rec.hasVolume) cols.push('volume');
+    if (oiMode === 'index') cols.push('ce_oi', 'pe_oi', 'pcr', 'max_pain');
+    else if (oiMode === 'stock') cols.push('futures_oi');
+    const lines = [cols.join(',')];
+    for (let i = 0; i < barsAll.length; i++){
+      const b = barsAll[i];
+      const row = [b.t != null ? cwBarWhen(b) : (b.d || ''), b.o, b.h, b.l, b.c];
+      if (rec && rec.hasVolume) row.push(b.v == null ? '' : b.v);
+      if (oiMode === 'index'){
+        if (b.ioi) row.push(b.ioi[0], b.ioi[1], (b.ioi[2] / 1000).toFixed(3), (b.ioi[3] / 100).toFixed(2));
+        else row.push('', '', '', '');
+      } else if (oiMode === 'stock'){
+        row.push(b.soi == null ? '' : b.soi);
+      }
+      lines.push(row.map(csvSafe).join(','));
+    }
+    try {
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = ('arthasaar-' + active.id.replace(/[^A-Za-z0-9_-]/g, '') + '-' + iv + (replayOn ? '-replay' : '') + '.csv').toLowerCase();
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (_) {}
+  }
+  function stopReplayTimer(){
+    if (replayTimer){ clearInterval(replayTimer); replayTimer = 0; }
+    try { rpPlay.textContent = 'Play'; } catch (_) {}
+  }
+  function syncReplayBar(){
+    replayBar.hidden = !replayOn;
+    replayBtn.setAttribute('aria-pressed', replayOn ? 'true' : 'false');
+    replayBtn.classList.toggle('on', replayOn);
+    mbRep.setAttribute('aria-pressed', replayOn ? 'true' : 'false');
+    mbRep.classList.toggle('on', replayOn);
+    if (replayOn && barsAllFull.length){
+      const left = Math.max(0, barsAllFull.length - replayEnd);
+      const last = barsAll[barsAll.length - 1];
+      rpInfo.textContent = 'Blind replay: ' + replayEnd + ' / ' + barsAllFull.length
+        + ' bars (' + left + ' hidden) \u00b7 ' + (last ? cwBarWhen(last) : '') + ' \u00b7 no look-ahead, no signals';
+      rpBack.disabled = replayEnd <= 10;
+      rpStep.disabled = replayEnd >= barsAllFull.length;
+      rpStep5.disabled = replayEnd >= barsAllFull.length;
+      rpPlay.disabled = replayEnd >= barsAllFull.length;
+    }
+  }
+  function stopReplay(repaint){
+    stopReplayTimer();
+    if (!replayOn && !repaint) return;
+    replayOn = false; replayEnd = 0;
+    if (repaint && rec){
+      barsAll = barsAllFull;
+      ind = cwIndicators(barsAll, isIntra, !!(rec && rec.hasVolume));
+      view = cwRangeView(barsAll, rangeId, isIntra);
+      runStrat();
+      syncReplayBar(); legendSig = ''; paintAll();
+    } else {
+      syncReplayBar();
+    }
+  }
+  function toggleReplay(){
+    if (replayOn){ stopReplay(true); return; }
+    if (!rec || barsAllFull.length < 25) return;
+    replayOn = true;
+    replayEnd = Math.max(15, barsAllFull.length - 40);
+    barsAll = barsAllFull.slice(0, replayEnd);
+    ind = cwIndicators(barsAll, isIntra, !!(rec && rec.hasVolume));
+    stratRes = null; renderStratCard();
+    const span = Math.min(barsAll.length, Math.max(30, Math.round(view.b - view.a) || 80));
+    view = { a: Math.max(0, barsAll.length - span), b: barsAll.length };
+    hover = null; priceOv = null; legendSig = '';
+    syncReplayBar(); paintAll();
+  }
+  function stepReplay(delta){
+    if (!replayOn || !barsAllFull.length) return;
+    const prevLen = barsAll.length;
+    replayEnd = Math.max(10, Math.min(barsAllFull.length, replayEnd + delta));
+    if (replayEnd >= barsAllFull.length) stopReplayTimer();
+    barsAll = barsAllFull.slice(0, replayEnd);
+    ind = cwIndicators(barsAll, isIntra, !!(rec && rec.hasVolume));
+    const span = Math.max(10, view.b - view.a);
+    if (delta > 0 && view.b >= prevLen - 2) view = { a: Math.max(0, barsAll.length - span), b: barsAll.length };
+    else view = cwClampView(view.a, view.b, barsAll.length, 8);
+    hover = null; legendSig = '';
+    syncReplayBar(); paintAll();
+  }
+  function toggleReplayPlay(){
+    if (replayTimer){ stopReplayTimer(); return; }
+    if (!replayOn || replayEnd >= barsAllFull.length) return;
+    rpPlay.textContent = 'Pause';
+    replayTimer = setInterval(() => {
+      if (!document.body.contains(stage) || !replayOn || replayEnd >= barsAllFull.length){ stopReplayTimer(); return; }
+      stepReplay(1);
+    }, 600);
+  }
+
+  function cwKey(color, label, help){
+    const q = help ? ' <a class="cw-gloss" href="#/learnhub?tab=learn" title="' + esc(help) + '" aria-label="' + esc(help) + '">?</a>' : '';
+    return '<span class="cw-key"><i style="background:' + color + '"></i>' + esc(label) + q + '</span>';
   }
 
   function updateLegend(){
@@ -24933,23 +25140,23 @@ async function renderChartWindow(main){
         else if (!rec || !rec.hasVolume) keys.push(cwKey(CW_COLORS.dim, 'VWAP: volume not published for indices'));
         else keys.push(cwKey(CW_COLORS.vwap, 'VWAP (session reset' + (iv !== '5m' ? ', from resampled bars' : '') + ')'));
       }
-      if (show.st) keys.push(cwKey(CW_COLORS.stUp, 'Supertrend (10,3)' + (barsAll.length < 11 ? ' (needs 11 bars)' : '')));
-      if (show.bb) keys.push(cwKey(CW_COLORS.bb, 'BB (20,2)' + (barsAll.length < 20 ? ' (needs 20 bars)' : '')));
+      if (show.st) keys.push(cwKey(CW_COLORS.stUp, 'Supertrend (10,3)' + (barsAll.length < 11 ? ' (needs 11 bars)' : ''), 'Learn Supertrend in Learn & glossary'));
+      if (show.bb) keys.push(cwKey(CW_COLORS.bb, 'BB (20,2)' + (barsAll.length < 20 ? ' (needs 20 bars)' : ''), 'Learn Bollinger Bands in Learn & glossary'));
       if (show.log) keys.push(cwKey(CW_COLORS.text, 'Log scale'));
       if (rec && rec.hasVolume) keys.push(cwKey(CW_COLORS.up, 'Volume'));
       else keys.push(cwKey(CW_COLORS.dim, active && active.k === 'I' ? 'Volume: indices not published' : 'Volume: not in archive'));
       if (hasOI && show.oi){
         if (oiMode === 'index'){
-          keys.push(cwKey(CW_COLORS.ce, 'Index OI CE'));
+          keys.push(cwKey(CW_COLORS.ce, 'Index OI CE', 'Learn Open Interest & PCR in Learn & glossary'));
           keys.push(cwKey(CW_COLORS.pe, 'Index OI PE'));
         } else {
           keys.push(cwKey(CW_COLORS.oi, 'Futures OI'));
         }
       }
-      if (show.rsi) keys.push(cwKey(CW_COLORS.rsi, 'RSI 14' + (barsAll.length < 15 ? ' (needs 15 bars)' : '')));
-      if (show.macd) keys.push(cwKey(CW_COLORS.macd, 'MACD 12/26/9' + (barsAll.length < 26 ? ' (needs 26 bars)' : '')));
+      if (show.rsi) keys.push(cwKey(CW_COLORS.rsi, 'RSI 14' + (barsAll.length < 15 ? ' (needs 15 bars)' : ''), 'Learn RSI in Learn & glossary'));
+      if (show.macd) keys.push(cwKey(CW_COLORS.macd, 'MACD 12/26/9' + (barsAll.length < 26 ? ' (needs 26 bars)' : ''), 'Learn MACD in Learn & glossary'));
       if (show.gti && gtiLevels){
-        keys.push(cwKey(CW_COLORS.gtiPoc, 'POC \u20b9' + num(gtiLevels.poc, 2)));
+        keys.push(cwKey(CW_COLORS.gtiPoc, 'POC \u20b9' + num(gtiLevels.poc, 2), 'Learn Volume Profile POC/VAH/VAL in Learn & glossary'));
         if (gtiLevels.vah != null) keys.push(cwKey(CW_COLORS.gtiVah, 'VAH \u20b9' + num(gtiLevels.vah, 2)));
         if (gtiLevels.val != null) keys.push(cwKey(CW_COLORS.gtiVal, 'VAL \u20b9' + num(gtiLevels.val, 2)));
       }
@@ -25230,7 +25437,7 @@ async function renderChartWindow(main){
   }
 
   function runStrat(){
-    if (!rec || strat === 'none' || !barsAll.length || !ind){ stratRes = null; renderStratCard(); return; }
+    if (replayOn || !rec || strat === 'none' || !barsAll.length || !ind){ stratRes = null; renderStratCard(); return; }
     try { stratRes = cwRunStrategy(barsAll, strat, ind, { intra: isIntra, hasVolume: !!rec.hasVolume }); }
     catch (e){ stratRes = { ok: false, reason: 'Strategy could not be computed: ' + ((e && e.message) || 'error'), trades: [] }; }
     renderStratCard();
@@ -25258,19 +25465,30 @@ async function renderChartWindow(main){
   function rebuildSeries(){
     hover = null;
     stratRes = null;
-    if (!rec){ daily = []; barsAll = []; ind = null; oiMode = ''; hasOI = false; view = { a: 0, b: 0 }; renderStratCard(); return; }
+    if (!rec){ daily = []; barsAllFull = []; barsAll = []; ind = null; oiMode = ''; hasOI = false; view = { a: 0, b: 0 }; syncReplayBar(); renderStratCard(); return; }
     daily = cwDailyBars(rec);
     oiMode = rec.ioi.length ? 'index' : (rec.soi.length ? 'stock' : '');
     hasOI = !!oiMode;
     if (rec.src === 'i'){
       const raw5 = cwIntraBars(rec);
       const tgt = CW_IVS.find(x => x.id === iv && x.intra);
-      barsAll = (tgt && tgt.id !== '5m') ? cwResampleIntra(raw5, tgt.id) : raw5;
+      barsAllFull = (tgt && tgt.id !== '5m') ? cwResampleIntra(raw5, tgt.id) : raw5;
     } else {
-      barsAll = cwAggregate(daily, iv);
+      barsAllFull = cwAggregate(daily, iv);
     }
+    if (replayOn && barsAllFull.length >= 20){
+      replayEnd = Math.max(10, Math.min(barsAllFull.length, replayEnd || Math.max(10, barsAllFull.length - 40)));
+      barsAll = barsAllFull.slice(0, replayEnd);
+      ind = cwIndicators(barsAll, isIntra, !!(rec && rec.hasVolume));
+      view = cwRangeView(barsAll, rangeId, isIntra);
+      stratRes = null; renderStratCard(); syncReplayBar();
+      return;
+    }
+    if (replayOn){ stopReplayTimer(); replayOn = false; replayEnd = 0; }
+    barsAll = barsAllFull;
     ind = cwIndicators(barsAll, isIntra, !!(rec && rec.hasVolume));
     view = cwRangeView(barsAll, rangeId, isIntra);
+    syncReplayBar();
     runStrat();
   }
 
@@ -25324,6 +25542,7 @@ async function renderChartWindow(main){
 
   async function setIv(id){
     if (iv === id) return;
+    stopReplay(false);
     const wasIntra = isIntra;
     priceOv = null;
     iv = id; isIntra = cwIsIntraIv(id);
@@ -26620,9 +26839,10 @@ async function renderChartWindow(main){
 
   async function pick(ent){
     if (!ent) return;
+    stopReplay(false);
     const seq = ++loadSeq;
     active = ent;
-    rec = null; recDaily = null; recIntra = null; daily = []; barsAll = []; ind = null; oiMode = ''; hasOI = false;
+    rec = null; recDaily = null; recIntra = null; daily = []; barsAllFull = []; barsAll = []; ind = null; oiMode = ''; hasOI = false;
     stratRes = null; gtiLevels = null; behData = CW_BEH.data || null;
     hover = null; geom = null; loadErr = ''; loading = true;
     priceOv = null;
@@ -26750,7 +26970,7 @@ async function renderChartWindow(main){
   }
   main._cwOnHash = applyHashInPlace;
   main._cwShareHash = () => lastChartHash || chartHashString();
-  main._cwOnHide = function(){ if (fsMode) toggleFs(false); };
+  main._cwOnHide = function(){ stopReplayTimer(); if (fsMode) toggleFs(false); };
 
   const first = cwResolve(cat, cwHashWant(location.hash) || savedCw.s) || cat.byId['^NSEI'] || cat.items[0];
   cwLoadGti().then(d => { if (d && active) { refreshGti(); syncChips(); paintAll(); } });
@@ -26952,7 +27172,21 @@ async function renderChannelHub(main, startKey){
       } },
     { key: 'channel', label: 'Channel record', hash: 'channel',
       render: async host => { host.append(await renderChannelRecord(host));
-        const _cc = await channelCardsCard(); if (_cc) host.append(_cc); } }
+        const _cc = await channelCardsCard(); if (_cc) host.append(_cc);
+        try {
+          const tt = await J('transcript_timing.json').catch(() => null);
+          if (tt && tt.transcripts){
+            const tb = document.createElement('div');
+            tb.append(tiles([
+              ['Transcripts timed', num(tt.transcripts, 0), 'checked'],
+              ['Real upload timestamp', num(tt.with_real_timestamp || 0, 0), 'UTC'],
+              ['Actionable same day', num(tt.actionable_same_day || 0, 0), 'before 15:30 IST'],
+              ['After close / next day', num(Math.max(0, (tt.transcripts || 0) - (tt.actionable_same_day || 0)), 0), 'no look-ahead']
+            ]));
+            host.append(card('Transcript timing audit', num(tt.transcripts, 0) + ' videos', tb,
+              (tt.rule || '') + ' ' + (tt.why_conservative || ''), 'transcript_timing.json', 24 * 30));
+          }
+        } catch (_) {} } }
   ];
   return mountTabHub(main, {
     canon: 'channelhub', label: 'Channel claims & record',
@@ -27175,6 +27409,16 @@ async function route(){
 /* Extra search words per route, so "candles", "whale" or "scam" find the right card. */
 const SECTION_KEYS = {
   overview: 'home start dashboard',
+  compare: 'compare side by side cross asset stocks mutual funds gold commodity',
+  whatchanged: 'what changed session diff movers updates',
+  datahealth: 'data health stale empty fresh audit canonical survivorship',
+  deals: 'money flow basis bulk block deals',
+  levelmap: 'level map pivot camarilla fibonacci support resistance',
+  funddata: 'fund data amfi sip industry',
+  behaviour: 'behaviour biases psychology mistakes',
+  howitworks: 'how it works method pipeline',
+  library: 'file library all json raw catalog',
+  tour: 'guided tour walkthrough help start',
   market: 'nifty sensex market today open closed vix',
   workbench: 'chart window algo desk screener gti profile volume candles intraday 5m 15m 1h 4h 6h indicators supertrend vwap ema strategy backtest paper trade order intent gtt pattern flags whale shark volume spike oi behaviour poc vah val supply demand chaos',
   learnhub: 'learn read lessons glossary paths colour psychology reading my first trade beginner charges brokerage stt stamp gst insurance term life health fraud safety scam 1930 cyber corrections fixes',
@@ -28291,6 +28535,8 @@ async function openStock(sym){
     + '<a href="#/compare?symbols=' + encodeURIComponent(String(sym)) + '" onclick="var sh=document.getElementById(\'sheet\');if(sh){sh.classList.remove(\'on\');sh.setAttribute(\'aria-hidden\',\'true\');}" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 12px/1 var(--sans);text-decoration:none">Compare \u2192</a>'
     + '<a href="#/desk?sym=' + _symBare + '" onclick="var sh=document.getElementById(\'sheet\');if(sh){sh.classList.remove(\'on\');sh.setAttribute(\'aria-hidden\',\'true\');}" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
     + 'background:transparent;color:var(--ink);font:600 12px/1 var(--sans);text-decoration:none">Rehearse on Desk \u2192</a>'
+    + '<a href="#/compare?symbols=' + _symBare + '.NS" onclick="var sh=document.getElementById(\'sheet\');if(sh){sh.classList.remove(\'on\');sh.setAttribute(\'aria-hidden\',\'true\');}" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
+    + 'background:transparent;color:var(--accent);font:600 12px/1 var(--sans);text-decoration:none">Compare \u2192</a>'
     + '<button id="shShare" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
     + 'background:transparent;color:var(--accent);font:600 12px/1 var(--sans);cursor:pointer">Share</button>'
     + '<button id="shPrint" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'

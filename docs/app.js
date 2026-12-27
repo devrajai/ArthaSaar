@@ -27140,7 +27140,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const hit = drawer.querySelector('details.dg a[href="' + CSS.escape(h) + '"]');
       if (hit) { const d = hit.closest('details.dg'); if (d) d.open = true; }
     } catch (_) {}
-    try { if (ds) ds.focus(); } catch (_) {}
+    // No focus on open: focusing the search box here raised the phone keyboard every time the
+    // menu was opened, before the reader had chosen anything. Focus belongs to the card tap.
   };
   const close = () => {
     const wasOpen = drawer.classList.contains('on');
@@ -27158,17 +27159,13 @@ document.addEventListener('DOMContentLoaded', () => {
   drawer.addEventListener('click', ev => {
     const sm = ev.target.closest && ev.target.closest('details.dg > summary');
     if (!sm || !ds) return;
+    const d = sm.parentNode;
+    // the default action (the toggle) runs after this handler, so d.open is still the old value:
+    // focus only when the card is being opened, not when it is being closed
+    if (d && d.open) return;
     // focus synchronously: a phone only raises its keyboard inside the tap that asked for it
     try { ds.focus({ preventScroll: true }); } catch (_) { try { ds.focus(); } catch (_) {} }
   });
-  drawer.addEventListener('toggle', ev => {
-    const d = ev.target;
-    if (!d || d.tagName !== 'DETAILS' || !d.open) return;
-    if (!drawer.classList.contains('on')) return;
-    if (ds && document.activeElement !== ds){
-      try { ds.focus({ preventScroll: true }); } catch (_) { try { ds.focus(); } catch (_) {} }
-    }
-  }, true);
   $('#dclose').onclick = close;
   scrim.onclick = close;
   drawer.addEventListener('click', e => { if (e.target.tagName === 'A') close(); });

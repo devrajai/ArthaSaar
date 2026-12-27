@@ -9712,12 +9712,69 @@ async function comparePoolCard(){
     return box;
   }
 
+  const CHART_KINDS = [['stocks','Stocks'],['etf','ETFs'],['mf','Mutual funds'],
+    ['indices','Indices'],['forex','Forex'],['commodities','Commodities']];
+
+  // Numbers beside each name so the list is a comparison, not a wall of lines: 1-month and 1-year
+  // change, the worst fall inside the last year, and how old the last point is.
+  function chartStat(rec){
+    const s = (rec.series || []).filter(p => Number.isFinite(p[1]));
+    if (!s.length) return null;
+    const last = s[s.length - 1];
+    const lastTs = Date.parse(last[0]);
+    const at = days => {
+      const t = lastTs - days * 86400000;
+      for (let i = 0; i < s.length; i++) if (Date.parse(s[i][0]) >= t) return s[i][1];
+      return s[0][1];
+    };
+    const v1m = at(31), v1y = at(366);
+    let peak = -Infinity, dd = 0;
+    const t0 = lastTs - 366 * 86400000;
+    s.forEach(q => {
+      if (Date.parse(q[0]) < t0) return;
+      const v = q[1];
+      if (v > peak) peak = v;
+      if (peak > 0) dd = Math.min(dd, (v / peak - 1) * 100);
+    });
+    return {
+      chg1m: v1m ? (last[1] / v1m - 1) * 100 : null,
+      chg1y: v1y ? (last[1] / v1y - 1) * 100 : null,
+      dd: dd,
+      ageDays: Math.max(0, Math.round((Date.now() - lastTs) / 86400000)),
+      lastDate: last[0]
+    };
+  }
+
+  // Nifty weekly closes, for the benchmark line on each mini chart. Built once.
+  let CHART_BENCH = null;
+  function setBenchFrom(c){
+    if (!c || CHART_BENCH) return;
+    const n = (c.indices || []).find(x => x.symbol === 'Nifty Index') ||
+      (c.indices || []).find(x => /nifty/i.test(x.symbol));
+    const map = {};
+    if (n) (n.series || []).forEach(p => { map[p[0]] = p[1]; });
+    const keys = Object.keys(map).sort();
+    CHART_BENCH = { keys: keys, map: map };
+  }
+  function benchAt(dateStr){
+    if (!CHART_BENCH || !CHART_BENCH.keys.length) return null;
+    const k = CHART_BENCH.keys;
+    let lo = 0, hi = k.length - 1, best = -1;
+    while (lo <= hi){
+      const mid = (lo + hi) >> 1;
+      if (k[mid] <= dateStr){ best = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    return best < 0 ? null : CHART_BENCH.map[k[best]];
+  }
+
   async function renderCharts(main, kind){
     const c = await loadCharts();
-    let list = [];
+    setBenchFrom(c);
+    let list = [], isMf = false;
     if (kind === 'mf') {
       const m = await loadChartsMf();
       list = m.funds || [];
+      isMf = true;
     } else {
       list = c[kind] || [];
     }
@@ -9737,6 +9794,24 @@ async function comparePoolCard(){
       + 'so each chart prints the date of its own last point.';
     box.append(sub);
 
+    // kind chips in one row: the six lists used to be six separate routes
+    const kinds = document.createElement('div');
+    kinds.className = 'nchips';
+    kinds.style.cssText = 'flex-wrap:wrap;margin-bottom:10px';
+    CHART_KINDS.forEach(k => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = k[1];
+      const on = k[0] === kind;
+      b.style.cssText = 'font:inherit;font-size:11.5px;padding:5px 11px;border-radius:999px;cursor:pointer;'
+        + 'border:1px solid ' + (on ? 'var(--accent)' : 'var(--line)') + ';'
+        + 'background:' + (on ? 'rgba(110,168,254,.14)' : 'transparent') + ';'
+        + 'color:' + (on ? 'var(--ink)' : 'var(--dim)');
+      b.onclick = () => { location.hash = '#/charts?kind=' + k[0]; };
+      kinds.append(b);
+    });
+    box.append(kinds);
+
     if (!list.length) {
       const p = document.createElement('p');
       p.className = 'sub';
@@ -9745,16 +9820,136 @@ async function comparePoolCard(){
       return box;
     }
 
-    const shown = list.slice(0, 24);
-    shown.forEach(r => box.append(chartWithControls(r)));
-    if (list.length > shown.length) {
-      const p = document.createElement('p');
-      p.className = 'sub';
-      p.style.cssText = 'font-size:11.5px;margin-top:6px';
-      p.textContent = 'Showing ' + shown.length + ' of ' + num(list.length)
-        + '. Use the search box for a specific one.';
-      box.append(p);
+    // controls: search, sort, sector (stocks only), benchmark line
+    const ctl = document.createElement('div');
+    ctl.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px';
+    const qIn = document.createElement('input');
+    qIn.type = 'search'; qIn.placeholder = 'Search a name or symbol\u2026';
+    qIn.className = 'cw-search';
+    qIn.style.cssText = 'flex:1 1 180px;min-width:0;font-size:12.5px;padding:7px 11px';
+    qIn.setAttribute('aria-label', 'Search this chart list');
+    const sortSel = document.createElement('select');
+    sortSel.className = 'cw-sel';
+    sortSel.setAttribute('aria-label', 'Sort this list');
+    [['file','As listed'],['1y','Best 1 year'],['1m','Best 1 month'],
+     ['dd','Worst drawdown'],['recent','Newest data'],['name','Name A\u2013Z']].forEach(o => {
+      const op = document.createElement('option');
+      op.value = o[0]; op.textContent = o[1];
+      sortSel.append(op);
+    });
+    const secSel = document.createElement('select');
+    secSel.className = 'cw-sel';
+    secSel.setAttribute('aria-label', 'Filter by sector');
+    secSel.hidden = kind !== 'stocks';
+    const benchBtn = document.createElement('button');
+    benchBtn.type = 'button';
+    benchBtn.className = 'cw-tbtn';
+    benchBtn.textContent = 'Benchmark: off';
+    benchBtn.title = 'Draw Nifty on each chart, rebased to the same start';
+    benchBtn.setAttribute('aria-pressed', 'false');
+    let benchOn = false;
+    ctl.append(qIn, sortSel, secSel, benchBtn);
+    box.append(ctl);
+
+    const listHost = document.createElement('div');
+    box.append(listHost);
+    const moreBtn = document.createElement('button');
+    moreBtn.className = 'more';
+    moreBtn.style.cssText = 'margin-top:6px';
+    box.append(moreBtn);
+
+    let sectorMap = null, sectorLoading = false;
+    let shownN = 30;
+
+    const statOf = new Map();
+    const stat = rec => {
+      if (!statOf.has(rec)) statOf.set(rec, chartStat(rec));
+      return statOf.get(rec);
+    };
+
+    function currentList(){
+      const q = qIn.value.trim().toLowerCase();
+      let rows = list.slice();
+      if (q) rows = rows.filter(r => (String(r.symbol) + ' ' + (r.name || '') + ' ' + (r.category || ''))
+        .toLowerCase().includes(q));
+      if (kind === 'stocks' && secSel.value && sectorMap){
+        rows = rows.filter(r => (sectorMap[String(r.symbol).toUpperCase()] || '') === secSel.value);
+      }
+      const s = sortSel.value;
+      if (s !== 'file'){
+        rows.sort((a, b) => {
+          const sa = stat(a) || {}, sb = stat(b) || {};
+          if (s === '1y') return (sb.chg1y == null ? -1e9 : sb.chg1y) - (sa.chg1y == null ? -1e9 : sa.chg1y);
+          if (s === '1m') return (sb.chg1m == null ? -1e9 : sb.chg1m) - (sa.chg1m == null ? -1e9 : sa.chg1m);
+          if (s === 'dd') return (sa.dd || 0) - (sb.dd || 0);
+          if (s === 'recent') return (sa.ageDays == null ? 1e9 : sa.ageDays) - (sb.ageDays == null ? 1e9 : sb.ageDays);
+          if (s === 'name') return String(a.name || a.symbol).localeCompare(String(b.name || b.symbol));
+          return 0;
+        });
+      }
+      return rows;
     }
+
+    function paintList(){
+      const rows = currentList();
+      listHost.innerHTML = '';
+      rows.slice(0, shownN).forEach(r => {
+        listHost.append(chartWithControls(r, {
+          kind: kind, stat: stat(r), bench: benchOn ? benchAt : null, isMf: isMf
+        }));
+      });
+      if (rows.length > shownN){
+        moreBtn.hidden = false;
+        moreBtn.textContent = 'Show ' + Math.min(60, rows.length - shownN) + ' more of ' + num(rows.length);
+      } else {
+        moreBtn.hidden = true;
+      }
+      if (!rows.length){
+        const p = document.createElement('p');
+        p.className = 'sub';
+        p.textContent = 'No chart matches that search.';
+        listHost.append(p);
+      }
+    }
+    moreBtn.onclick = () => { shownN += 60; paintList(); };
+
+    let tmr = null;
+    qIn.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { shownN = 30; paintList(); }, 160); });
+    sortSel.addEventListener('change', () => { shownN = 30; paintList(); });
+    secSel.addEventListener('change', () => { shownN = 30; paintList(); });
+    benchBtn.addEventListener('click', () => {
+      benchOn = !benchOn;
+      benchBtn.textContent = 'Benchmark: ' + (benchOn ? 'Nifty' : 'off');
+      benchBtn.setAttribute('aria-pressed', benchOn ? 'true' : 'false');
+      paintList();
+    });
+
+    // sector names come from stocks.json only when the reader asks for the filter
+    secSel.addEventListener('focus', loadSectors);
+    secSel.addEventListener('mousedown', loadSectors);
+    async function loadSectors(){
+      if (sectorMap || sectorLoading || kind !== 'stocks') return;
+      sectorLoading = true;
+      try {
+        const st = await J('stocks.json');
+        const rows = (st && st.stocks) || {};
+        const m = {};
+        Object.keys(rows).forEach(k => { if (rows[k] && rows[k].sector) m[k.toUpperCase()] = rows[k].sector; });
+        sectorMap = m;
+        const names = [...new Set(Object.values(m))].sort();
+        const all = document.createElement('option');
+        all.value = ''; all.textContent = 'All sectors';
+        secSel.append(all);
+        names.forEach(n => {
+          const o = document.createElement('option');
+          o.value = n; o.textContent = n;
+          secSel.append(o);
+        });
+      } catch (_) { /* no filter rather than a broken one */ }
+      sectorLoading = false;
+    }
+
+    paintList();
     return box;
   // LIVE STRIP. Yahoo's last traded price, with the age printed. Not the word 'live' - the number of
   // minutes since the exchange last traded, because GitHub's scheduler drifts and a stale quote
@@ -9840,7 +10035,12 @@ x;
     const overlay = o.indicator && o.indicator !== 'none'
       ? sma(vals, (IND.find(x => x.id === o.indicator) || {}).n || 20) : null;
 
-    const pool = overlay ? vals.concat(overlay.filter(v => v !== null)) : vals;
+    // benchmark line (Nifty, rebased to the first point of the window). Same dates as the series.
+    const benchPts = (o.bench || []).filter(p => Number.isFinite(p[1]));
+    const benchVals = benchPts.length === pts.length ? benchPts.map(p => p[1]) : [];
+
+    const pool = (overlay ? vals.concat(overlay.filter(v => v !== null)) : vals)
+      .concat(benchVals);
     const lo = Math.min(...pool), hi = Math.max(...pool);
     const span = (hi - lo) || 1;
     const iw = W - PL - PR;
@@ -9887,6 +10087,18 @@ x;
       }
     }
 
+    if (benchVals.length === pts.length){
+      const bd = benchVals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+      const bl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      bl.setAttribute('d', bd);
+      bl.setAttribute('fill', 'none');
+      bl.setAttribute('stroke', '#a855f7');
+      bl.setAttribute('stroke-width', '1.1');
+      bl.setAttribute('stroke-dasharray', '5 4');
+      bl.setAttribute('vector-effect', 'non-scaling-stroke');
+      svg.append(bl);
+    }
+
     // right-hand price labels, so the chart is readable without hovering
     [[hi, PT], [lo, H - PB]].forEach(([v, py]) => {
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -9903,21 +10115,49 @@ x;
 
   function chartWithControls(rec, opts){
     const o = opts || {};
+    const st = o.stat || null;
+    const isMf = !!o.isMf;
     const box = document.createElement('div');
     box.style.cssText = 'padding:12px;border-radius:12px;margin-bottom:10px;'
       + 'background:rgba(14,165,233,.05);border:1px solid rgba(14,165,233,.16)';
 
     const head = document.createElement('div');
     head.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px;'
-      + 'font-size:13px;font-weight:600';
-    head.innerHTML = '<span>' + esc(rec.symbol) + (rec.name ? ' · ' + esc(rec.name) : '') + '</span>'
+      + 'font-size:13px;font-weight:600;flex-wrap:wrap';
+    head.innerHTML = '<span>' + esc(rec.symbol) + (rec.name ? ' \u00b7 ' + esc(rec.name) : '') + '</span>'
       + '<span>' + num(rec.last) + '</span>';
     box.append(head);
 
+    // the date is the feature: without it a reader assumes the last point is today
     const sub = document.createElement('div');
-    sub.style.cssText = 'font-size:10.5px;color:var(--dim);margin:2px 0 8px';
-    sub.textContent = rec.from + ' to ' + rec.to + ' · ' + num(rec.points) + ' points';
+    sub.style.cssText = 'font-size:10.5px;color:var(--dim);margin:2px 0 6px;display:flex;flex-wrap:wrap;gap:4px 10px';
+    const bits = [];
+    bits.push(rec.from + ' to ' + rec.to);
+    bits.push(num(rec.points) + ' points');
+    if (rec.category) bits.push(rec.category);
+    if (isMf) bits.push(/direct/i.test(rec.name || '') ? 'Direct plan' : (/regular/i.test(rec.name || '') ? 'Regular plan' : 'plan not named'));
+    if (st && st.ageDays != null) bits.push(st.ageDays === 0 ? 'last point today' : 'last point ' + st.ageDays + ' day' + (st.ageDays === 1 ? '' : 's') + ' old');
+    sub.textContent = bits.join(' \u00b7 ');
     box.append(sub);
+
+    // numbers beside the line: 1-month, 1-year, worst fall in the year
+    if (st){
+      const stats = document.createElement('div');
+      stats.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;margin-bottom:6px';
+      const put = (lab, pctVal) => {
+        if (pctVal == null) return;
+        const col = pctVal > 0 ? 'var(--up)' : pctVal < 0 ? 'var(--down)' : 'var(--dim)';
+        const el = document.createElement('span');
+        el.style.cssText = 'color:var(--dim)';
+        el.innerHTML = lab + ' <b style="color:' + col + ';font-weight:600">'
+          + (pctVal > 0 ? '+' : '') + pctVal.toFixed(2) + '%</b>';
+        stats.append(el);
+      };
+      put('1M', st.chg1m);
+      put('1Y', st.chg1y);
+      put('Worst fall 1Y', st.dd);
+      if (stats.childNodes.length) box.append(stats);
+    }
 
     const stage = document.createElement('div');
     box.append(stage);
@@ -9948,13 +10188,28 @@ x;
       const cutoff = new Date(rec.series[rec.series.length - 1][0]).getTime()
         - t.days * 86400000;
       const sub2 = rec.series.filter(p => new Date(p[0]).getTime() >= cutoff);
+      const pts = sub2.length > 1 ? sub2 : rec.series;
       stage.innerHTML = '';
-      const svg = drawChart(sub2.length > 1 ? sub2 : rec.series, { indicator: ind });
+      // benchmark: Nifty on the same window, rebased to the first point
+      let bench = null;
+      if (o.bench){
+        const b = [];
+        let baseS = null, baseB = null;
+        pts.forEach(p => {
+          const bv = o.bench(p[0]);
+          if (bv == null) return;
+          if (baseS == null){ baseS = p[1]; baseB = bv; }
+          b.push([p[0], bv * (baseS / baseB)]);
+        });
+        if (b.length > 1 && baseS) bench = b;
+      }
+      const svg = drawChart(pts, { indicator: ind, bench: bench });
       if (svg) stage.append(svg);
       const note = document.createElement('div');
       note.style.cssText = 'font-size:10px;color:var(--dim);margin-top:4px';
-      note.textContent = sub2.length + ' points shown · '
-        + (t.days > 366 ? 'weekly before one year' : 'daily');
+      note.textContent = pts.length + ' points shown \u00b7 '
+        + (t.days > 366 ? 'weekly before one year' : 'daily')
+        + (bench ? ' \u00b7 dashed line is Nifty on the same window, rebased' : '');
       stage.append(note);
     };
 
@@ -9966,21 +10221,37 @@ x;
       [...box.querySelectorAll('div')].forEach(() => {});
     };
 
-    // A WAY FROM THE CHART TO A TEST OF IT. Naming the instrument here and carrying it into the rule
-    // lab means a reader who is looking at a chart can ask whether a rule works on that thing, rather
-    // than reading a chart and a separate table and joining them up themselves.
+    // A WAY FROM THE CHART TO A TEST OF IT, and a way to the full chart window.
     const act = document.createElement('div');
     act.style.cssText = 'display:flex;gap:6px;margin-top:8px;flex-wrap:wrap';
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = 'Test a rule on this';
-    b.style.cssText = 'font:inherit;font-size:11px;padding:6px 11px;border-radius:999px;cursor:pointer;'
-      + 'background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.32);color:var(--ink)';
-    b.onclick = () => {
+    const mkBtn = (txt, fn, title) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = txt;
+      if (title) b.title = title;
+      b.style.cssText = 'font:inherit;font-size:11px;padding:6px 11px;border-radius:999px;cursor:pointer;'
+        + 'background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.32);color:var(--ink)';
+      b.onclick = fn;
+      return b;
+    };
+    const kind = o.kind || 'stocks';
+    if (kind === 'stocks' || kind === 'etf'){
+      act.append(mkBtn('Open in Chart window \u2192', () => {
+        location.hash = '#/chart?s=' + encodeURIComponent(rec.symbol);
+      }, 'Candles, indicators, drawing tools and strategy tests for this symbol'));
+    } else if (kind === 'indices'){
+      const map = { 'Nifty Index': '^NSEI', 'Banknifty Index': '^NSEBANK' };
+      const id = map[rec.symbol];
+      if (id){
+        act.append(mkBtn('Open in Chart window \u2192', () => {
+          location.hash = '#/chart?s=' + encodeURIComponent(id);
+        }, 'Candles, indicators and drawing tools for this index'));
+      }
+    }
+    act.append(mkBtn('Test a rule on this', () => {
       const sym = encodeURIComponent(rec.symbol);
       location.hash = '#/rulelab?on=' + sym;
-    };
-    act.append(b);
+    }));
     box.append(act);
 
     paint();
@@ -23746,26 +24017,29 @@ function cwVwap(bars){
 }
 
 function cwIndicators(bars, intra, hasVolume){
+  const P = CW_PERIODS;
   const closes = bars.map(b => b.c);
   const n = closes.length;
-  const sma20 = ceSma(closes, 20), sma50 = ceSma(closes, 50), sma200 = ceSma(closes, 200);
-  const ema9 = cwEma(closes, 9), ema21 = cwEma(closes, 21);
+  const sma20 = ceSma(closes, P.sma20), sma50 = ceSma(closes, P.sma50), sma200 = ceSma(closes, P.sma200);
+  const ema9 = cwEma(closes, P.ema9), ema21 = cwEma(closes, P.ema21);
   const upper = new Array(n).fill(null), lower = new Array(n).fill(null);
-  for (let i = 19; i < n; i++){
-    const mid = sma20[i];
-    if (mid == null) continue;
+  const bbN = P.bb;
+  for (let i = bbN - 1; i < n; i++){
+    let mid = 0;
+    for (let k = i - bbN + 1; k <= i; k++) mid += closes[k];
+    mid /= bbN;
     let sq = 0;
-    for (let k = i - 19; k <= i; k++){ const d = closes[k] - mid; sq += d * d; }
-    const sd = Math.sqrt(sq / 20);
+    for (let k = i - bbN + 1; k <= i; k++){ const d = closes[k] - mid; sq += d * d; }
+    const sd = Math.sqrt(sq / bbN);
     upper[i] = mid + 2 * sd; lower[i] = mid - 2 * sd;
   }
-  const rsi = ceRsi(closes, 14);
+  const rsi = ceRsi(closes, P.rsi);
   const e12 = cwEma(closes, 12), e26 = cwEma(closes, 26);
   const macd = new Array(n), hist = new Array(n);
   for (let i = 0; i < n; i++) macd[i] = e12[i] - e26[i];
   const signal = cwEma(macd, 9);
   for (let i = 0; i < n; i++) hist[i] = macd[i] - signal[i];
-  const stx = cwSupertrend(bars, 10, 3);
+  const stx = cwSupertrend(bars, P.st, 3);
   const vwap = (intra && hasVolume) ? cwVwap(bars) : new Array(n).fill(null);
   return { sma20: sma20, sma50: sma50, sma200: sma200, ema9: ema9, ema21: ema21,
     vwap: vwap, st: stx.st, stDir: stx.dir,
@@ -24233,6 +24507,94 @@ function chartCoverageCard(cat, icat){
     'Daily EOD from free, unofficial sources. Not live. 1-minute, tick and index volume are not held.');
 }
 
+/* INDICATOR PERIODS. The periods used to be fixed in the code (SMA 20/50/200, EMA 9/21,
+   RSI 14, BB 20/2, Supertrend 10/3). These are the reader's own, kept in this browser only and
+   clamped so a typo cannot freeze the chart. */
+const CW_PERIOD_KEY = 'arthasaar_cw_periods_v1';
+const CW_PERIOD_DEF = { sma20: 20, sma50: 50, sma200: 200, ema9: 9, ema21: 21, rsi: 14, bb: 20, st: 10 };
+let CW_PERIODS = Object.assign({}, CW_PERIOD_DEF);
+try {
+  const _p = JSON.parse(localStorage.getItem(CW_PERIOD_KEY) || '{}') || {};
+  Object.keys(CW_PERIOD_DEF).forEach(k => {
+    const v = Math.round(Number(_p[k]));
+    if (Number.isFinite(v) && v >= 2 && v <= 400) CW_PERIODS[k] = v;
+  });
+} catch (_) {}
+function cwSavePeriods(){ try { localStorage.setItem(CW_PERIOD_KEY, JSON.stringify(CW_PERIODS)); } catch (_) {} }
+
+/* PRICE ALERTS. A price the reader typed, kept in this browser only. Nothing is pushed and
+   nothing is sent: the note appears when the page is opened again and the last close is past it. */
+const CW_ALERT_KEY = 'arthasaar_cw_alerts_v1';
+let CW_ALERTS = {};
+try { CW_ALERTS = JSON.parse(localStorage.getItem(CW_ALERT_KEY) || '{}') || {}; } catch (_) { CW_ALERTS = {}; }
+function cwSaveAlerts(){ try { localStorage.setItem(CW_ALERT_KEY, JSON.stringify(CW_ALERTS)); } catch (_) {} }
+
+/* EVENT MARKERS. Corporate actions (dividend, split, bonus) from corp_actions.json and the
+   exchange calendar events from calendar.json, keyed by symbol. Loaded once. */
+const CW_EVENTS = { data: null, promise: null };
+function cwLoadEvents(){
+  if (CW_EVENTS.data) return Promise.resolve(CW_EVENTS.data);
+  if (CW_EVENTS.promise) return CW_EVENTS.promise;
+  CW_EVENTS.promise = (async () => {
+    const out = {};
+    const add = (sym, d, k, txt) => {
+      const S = String(sym || '').toUpperCase();
+      if (!S || !d) return;
+      (out[S] = out[S] || []).push({ d: String(d).slice(0, 10), k: k || 'event', txt: txt });
+    };
+    try {
+      const ca = await J('corp_actions.json');
+      ((ca && ca.items) || []).forEach(x => add(x.s, x.d, x.k,
+        (x.k || 'corporate action') + (x.v != null ? ' \u20b9' + x.v : '')));
+    } catch (_) {}
+    try {
+      const cal = await J('calendar.json');
+      ((cal && cal.days) || []).forEach(day => {
+        (day.events || []).forEach(e => add(e.symbol, e.date, e.type,
+          (e.type || 'event') + (e.detail ? ' \u00b7 ' + e.detail : '')));
+      });
+    } catch (_) {}
+    CW_EVENTS.data = out;
+    return out;
+  })();
+  return CW_EVENTS.promise;
+}
+
+/* PATTERN DETECTIONS. patterns.json rows are [symbol, pattern, bias, date]; candle_study.json
+   carries the measured verdict for the same pattern name. Loaded once. */
+const CW_PAT = { data: null, verdict: null, promise: null };
+function cwLoadPatterns(){
+  if (CW_PAT.data) return Promise.resolve(CW_PAT);
+  if (CW_PAT.promise) return CW_PAT.promise;
+  CW_PAT.promise = (async () => {
+    const out = {};
+    try {
+      const d = await J('patterns.json');
+      (d && d.rows || []).forEach(r => {
+        const sym = String(r[0] || '').toUpperCase();
+        const pat = String(r[1] || '');
+        const bias = String(r[2] || '');
+        const date = String(r[3] || '').slice(0, 10);
+        if (!sym || !pat || !date) return;
+        (out[sym] = out[sym] || []).push({ d: date, pattern: pat, bias: bias });
+      });
+    } catch (_) {}
+    const vmap = {};
+    try {
+      const st = await J('candle_study.json');
+      (st && st.rows || []).forEach(r => {
+        const key = String(r.pattern || '').toLowerCase().replace(/\s+/g, '_');
+        if (!key) return;
+        if (!(key in vmap) || r.context === 'any') vmap[key] = r;
+      });
+    } catch (_) {}
+    CW_PAT.data = out;
+    CW_PAT.verdict = vmap;
+    return CW_PAT;
+  })();
+  return CW_PAT.promise;
+}
+
 async function renderChartWindow(main){
   // Fetch both catalogues together, not one after the other: the intraday catalogue used to add
   // a whole extra round trip before anything at all was drawn.
@@ -24373,7 +24735,72 @@ async function renderChartWindow(main){
     btn.addEventListener('click', () => toggleOpt(def[0]));
     barOpts.append(btn);
   });
+  function syncOptLabels(){
+    [].forEach.call(barOpts.querySelectorAll('button[data-opt]'), b => {
+      const k = b.dataset.opt;
+      if (k === 'sma20') b.textContent = 'SMA ' + CW_PERIODS.sma20;
+      else if (k === 'sma50') b.textContent = 'SMA ' + CW_PERIODS.sma50;
+      else if (k === 'sma200') b.textContent = 'SMA ' + CW_PERIODS.sma200;
+      else if (k === 'ema9') b.textContent = 'EMA ' + CW_PERIODS.ema9;
+      else if (k === 'ema21') b.textContent = 'EMA ' + CW_PERIODS.ema21;
+      else if (k === 'rsi') b.textContent = 'RSI ' + CW_PERIODS.rsi;
+      else if (k === 'bb') b.textContent = 'BB (' + CW_PERIODS.bb + ',2)';
+      else if (k === 'st') b.textContent = 'ST (' + CW_PERIODS.st + ',3)';
+    });
+  }
+  syncOptLabels();
   optRow.append(barOpts);
+
+  // PERIODS. The averages used to be fixed numbers in the code. These are the reader's own and
+  // are remembered in this browser; every value is clamped so a typo cannot freeze the chart.
+  const perRow = toolRow('Periods');
+  const barPer = mk('div', 'nchips cw-bar cw-perrow');
+  barPer.setAttribute('role', 'group');
+  barPer.setAttribute('aria-label', 'Indicator periods');
+  const PER_DEFS = [
+    ['sma20', 'SMA 1', 'First simple moving average'],
+    ['sma50', 'SMA 2', 'Second simple moving average'],
+    ['sma200', 'SMA 3', 'Third simple moving average'],
+    ['ema9', 'EMA 1', 'First exponential moving average'],
+    ['ema21', 'EMA 2', 'Second exponential moving average'],
+    ['rsi', 'RSI', 'Relative Strength Index period'],
+    ['bb', 'BB', 'Bollinger Band period (2 standard deviations)'],
+    ['st', 'ST', 'Supertrend ATR period (multiplier 3)']
+  ];
+  PER_DEFS.forEach(def => {
+    const lab = mk('span', 'cw-tag', def[1]);
+    lab.title = def[2];
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.className = 'cw-num';
+    inp.min = '2'; inp.max = '400'; inp.step = '1';
+    inp.value = String(CW_PERIODS[def[0]]);
+    inp.title = def[2];
+    inp.setAttribute('aria-label', def[2]);
+    inp.dataset.per = def[0];
+    const apply = () => {
+      const v = Math.round(Number(inp.value));
+      if (!isFinite(v) || v < 2 || v > 400){ inp.value = String(CW_PERIODS[def[0]]); return; }
+      if (CW_PERIODS[def[0]] === v) return;
+      CW_PERIODS[def[0]] = v;
+      cwSavePeriods();
+      applyPeriods();
+    };
+    inp.addEventListener('change', apply);
+    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter'){ ev.preventDefault(); inp.blur(); apply(); } });
+    barPer.append(lab, inp);
+  });
+  const perReset = document.createElement('button');
+  perReset.type = 'button'; perReset.className = 'cw-tbtn'; perReset.textContent = 'Default';
+  perReset.title = 'Back to 20 / 50 / 200, 9 / 21, RSI 14, BB 20, Supertrend 10';
+  perReset.addEventListener('click', () => {
+    CW_PERIODS = Object.assign({}, CW_PERIOD_DEF);
+    cwSavePeriods();
+    [].forEach.call(barPer.querySelectorAll('input[data-per]'), i => { i.value = String(CW_PERIODS[i.dataset.per]); });
+    applyPeriods();
+  });
+  barPer.append(perReset);
+  perRow.append(barPer);
 
   // Draw row. Every tool is one click to arm, one click again to disarm; Esc cancels a
   // half-placed drawing. Nothing here is saved to the site - drawings live in this browser.
@@ -24400,6 +24827,15 @@ async function renderChartWindow(main){
   drawClr.title = 'Remove every drawing on this symbol';
   drawClr.addEventListener('click', drawClear);
   barDraw.append(drawClr);
+  const drawCopy = document.createElement('button');
+  drawCopy.type = 'button'; drawCopy.className = 'cw-tbtn'; drawCopy.textContent = 'Copy';
+  drawCopy.title = 'Copy this symbol\u2019s drawings as text, to paste on another device';
+  drawCopy.addEventListener('click', () => cwDrawCopy());
+  const drawPaste = document.createElement('button');
+  drawPaste.type = 'button'; drawPaste.className = 'cw-tbtn'; drawPaste.textContent = 'Paste';
+  drawPaste.title = 'Paste drawings copied from another chart';
+  drawPaste.addEventListener('click', () => cwDrawPaste());
+  barDraw.append(drawCopy, drawPaste);
   drawRow.append(barDraw);
 
   const stratRow = mk('div', 'nchips cw-bar cw-stratrow');
@@ -24459,13 +24895,32 @@ async function renderChartWindow(main){
     watchBtn.textContent = on ? '\u2605 Watching' : '\u2606 Watch';
     watchBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  chartBar.append(watchBtn, fsBtn, resetViewBtn);
+  const pngBtn = document.createElement('button');
+  pngBtn.type = 'button'; pngBtn.className = 'cw-tbtn'; pngBtn.dataset.cwact = 'png';
+  pngBtn.textContent = 'PNG';
+  pngBtn.title = 'Download this chart as an image, with the symbol, timeframe and last-bar date on it';
+  pngBtn.addEventListener('click', () => cwDownloadPng());
+  const alertBtn = document.createElement('button');
+  alertBtn.type = 'button'; alertBtn.className = 'cw-tbtn'; alertBtn.dataset.cwact = 'alert';
+  alertBtn.textContent = '\u2691 Alert';
+  alertBtn.title = 'Set a price line for this symbol (kept in this browser only; nothing is sent)';
+  alertBtn.addEventListener('click', () => cwSetAlert());
+  const replayBtn = document.createElement('button');
+  replayBtn.type = 'button'; replayBtn.className = 'cw-tbtn'; replayBtn.dataset.cwact = 'replay';
+  replayBtn.textContent = 'Replay';
+  replayBtn.title = 'Step through the bars one at a time, hiding everything after the bar you are on';
+  replayBtn.setAttribute('aria-pressed', 'false');
+  replayBtn.addEventListener('click', () => cwReplayToggle());
+  chartBar.append(watchBtn, pngBtn, alertBtn, replayBtn, fsBtn, resetViewBtn);
   toolRow('Chart').append(chartBar);
   box.append(tools);
 
   const legend = mk('div', 'cw-legend');
   legend.innerHTML = '<div class="cw-keys"></div><div class="cw-ohlc" aria-live="off"></div>';
   box.append(legend);
+  const replayBar = mk('div', 'cw-replay');
+  replayBar.hidden = true;
+  box.append(replayBar);
 
   const stage = mk('div', 'cw-stage');
   const cvs = document.createElement('canvas');
@@ -24494,6 +24949,9 @@ async function renderChartWindow(main){
   const hint = mk('div', 'cw-hint',
     'Drag to pan \u00b7 drag the right price axis to rescale \u00b7 scroll on an axis to zoom it \u00b7 double-click to reset \u00b7 keyboard: \u2190 \u2192 pan, + \u2212 zoom, 0 reset, F fullscreen \u00b7 Draw: pick a tool, click the chart, Esc cancels \u00b7 drawings stay in this browser only');
   box.append(hint);
+  const alertNote = mk('div', 'cw-alertnote');
+  alertNote.hidden = true;
+  box.append(alertNote);
   const kpi = mk('div', 'cw-kpi');
   box.append(kpi);
   const stratBox = mk('div', 'cw-strat');
@@ -24521,8 +24979,15 @@ async function renderChartWindow(main){
   const hp0 = cwHashParams(location.hash);
   let active = null, rec = null, recDaily = null, recIntra = null, daily = [], barsAll = [], ind = null, oiMode = '', hasOI = false;
   let gtiLevels = null, stratRes = null, behData = null;
-  let cmpSym = typeof savedCw.cmp === 'string' ? savedCw.cmp : '';
+  let cmpSym = (hp0.cmp ? ((cwResolve(cat, hp0.cmp) || {}).id || '') : '') || (typeof savedCw.cmp === 'string' ? savedCw.cmp : '');
   let cmpMap = null;   // { date -> close } for daily Compare overlay
+  let cmp2Sym = (hp0.cmp2 ? ((cwResolve(cat, hp0.cmp2) || {}).id || '') : '') || (typeof savedCw.cmp2 === 'string' ? savedCw.cmp2 : '');
+  let cmp2Map = null;
+  let replayAt = null;      // bar index the replay is stopped at; null = the live view
+  let barsFull = [];        // every bar of the series, before the replay cut
+  let evByDate = null;      // corporate actions / calendar events for the active symbol
+  let patByDate = null;     // pattern detections for the active symbol
+  let patVerdict = null;    // candle_study verdicts, keyed by pattern name
   const ivInit = hp0.iv != null ? hp0.iv : savedCw.iv;
   let iv = CW_IVS.some(x => x.id === ivInit) ? ivInit : 'D';
   let isIntra = cwIsIntraIv(iv);
@@ -24542,6 +25007,7 @@ async function renderChartWindow(main){
   async function loadCompare(sym){
     cmpSym = sym || '';
     cmpMap = null;
+    try { updateHash(); } catch (_) {}
     if (!cmpSym || isIntra || (active && cmpSym === active.id)){ schedule(); return; }
     const ent = cat.byId[cmpSym];
     if (!ent || !ent.f){ schedule(); return; }
@@ -24609,11 +25075,73 @@ async function renderChartWindow(main){
     if (ev.key === 'Escape'){ cmpIn.value = ''; cmpIn.blur(); }
   });
   cmpIn.addEventListener('change', cwApplyCmpText);
+  // SECOND compare line. Same rule as the first: any symbol in the archive, rebased to the same
+  // start of the visible window. Two lines answer "did it fall, or did everything fall".
+  const cmp2In = document.createElement('input');
+  cmp2In.type = 'text';
+  cmp2In.className = 'cw-sel';
+  cmp2In.style.cssText = 'min-width:0;width:calc(120 * var(--u));max-width:44vw';
+  cmp2In.placeholder = '2nd compare\u2026';
+  cmp2In.setAttribute('aria-label', 'Second compare symbol');
+  cmp2In.setAttribute('autocomplete', 'off');
+  cmp2In.setAttribute('spellcheck', 'false');
+  cmp2In.title = 'A second compare line. Type a symbol or name and press Enter.';
+  async function loadCompare2(sym){
+    cmp2Sym = sym || '';
+    cmp2Map = null;
+    try { updateHash(); } catch (_) {}
+    if (!cmp2Sym || isIntra || (active && cmp2Sym === active.id) || cmp2Sym === cmpSym){ schedule(); return; }
+    const ent = cat.byId[cmp2Sym];
+    if (!ent || !ent.f){ schedule(); return; }
+    try {
+      const r = await cwFetchShard(ent);
+      if (cmp2Sym !== sym || !r || !Array.isArray(r.dates)) return;
+      const m = Object.create(null);
+      for (let i = 0; i < r.dates.length; i++){
+        const c = Number(r.c[i]);
+        if (r.dates[i] && isFinite(c) && c > 0) m[r.dates[i]] = c;
+      }
+      cmp2Map = m;
+    } catch (_) { cmp2Map = null; }
+    legendSig = '';
+    paintAll();
+  }
+  function cwApplyCmp2Text(){
+    const q = String(cmp2In.value || '').trim();
+    if (!q){ saveCwState(); loadCompare2(''); return; }
+    const up = q.toUpperCase();
+    let ent = cat.byId[up] || cat.byAlias[up] || null;
+    if (!ent){
+      const hits = cwSearchList(cat, q);
+      if (hits.length) ent = hits[0].ent;
+    }
+    if (!ent || !ent.id){
+      cmp2In.value = '';
+      cmp2In.placeholder = 'not found: ' + q.slice(0, 14);
+      setTimeout(() => { try { cmp2In.placeholder = '2nd compare\u2026'; } catch (_) {} }, 2200);
+      return;
+    }
+    if (active && ent.id === active.id){
+      cmp2In.value = '';
+      cmp2In.placeholder = 'that is this symbol';
+      setTimeout(() => { try { cmp2In.placeholder = '2nd compare\u2026'; } catch (_) {} }, 2200);
+      return;
+    }
+    cmp2In.value = '';
+    saveCwState();
+    loadCompare2(ent.id);
+  }
+  cmp2In.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter'){ ev.preventDefault(); cwApplyCmp2Text(); }
+    if (ev.key === 'Escape'){ cmp2In.value = ''; cmp2In.blur(); }
+  });
+  cmp2In.addEventListener('change', cwApplyCmp2Text);
+  try { stratRow.insertBefore(cmp2In, stratHint); } catch (_) { stratRow.append(cmp2In); }
   function saveCwState(){
     try {
       localStorage.setItem(CW_STATE_KEY, JSON.stringify({
         s: active ? active.id : (savedCw.s || ''),
-        iv: iv, range: rangeId, strat: strat, ind: show, cmp: cmpSym
+        iv: iv, range: rangeId, strat: strat, ind: show, cmp: cmpSym, cmp2: cmp2Sym
       }));
     } catch (_) {}
   }
@@ -24780,6 +25308,8 @@ async function renderChartWindow(main){
     if (rangeId !== (isIntra ? '5D' : '1Y')) p.push('range=' + encodeURIComponent(rangeId));
     if (strat !== 'none') p.push('strat=' + encodeURIComponent(strat));
     if (indChanged()) p.push('ind=' + encodeURIComponent(indList()));
+    if (cmpSym) p.push('cmp=' + encodeURIComponent(cmpSym));
+    if (cmp2Sym) p.push('cmp2=' + encodeURIComponent(cmp2Sym));
     return '#/chart?' + p.join('&');
   }
   function updateHash(){
@@ -24923,18 +25453,18 @@ async function renderChartWindow(main){
         keys.push(cwKey(CW_COLORS.accent, 'Candles \u00b7 ' + nb + ' packed bars (zoomed out)'));
       }
       if (priceOv) keys.push(cwKey(CW_COLORS.text, 'Manual price scale'));
-      if (show.sma20) keys.push(cwKey(CW_COLORS.sma20, 'SMA 20' + (barsAll.length < 20 ? ' (needs 20 bars)' : '')));
-      if (show.sma50) keys.push(cwKey(CW_COLORS.sma50, 'SMA 50' + (barsAll.length < 50 ? ' (needs 50 bars)' : '')));
-      if (show.sma200) keys.push(cwKey(CW_COLORS.sma200, 'SMA 200' + (barsAll.length < 200 ? ' (needs 200 bars)' : '')));
-      if (show.ema9) keys.push(cwKey(CW_COLORS.ema9, 'EMA 9'));
-      if (show.ema21) keys.push(cwKey(CW_COLORS.ema21, 'EMA 21'));
+      if (show.sma20) keys.push(cwKey(CW_COLORS.sma20, 'SMA ' + CW_PERIODS.sma20 + (barsAll.length < CW_PERIODS.sma20 ? ' (needs ' + CW_PERIODS.sma20 + ' bars)' : '')));
+      if (show.sma50) keys.push(cwKey(CW_COLORS.sma50, 'SMA ' + CW_PERIODS.sma50 + (barsAll.length < CW_PERIODS.sma50 ? ' (needs ' + CW_PERIODS.sma50 + ' bars)' : '')));
+      if (show.sma200) keys.push(cwKey(CW_COLORS.sma200, 'SMA ' + CW_PERIODS.sma200 + (barsAll.length < CW_PERIODS.sma200 ? ' (needs ' + CW_PERIODS.sma200 + ' bars)' : '')));
+      if (show.ema9) keys.push(cwKey(CW_COLORS.ema9, 'EMA ' + CW_PERIODS.ema9));
+      if (show.ema21) keys.push(cwKey(CW_COLORS.ema21, 'EMA ' + CW_PERIODS.ema21));
       if (show.vwap){
         if (!isIntra) keys.push(cwKey(CW_COLORS.dim, 'VWAP: intraday bars only'));
         else if (!rec || !rec.hasVolume) keys.push(cwKey(CW_COLORS.dim, 'VWAP: volume not published for indices'));
         else keys.push(cwKey(CW_COLORS.vwap, 'VWAP (session reset' + (iv !== '5m' ? ', from resampled bars' : '') + ')'));
       }
-      if (show.st) keys.push(cwKey(CW_COLORS.stUp, 'Supertrend (10,3)' + (barsAll.length < 11 ? ' (needs 11 bars)' : '')));
-      if (show.bb) keys.push(cwKey(CW_COLORS.bb, 'BB (20,2)' + (barsAll.length < 20 ? ' (needs 20 bars)' : '')));
+      if (show.st) keys.push(cwKey(CW_COLORS.stUp, 'Supertrend (' + CW_PERIODS.st + ',3)' + (barsAll.length < CW_PERIODS.st + 1 ? ' (needs ' + (CW_PERIODS.st + 1) + ' bars)' : '')));
+      if (show.bb) keys.push(cwKey(CW_COLORS.bb, 'BB (' + CW_PERIODS.bb + ',2)' + (barsAll.length < CW_PERIODS.bb ? ' (needs ' + CW_PERIODS.bb + ' bars)' : '')));
       if (show.log) keys.push(cwKey(CW_COLORS.text, 'Log scale'));
       if (rec && rec.hasVolume) keys.push(cwKey(CW_COLORS.up, 'Volume'));
       else keys.push(cwKey(CW_COLORS.dim, active && active.k === 'I' ? 'Volume: indices not published' : 'Volume: not in archive'));
@@ -24946,7 +25476,7 @@ async function renderChartWindow(main){
           keys.push(cwKey(CW_COLORS.oi, 'Futures OI'));
         }
       }
-      if (show.rsi) keys.push(cwKey(CW_COLORS.rsi, 'RSI 14' + (barsAll.length < 15 ? ' (needs 15 bars)' : '')));
+      if (show.rsi) keys.push(cwKey(CW_COLORS.rsi, 'RSI ' + CW_PERIODS.rsi + (barsAll.length < CW_PERIODS.rsi + 1 ? ' (needs ' + (CW_PERIODS.rsi + 1) + ' bars)' : '')));
       if (show.macd) keys.push(cwKey(CW_COLORS.macd, 'MACD 12/26/9' + (barsAll.length < 26 ? ' (needs 26 bars)' : '')));
       if (show.gti && gtiLevels){
         keys.push(cwKey(CW_COLORS.gtiPoc, 'POC \u20b9' + num(gtiLevels.poc, 2)));
@@ -24958,6 +25488,18 @@ async function renderChartWindow(main){
       }
       if (cmpSym && cmpMap && !isIntra && active && cmpSym !== active.id){
         keys.push(cwKey('#a855f7', 'vs ' + cmpSym + ' (rebased)'));
+      }
+      if (cmp2Sym && cmp2Map && !isIntra && active && cmp2Sym !== active.id){
+        keys.push(cwKey('#f59e0b', 'vs ' + cmp2Sym + ' (rebased)'));
+      }
+      if (active && CW_ALERTS[active.id] != null){
+        keys.push(cwKey('#f59e0b', 'Alert \u20b9' + num(Number(CW_ALERTS[active.id]), 2)));
+      }
+      if (evByDate){
+        keys.push(cwKey('#22c55e', '\u25cf event (dividend, split, calendar)'));
+      }
+      if (patByDate){
+        keys.push(cwKey('#94a3b8', '\u25cf pattern detected'));
       }
       if (strat !== 'none' && stratRes && stratRes.ok && stratRes.trades.length){
         keys.push(cwKey(CW_COLORS.trade, 'Strategy fills (B buy, X exit)'));
@@ -24990,6 +25532,8 @@ async function renderChartWindow(main){
     else t += (active && active.k === 'I') ? ' \u00b7 V n/a (index)' : ' \u00b7 V n/a';
     if (show.oi && hasOI) t += barOIText(b);
     if (b.partial) t += ' \u00b7 partial bucket (' + b.n5 + ' of ' + b.exp + ' five-minute bars)';
+    if (evByDate && evByDate[b.d]) t += ' \u00b7 ' + evByDate[b.d].map(e => e.txt).join(' \u00b7 ');
+    if (patByDate && patByDate[b.d]) t += ' \u00b7 pattern ' + patByDate[b.d].map(q => q.pattern.replace(/_/g, ' ')).join(', ');
     return t;
   }
 
@@ -25269,6 +25813,11 @@ async function renderChartWindow(main){
     } else {
       barsAll = cwAggregate(daily, iv);
     }
+    barsFull = barsAll.slice();
+    if (replayAt != null){
+      replayAt = Math.max(8, Math.min(barsFull.length - 1, replayAt));
+      barsAll = barsFull.slice(0, replayAt + 1);
+    }
     ind = cwIndicators(barsAll, isIntra, !!(rec && rec.hasVolume));
     view = cwRangeView(barsAll, rangeId, isIntra);
     runStrat();
@@ -25326,6 +25875,7 @@ async function renderChartWindow(main){
     if (iv === id) return;
     const wasIntra = isIntra;
     priceOv = null;
+    replayAt = null;
     iv = id; isIntra = cwIsIntraIv(id);
     if (isIntra){
       if (!CW_IRANGES.some(r => r.id === rangeId)) rangeId = '5D';
@@ -25379,6 +25929,7 @@ async function renderChartWindow(main){
     updateReadout();
     updateTiles();
     updateLastLine();
+    cwSyncAlertBtn();
   }
 
   function schedule(){
@@ -25762,6 +26313,113 @@ async function renderChartWindow(main){
           ctx.restore();
         });
       }
+    }
+
+    // Second compare line: same rebasing rule, its own colour.
+    if (cmp2Sym && cmp2Map && !isIntra && active && cmp2Sym !== active.id){
+      let baseC2 = null, cmp2Base = null;
+      for (let j = i0; j <= i1; j++){
+        const d = barsAll[j] && barsAll[j].d;
+        const cc = d ? cmp2Map[d] : null;
+        if (cc != null && barsAll[j].c > 0){ baseC2 = barsAll[j].c; cmp2Base = cc; break; }
+      }
+      if (baseC2 && cmp2Base){
+        const scale = baseC2 / cmp2Base;
+        let lastRel = null;
+        clipPane(price, () => {
+          ctx.save();
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          let started = false;
+          for (let j = startJ; j <= endJ; j++){
+            const d = barsAll[j] && barsAll[j].d;
+            const cc = d ? cmp2Map[d] : null;
+            if (cc == null) continue;
+            const y = yAt(cc * scale);
+            const x = xOf(j);
+            if (!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+            lastRel = (cc / cmp2Base - 1) * 100;
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          if (lastRel != null){
+            ctx.font = CW_MONO_S; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillText('vs ' + cmp2Sym + ' ' + (lastRel >= 0 ? '+' : '') + lastRel.toFixed(1) + '%', plotL + 6, price.top + 34);
+          }
+          ctx.restore();
+        });
+      }
+    }
+
+    // ---- price alert line (this browser only) ------------------------------------------
+    const alertP = active ? CW_ALERTS[active.id] : null;
+    if (alertP != null && isFinite(Number(alertP))){
+      clipPane(price, () => {
+        const y = yAt(Number(alertP));
+        if (y < price.top - 4 || y > price.bottom + 4) return;
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.2; ctx.setLineDash([7, 4]);
+        ctx.beginPath(); ctx.moveTo(plotL, Math.round(y) + 0.5); ctx.lineTo(plotR, Math.round(y) + 0.5); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f59e0b'; ctx.font = CW_MONO_S; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText('\u2691 alert \u20b9' + num(Number(alertP), 2), plotL + 4, y - 3);
+        ctx.restore();
+      });
+    }
+
+    // ---- event markers: corporate actions and calendar events for this symbol ----------
+    if (evByDate && !buckets){
+      clipPane(price, () => {
+        for (let j = i0; j <= i1; j++){
+          const b = barsAll[j];
+          if (!b) continue;
+          const evs = evByDate[b.d];
+          if (!evs || !evs.length) continue;
+          const k = String(evs[0].k || '');
+          ctx.fillStyle = /split|bonus/i.test(k) ? '#fb923c' : (/dividend/i.test(k) ? '#22c55e' : '#38bdf8');
+          ctx.beginPath();
+          ctx.arc(xOf(j), price.bottom - 6, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
+
+    // ---- pattern detection markers: a dot above (bearish) or below (bullish) the bar -----
+    if (patByDate && !buckets){
+      clipPane(price, () => {
+        for (let j = i0; j <= i1; j++){
+          const b = barsAll[j];
+          if (!b) continue;
+          const ps = patByDate[b.d];
+          if (!ps || !ps.length) continue;
+          const bear = ps[0].bias === 'bearish';
+          ctx.fillStyle = bear ? '#f87171' : (ps[0].bias === 'bullish' ? '#34d399' : '#94a3b8');
+          ctx.beginPath();
+          ctx.arc(xOf(j), yAt(bear ? b.h : b.l) + (bear ? -7 : 7), 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
+
+    // ---- missing-session marks: a session gap wider than a long weekend ----------------
+    if (!isIntra && !buckets && n > 1){
+      ctx.save();
+      ctx.strokeStyle = 'rgba(248,113,113,.45)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 3]);
+      for (let j = Math.max(1, i0); j <= i1; j++){
+        const a = barsAll[j - 1], b = barsAll[j];
+        if (!a || !b) continue;
+        const da = Date.parse(a.d + 'T00:00:00Z'), db = Date.parse(b.d + 'T00:00:00Z');
+        if (!isFinite(da) || !isFinite(db)) continue;
+        if ((db - da) / 86400000 <= 6) continue;
+        const x = Math.round(xOf(j - 0.5)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(x, price.top); ctx.lineTo(x, price.bottom); ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // Measured volume-spike activity markers (vol >= 2.5x trailing 20-bar mean). Flags unusual
@@ -26622,8 +27280,9 @@ async function renderChartWindow(main){
     if (!ent) return;
     const seq = ++loadSeq;
     active = ent;
-    rec = null; recDaily = null; recIntra = null; daily = []; barsAll = []; ind = null; oiMode = ''; hasOI = false;
+    rec = null; recDaily = null; recIntra = null; daily = []; barsAll = []; barsFull = []; replayAt = null; ind = null; oiMode = ''; hasOI = false;
     stratRes = null; gtiLevels = null; behData = CW_BEH.data || null;
+    evByDate = null; patByDate = null;
     hover = null; geom = null; loadErr = ''; loading = true;
     priceOv = null;
     pointers.clear(); dragging = null; pinching = null;
@@ -26647,6 +27306,21 @@ async function renderChartWindow(main){
     // Optional extras load once, in the background. A failure hides the extra, never the chart.
     cwLoadGti().then(() => { if (active !== ent) return; refreshGti(); syncChips(); paintAll(); });
     cwLoadBeh().then(() => { if (active !== ent) return; refreshBeh(); });
+    cwLoadEvents().then(map => {
+      if (active !== ent) return;
+      const rows = map[String(ent.id).toUpperCase()] || [];
+      evByDate = rows.length ? rows.reduce((o, e) => { (o[e.d] = o[e.d] || []).push(e); return o; }, {}) : null;
+      legendSig = '';
+      paintAll();
+    });
+    cwLoadPatterns().then(d => {
+      if (active !== ent) return;
+      patVerdict = d.verdict || null;
+      const rows = (d.data || {})[String(ent.id).toUpperCase()] || [];
+      patByDate = rows.length ? rows.reduce((o, q2) => { (o[q2.d] = o[q2.d] || []).push(q2); return o; }, {}) : null;
+      legendSig = '';
+      paintAll();
+    });
 
     if (isIntra){
       await loadIntra();
@@ -26684,7 +27358,7 @@ async function renderChartWindow(main){
   // the whole window. A plain #/chart keeps the current symbol, zoom and shard untouched.
   function applyHashInPlace(hash){
     const p = cwHashParams(hash);
-    const hasSpec = p.s != null || p.iv != null || p.range != null || p.strat != null || p.ind != null;
+    const hasSpec = p.s != null || p.iv != null || p.range != null || p.strat != null || p.ind != null || p.cmp != null || p.cmp2 != null;
     if (!hasSpec){ updateHash(); return true; }
     const ent = p.s ? cwResolve(cat, p.s) : null;
     if (p.s && !ent) return false;
@@ -26693,6 +27367,10 @@ async function renderChartWindow(main){
     let nRange = nIntra ? '5D' : '1Y';
     if (p.range && (nIntra ? CW_IRANGES : CW_RANGES).some(x => x.id === p.range)) nRange = p.range;
     const nStrat = CW_STRATS.some(x => x.id === p.strat) ? p.strat : 'none';
+    const nCmp = p.cmp != null ? ((cwResolve(cat, p.cmp) || {}).id || '') : cmpSym;
+    const nCmp2 = p.cmp2 != null ? ((cwResolve(cat, p.cmp2) || {}).id || '') : cmp2Sym;
+    if (p.cmp != null && nCmp !== cmpSym) loadCompare(nCmp);
+    if (p.cmp2 != null && nCmp2 !== cmp2Sym) loadCompare2(nCmp2);
     const nShow = Object.assign({}, SHOW_DEFAULT);
     if (p.ind != null){
       Object.keys(nShow).forEach(k => { nShow[k] = false; });
@@ -26748,6 +27426,155 @@ async function renderChartWindow(main){
     })();
     return true;
   }
+  // --------------------------------------------------------------------------- periods, PNG, alert, replay, drawings
+
+  function applyPeriods(){
+    if (rec) ind = cwIndicators(barsAll, isIntra, !!(rec && rec.hasVolume));
+    legendSig = '';
+    syncOptLabels();
+    syncChips();
+    paintAll();
+  }
+
+  function cwDownloadPng(){
+    if (!cvs || !cvs.width || !active) return;
+    try {
+      const scale = cvs.width / Math.max(1, (stage.clientWidth || cvs.width));
+      const headH = Math.round(34 * scale);
+      const out = document.createElement('canvas');
+      out.width = cvs.width; out.height = cvs.height + headH;
+      const x = out.getContext('2d');
+      if (!x) return;
+      const bg = (getComputedStyle(stage).backgroundColor || '').trim();
+      x.fillStyle = bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : '#ffffff';
+      x.fillRect(0, 0, out.width, out.height);
+      x.fillStyle = CW_COLORS.text;
+      x.textBaseline = 'middle';
+      x.font = '600 ' + Math.round(15 * scale) + 'px ui-monospace, monospace';
+      x.fillText(active.id + (active.n ? ' \u00b7 ' + active.n : ''), Math.round(12 * scale), Math.round(headH * 0.5));
+      x.font = '400 ' + Math.round(10.5 * scale) + 'px ui-monospace, monospace';
+      const lastB = barsAll.length ? barsAll[barsAll.length - 1] : null;
+      const meta = cwIvLong(iv) + ' \u00b7 ' + rangeId + ' \u00b7 last bar ' + (lastB ? cwBarWhen(lastB) : '')
+        + ' \u00b7 arthasaar.vercel.app \u00b7 not live';
+      x.textAlign = 'right';
+      x.fillText(meta, out.width - Math.round(12 * scale), Math.round(headH * 0.5));
+      x.drawImage(cvs, 0, headH);
+      const a = document.createElement('a');
+      a.href = out.toDataURL('image/png');
+      a.download = 'arthasaar-' + String(active.id).replace(/[^A-Za-z0-9]/g, '_') + '-' + iv + '-' + rangeId + '.png';
+      document.body.append(a); a.click(); a.remove();
+    } catch (_) {}
+  }
+
+  function cwSyncAlertBtn(){
+    const a = active ? CW_ALERTS[active.id] : null;
+    try {
+      alertBtn.textContent = a != null ? '\u2691 \u20b9' + num(Number(a), 0) : '\u2691 Alert';
+      alertBtn.classList.toggle('on', a != null);
+      alertBtn.setAttribute('aria-pressed', a != null ? 'true' : 'false');
+    } catch (_) {}
+    if (!alertNote) return;
+    if (a == null || !barsAll.length){ alertNote.hidden = true; alertNote.textContent = ''; return; }
+    const lastC = barsAll[barsAll.length - 1].c;
+    alertNote.hidden = false;
+    alertNote.textContent = 'Your alert for ' + active.id + ' is \u20b9' + num(Number(a), 2)
+      + ' \u00b7 last close \u20b9' + num(lastC, 2) + ' is ' + (lastC >= Number(a) ? 'above' : 'below')
+      + ' it \u00b7 kept in this browser only.';
+  }
+
+  function cwSetAlert(){
+    if (!active) return;
+    const cur = CW_ALERTS[active.id];
+    const lastC = barsAll.length ? barsAll[barsAll.length - 1].c : 0;
+    const def = cur != null ? String(cur) : (lastC ? String(Number(lastC).toFixed(2)) : '');
+    const inp = prompt('Price alert for ' + active.id + ' \u00b7 last close \u20b9' + num(lastC, 2)
+      + '\nType a price, or 0 to remove the line.', def);
+    if (inp == null) return;
+    const v = Number(String(inp).replace(/,/g, '').trim());
+    if (!isFinite(v) || v <= 0) delete CW_ALERTS[active.id];
+    else CW_ALERTS[active.id] = v;
+    cwSaveAlerts();
+    cwSyncAlertBtn();
+    legendSig = '';
+    schedule();
+  }
+
+  function cwReplayRender(){
+    try {
+      replayBar.hidden = replayAt == null;
+      replayBtn.classList.toggle('on', replayAt != null);
+      replayBtn.setAttribute('aria-pressed', replayAt != null ? 'true' : 'false');
+      replayBtn.textContent = replayAt == null ? 'Replay' : 'Replay \u2022';
+    } catch (_) {}
+    replayBar.innerHTML = '';
+    if (replayAt == null) return;
+    const b = barsAll.length ? barsAll[barsAll.length - 1] : null;
+    const lab = mk('span', 'cw-tag', 'Replay \u00b7 bar ' + (replayAt + 1) + ' of ' + barsFull.length
+      + (b ? ' \u00b7 ' + cwBarWhen(b) + ' \u00b7 \u20b9' + num(b.c, 2) : ''));
+    const mkB = (txt, fn, title) => {
+      const el = document.createElement('button');
+      el.type = 'button'; el.className = 'cw-tbtn'; el.textContent = txt;
+      if (title) el.title = title;
+      el.addEventListener('click', fn);
+      return el;
+    };
+    replayBar.append(lab,
+      mkB('\u2039 Back', () => cwReplayStep(-1), 'Previous bar'),
+      mkB('Next \u203a', () => cwReplayStep(1), 'Next bar'),
+      mkB('Latest', () => cwReplayStep(barsFull.length - replayAt), 'Jump to the last bar'),
+      mkB('Exit', () => cwReplayToggle(), 'Leave replay and show every bar again'));
+  }
+
+  function cwReplayToggle(){
+    if (!rec || !barsFull.length) return;
+    if (replayAt != null){ replayAt = null; }
+    else {
+      replayAt = Math.max(8, Math.min(barsFull.length - 1, Math.floor(barsFull.length * 0.7)));
+    }
+    rebuildSeries();
+    if (replayAt != null){
+      const span = Math.max(8, view.b - view.a);
+      view = { a: Math.max(0, replayAt + 1 - span), b: replayAt + 1 };
+    }
+    cwReplayRender();
+    syncChips();
+    paintAll();
+  }
+
+  function cwReplayStep(d){
+    if (replayAt == null) return;
+    replayAt = Math.max(8, Math.min(barsFull.length - 1, replayAt + d));
+    rebuildSeries();
+    const span = Math.max(8, view.b - view.a);
+    view = { a: Math.max(0, replayAt + 1 - span), b: replayAt + 1 };
+    cwReplayRender();
+    paintAll();
+  }
+
+  function cwDrawCopy(){
+    if (!active) return;
+    const txt = JSON.stringify(drawStore[active.id] || []);
+    const done = () => { try { drawCopy.textContent = 'Copied'; setTimeout(() => { drawCopy.textContent = 'Copy'; }, 1200); } catch (_) {} };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(() => prompt('Copy these drawings:', txt));
+    } else prompt('Copy these drawings:', txt);
+  }
+
+  function cwDrawPaste(){
+    if (!active) return;
+    const txt = prompt('Paste drawings for ' + active.id + ' (text copied from another chart):');
+    if (!txt) return;
+    try {
+      const arr = JSON.parse(txt);
+      if (!Array.isArray(arr)) return;
+      const ok = arr.filter(dr => dr && typeof dr === 'object' && typeof dr.t === 'string');
+      if (!ok.length) return;
+      drawStore[active.id] = ok.slice(0, 200);
+      drawSave();
+      schedule();
+    } catch (_) { /* a bad paste changes nothing */ }
+  }
+
   main._cwOnHash = applyHashInPlace;
   main._cwShareHash = () => lastChartHash || chartHashString();
   main._cwOnHide = function(){ if (fsMode) toggleFs(false); };
@@ -26757,6 +27584,7 @@ async function renderChartWindow(main){
   cwLoadBeh().then(() => { if (active) refreshBeh(); });
   pick(first);
   if (cmpSym) loadCompare(cmpSym);
+  if (cmp2Sym) loadCompare2(cmp2Sym);
 }
 
 

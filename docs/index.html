@@ -683,6 +683,41 @@ body.cw-fs-lock{overflow:hidden}
   .cw-res{flex-wrap:wrap}
   .cw-res em{margin-left:auto}
 }
+/* chart window: compact TradingView-style toolbar, replay bar, alert note, period inputs */
+.cw-perrow{align-items:center;gap:calc(4 * var(--u)) calc(6 * var(--u))}
+.cw-perrow .cw-num{width:calc(52 * var(--u));padding:calc(4 * var(--u)) calc(5 * var(--u));font-size:calc(11 * var(--u))}
+.cw-perrow .cw-tag{margin-left:calc(4 * var(--u))}
+.cw-replay{display:flex;align-items:center;gap:calc(6 * var(--u));flex-wrap:wrap;
+  margin:calc(6 * var(--u)) 0 0;padding:calc(7 * var(--u)) calc(10 * var(--u));
+  background:rgba(245,158,11,.08);border:calc(1 * var(--u)) solid rgba(245,158,11,.3);
+  border-radius:calc(10 * var(--u))}
+.cw-replay .cw-tag{color:var(--ink);font-weight:600}
+.cw-alertnote{margin:calc(6 * var(--u)) 0 0;padding:calc(6 * var(--u)) calc(10 * var(--u));
+  font:500 calc(10.5 * var(--u))/1.5 var(--mono);color:var(--warn);
+  background:rgba(245,158,11,.07);border:calc(1 * var(--u)) solid rgba(245,158,11,.28);
+  border-radius:calc(9 * var(--u))}
+.cw-tbtn.on{color:var(--accent);border-color:var(--accent);background:rgba(110,168,254,.14)}
+/* a calmer chart panel: one frame, less chatter above it */
+.cw-stage{border-radius:calc(12 * var(--u));border:calc(1 * var(--u)) solid var(--line);overflow:hidden}
+.cw-tools{gap:calc(3 * var(--u));margin-top:calc(6 * var(--u))}
+.cw-tool{gap:calc(6 * var(--u))}
+.cw-tlab{flex:0 0 calc(52 * var(--u));font-size:calc(8.5 * var(--u));padding-top:calc(5 * var(--u))}
+.cw-bar{margin:calc(6 * var(--u)) 0 0}
+.cw-legend{gap:calc(2 * var(--u));margin:calc(6 * var(--u)) 0 calc(4 * var(--u));min-height:28px}
+.cw-keys{font-size:calc(9.5 * var(--u));color:var(--dim)}
+.cw-ohlc{font-size:calc(10 * var(--u));line-height:1.35}
+.cw-hint{font-size:calc(9 * var(--u));line-height:1.45;color:var(--dimmer)}
+.cw-sub{font-size:calc(10 * var(--u));line-height:1.45}
+.cw-head{margin-top:calc(2 * var(--u))}
+.cw-sym{font-size:calc(17 * var(--u))}
+.cw-search{font-size:calc(12 * var(--u));padding:calc(7 * var(--u)) calc(11 * var(--u))}
+@media (max-width:640px){
+  .cw-tlab{flex-basis:100%;padding-top:0}
+  .cw-perrow .cw-num{width:calc(46 * var(--u))}
+}
+/* charts list page: kind chips, sort/filter row */
+.chart-list-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+
 /* chart extras: strategy row, strategy stats, behaviour block, intraday controls */
 .cw-sel,.cw-num{background:var(--card2);border:calc(1 * var(--u)) solid var(--line);border-radius:calc(8 * var(--u));
   color:var(--ink);font:500 calc(11.5 * var(--u))/1.2 var(--sans);padding:calc(6 * var(--u)) calc(8 * var(--u));outline:none}
@@ -825,7 +860,7 @@ body.cpal-lock{overflow:hidden}
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.min.js?v=20261227i" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261227i';document.body.appendChild(s);"></script>
+<script src="app.min.js?v=20261227j" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261227j';document.body.appendChild(s);"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

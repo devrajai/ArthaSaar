@@ -20,7 +20,7 @@ import json, os, sys, html
 from urllib.parse import quote
 from datetime import datetime, timezone
 
-SITE = "https://devrajai.github.io/ArthaSaar/"
+SITE = "https://arthasaar.vercel.app/"
 OUTDIR = "docs/stock"
 HISTDIR = "data/stock_history"
 
@@ -245,6 +245,13 @@ def main():
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
           "  <url><loc>%s</loc><lastmod>%s</lastmod></url>" % (esc(SITE), now)]
+    # The standalone tool pages. They were never in the sitemap - the file listed only the home
+    # page and the stock pages, so pro-tools, insurance-guide, chart-lab and the rest were
+    # invisible to a crawler that starts from the sitemap. 404 is left out on purpose.
+    for name in sorted(os.listdir("docs")):
+        if not name.endswith(".html") or name in ("index.html", "404.html"):
+            continue
+        sm.append("  <url><loc>%s</loc><lastmod>%s</lastmod></url>" % (esc(SITE + name), now))
     for u, d in urls:
         sm.append("  <url><loc>%s</loc><lastmod>%s</lastmod></url>" % (esc(u), d or now))
     sm.append("</urlset>")

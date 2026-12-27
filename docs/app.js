@@ -5447,7 +5447,7 @@ async function renderAbout(main){
       { k: 'coverage', label: 'Coverage & Metrics' },
       { k: 'cadence', label: 'Update Cadence' },
     ], { limit: 20, placeholder: 'Filter datasets…' }),
-    'Open the Data health page to inspect exact file timestamps and freshness status.'));
+    'Open the <a href="#/datahealth" style="color:var(--accent);font-weight:600">Data health page</a> to inspect exact file timestamps and freshness status.'));
 
   const featLinks = [
     ['Market Dashboard & Screener', '#/market', 'Daily close, breadth, crash radar, crash predictors, FII divergence, sector rotation, and stock screening.'],
@@ -5471,6 +5471,16 @@ async function renderAbout(main){
   ).join('');
   main.append(card('Features & free tools directory', featLinks.length + ' modules', fbox,
     'All tools run free in the browser with no sign-up required. Personal journal and calculator entries stay locally on your device.'));
+
+  // ---- the pages that had no link anywhere ----
+  const moreBox = document.createElement('div');
+  moreBox.innerHTML = EXTRA_PAGES.map(x =>
+    '<div style="padding:9px 0;border-bottom:1px solid var(--line)">'
+    + '<a href="#/' + esc(x[1]) + '" style="color:var(--accent);font-weight:600;text-decoration:none">'
+    + esc(x[0]) + ' \u2192</a>'
+    + '<span style="color:var(--dim);font-size:12.5px"> \u00b7 ' + esc(x[2]) + '</span></div>').join('');
+  main.append(card('More pages', EXTRA_PAGES.length + ' pages', moreBox,
+    'These have their own page but no menu entry, so they are listed here.'));
 
   const why = document.createElement('div');
   why.innerHTML = '<p style="margin:0 0 10px;line-height:1.7">Most paid platforms highlight winners and hide failures. ArthaSaar publishes the complete record: of <b>195 tested signals</b>, only <b>three</b> survived multiple-testing correction; eight standard trading rules lagged buy-and-hold; and apparent 200-day trend gains faded once lagged by one realistic session.</p>'
@@ -7328,6 +7338,8 @@ async function renderPlanner(main){
     if (SEARCH_INDEX) return SEARCH_INDEX;
     const out = [];
     SECTIONS.forEach(s => out.push({ kind: 'page', label: s[0], route: s[1], hint: s[2] }));
+    // the pages that have a route but no menu entry - see EXTRA_PAGES
+    EXTRA_PAGES.forEach(x => out.push({ kind: 'page', label: x[0], route: x[1], hint: x[2] }));
     try {
       const sc = await J('screener.json');
       (sc.rows || []).forEach(r => {
@@ -25178,6 +25190,24 @@ const SECTION_KEYS = {
   astro: 'astrology',
   about: 'about data sources'
 };
+/* PAGES WITH A ROUTE BUT NO MENU ENTRY.
+   Compare, Data health, What changed, How it works, the tour, the file library, deals, fund data,
+   the level map and the behaviour page all have a renderer and a route - and no link anywhere.
+   You could only reach them by typing the URL. They are listed here once, so the command palette
+   and the About page can both point at them. */
+const EXTRA_PAGES = [
+  ['Compare stocks', 'compare', 'Two or three symbols side by side', 'compare side by side vs stocks'],
+  ['Data health', 'datahealth', 'Every file the app loads, with its age', 'data health freshness stale files age'],
+  ['What changed', 'whatchanged', 'This snapshot against the last one', 'what changed snapshot diff'],
+  ['How this site works', 'howitworks', 'Where the numbers come from', 'how it works method sources pipeline'],
+  ['Tour', 'tour', 'A guided walk through the pages', 'tour guide walkthrough'],
+  ['File library', 'library', 'Every published JSON file in one list', 'library files data catalogue'],
+  ['Bulk and block deals', 'deals', 'Deals, money flow and basis', 'deals bulk block money flow'],
+  ['Fund data', 'funddata', 'SIP industry and category returns', 'fund data sip industry category'],
+  ['Level map', 'levelmap', 'Pivot, Camarilla and Fibonacci levels', 'level map pivot camarilla fibonacci'],
+  ['Behaviour', 'behaviour', 'The biases that repeat', 'behaviour bias psychology']
+];
+
 
 function buildDrawer(){
   const box = $('#drawerItems');
@@ -26213,6 +26243,7 @@ async function openStock(sym){
   out += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px">'
     + '<a href="#/chart?s=' + _symBare + '" onclick="var sh=document.getElementById(\'sheet\');if(sh){sh.classList.remove(\'on\');sh.setAttribute(\'aria-hidden\',\'true\');}" style="padding:8px 13px;border-radius:9px;border:1px solid var(--accent);'
     + 'background:rgba(110,168,254,.12);color:var(--accent);font:600 12px/1 var(--sans);text-decoration:none">Open in Chart \u2192</a>'
+    + '<a href="#/compare?symbols=' + encodeURIComponent(String(sym)) + '" onclick="var sh=document.getElementById(\'sheet\');if(sh){sh.classList.remove(\'on\');sh.setAttribute(\'aria-hidden\',\'true\');}" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 12px/1 var(--sans);text-decoration:none">Compare \u2192</a>'
     + '<a href="#/desk?sym=' + _symBare + '" onclick="var sh=document.getElementById(\'sheet\');if(sh){sh.classList.remove(\'on\');sh.setAttribute(\'aria-hidden\',\'true\');}" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
     + 'background:transparent;color:var(--ink);font:600 12px/1 var(--sans);text-decoration:none">Rehearse on Desk \u2192</a>'
     + '<button id="shShare" style="padding:8px 13px;border-radius:9px;border:1px solid var(--line);'
@@ -26540,7 +26571,10 @@ function initPalette(){
   const pages = SECTIONS.map(s => ({
     kind: 'page', label: s[0], hint: s[2], route: s[1],
     hay: (s[0] + ' ' + s[2] + ' ' + (SECTION_KEYS[s[1]] || '')).toLowerCase()
-  }));
+  })).concat(EXTRA_PAGES.map(x => ({
+    kind: 'page', label: x[0], hint: x[2], route: x[1],
+    hay: (x[0] + ' ' + x[2] + ' ' + x[3]).toLowerCase()
+  })));
   let syms = [], symsLoaded = false, symsLoading = false, activeIdx = -1, hits = [], paletteReturn = null;
 
   async function loadSyms(){

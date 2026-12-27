@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 OUT = "docs/feed.xml"
 HIST = "docs/feed_history.json"
-SITE = "https://devrajai.github.io/ArthaSaar/"
+SITE = "https://arthasaar.vercel.app/"
 KEEP = 30
 
 

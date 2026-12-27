@@ -715,6 +715,51 @@ body.cw-fs-lock{overflow:hidden}
   .cw-tlab{flex-basis:100%;padding-top:0}
   .cw-perrow .cw-num{width:calc(46 * var(--u))}
 }
+/* TradingView-style chart layout: one top bar, tall chart, overlays on the canvas, left rail */
+.cw{position:relative}
+.cw-topbar{display:flex;align-items:baseline;gap:calc(6 * var(--u)) calc(10 * var(--u));flex-wrap:wrap;margin-top:calc(4 * var(--u))}
+.cw-topbar .cw-head{margin:0}
+.cw-topbar .cw-sub{margin:0;flex-basis:100%;order:9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(9.5 * var(--u))}
+.cw-actrow{display:flex;gap:calc(5 * var(--u));flex-wrap:wrap;align-items:center;margin-left:auto}
+.cw-actrow .cw-bar{margin:0;display:flex;gap:calc(5 * var(--u));flex-wrap:wrap}
+.cw-tfrow{display:flex;gap:calc(6 * var(--u));align-items:center;flex-wrap:wrap;margin:calc(6 * var(--u)) 0 0}
+.cw-tfrow .cw-bar{margin:0;display:flex;gap:calc(4 * var(--u));flex-wrap:wrap}
+.cw-panel{position:absolute;z-index:60;left:0;right:0;top:calc(48 * var(--u));
+  max-height:min(70vh,620px);overflow:auto;background:var(--card);
+  border:calc(1 * var(--u)) solid var(--line);border-radius:calc(12 * var(--u));
+  padding:calc(10 * var(--u)) calc(12 * var(--u));box-shadow:0 24px 60px rgba(2,8,23,.22)}
+.cw-panel .cw-tools{display:flex;margin:0}
+.cw-stage{height:clamp(520px,72vh,940px)}
+.cw-legend-ov{position:absolute;top:calc(6 * var(--u));left:calc(10 * var(--u));right:calc(16 * var(--u));
+  z-index:3;margin:0;min-height:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,0));
+  border-radius:calc(8 * var(--u));padding:calc(3 * var(--u)) calc(4 * var(--u))}
+html[data-theme="dark"] .cw-legend-ov{background:linear-gradient(180deg,rgba(18,22,28,.78),rgba(18,22,28,0))}
+.cw-legend-ov .cw-keys{display:none;font-size:calc(9 * var(--u));margin-bottom:calc(2 * var(--u))}
+.cw-legend-ov.cw-keys-on .cw-keys{display:flex}
+.cw-legend-ov .cw-ohlc{font-size:calc(9 * var(--u));line-height:1.35;white-space:normal;overflow:hidden;max-height:calc(28 * var(--u))}
+.cw-zoom{top:auto;bottom:calc(8 * var(--u));right:calc(4 * var(--u));z-index:6}
+.cw-rangeov{position:absolute;left:calc(44 * var(--u));bottom:calc(8 * var(--u));z-index:4;
+  display:flex;gap:3px;flex-wrap:wrap;align-items:center;
+  background:rgba(255,255,255,.8);border-radius:999px;padding:calc(2 * var(--u)) calc(5 * var(--u))}
+html[data-theme="dark"] .cw-rangeov{background:rgba(24,28,36,.8)}
+.cw-rangeov button{padding:calc(2 * var(--u)) calc(7 * var(--u));font-size:calc(10 * var(--u))}
+.cw-rail{position:absolute;left:calc(4 * var(--u));top:calc(38 * var(--u));z-index:5;
+  display:flex;flex-direction:column;gap:3px;align-items:flex-start;
+  background:rgba(255,255,255,.78);border-radius:calc(10 * var(--u));padding:calc(4 * var(--u))}
+html[data-theme="dark"] .cw-rail{background:rgba(24,28,36,.78)}
+.cw-rail button{width:calc(26 * var(--u));height:calc(24 * var(--u));padding:0;font-size:calc(11 * var(--u));
+  display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.cw-rail .cw-tbtn{width:calc(26 * var(--u));height:calc(24 * var(--u));padding:0;border-radius:calc(7 * var(--u));font-size:calc(10 * var(--u))}
+.cw-zbtn.on{color:var(--accent);border-color:var(--accent)}
+.cw-tfrow .cw-sep{display:none}
+@media (max-width:640px){
+  .cw-stage{height:clamp(420px,68vh,700px)}
+  .cw-legend-ov{right:calc(12 * var(--u));left:calc(40 * var(--u))}
+  .cw-rail{top:calc(40 * var(--u));padding:calc(3 * var(--u))}
+  .cw-panel{top:calc(84 * var(--u));max-height:72vh}
+}
+
 /* charts list page: kind chips, sort/filter row */
 .chart-list-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 
@@ -867,7 +912,7 @@ body.cpal-lock{overflow:hidden}
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.min.js?v=20261227j" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261227j';document.body.appendChild(s);"></script>
+<script src="app.min.js?v=20261227k" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261227k';document.body.appendChild(s);"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

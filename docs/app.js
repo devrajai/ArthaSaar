@@ -24423,7 +24423,7 @@ function cwBadge(ctx, x, y, w, text, bg, fg, font){
 
 function cwLayout(W, H, opt){
   const PT = 8, PB = 22, GAP = 6;
-  const PL = 6;
+  const PL = opt.rail ? (W < 640 ? 34 : 40) : 6;
   const PR = W < 640 ? 72 : 84;
   const plotL = PL, plotR = W - PR, plotW = Math.max(10, plotR - plotL);
   const innerH = Math.max(40, H - PT - PB);
@@ -24714,9 +24714,15 @@ async function renderChartWindow(main){
   mbar.setAttribute('role', 'toolbar');
   mbar.setAttribute('aria-label', 'Compact chart controls');
   let toolsOpen = false;
+  let cwPanelEl = null, indToggleEl = null;
   const setToolsOpen = (open) => {
     toolsOpen = !!open;
     tools.classList.toggle('cw-open', toolsOpen);
+    if (cwPanelEl) cwPanelEl.hidden = !toolsOpen;
+    if (indToggleEl){
+      indToggleEl.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
+      indToggleEl.classList.toggle('on', toolsOpen);
+    }
     mbTf.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
     mbInd.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
     mbStrat.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
@@ -24881,23 +24887,28 @@ async function renderChartWindow(main){
     ['note', 'Note', 'Click a bar and type a short note'],
     ['measure', 'Measure', 'Two clicks: points, per cent, bars and days between them']
   ];
+  const DRAW_GLYPH = { hline: '\u2500', trend: '\u2571', rect: '\u25ad', fib: 'F', note: 'T', measure: '\u2194' };
   DRAW_DEFS.forEach(def => {
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.textContent = def[1]; btn.dataset.draw = def[0]; btn.title = def[2];
+    btn.type = 'button'; btn.textContent = DRAW_GLYPH[def[0]] || def[1]; btn.dataset.draw = def[0]; btn.title = def[2];
+    btn.setAttribute('aria-label', def[1]);
     btn.addEventListener('click', () => setDrawTool(def[0]));
     barDraw.append(btn);
   });
   const drawClr = document.createElement('button');
-  drawClr.type = 'button'; drawClr.textContent = 'Clear'; drawClr.dataset.draw = 'clear';
+  drawClr.type = 'button'; drawClr.textContent = '\u2715'; drawClr.dataset.draw = 'clear';
+  drawClr.setAttribute('aria-label', 'Clear drawings');
   drawClr.title = 'Remove every drawing on this symbol';
   drawClr.addEventListener('click', drawClear);
   barDraw.append(drawClr);
   const drawCopy = document.createElement('button');
-  drawCopy.type = 'button'; drawCopy.className = 'cw-tbtn'; drawCopy.textContent = 'Copy';
+  drawCopy.type = 'button'; drawCopy.className = 'cw-tbtn'; drawCopy.textContent = '\u29c9';
+  drawCopy.setAttribute('aria-label', 'Copy drawings');
   drawCopy.title = 'Copy this symbol\u2019s drawings as text, to paste on another device';
   drawCopy.addEventListener('click', () => cwDrawCopy());
   const drawPaste = document.createElement('button');
-  drawPaste.type = 'button'; drawPaste.className = 'cw-tbtn'; drawPaste.textContent = 'Paste';
+  drawPaste.type = 'button'; drawPaste.className = 'cw-tbtn'; drawPaste.textContent = '\u29c9+';
+  drawPaste.setAttribute('aria-label', 'Paste drawings');
   drawPaste.title = 'Paste drawings copied from another chart';
   drawPaste.addEventListener('click', () => cwDrawPaste());
   barDraw.append(drawCopy, drawPaste);
@@ -24982,7 +24993,8 @@ async function renderChartWindow(main){
   alertBtn.title = 'Set a price line for this symbol (kept in this browser only; nothing is sent)';
   alertBtn.addEventListener('click', () => cwSetAlert());
   chartBar.append(watchBtn, pngBtn, alertBtn, replayBtn, csvBtn, fsBtn, resetViewBtn);
-  toolRow('Chart').append(chartBar);
+  const chartRow = toolRow('Chart');
+  chartRow.append(chartBar);
   box.append(tools);
 
   const replayBar = mk('div', 'cw-replay');
@@ -25022,6 +25034,15 @@ async function renderChartWindow(main){
     b.addEventListener('click', () => zoomAction(z[0]));
     zoomBox.append(b);
   });
+  const keysBtn = document.createElement('button');
+  keysBtn.type = 'button'; keysBtn.className = 'cw-zbtn'; keysBtn.textContent = '\u2261';
+  keysBtn.title = 'Show or hide the indicator keys';
+  keysBtn.setAttribute('aria-label', 'Toggle indicator keys');
+  keysBtn.addEventListener('click', () => {
+    legend.classList.toggle('cw-keys-on');
+    keysBtn.classList.toggle('on', legend.classList.contains('cw-keys-on'));
+  });
+  zoomBox.append(keysBtn);
   zoomBox.hidden = true;
   stage.append(zoomBox);
   const emptyBox = mk('div', 'cw-empty');
@@ -25049,6 +25070,40 @@ async function renderChartWindow(main){
   box.append(honesty);
   const links = mk('div', 'cw-links');
   box.append(links);
+
+  // --------------------------------------------------------------------------- TradingView-style layout
+  // One compact bar on top (symbol, actions), timeframe chips under it, the chart filling the
+  // rest of the screen, the readout and the range chips over the canvas, the drawing tools as a
+  // left rail, and every other control inside one popover behind the Indicators button.
+  const cwTop = mk('div', 'cw-topbar');
+  const cwAct = mk('div', 'cw-actrow');
+  const indToggle = document.createElement('button');
+  indToggle.type = 'button'; indToggle.className = 'cw-tbtn'; indToggle.dataset.cwm = 'ind';
+  indToggle.textContent = 'Indicators \u25be';
+  indToggle.title = 'Timeframe, indicators, periods, strategy and compare';
+  indToggle.setAttribute('aria-expanded', 'false');
+  indToggle.addEventListener('click', () => setToolsOpen(!toolsOpen));
+  cwAct.append(indToggle, chartBar);
+  cwTop.append(head, headSub, cwAct);
+
+  const cwTf = mk('div', 'cw-tfrow');
+  cwTf.append(barIv);
+
+  const cwPanel = mk('div', 'cw-panel');
+  cwPanel.hidden = true;
+  cwPanel.append(tools);
+  cwPanel.addEventListener('click', ev => { if (ev.target === cwPanel) setToolsOpen(false); });
+
+  // overlays inside the stage
+  stage.append(legend); legend.classList.add('cw-legend-ov');
+  stage.append(barRange); barRange.classList.add('cw-rangeov');
+  stage.append(barDraw); barDraw.classList.add('cw-rail');
+  try { drawRow.remove(); chartRow.remove(); ivRow.remove(); } catch (_) {}
+
+  cwPanelEl = cwPanel; indToggleEl = indToggle;
+  [searchRow, results, quickBox, cwTop, cwTf, cwPanel, replayBar, stage, lastLine, hint, alertNote,
+   kpi, stratBox, behBox, honesty, links].forEach(n => { if (n) box.append(n); });
+  try { mbar.remove(); } catch (_) {}
 
   const nSyms = (cat.stockCount + cat.indexCount) || cat.items.length;
   main.append(card('Chart window', nSyms.toLocaleString('en-IN') + ' symbols \u00b7 daily EOD + rolling 5m archive \u00b7 not live', box, '', '', null));
@@ -25719,17 +25774,21 @@ async function renderChartWindow(main){
     return ' \u00b7 Futures OI ' + ceShort(b.soi);
   }
 
+  // Trading-terminal readout: date, O H L C, the day's change, volume, then OI / events / patterns.
   function readoutFor(j){
     const b = barsAll[j];
     if (!b) return '';
-    let t = cwBarWhen(b) + ' \u00b7 O \u20b9' + num(b.o, 2) + ' H \u20b9' + num(b.h, 2)
-      + ' L \u20b9' + num(b.l, 2) + ' C \u20b9' + num(b.c, 2);
-    if (rec && rec.hasVolume) t += ' \u00b7 V ' + ceShort(b.v);
-    else t += (active && active.k === 'I') ? ' \u00b7 V n/a (index)' : ' \u00b7 V n/a';
+    const prev = j > 0 ? barsAll[j - 1] : null;
+    const chg = (prev && prev.c) ? ((b.c / prev.c - 1) * 100) : null;
+    let t = (b.t != null ? cwIstDmy(b.t) + ' ' + cwIstHM(b.t) + ' IST' : ceDmy(b.d))
+      + '   O ' + num(b.o, 2) + '  H ' + num(b.h, 2) + '  L ' + num(b.l, 2) + '  C ' + num(b.c, 2);
+    if (chg != null) t += '  ' + (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%';
+    if (rec && rec.hasVolume) t += '   V ' + ceShort(b.v);
+    else t += (active && active.k === 'I') ? '   V n/a (index)' : '   V n/a';
     if (show.oi && hasOI) t += barOIText(b);
-    if (b.partial) t += ' \u00b7 partial bucket (' + b.n5 + ' of ' + b.exp + ' five-minute bars)';
-    if (evByDate && evByDate[b.d]) t += ' \u00b7 ' + evByDate[b.d].map(e => e.txt).join(' \u00b7 ');
-    if (patByDate && patByDate[b.d]) t += ' \u00b7 pattern ' + patByDate[b.d].map(q => q.pattern.replace(/_/g, ' ')).join(', ');
+    if (b.partial) t += '   partial bucket (' + b.n5 + ' of ' + b.exp + ' five-minute bars)';
+    if (evByDate && evByDate[b.d]) t += '   ' + evByDate[b.d].map(e => e.txt).join(' \u00b7 ');
+    if (patByDate && patByDate[b.d]) t += '   pattern ' + patByDate[b.d].map(q => q.pattern.replace(/_/g, ' ')).join(', ');
     return t;
   }
 
@@ -26213,7 +26272,8 @@ async function renderChartWindow(main){
       volume: !!rec.hasVolume,
       oi: hasOI && show.oi,
       rsi: !!show.rsi && n >= 15,
-      macd: !!show.macd && n >= 26
+      macd: !!show.macd && n >= 26,
+      rail: true
     });
     geom = g;
     const plotL = g.plotL, plotR = g.plotR, plotW = g.plotW, price = g.price, panes = g.panes;
@@ -26328,10 +26388,7 @@ async function renderChartWindow(main){
       ctx.fillText(cwPriceTick(priceAtF(f), narrow), plotR + 5, ly);
     }
 
-    // watermark (kept faint; the legend above the canvas carries the live readout)
-    ctx.font = CW_SANS; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillStyle = CW_COLORS.watermark;
-    ctx.fillText(active.id + ' \u00b7 ' + cwIvLong(iv) + (iv === 'D' ? '' : ' bars') + ' \u00b7 not live \u00b7 \u20b9', plotL + 6, price.top + 5);
+    // no text watermark: the readout sits over the canvas in the legend, as on a trading terminal
 
     const lastBarTxt = isIntra ? cwIstStampMin(rec.ts[rec.ts.length - 1]) : ceDmy(rec.dates[rec.dates.length - 1]);
     cvs.setAttribute('aria-label', active.id + (isIntra ? ' intraday ' : ' daily EOD ') + 'price chart, ' + cwIvLong(iv) + ' bars, '
@@ -27705,7 +27762,7 @@ async function renderChartWindow(main){
   function cwDrawCopy(){
     if (!active) return;
     const txt = JSON.stringify(drawStore[active.id] || []);
-    const done = () => { try { drawCopy.textContent = 'Copied'; setTimeout(() => { drawCopy.textContent = 'Copy'; }, 1200); } catch (_) {} };
+    const done = () => { try { drawCopy.textContent = '\u2713'; setTimeout(() => { drawCopy.textContent = '\u29c9'; }, 1200); } catch (_) {} };
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(txt).then(done).catch(() => prompt('Copy these drawings:', txt));
     } else prompt('Copy these drawings:', txt);

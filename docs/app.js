@@ -22511,6 +22511,85 @@ function cwPriceBounds(bars, i0, i1, ind, show){
 
 // ----------------------------------------------------------------------------- the page
 
+/* CHART DATA COVERAGE. The chart window says what it holds in a paragraph at the bottom; this
+   is the same thing as a table a reader can search: which instruments have how many daily bars
+   and from when, which have 5-minute bars, and where each one's history came from. */
+function chartCoverageCard(cat, icat){
+  const items = cat.items || [];
+  const iitems = icat.items || [];
+  let bars = 0, fromMin = '', toMax = '', y = 0, p = 0, vol = 0, oiN = 0, long = 0;
+  const rows = [];
+  for (let k = 0; k < items.length; k++){
+    const it = items[k];
+    const b = it.b || 0;
+    bars += b;
+    if (it.from && (!fromMin || it.from < fromMin)) fromMin = it.from;
+    if (it.to && (!toMax || it.to > toMax)) toMax = it.to;
+    if (it.src === 'y') y++; else if (it.src === 'p') p++;
+    if (it.v) vol++;
+    if (it.oi) oiN++;
+    if (b >= 2400) long++;
+    rows.push({ sym: it.id, name: it.n || it.id, kind: it.k === 'I' ? 'Index' : 'Stock / ETF',
+      bars: b, from: it.from || '', to: it.to || '',
+      src: it.src === 'y' ? 'Yahoo, 10y, split-adjusted' : 'local archive, shorter, not split-adjusted',
+      vol: it.v ? 'yes' : 'no', oi: it.oi === 2 ? 'option OI' : (it.oi === 1 ? 'futures OI' : '') });
+  }
+  let ibars = 0, ifrom = '', ito = '';
+  const irows = [];
+  for (let k = 0; k < iitems.length; k++){
+    const it = iitems[k];
+    ibars += it.bars || 0;
+    if (it.from && (!ifrom || it.from < ifrom)) ifrom = it.from;
+    if (it.to && (!ito || it.to > ito)) ito = it.to;
+    irows.push({ sym: it.id, sessions: it.sessions || 0, bars: it.bars || 0,
+      from: it.from || '', to: it.to || '', vol: it.v ? 'yes' : 'no' });
+  }
+
+  const body = document.createElement('div');
+  body.append(tiles([
+    ['Daily instruments', items.length.toLocaleString('en-IN'), cat.stockCount.toLocaleString('en-IN') + ' stocks / ' + cat.indexCount + ' indices'],
+    ['Daily bars', bars.toLocaleString('en-IN'), (fromMin ? ceDmy(fromMin) : '\u2014') + ' \u2192 ' + (toMax ? ceDmy(toMax) : '\u2014')],
+    ['Full 10-year history', long.toLocaleString('en-IN'), '2,400 bars or more'],
+    ['5-minute instruments', iitems.length.toLocaleString('en-IN'), ibars.toLocaleString('en-IN') + ' bars']
+  ]));
+
+  const p1 = document.createElement('p');
+  p1.className = 'sub';
+  p1.style.cssText = 'margin:10px 0 0;line-height:1.7';
+  p1.textContent = 'Daily history comes from two places: ' + y.toLocaleString('en-IN')
+    + ' instruments from Yahoo (ten years, split-adjusted) and ' + p.toLocaleString('en-IN')
+    + ' from the local archive, which is shorter and not split-adjusted. Volume is present on '
+    + vol.toLocaleString('en-IN') + ' of them; open interest on ' + oiN.toLocaleString('en-IN')
+    + ' (futures OI for stocks, option OI for Nifty and Bank Nifty). Weekly and monthly bars are '
+    + 'the daily bars grouped in the browser \u2014 they add no data.';
+  body.append(p1);
+
+  body.append(makeTable(rows, [
+    { k: 'sym', label: 'Symbol' }, { k: 'name', label: 'Name' }, { k: 'kind', label: 'Kind' },
+    { k: 'bars', label: 'Daily bars', r: 1 }, { k: 'from', label: 'From' }, { k: 'to', label: 'To' },
+    { k: 'src', label: 'Source' }, { k: 'vol', label: 'Volume' }, { k: 'oi', label: 'Open interest' }
+  ], { limit: 80, placeholder: 'Search a symbol\u2026', csvName: 'arthasaar-chart-coverage' }));
+
+  if (irows.length){
+    const h2 = document.createElement('p');
+    h2.className = 'sub';
+    h2.style.cssText = 'margin:14px 0 6px;line-height:1.7';
+    h2.textContent = '5-minute bars: ' + irows.length + ' instruments, ' + ibars.toLocaleString('en-IN')
+      + ' bars, ' + (ifrom ? ceDmy(ifrom) : '\u2014') + ' \u2192 ' + (ito ? ceDmy(ito) : '\u2014')
+      + '. Indices carry the longer window; stocks hold five recent sessions. 15m, 30m, 1h, 4h and '
+      + '6h bars are resampled from these 5-minute bars in the browser.';
+    body.append(h2);
+    body.append(makeTable(irows, [
+      { k: 'sym', label: 'Symbol' }, { k: 'sessions', label: 'Sessions', r: 1 },
+      { k: 'bars', label: '5m bars', r: 1 }, { k: 'from', label: 'From' }, { k: 'to', label: 'To' },
+      { k: 'vol', label: 'Volume' }
+    ], { limit: 80, placeholder: 'Search a symbol\u2026' }));
+  }
+
+  return card('Chart data coverage', items.length.toLocaleString('en-IN') + ' daily \u00b7 ' + iitems.length + ' intraday', body,
+    'Daily EOD from free, unofficial sources. Not live. 1-minute, tick and index volume are not held.');
+}
+
 async function renderChartWindow(main){
   // Fetch both catalogues together, not one after the other: the intraday catalogue used to add
   // a whole extra round trip before anything at all was drawn.
@@ -22653,6 +22732,33 @@ async function renderChartWindow(main){
   });
   optRow.append(barOpts);
 
+  // Draw row. Every tool is one click to arm, one click again to disarm; Esc cancels a
+  // half-placed drawing. Nothing here is saved to the site - drawings live in this browser.
+  const drawRow = toolRow('Draw');
+  const barDraw = mk('div', 'nchips cw-bar');
+  barDraw.setAttribute('role', 'group');
+  barDraw.setAttribute('aria-label', 'Drawing tools');
+  const DRAW_DEFS = [
+    ['hline', 'H-line', 'Click the chart: a horizontal line at that price'],
+    ['trend', 'Trend', 'Two clicks: a trendline between the two points'],
+    ['rect', 'Box', 'Two clicks: a rectangle between the two corners'],
+    ['fib', 'Fib', 'Two clicks: fib retracement levels (0 to 100%) between the two prices'],
+    ['note', 'Note', 'Click a bar and type a short note'],
+    ['measure', 'Measure', 'Two clicks: points, per cent, bars and days between them']
+  ];
+  DRAW_DEFS.forEach(def => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = def[1]; btn.dataset.draw = def[0]; btn.title = def[2];
+    btn.addEventListener('click', () => setDrawTool(def[0]));
+    barDraw.append(btn);
+  });
+  const drawClr = document.createElement('button');
+  drawClr.type = 'button'; drawClr.textContent = 'Clear'; drawClr.dataset.draw = 'clear';
+  drawClr.title = 'Remove every drawing on this symbol';
+  drawClr.addEventListener('click', drawClear);
+  barDraw.append(drawClr);
+  drawRow.append(barDraw);
+
   const stratRow = mk('div', 'nchips cw-bar cw-stratrow');
   const stratLab = mk('span', 'cw-tag', 'Test a strategy');
   const stratSel = document.createElement('select');
@@ -22732,7 +22838,7 @@ async function renderChartWindow(main){
   const lastLine = mk('div', 'cw-last');
   box.append(lastLine);
   const hint = mk('div', 'cw-hint',
-    'Drag to pan \u00b7 drag the right price axis to rescale \u00b7 scroll on an axis to zoom it \u00b7 double-click to reset \u00b7 keyboard: \u2190 \u2192 pan, + \u2212 zoom, 0 reset, F fullscreen');
+    'Drag to pan \u00b7 drag the right price axis to rescale \u00b7 scroll on an axis to zoom it \u00b7 double-click to reset \u00b7 keyboard: \u2190 \u2192 pan, + \u2212 zoom, 0 reset, F fullscreen \u00b7 Draw: pick a tool, click the chart, Esc cancels \u00b7 drawings stay in this browser only');
   box.append(hint);
   const kpi = mk('div', 'cw-kpi');
   box.append(kpi);
@@ -22749,6 +22855,7 @@ async function renderChartWindow(main){
 
   const nSyms = (cat.stockCount + cat.indexCount) || cat.items.length;
   main.append(card('Chart window', nSyms.toLocaleString('en-IN') + ' symbols \u00b7 daily EOD + rolling 5m archive \u00b7 not live', box, '', '', null));
+  main.append(chartCoverageCard(cat, icat));
 
   // --------------------------------------------------------------------------- state
 
@@ -22823,6 +22930,87 @@ async function renderChartWindow(main){
   let fsMode = false;        // fullscreen overlay on/off
   let lastChartHash = '';
   const pointers = new Map();
+
+  /* ---------------------------------------------------------------- drawings
+     Lines the reader places on the chart: a horizontal level, a trendline, a box, fib levels,
+     a note, a measure. Anchored to (bar date, price), not to pixels, so a drawing stays on the
+     same candle when you zoom, pan or change the range. Kept in this browser only, per symbol. */
+  const CW_DRAW_KEY = 'arthasaar_cw_draw_v1';
+  let drawStore = {};
+  try { drawStore = JSON.parse(localStorage.getItem(CW_DRAW_KEY) || '{}') || {}; } catch (_) { drawStore = {}; }
+  let drawTool = '';        // '' | 'hline' | 'trend' | 'rect' | 'fib' | 'note' | 'measure'
+  let drawDraft = null;     // { k, p, i } first point while placing a two-point drawing
+  let drawCursor = null;    // { k, p, i } pointer while placing
+  let measureRes = null;    // { pts, pct, bars, days } until the tool changes
+
+  function cwBarKey(b){ return b.t != null ? ('t' + b.t) : b.d; }
+  function drawSave(){ try { localStorage.setItem(CW_DRAW_KEY, JSON.stringify(drawStore)); } catch (_) {} }
+  function drawAdd(dr){
+    if (!active) return;
+    if (!drawStore[active.id]) drawStore[active.id] = [];
+    drawStore[active.id].push(dr);
+    if (drawStore[active.id].length > 200) drawStore[active.id].shift();
+    drawSave();
+    schedule();
+  }
+  function drawClear(){
+    if (active && drawStore[active.id] && drawStore[active.id].length){
+      drawStore[active.id] = [];
+      drawSave();
+    }
+    drawDraft = null; drawCursor = null; measureRes = null;
+    schedule();
+  }
+  function setDrawTool(k){
+    drawTool = (drawTool === k) ? '' : k;
+    drawDraft = null; drawCursor = null; measureRes = null;
+    syncChips();
+    try { cvs.style.cursor = drawTool ? 'crosshair' : ''; } catch (_) {}
+    schedule();
+  }
+  // Pointer -> (bar, price). Null outside the price pane.
+  function drawPoint(mx, my){
+    if (!geom || !rec || barsAll.length < 2) return null;
+    if (mx < geom.plotL || mx > geom.plotR || my < geom.price.top || my > geom.price.bottom) return null;
+    const bd = geom.bd;
+    if (!bd) return null;
+    const n = barsAll.length;
+    const i = cwClamp(Math.floor(view.a + (mx - geom.plotL) / geom.plotW * (view.b - view.a)), 0, n - 1);
+    const f = (my - geom.price.top) / geom.price.h;
+    const p = bd.log ? Math.exp(Math.log(bd.hi) - f * (Math.log(bd.hi) - Math.log(bd.lo)))
+                     : bd.hi - f * (bd.hi - bd.lo);
+    return { k: cwBarKey(barsAll[i]), p: p, i: i };
+  }
+  function measureOf(a, b){
+    const pts = b.p - a.p;
+    const pct = a.p ? (pts / a.p) * 100 : null;
+    const bars = Math.abs(b.i - a.i);
+    let days = null;
+    const ba = barsAll[Math.min(a.i, b.i)], bb = barsAll[Math.max(a.i, b.i)];
+    if (ba && bb){
+      if (ba.t != null && bb.t != null) days = Math.abs(bb.t - ba.t) / 1440;
+      else {
+        const d0 = Date.parse(ba.d + 'T00:00:00Z'), d1 = Date.parse(bb.d + 'T00:00:00Z');
+        if (isFinite(d0) && isFinite(d1)) days = Math.abs(d1 - d0) / 86400000;
+      }
+    }
+    return { pts: pts, pct: pct, bars: bars, days: days };
+  }
+  function drawClick(hit){
+    if (drawTool === 'hline'){ drawAdd({ t: 'hline', p: hit.p }); return; }
+    if (drawTool === 'note'){
+      let txt = '';
+      try { txt = window.prompt('Note on this bar (short)', '') || ''; } catch (_) { txt = ''; }
+      txt = txt.trim().slice(0, 80);
+      if (txt) drawAdd({ t: 'note', a: { k: hit.k, p: hit.p }, x: txt });
+      return;
+    }
+    if (!drawDraft){ drawDraft = hit; schedule(); return; }
+    const a = drawDraft;
+    drawDraft = null;
+    if (drawTool === 'measure'){ measureRes = measureOf(a, hit); drawCursor = null; schedule(); return; }
+    drawAdd({ t: drawTool, a: { k: a.k, p: a.p }, b: { k: hit.k, p: hit.p } });
+  }
 
   function toggleFs(force){
     fsMode = (force == null) ? !fsMode : !!force;
@@ -22983,6 +23171,12 @@ async function renderChartWindow(main){
         if (k === 'oi') b.hidden = !hasOI;
         if (k === 'gti') b.hidden = !gtiLevels;
       }
+    });
+    [].forEach.call(barDraw.querySelectorAll('button'), b => {
+      if (!b.dataset.draw) return;
+      const on = b.dataset.draw === drawTool;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     if (stratSel.value !== strat) stratSel.value = strat;
     try {
@@ -23922,6 +24116,93 @@ async function renderChartWindow(main){
       });
     }
 
+    // ---- the reader's drawings --------------------------------------------------------
+    // Drawn inside the price pane clip so a line never spills into the volume or OI pane.
+    if (active){
+      const dl = drawStore[active.id] || [];
+      if (dl.length || drawDraft){
+        const kx = new Map();
+        for (let j = 0; j < n; j++) kx.set(cwBarKey(barsAll[j]), j);
+        const X = a => { const j = kx.get(a.k); return j == null ? null : xOf(j); };
+        clipPane(price, () => {
+          const col = CW_COLORS.accent;
+          ctx.save();
+          ctx.lineWidth = 1.3; ctx.lineJoin = 'round';
+          ctx.font = CW_MONO_S; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+          const line = (x1, y1, x2, y2, dash) => {
+            ctx.setLineDash(dash || []);
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.setLineDash([]);
+          };
+          const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+          const one = dr => {
+            if (dr.t === 'hline'){
+              const y = yAt(dr.p);
+              if (y < price.top || y > price.bottom) return;
+              ctx.strokeStyle = col;
+              line(plotL, Math.round(y) + 0.5, plotR, Math.round(y) + 0.5, [5, 4]);
+              ctx.fillStyle = col;
+              ctx.fillText(cwPriceTick(dr.p, narrow), plotL + 4, y - 3);
+              return;
+            }
+            const x1 = X(dr.a);
+            if (x1 == null) return;
+            const y1 = yAt(dr.a.p);
+            if (dr.t === 'note'){
+              ctx.fillStyle = col;
+              ctx.beginPath(); ctx.arc(x1, y1, 2.6, 0, Math.PI * 2); ctx.fill();
+              ctx.fillText(dr.x || '', x1 + 6, y1 - 4);
+              return;
+            }
+            const x2 = X(dr.b);
+            if (x2 == null) return;
+            const y2 = yAt(dr.b.p);
+            if (dr.t === 'trend'){
+              ctx.strokeStyle = col;
+              line(x1, y1, x2, y2);
+            } else if (dr.t === 'rect'){
+              ctx.strokeStyle = col; ctx.fillStyle = 'rgba(110,168,254,.10)';
+              ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+              ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+            } else if (dr.t === 'fib'){
+              ctx.strokeStyle = col;
+              const xa = Math.min(x1, x2), xb = Math.max(x1, x2);
+              FIB.forEach(lv => {
+                const v = dr.a.p + (dr.b.p - dr.a.p) * lv;
+                const y = yAt(v);
+                line(xa, Math.round(y) + 0.5, xb, Math.round(y) + 0.5, lv === 0 || lv === 1 ? [] : [3, 3]);
+                ctx.fillStyle = col;
+                ctx.fillText((lv * 100).toFixed(1) + '%  ' + cwPriceTick(v, narrow), xa + 3, y - 2);
+              });
+            }
+          };
+          dl.forEach(one);
+          // preview while the second point is being placed
+          if (drawDraft && drawCursor){
+            const x1 = X(drawDraft), y1 = yAt(drawDraft.p);
+            const x2 = X(drawCursor), y2 = yAt(drawCursor.p);
+            if (x1 != null && x2 != null){
+              ctx.strokeStyle = col; ctx.setLineDash([4, 4]);
+              if (drawTool === 'rect' || drawTool === 'measure') ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+              else line(x1, y1, x2, y2, [4, 4]);
+              ctx.setLineDash([]);
+            }
+          }
+          ctx.restore();
+        });
+      }
+      if (measureRes){
+        const m = measureRes;
+        const txt = (m.pts >= 0 ? '+' : '') + cwPriceTick(m.pts, narrow)
+          + (m.pct == null ? '' : '  ' + (m.pct >= 0 ? '+' : '') + m.pct.toFixed(2) + '%')
+          + '  ' + m.bars + ' bar' + (m.bars === 1 ? '' : 's')
+          + (m.days == null ? '' : '  ' + (m.days >= 1 ? m.days.toFixed(0) + ' day' + (m.days >= 2 ? 's' : '') : (m.days * 24).toFixed(1) + ' h'));
+        ctx.font = CW_MONO_B; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillStyle = CW_COLORS.accent;
+        ctx.fillText(txt, plotL + 6, price.top + 22);
+      }
+    }
+
     // last traded close line + right-axis badge (only while the latest bar is in view)
     const lastBar = barsAll[n - 1], lastX = xOf(n - 1);
     if (lastX >= plotL - 0.5 && lastX <= plotR + 0.5){
@@ -24457,6 +24738,15 @@ async function renderChartWindow(main){
   cvs.addEventListener('pointerdown', ev => {
     if (!geom || !rec || barsAll.length < 2) return;
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    if (drawTool){
+      const p0 = canvasPoint(ev);
+      const hit = drawPoint(p0.mx, p0.my);
+      if (hit){
+        if (ev.cancelable) ev.preventDefault();
+        drawClick(hit);
+        return;
+      }
+    }
     try { cvs.focus({ preventScroll: true }); } catch (_) { try { cvs.focus(); } catch (_) {} }
     pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     try { cvs.setPointerCapture(ev.pointerId); } catch (_) {}
@@ -24487,6 +24777,11 @@ async function renderChartWindow(main){
   cvs.addEventListener('pointermove', ev => {
     if (pointers.has(ev.pointerId)) pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (!geom || !rec || barsAll.length < 2) return;
+    if (drawTool){
+      const p0 = canvasPoint(ev);
+      drawCursor = drawPoint(p0.mx, p0.my);
+      if (drawDraft) schedule();
+    }
     const n = barsAll.length, plotW = geom.plotW, plotL = geom.plotL, minSpan = Math.min(n, 8);
     if (pinching && pointers.size >= 2){
       if (ev.cancelable) ev.preventDefault();
@@ -24588,6 +24883,13 @@ async function renderChartWindow(main){
 
   cvs.addEventListener('keydown', ev => {
     if (ev.key === 'f' || ev.key === 'F'){ ev.preventDefault(); toggleFs(); return; }
+    if (ev.key === 'Escape' && (drawTool || drawDraft)){
+      ev.preventDefault();
+      drawTool = ''; drawDraft = null; drawCursor = null; measureRes = null;
+      try { cvs.style.cursor = ''; } catch (_) {}
+      syncChips(); schedule();
+      return;
+    }
     if (!rec || barsAll.length < 2) return;
     const n = barsAll.length, span = view.b - view.a;
     let handled = true;
@@ -24624,6 +24926,7 @@ async function renderChartWindow(main){
     hover = null; geom = null; loadErr = ''; loading = true;
     priceOv = null;
     pointers.clear(); dragging = null; pinching = null;
+    drawDraft = null; drawCursor = null; measureRes = null;
     syncQuick();
     updateHash();
     refreshGti();

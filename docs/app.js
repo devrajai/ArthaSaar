@@ -535,7 +535,7 @@ const SECTIONS = [
   ['Expiry desk', 'expiry', 'Derivatives'],
 
   // CHARTS & ALGOS - the workbench: draw it, test it, paper it
-  ['Chart window: algo desk, screener, GTI', 'chart', 'Charts & algos'],
+  ['Chart', 'chart', 'Charts & algos'],
   ['Backtester', 'backtest', 'Charts & algos'],
   ['Rule lab', 'rulelab', 'Charts & algos'],
   ['Strategies', 'strategies', 'Charts & algos'],
@@ -25333,6 +25333,216 @@ function cwLoadPatterns(){
   return CW_PAT.promise;
 }
 
+/* =====================================================================================
+   OPTIONS DESK MATHS - pure helpers used by the chart's Options sheet.
+   Everything here is a model estimate or a mechanical calculation from a free EOD snapshot.
+   Black-Scholes assumptions: European exercise, constant volatility, no dividend yield,
+   annual risk-free rate 6.5%, calendar days / 365. Not exchange Greeks, not live, not advice.
+   ===================================================================================== */
+const CW_OPT_ALIAS = {
+  '^NSEI': 'NIFTY', 'NIFTY': 'NIFTY', 'NIFTY 50': 'NIFTY',
+  '^NSEBANK': 'BANKNIFTY', 'BANKNIFTY': 'BANKNIFTY', 'BANK NIFTY': 'BANKNIFTY',
+  'FINNIFTY': 'FINNIFTY', 'MIDCPNIFTY': 'MIDCPNIFTY', 'NIFTYNXT50': 'NIFTYNXT50'
+};
+const CW_OPT_RATE = 0.065;
+
+function cwNormPdf(x){ return 0.3989422804014327 * Math.exp(-0.5 * x * x); }
+function cwNormCdf(x){
+  const t = 1 / (1 + 0.2316419 * Math.abs(x));
+  const d = 0.3989422804014327 * Math.exp(-0.5 * x * x);
+  const p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return x >= 0 ? (1 - p) : p;
+}
+function cwOptDays(asOf, expiry){
+  const a = Date.parse(String(asOf || '').slice(0, 10) + 'T00:00:00Z');
+  const e = Date.parse(String(expiry || '').slice(0, 10) + 'T00:00:00Z');
+  if (!isFinite(a) || !isFinite(e)) return null;
+  return Math.round((e - a) / 86400000);
+}
+function cwBsPrice(type, S, K, T, r, sigma){
+  const call = type !== 'pe';
+  if (!(S > 0 && K > 0)) return 0;
+  if (!(T > 0) || !(sigma > 0)) return call ? Math.max(0, S - K) : Math.max(0, K - S);
+  const sqrtT = Math.sqrt(T);
+  const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+  const d2 = d1 - sigma * sqrtT;
+  const disc = Math.exp(-r * T);
+  return call ? S * cwNormCdf(d1) - K * disc * cwNormCdf(d2)
+              : K * disc * cwNormCdf(-d2) - S * cwNormCdf(-d1);
+}
+function cwBsGreeks(type, S, K, T, r, sigma){
+  const call = type !== 'pe';
+  if (!(S > 0 && K > 0 && T > 0 && sigma > 0)) return null;
+  const sqrtT = Math.sqrt(T);
+  const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+  const d2 = d1 - sigma * sqrtT;
+  const pdf = cwNormPdf(d1), disc = Math.exp(-r * T);
+  const delta = call ? cwNormCdf(d1) : cwNormCdf(d1) - 1;
+  const gamma = pdf / (S * sigma * sqrtT);
+  const theta = ((call
+    ? (-(S * pdf * sigma) / (2 * sqrtT) - r * K * disc * cwNormCdf(d2))
+    : (-(S * pdf * sigma) / (2 * sqrtT) + r * K * disc * cwNormCdf(-d2))) / 365);
+  const vega = S * pdf * sqrtT / 100;   // per 1 percentage point of volatility
+  const rho = (call ? K * T * disc * cwNormCdf(d2) : -K * T * disc * cwNormCdf(-d2)) / 100;
+  if (!isFinite(delta) || !isFinite(gamma) || !isFinite(theta) || !isFinite(vega)) return null;
+  return { delta: delta, gamma: gamma, theta: theta, vega: vega, rho: rho };
+}
+function cwBsIv(type, S, K, T, r, price){
+  if (!(S > 0 && K > 0 && T > 0) || !(price > 0)) return null;
+  // European no-arbitrage floor: strike discounted at the risk-free rate. An in-the-money put
+  // can trade below K - S when rates are positive, so the undiscounted intrinsic is too strict.
+  const call = type !== 'pe';
+  const disc = Math.exp(-r * T);
+  const floor = call ? Math.max(0, S - K * disc) : Math.max(0, K * disc - S);
+  if (price < floor - 1e-9) return null;
+  const diff = s => cwBsPrice(type, S, K, T, r, s) - price;
+  let lo = 1e-4, hi = 5;
+  if (diff(lo) > 0) return null;      // below the no-arbitrage floor
+  if (diff(hi) < 0) return null;      // would need more than 500% annualised vol
+  for (let i = 0; i < 70; i++){
+    const mid = 0.5 * (lo + hi);
+    if (diff(mid) > 0) hi = mid; else lo = mid;
+  }
+  const v = 0.5 * (lo + hi);
+  return (isFinite(v) && v > 0) ? v : null;
+}
+
+/* One chain group -> the numbers the Options sheet prints. OI walls and max pain use the
+   strikes present in this snapshot (the nearest expiry), not the all-expiry ladder file. */
+function cwChainSummary(group, asOf){
+  const raw = (group && Array.isArray(group.strikes)) ? group.strikes : [];
+  const st = raw.filter(s => s && isFinite(Number(s.strike)))
+    .map(s => ({ strike: Number(s.strike), ce: s.ce || null, pe: s.pe || null }))
+    .sort((a, b) => a.strike - b.strike);
+  if (!st.length) return null;
+  const spot = Number(group.spot);
+  const expiry = String(group.expiry || '');
+  const days = cwOptDays(asOf, expiry);
+  let ceOi = 0, peOi = 0, callWall = null, putWall = null, atmRow = null, atmDist = Infinity;
+  st.forEach(s => {
+    const co = s.ce && isFinite(Number(s.ce.oi)) ? Number(s.ce.oi) : 0;
+    const po = s.pe && isFinite(Number(s.pe.oi)) ? Number(s.pe.oi) : 0;
+    ceOi += co; peOi += po;
+    if (co > 0 && (!callWall || co > callWall.oi)) callWall = { strike: s.strike, oi: co };
+    if (po > 0 && (!putWall || po > putWall.oi)) putWall = { strike: s.strike, oi: po };
+    if (isFinite(spot) && spot > 0){
+      const d = Math.abs(s.strike - spot);
+      if (d < atmDist){ atmDist = d; atmRow = s; }
+    }
+  });
+  let maxPain = null, bestPain = Infinity;
+  st.forEach(kRow => {
+    const K = kRow.strike;
+    let pain = 0;
+    st.forEach(s => {
+      const co = s.ce && isFinite(Number(s.ce.oi)) ? Number(s.ce.oi) : 0;
+      const po = s.pe && isFinite(Number(s.pe.oi)) ? Number(s.pe.oi) : 0;
+      if (co && K > s.strike) pain += co * (K - s.strike);
+      if (po && K < s.strike) pain += po * (s.strike - K);
+    });
+    if (pain < bestPain - 1e-6){ bestPain = pain; maxPain = K; }
+  });
+  const legLtp = leg => (leg && leg.ltp != null && isFinite(Number(leg.ltp)) && Number(leg.ltp) > 0) ? Number(leg.ltp) : null;
+  const ceLtp = atmRow ? legLtp(atmRow.ce) : null;
+  const peLtp = atmRow ? legLtp(atmRow.pe) : null;
+  const straddle = (ceLtp != null && peLtp != null) ? ceLtp + peLtp : null;
+  const T = (days != null && days > 0) ? days / 365 : null;
+  let atmIvCe = null, atmIvPe = null;
+  if (T && spot > 0 && atmRow){
+    if (ceLtp != null) atmIvCe = cwBsIv('ce', spot, atmRow.strike, T, CW_OPT_RATE, ceLtp);
+    if (peLtp != null) atmIvPe = cwBsIv('pe', spot, atmRow.strike, T, CW_OPT_RATE, peLtp);
+  }
+  const ivs = [atmIvCe, atmIvPe].filter(v => v != null);
+  const atmIv = ivs.length ? ivs.reduce((a, b) => a + b, 0) / ivs.length : null;
+  const oneSigma = (atmIv != null && T && spot > 0) ? spot * atmIv * Math.sqrt(T) : null;
+  return {
+    strikes: st, spot: (isFinite(spot) && spot > 0) ? spot : null, expiry: expiry,
+    days: days, T: T, lot: Number(group.lot) || 0,
+    pcr: ceOi > 0 ? peOi / ceOi : null,
+    pcrGiven: (group.pcr != null && isFinite(Number(group.pcr))) ? Number(group.pcr) : null,
+    ceOi: ceOi, peOi: peOi, callWall: callWall, putWall: putWall, maxPain: maxPain,
+    atmStrike: atmRow ? atmRow.strike : null, atmRow: atmRow, ceLtp: ceLtp, peLtp: peLtp,
+    straddle: straddle, atmIvCe: atmIvCe, atmIvPe: atmIvPe, atmIv: atmIv, oneSigma: oneSigma
+  };
+}
+
+/* Expiry payoff for up to two legs. qty is signed: +lots*lot for a buy, -lots*lot for a sell.
+   net > 0 is a debit paid, net < 0 is a credit received. P&L is total rupees for those lots. */
+function cwPayoffCalc(group, legs, summary){
+  const lot = (group && Number(group.lot) > 0) ? Number(group.lot) : 1;
+  const spot = (summary && summary.spot > 0) ? summary.spot : ((group && Number(group.spot) > 0) ? Number(group.spot) : 0);
+  const active = [];
+  (legs || []).forEach(lg => {
+    if (!lg) return;
+    const lots = Math.floor(Number(lg.lots));
+    const K = Number(lg.strike);
+    const prem = Number(lg.prem);
+    if (!(lots > 0) || !(K > 0) || !isFinite(prem) || prem < 0) return;
+    const side = lg.side === 'sell' ? -1 : 1;
+    const type = lg.type === 'pe' ? 'pe' : 'ce';
+    active.push({ side: side, type: type, K: K, prem: prem, lots: lots, qty: side * lots * lot });
+  });
+  if (!active.length) return { ok: false, reason: 'Set lots above 0 on at least one leg to see the expiry payoff.' };
+  if (!(spot > 0)) return { ok: false, reason: 'No spot price in this snapshot, so the payoff range cannot be drawn.' };
+  const net = active.reduce((s, lg) => s + lg.qty * lg.prem, 0);
+  const pnl = S => active.reduce((sum, lg) => {
+    const intr = lg.type === 'ce' ? Math.max(0, S - lg.K) : Math.max(0, lg.K - S);
+    return sum + lg.qty * (intr - lg.prem);
+  }, 0);
+  const lo = Math.max(0.01, spot * 0.75), hi = spot * 1.25;
+  const pts = [lo, hi];
+  active.forEach(lg => { if (lg.K > lo + 1e-9 && lg.K < hi - 1e-9) pts.push(lg.K); });
+  const N = 80;
+  for (let i = 1; i < N; i++) pts.push(lo + (hi - lo) * i / N);
+  pts.sort((a, b) => a - b);
+  const uniq = [];
+  pts.forEach(v => { if (!uniq.length || v - uniq[uniq.length - 1] > 1e-6) uniq.push(v); });
+  const curve = uniq.map(s => ({ s: s, p: pnl(s) }));
+  let minP = Infinity, maxP = -Infinity;
+  curve.forEach(pt => { if (pt.p < minP) minP = pt.p; if (pt.p > maxP) maxP = pt.p; });
+  // Between consecutive strikes the payoff is linear; the sample list includes every strike in
+  // the band, so a sign change inside a segment gives one root (peaks/troughs sit on strikes).
+  const bes = [];
+  for (let i = 0; i < curve.length; i++){
+    const a = curve[i];
+    if (Math.abs(a.p) < 1e-7 && a.s > lo + 1e-6 && a.s < hi - 1e-6) bes.push(a.s);
+    if (i + 1 < curve.length){
+      const b = curve[i + 1];
+      if ((a.p < -1e-7 && b.p > 1e-7) || (a.p > 1e-7 && b.p < -1e-7)){
+        const t = -a.p / (b.p - a.p);
+        bes.push(a.s + (b.s - a.s) * t);
+      }
+    }
+  }
+  const breakevens = [];
+  const eps = Math.max(1e-6, spot * 1e-5);
+  bes.sort((x, y) => x - y).forEach(v => {
+    if (!breakevens.length || Math.abs(v - breakevens[breakevens.length - 1]) > eps) breakevens.push(v);
+  });
+  return { ok: true, lot: lot, spot: spot, net: net, pnl: pnl, curve: curve, lo: lo, hi: hi,
+    breakevens: breakevens, maxP: maxP, minP: minP, active: active };
+}
+
+function cwPayoffSvg(calc, spot){
+  if (!calc || !calc.ok) return '';
+  const W = 320, H = 120, PL = 6, PR = 6, PT = 10, PB = 10;
+  const pMin = Math.min(0, calc.minP), pMax = Math.max(0, calc.maxP);
+  const span = Math.max(1e-9, pMax - pMin);
+  const x = s => PL + (s - calc.lo) / (calc.hi - calc.lo) * (W - PL - PR);
+  const y = p => PT + (pMax - p) / span * (H - PT - PB);
+  const pts = calc.curve.map(pt => x(pt.s).toFixed(1) + ',' + y(pt.p).toFixed(1)).join(' ');
+  const y0 = y(0).toFixed(1);
+  const be = (calc.breakevens || []).map(b => '<circle class="cw-pay-dot" cx="' + x(b).toFixed(1) + '" cy="' + y0 + '" r="2.6"></circle>').join('');
+  const spotLine = (spot > calc.lo && spot < calc.hi)
+    ? '<line class="cw-pay-spot" x1="' + x(spot).toFixed(1) + '" y1="' + PT + '" x2="' + x(spot).toFixed(1) + '" y2="' + (H - PB) + '"></line>' : '';
+  return '<svg class="cw-pay-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Expiry payoff between ' + num(calc.lo, 0) + ' and ' + num(calc.hi, 0) + '">'
+    + '<line class="cw-pay-zero" x1="' + PL + '" y1="' + y0 + '" x2="' + (W - PR) + '" y2="' + y0 + '"></line>'
+    + spotLine
+    + '<polyline class="cw-pay-line" points="' + pts + '"></polyline>'
+    + be
+    + '</svg>';
+}
+
 async function renderChartWindow(main){
   // Fetch both catalogues together, not one after the other: the intraday catalogue used to add
   // a whole extra round trip before anything at all was drawn.
@@ -25355,6 +25565,55 @@ async function renderChartWindow(main){
 
   const box = mk('div', 'cw');
 
+  // Top bar: the symbol on the left, four compact actions on the right. Everything else lives in
+  // a collapsible search box, one settings panel, one options sheet or the closed notes block, so
+  // the candles get the screen on a phone.
+  const head = mk('div', 'cw-head');
+  const headSub = mk('div', 'cw-sub');
+  const cwTop = mk('div', 'cw-topbar');
+  const cwAct = mk('div', 'cw-actrow');
+
+  const searchBtn = document.createElement('button');
+  searchBtn.type = 'button'; searchBtn.className = 'cw-tbtn cw-topbtn cw-ibtn';
+  searchBtn.dataset.cwm = 'search';
+  searchBtn.setAttribute('aria-label', 'Search instruments to chart');
+  searchBtn.setAttribute('aria-expanded', 'false');
+  searchBtn.title = 'Search ' + cat.items.length.toLocaleString('en-IN') + ' stocks & indices';
+  searchBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4.2-4.2"></path></svg>';
+
+  const indToggle = document.createElement('button');
+  indToggle.type = 'button'; indToggle.className = 'cw-tbtn cw-topbtn';
+  indToggle.dataset.cwm = 'ind';
+  indToggle.title = 'Indicators, periods, strategy, compare and chart actions';
+  indToggle.setAttribute('aria-expanded', 'false');
+  indToggle.innerHTML = 'Indicators <span class="cw-cnt"></span><span aria-hidden="true">\u25be</span>';
+
+  const optBtn = document.createElement('button');
+  optBtn.type = 'button'; optBtn.className = 'cw-tbtn cw-topbtn';
+  optBtn.dataset.cwm = 'options';
+  optBtn.title = 'Options desk: option chain, Greeks estimate, expiry payoff and notes';
+  optBtn.setAttribute('aria-expanded', 'false');
+  optBtn.textContent = 'Options \u25be';
+
+  // Fullscreen lives in the top bar. On phones CSS hides the label text and shows a corners icon,
+  // so the button keeps its full textContent for screen readers and keyboard users.
+  const fsBtn = document.createElement('button');
+  fsBtn.type = 'button'; fsBtn.className = 'cw-tbtn cw-topbtn cw-fsbtn'; fsBtn.dataset.cwact = 'fs';
+  fsBtn.textContent = 'Fullscreen';
+  fsBtn.title = 'Expand the chart to fill the screen (works in phone landscape too)';
+  fsBtn.setAttribute('aria-pressed', 'false');
+
+  cwAct.append(searchBtn, indToggle, optBtn, fsBtn);
+  cwTop.append(head, cwAct);
+
+  // Snapshot badge line (EOD / interval + last bar date + "not live"): always above the canvas.
+  const metaRow = mk('div', 'cw-metarow');
+  const cwBadgeEl = mk('span', 'cw-badge');
+  metaRow.append(cwBadgeEl);
+
+  // ---- collapsible search box: input, result list and quick chips --------------------------
+  const searchWrap = mk('div', 'cw-searchwrap');
+  searchWrap.hidden = true;
   const searchRow = mk('div', 'cw-searchrow');
   const search = document.createElement('input');
   search.type = 'search';
@@ -25368,69 +25627,90 @@ async function renderChartWindow(main){
   search.setAttribute('aria-expanded', 'false');
   search.setAttribute('aria-controls', 'cwResults');
   searchRow.append(search);
-  box.append(searchRow);
 
   const results = mk('div', 'cw-results');
   results.id = 'cwResults';
   results.setAttribute('role', 'listbox');
   results.setAttribute('aria-label', 'Chart search results');
   results.hidden = true;
-  box.append(results);
 
   const quickBox = mk('div', 'nchips cw-quick');
   quickBox.setAttribute('aria-label', 'Quick instruments');
-  box.append(quickBox);
+  searchWrap.append(searchRow, results, quickBox);
 
-  const head = mk('div', 'cw-head');
-  box.append(head);
-  const headSub = mk('div', 'cw-sub');
-  box.append(headSub);
+  // ---- timeframe strip: one horizontally scrollable row above the chart --------------------
+  const barIv = mk('div', 'nchips cw-bar');
+  barIv.setAttribute('role', 'group');
+  barIv.setAttribute('aria-label', 'Timeframe');
+  CW_IVS.forEach(x => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = x.id; btn.dataset.iv = x.id; btn.title = x.title;
+    btn.addEventListener('click', () => setIv(x.id));
+    barIv.append(btn);
+  });
+  const cwTf = mk('div', 'cw-tfrow');
+  cwTf.append(barIv);
 
-  // Compact 1-row toggle bar for phones and fullscreen so candlesticks sit above the fold.
-  // All original .cw-bar controls stay mounted inside .cw-tools (just CSS-collapsed until opened).
-  const mbar = mk('div', 'cw-mbar');
-  mbar.setAttribute('role', 'toolbar');
-  mbar.setAttribute('aria-label', 'Compact chart controls');
-  let toolsOpen = false;
-  let cwPanelEl = null, indToggleEl = null;
-  const setToolsOpen = (open) => {
-    toolsOpen = !!open;
-    tools.classList.toggle('cw-open', toolsOpen);
-    if (cwPanelEl) cwPanelEl.hidden = !toolsOpen;
-    if (indToggleEl){
-      indToggleEl.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
-      indToggleEl.classList.toggle('on', toolsOpen);
-    }
-    mbTf.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
-    mbInd.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
-    mbStrat.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
-  };
-  const mkMbtn = (label, act) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'cw-tbtn'; b.textContent = label; b.dataset.cwm = act;
-    mbar.append(b);
-    return b;
-  };
-  const mbTf = mkMbtn('D \u00b7 1Y \u25be', 'tf');
-  const mbInd = mkMbtn('Indicators \u25be', 'ind');
-  const mbStrat = mkMbtn('Strategy \u25be', 'strat');
-  const mbRep = mkMbtn('Replay', 'replay');
-  const mbCsv = mkMbtn('\u2193 CSV', 'csv');
-  const mbFs = mkMbtn('Fullscreen', 'fs');
-  const mbRst = mkMbtn('Reset', 'reset');
-  mbTf.setAttribute('aria-expanded', 'false');
-  mbInd.setAttribute('aria-expanded', 'false');
-  mbStrat.setAttribute('aria-expanded', 'false');
-  mbRep.setAttribute('aria-pressed', 'false');
-  [mbTf, mbInd, mbStrat].forEach(b => b.addEventListener('click', () => setToolsOpen(!toolsOpen)));
-  mbRep.addEventListener('click', () => toggleReplay());
-  mbCsv.addEventListener('click', () => exportCsv());
-  mbFs.addEventListener('click', () => toggleFs());
-  mbRst.addEventListener('click', () => zoomAction('reset'));
-  box.append(mbar);
+  // Range chips become an overlay on the bottom-left of the canvas (inside the plot, above the
+  // time axis). Built here and appended to the stage below.
+  const barRange = mk('span', 'cw-rangegrp');
+  barRange.setAttribute('role', 'group');
+  barRange.setAttribute('aria-label', 'Time range');
 
-  // Toolbar in named groups: Timeframe, Range, Indicators, Strategy, Chart. Every control is
-  // still a .cw-bar button with its old data-iv / data-opt / data-range attribute.
+  // ---- drawing tools: a single toggle on the canvas opens a slim horizontal strip ----------
+  const drawToggle = document.createElement('button');
+  drawToggle.type = 'button'; drawToggle.className = 'cw-drawbtn cw-zbtn';
+  drawToggle.dataset.cwm = 'draw';
+  drawToggle.textContent = '\u270e';
+  drawToggle.title = 'Drawing tools: horizontal line, trendline, box, fib, note, measure (Esc cancels)';
+  drawToggle.setAttribute('aria-label', 'Drawing tools');
+  drawToggle.setAttribute('aria-expanded', 'false');
+
+  const barDraw = mk('div', 'nchips cw-bar cw-rail');
+  barDraw.setAttribute('role', 'toolbar');
+  barDraw.setAttribute('aria-label', 'Drawing tools');
+  barDraw.hidden = true;
+  const DRAW_DEFS = [
+    ['hline', 'H-line', 'Click the chart: a horizontal line at that price'],
+    ['trend', 'Trend', 'Two clicks: a trendline between the two points'],
+    ['rect', 'Box', 'Two clicks: a rectangle between the two corners'],
+    ['fib', 'Fib', 'Two clicks: fib retracement levels (0 to 100%) between the two prices'],
+    ['note', 'Note', 'Click a bar and type a short note'],
+    ['measure', 'Measure', 'Two clicks: points, per cent, bars and days between them']
+  ];
+  const DRAW_GLYPH = { hline: '\u2500', trend: '\u2571', rect: '\u25ad', fib: 'F', note: 'T', measure: '\u2194' };
+  DRAW_DEFS.forEach(def => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = DRAW_GLYPH[def[0]] || def[1]; btn.dataset.draw = def[0]; btn.title = def[2];
+    btn.setAttribute('aria-label', def[1]);
+    btn.addEventListener('click', () => setDrawTool(def[0]));
+    barDraw.append(btn);
+  });
+  const drawClr = document.createElement('button');
+  drawClr.type = 'button'; drawClr.textContent = '\u2715'; drawClr.dataset.draw = 'clear';
+  drawClr.setAttribute('aria-label', 'Clear drawings');
+  drawClr.title = 'Remove every drawing on this symbol';
+  drawClr.addEventListener('click', drawClear);
+  barDraw.append(drawClr);
+  const drawCopy = document.createElement('button');
+  drawCopy.type = 'button'; drawCopy.className = 'cw-tbtn'; drawCopy.textContent = '\u29c9';
+  drawCopy.setAttribute('aria-label', 'Copy drawings');
+  drawCopy.title = 'Copy this symbol\u2019s drawings as text, to paste on another device';
+  drawCopy.addEventListener('click', () => cwDrawCopy());
+  const drawPaste = document.createElement('button');
+  drawPaste.type = 'button'; drawPaste.className = 'cw-tbtn'; drawPaste.textContent = '\u29c9+';
+  drawPaste.setAttribute('aria-label', 'Paste drawings');
+  drawPaste.title = 'Paste drawings copied from another chart';
+  drawPaste.addEventListener('click', () => cwDrawPaste());
+  barDraw.append(drawCopy, drawPaste);
+  drawToggle.addEventListener('click', () => setDrawRail(!railOpen));
+  barDraw.addEventListener('click', ev => {
+    let el = ev.target;
+    while (el && el !== barDraw && el.tagName !== 'BUTTON') el = el.parentNode;
+    if (el && el.tagName === 'BUTTON') setDrawRail(false);
+  });
+
+  // ---- one settings panel (Indicators, Periods, Strategy & compare, Chart actions) ---------
   const tools = mk('div', 'cw-tools');
   const toolRow = (label) => {
     const row = mk('div', 'cw-tool');
@@ -25439,24 +25719,6 @@ async function renderChartWindow(main){
     tools.append(row);
     return row;
   };
-
-  const ivRow = toolRow('Timeframe');
-  const barIv = mk('div', 'nchips cw-bar');
-  barIv.setAttribute('role', 'group');
-  barIv.setAttribute('aria-label', 'Timeframe and range');
-  CW_IVS.forEach(x => {
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.textContent = x.id; btn.dataset.iv = x.id; btn.title = x.title;
-    btn.addEventListener('click', () => setIv(x.id));
-    barIv.append(btn);
-  });
-  const ivSep = mk('span', 'cw-sep');
-  ivSep.setAttribute('aria-hidden', 'true');
-  const barRange = mk('span', 'cw-rangegrp');
-  barRange.setAttribute('role', 'group');
-  barRange.setAttribute('aria-label', 'Time range');
-  barIv.append(ivSep, barRange);
-  ivRow.append(barIv);
 
   const optRow = toolRow('Indicators');
   const barOpts = mk('div', 'nchips cw-bar');
@@ -25554,47 +25816,7 @@ async function renderChartWindow(main){
   barPer.append(perReset);
   perRow.append(barPer);
 
-  // Draw row. Every tool is one click to arm, one click again to disarm; Esc cancels a
-  // half-placed drawing. Nothing here is saved to the site - drawings live in this browser.
-  const drawRow = toolRow('Draw');
-  const barDraw = mk('div', 'nchips cw-bar');
-  barDraw.setAttribute('role', 'group');
-  barDraw.setAttribute('aria-label', 'Drawing tools');
-  const DRAW_DEFS = [
-    ['hline', 'H-line', 'Click the chart: a horizontal line at that price'],
-    ['trend', 'Trend', 'Two clicks: a trendline between the two points'],
-    ['rect', 'Box', 'Two clicks: a rectangle between the two corners'],
-    ['fib', 'Fib', 'Two clicks: fib retracement levels (0 to 100%) between the two prices'],
-    ['note', 'Note', 'Click a bar and type a short note'],
-    ['measure', 'Measure', 'Two clicks: points, per cent, bars and days between them']
-  ];
-  const DRAW_GLYPH = { hline: '\u2500', trend: '\u2571', rect: '\u25ad', fib: 'F', note: 'T', measure: '\u2194' };
-  DRAW_DEFS.forEach(def => {
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.textContent = DRAW_GLYPH[def[0]] || def[1]; btn.dataset.draw = def[0]; btn.title = def[2];
-    btn.setAttribute('aria-label', def[1]);
-    btn.addEventListener('click', () => setDrawTool(def[0]));
-    barDraw.append(btn);
-  });
-  const drawClr = document.createElement('button');
-  drawClr.type = 'button'; drawClr.textContent = '\u2715'; drawClr.dataset.draw = 'clear';
-  drawClr.setAttribute('aria-label', 'Clear drawings');
-  drawClr.title = 'Remove every drawing on this symbol';
-  drawClr.addEventListener('click', drawClear);
-  barDraw.append(drawClr);
-  const drawCopy = document.createElement('button');
-  drawCopy.type = 'button'; drawCopy.className = 'cw-tbtn'; drawCopy.textContent = '\u29c9';
-  drawCopy.setAttribute('aria-label', 'Copy drawings');
-  drawCopy.title = 'Copy this symbol\u2019s drawings as text, to paste on another device';
-  drawCopy.addEventListener('click', () => cwDrawCopy());
-  const drawPaste = document.createElement('button');
-  drawPaste.type = 'button'; drawPaste.className = 'cw-tbtn'; drawPaste.textContent = '\u29c9+';
-  drawPaste.setAttribute('aria-label', 'Paste drawings');
-  drawPaste.title = 'Paste drawings copied from another chart';
-  drawPaste.addEventListener('click', () => cwDrawPaste());
-  barDraw.append(drawCopy, drawPaste);
-  drawRow.append(barDraw);
-
+  // Strategy & compare row stays a .cw-stratrow so the existing handlers and tests keep working.
   const stratRow = mk('div', 'nchips cw-bar cw-stratrow');
   const stratLab = mk('span', 'cw-tag', 'Test a strategy');
   const stratSel = document.createElement('select');
@@ -25629,13 +25851,8 @@ async function renderChartWindow(main){
   stratRow.append(stratLab, stratSel, cmpLab, cmpSel, cmpIn, stratHint);
   toolRow('Strategy').append(stratRow);
 
+  // Chart actions live in the panel now, not in the top bar: the bar stays four buttons wide.
   const chartBar = mk('div', 'nchips cw-bar cw-chartbar');
-  const fsBtn = document.createElement('button');
-  fsBtn.type = 'button'; fsBtn.className = 'cw-tbtn'; fsBtn.dataset.cwact = 'fs';
-  fsBtn.textContent = 'Fullscreen';
-  fsBtn.title = 'Expand the chart to fill the screen (works in phone landscape too)';
-  fsBtn.setAttribute('aria-pressed', 'false');
-  fsBtn.addEventListener('click', () => toggleFs());
   const resetViewBtn = document.createElement('button');
   resetViewBtn.type = 'button'; resetViewBtn.className = 'cw-tbtn'; resetViewBtn.dataset.cwact = 'reset';
   resetViewBtn.textContent = 'Reset view';
@@ -25673,10 +25890,21 @@ async function renderChartWindow(main){
   alertBtn.textContent = '\u2691 Alert';
   alertBtn.title = 'Set a price line for this symbol (kept in this browser only; nothing is sent)';
   alertBtn.addEventListener('click', () => cwSetAlert());
-  chartBar.append(watchBtn, pngBtn, alertBtn, replayBtn, csvBtn, fsBtn, resetViewBtn);
-  const chartRow = toolRow('Chart');
-  chartRow.append(chartBar);
-  box.append(tools);
+  chartBar.append(watchBtn, pngBtn, alertBtn, replayBtn, csvBtn, resetViewBtn);
+  toolRow('Chart').append(chartBar);
+
+  const cwPanel = mk('div', 'cw-panel');
+  cwPanel.hidden = true;
+  const cwPanelHead = mk('div', 'cw-sheet-head');
+  cwPanelHead.append(mk('b', null, 'Indicators & chart settings'));
+  cwPanelHead.append(mk('span', 'cw-sheet-sub', 'changes stay in this browser'));
+  const cwPanelX = document.createElement('button');
+  cwPanelX.type = 'button'; cwPanelX.className = 'cw-sheet-x'; cwPanelX.textContent = '\u2715';
+  cwPanelX.setAttribute('aria-label', 'Close indicators and settings');
+  cwPanelX.addEventListener('click', () => setToolsOpen(false));
+  cwPanelHead.append(cwPanelX);
+  cwPanel.append(cwPanelHead, tools);
+  cwPanel.addEventListener('click', ev => { if (ev.target === cwPanel) setToolsOpen(false); });
 
   const replayBar = mk('div', 'cw-replay');
   replayBar.hidden = true;
@@ -25694,12 +25922,11 @@ async function renderChartWindow(main){
   rpPlay.addEventListener('click', () => toggleReplayPlay());
   rpExit.addEventListener('click', () => stopReplay(true));
   replayBar.append(rpBack, rpPlay, rpStep, rpStep5, rpExit, rpInfo);
-  box.append(replayBar);
 
-  const legend = mk('div', 'cw-legend');
+  const legend = mk('div', 'cw-legend cw-legend-ov');
   legend.innerHTML = '<div class="cw-keys"></div><div class="cw-ohlc" aria-live="off"></div>';
-  box.append(legend);
 
+  const stageWrap = mk('div', 'cw-stagewrap');
   const stage = mk('div', 'cw-stage');
   const cvs = document.createElement('canvas');
   cvs.className = 'cw-canvas';
@@ -25707,6 +25934,12 @@ async function renderChartWindow(main){
   cvs.setAttribute('role', 'img');
   cvs.setAttribute('aria-label', 'Price chart');
   stage.append(cvs);
+  stage.append(legend);
+  barRange.classList.add('cw-rangeov');
+  stage.append(barRange);
+  stage.append(drawToggle);
+  barDraw.classList.add('cw-rail');
+  stage.append(barDraw);
   const zoomBox = mk('div', 'cw-zoom');
   [['in', '+', 'Zoom in'], ['out', '\u2212', 'Zoom out'], ['reset', '\u21ba', 'Reset zoom']].forEach(z => {
     const b = document.createElement('button');
@@ -25729,62 +25962,701 @@ async function renderChartWindow(main){
   const emptyBox = mk('div', 'cw-empty');
   emptyBox.hidden = true;
   stage.append(emptyBox);
-  box.append(stage);
+
+  // ---- options desk sheet (opened from the top bar, overlays the canvas from the bottom) ----
+  const cwSheet = mk('div', 'cw-sheet');
+  cwSheet.hidden = true;
+  cwSheet.setAttribute('role', 'dialog');
+  cwSheet.setAttribute('aria-label', 'Options desk');
+  const optHead = mk('div', 'cw-sheet-head');
+  optHead.append(mk('b', null, 'Options desk'));
+  const optSheetSub = mk('span', 'cw-sheet-sub');
+  const optCloseBtn = document.createElement('button');
+  optCloseBtn.type = 'button'; optCloseBtn.className = 'cw-sheet-x'; optCloseBtn.textContent = '\u2715';
+  optCloseBtn.setAttribute('aria-label', 'Close options desk');
+  optCloseBtn.addEventListener('click', () => setOptOpen(false));
+  optHead.append(optSheetSub, optCloseBtn);
+  const optTabsEl = mk('div', 'cw-opt-tabs');
+  optTabsEl.setAttribute('role', 'tablist');
+  optTabsEl.setAttribute('aria-label', 'Options desk sections');
+  const optBodyEl = mk('div', 'cw-opt-body');
+  cwSheet.append(optHead, optTabsEl, optBodyEl);
+
+  stageWrap.append(stage, cwPanel, cwSheet);
 
   const lastLine = mk('div', 'cw-last');
-  box.append(lastLine);
-  const hint = mk('div', 'cw-hint',
-    'Drag to pan \u00b7 drag the right price axis to rescale \u00b7 scroll on an axis to zoom it \u00b7 double-click to reset \u00b7 keyboard: \u2190 \u2192 pan, + \u2212 zoom, 0 reset, F fullscreen \u00b7 Draw: pick a tool, click the chart, Esc cancels \u00b7 drawings stay in this browser only');
-  box.append(hint);
   const alertNote = mk('div', 'cw-alertnote');
   alertNote.hidden = true;
-  box.append(alertNote);
+  const hint = mk('div', 'cw-hint',
+    'Drag to pan \u00b7 drag the right price axis to rescale \u00b7 scroll on an axis to zoom it \u00b7 double-click to reset \u00b7 keyboard: \u2190 \u2192 pan, + \u2212 zoom, 0 reset, F fullscreen \u00b7 Draw: pencil button, pick a tool, click the chart, Esc cancels \u00b7 drawings stay in this browser only');
   const kpi = mk('div', 'cw-kpi');
-  box.append(kpi);
   const stratBox = mk('div', 'cw-strat');
   stratBox.hidden = true;
-  box.append(stratBox);
   const behBox = mk('div', 'cw-beh');
   behBox.hidden = true;
-  box.append(behBox);
   const honesty = mk('div', 'cw-hon');
-  box.append(honesty);
   const links = mk('div', 'cw-links');
-  box.append(links);
 
-  // --------------------------------------------------------------------------- TradingView-style layout
-  // One compact bar on top (symbol, actions), timeframe chips under it, the chart filling the
-  // rest of the screen, the readout and the range chips over the canvas, the drawing tools as a
-  // left rail, and every other control inside one popover behind the Indicators button.
-  const cwTop = mk('div', 'cw-topbar');
-  const cwAct = mk('div', 'cw-actrow');
-  const indToggle = document.createElement('button');
-  indToggle.type = 'button'; indToggle.className = 'cw-tbtn'; indToggle.dataset.cwm = 'ind';
-  indToggle.textContent = 'Indicators \u25be';
-  indToggle.title = 'Timeframe, indicators, periods, strategy and compare';
-  indToggle.setAttribute('aria-expanded', 'false');
+  // Everything below the chart lives in one closed <details> so the phone screen is chart, chart,
+  // chart. The last-bar line stays outside it and is always visible.
+  const moreBox = document.createElement('details');
+  moreBox.className = 'cw-more';
+  const moreSum = document.createElement('summary');
+  moreSum.innerHTML = '<span>Key numbers &amp; data notes</span><em>tiles \u00b7 what it is \u00b7 source \u00b7 updated</em>';
+  const moreBody = mk('div', 'cw-more-body');
+  moreBody.append(headSub, kpi, stratBox, behBox, honesty, hint, links);
+  moreBox.append(moreSum, moreBody);
+
+  [cwTop, metaRow, searchWrap, cwTf, replayBar, stageWrap, lastLine, alertNote, moreBox].forEach(n => { box.append(n); });
+
+  // ---- overlay open/close helpers (search, settings panel, drawing strip) ------------------
+  let toolsOpen = false, searchOpen = false, railOpen = false;
+  function setSearchOpen(open){
+    searchOpen = !!open;
+    searchWrap.hidden = !searchOpen;
+    searchBtn.setAttribute('aria-expanded', searchOpen ? 'true' : 'false');
+    searchBtn.classList.toggle('on', searchOpen);
+    if (searchOpen){
+      if (toolsOpen) setToolsOpen(false);
+      if (optOpen) setOptOpen(false);
+      if (railOpen) setDrawRail(false);
+      try { search.focus(); } catch (_) {}
+    } else {
+      try { hideResults(); } catch (_) {}
+    }
+  }
+  function setDrawRail(open){
+    railOpen = !!open;
+    barDraw.hidden = !railOpen;
+    drawToggle.setAttribute('aria-expanded', railOpen ? 'true' : 'false');
+    drawToggle.classList.toggle('on', railOpen || !!drawTool);
+  }
+  function setToolsOpen(open){
+    toolsOpen = !!open;
+    cwPanel.hidden = !toolsOpen;
+    indToggle.setAttribute('aria-expanded', toolsOpen ? 'true' : 'false');
+    indToggle.classList.toggle('on', toolsOpen);
+    if (toolsOpen){
+      if (searchOpen) setSearchOpen(false);
+      if (optOpen) setOptOpen(false);
+      if (railOpen) setDrawRail(false);
+    }
+  }
+  searchBtn.addEventListener('click', () => setSearchOpen(!searchOpen));
   indToggle.addEventListener('click', () => setToolsOpen(!toolsOpen));
-  cwAct.append(indToggle, chartBar);
-  cwTop.append(head, headSub, cwAct);
+  optBtn.addEventListener('click', () => setOptOpen(!optOpen));
+  fsBtn.addEventListener('click', () => toggleFs());
+  box.addEventListener('click', ev => {
+    if (!railOpen) return;
+    const t = ev.target;
+    if (t === drawToggle || (barDraw && barDraw.contains && barDraw.contains(t))) return;
+    setDrawRail(false);
+  });
+  // Note: setOptOpen, hideResults, setDrawTool, drawClear, drawTool, optOpen are declared later in
+  // this function; these closures only run after the window has finished building.
 
-  const cwTf = mk('div', 'cw-tfrow');
-  cwTf.append(barIv);
+  // --------------------------------------------------------------------------- options desk
+  // A bottom sheet inside the chart stage: Overview, Chain, Greeks, Payoff and Learn. It reads
+  // only static free files through J() (cached) and never places orders or talks to a broker.
+  const OPT_TABS = [['overview', 'Overview'], ['chain', 'Chain'], ['greeks', 'Greeks'], ['payoff', 'Payoff'], ['learn', 'Learn']];
+  const OPT_PRESETS = [
+    ['longcall', 'Long call'], ['longput', 'Long put'], ['longstraddle', 'Long straddle'],
+    ['shortstraddle', 'Short straddle'], ['bullcall', 'Bull call spread'], ['bearput', 'Bear put spread']
+  ];
+  let optOpen = false, optTab = 'overview', optShowAll = false, optSymPick = '';
+  let optData = null, optLoading = false, optLoaded = false, optErr = '', optDataPromise = null;
+  let optPay = null; // { sym, preset, legs: [ {side,type,strike,prem,lots}, ... ] }
+  const optTabBtns = {};
 
-  const cwPanel = mk('div', 'cw-panel');
-  cwPanel.hidden = true;
-  cwPanel.append(tools);
-  cwPanel.addEventListener('click', ev => { if (ev.target === cwPanel) setToolsOpen(false); });
+  const optInr = (v, d) => (v == null || !isFinite(Number(v))) ? '\u2014' : '\u20b9' + num(Number(v), d == null ? 2 : d);
+  const optPctTxt = (v, d) => {
+    if (v == null || !isFinite(Number(v))) return '\u2014';
+    const n = Number(v);
+    return (n > 0 ? '+' : (n < 0 ? '\u2212' : '')) + Math.abs(n).toFixed(d == null ? 2 : d) + '%';
+  };
+  const optSigned = (v, d) => {
+    if (v == null || !isFinite(Number(v))) return '\u2014';
+    const n = Number(v), dd = d == null ? 2 : d;
+    return (n < 0 ? '\u2212' : (n > 0 ? '+' : '')) + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: dd, maximumFractionDigits: dd });
+  };
+  const optSignedInr = (v, d) => {
+    if (v == null || !isFinite(Number(v))) return '\u2014';
+    const n = Number(v), dd = d == null ? 2 : d;
+    return (n < 0 ? '\u2212' : (n > 0 ? '+' : '')) + '\u20b9' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: dd, maximumFractionDigits: dd });
+  };
+  const optCls = v => (Number(v) > 0 ? 'up' : (Number(v) < 0 ? 'down' : ''));
+  const optIvPct = v => (v == null || !isFinite(Number(v))) ? '\u2014' : (Number(v) * 100).toFixed(1) + '%';
+  const optStrikeTxt = k => num(Number(k), Number.isInteger(Number(k)) ? 0 : 2);
+  const optStamp = v => ceIstStamp(v) || 'time not stated';
 
-  // overlays inside the stage
-  stage.append(legend); legend.classList.add('cw-legend-ov');
-  stage.append(barRange); barRange.classList.add('cw-rangeov');
-  stage.append(barDraw); barDraw.classList.add('cw-rail');
-  try { drawRow.remove(); chartRow.remove(); ivRow.remove(); } catch (_) {}
+  function optSafe(p){ return J(p).catch(() => null); }
 
-  cwPanelEl = cwPanel; indToggleEl = indToggle;
-  [searchRow, results, quickBox, cwTop, cwTf, cwPanel, replayBar, stage, lastLine, hint, alertNote,
-   kpi, stratBox, behBox, honesty, links].forEach(n => { if (n) box.append(n); });
-  try { mbar.remove(); } catch (_) {}
+  async function optLoadData(){
+    if (optLoaded) return;
+    if (optDataPromise) return optDataPromise;
+    optLoading = true; optErr = ''; optData = null;
+    renderOptSheet();
+    optDataPromise = (async () => {
+      const arr = await Promise.all([
+        optSafe('option_chain.json'), optSafe('opt_metrics.json'), optSafe('vix.json'),
+        optSafe('pcr_signal.json'), optSafe('oi_walls.json'), optSafe('max_pain_expiry.json'),
+        optSafe('expiry_week.json'), optSafe('theta_decay.json'), optSafe('lot_sizes.json')
+      ]);
+      optData = { chain: arr[0], metrics: arr[1], vix: arr[2], pcr: arr[3], walls: arr[4],
+        maxPain: arr[5], expiryWeek: arr[6], theta: arr[7], lots: arr[8] };
+      optLoading = false; optDataPromise = null;
+      const ch = optData.chain;
+      if (!ch || typeof ch !== 'object' || (!ch.indices && !ch.stocks)){
+        optErr = 'The option chain snapshot (option_chain.json) could not be loaded right now.';
+        optLoaded = false;
+      } else {
+        optLoaded = true;
+      }
+      renderOptSheet();
+    })();
+    return optDataPromise;
+  }
+
+  function optCtx(){
+    const ch = optData && optData.chain;
+    if (!ch) return null;
+    const idx = (ch.indices && typeof ch.indices === 'object') ? ch.indices : {};
+    const stk = (ch.stocks && typeof ch.stocks === 'object') ? ch.stocks : {};
+    const mk = (v) => {
+      if (v && idx[v]) return { sym: v, group: idx[v], isIndex: true, fallback: '', picked: false, chartSym: '' };
+      if (v && stk[v]) return { sym: v, group: stk[v], isIndex: false, fallback: '', picked: false, chartSym: '' };
+      return null;
+    };
+    const chartId = active ? String(active.id).toUpperCase() : '';
+    const chartSym = CW_OPT_ALIAS[chartId] || chartId;
+    const chartCtx = mk(chartSym);
+    if (optSymPick){
+      const c = mk(optSymPick);
+      if (c){
+        c.picked = true;
+        c.chartSym = chartCtx ? chartSym : '';
+        return c;
+      }
+    }
+    if (chartCtx){
+      chartCtx.chartSym = chartSym;
+      return chartCtx;
+    }
+    const fb = idx.NIFTY ? 'NIFTY' : (Object.keys(idx)[0] || Object.keys(stk)[0] || '');
+    if (!fb) return null;
+    const c = mk(fb);
+    if (c){ c.chartSym = ''; c.from = chartId; }
+    return c;
+  }
+
+  function optCtxNote(ctx){
+    if (!ctx) return '';
+    const chartId = active ? String(active.id) : 'its symbol';
+    if (ctx.from) return 'Chart symbol ' + chartId + ' has no NSE option chain in this snapshot; showing ' + ctx.sym + ' instead.';
+    if (ctx.picked && ctx.chartSym !== ctx.sym) return 'Browsing ' + ctx.sym + ' separately; the chart is on ' + chartId + (ctx.chartSym ? '' : ' (no chain for it in this snapshot)') + '.';
+    return 'Matches chart symbol (' + (ctx.isIndex ? 'index options' : 'stock options') + ').';
+  }
+
+  function optLotInfo(ctx){
+    const ls = optData && optData.lots;
+    if (!ls || !ls.indices || !ctx) return null;
+    const r = ls.indices[ctx.sym];
+    return (r && typeof r === 'object') ? r : null;
+  }
+
+  function optLegPremium(ctx, strike, type){
+    const st = (ctx && ctx.group && Array.isArray(ctx.group.strikes)) ? ctx.group.strikes : [];
+    const row = st.find(s => s && Number(s.strike) === Number(strike));
+    const leg = row && row[type];
+    const v = leg && leg.ltp != null ? Number(leg.ltp) : NaN;
+    return (isFinite(v) && v >= 0) ? v : 0;
+  }
+  function optMakeLeg(ctx, side, type, strike, lots){
+    return { side: side, type: type, strike: Number(strike), prem: optLegPremium(ctx, strike, type), lots: lots };
+  }
+  function optPresetLegs(ctx, name, sum){
+    const st = sum ? sum.strikes : [];
+    const atm = sum ? sum.atmStrike : null;
+    if (atm == null) return null;
+    const ks = st.map(s => s.strike).sort((a, b) => a - b);
+    const iAtm = ks.indexOf(atm);
+    const up = (iAtm >= 0 && iAtm + 1 < ks.length) ? ks[iAtm + 1] : atm;
+    const dn = iAtm > 0 ? ks[iAtm - 1] : atm;
+    if (name === 'longcall') return [optMakeLeg(ctx, 'buy', 'ce', atm, 1), optMakeLeg(ctx, 'buy', 'ce', up, 0)];
+    if (name === 'longput') return [optMakeLeg(ctx, 'buy', 'pe', atm, 1), optMakeLeg(ctx, 'buy', 'pe', dn, 0)];
+    if (name === 'longstraddle') return [optMakeLeg(ctx, 'buy', 'ce', atm, 1), optMakeLeg(ctx, 'buy', 'pe', atm, 1)];
+    if (name === 'shortstraddle') return [optMakeLeg(ctx, 'sell', 'ce', atm, 1), optMakeLeg(ctx, 'sell', 'pe', atm, 1)];
+    if (name === 'bullcall') return [optMakeLeg(ctx, 'buy', 'ce', atm, 1), optMakeLeg(ctx, 'sell', 'ce', up, 1)];
+    if (name === 'bearput') return [optMakeLeg(ctx, 'buy', 'pe', atm, 1), optMakeLeg(ctx, 'sell', 'pe', dn, 1)];
+    return [optMakeLeg(ctx, 'buy', 'ce', atm, 1), optMakeLeg(ctx, 'buy', 'ce', up, 0)];
+  }
+
+  function optSymbolSelectHtml(ctx){
+    const ch = optData && optData.chain;
+    if (!ch) return '';
+    const idx = ch.indices || {}, stk = ch.stocks || {};
+    const optHtml = (sym) => '<option value="' + esc(sym) + '"' + (ctx && ctx.sym === sym ? ' selected' : '') + '>' + esc(sym) + '</option>';
+    let h = '<select id="cwOptSym" class="cw-sel cw-opt-sym" data-osym="1" aria-label="Option chain underlying"><optgroup label="Indices">';
+    Object.keys(idx).forEach(s => { h += optHtml(s); });
+    h += '</optgroup><optgroup label="Stocks">';
+    Object.keys(stk).sort().forEach(s => { h += optHtml(s); });
+    h += '</optgroup></select>';
+    return h;
+  }
+  function optCommonBar(ctx){
+    return '<div class="cw-opt-ctl"><label class="cw-tag" for="cwOptSym">Underlying</label>'
+      + optSymbolSelectHtml(ctx)
+      + '<span class="cw-tag cw-opt-ctxnote">' + esc(optCtxNote(ctx)) + '</span></div>';
+  }
+
+  function optStudiesHtml(){
+    const d = optData || {};
+    const rows = [];
+    if (d.maxPain && d.maxPain.pairs){
+      const m = d.maxPain;
+      rows.push(['Max pain drift', m.holds ? 'Held in study' : 'Did not hold',
+        'Nifty distance to max pain closed in ' + num(m.gap_closed_pct, 1) + '% of cases vs ' + num(m.null_random_strike_pct, 1) + '% for a strike drawn at random (' + num(m.pairs, 0) + ' date-expiry pairs, ' + num(m.expiries, 0) + ' expiries, up to ' + num(m.max_days_to_expiry, 0) + ' days before expiry). ' + (m.holds ? 'In this sample the drift held.' : 'The drift to max pain did not happen here.')]);
+    }
+    if (d.expiryWeek && d.expiryWeek.four_sessions_before_expiry){
+      const e = d.expiryWeek, f = e.four_sessions_before_expiry, o = e.all_other_sessions || {};
+      const edge = Number(e.edge_pts);
+      rows.push(['Expiry week', isFinite(edge) ? (edge > 0.17 ? 'Above cost in study' : 'No edge above cost') : 'Study loaded',
+        'Four sessions before expiry averaged ' + optPctTxt(f.mean_pct) + ' vs ' + optPctTxt(o.mean_pct) + ' for every other session; edge ' + optPctTxt(edge) + ' points against a 0.17% round-trip cost assumption (' + num(f.n, 0) + ' expiry-week sessions).']);
+    }
+    if (d.theta && d.theta.decay_on_flat_days){
+      const t = d.theta, atm = t.decay_on_flat_days['at the money'], far = t.decay_on_flat_days['far out of the money'], up = t.atm_calls_on_up_days || {};
+      if (atm && far){
+        rows.push(['Theta decay', 'Real and orderly',
+          'On days the index moved less than 0.15%, ATM calls lost a median ' + optPctTxt(atm.median_change_pct, 1) + ' and far out-of-the-money calls ' + optPctTxt(far.median_change_pct, 1) + '. On up days above 0.5%, ATM calls still gained a median ' + optPctTxt(up.median_change_pct, 1) + ' (' + num(t.contract_day_pairs, 0) + ' contract-day pairs).']);
+      }
+    }
+    if (d.pcr && d.pcr.current && isFinite(Number(d.pcr.current.pcr))){
+      const p = d.pcr, cur = p.current;
+      const band = (p.bands || []).find(b => b && b.band === cur.band);
+      if (band && band.horizons){
+        const txt = band.horizons.map(h => h.h + '-day: ' + optPctTxt(h.mean_pct) + ', up ' + num(h.up_pct, 1) + '%, ' + esc(String(h.edge || '')) + ' (' + optSigned(h.vs_baseline_pp, 2) + ' pp vs baseline)').join(' \u00b7 ');
+        rows.push(['Nifty PCR bands (all expiries)', 'Tilt, not a call',
+          'Current band ' + esc(String(cur.band || '')) + ' (PCR ' + Number(cur.pcr).toFixed(2) + ', ' + ceDmy(cur.date) + ', ' + num(band.n, 0) + ' sessions). ' + txt + '. Band edges are small with wide spreads; PCR is one input, not a direction call.']);
+      }
+    }
+    if (d.walls && d.walls.cautions){
+      const c = d.walls.cautions;
+      rows.push(['OI walls caution', 'Read the fine print',
+        [c.eod, c.all_expiries, c.not_a_signal, c.small].filter(Boolean).map(esc).join(' ')]);
+    }
+    if (!rows.length) return '<p class="cw-opt-p">The study files did not load right now; the snapshot numbers are unaffected.</p>';
+    return rows.map(r => '<div class="cw-opt-study"><b>' + esc(r[0]) + '</b><em>' + esc(r[1]) + '</em><p>' + r[2] + '</p></div>').join('');
+  }
+
+  function optRenderOverview(ctx){
+    const ch = optData.chain, d = optData;
+    const sum = cwChainSummary(ctx.group, ch.date);
+    if (!sum) return optCommonBar(ctx) + '<p class="cw-opt-p">This snapshot has no strikes for ' + esc(ctx.sym) + '.</p>';
+    const cells = [];
+    const add = (label, value, note) => { cells.push([label, value, note]); };
+    const lotMeta = optLotInfo(ctx);
+    add('Spot (snapshot)', sum.spot != null ? optInr(sum.spot, 2) : '\u2014',
+      'EOD snapshot ' + ceDmy(ch.date) + ' \u00b7 not live');
+    add('Expiry', ctx.group.expiry ? ceDmy(ctx.group.expiry) : '\u2014',
+      (sum.days == null ? 'expiry date not stated' : (sum.days > 0 ? sum.days + ' calendar days to expiry' : 'expiry is at or before the snapshot date'))
+      + ' \u00b7 lot ' + num(sum.lot, 0)
+      + (lotMeta ? ' (' + esc(String(lotMeta.expiry_day || '')) + (lotMeta.expiry_day ? ', ' : '') + 'circulars as of ' + ceDmy(optData.lots.as_of) + ')' : '')
+      + ' \u00b7 ' + (ctx.isIndex ? 'index' : 'stock'));
+    if (sum.atmStrike != null){
+      const dist = sum.spot ? (sum.atmStrike / sum.spot - 1) * 100 : null;
+      add('ATM strike', optInr(sum.atmStrike, 0), 'nearest strike to spot' + (dist == null ? '' : ' (' + optPctTxt(dist) + ')'));
+    }
+    add('ATM straddle', sum.straddle != null ? optInr(sum.straddle) : '\u2014',
+      'CE ' + optInr(sum.ceLtp) + ' + PE ' + optInr(sum.peLtp) + ' \u00b7 snapshot LTP');
+    add('Expected move (straddle)', (sum.straddle != null && sum.spot) ? '\u00b1' + optInr(sum.straddle) : '\u2014',
+      (sum.straddle != null && sum.spot) ? '\u00b1' + (sum.straddle / sum.spot * 100).toFixed(2) + '% of spot by expiry \u00b7 straddle price, not a forecast' : 'needs both ATM legs');
+    add('ATM IV (model)', sum.atmIv != null ? (sum.atmIv * 100).toFixed(1) + '%' : '\u2014',
+      'CE ' + optIvPct(sum.atmIvCe) + ' \u00b7 PE ' + optIvPct(sum.atmIvPe) + ' \u00b7 Black-Scholes estimate from snapshot LTP');
+    add('1\u03c3 move (model)', (sum.oneSigma != null && sum.spot) ? '\u00b1' + optInr(sum.oneSigma) : '\u2014',
+      (sum.oneSigma != null && sum.spot) ? '\u00b1' + (sum.oneSigma / sum.spot * 100).toFixed(2) + '% \u00b7 spot \u00d7 ATM IV \u00d7 \u221a(days/365)' : 'needs ATM IV');
+    const pcrVal = sum.pcrGiven != null ? sum.pcrGiven : sum.pcr;
+    add('PCR (nearest expiry)', pcrVal != null ? Number(pcrVal).toFixed(2) : '\u2014',
+      'PE OI ' + ceShort(sum.peOi) + ' \u00f7 CE OI ' + ceShort(sum.ceOi) + ' \u00b7 snapshot OI');
+    add('Max pain', sum.maxPain != null ? optInr(sum.maxPain, 0) : '\u2014',
+      'least total option value at expiry \u00b7 mechanical OI sum' + (d.maxPain && d.maxPain.pairs ? ' \u00b7 drift study: ' + (d.maxPain.holds ? 'held' : 'did not hold') : ''));
+    add('Call wall (nearest expiry)', sum.callWall ? optInr(sum.callWall.strike, 0) : '\u2014',
+      sum.callWall ? 'highest CE OI ' + ceShort(sum.callWall.oi) + ' \u00b7 chain snapshot only' : 'no call OI in snapshot');
+    add('Put wall (nearest expiry)', sum.putWall ? optInr(sum.putWall.strike, 0) : '\u2014',
+      sum.putWall ? 'highest PE OI ' + ceShort(sum.putWall.oi) + ' \u00b7 chain snapshot only' : 'no put OI in snapshot');
+    if (d.vix && isFinite(Number(d.vix.latest))){
+      const vx = d.vix;
+      const ser = Array.isArray(vx.series) && vx.series.length ? vx.series[vx.series.length - 1] : null;
+      add('India VIX', num(Number(vx.latest), 2),
+        (ser && ser[0] ? 'close ' + ceDmy(ser[0]) + ' \u00b7 ' : '') + '2y percentile ' + num(vx.percentile_2y, 1) + ' \u00b7 2y low ' + num(vx.low_2y, 2) + ' / high ' + num(vx.high_2y, 2) + ' \u00b7 updated ' + optStamp(vx.updated));
+    }
+    const om = d.metrics;
+    if (om){
+      const ivRow = (ctx.isIndex ? (om.iv || []) : (om.stock_iv || [])).find(r => r && String(r.symbol).toUpperCase() === ctx.sym);
+      const vrpRow = (om.vrp || []).find(r => r && String(r.symbol).toUpperCase() === ctx.sym);
+      if (ivRow) add('ATM IV history (opt_metrics)', num(ivRow.iv, 1) + '%',
+        'on ' + ceDmy(ivRow.date) + ' \u00b7 IV rank ' + num(ivRow.rank, 0) + ' \u00b7 percentile ' + num(ivRow.pct, 0) + ' \u00b7 ' + num(ivRow.days, 0) + ' sessions \u00b7 as of ' + ceDmy(om.as_of));
+      if (vrpRow) add('Variance risk premium', optSigned(vrpRow.edge_pts, 2) + ' pts',
+        'implied ' + num(vrpRow.implied, 2) + '% vs actual ' + num(vrpRow.actual, 2) + '% per expiry \u00b7 seller won ' + num(vrpRow.win_pct, 1) + '% of ' + num(vrpRow.n, 0) + ' expiries');
+    }
+    if (ctx.sym === 'NIFTY' && d.pcr && d.pcr.current && isFinite(Number(d.pcr.current.pcr))){
+      add('Nifty PCR study (all expiries)', Number(d.pcr.current.pcr).toFixed(2) + ' \u00b7 ' + String(d.pcr.current.band || ''),
+        'band edge vs baseline in the studies below \u00b7 ' + ceDmy(d.pcr.current.date) + ' \u00b7 ' + num(d.pcr.baseline && d.pcr.baseline['5'] && d.pcr.baseline['5'].n, 0) + ' sessions of history');
+    }
+    const upd = optStamp(ch.updated);
+    return optCommonBar(ctx)
+      + '<div class="cw-opt-grid">' + cells.map(c => '<div class="cw-cell"><span>' + esc(c[0]) + '</span><b>' + c[1] + '</b><i>' + c[2] + '</i></div>').join('') + '</div>'
+      + '<div class="cw-opt-h">What the free studies say</div>' + optStudiesHtml()
+      + '<div class="cw-opt-note"><b>Snapshot</b> ' + esc(ch.date ? ceDmy(ch.date) : 'date not stated') + ' \u00b7 updated ' + esc(upd) + ' \u00b7 source ' + esc(ch.source || 'not stated') + ' \u00b7 EOD snapshot, not live.<br>'
+      + '<b>Model</b> Black-Scholes estimate from snapshot last-traded prices: 6.5% annual risk-free rate assumed, no dividend yield, calendar days / 365, constant volatility. Not exchange Greeks and not live quotes.<br>'
+      + '<b>Chain note</b> ' + esc(ch.note || 'Open interest alone cannot say who wrote or bought a strike.') + '</div>';
+  }
+
+  function optRenderChain(ctx){
+    const ch = optData.chain;
+    const sum = cwChainSummary(ctx.group, ch.date);
+    if (!sum) return optCommonBar(ctx) + '<p class="cw-opt-p">This snapshot has no strikes for ' + esc(ctx.sym) + '.</p>';
+    const st = sum.strikes;
+    const ai = st.findIndex(s => s.strike === sum.atmStrike);
+    let rows = st;
+    if (!optShowAll && ai >= 0) rows = st.slice(Math.max(0, ai - 5), Math.min(st.length, ai + 6));
+    const fLtp = leg => (leg && leg.ltp != null && isFinite(Number(leg.ltp))) ? optInr(leg.ltp, 2) : '\u2014';
+    const fChg = leg => {
+      if (!leg || leg.chg == null || leg.ltp == null || !isFinite(Number(leg.chg)) || !isFinite(Number(leg.ltp))) return '\u2014';
+      const prev = Number(leg.ltp) - Number(leg.chg);
+      if (!(prev > 0)) return '\u2014';
+      const p = Number(leg.chg) / prev * 100;
+      return '<span class="' + optCls(p) + '">' + optPctTxt(p) + '</span>';
+    };
+    const fOi = leg => (leg && leg.oi != null && isFinite(Number(leg.oi))) ? ceShort(Number(leg.oi)) : '\u2014';
+    const fOiChg = leg => {
+      if (!leg || leg.oi_chg == null || !isFinite(Number(leg.oi_chg))) return '\u2014';
+      const v = Number(leg.oi_chg);
+      return '<span class="' + optCls(v) + '">' + optSigned(v, 0) + '</span>';
+    };
+    const act = leg => (leg && leg.action) ? ' title="' + esc(String(leg.action)) + ' (inferred from OI and premium change)"' : '';
+    let body = '';
+    rows.forEach(s => {
+      const ce = s.ce, pe = s.pe;
+      body += '<tr' + (s.strike === sum.atmStrike ? ' class="atm"' : '') + '>'
+        + '<td' + act(ce) + '>' + fLtp(ce) + '</td><td' + act(ce) + '>' + fChg(ce) + '</td><td' + act(ce) + '>' + fOi(ce) + '</td><td' + act(ce) + '>' + fOiChg(ce) + '</td>'
+        + '<td class="k">' + optStrikeTxt(s.strike) + '</td>'
+        + '<td' + act(pe) + '>' + fLtp(pe) + '</td><td' + act(pe) + '>' + fChg(pe) + '</td><td' + act(pe) + '>' + fOi(pe) + '</td><td' + act(pe) + '>' + fOiChg(pe) + '</td>'
+        + '</tr>';
+    });
+    const full = rows.length >= st.length;
+    const scopeTxt = (optShowAll || full || ai < 0)
+      ? 'Showing all ' + st.length + ' strikes' + (sum.atmStrike != null ? ' (ATM ' + optStrikeTxt(sum.atmStrike) + ' highlighted)' : '')
+      : 'Showing ' + rows.length + ' of ' + st.length + ' strikes around ATM ' + optStrikeTxt(sum.atmStrike);
+    const canToggle = st.length > 11;
+    const pcrVal = sum.pcrGiven != null ? sum.pcrGiven : sum.pcr;
+    let ladder = '';
+    const lw = (optData.walls && optData.walls.ladder) ? optData.walls.ladder[ctx.sym] : null;
+    if (lw){
+      ladder = '<div class="cw-opt-h">All-expiry OI ladder (oi_walls.json)</div>'
+        + '<p class="cw-opt-p"><b>' + esc(ctx.sym) + '</b> \u00b7 call wall ' + optInr(lw.call_wall, 0) + ' \u00b7 put wall ' + optInr(lw.put_wall, 0)
+        + ' \u00b7 PCR ' + (lw.pcr != null && isFinite(Number(lw.pcr)) ? Number(lw.pcr).toFixed(2) : '\u2014')
+        + ' \u00b7 total CE OI ' + ceShort(lw.total_ce_oi) + ' / PE OI ' + ceShort(lw.total_pe_oi)
+        + ' \u00b7 updated ' + esc(optStamp(optData.walls.updated || '')) + '.</p>'
+        + '<p class="cw-opt-p">Open interest summed across all expiries, one EOD snapshot per day; it is not the nearest-expiry chain above. Wall-history buckets with fewer than ' + esc(String(optData.walls.min_cases || 20)) + ' cases are withheld. A wall is not a signal.</p>';
+    }
+    return optCommonBar(ctx)
+      + '<div class="cw-opt-ctl"><span class="cw-tag">' + esc(scopeTxt) + ' \u00b7 nearest expiry ' + esc(ceDmy(ctx.group.expiry)) + ' \u00b7 lot ' + esc(num(sum.lot, 0)) + '</span>'
+      + (canToggle ? '<button type="button" class="cw-tbtn" data-oact="all">' + (optShowAll ? 'Show \u00b15 around ATM' : 'Show all ' + st.length) + '</button>' : '') + '</div>'
+      + '<div class="cw-opt-tblwrap"><table class="cw-opt-tbl cw-opt-chain"><thead>'
+      + '<tr><th colspan="4" class="grp">Calls (CE)</th><th class="k">Strike</th><th colspan="4" class="grp">Puts (PE)</th></tr>'
+      + '<tr><th>LTP</th><th>Chg%</th><th>OI</th><th>\u0394OI</th><th class="k">\u20b9</th><th>LTP</th><th>Chg%</th><th>OI</th><th>\u0394OI</th></tr>'
+      + '</thead><tbody>' + body + '</tbody></table></div>'
+      + '<p class="cw-opt-p">Nearest-expiry snapshot ' + esc(ceDmy(ch.date)) + ' \u00b7 spot ' + optInr(sum.spot) + ' \u00b7 PCR ' + (pcrVal != null ? Number(pcrVal).toFixed(2) : '\u2014')
+      + ' (PE OI / CE OI). Totals from this chain: PE ' + ceShort(sum.peOi) + ' / CE ' + ceShort(sum.ceOi)
+      + ' \u00b7 call wall ' + (sum.callWall ? optInr(sum.callWall.strike, 0) + ' (' + ceShort(sum.callWall.oi) + ')' : '\u2014')
+      + ' \u00b7 put wall ' + (sum.putWall ? optInr(sum.putWall.strike, 0) + ' (' + ceShort(sum.putWall.oi) + ')' : '\u2014')
+      + ' \u00b7 max pain ' + (sum.maxPain != null ? optInr(sum.maxPain, 0) : '\u2014') + '.</p>'
+      + '<p class="cw-opt-p">LTP is the last traded premium in the EOD snapshot, not a live quote; illiquid strikes can be stale. Chg% is measured against the previous close implied by LTP minus change. \u0394OI is the day\u2019s change in open interest.</p>'
+      + ladder
+      + '<div class="cw-opt-note"><b>Action labels</b> ' + esc(ch.note || 'Open interest alone cannot say who wrote or bought a strike; action labels are inferences from OI and premium change.') + '</div>';
+  }
+
+  function optRenderGreeks(ctx){
+    const ch = optData.chain;
+    const sum = cwChainSummary(ctx.group, ch.date);
+    if (!sum) return optCommonBar(ctx) + '<p class="cw-opt-p">This snapshot has no strikes for ' + esc(ctx.sym) + '.</p>';
+    const st = sum.strikes;
+    const ai = st.findIndex(s => s.strike === sum.atmStrike);
+    let rows = st;
+    if (!optShowAll && ai >= 0) rows = st.slice(Math.max(0, ai - 5), Math.min(st.length, ai + 6));
+    const T = sum.T, r = CW_OPT_RATE, S = sum.spot;
+    const greekOf = (leg, type, K) => {
+      if (!leg || !T || !(S > 0)) return null;
+      const ltp = Number(leg.ltp);
+      if (!(ltp > 0)) return null;
+      const iv = cwBsIv(type, S, K, T, r, ltp);
+      if (iv == null) return null;
+      const g = cwBsGreeks(type, S, K, T, r, iv);
+      return g ? { iv: iv, delta: g.delta, gamma: g.gamma, theta: g.theta, vega: g.vega } : null;
+    };
+    let body = '';
+    rows.forEach(s => {
+      const c = greekOf(s.ce, 'ce', s.strike), p = greekOf(s.pe, 'pe', s.strike);
+      const ivTxt = g => g ? (g.iv * 100).toFixed(1) + '%' : '\u2014';
+      const dTxt = g => g ? g.delta.toFixed(2) : '\u2014';
+      const tTxt = g => g ? optSigned(g.theta, 2) : '\u2014';
+      body += '<tr' + (s.strike === sum.atmStrike ? ' class="atm"' : '') + '>'
+        + '<td>' + ivTxt(c) + '</td><td>' + dTxt(c) + '</td><td>' + tTxt(c) + '</td>'
+        + '<td class="k">' + optStrikeTxt(s.strike) + '</td>'
+        + '<td>' + ivTxt(p) + '</td><td>' + dTxt(p) + '</td><td>' + tTxt(p) + '</td></tr>';
+    });
+    const atm = sum.atmRow;
+    const gc = atm ? greekOf(atm.ce, 'ce', atm.strike) : null;
+    const gp = atm ? greekOf(atm.pe, 'pe', atm.strike) : null;
+    const gAny = gc || gp;
+    const cells = [];
+    cells.push(['ATM IV (model)', sum.atmIv != null ? (sum.atmIv * 100).toFixed(1) + '%' : '\u2014',
+      'CE ' + optIvPct(sum.atmIvCe) + ' \u00b7 PE ' + optIvPct(sum.atmIvPe) + ' \u00b7 inverted from snapshot LTP']);
+    cells.push(['ATM delta (model)', gAny ? 'CE ' + (gc ? gc.delta.toFixed(2) : '\u2014') + ' \u00b7 PE ' + (gp ? gp.delta.toFixed(2) : '\u2014') : '\u2014',
+      'premium change per \u20b91 move in ' + esc(ctx.sym)]);
+    cells.push(['ATM gamma (model)', gAny ? num(gAny.gamma, 5) : '\u2014', 'CE leg \u00b7 change in delta per \u20b91 move']);
+    cells.push(['ATM theta (model)', gAny ? 'CE ' + (gc ? optSignedInr(gc.theta) : '\u2014') + ' \u00b7 PE ' + (gp ? optSignedInr(gp.theta) : '\u2014') : '\u2014',
+      'premium change per calendar day, per unit']);
+    cells.push(['ATM vega (model)', gAny ? optInr(gAny.vega) : '\u2014', 'CE leg \u00b7 premium change per 1 percentage point of volatility']);
+    let hist = '';
+    const om = optData.metrics;
+    if (om){
+      const ivRow = (ctx.isIndex ? (om.iv || []) : (om.stock_iv || [])).find(r2 => r2 && String(r2.symbol).toUpperCase() === ctx.sym);
+      const vrpRow = (om.vrp || []).find(r2 => r2 && String(r2.symbol).toUpperCase() === ctx.sym);
+      if (ivRow || vrpRow){
+        hist = '<div class="cw-opt-h">Historical series (opt_metrics.json, as of ' + esc(ceDmy(om.as_of)) + ')</div>';
+        if (ivRow) hist += '<p class="cw-opt-p"><b>ATM IV history</b> ' + num(ivRow.iv, 1) + '% on ' + esc(ceDmy(ivRow.date)) + ' \u00b7 IV rank ' + num(ivRow.rank, 0) + ' \u00b7 percentile ' + num(ivRow.pct, 0) + ' \u00b7 ' + num(ivRow.days, 0) + ' sessions. IV rank says where ATM IV sits in its own range; it does not say options are cheap or expensive.</p>';
+        if (vrpRow) hist += '<p class="cw-opt-p"><b>Variance risk premium</b> implied ' + num(vrpRow.implied, 2) + '% vs actual ' + num(vrpRow.actual, 2) + '% move per expiry \u00b7 edge ' + optSigned(vrpRow.edge_pts, 2) + ' pts \u00b7 seller won ' + num(vrpRow.win_pct, 1) + '% of ' + num(vrpRow.n, 0) + ' expiries. An average, not a guarantee.</p>';
+      }
+    }
+    return optCommonBar(ctx)
+      + '<div class="cw-opt-grid">' + cells.map(c => '<div class="cw-cell"><span>' + esc(c[0]) + '</span><b>' + c[1] + '</b><i>' + esc(c[2]) + '</i></div>').join('') + '</div>'
+      + '<div class="cw-opt-ctl"><span class="cw-tag">' + (T ? 'Model uses ' + sum.days + ' calendar days to expiry' : 'Snapshot is at or past expiry: no time value to model') + ' \u00b7 rate 6.5% \u00b7 dividend 0%</span>'
+      + (st.length > 11 ? '<button type="button" class="cw-tbtn" data-oact="all">' + (optShowAll ? 'Show \u00b15 around ATM' : 'Show all ' + st.length) + '</button>' : '') + '</div>'
+      + '<div class="cw-opt-tblwrap"><table class="cw-opt-tbl cw-opt-greeks"><thead>'
+      + '<tr><th colspan="3" class="grp">Calls (CE)</th><th class="k">Strike</th><th colspan="3" class="grp">Puts (PE)</th></tr>'
+      + '<tr><th>IV</th><th>\u0394</th><th>\u03b8 / day</th><th class="k">\u20b9</th><th>IV</th><th>\u0394</th><th>\u03b8 / day</th></tr>'
+      + '</thead><tbody>' + body + '</tbody></table></div>'
+      + hist
+      + '<div class="cw-opt-note"><b>Model estimate</b> Black-Scholes with a flat 6.5% annual risk-free rate, zero dividend yield, constant volatility and calendar days / 365. Index options are European-style; single-stock options in India are American-style, so early exercise is not modelled for stocks. Implied volatility is inverted from one last-traded price per leg; stale or wide quotes distort it. Not exchange Greeks and not advice.</div>';
+  }
+
+  function optRenderPayoff(ctx){
+    const ch = optData.chain;
+    const sum = cwChainSummary(ctx.group, ch.date);
+    if (!sum) return optCommonBar(ctx) + '<p class="cw-opt-p">This snapshot has no strikes for ' + esc(ctx.sym) + '.</p>';
+    if (!optPay || optPay.sym !== ctx.sym){
+      optPay = { sym: ctx.sym, preset: 'longcall', legs: optPresetLegs(ctx, 'longcall', sum) || [] };
+    }
+    if (!optPay.legs || optPay.legs.length < 2){
+      optPay.legs = optPresetLegs(ctx, 'longcall', sum) || [];
+    }
+    const ks = sum.strikes.map(s => s.strike).sort((a, b) => a - b);
+    const strikeOpts = sel => ks.map(k => '<option value="' + k + '"' + (Number(sel) === Number(k) ? ' selected' : '') + '>' + optStrikeTxt(k) + '</option>').join('');
+    const sideSel = (i, v) => '<select data-oleg="' + i + '" data-ofield="side" aria-label="Leg ' + (i + 1) + ' buy or sell"><option value="buy"' + (v === 'buy' ? ' selected' : '') + '>Buy</option><option value="sell"' + (v === 'sell' ? ' selected' : '') + '>Sell</option></select>';
+    const typeSel = (i, v) => '<select data-oleg="' + i + '" data-ofield="type" aria-label="Leg ' + (i + 1) + ' call or put"><option value="ce"' + (v !== 'pe' ? ' selected' : '') + '>Call (CE)</option><option value="pe"' + (v === 'pe' ? ' selected' : '') + '>Put (PE)</option></select>';
+    let legsHtml = '';
+    for (let i = 0; i < 2; i++){
+      const lg = optPay.legs[i] || optMakeLeg(ctx, 'buy', 'ce', sum.atmStrike != null ? sum.atmStrike : ks[0], i === 0 ? 1 : 0);
+      optPay.legs[i] = lg;
+      legsHtml += '<div class="cw-opt-leg"><label>Leg ' + (i + 1) + '</label>'
+        + sideSel(i, lg.side) + typeSel(i, lg.type)
+        + '<label>Strike</label><select data-oleg="' + i + '" data-ofield="strike" aria-label="Leg ' + (i + 1) + ' strike">' + strikeOpts(lg.strike) + '</select>'
+        + '<label>Lots</label><input type="number" inputmode="numeric" min="0" max="50" step="1" data-oleg="' + i + '" data-ofield="lots" aria-label="Leg ' + (i + 1) + ' lots" value="' + esc(String(lg.lots)) + '">'
+        + '<label>Premium \u20b9</label><input type="number" inputmode="decimal" min="0" step="0.05" data-oleg="' + i + '" data-ofield="prem" aria-label="Leg ' + (i + 1) + ' premium" value="' + esc(String(lg.prem)) + '">'
+        + '</div>';
+    }
+    const presets = OPT_PRESETS.map(p => '<button type="button" class="' + (optPay.preset === p[0] ? 'on' : '') + '" data-oact="preset" data-opreset="' + p[0] + '">' + esc(p[1]) + '</button>').join('');
+    const calc = cwPayoffCalc(ctx.group, optPay.legs, sum);
+    let result = '';
+    if (!calc.ok){
+      result = '<p class="cw-opt-p">' + esc(calc.reason || 'Set at least one leg.') + '</p>';
+    } else {
+      const beTxt = calc.breakevens.length ? calc.breakevens.map(b => optInr(b, 2)).join(' \u00b7 ') : '\u2014';
+      const netLbl = calc.net > 0 ? 'Net debit ' + optInr(calc.net, 0) : (calc.net < 0 ? 'Net credit ' + optInr(-calc.net, 0) : 'Zero net premium');
+      const atSpot = calc.pnl(calc.spot);
+      const cells = [];
+      cells.push(['Net premium at entry', netLbl, calc.active.length + ' leg' + (calc.active.length === 1 ? '' : 's') + ' \u00d7 lot ' + num(calc.lot, 0) + ' \u00b7 snapshot LTP']);
+      cells.push(['Breakeven at expiry', beTxt, 'inside the ' + optInr(calc.lo, 0) + ' \u2013 ' + optInr(calc.hi, 0) + ' band (\u00b125% of spot)']);
+      cells.push(['Max profit in band', optSignedInr(calc.maxP, 0), 'at expiry, spot \u00b125% (' + optInr(calc.lo, 0) + '\u2013' + optInr(calc.hi, 0) + ')']);
+      cells.push(['Max loss in band', optSignedInr(calc.minP, 0), 'at expiry, spot \u00b125%; losses beyond the band are not shown']);
+      cells.push(['P&L at snapshot spot', optSignedInr(atSpot, 0), 'if expiry settled at snapshot spot ' + optInr(calc.spot, 2)]);
+      result = '<div class="cw-opt-grid">' + cells.map(c => '<div class="cw-cell"><span>' + esc(c[0]) + '</span><b>' + c[1] + '</b><i>' + esc(c[2]) + '</i></div>').join('') + '</div>'
+        + cwPayoffSvg(calc, calc.spot)
+        + '<p class="cw-opt-p">Solid line: total expiry P&amp;L for these lots. Dotted vertical: snapshot spot ' + optInr(calc.spot, 2) + ' \u00b7 dots: breakevens \u00b7 horizontal line: zero.</p>';
+    }
+    return optCommonBar(ctx)
+      + '<div class="cw-opt-ctl"><span class="cw-tag">Preset</span><div class="nchips cw-opt-presets" role="group" aria-label="Payoff presets">' + presets + '</div></div>'
+      + '<div class="cw-opt-legs">' + legsHtml + '</div>'
+      + result
+      + '<div class="cw-opt-note"><b>Assumptions</b> Expiry payoff uses snapshot LTP premiums and snapshot lot size (' + num(sum.lot, 0) + (optData.lots && optData.lots.as_of ? '; NSE/BSE circulars as of ' + ceDmy(optData.lots.as_of) : '') + '). It ignores brokerage, STT, exchange charges, GST, stamp duty, slippage, early exit, dividends and assignment nuances. An option buyer can lose the whole premium; a seller can lose more than the premium received. Not advice, not live.</div>';
+  }
+
+  function optRenderLearn(ctx){
+    const cards = [
+      ['Call and put', 'A call gives the buyer the right to buy at the strike price; a put gives the right to sell. The seller (writer) takes the opposite side and receives the premium up front.'],
+      ['Strike and moneyness', 'The strike is the agreed price. At-the-money (ATM) is the strike nearest the spot price. In/out-of-the-money describes whether exercising now would have value; it is not a direction call.'],
+      ['Premium, intrinsic and time value', 'Premium = intrinsic value + time value. Intrinsic is what exercising now is worth; time value is what the market pays for the remaining chance of a move, and it shrinks as expiry approaches.'],
+      ['Implied volatility (IV)', 'The annualised swing in price that option premiums imply. Higher IV means richer premiums, all else equal. IV rank and percentile compare today\u2019s IV with its own past range.'],
+      ['Open interest, PCR and max pain', 'Open interest (OI) is contracts still open; change in OI shows positions being added or closed. PCR is put OI divided by call OI. Max pain is the strike where total option value at expiry is lowest - a mechanical sum, not a magnet.'],
+      ['The Greeks on this page', 'Delta: premium change per \u20b91 move. Gamma: how fast delta changes. Theta: premium lost per day. Vega: premium change per 1 percentage point of IV. All are model estimates here.'],
+      ['Expiry and settlement', 'Indian index options are European-style (exercise only at expiry); single-stock options are American-style. Lot sizes and expiry days are set by the exchange and SEBI and have changed before.'],
+      ['Risk first', 'Buying options can lose the entire premium. Writing options can lose more than the premium received and needs margin. Costs, taxes and slippage add up. Nothing here is a tip, a signal or advice.']
+    ];
+    const links = [
+      ['Options OI & PCR \u2192', '#/optflow', false],
+      ['F&O history \u2192', '#/fohistory', false],
+      ['Theta decay \u2192', '#/theta', false],
+      ['Evidence scoreboard \u2192', '#/evidence', false],
+      ['Learn & glossary \u2192', '#/learnhub?tab=learn', false],
+      ['Chart Lab (bar replay) \u2197', 'chart-lab.html', true]
+    ];
+    return optCommonBar(ctx)
+      + '<div class="cw-opt-h">Options in plain words \u00b7 free learning notes, not advice</div>'
+      + '<div class="cw-opt-learn">' + cards.map(c => '<div class="cw-opt-lcard"><b>' + esc(c[0]) + '</b><span>' + esc(c[1]) + '</span></div>').join('') + '</div>'
+      + '<div class="cw-opt-h">What the free studies in this repo measured</div>' + optStudiesHtml()
+      + '<div class="cw-links cw-opt-links">' + links.map(l => '<a href="' + esc(l[1]) + '"' + (l[2] ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(l[0]) + '</a>').join('') + '</div>';
+  }
+
+  function renderOptSheet(){
+    if (!optOpen) return;
+    Object.keys(optTabBtns).forEach(k => {
+      const on = k === optTab;
+      optTabBtns[k].classList.toggle('on', on);
+      optTabBtns[k].setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const ch = optData && optData.chain;
+    const ctx = optLoaded ? optCtx() : null;
+    if (optLoading && !optData){
+      optSheetSub.textContent = 'loading snapshot\u2026';
+    } else if (optErr){
+      optSheetSub.textContent = 'snapshot unavailable \u00b7 not live';
+    } else if (ctx){
+      optSheetSub.textContent = (ctx.isIndex ? ctx.sym + ' index options' : ctx.sym + ' stock options')
+        + ' \u00b7 snapshot ' + ceDmy(ch.date) + ' \u00b7 expiry ' + ceDmy(ctx.group.expiry) + ' \u00b7 not live';
+    } else {
+      optSheetSub.textContent = 'not live';
+    }
+    if (optLoading && !optData){
+      optBodyEl.innerHTML = '<p class="cw-opt-p">Loading the option chain snapshot, India VIX, PCR bands, OI walls and the expiry and theta studies\u2026</p>';
+      return;
+    }
+    if (optErr || !ch || !ctx){
+      optBodyEl.innerHTML = '<p class="cw-opt-p">' + esc(optErr || 'No option chain snapshot is available in the loaded data.') + '</p>'
+        + '<p class="cw-opt-p">The chart, prices and every other page are unaffected. This sheet only reads static free files (option_chain.json, opt_metrics.json and the study files).</p>'
+        + '<div class="cw-opt-ctl"><button type="button" class="cw-tbtn" data-oact="retry">Try again</button></div>';
+      return;
+    }
+    const keep = optBodyEl.dataset.keepScroll === '1';
+    const prevScroll = optBodyEl.scrollTop || 0;
+    try {
+      if (optTab === 'overview') optBodyEl.innerHTML = optRenderOverview(ctx);
+      else if (optTab === 'chain') optBodyEl.innerHTML = optRenderChain(ctx);
+      else if (optTab === 'greeks') optBodyEl.innerHTML = optRenderGreeks(ctx);
+      else if (optTab === 'payoff') optBodyEl.innerHTML = optRenderPayoff(ctx);
+      else optBodyEl.innerHTML = optRenderLearn(ctx);
+    } catch (e){
+      optBodyEl.innerHTML = '<p class="cw-opt-p">Could not draw this tab: ' + esc((e && e.message) || 'error') + '</p>';
+    }
+    if (keep){
+      optBodyEl.dataset.keepScroll = '';
+      optBodyEl.scrollTop = prevScroll;
+    }
+  }
+
+  function setOptOpen(open){
+    open = !!open;
+    if (open === optOpen){
+      if (open) renderOptSheet();
+      return;
+    }
+    optOpen = open;
+    cwSheet.hidden = !open;
+    optBtn.textContent = open ? 'Options \u25b4' : 'Options \u25be';
+    optBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    optBtn.classList.toggle('on', open);
+    if (open){
+      if (searchOpen) setSearchOpen(false);
+      if (toolsOpen) setToolsOpen(false);
+      if (railOpen) setDrawRail(false);
+      if (!optData && !optLoading) optLoadData();
+      else renderOptSheet();
+      try { optCloseBtn.focus(); } catch (_) {}
+    } else {
+      try { if (cwSheet.contains(document.activeElement)) optBtn.focus(); } catch (_) {}
+    }
+  }
+
+  function optFindAct(el, attr){
+    let n = el;
+    while (n && n !== optBodyEl){
+      if (n.getAttribute && n.getAttribute(attr) != null) return n;
+      n = n.parentNode;
+    }
+    return null;
+  }
+  optTabsEl.innerHTML = '';
+  OPT_TABS.forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.otab = t[0]; b.textContent = t[1];
+    b.addEventListener('click', () => { optTab = t[0]; renderOptSheet(); });
+    optTabsEl.append(b);
+    optTabBtns[t[0]] = b;
+  });
+  optBodyEl.addEventListener('click', ev => {
+    const b = optFindAct(ev.target, 'data-oact');
+    if (!b) return;
+    const act = b.getAttribute('data-oact');
+    if (act === 'all'){ optShowAll = !optShowAll; renderOptSheet(); return; }
+    if (act === 'retry'){ optLoaded = false; optData = null; optErr = ''; optDataPromise = null; optLoadData(); return; }
+    if (act === 'preset'){
+      const ctx = optCtx();
+      const sum = ctx ? cwChainSummary(ctx.group, optData.chain.date) : null;
+      const name = b.getAttribute('data-opreset');
+      const legs = ctx && sum ? optPresetLegs(ctx, name, sum) : null;
+      if (legs && optPay){
+        optPay.preset = name; optPay.legs = legs;
+        optBodyEl.dataset.keepScroll = '1';
+        renderOptSheet();
+      }
+    }
+  });
+  optBodyEl.addEventListener('change', ev => {
+    const t = ev.target;
+    if (!t || !t.getAttribute) return;
+    if (t.getAttribute('data-osym') != null){
+      const sym = String(t.value || '');
+      if (!sym) return;
+      optSymPick = sym; optPay = null;
+      optBodyEl.dataset.keepScroll = '1';
+      renderOptSheet();
+      return;
+    }
+    const iAttr = t.getAttribute('data-oleg'), f = t.getAttribute('data-ofield');
+    if (iAttr == null || !f || !optPay || !optPay.legs || !optPay.legs[Number(iAttr)]) return;
+    const lg = optPay.legs[Number(iAttr)];
+    const ctx = optCtx();
+    if (f === 'side') lg.side = t.value === 'sell' ? 'sell' : 'buy';
+    else if (f === 'type'){
+      lg.type = t.value === 'pe' ? 'pe' : 'ce';
+      if (ctx) lg.prem = optLegPremium(ctx, lg.strike, lg.type);
+    } else if (f === 'strike'){
+      lg.strike = Number(t.value);
+      if (ctx) lg.prem = optLegPremium(ctx, lg.strike, lg.type);
+    } else if (f === 'lots'){
+      let v = Math.floor(Number(t.value));
+      if (!isFinite(v) || v < 0) v = 0;
+      if (v > 50) v = 50;
+      lg.lots = v;
+    } else if (f === 'prem'){
+      let v = Number(t.value);
+      if (!isFinite(v) || v < 0) v = 0;
+      lg.prem = Math.round(v * 100) / 100;
+    }
+    optPay.preset = 'custom';
+    optBodyEl.dataset.keepScroll = '1';
+    renderOptSheet();
+  });
 
   const nSyms = (cat.stockCount + cat.indexCount) || cat.items.length;
   main.append(card('Chart window', nSyms.toLocaleString('en-IN') + ' symbols \u00b7 daily EOD + rolling 5m archive \u00b7 not live', box, '', '', null));
@@ -26070,9 +26942,12 @@ async function renderChartWindow(main){
     try {
       fsBtn.textContent = fsMode ? 'Exit fullscreen' : 'Fullscreen';
       fsBtn.setAttribute('aria-pressed', fsMode ? 'true' : 'false');
-      mbFs.textContent = fsMode ? 'Exit' : 'Fullscreen';
-      mbFs.setAttribute('aria-pressed', fsMode ? 'true' : 'false');
-      if (fsMode) setToolsOpen(false);
+      fsBtn.title = fsMode ? 'Exit fullscreen (Esc)' : 'Expand the chart to fill the screen (works in phone landscape too)';
+      if (fsMode){
+        if (toolsOpen) setToolsOpen(false);
+        if (searchOpen) setSearchOpen(false);
+        if (railOpen) setDrawRail(false);
+      }
     } catch (_) {}
     // The stage changes size when it leaves/enters the card flow; repaint after layout.
     schedule();
@@ -26083,7 +26958,14 @@ async function renderChartWindow(main){
   }
   function onFsKey(e){
     if (!document.body.contains(stage)){ document.removeEventListener('keydown', onFsKey); return; }
-    if (e.key === 'Escape' && fsMode){ try { e.preventDefault(); } catch (_) {} toggleFs(false); }
+    if (e.key !== 'Escape') return;
+    // Escape peels one layer at a time, top-most first: options sheet, settings panel, search
+    // box, drawing strip, and only then fullscreen. Nothing closes silently behind another layer.
+    if (optOpen){ try { e.preventDefault(); } catch (_) {} setOptOpen(false); return; }
+    if (toolsOpen){ setToolsOpen(false); return; }
+    if (searchOpen){ setSearchOpen(false); return; }
+    if (railOpen){ setDrawRail(false); return; }
+    if (fsMode){ try { e.preventDefault(); } catch (_) {} toggleFs(false); }
   }
   document.addEventListener('keydown', onFsKey);
 
@@ -26175,9 +27057,11 @@ async function renderChartWindow(main){
       : (rec && rec.dates && rec.dates.length ? ceDmy(rec.dates[rec.dates.length - 1]) : (e.to ? ceDmy(e.to) : ''));
     const basisTxt = rec && !isIntra ? (rec.src === 'y' ? ' \u00b7 Adjusted' : ' \u00b7 Unadjusted') : '';
     head.innerHTML = '<b class="cw-sym">' + esc(e.id) + '</b>'
-      + '<span class="cw-name">' + esc(e.n || e.id) + '</span>'
-      + '<span class="cw-badge">' + (isIntra ? esc(iv) + ' intraday' : 'EOD')
-      + (lastD ? ' \u00b7 as of ' + esc(lastD) : '') + basisTxt + ' \u00b7 not live</span>';
+      + '<span class="cw-name">' + esc(e.n || e.id) + '</span>';
+    // The snapshot badge sits on its own line under the top bar, so the last-bar date and the
+    // "not live" warning are never truncated by the buttons on the right of a narrow phone.
+    cwBadgeEl.textContent = (isIntra ? iv + ' intraday' : 'EOD')
+      + (lastD ? ' \u00b7 as of ' + lastD : '') + basisTxt + ' \u00b7 not live';
     let srcTxt;
     if (state === 'loading') srcTxt = 'loading \u2026';
     else if (rec && isIntra) srcTxt = 'price: Yahoo 5-minute bars (rolling archive, not live)';
@@ -26200,8 +27084,9 @@ async function renderChartWindow(main){
       links.append(a);
     };
     if (active && active.k === 'S' && active.u === 1) add('Open stock sheet \u2192', '#/stock/' + encodeURIComponent(active.id));
-    if (active && (active.id === '^NSEI' || active.id === '^NSEBANK')) add('Strike OI profile \u2192', '#/fno');
+    add('Options OI & PCR \u2192', '#/optflow');
     add('Scan & backtest a rule \u2192', '#/desk');
+    add('Learn & glossary \u2192', '#/learnhub?tab=learn');
     add('Chart Lab (bar replay) \u2197', 'chart-lab.html', true);
     add('Full stock list \u2192', '#/charts?kind=stocks');
   }
@@ -26239,13 +27124,11 @@ async function renderChartWindow(main){
     if (stratSel.value !== strat) stratSel.value = strat;
     try {
       const indCount = OPT_DEFS.filter(d => !!show[d[0]] && (d[0] !== 'oi' || hasOI) && (d[0] !== 'gti' || !!gtiLevels)).length;
-      mbTf.textContent = iv + ' \u00b7 ' + rangeId + ' \u25be';
-      mbInd.textContent = 'Ind (' + indCount + ') \u25be';
-      mbInd.classList.toggle('on', indCount > 0);
-      mbStrat.textContent = strat !== 'none' ? 'Strategy \u2022 \u25be' : 'Strategy \u25be';
-      mbStrat.classList.toggle('on', strat !== 'none');
+      const cntEl = indToggle.querySelector('.cw-cnt');
+      if (cntEl) cntEl.textContent = indCount ? ' (' + indCount + ')' : '';
+      indToggle.classList.toggle('on', indCount > 0 || strat !== 'none');
+      indToggle.setAttribute('aria-label', 'Indicators and chart settings' + (indCount ? ', ' + indCount + ' active' : '') + (strat !== 'none' ? ', strategy on' : ''));
     } catch (_) {}
-    [].forEach.call(stratRow.querySelectorAll('button'), b => { /* no buttons today */ });
   }
   paintRangeChips();
   stratSel.value = strat;
@@ -26301,8 +27184,6 @@ async function renderChartWindow(main){
     replayBar.hidden = !replayOn;
     replayBtn.setAttribute('aria-pressed', replayOn ? 'true' : 'false');
     replayBtn.classList.toggle('on', replayOn);
-    mbRep.setAttribute('aria-pressed', replayOn ? 'true' : 'false');
-    mbRep.classList.toggle('on', replayOn);
     if (replayOn && barsAllFull.length){
       const left = Math.max(0, barsAllFull.length - replayEnd);
       const last = barsAll[barsAll.length - 1];
@@ -26690,6 +27571,8 @@ async function renderChartWindow(main){
   function renderStratCard(){
     if (strat === 'none'){ stratBox.hidden = true; stratBox.innerHTML = ''; return; }
     stratBox.hidden = false;
+    // Choosing a strategy opens the notes block so its stats are actually seen.
+    try { moreBox.open = true; } catch (_) {}
     const def = CW_STRATS.find(x => x.id === strat) || CW_STRATS[0];
     const headTxt = 'On-chart backtest \u00b7 ' + esc(def.name);
     if (!stratRes || !stratRes.ok){
@@ -28269,6 +29152,10 @@ async function renderChartWindow(main){
     stopReplay(false);
     const seq = ++loadSeq;
     active = ent;
+    // The options sheet follows the chart symbol unless the reader picked another underlying
+    // inside the sheet; a new chart symbol resets that override and the payoff calculator.
+    optSymPick = ''; optPay = null;
+    if (optOpen) renderOptSheet();
     rec = null; recDaily = null; recIntra = null; daily = []; barsAllFull = []; barsAll = []; ind = null; oiMode = ''; hasOI = false;
     stratRes = null; gtiLevels = null; behData = CW_BEH.data || null;
     evByDate = null; patByDate = null;
@@ -28970,7 +29857,7 @@ const SECTION_KEYS = {
   library: 'file library all json raw catalog',
   tour: 'guided tour walkthrough help start',
   market: 'nifty sensex market today open closed vix',
-  workbench: 'chart window algo desk screener gti profile volume candles intraday 5m 15m 1h 4h 6h indicators supertrend vwap ema strategy backtest paper trade order intent gtt pattern flags whale shark volume spike oi behaviour poc vah val supply demand chaos',
+  workbench: 'chart window algo desk screener gti profile volume candles intraday 5m 15m 1h 4h 6h indicators supertrend vwap ema strategy backtest paper trade order intent gtt pattern flags whale shark volume spike oi behaviour poc vah val options chain greeks iv implied volatility pcr max pain straddle payoff breakeven expected move call put wall supply demand chaos',
   learnhub: 'learn read lessons glossary paths colour psychology reading my first trade beginner charges brokerage stt stamp gst insurance term life health fraud safety scam 1930 cyber corrections fixes',
   channelhub: 'channel claims record youtube what channels said measured',
   stocks: 'screener filter scan stocks shares',
@@ -28994,7 +29881,7 @@ const SECTION_KEYS = {
   oiquad: 'oi quadrant buildup',
   theta: 'theta decay options',
   gaptest: 'gap study gaps',
-  chart: 'chart window algo desk screener gti profile volume candles intraday 5m 15m 30m 1h 4h 6h indicators supertrend vwap ema strategy backtest paper trade order intent gtt pattern flags whale shark volume spike oi behaviour poc vah val supply demand chaos',
+  chart: 'chart window algo desk screener gti profile volume candles intraday 5m 15m 30m 1h 4h 6h indicators supertrend vwap ema strategy backtest paper trade order intent gtt pattern flags whale shark volume spike oi behaviour poc vah val options chain greeks iv implied volatility pcr max pain straddle payoff breakeven expected move call put wall supply demand chaos',
   desk: 'algo desk scanner paper trade order intent gtt pattern flags whale shark volume spike oi behaviour',
   backtest: 'backtest time series cross section',
   rulelab: 'rule lab condition builder strategy test',

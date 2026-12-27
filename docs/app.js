@@ -1240,6 +1240,9 @@ async function renderMarket(main){
   await crashDivergenceCards(main);
   await moversCard(main);
   { const syn = await dailySynopsisCard(); if (syn) main.append(syn); }
+  { const al = await alertsCard(); if (al) main.append(al); }
+  { const vs = await vulnerabilitySignalsCard(); if (vs) main.append(vs); }
+  { const icl = await intradayClockCard(); if (icl) main.append(icl); }
 
   const [idx, d, vix] = await Promise.all([J('indices.json'), J('data.json'), J('vix.json')]);
   const byId = {};
@@ -3020,6 +3023,8 @@ async function renderEconomy(main){
     + 'publication date, so it cannot be placed on a timeline. Rather than guess at dates, the '
     + 'window leaves them out.</p>';
   main.append(card('What this does not cover', 'read this', gap, ''));
+  { const ba = await budgetAllocationCard(); if (ba) main.append(ba); }
+  { const bb = await budgetBehaviourCard(); if (bb) main.append(bb); }
 }
 
 async function renderCorrelation(main){
@@ -3456,6 +3461,7 @@ async function renderSectors(main){
   main.append(secCard);
   main.append(consHost);
   await renderSectorRRG(main);
+  { const db = await databankCard(); if (db) main.append(db); }
   showSector(rows.length ? rows[0].name : (s.sectors[0] || {}).name);
 }
 
@@ -7349,6 +7355,7 @@ async function renderPlanner(main){
     + 'product. It is arithmetic on past prices, written to help you think - not advice, and not a '
     + 'substitute for a SEBI-registered adviser who knows your circumstances.</p>';
   main.append(card('What this does not cover', 'read this', gap, ''));
+  { const mi = await monthlyInvestCard(); if (mi) main.append(mi); }
 }
 
 
@@ -12018,6 +12025,686 @@ async function oiMeasuresCard(){
     'oi_measures.json', 48);
 }
 
+/* WHAT WAS UNUSUAL TODAY. alerts.json - every symbol whose streak, volume, gap or range sat far
+   outside its own norm on the last session, with the measured follow-through of that condition. */
+async function alertsCard(){
+  let d;
+  try { d = await J('alerts.json'); } catch (_) { return null; }
+  if (!d || !(d.today || []).length) return null;
+  const ft = d.follow_through || {};
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Flagged today', String(d.today_count || 0), 'of ' + (d.symbols_scanned || 0) + ' scanned'],
+    ['Base rate', num(d.baseline_pct, 2) + '%', 'mean ' + (d.horizon || 5) + '-session move'],
+    ['Volume spike', (ft.volume ? num(ft.volume.edge_pts, 2) + ' pts' : '\u2014'), 'edge against that base'],
+    ['Gap', (ft.gap ? num(ft.gap.edge_pts, 2) + ' pts' : '\u2014'), 'edge against that base']
+  ]));
+  if (d.what){
+    const w = document.createElement('p');
+    w.style.cssText = 'margin:10px 0;line-height:1.7';
+    w.textContent = d.what;
+    box.append(w);
+  }
+  if (Object.keys(ft).length){
+    box.append(makeTable(Object.keys(ft).map(k => ({ kind: k, n: ft[k].n,
+      mean: ft[k].mean_fwd_pct, base: ft[k].baseline_pct, edge: ft[k].edge_pts,
+      win: ft[k].win_pct, median: ft[k].median_pct })), [
+      { k: 'kind', label: 'Condition' },
+      { k: 'n', label: 'Sessions tested', r: 1, html: v => num(v, 0) },
+      { k: 'mean', label: 'Next ' + (d.horizon || 5) + 'd mean %', r: 1, html: v => num(v, 3) },
+      { k: 'base', label: 'Base %', r: 1, html: v => num(v, 3) },
+      { k: 'edge', label: 'Edge (pts)', r: 1, html: v => (v > 0 ? '+' : '') + num(v, 3) },
+      { k: 'win', label: 'Up %', r: 1, html: v => num(v, 1) },
+      { k: 'median', label: 'Median %', r: 1, html: v => num(v, 3) }
+    ], { noSearch: true, csvName: 'arthasaar-alert-followthrough' }));
+  }
+  box.append(makeTable(d.today.map(x => ({ symbol: x.symbol, kind: x.kind, what: x.what,
+    value: x.value, close: x.close })), [
+    { k: 'symbol', label: 'Symbol' }, { k: 'kind', label: 'Kind' },
+    { k: 'what', label: 'What happened' },
+    { k: 'close', label: 'Close', r: 1, html: v => num(v) }
+  ], { limit: 60, placeholder: 'Search a symbol\u2026', csvName: 'arthasaar-alerts-today' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.note || '') + ' Session ' + (d.as_of || '') + '.';
+  box.append(n);
+  return card('What was unusual today', d.today_count + ' alerts', box,
+    'alerts.json \u00b7 a condition that fired, beside what that condition has preceded. '
+    + 'The follow-through column is the honest part: most are negative.', 'alerts.json', 26);
+}
+
+/* RULE HARNESS. rule_harness.json - the same rules split in-sample and out-of-sample, against a
+   null built from random entries, with the corrected bar. 9 rules, 0 survivors. */
+async function ruleHarnessCard(){
+  let d;
+  try { d = await J('rule_harness.json'); } catch (_) { return null; }
+  const res = (d && d.results) || [];
+  if (!res.length) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Rules tested', String(d.rules_tested || res.length), d.symbols + ' symbols'],
+    ['Survivors', String((d.survivors || []).length), 'after the correction'],
+    ['In-sample share', Math.round((d.is_fraction || 0) * 100) + '%', 'rest is out-of-sample'],
+    ['Trials in total', String(d.trials_in_total || d.trial_log_runs || 0), 'logged, not hidden']
+  ]));
+  box.append(makeTable(res.map(r => ({
+    rule: r.rule, name: r.name, trades: r.trades,
+    is_mean: r.in_sample ? r.in_sample.mean_pct : null,
+    oos_mean: r.out_of_sample ? r.out_of_sample.mean_pct : null,
+    oos_cagr: r.out_of_sample ? r.out_of_sample.cagr_pct : null,
+    bh_cagr: r.buy_and_hold ? r.buy_and_hold.cagr_pct : null,
+    oos_vs_bh: r.oos_vs_bh_pts, null_beat: r.null_beat_pct,
+    survives: r.survives
+  })), [
+    { k: 'name', label: 'Rule' },
+    { k: 'trades', label: 'Trades', r: 1, html: v => num(v, 0) },
+    { k: 'is_mean', label: 'In-sample mean %', r: 1, html: v => num(v, 3) },
+    { k: 'oos_mean', label: 'Out-of-sample mean %', r: 1, html: v => num(v, 3) },
+    { k: 'oos_cagr', label: 'Out-of-sample CAGR %', r: 1, html: v => num(v, 2) },
+    { k: 'bh_cagr', label: 'Buy & hold CAGR %', r: 1, html: v => num(v, 2) },
+    { k: 'oos_vs_bh', label: 'vs hold (pts)', r: 1, html: v => num(v, 3) },
+    { k: 'null_beat', label: 'Null beaten %', r: 1, html: v => num(v, 1) },
+    { k: 'survives', label: 'Survives', html: v => v ? 'yes' : 'no' }
+  ], { limit: 20, noSearch: true, csvName: 'arthasaar-rule-harness' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Rule harness: in-sample vs out-of-sample', res.length + ' rules, ' + (d.survivors || []).length + ' survived', box,
+    'rule_harness.json \u00b7 the same split, the same baselines and the same null for every rule, '
+    + 'so two rules can be compared.', 'rule_harness.json', 26);
+}
+
+/* ROTATION STRATEGIES. strategy_engine.json - nine rules run over ten years with costs. */
+async function strategyEngineCard(){
+  let d;
+  try { d = await J('strategy_engine.json'); } catch (_) { return null; }
+  const st = (d && d.strategies) || [];
+  if (!st.length) return null;
+  const box = document.createElement('div');
+  box.append(makeTable(st.map(x => ({ name: x.name, kind: x.kind, cagr: x.cagr_pct,
+    dd: x.max_drawdown_pct, win: x.win_rate_pct, trades: x.trades, pf: x.profit_factor,
+    nifty: x.nifty_cagr_pct, excess: x.excess_vs_nifty_pts, reliable: x.reliable })), [
+    { k: 'name', label: 'Strategy' }, { k: 'kind', label: 'Kind' },
+    { k: 'cagr', label: 'CAGR %', r: 1, html: v => num(v, 2) },
+    { k: 'dd', label: 'Max drawdown %', r: 1, html: v => num(v, 2) },
+    { k: 'win', label: 'Win %', r: 1, html: v => num(v, 1) },
+    { k: 'trades', label: 'Trades', r: 1, html: v => num(v, 0) },
+    { k: 'pf', label: 'Profit factor', r: 1, html: v => num(v, 2) },
+    { k: 'nifty', label: 'Nifty CAGR %', r: 1, html: v => num(v, 2) },
+    { k: 'excess', label: 'Excess (pts)', r: 1, html: v => num(v, 2) }
+  ], { limit: 20, noSearch: true, csvName: 'arthasaar-strategy-engine' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.disclaimer || '') + ' ' + (d.survivorship_warning || '');
+  box.append(n);
+  return card('Rotation strategies, ten years', st.length + ' strategies \u00b7 ' + (d.window || ''), box,
+    'strategy_engine.json \u00b7 universe of ' + (d.universe || 0) + ' stocks, '
+    + num(d.cost_pct_round_trip, 2) + '% round trip.', 'strategy_engine.json', 48);
+}
+
+/* PATTERN RULES. pattern_results.json - 17 named price rules, each with its claim and its result. */
+async function patternResultsCard(){
+  let d;
+  try { d = await J('pattern_results.json'); } catch (_) { return null; }
+  const rules = (d && d.rules) || [];
+  if (!rules.length) return null;
+  const box = document.createElement('div');
+  box.append(makeTable(rules.map(r => ({ name: r.name, side: r.side, trades: r.trades,
+    mean: r.mean_pct, median: r.median_pct, win: r.win_pct, stop: r.stop_pct,
+    target: r.target_pct, gap: r.gap_stop_pct, claim: r.claim })), [
+    { k: 'name', label: 'Rule' }, { k: 'side', label: 'Side' },
+    { k: 'trades', label: 'Trades', r: 1, html: v => num(v, 0) },
+    { k: 'mean', label: 'Mean %', r: 1, html: v => num(v, 3) },
+    { k: 'median', label: 'Median %', r: 1, html: v => num(v, 3) },
+    { k: 'win', label: 'Win %', r: 1, html: v => num(v, 1) },
+    { k: 'stop', label: 'Stopped %', r: 1, html: v => num(v, 1) },
+    { k: 'target', label: 'Target %', r: 1, html: v => num(v, 1) },
+    { k: 'gap', label: 'Gapped through stop %', r: 1, html: v => num(v, 1) }
+  ], { limit: 30, placeholder: 'Search a rule\u2026', csvName: 'arthasaar-pattern-rules' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Pattern rules, tested', rules.length + ' rules \u00b7 ' + (d.symbols || 0) + ' symbols', box,
+    'pattern_results.json \u00b7 entry at the next open, cost ' + num(d.cost_pct, 2)
+    + '% per side, stop assumed first when a bar touches both.', 'pattern_results.json', 48);
+}
+
+/* LISTINGS SINCE 2019. ipo_history.json - what a stock did after its first session in the archive. */
+async function ipoHistoryCard(){
+  let d;
+  try { d = await J('ipo_history.json'); } catch (_) { return null; }
+  const rows = (d && d.rows) || [];
+  if (!rows.length) return null;
+  const sm = d.summary || {};
+  const real = rows.filter(r => !r.at_data_start);
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Listings after 2019', String(d.listed_after_2016 || 0), 'of ' + num(d.symbols, 0) + ' symbols'],
+    ['30 sessions after', num(sm.d30_mean_pct, 1) + '%', 'mean return'],
+    ['250 sessions after', num(sm.d250_mean_pct, 1) + '%', 'mean return'],
+    ['Still lower after a year', num(sm.d250_negative_pct, 1) + '%', 'of those listings']
+  ]));
+  box.append(makeTable(rows.filter(r => !r.at_data_start).sort((a, b) => String(b.listing_date).localeCompare(String(a.listing_date))).map(r => ({
+    symbol: r.symbol, listing_date: r.listing_date, first_close: r.first_close,
+    d30_pct: r.d30_pct, d250_pct: r.d250_pct, max_dd_pct: r.max_dd_pct, sessions: r.sessions
+  })), [
+    { k: 'symbol', label: 'Symbol' }, { k: 'listing_date', label: 'First session' },
+    { k: 'first_close', label: 'First close', r: 1, html: v => num(v) },
+    { k: 'd30_pct', label: '30 sessions %', r: 1, html: v => pct(v) },
+    { k: 'd250_pct', label: '250 sessions %', r: 1, html: v => pct(v) },
+    { k: 'max_dd_pct', label: 'Worst fall %', r: 1, html: v => pct(v) }
+  ], { limit: 80, placeholder: 'Search a symbol\u2026', csvName: 'arthasaar-ipo-history' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.caveat || '') + ' ' + (d.at_data_start_note || '');
+  box.append(n);
+  return card('Listings since 2019: what came after', real.length + ' real listings', box,
+    'ipo_history.json \u00b7 the first session in the price archive and what followed. No issue '
+    + 'price or subscription: NSE\u2019s API only serves current issues.', 'ipo_history.json', 48);
+}
+
+/* INDEX MEMBERSHIP CHANGES. membership_history.json - which stock entered or left the Nifty 50. */
+async function membershipHistoryCard(){
+  let d;
+  try { d = await J('membership_history.json'); } catch (_) { return null; }
+  const ch = (d && d.changes) || [];
+  if (!ch.length) return null;
+  const added = ch.filter(x => x.action === 'added').length;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Snapshots', String(d.snapshots || 0), (d.range || []).join(' to ')],
+    ['Changes', String(ch.length), added + ' added, ' + (ch.length - added) + ' removed'],
+    ['Latest change', (ch[ch.length - 1] || {}).date || '\u2014', (ch[ch.length - 1] || {}).symbol || '']
+  ]));
+  box.append(makeTable(ch.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(x => ({
+    date: x.date, action: x.action, symbol: x.symbol, company: x.company,
+    between: (x.between || []).join(' \u2192 ')
+  })), [
+    { k: 'date', label: 'Snapshot date' }, { k: 'action', label: 'Action' },
+    { k: 'symbol', label: 'Symbol' }, { k: 'company', label: 'Company' },
+    { k: 'between', label: 'Changed between' }
+  ], { limit: 60, placeholder: 'Search a symbol\u2026', csvName: 'arthasaar-index-membership' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.limitation || '';
+  box.append(n);
+  return card('Nifty 50 membership changes', ch.length + ' changes', box,
+    'membership_history.json \u00b7 which stock entered or left the index and when.', 'membership_history.json', 96);
+}
+
+/* MONTHLY INDEX OI. fo_index_oi_monthly.json - summed open interest per index per month. */
+async function foIndexOiMonthlyCard(){
+  let d;
+  try { d = await J('fo_index_oi_monthly.json'); } catch (_) { return null; }
+  const rows = (d && d.rows) || [];
+  if (!rows.length) return null;
+  const syms = [...new Set(rows.map(r => r.symbol))];
+  const box = document.createElement('div');
+  const last = rows.slice(-6);
+  box.append(tiles(syms.slice(0, 4).map(sym => {
+    const arr = rows.filter(r => r.symbol === sym);
+    const l = arr[arr.length - 1];
+    return [sym, l ? num(l.sum_oi / 1e7, 0) + ' cr' : '\u2014', l ? l.ym : ''];
+  })));
+  box.append(makeTable(rows.slice().reverse().map(r => ({ ym: r.ym, symbol: r.symbol,
+    sum_oi_cr: r.sum_oi / 1e7, days: r.days })), [
+    { k: 'ym', label: 'Month' }, { k: 'symbol', label: 'Index' },
+    { k: 'sum_oi_cr', label: 'Summed OI (cr contracts)', r: 1, html: v => num(v, 0) },
+    { k: 'days', label: 'Days', r: 1, html: v => num(v, 0) }
+  ], { limit: 60, placeholder: 'Search an index\u2026', csvName: 'arthasaar-index-oi-monthly' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = 'Open interest summed across every day of the month and every expiry. A trend '
+    + 'series, not the nearest-expiry chain shown elsewhere.';
+  box.append(n);
+  return card('Index OI by month', rows.length + ' rows', box,
+    'fo_index_oi_monthly.json \u00b7 monthly summed open interest for each index.', 'fo_index_oi_monthly.json', 96);
+}
+
+/* BUDGET ALLOCATION. budget_allocation.json - capital-asset grants per ministry per year. */
+async function budgetAllocationCard(){
+  let d;
+  try { d = await J('budget_allocation.json'); } catch (_) { return null; }
+  const years = (d && d.years) || [];
+  const st = (d && d.sector_totals_crore) || {};
+  if (!years.length || !Object.keys(st).length) return null;
+  const lastYear = years[years.length - 1];
+  const prev = years[years.length - 2];
+  const cur = st[lastYear] || {};
+  const yoy = d.yoy_change_pct || {};
+  const box = document.createElement('div');
+  const top = Object.keys(cur).sort((a, b) => (cur[b] || 0) - (cur[a] || 0)).slice(0, 8);
+  box.append(tiles([
+    ['Latest year', lastYear, 'capital-asset grants'],
+    ['Biggest sector', top[0] || '\u2014', '\u20b9' + num(cur[top[0]] / 1000, 0) + 'k cr'],
+    ['Fastest growth', Object.keys(yoy).sort((a, b) => (yoy[b] || 0) - (yoy[a] || 0))[0] || '\u2014',
+      num(yoy[Object.keys(yoy).sort((a, b) => (yoy[b] || 0) - (yoy[a] || 0))[0]], 1) + '% YoY'],
+    ['Years covered', String(years.length), years[0] + ' to ' + lastYear]
+  ]));
+  box.append(makeTable(Object.keys(cur).map(k => ({ sector: k, latest: cur[k] / 1000,
+    previous: prev && st[prev] ? (st[prev][k] || 0) / 1000 : null, yoy: yoy[k] })).sort((a, b) => b.latest - a.latest), [
+    { k: 'sector', label: 'Sector' },
+    { k: 'latest', label: lastYear + ' (\u20b9k cr)', r: 1, html: v => num(v, 1) },
+    { k: 'previous', label: (prev || '') + ' (\u20b9k cr)', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+    { k: 'yoy', label: 'YoY %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) }
+  ], { limit: 30, noSearch: true, csvName: 'arthasaar-budget-allocation' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.what_this_is || '') + ' ' + (d.note || '');
+  box.append(n);
+  return card('Budget: capital-asset allocation by sector', years.length + ' years', box,
+    'budget_allocation.json \u00b7 ' + (d.source || '') + '.', 'budget_allocation.json', 96);
+}
+
+/* NAKSHATRA TEST. astro_calendar.json - 27 nakshatras, 2 clear the raw bar, 0 after correction. */
+async function astroCalendarCard(){
+  let d;
+  try { d = await J('astro_calendar.json'); } catch (_) { return null; }
+  const rows = (d && d.nakshatras) || [];
+  if (!rows.length) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Sessions', String(d.sessions || 0), 'Nifty daily returns'],
+    ['Nakshatras tested', String(d.nakshatras_tested || rows.length), 'that is ' + (d.nakshatras_tested || rows.length) + ' tests'],
+    ['Cleared raw 5%', String(d.cleared_raw || 0), 'expected by chance ' + num(d.expected_false_positives, 1)],
+    ['Cleared corrected', String(d.cleared_corrected || 0), 'critical t ' + num(d.critical_t_corrected, 2)]
+  ]));
+  box.append(makeTable(rows.map(r => ({ nakshatra: r.nakshatra, n: r.n, mean: r.mean_ret_pct,
+    edge: r.edge_vs_all_pts, t: r.t_stat, raw: r.clears_raw_5pct, corrected: r.clears_corrected })), [
+    { k: 'nakshatra', label: 'Nakshatra' },
+    { k: 'n', label: 'Days', r: 1, html: v => num(v, 0) },
+    { k: 'mean', label: 'Mean return %', r: 1, html: v => num(v, 3) },
+    { k: 'edge', label: 'Edge (pts)', r: 1, html: v => num(v, 3) },
+    { k: 't', label: 't-stat', r: 1, html: v => num(v, 2) },
+    { k: 'raw', label: 'Raw 5%', html: v => v ? 'yes' : 'no' },
+    { k: 'corrected', label: 'After correction', html: v => v ? 'yes' : 'no' }
+  ], { limit: 30, noSearch: true, csvName: 'arthasaar-nakshatra-test' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Nakshatra days and Nifty returns', rows.length + ' nakshatras', box,
+    'astro_calendar.json \u00b7 the one astrological claim this site can compute, tested with a '
+    + 'corrected bar.', 'astro_calendar.json', 96);
+}
+
+/* CHANNEL STORY CARDS. kaustubh_cards.json - auto-extracted short video titles, an archive. */
+async function channelCardsCard(){
+  let d;
+  try { d = await J('kaustubh_cards.json'); } catch (_) { return null; }
+  const cardsArr = (d && d.cards) || [];
+  if (!cardsArr.length) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Cards', String(d.count || cardsArr.length), 'extracted from transcripts'],
+    ['Scanned', String(d.total_scanned || 0), 'shorts'],
+    ['Channel', d.channel || '\u2014', 'archive, not tips']
+  ]));
+  box.append(makeTable(cardsArr.map(x => ({ day: x.day, title: x.title,
+    excerpt: (x.excerpt || '').slice(0, 180), url: x.url })), [
+    { k: 'day', label: 'Day', r: 1 },
+    { k: 'title', label: 'Title' },
+    { k: 'excerpt', label: 'Excerpt' }
+  ], { limit: 40, placeholder: 'Search a title\u2026', csvName: 'arthasaar-channel-cards' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Channel shorts archive', cardsArr.length + ' cards', box,
+    'kaustubh_cards.json \u00b7 story titles pulled from transcripts. An archive, not a tip list.',
+    'kaustubh_cards.json', 96);
+}
+
+/* HEDGE COST. fo_portfolio_insurance.json - a monthly OTM put bought every cycle, ten years. */
+async function hedgeCostCard(){
+  let d;
+  try { d = await J('fo_portfolio_insurance.json'); } catch (_) { return null; }
+  if (!d || d.months == null) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Months', String(d.months || 0), 'one put per cycle'],
+    ['Average cost a year', num(d.avg_annual_cost_pct, 2) + '%', 'of the notional'],
+    ['Average payoff a year', num(d.avg_annual_payoff_pct, 2) + '%', 'when it paid'],
+    ['Net drag a year', num(d.net_annual_drag_pct, 2) + '%', d.payout_months + ' paying months']
+  ]));
+  const p = document.createElement('p');
+  p.style.cssText = 'margin:10px 0 0;line-height:1.7';
+  p.textContent = d.rule || '';
+  box.append(p);
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.caveat || '';
+  box.append(n);
+  return card('Cost of a monthly crash hedge', d.months + ' cycles', box,
+    'fo_portfolio_insurance.json \u00b7 ' + (d.rule || '') + '.', 'fo_portfolio_insurance.json', 96);
+}
+
+/* SURVIVORSHIP: what the removed stocks did after removal. */
+async function survivorshipMembershipCard(){
+  let d;
+  try { d = await J('survivorship_membership.json'); } catch (_) { return null; }
+  const rows = (d && d.rows) || [];
+  if (!rows.length) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Removals measured', String(d.measured_n || rows.length), 'of ' + (d.removed_n || 0)],
+    ['Mean after removal', num(d.mean_fwd_pct, 1) + '%', d.window_days + ' sessions'],
+    ['Median', num(d.median_fwd_pct, 1) + '%', d.negative + ' of ' + (d.measured_n || rows.length) + ' negative']
+  ]));
+  box.append(makeTable(rows.map(r => ({ symbol: r.symbol, year: r.year,
+    start: r.start, end: r.end, fwd_pct: r.fwd_pct, bars: r.bars })), [
+    { k: 'symbol', label: 'Symbol' }, { k: 'year', label: 'Removed' },
+    { k: 'start', label: 'From' }, { k: 'end', label: 'To' },
+    { k: 'fwd_pct', label: 'Return %', r: 1, html: v => pct(v) },
+    { k: 'bars', label: 'Sessions', r: 1 }
+  ], { limit: 40, noSearch: true, csvName: 'arthasaar-survivorship-membership' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.limitation || '') + ' ' + (d.note || '');
+  box.append(n);
+  return card('Removed from the index, then what', rows.length + ' removals', box,
+    'survivorship_membership.json \u00b7 the forward return of stocks that left the Nifty 50. '
+    + 'A partial sample, and the file says so.', 'survivorship_membership.json', 96);
+}
+
+/* DRAWDOWN VULNERABILITY. vulnerability_signals.json - did any threshold warn before a fall? */
+async function vulnerabilitySignalsCard(){
+  let d;
+  try { d = await J('vulnerability_signals.json'); } catch (_) { return null; }
+  const sig = (d && d.signals) || {};
+  const eps = (d && d.episodes) || [];
+  if (!Object.keys(sig).length) return null;
+  const box = document.createElement('div');
+  box.append(tiles(eps.slice(0, 4).map(e => [e.depth_pct + '%', e.peak, 'peak to ' + e.trough])));
+  box.append(makeTable(Object.keys(sig).map(k => ({ signal: k, fired: sig[k].sessions_fired,
+    rate: sig[k].fire_rate_pct, caught: sig[k].episodes_caught, total: sig[k].episodes_total,
+    lead: sig[k].lead_days, verdict: sig[k].verdict })), [
+    { k: 'signal', label: 'Threshold' },
+    { k: 'fired', label: 'Sessions fired', r: 1, html: v => num(v, 0) },
+    { k: 'rate', label: 'Fire rate %', r: 1, html: v => num(v, 1) },
+    { k: 'caught', label: 'Peaks caught', r: 1, html: (v, r) => num(v, 0) + ' of ' + num(r.total, 0) },
+    { k: 'lead', label: 'Lead days' },
+    { k: 'verdict', label: 'Verdict' }
+  ], { limit: 20, noSearch: true }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Did anything warn before the falls?', eps.length + ' drawdowns of ' + (d.min_drawdown_pct || 15) + '%+', box,
+    'vulnerability_signals.json \u00b7 four thresholds against four real drawdowns.', 'vulnerability_signals.json', 96);
+}
+
+/* DATABANK. databank.json - a magazine sector snapshot, a cross-check, not a live feed. */
+async function databankCard(){
+  let d;
+  try { d = await J('databank.json'); } catch (_) { return null; }
+  const secs = (d && d.sectors) || [];
+  if (!secs.length) return null;
+  const box = document.createElement('div');
+  const all = [];
+  secs.forEach(s => (s.companies || []).forEach(c => all.push({ sector: s.name, name: c.n,
+    sales: c.sales, np: c.np, eps: c.eps, pe: c.pe, ronw: c.ronw, prom: c.prom })));
+  if (!all.length) return null;
+  box.append(tiles([
+    ['Sectors', String(secs.length), 'as printed'],
+    ['Companies', String(all.length), 'with sales and profit'],
+    ['Source date', (d.updated || '').slice(0, 10), 'point-in-time snapshot']
+  ]));
+  box.append(makeTable(all, [
+    { k: 'sector', label: 'Sector' }, { k: 'name', label: 'Company' },
+    { k: 'sales', label: 'Sales (cr)', r: 1, html: v => num(v, 0) },
+    { k: 'np', label: 'Net profit (cr)', r: 1, html: v => num(v, 0) },
+    { k: 'eps', label: 'EPS', r: 1, html: v => num(v, 1) },
+    { k: 'pe', label: 'P/E', r: 1, html: v => num(v, 1) },
+    { k: 'ronw', label: 'RoNW %', r: 1, html: v => num(v, 1) },
+    { k: 'prom', label: 'Promoter %', r: 1, html: v => num(v, 1) }
+  ], { limit: 80, placeholder: 'Search a company\u2026', csvName: 'arthasaar-databank' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.caveat || '') + ' ' + (d.reading || '');
+  box.append(n);
+  return card('Databank: sector snapshot', secs.length + ' sectors', box,
+    'databank.json \u00b7 ' + (d.source || '') + '.', 'databank.json', 96);
+}
+
+/* BUDGET DAY BEHAVIOUR. budget_behaviour.json - ten budget days and the sessions around them. */
+async function budgetBehaviourCard(){
+  let d;
+  try { d = await J('budget_behaviour.json'); } catch (_) { return null; }
+  const eps = (d && d.episodes) || [];
+  if (!eps.length) return null;
+  const tl = d.post_budget_timeline || {};
+  const box = document.createElement('div');
+  const keys = Object.keys(tl);
+  if (keys.length){
+    box.append(makeTable(keys.map(k => ({ window: k, n: tl[k].n, mean: tl[k].mean_pct,
+      median: tl[k].median_pct, up: tl[k].up_pct })), [
+      { k: 'window', label: 'After the budget' },
+      { k: 'n', label: 'Episodes', r: 1 },
+      { k: 'mean', label: 'Mean %', r: 1, html: v => num(v, 2) },
+      { k: 'median', label: 'Median %', r: 1, html: v => num(v, 2) },
+      { k: 'up', label: 'Up %', r: 1, html: v => num(v, 1) }
+    ], { noSearch: true, csvName: 'arthasaar-budget-timeline' }));
+  }
+  box.append(makeTable(eps.map(e => ({ date: e.date, day: e.budget_day_pct,
+    pre10: e.pre_10_session_pct, d1: e.after_1d_pct, d5: e.after_5d_pct, d20: e.after_20d_pct })), [
+    { k: 'date', label: 'Budget day' },
+    { k: 'day', label: 'Budget day %', r: 1, html: v => pct(v) },
+    { k: 'pre10', label: 'Prior 10 sessions %', r: 1, html: v => pct(v) },
+    { k: 'd1', label: '+1d %', r: 1, html: v => pct(v) },
+    { k: 'd5', label: '+5d %', r: 1, html: v => pct(v) },
+    { k: 'd20', label: '+20d %', r: 1, html: v => pct(v) }
+  ], { limit: 20, noSearch: true }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Budget day behaviour', eps.length + ' budgets', box,
+    'budget_behaviour.json \u00b7 what the index did on and around the last ' + eps.length
+    + ' budget days.', 'budget_behaviour.json', 96);
+}
+
+/* INTRADAY CLOCK. intraday_clock.json - which 15-minute slot is busiest, from 5-minute bars. */
+async function intradayClockCard(){
+  let d;
+  try { d = await J('intraday_clock.json'); } catch (_) { return null; }
+  const g = (d && d.groups) || {};
+  const sym = Object.keys(g)[0];
+  if (!sym || !g[sym].slots) return null;
+  const hl = d.highlights || {};
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Busiest slot', hl.busiest_nifty_slot || '\u2014', num(hl.busiest_abs_5m_pct, 3) + '% per 5 min'],
+    ['Quietest slot', hl.quietest_nifty_slot || '\u2014', num(hl.quietest_abs_5m_pct, 3) + '% per 5 min'],
+    ['Sessions', String(d.sessions_covered || 0), d.interval + ' bars, ' + (d.symbols_total || 0) + ' symbols']
+  ]));
+  box.append(makeTable(g[sym].slots.map(s => ({ slot: s.slot, bars: s.n_bars,
+    abs5: s.avg_abs_5m_pct, signed: s.avg_signed_5m_pct, up: s.up_bar_pct,
+    rng: s.avg_slot_range_pct, act: s.activity_x })), [
+    { k: 'slot', label: 'Slot' },
+    { k: 'abs5', label: 'Avg |move| 5m %', r: 1, html: v => num(v, 3) },
+    { k: 'signed', label: 'Avg signed %', r: 1, html: v => num(v, 3) },
+    { k: 'up', label: 'Up bar %', r: 1, html: v => num(v, 1) },
+    { k: 'rng', label: 'Slot range %', r: 1, html: v => num(v, 3) },
+    { k: 'act', label: 'Activity x', r: 1, html: v => num(v, 2) }
+  ], { limit: 30, noSearch: true, csvName: 'arthasaar-intraday-clock' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.caveat || '';
+  box.append(n);
+  return card('Intraday clock', (g[sym].label || sym) + ' \u00b7 ' + (d.sessions_covered || 0) + ' sessions', box,
+    'intraday_clock.json \u00b7 which slot moves most, from ' + (d.interval || '5m') + ' bars. '
+    + 'A short window.', 'intraday_clock.json', 26);
+}
+
+/* CONTRACT SPECS. lot_sizes.json - lot size, strike step and expiry day per index. */
+async function lotSizesCard(){
+  let d;
+  try { d = await J('lot_sizes.json'); } catch (_) { return null; }
+  const ix = (d && d.indices) || {};
+  const keys = Object.keys(ix);
+  if (!keys.length) return null;
+  const box = document.createElement('div');
+  box.append(makeTable(keys.map(k => ({ index: k, lot: ix[k].lot_size,
+    step: ix[k].strike_step, expiry: ix[k].expiry_day, freq: ix[k].frequency,
+    revision: ix[k].scheduled_revision
+      ? ix[k].scheduled_revision.effective_from + ': ' + ix[k].scheduled_revision.new_lot_size
+      : '' })), [
+    { k: 'index', label: 'Index' },
+    { k: 'lot', label: 'Lot size', r: 1 },
+    { k: 'step', label: 'Strike step', r: 1 },
+    { k: 'expiry', label: 'Expiry day' },
+    { k: 'freq', label: 'Expiries' },
+    { k: 'revision', label: 'Scheduled revision' }
+  ], { limit: 12, noSearch: true, csvName: 'arthasaar-lot-sizes' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = 'As of ' + (d.as_of || '') + '. ' + (d.source || '');
+  box.append(n);
+  return card('Contract specs: lot size and expiry day', keys.length + ' indices', box,
+    'lot_sizes.json \u00b7 the contract you would actually trade, before any position sizing.',
+    'lot_sizes.json', 96);
+}
+
+/* LEVEL DEFENCE. level_defence.json - does a level touched many times hold better? */
+async function levelDefenceCard(){
+  let d;
+  try { d = await J('level_defence.json'); } catch (_) { return null; }
+  if (!d || !d.by_touches) return null;
+  const bt = d.by_touches || {};
+  const pb = d.post_break || {};
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Observations', num(d.observations, 0), d.symbols + ' symbols'],
+    ['Base break rate', num(d.base_break_pct, 1) + '%', 'any level, ' + d.forward_sessions + ' sessions'],
+    ['Touched 7+ times', (bt['7 or more'] ? num(bt['7 or more'].broke_pct, 1) + '%' : '\u2014'),
+      'broke within ' + d.forward_sessions + ' sessions'],
+    ['After a break', (pb.strongly_defended ? num(pb.strongly_defended.median_pct, 2) + '%' : '\u2014'),
+      'median move, well-defended']
+  ]));
+  box.append(makeTable(Object.keys(bt).map(k => ({ touches: k, n: bt[k].n,
+    broke: bt[k].broke_pct })), [
+    { k: 'touches', label: 'Touches' },
+    { k: 'n', label: 'Observations', r: 1, html: v => num(v, 0) },
+    { k: 'broke', label: 'Broke %', r: 1, html: v => num(v, 1) }
+  ], { limit: 10, noSearch: true }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Does a well-touched level hold?', num(d.observations, 0) + ' observations', box,
+    'level_defence.json \u00b7 how often a level broke, by how many times it had been touched.',
+    'level_defence.json', 96);
+}
+
+/* GANN SQUARE OF 9. gann_so9.json - the levels against prime-shifted levels: no difference. */
+async function gannSo9Card(){
+  let d;
+  try { d = await J('gann_so9.json'); } catch (_) { return null; }
+  if (!d || !d.gann) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Gann levels', num(d.gann.rate_pct, 1) + '%', d.gann.hits + ' of ' + d.gann.tries],
+    ['Random levels', num(d.random.rate_pct, 1) + '%', d.random.hits + ' of ' + d.random.tries],
+    ['Difference', num(d.difference_pts, 2) + ' pts', 'z = ' + num(d.z, 2)],
+    ['Verdict', d.verdict || '\u2014', d.pivots + ' pivots, ' + d.sessions + ' sessions']
+  ]));
+  const ba = d.by_angle || {};
+  if (Object.keys(ba).length){
+    box.append(makeTable(Object.keys(ba).map(k => ({ angle: k + '\u00b0',
+      n: ba[k].n, rate: ba[k].rate_pct })), [
+      { k: 'angle', label: 'Angle' },
+      { k: 'n', label: 'Tries', r: 1, html: v => num(v, 0) },
+      { k: 'rate', label: 'Reaction %', r: 1, html: v => num(v, 1) }
+    ], { limit: 10, noSearch: true }));
+  }
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.what || '') + ' ' + (d.note || '');
+  box.append(n);
+  return card('Gann Square of 9, tested', 'vs random levels', box,
+    'gann_so9.json \u00b7 the levels drawn from real pivots against the same levels at shifted angles.',
+    'gann_so9.json', 96);
+}
+
+/* DECEMBER, MEASURED. december.json - is the month quiet? */
+async function decemberCard(){
+  let d;
+  try { d = await J('december.json'); } catch (_) { return null; }
+  if (!d || !d.dec) return null;
+  const rows = ['dec', 'other', 'before25', 'after25'].filter(k => d[k]).map(k => ({
+    bucket: k === 'dec' ? 'December' : k === 'other' ? 'Rest of year'
+      : k === 'before25' ? 'December, before the 25th' : 'December, after the 25th',
+    n: d[k].n, vol: d[k].median_rel_volume, range: d[k].median_range_pct,
+    move: d[k].median_move_pct, p99: d[k].p99_move_pct, big: d[k].big_move_share_pct
+  }));
+  const box = document.createElement('div');
+  box.append(makeTable(rows, [
+    { k: 'bucket', label: 'Window' },
+    { k: 'n', label: 'Sessions', r: 1, html: v => num(v, 0) },
+    { k: 'vol', label: 'Rel. volume', r: 1, html: v => num(v, 3) },
+    { k: 'range', label: 'Range %', r: 1, html: v => num(v, 2) },
+    { k: 'move', label: 'Move %', r: 1, html: v => num(v, 2) },
+    { k: 'p99', label: '99th pct move %', r: 1, html: v => num(v, 2) },
+    { k: 'big', label: 'Big-move share %', r: 1, html: v => num(v, 2) }
+  ], { limit: 10, noSearch: true, csvName: 'arthasaar-december' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Is December quiet?', 'measured, not assumed', box,
+    'december.json \u00b7 December against the rest of the year, on the same stocks.', 'december.json', 96);
+}
+
+/* SIP vs LUMP SUM, monthly. monthly_invest.json */
+async function monthlyInvestCard(){
+  let d;
+  try { d = await J('monthly_invest.json'); } catch (_) { return null; }
+  if (!d || !d.sip) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['SIP annualised', num(d.sip.annualised_pct, 2) + '%', 'every month, ' + d.months + ' months'],
+    ['Lump sum annualised', num(d.lump_sum.annualised_pct, 2) + '%', 'all at the start'],
+    ['60/40 rebalanced', num(d.rebalanced_60_40_annualised_pct, 2) + '%', 'annual rebalance'],
+    ['60/40 drifting', num(d.drifting_60_40_annualised_pct, 2) + '%', 'never rebalanced']
+  ]));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.note || '') + ' Window ' + (d.window || '') + ', cost ' + num(d.cost_pct, 2) + '% per trade.';
+  box.append(n);
+  return card('SIP against lump sum, on this data', d.window || '', box,
+    'monthly_invest.json \u00b7 the same Nifty, invested monthly against all at once.', 'monthly_invest.json', 96);
+}
+
+/* GOLD DRAWDOWNS. gold_drawdown.json */
+async function goldDrawdownCard(){
+  let d;
+  try { d = await J('gold_drawdown.json'); } catch (_) { return null; }
+  if (!d || d.points == null) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Peak (intraday)', '\u20b9' + num(d.peak_intraday, 0), d.from + ' to ' + d.to],
+    ['Last close', '\u20b9' + num(d.last_close, 0), ''],
+    ['From the high', num(d.drawdown_from_intraday_high_pct, 1) + '%', 'intraday peak'],
+    ['Corrections 10%+', String((d.all_corrections_10pct || []).length), 'median depth ' + num(d.median_10pct_depth, 1) + '%']
+  ]));
+  const c30 = (d.corrections_30pct_from_highs || []);
+  if (c30.length){
+    box.append(makeTable(c30.map(c => ({ peak: c.peak, trough: c.trough, depth: c.depth_pct })), [
+      { k: 'peak', label: 'Peak' }, { k: 'trough', label: 'Trough' },
+      { k: 'depth', label: 'Depth %', r: 1, html: v => num(v, 1) }
+    ], { limit: 10, noSearch: true }));
+  }
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Gold: drawdowns from the high', d.points + ' months', box,
+    'gold_drawdown.json \u00b7 every fall of 10% or more in gold, measured.', 'gold_drawdown.json', 96);
+}
+
 /* FULL SCREENER. Every field in screener.json, and its own saved presets as chips. The preset
    rules are written here in JS, not eval'd from the file, because the page's CSP has no
    'unsafe-eval' - a test string from JSON would be blocked. Each one mirrors the rule the
@@ -12962,6 +13649,7 @@ async function renderRules(main){
     + 'not show a current signal, an entry, or what to do now. A setup whose latest entry happens to '
     + 'be open today means nothing, and showing it would turn research into a recommendation.</p>';
   main.append(card('What is not here', 'read this', n, ''));
+  { const rh = await ruleHarnessCard(); if (rh) main.append(rh); }
 }
 
 /* =====================================================================================
@@ -13536,6 +14224,7 @@ async function renderStrategyRecord(main){
   }
 
   main.append(w);
+  { const se = await strategyEngineCard(); if (se) main.append(se); }
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -13769,6 +14458,7 @@ async function renderSeasonality(main){
     + '<p style="margin:0;line-height:1.65">Past seasonality describes what happened. It is not a '
     + 'forecast, and nothing here is advice to buy, sell or time anything.</p>';
   main.append(card('What could make this wrong', 'read this', cav, ''));
+  { const dc = await decemberCard(); if (dc) main.append(dc); }
 }
 
 async function renderAstro(main){
@@ -14059,6 +14749,7 @@ async function renderAstro(main){
     + '<p style="margin:0;line-height:1.65">Until then this page shows the claim, the source and '
     + 'the one test that can be run today - and says plainly that it is not advice.</p>';
   main.append(card('What this does not do', 'read this', gap, ''));
+  { const ac = await astroCalendarCard(); if (ac) main.append(ac); }
 }
 
 async function renderDividends(main){
@@ -14546,6 +15237,7 @@ async function renderFno(main){
   const tr = await trapIndicatorCard(); if (tr) main.append(tr);
   const poi = await priceOiCard(); if (poi) main.append(poi);
   const oim = await oiMeasuresCard(); if (oim) main.append(oim);
+  { const ls = await lotSizesCard(); if (ls) main.append(ls); }
 }
 
 async function renderDeals(main){
@@ -15499,6 +16191,7 @@ async function renderCommodities(main){
         p.textContent = 'commodities.json and metals.json are both empty this run.'; return p; })(),
       'The commodity pull is a free-source best effort; MCX itself blocks automated reads.'));
   }
+  { const gd = await goldDrawdownCard(); if (gd) main.append(gd); }
 }
 
 async function renderIndices(main){
@@ -15529,6 +16222,7 @@ async function renderIndices(main){
   const first = list.find(x => x.id === 'nifty50') || list[0];
   if (first) pickIndex(first.id);
   { const ic = await indexContributorCard(); if (ic) main.append(ic); }
+  { const mh = await membershipHistoryCard(); if (mh) main.append(mh); }
 }
 
 /* Scheme names run to 70+ characters ("SBI HEALTHCARE OPPORTUNITIES FUND - Regular Plan -
@@ -19020,6 +19714,7 @@ async function renderPatternsPage(main){
   main.append(card('Every detection', '', makeTable(d.rows, cols,
     {limit:120, placeholder:'Search symbol or pattern…'}), 'patterns.json'));
   // Gaps ek hi page par - dono price-behaviour checks hain
+  { const pr = await patternResultsCard(); if (pr) main.append(pr); }
   await renderGapsPage(main, true);
 }
 
@@ -19076,6 +19771,8 @@ async function renderLevelsPage(main){
   // almost same naam. Ab ek page: pehle table, phir level map.
   await renderGeneric(main, ['levels.json'], 'Pivot levels');
   await renderLevelMap(main);
+  { const ld = await levelDefenceCard(); if (ld) main.append(ld); }
+  { const gs = await gannSo9Card(); if (gs) main.append(gs); }
 }
 
 /* =====================================================================================
@@ -19515,6 +20212,8 @@ async function renderFoHistory(main){
   { const oc = await optionContractsCard(); if (oc) main.append(oc); }
   { const og = await optionGainCard(); if (og) main.append(og); }
   { const vr = await vrpCard(); if (vr) main.append(vr); }
+  { const om = await foIndexOiMonthlyCard(); if (om) main.append(om); }
+  { const hc = await hedgeCostCard(); if (hc) main.append(hc); }
 }
 
 /* =====================================================================================
@@ -26252,7 +26951,8 @@ async function renderChannelHub(main, startKey){
         await renderYouTubeBrain(host); await renderChannelClaims(host);
       } },
     { key: 'channel', label: 'Channel record', hash: 'channel',
-      render: async host => { host.append(await renderChannelRecord(host)); } }
+      render: async host => { host.append(await renderChannelRecord(host));
+        const _cc = await channelCardsCard(); if (_cc) host.append(_cc); } }
   ];
   return mountTabHub(main, {
     canon: 'channelhub', label: 'Channel claims & record',
@@ -26423,7 +27123,9 @@ async function route(){
       [['Write a rule', 'rulelab'], ['Rule tests', 'rules'], ['Experiment Lab', 'experiments']],
       'Define a rule, test it historically, and inspect controlled experiments.');
     else if (id === 'graveyard') { main.append(await renderGraveyard(main)); }
-    else if (id === 'delisted') { main.append(await renderDelisted(main)); }
+    else if (id === 'delisted') { main.append(await renderDelisted(main));
+      { const ih = await ipoHistoryCard(); if (ih) main.append(ih); }
+      { const sm = await survivorshipMembershipCard(); if (sm) main.append(sm); } }
     else if (id === 'journal') { main.append(await renderJournal(main)); }
     else if (id === 'strategylab') { main.append(await renderStrategyLab(main)); }
     else if (id === 'charts') {

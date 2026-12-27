@@ -27808,20 +27808,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (wasOpen){ try { if (menuBtn) menuBtn.focus(); } catch (_) {} }
   };
   if (menuBtn) menuBtn.onclick = open;
-  // Opening a card in the menu puts the cursor straight into the search box, so the phone
-  // keyboard comes up on its own and the reader can type the section instead of scrolling.
-  // Focus is set from the click itself (not a later 'toggle' task), because a phone only opens
-  // its keyboard inside the tap that asked for it.
-  drawer.addEventListener('click', ev => {
-    const sm = ev.target.closest && ev.target.closest('details.dg > summary');
-    if (!sm || !ds) return;
-    const d = sm.parentNode;
-    // the default action (the toggle) runs after this handler, so d.open is still the old value:
-    // focus only when the card is being opened, not when it is being closed
-    if (d && d.open) return;
-    // focus synchronously: a phone only raises its keyboard inside the tap that asked for it
-    try { ds.focus({ preventScroll: true }); } catch (_) { try { ds.focus(); } catch (_) {} }
-  });
+  // Nothing in this menu takes focus on its own. Tapping a card only opens or closes the card;
+  // the search box gets the cursor when the reader taps the search box. Auto-focusing it on open
+  // or on a card tap raised the phone keyboard before anything had been asked for.
   $('#dclose').onclick = close;
   scrim.onclick = close;
   drawer.addEventListener('click', e => { if (e.target.tagName === 'A') close(); });

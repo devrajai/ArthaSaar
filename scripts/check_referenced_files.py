@@ -56,7 +56,13 @@ def main() -> int:
         refs |= set(re.findall(r"['\"]([a-z0-9_]+\.json)['\"]", m.group(1), re.I))
 
     docs = Path(args.docs)
+    # A file published as name.json.gz only is served to the page: fetchGz() asks for the .gz
+    # twin first and falls back to the plain path. Counting only the plain .json reported four
+    # live files - ban_list, max_pain, pcr_history, stock_oi - as missing, which is the same
+    # kind of false alarm this check exists to prevent in the other direction.
     have = {p.name for p in docs.glob("*.json")}
+    have_gz = {p.name[:-3] for p in docs.glob("*.json.gz")}
+    have |= have_gz
     missing = sorted(r for r in refs if r not in have)
     present = sorted(r for r in refs if r in have)
 
@@ -65,6 +71,7 @@ def main() -> int:
         "present": len(present),
         "missing": len(missing),
         "missing_list": missing,
+        "gz_only": sorted(r for r in present if r not in {p.name for p in docs.glob("*.json")}),
         "what": ("Every JSON filename the page asks for, checked against the folder. A missing file "
                  "that the code handles gracefully produces a plausible answer from nothing."),
         "note": ("This check exists because two answer-bank files pointed at test fixtures - "

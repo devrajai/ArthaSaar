@@ -3348,6 +3348,7 @@ async function renderSectors(main){
                    .map(r => ({name: r.name, chg_pct: r.avg_chg}));
   main.append(card('Sector heat map', hm.length + ' sectors', heatMap(hm),
     'Colour is the size of the average move across each sector. Deeper colour, bigger move.'));
+  { const tt = await themeTreesCard(); if (tt) main.append(tt); }
   const cols = [{k:'name',label:'Sector'},{k:'advances',label:'Adv',r:1},{k:'declines',label:'Dec',r:1},
     {k:'avg_chg',label:'Avg change',r:1,html:v=>pct(v)}];
   if (conMeta){
@@ -5255,11 +5256,12 @@ async function renderRepo(main){
 }
 
 async function renderDataHealth(main){
-  let dh = null, claims = null, hf = null, dm = null;
+  let dh = null, claims = null, hf = null, dm = null, rf = null;
   try { dh = await J('data_health.json'); } catch (_) {}
   try { hf = await J('health.json'); } catch (_) {}
   try { dm = await J('data_manifest.json'); } catch (_) {}
   try { claims = await J('astro_claims.json'); } catch (_) {}
+  try { rf = await J('referenced_files.json'); } catch (_) {}
   let cm = null;
   try { cm = await J('card_meta.json'); } catch (_) { cm = null; }
   const cardsFor = f => (cm && cm.by_file && cm.by_file[f]) || [];
@@ -5387,6 +5389,33 @@ async function renderDataHealth(main){
     cb.append(cp);
     main.append(card('Claim ledger', rows.length + ' claims', cb,
       'Sector lists exist only in the video\u2019s speech, not its title, so these are transcribed by hand.'));
+  }
+  // THE MISSING-FILE CHECK. The pipeline writes referenced_files.json every night: every JSON the
+  // page asks for, checked against the folder. The file was published and no page read it.
+  if (rf && rf.referenced != null){
+    const rb = document.createElement('div');
+    rb.append(tiles([
+      ['Files the page asks for', String(rf.referenced), 'named in the code'],
+      ['Present', String(rf.present), 'in the folder, .json or .json.gz'],
+      ['Missing', String(rf.missing), (rf.missing ? 'the code handles it' : 'nothing missing')],
+      ['Published as .gz only', String((rf.gz_only || []).length), 'served by the gzip path']
+    ]));
+    const miss = rf.missing_list || [];
+    if (miss.length){
+      const mb = document.createElement('p');
+      mb.style.cssText = 'margin:12px 0 0;line-height:1.7';
+      mb.textContent = 'Asked for but not in the folder: ' + miss.join(', ') + '. The code catches the '
+        + 'failure, so the page shows nothing where that data would be - which is the point of listing it.';
+      rb.append(mb);
+    } else {
+      const mb = document.createElement('p');
+      mb.style.cssText = 'margin:12px 0 0;line-height:1.7';
+      mb.textContent = 'Every file the page asks for is in the folder. A file published only as .json.gz '
+        + 'counts as present: the page asks for the .gz twin first.';
+      rb.append(mb);
+    }
+    main.append(card('Files the page asks for', rf.present + ' of ' + rf.referenced + ' present', rb,
+      rf.what || ''));
   }
   const nb = document.createElement('div');
   nb.innerHTML = '<p style="margin:0 0 10px;line-height:1.65">Every figure on this site is arithmetic on prices the pipeline collected, or a count of what happened. Nothing is forecast, and nothing is a recommendation.</p>'
@@ -6053,6 +6082,7 @@ async function renderGames(main){
   paintStats();
   tabBtn();
   paint();
+  { const cq = await chartQuizCard(); if (cq) main.append(cq); }
 }
 
 /* =====================================================================================
@@ -7367,6 +7397,25 @@ async function renderPlanner(main){
                    hint: 'median ' + c.median_5y + '% over five years, ' + c.funds + ' funds' });
       });
     } catch (_) {}
+    // INDICES. The box found stocks but not a single index: typing "Nifty" offered nothing, which
+    // is the first thing many people type.
+    try {
+      const ix = await J('indices.json');
+      (ix.heat || ix.indices || []).forEach(r => {
+        if (!r || !r.name) return;
+        out.push({ kind: 'index', label: r.name, route: 'indices',
+                   hint: (r.category || '') + (r.count ? ' \u00b7 ' + r.count + ' stocks' : '') });
+      });
+    } catch (_) {}
+    // CRYPTO. Same gap: the coin list was only reachable through the menu.
+    try {
+      const cr = await J('crypto.json');
+      (cr.rows || []).forEach(r => {
+        if (!r || !r.symbol) return;
+        out.push({ kind: 'crypto', label: r.symbol, route: 'crypto',
+                   hint: (r.name || '').slice(0, 50) + (r.close != null ? ' \u00b7 $' + num(r.close, 2) : '') });
+      });
+    } catch (_) {}
     SEARCH_INDEX = out;
     return out;
   }
@@ -7423,8 +7472,14 @@ async function renderPlanner(main){
       const q = input.value.trim().toLowerCase();
       if (q.length < 2){ showRes(false); return; }
       if (!idx.length) idx = await buildSearchIndex();
+      // A tie in the score is broken by kind: a page or an index is a better answer than the
+      // twelfth ETF whose name starts with the same word ("nifty" used to fill all eight slots
+      // with ETFs and never show Nifty 50).
+      const KRANK = { page: 0, index: 1, stock: 2, etf: 3, crypto: 4, 'fund category': 5 };
       const hits = idx.map(it => ({ it, s: searchScore(it, q) }))
-        .filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 8);
+        .filter(x => x.s > 0)
+        .sort((a, b) => (b.s - a.s) || ((KRANK[a.it.kind] ?? 9) - (KRANK[b.it.kind] ?? 9)))
+        .slice(0, 8);
 
       results.innerHTML = '';
       showRes(true);
@@ -7433,7 +7488,7 @@ async function renderPlanner(main){
         const none = document.createElement('div');
         none.className = 'hsearch-none';
         none.innerHTML = 'Nothing matched <b>' + esc(q) + '</b>. '
-          + 'This box finds stocks by symbol, ETFs, fund categories and page names. '
+          + 'This box finds stocks by symbol, ETFs, indices, crypto coins, fund categories and page names. '
           + 'It will not guess at a question.';
         results.append(none);
         return;
@@ -8352,6 +8407,79 @@ async function renderCompare(main){
   });
 
   paint(raw);
+
+  const pool = await comparePoolCard();
+  if (pool) main.append(pool);
+}
+
+/* COMPARE POOL. 621 instruments the site already holds a record for - stocks, mutual funds,
+   indices and two commodities - with the one number each can be judged on. The page above only
+   takes stock symbols from stocks.json; this is the rest of the pool, so a fund or gold can be
+   looked up on the same fields. */
+async function comparePoolCard(){
+  let d;
+  try { d = await J('compare_pool.json'); } catch (_) { return null; }
+  const rows = (d && d.rows) || [];
+  if (!rows.length) return null;
+
+  const box = document.createElement('div');
+  const chipRow = document.createElement('div');
+  chipRow.className = 'nchips';
+  chipRow.style.cssText = 'margin:0 0 8px;flex-wrap:wrap';
+  const countLine = document.createElement('p');
+  countLine.className = 'sub';
+  countLine.style.cssText = 'margin:0 0 6px;line-height:1.7';
+  const host = document.createElement('div');
+  box.append(chipRow, countLine, host);
+
+  const kinds = ['All'];
+  rows.forEach(r => { if (r.kind && kinds.indexOf(r.kind) < 0) kinds.push(r.kind); });
+  let cur = 'All';
+  const chips = [];
+  kinds.forEach(k => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = k === 'All' ? 'All ' + rows.length : k + ' ' + rows.filter(r => r.kind === k).length;
+    b.dataset.kind = k;
+    b.addEventListener('click', () => { cur = k; paint(); });
+    chips.push(b); chipRow.append(b);
+  });
+
+  const COLS = [
+    { k: 'name', label: 'Instrument' },
+    { k: 'kind', label: 'Kind' },
+    { k: 'total_ret', label: 'Total return %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+    { k: 'sip_mult', label: 'SIP multiplier', r: 1, html: v => v == null ? '\u2014' : num(v, 2) + 'x' },
+    { k: 'worst_vs_inv', label: 'Worst vs lump sum %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+    { k: 'r3', label: '3y return %', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+    { k: 'r5', label: '5y return %', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+    { k: 'mdd', label: 'Max drawdown %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+    { k: 'vol', label: 'Volatility %', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+    { k: 'from', label: 'From' }
+  ];
+
+  function paint(){
+    chips.forEach(b => {
+      const on = b.dataset.kind === cur;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const list = cur === 'All' ? rows : rows.filter(r => r.kind === cur);
+    countLine.textContent = list.length.toLocaleString('en-IN') + ' instruments'
+      + (cur === 'All' ? '' : ' of kind ' + cur)
+      + '. SIP multiplier and worst-vs-lump-sum come from a price series (stocks, commodities); '
+      + 'mutual funds carry published 3 and 5-year returns and drawdown but no SIP multiplier. '
+      + 'A dash means the field is not held for that instrument.';
+    host.innerHTML = '';
+    host.append(makeTable(list, COLS, { limit: 120, placeholder: 'Search an instrument\u2026',
+      csvName: 'arthasaar-compare-pool' }));
+  }
+  paint();
+
+  return card('Compare pool: every instrument with a record', rows.length.toLocaleString('en-IN') + ' instruments',
+    box,
+    'compare_pool.json \u00b7 ' + (d.gaps || ''),
+    'compare_pool.json', 30);
 }
 
 
@@ -11235,6 +11363,430 @@ async function renderStocks(main){
       {k:'chg_5d',label:'5D',r:1,html:v=>pct(v)},{k:'rsi',label:'RSI',r:1,html:v=>num(v,1)},
       {k:'trend',label:'Trend'}], {limit:150, placeholder:'Search symbol, name, trend…'}),
     'screener.json · all ' + s.count.toLocaleString('en-IN') + ' stocks. Click a column to sort, type to filter.'));
+
+  // The screener file carries 24 fields and 14 saved filters. The table above shows six and
+  // none of the filters, so the rest was written, shipped and never read. This card is the
+  // whole file: every column, and the filters as one-tap chips.
+  const sc = await screenerFullCard();
+  if (sc) main.append(sc);
+  const qs = await qualityScoresCard(); if (qs) main.append(qs);
+  const asm = await asmSurveillanceCard(); if (asm) main.append(asm);
+}
+
+/* QUALITY SCORES. Two files the pipeline writes nightly and no page reads: the 0-7 financial
+   health checklist (220 companies) and the 9-point Piotroski F-score (100 stocks). Both are
+   built from published statements and both say what they are on the card. */
+async function qualityScoresCard(){
+  let h = null, ps = null;
+  try { h = await J('health_scores.json'); } catch (_) {}
+  try { ps = await J('piotroski_scores.json'); } catch (_) {}
+  if (!h && !ps) return null;
+  const box = document.createElement('div');
+  const addBlock = (d, title, tag, cols, rowFn, note) => {
+    if (!d || !(d.rows || []).length) return;
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'margin:0 0 14px';
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:13px;font-weight:600;margin:0 0 6px';
+    hd.textContent = title;
+    wrap.append(hd);
+    wrap.append(makeTable(d.rows.map(rowFn), cols, { limit: 120, placeholder: 'Search a stock\u2026' }));
+    if (note){
+      const p = document.createElement('p');
+      p.className = 'note';
+      p.textContent = note;
+      wrap.append(p);
+    }
+    box.append(wrap);
+  };
+  addBlock(h, 'Financial health checklist \u00b7 ' + (h.count || 0) + ' companies',
+    '', [
+      { k: 'sym', label: 'Symbol' }, { k: 'name', label: 'Name' },
+      { k: 'score', label: 'Score', r: 1, html: v => v == null ? '\u2014' : String(v) },
+      { k: 'out_of', label: 'Out of', r: 1 },
+      { k: 'sector', label: 'Sector' },
+      { k: 'rev_cr', label: 'Revenue Cr', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+      { k: 'pat_cr', label: 'PAT Cr', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+      { k: 'net_margin_pct', label: 'Net margin %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+      { k: 'de', label: 'Debt / equity', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+      { k: 'flags', label: 'Flags', html: v => (Array.isArray(v) && v.length) ? v.join(', ') : '\u2014' }
+    ], r => ({ sym: r.sym, name: r.name, score: r.score, out_of: r.out_of, sector: r.sector,
+      rev_cr: r.rev_cr, pat_cr: r.pat_cr, net_margin_pct: r.net_margin_pct, de: r.de,
+      flags: r.flags }), h.caveat || '');
+  addBlock(ps, 'Piotroski F-score \u00b7 ' + (ps.count || 0) + ' stocks', '', [
+    { k: 'sym', label: 'Symbol' },
+    { k: 'f_score', label: 'F-score', r: 1, html: v => v == null ? '\u2014' : String(v) },
+    { k: 'out_of', label: 'Out of', r: 1 },
+    { k: 'cfo_cr', label: 'CFO Cr', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+    { k: 'pat_cr', label: 'PAT Cr', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+    { k: 'cfo_pat', label: 'CFO / PAT', r: 1, html: v => v == null ? '\u2014' : num(v, 2) + 'x' },
+    { k: 'asm', label: 'Surveillance', html: v => v ? String(v) : '\u2014' },
+    { k: 'flags', label: 'Flags', html: v => (Array.isArray(v) && v.length) ? v.join(', ') : '\u2014' }
+  ], r => ({ sym: r.sym, f_score: r.f_score, out_of: r.out_of, cfo_cr: r.cfo_cr,
+    pat_cr: r.pat_cr, cfo_pat: r.cfo_pat, asm: r.asm, flags: r.flags }), ps.caveat || '');
+  return card('Quality scores: a checklist, not a rating', (h ? h.count : 0) + ' health \u00b7 ' + (ps ? ps.count : 0) + ' F-score',
+    box,
+    'Two checklists built from published annual statements. A high score is not a buy signal and a low score is not a warning: the checks only say whether the reported numbers improved.',
+    'health_scores.json', 26);
+}
+
+/* ASM / GSM SURVEILLANCE. NSE publishes which stocks are under its additional surveillance
+   measures; the file has been in the repo since December and nothing read it. */
+async function asmSurveillanceCard(){
+  let d;
+  try { d = await J('nse_asm_list.json'); } catch (_) { return null; }
+  const data = d && d.data;
+  if (!data) return null;
+  const lt = ((data.longterm || {}).data || []);
+  const st = ((data.shortterm || {}).data || []);
+  const rows = [];
+  lt.forEach(r => rows.push({ sym: r.symbol, name: r.companyName, kind: 'Long term',
+    stage: r.asmSurvIndicator, code: r.survCode, since: r.asmTime, desc: r.survDesc }));
+  st.forEach(r => rows.push({ sym: r.symbol, name: r.companyName, kind: 'Short term',
+    stage: r.asmSurvIndicator, code: r.survCode, since: r.asmTime, desc: r.survDesc }));
+  if (!rows.length) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Long term', String(lt.length), 'LTASM names'],
+    ['Short term', String(st.length), 'STASM names'],
+    ['List date', (d.updated || '').slice(0, 10), 'NSE file']
+  ]));
+  const p = document.createElement('p');
+  p.className = 'sub';
+  p.style.cssText = 'margin:10px 0 8px;line-height:1.7';
+  p.textContent = 'NSE puts a stock under Additional Surveillance Measure when its price or volume '
+    + 'moves look unusual. The rules restrict how much a stock can move in a day and how much '
+    + 'margin you must post. Being on the list is a fact about the exchange rulebook, not a view '
+    + 'on the company.';
+  box.append(p);
+  box.append(makeTable(rows, [
+    { k: 'sym', label: 'Symbol' }, { k: 'name', label: 'Company' },
+    { k: 'kind', label: 'List' }, { k: 'stage', label: 'Stage' },
+    { k: 'code', label: 'Code' }, { k: 'since', label: 'Since' }
+  ], { limit: 80, placeholder: 'Search a symbol or company\u2026', csvName: 'arthasaar-asm-list' }));
+  return card('Surveillance lists (ASM / GSM)', rows.length + ' stocks', box,
+    'nse_asm_list.json \u00b7 ' + (d.updated ? 'file dated ' + d.updated.slice(0, 10) : '') +
+    '. The exchange\u2019s own list, copied as published.', 'nse_asm_list.json', 48);
+}
+
+/* PAIR LEDGER. 914 scored pair signals with what happened after the z-score crossed 2: the
+   ratio move, the mean move, and which of the two closed the gap. */
+async function pairLedgerCard(){
+  let d;
+  try { d = await J('pair_ledger.json'); } catch (_) { return null; }
+  const sig = (d && d.signals) || [];
+  if (!sig.length) return null;
+  const scored = sig.filter(x => x.scored);
+  const wins = scored.filter(x => x.outcome === 'win').length;
+  const why = {};
+  scored.forEach(x => { why[x.why || 'not stated'] = (why[x.why || 'not stated'] || 0) + 1; });
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Signals logged', String(sig.length), d.window + '-session window, |z| \u2265 ' + d.entry],
+    ['Scored', String(scored.length), d.window_sessions + ' sessions to resolve'],
+    ['Won', scored.length ? Math.round(wins / scored.length * 100) + '%' : '\u2014', wins + ' of ' + scored.length],
+    ['Spread reverted', String(why['spread reverted'] || 0), 'the case the trade relies on']
+  ]));
+  const rows = sig.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(x => ({
+    date: x.date, pair: x.pair, z: x.z, side: x.side, outcome: x.outcome,
+    pnl: x.pnl_pct, ratio_move: x.ratio_move_pct, mean_move: x.mean_move_pct, why: x.why
+  }));
+  box.append(makeTable(rows, [
+    { k: 'date', label: 'Signal date' }, { k: 'pair', label: 'Pair' },
+    { k: 'z', label: 'z', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+    { k: 'side', label: 'Side' },
+    { k: 'pnl', label: 'Result %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+    { k: 'ratio_move', label: 'Ratio move %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+    { k: 'mean_move', label: 'Mean move %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+    { k: 'why', label: 'Why the gap closed' },
+    { k: 'outcome', label: 'Outcome' }
+  ], { limit: 80, placeholder: 'Search a pair\u2026', csvName: 'arthasaar-pair-ledger' }));
+  const p = document.createElement('p');
+  p.className = 'note';
+  p.textContent = 'A z-score can return to zero two ways: the spread moves back (the trade makes money) '
+    + 'or the average moves to the spread (the trade loses while the z looks fine). Both are counted '
+    + 'separately here. Past signals on past data; not a forecast and not a suggestion.';
+  box.append(p);
+  return card('Pair signal ledger', sig.length + ' signals \u00b7 ' + scored.length + ' scored', box,
+    'pair_ledger.json \u00b7 ' + (d.updated ? 'updated ' + d.updated : '') + '. Each signal is scored once, '
+    + d.window_sessions + ' sessions after it was recorded.', 'pair_ledger.json', 26);
+}
+
+/* THEME TREES. Six supply-chain groupings built from the screener and financials files. */
+async function themeTreesCard(){
+  let d;
+  try { d = await J('theme_trees.json'); } catch (_) { return null; }
+  const themes = (d && d.themes) || [];
+  if (!themes.length) return null;
+  const box = document.createElement('div');
+  themes.forEach(t => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'margin:0 0 14px';
+    const hd = document.createElement('div');
+    hd.style.cssText = 'font-size:13px;font-weight:600;margin:0 0 4px';
+    hd.textContent = t.title + ' \u00b7 ' + (t.count || (t.nodes || []).length) + ' stocks'
+      + (t.avg_chg_20d != null ? ' \u00b7 avg 20d ' + (t.avg_chg_20d > 0 ? '+' : '') + t.avg_chg_20d + '%' : '');
+    wrap.append(hd);
+    if (t.thesis){
+      const th = document.createElement('p');
+      th.className = 'sub';
+      th.style.cssText = 'margin:0 0 6px;line-height:1.7';
+      th.textContent = t.thesis;
+      wrap.append(th);
+    }
+    wrap.append(makeTable((t.nodes || []).map(n => ({
+      sym: n.sym, name: n.name, stage: n.stage, role: n.role, close: n.close,
+      chg_20d: n.chg_20d, rsi: n.rsi, trend: n.trend, rev_cr: n.rev_cr, health: n.health_score
+    })), [
+      { k: 'sym', label: 'Symbol' }, { k: 'name', label: 'Company' }, { k: 'stage', label: 'Stage' },
+      { k: 'role', label: 'Role' },
+      { k: 'close', label: 'Close', r: 1, html: v => num(v) },
+      { k: 'chg_20d', label: '20D %', r: 1, html: v => pct(v) },
+      { k: 'rsi', label: 'RSI', r: 1, html: v => num(v, 1) },
+      { k: 'trend', label: 'Trend' },
+      { k: 'rev_cr', label: 'Revenue Cr', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+      { k: 'health', label: 'Health', html: v => v ? String(v) : '\u2014' }
+    ], { limit: 30, noSearch: true }));
+    box.append(wrap);
+  });
+  const p = document.createElement('p');
+  p.className = 'note';
+  p.textContent = d.caveat || '';
+  box.append(p);
+  return card('Supply-chain theme trees', themes.length + ' themes', box,
+    'theme_trees.json \u00b7 groupings built from the symbols present in the repo files. '
+    + 'An illustration of how a chain fits together, not a basket to buy.', 'theme_trees.json', 30);
+}
+
+/* CHART QUIZ. Nine real Nifty episodes with the dates hidden: what happened next, against the
+   base rate for any random day. */
+async function chartQuizCard(){
+  let d;
+  try { d = await J('chart_quiz.json'); } catch (_) { return null; }
+  const eps = (d && d.episodes) || [];
+  if (!eps.length) return null;
+  const b = d.baseline || {};
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Episodes', String(eps.length), 'real Nifty 50 windows'],
+    ['Any day, up in 20', (b.up_20d_pct != null ? b.up_20d_pct + '%' : '\u2014'), b.n_20d ? num(b.n_20d, 0) + ' sessions' : ''],
+    ['Any day, up in 60', (b.up_60d_pct != null ? b.up_60d_pct + '%' : '\u2014'), b.n_60d ? num(b.n_60d, 0) + ' sessions' : ''],
+    ['Mean 20-day move', (b.mean_20d != null ? '+' + b.mean_20d + '%' : '\u2014'), 'the baseline to beat']
+  ]));
+  const rows = eps.map(e => ({ id: e.id, setup: e.setup_tag, date: e.decision_date,
+    vix: e.vix_at_decision, prev20: e.prev_20d_pct, prev60: e.prev_60d_pct,
+    act20: e.actual_20d_pct, act60: e.actual_60d_pct,
+    verdict: e.outcome_20d || '', lesson: e.bias_lesson || '' }));
+  box.append(makeTable(rows, [
+    { k: 'id', label: 'Episode' }, { k: 'setup', label: 'Setup' }, { k: 'date', label: 'Decision date' },
+    { k: 'vix', label: 'VIX', r: 1, html: v => num(v, 1) },
+    { k: 'prev20', label: 'Prior 20d %', r: 1, html: v => pct(v) },
+    { k: 'act20', label: 'Next 20d %', r: 1, html: v => v == null ? '\u2014' : pct(v) },
+    { k: 'act60', label: 'Next 60d %', r: 1, html: v => v == null ? '\u2014' : pct(v) },
+    { k: 'verdict', label: 'Outcome' },
+    { k: 'lesson', label: 'Bias at work' }
+  ], { limit: 20, noSearch: true }));
+  const p = document.createElement('p');
+  p.className = 'note';
+  p.textContent = (d.caveat || '') + ' The interactive version with the dates hidden is in Games and quizzes.';
+  box.append(p);
+  return card('Chart quiz: what happened next', eps.length + ' episodes', box,
+    'chart_quiz.json \u00b7 ' + (d.source || '') + '. Dates are shown here because the answers are; '
+    + 'the quiz hides them.', 'chart_quiz.json', 30);
+}
+
+/* OPTION CONTRACTS. The per-contract archive: how many contracts over how many days, and which
+   indices it covers. A summary only - the rows live in the pipeline, not in the page. */
+async function optionContractsCard(){
+  let d;
+  try { d = await J('option_contracts.json'); } catch (_) { return null; }
+  if (!d || !d.contracts) return null;
+  const box = document.createElement('div');
+  const bySym = d.by_symbol || {};
+  box.append(tiles([
+    ['Contracts', num(d.contracts, 0), 'one row per contract per day'],
+    ['Days', String(d.days || '\u2014'), 'sessions covered'],
+    ['Latest date', d.latest_date || '\u2014', 'last bhavcopy in the archive'],
+    ['Indices', Object.keys(bySym).join(', ') || '\u2014', 'each with expiry attached']
+  ]));
+  const p = document.createElement('p');
+  p.style.cssText = 'margin:12px 0 0;line-height:1.7';
+  p.textContent = d.note || '';
+  box.append(p);
+  if (Object.keys(bySym).length){
+    box.append(makeTable(Object.keys(bySym).map(k => ({ index: k, contracts: bySym[k] })),
+      [{ k: 'index', label: 'Index' }, { k: 'contracts', label: 'Contracts', r: 1, html: v => num(v, 0) }],
+      { noSearch: true }));
+  }
+  return card('Option contract archive', num(d.contracts, 0) + ' contracts', box,
+    'option_contracts.json \u00b7 collected, not interpreted: no signal, no suggestion.', 'option_contracts.json', 48);
+}
+
+/* PARTICIPANT BUCKETS. Client, DII, FII and Pro net flows, split by whether the flow was above
+   or below its own median, and what the market did over the next five sessions. */
+async function participantBucketsCard(){
+  let d;
+  try { d = await J('participant_buckets.json'); } catch (_) { return null; }
+  const parts = (d && d.participants) || {};
+  const keys = Object.keys(parts).filter(k => k !== 'total');
+  if (!keys.length) return null;
+  const rows = keys.map(k => {
+    const p = parts[k] || {};
+    const hi = p.net_above_median || {}, lo = p.net_below_median || {};
+    return { who: k.toUpperCase(), sessions: p.sessions, median: p.net_median,
+      hi_n: hi.n, hi_mean: hi.mean_pct, hi_up: hi.up_pct,
+      lo_n: lo.n, lo_mean: lo.mean_pct, lo_up: lo.up_pct,
+      base: p.base_mean_pct, shuffle: p.beats_shuffle_pct };
+  });
+  const box = document.createElement('div');
+  box.append(makeTable(rows, [
+    { k: 'who', label: 'Participant' },
+    { k: 'sessions', label: 'Sessions', r: 1, html: v => v == null ? '\u2014' : num(v, 0) },
+    { k: 'hi_mean', label: 'Above median: next 5d %', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+    { k: 'hi_up', label: 'Above median: up %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+    { k: 'lo_mean', label: 'Below median: next 5d %', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+    { k: 'lo_up', label: 'Below median: up %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+    { k: 'base', label: 'Base mean %', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+    { k: 'shuffle', label: 'Beats shuffle %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) }
+  ], { noSearch: true }));
+  const p = document.createElement('p');
+  p.className = 'note';
+  p.textContent = (d.note || '') + ' Window ' + (d.window || '') + ', ' + (d.forward_sessions || 5)
+    + ' sessions forward. A bucket average is a description of the past, not a signal.';
+  box.append(p);
+  return card('Participant flows, bucketed by own median', keys.length + ' participants', box,
+    'participant_buckets.json \u00b7 the same arithmetic as the participant OI tests, on net cash flows.',
+    'participant_buckets.json', 30);
+}
+
+/* TIMESFM LEDGER. The forecast ledger: how many entries are logged, how many have been graded. */
+async function timesfmLedgerCard(){
+  let d;
+  try { d = await J('timesfm_live.json'); } catch (_) { return null; }
+  if (!d) return null;
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Entries logged', num(d.ledger_entries, 0), 'forecast rows written'],
+    ['Graded', num(d.graded, 0), 'settled and scored'],
+    ['Pending', num(d.pending, 0), 'waiting for the horizon'],
+    ['Horizon', (d.horizon != null ? d.horizon + ' sessions' : '\u2014'), 'made on ' + (d.made_on || '\u2014')]
+  ]));
+  const p = document.createElement('p');
+  p.style.cssText = 'margin:12px 0 0;line-height:1.7';
+  p.textContent = d.note || '';
+  box.append(p);
+  return card('Forecast ledger', num(d.ledger_entries, 0) + ' entries', box,
+    'timesfm_live.json \u00b7 nothing is graded before its horizon passes, and nothing is dropped.', 'timesfm_live.json', 26);
+}
+
+/* FULL SCREENER. Every field in screener.json, and its own saved presets as chips. The preset
+   rules are written here in JS, not eval'd from the file, because the page's CSP has no
+   'unsafe-eval' - a test string from JSON would be blocked. Each one mirrors the rule the
+   pipeline wrote, and the chip carries the same note. */
+async function screenerFullCard(){
+  let s;
+  try { s = await J('screener.json'); } catch (_) { return null; }
+  if (!s || !(s.rows || []).length) return null;
+  const all = s.rows;
+  const has = v => v !== null && v !== undefined && v !== '' && isFinite(Number(v));
+  const TESTS = {
+    falling: r => (r.down_streak || 0) >= 3 && has(r.chg_5d) && r.chg_5d <= -3,
+    falling5: r => (r.down_streak || 0) >= 5,
+    drop2: r => has(r.chg_1d) && r.chg_1d <= -2,
+    drop5: r => has(r.chg_5d) && r.chg_5d <= -5,
+    rising: r => (r.up_streak || 0) >= 3,
+    nearlow: r => has(r.above_52w_low) && r.above_52w_low <= 5,
+    nearhigh: r => has(r.from_52w_high) && r.from_52w_high >= -5,
+    oversold: r => has(r.rsi) && r.rsi < 30,
+    overbought: r => has(r.rsi) && r.rsi > 70,
+    volspike: r => has(r.vol_x) && r.vol_x >= 2,
+    macdbull: r => has(r.macd_hist) && r.macd_hist > 0,
+    strongup: r => r.trend === 'up' && has(r.adx) && r.adx > 25,
+    strongdown: r => r.trend === 'down' && has(r.adx) && r.adx > 25,
+    tight: r => has(r.contract) && r.contract <= 0.6 && has(r.vol_x) && r.vol_x >= 1.2
+  };
+  const COLS = [
+    { k: 'symbol', label: 'Symbol' },
+    { k: 'close', label: 'Close', r: 1, html: v => num(v) },
+    { k: 'chg_1d', label: '1D %', r: 1, html: v => pct(v) },
+    { k: 'chg_2d', label: '2D %', r: 1, html: v => pct(v) },
+    { k: 'chg_3d', label: '3D %', r: 1, html: v => pct(v) },
+    { k: 'chg_5d', label: '5D %', r: 1, html: v => pct(v) },
+    { k: 'chg_20d', label: '20D %', r: 1, html: v => pct(v) },
+    { k: 'rsi', label: 'RSI', r: 1, html: v => num(v, 1) },
+    { k: 'adx', label: 'ADX', r: 1, html: v => num(v, 1) },
+    { k: 'atr_pct', label: 'ATR %', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+    { k: 'macd_hist', label: 'MACD hist', r: 1, html: v => v == null ? '\u2014' : num(v, 3) },
+    { k: 'vol_x', label: 'Vol x', r: 1, html: v => v == null ? '\u2014' : num(v, 2) + 'x' },
+    { k: 'from_52w_high', label: 'From 52w high', r: 1, html: v => pct(v) },
+    { k: 'above_52w_low', label: 'Above 52w low', r: 1, html: v => pct(v) },
+    { k: 'down_streak', label: 'Down streak', r: 1, html: v => v == null ? '\u2014' : String(v) },
+    { k: 'up_streak', label: 'Up streak', r: 1, html: v => v == null ? '\u2014' : String(v) },
+    { k: 'range_3d', label: 'Range 3d', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+    { k: 'range_20d', label: 'Range 20d', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+    { k: 'contract', label: 'Contract', r: 1, html: v => v == null ? '\u2014' : num(v, 2) },
+    { k: 'sma_50', label: 'SMA 50', r: 1, html: v => num(v) },
+    { k: 'sma_200', label: 'SMA 200', r: 1, html: v => num(v) },
+    { k: 'trend', label: 'Trend' },
+    { k: 'suspect_move', label: 'Suspect move', html: v => v ? 'yes' : 'no' }
+  ];
+  const presets = (s.presets || []).filter(p => TESTS[p.id]);
+
+  const box = document.createElement('div');
+  const chipRow = document.createElement('div');
+  chipRow.className = 'nchips';
+  chipRow.style.cssText = 'margin:0 0 6px;flex-wrap:wrap';
+  const countLine = document.createElement('p');
+  countLine.className = 'sub';
+  countLine.style.cssText = 'margin:0 0 6px;line-height:1.7';
+  const host = document.createElement('div');
+  box.append(chipRow, countLine, host);
+
+  let cur = '';
+  const chips = [];
+  const mkChip = (id, label, note) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label;
+    b.dataset.preset = id;
+    b.title = note || '';
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => { cur = (cur === id) ? '' : id; paint(); });
+    chips.push(b);
+    chipRow.append(b);
+  };
+  mkChip('', 'All stocks', 'Every stock in the screener file');
+  presets.forEach(p => mkChip(p.id, p.label, p.note || ''));
+
+  function paint(){
+    chips.forEach(b => {
+      const on = b.dataset.preset === cur;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const test = cur ? TESTS[cur] : null;
+    const list = test ? all.filter(test) : all;
+    const pr = presets.find(p => p.id === cur);
+    countLine.textContent = cur
+      ? list.length.toLocaleString('en-IN') + ' of ' + all.length.toLocaleString('en-IN')
+        + ' stocks match "' + (pr ? pr.label : cur) + '"' + (pr && pr.note ? ' \u2014 ' + pr.note : '')
+        + '. The rule is the one the pipeline saved in screener.json.'
+      : all.length.toLocaleString('en-IN') + ' stocks, ' + COLS.length + ' columns. Tap a column to sort, type to filter, or pick a filter above.';
+    host.innerHTML = '';
+    if (!list.length){
+      const e = document.createElement('p'); e.className = 'empty';
+      e.textContent = 'No stock in the screener file matches that filter today.';
+      host.append(e);
+      return;
+    }
+    host.append(makeTable(list, COLS, { limit: 120, placeholder: 'Search symbol, name, trend\u2026',
+      csvName: 'arthasaar-screener-full' }));
+  }
+  paint();
+
+  return card('Screener: every field and every filter', all.length.toLocaleString('en-IN') + ' stocks \u00b7 ' + COLS.length + ' columns \u00b7 ' + presets.length + ' filters',
+    box,
+    'screener.json \u00b7 the same file the table above reads. A dash means the field is missing for that stock, not zero. Filters are past rules, not recommendations.',
+    'screener.json', 26);
 }
 
 /* =====================================================================================
@@ -13649,6 +14201,8 @@ async function renderFno(main){
   const st = recordsFrom(stats);
   if (st && st.length) main.append(card('OI stats', stats.count || '',
     makeTable(st, autoCols(st, 8), {limit:60}), 'oi_stats.json'));
+  const pl = await pairLedgerCard(); if (pl) main.append(pl);
+  const pb = await participantBucketsCard(); if (pb) main.append(pb);
 }
 
 async function renderDeals(main){
@@ -13893,6 +14447,7 @@ async function renderForecast(main){
     main.append(card('Forecast rows', f.total + ' symbols',
       makeTable(recs, autoCols(recs, 8), {limit:80, placeholder:'Search symbol…'}), 'data.json · fm3.rows'));
   }
+  const tfl = await timesfmLedgerCard(); if (tfl) main.append(tfl);
 }
 
 async function renderBacktest(main){
@@ -15369,6 +15924,48 @@ async function renderGeneric(main, files, title){
       main.append(p);
     }
   }
+}
+
+/* FILE LIBRARY. The library page rendered the 131 files in the FILES list and called that the
+   library. The folder ships 356 JSON files. This puts the whole catalog first - size, rows, age,
+   state, from health.json, which is already published for the data health page - and then the
+   detail cards for the files the app itself preloads. */
+async function renderFileLibrary(main){
+  let h = null;
+  try { h = await J('health.json'); } catch (_) {}
+  const rows = (h && Array.isArray(h.rows)) ? h.rows : [];
+  if (rows.length){
+    const box = document.createElement('div');
+    const states = {};
+    rows.forEach(r => { const st = r.state || 'ok'; states[st] = (states[st] || 0) + 1; });
+    box.append(tiles([
+      ['Published files', String(rows.length), 'every JSON the site ships'],
+      ['Total size', h.total_kb != null ? (Number(h.total_kb) / 1024).toFixed(1) + ' MB' : '\u2014', h.total_kb != null ? num(h.total_kb, 0) + ' KB' : ''],
+      ['With a row count', String(rows.filter(r => r.count != null).length), 'the rest are objects, not lists'],
+      ['Older than two days', String(states.stale || 0), 'still served']
+    ]));
+    const p = document.createElement('p');
+    p.className = 'sub';
+    p.style.cssText = 'margin:10px 0 8px;line-height:1.7';
+    p.textContent = 'Every JSON file in the folder, with its size, row count and age. The cards below '
+      + 'open the files the page itself preloads; the table covers the rest. A file can be read '
+      + 'straight from here: the name is the path under /docs.';
+    box.append(p);
+    box.append(makeTable(rows.map(r => ({
+      file: r.file, kb: r.kb, count: r.count, age_days: r.age_days, updated: r.updated, state: r.state || 'ok'
+    })), [
+      { k: 'file', label: 'File' },
+      { k: 'kb', label: 'KB', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+      { k: 'count', label: 'Rows', r: 1, html: v => v == null ? '\u2014' : num(v, 0) },
+      { k: 'age_days', label: 'Age (days)', r: 1, html: v => v == null ? '\u2014' : num(v, 1) },
+      { k: 'updated', label: 'Updated' },
+      { k: 'state', label: 'State' }
+    ], { limit: 120, placeholder: 'Search a file\u2026', csvName: 'arthasaar-file-catalog' }));
+    main.append(card('Every published file', rows.length + ' files', box,
+      'health.json \u00b7 the same catalog the data health page reads. A missing row count means the '
+      + 'file is an object, not a list.', 'health.json', 26));
+  }
+  await renderGeneric(main, FILES, '');
 }
 
 const MAP = {
@@ -18571,6 +19168,7 @@ async function renderFoHistory(main){
     main.append(card('Post-ban stock performance', d.ban.events + ' events', hb,
       'Stocks under an F&O ban prohibit fresh position buildup. Across 2,394 historical ban events, the median 5-session return was +0.82% with 57% positive — indicating bans are not inherently bearish. Tail risk remains wide (10% fell −5% or more). Base rate, not a guarantee.', 'fo_history.json', 48));
   }
+  { const oc = await optionContractsCard(); if (oc) main.append(oc); }
 }
 
 /* =====================================================================================
@@ -22778,8 +23376,19 @@ async function renderChartWindow(main){
     o.value = p[0]; o.textContent = p[1];
     cmpSel.append(o);
   });
+  // Any symbol, not just the three indices: type a code or name and press Enter. The line is
+  // rebased to the same starting point, so it reads as a relative move and not a price.
+  const cmpIn = document.createElement('input');
+  cmpIn.type = 'text';
+  cmpIn.className = 'cw-sel';
+  cmpIn.style.cssText = 'min-width:0;width:calc(120 * var(--u));max-width:44vw';
+  cmpIn.placeholder = 'vs any symbol\u2026';
+  cmpIn.setAttribute('aria-label', 'Compare against any symbol');
+  cmpIn.setAttribute('autocomplete', 'off');
+  cmpIn.setAttribute('spellcheck', 'false');
+  cmpIn.title = 'Type a symbol or name and press Enter: the line is rebased to the same start, so it shows the relative move';
   const stratHint = mk('span', 'cw-tag', 'Long only \u00b7 signal on close \u00b7 fill at next open \u00b7 0.24% round-trip cost assumed');
-  stratRow.append(stratLab, stratSel, cmpLab, cmpSel, stratHint);
+  stratRow.append(stratLab, stratSel, cmpLab, cmpSel, cmpIn, stratHint);
   toolRow('Strategy').append(stratRow);
 
   const chartBar = mk('div', 'nchips cw-bar cw-chartbar');
@@ -22905,9 +23514,56 @@ async function renderChartWindow(main){
     paintAll();
   }
   try {
+    // a saved compare symbol may not be one of the three index options: add it so the select
+    // shows the real choice instead of falling back to "Off"
+    if (cmpSym && ![].some.call(cmpSel.options, o => o.value === cmpSym)){
+      const ce = cat.byId[cmpSym];
+      const o = document.createElement('option');
+      o.value = cmpSym; o.textContent = 'vs ' + ((ce && ce.n) || cmpSym);
+      cmpSel.append(o);
+    }
     cmpSel.value = cmpSym;
     cmpSel.addEventListener('change', () => { saveCwState(); loadCompare(cmpSel.value); });
   } catch (_) {}
+  // The text box takes any code or name in the chart archive. A name that matches several
+  // symbols takes the first hit, and the select shows it so the choice is visible.
+  function cwApplyCmpText(){
+    const q = String(cmpIn.value || '').trim();
+    if (!q){ cmpSel.value = ''; saveCwState(); loadCompare(''); return; }
+    const up = q.toUpperCase();
+    let ent = cat.byId[up] || cat.byAlias[up] || null;
+    if (!ent){
+      const hits = cwSearchList(cat, q);
+      if (hits.length) ent = hits[0].ent;
+    }
+    if (!ent || !ent.id){
+      cmpIn.value = '';
+      cmpIn.placeholder = 'not found: ' + q.slice(0, 16);
+      setTimeout(() => { try { cmpIn.placeholder = 'vs any symbol\u2026'; } catch (_) {} }, 2200);
+      return;
+    }
+    if (active && ent.id === active.id){
+      cmpIn.value = '';
+      cmpIn.placeholder = 'that is this symbol';
+      setTimeout(() => { try { cmpIn.placeholder = 'vs any symbol\u2026'; } catch (_) {} }, 2200);
+      return;
+    }
+    // keep the select in step: if the symbol is not one of its options, add it
+    if (![].some.call(cmpSel.options, o => o.value === ent.id)){
+      const o = document.createElement('option');
+      o.value = ent.id; o.textContent = 'vs ' + (ent.n || ent.id);
+      cmpSel.append(o);
+    }
+    cmpSel.value = ent.id;
+    cmpIn.value = '';
+    saveCwState();
+    loadCompare(ent.id);
+  }
+  cmpIn.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter'){ ev.preventDefault(); cwApplyCmpText(); }
+    if (ev.key === 'Escape'){ cmpIn.value = ''; cmpIn.blur(); }
+  });
+  cmpIn.addEventListener('change', cwApplyCmpText);
   function saveCwState(){
     try {
       localStorage.setItem(CW_STATE_KEY, JSON.stringify({
@@ -25434,7 +26090,7 @@ async function route(){
       [['Time series', 'backtest'], ['Cross-sectional', 'xsec']],
       'Two backtest modes: single-instrument time series or cross-sectional market tests.');
     else if (id === 'events') await renderEvents(main);
-    else if (id === 'library') await renderGeneric(main, FILES, '');
+    else if (id === 'library') await renderFileLibrary(main);
     // IN PANCH KA APNA RENDERER HAI, isliye MAP fallback se PEHLE check hote hain. Pehle ye
     // seedha renderGeneric par girte the aur raw JSON ek table mein dikhta tha.
     else if (id === 'rs') await renderRelStrength(main);

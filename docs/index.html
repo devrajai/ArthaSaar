@@ -738,8 +738,6 @@ html[data-theme="light"] .cw-badge{color:#8a5a00;border-color:rgba(138,90,0,.35)
 html[data-theme="light"] .cw-quick button,html[data-theme="light"] .cw-bar button{color:var(--dim)}
 /* ---------- build marker, watchlist, command palette and shortcut help ---------- */
 .buildmark{font-size:10px;color:var(--dimmer);margin:0 0 10px;letter-spacing:.03em}
-#cmdBtn{color:var(--dim);font-size:calc(15 * var(--u));line-height:1}
-#cmdBtn:hover{color:var(--ink);border-color:var(--accent)}
 .wl{display:flex;flex-direction:column;gap:calc(6 * var(--u))}
 .wl-row{display:flex;align-items:center;gap:calc(6 * var(--u))}
 .wl-item{flex:1;min-width:0;display:flex;align-items:baseline;gap:calc(8 * var(--u));flex-wrap:wrap;
@@ -805,7 +803,6 @@ body.cpal-lock{overflow:hidden}
 <header class="bar">
   <div class="brow">
     <button class="ico" id="menuBtn" type="button" aria-label="Sections" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
-    <button class="ico" id="cmdBtn" type="button" aria-label="Search pages and symbols (Ctrl K)" title="Search pages and symbols (Ctrl K)">⌕</button>
     <span class="brand"><i></i>ArthaSaar</span>
     <button class="themebtn" id="themeBtn" type="button" aria-label="Colour theme"><span class="ti" aria-hidden="true">☀</span><span class="tl" id="themeLbl">Light</span></button>
     <button class="newsbtn" id="newsBtn">News</button>
@@ -828,7 +825,7 @@ body.cpal-lock{overflow:hidden}
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.min.js?v=20261227c" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261227c';document.body.appendChild(s);"></script>
+<script src="app.min.js?v=20261227d" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261227d';document.body.appendChild(s);"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

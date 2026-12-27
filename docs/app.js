@@ -27151,13 +27151,29 @@ document.addEventListener('DOMContentLoaded', () => {
     if (wasOpen){ try { if (menuBtn) menuBtn.focus(); } catch (_) {} }
   };
   if (menuBtn) menuBtn.onclick = open;
+  // Opening a card in the menu puts the cursor straight into the search box, so the phone
+  // keyboard comes up on its own and the reader can type the section instead of scrolling.
+  // Focus is set from the click itself (not a later 'toggle' task), because a phone only opens
+  // its keyboard inside the tap that asked for it.
+  drawer.addEventListener('click', ev => {
+    const sm = ev.target.closest && ev.target.closest('details.dg > summary');
+    if (!sm || !ds) return;
+    // focus synchronously: a phone only raises its keyboard inside the tap that asked for it
+    try { ds.focus({ preventScroll: true }); } catch (_) { try { ds.focus(); } catch (_) {} }
+  });
+  drawer.addEventListener('toggle', ev => {
+    const d = ev.target;
+    if (!d || d.tagName !== 'DETAILS' || !d.open) return;
+    if (!drawer.classList.contains('on')) return;
+    if (ds && document.activeElement !== ds){
+      try { ds.focus({ preventScroll: true }); } catch (_) { try { ds.focus(); } catch (_) {} }
+    }
+  }, true);
   $('#dclose').onclick = close;
   scrim.onclick = close;
   drawer.addEventListener('click', e => { if (e.target.tagName === 'A') close(); });
   if (ds) ds.addEventListener('input', () => filterDrawer(ds.value));
   $('#newsBtn').onclick = () => { location.hash = '#/news'; };
-  const cmdBtn = $('#cmdBtn');
-  if (cmdBtn) cmdBtn.onclick = () => { const p = initPalette(); if (p) p.open(); };
   initGlobalKeys();
 
   // stock sheet: close handlers + a delegated tap on any symbol-looking cell

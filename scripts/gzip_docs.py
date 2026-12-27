@@ -46,6 +46,17 @@ FILES = [
     "crypto_etf.json",
     "rolling_returns.json",
     "card_meta.json",
+    # These six are in the app's GZ_FILES set - fetchGz asks for the .gz first - but they were
+    # missing from this list, so their .gz twins were written once (24 Dec) and never rebuilt.
+    # The app was serving the 24 Dec indices, sectors, history and vix while the plain .json was
+    # three sessions newer: the indices heat map showed the 21 Dec close (25,562.55) as the
+    # Nifty level. They are compressed here now, every night, like the rest.
+    "indices.json",
+    "sectors.json",
+    "history.json",
+    "vix.json",
+    "delivery.json",
+    "oi_walls.json",
 ]
 
 

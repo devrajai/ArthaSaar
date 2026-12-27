@@ -18806,7 +18806,12 @@ async function renderOptMaxPain(host){
 
 async function renderOptWalls(host){
   const d = await J('oi_walls.json').catch(() => null);
-  if (!d || !d.rows){
+  // TWO SHAPES. The live file (build_oi_walls.py) carries `ladder`: {INDEX: {expiry, strikes[]}}
+  // and no dates. The old gz twin carried `rows` (one row per session per index). This read only
+  // `rows`, so the moment the .gz was rebuilt from the plain file the tab said "not loaded yet".
+  // Both are accepted now; ladder first, since that is what the pipeline writes.
+  const hasLadder = !!(d && d.ladder && Object.keys(d.ladder).length);
+  if (!d || (!hasLadder && !d.rows)){
     const p = document.createElement('p'); p.className = 'sub';
     p.textContent = 'Open interest walls not loaded yet.'; host.append(p); return;
   }
@@ -18817,6 +18822,39 @@ async function renderOptWalls(host){
   head.innerHTML = 'The ten strikes with the most open interest, nearest expiry, per index. '
     + '<b>This is where option positions are concentrated</b> — not a promise that price stops there.';
   w.append(head);
+
+  if (hasLadder){
+    Object.keys(d.ladder).sort().forEach(sym => {
+      const L = d.ladder[sym] || {};
+      const strikes = (L.strikes || []).slice().sort((a, b) =>
+        ((b.ce_oi || 0) + (b.pe_oi || 0)) - ((a.ce_oi || 0) + (a.pe_oi || 0))).slice(0, 10);
+      const box = document.createElement('div');
+      box.style.cssText = 'margin-bottom:18px';
+      const t = document.createElement('div');
+      t.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;'
+        + 'color:var(--accent);margin-bottom:6px';
+      t.textContent = sym + ' · expiry ' + (L.expiry || '\u2014')
+        + (L.pcr != null ? ' · PCR ' + num(L.pcr) : '')
+        + (L.call_wall != null ? ' · call wall ' + num(L.call_wall, 0) : '')
+        + (L.put_wall != null ? ' · put wall ' + num(L.put_wall, 0) : '');
+      box.append(t);
+      const rows = strikes.map(x => ({
+        strike: x.strike, ce: x.ce_oi, pe: x.pe_oi,
+        total: (x.ce_oi || 0) + (x.pe_oi || 0),
+      }));
+      box.append(makeTable(rows, [
+        { k: 'strike', label: 'Strike', r: 0 },
+        { k: 'ce', label: 'Call OI', r: 0, html: v => num(v, 0) },
+        { k: 'pe', label: 'Put OI', r: 0, html: v => num(v, 0) },
+        { k: 'total', label: 'Total OI', r: 0, html: v => num(v, 0) },
+      ], { noSearch: true }));
+      w.append(box);
+    });
+    w.append(_smcNote('Open interest is the number of contracts still open. A large strike is a place '
+      + 'where many positions would have to be settled — the page says nothing about direction.'));
+    host.append(w);
+    return;
+  }
 
   const latest = {};
   d.rows.forEach(r => {

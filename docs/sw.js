@@ -64,7 +64,7 @@
 // v44. Surfaces Crypto Funding & Crowding (Kraken Futures), MCX Spot Snapshot, Astro vs Random,
 // Chart V2 compare-vs-index overlay + volume-spike markers + one-tap paper ticket handoff,
 // and Stock Dossier quick jumps. Also syncs precached app.min.js?v=20261226m.
-const CACHE = 'arthasaar-v45';
+const CACHE = 'arthasaar-v46';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {

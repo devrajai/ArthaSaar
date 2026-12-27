@@ -1,13 +1,13 @@
 # Aaj ka brief
 
-Data: 2026-12-26
+Data: 2026-12-27
 
 ## Market
 
-- **2,806** stocks scan hue
-- **1,046** 200-day average ke upar (37.3%)
-- **53** mein dono signals on
-- 20-day volatility ka average **49.0%**
+- **2,803** stocks scan hue
+- **1,053** 200-day average ke upar (37.6%)
+- **51** mein dono signals on
+- 20-day volatility ka average **49.1%**
 
 ### Sabse saaf signals
 
@@ -38,21 +38,21 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- After a forgettable 2026 for Nifty, 10 ways investors could make money in 2027 _(ET Markets)_
+- Flat market, wild year: The lesson 2026 offers for 2027 _(ET Markets)_
+- 4 penny stocks plunge up to 71% in six months. Do you own any? _(ET Markets)_
+- Multibaggers of 2026: 7 largecap stocks rally up to 286% in 1 year despite overall market weakness _(ET Markets)_
 - Adani Beats Tata &amp; Reliance in 2026: What Went Right? _(ET Markets)_
 - Cheers to the new year! 3 alcohol stocks to buy before welcoming 2027 _(ET Markets)_
 - Dalal Street Week Ahead: Can bulls regain control in final week of 2026? _(ET Markets)_
 - TCS and Infosys among 5 stocks with highest dividend yield. Check these income generators _(ET Markets)_
-- D-Street's defence darlings! These 8 stocks rally up to 400% returns in 2026 _(ET Markets)_
-- Concurrent Gainers: 4 stocks gain for 5 days in a row _(ET Markets)_
-- Worst Nifty losers of 2026: Infosys, HDFC Bank, 8 others that dragged the benchmark lower. See full list _(ET Markets)_
-- Adani Group steals the Dalal Street show, leaves Tata and Reliance behind in 2026 _(ET Markets)_
 
 ## Astrology ka record
 
-- 40 predictions jama, 29 date ke saath
-- 2026-12-23:  → **up**
+- 41 predictions jama, 30 date ke saath
 - 2026-12-24:  → **down**
 - 2026-12-28:  → **pending**
+- 2026-12-29:  → **pending**
 
 _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 

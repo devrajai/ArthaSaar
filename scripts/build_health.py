@@ -28,6 +28,31 @@ EXPECT_ROWS = {
     "recap.json", "report_cards.json", "market_stats.json",
 }
 
+ARCHIVE_FILES = {
+    "config.json", "charges.json", "learn.json", "patterns_reference.json", "data_sources.json",
+    "behaviour_biases.json", "sebi_fno.json", "mf_data.json", "budget_allocation.json",
+    "ipo_history.json", "compare_pool.json", "transcript_timing.json", "muhurat.json",
+    "quiz_and_curriculum_DRAFT.json", "survivorship.json", "three_tests.json", "expiry_week.json",
+    "gann_rules.json", "bollinger.json", "breakout_test.json", "candle_reversal.json",
+    "vix_weekly.json", "vix_divergence.json", "participant_oi_test.json", "earnings_reaction.json",
+    "seasonality_extended.json", "nifty_pe_bands.json", "amfi_flows.json", "cases.json",
+    "scenarios.json", "whatif.json", "fo_loss.json", "delisted.json", "rebalance.json",
+    "sector_fund.json", "fno_truth.json", "brent_wti.json", "gold_drawdown.json",
+    "participant_buckets.json", "mf_lookup.json", "charts_mf.json", "devai_presets.json",
+    "builder_series.json", "conditions_board.json", "strategy_board.json", "intraday_recent.json",
+    "fo_membership.json", "calendar.json", "manifest.json", "version.json",
+    "candle_lessons.json", "fundamentals_lessons.json", "insurance_extra.json",
+    "insurance_glossary.json", "insurance_lessons.json", "kaustubh_cards.json",
+    "learn_ipo.json", "learn_qa.json", "learn_quick.json", "lot_sizes.json",
+    "crypto_tax.json", "explanations.json", "findings.json", "fo_ban_study.json",
+    "fo_index_oi_monthly.json", "fo_portfolio_insurance.json", "fo_structure_10y.json",
+    "fo_worthless_expiry.json", "gann_so9.json", "gapdown.json", "horizons.json",
+    "multibagger_cards.json", "panchak_stats.json", "rule_btst.json", "rule_library.json",
+    "rule_tests.json", "seasonality_test.json", "vix_bands.json", "vix_range.json",
+    "databank.json", "company_origin.json", "dollar_links.json", "mcx_proxy.json",
+    "amfi_nav_stats.json", "crypto_fundamentals.json", "experiments.json",
+}
+
 # How to find the row count in each file, in order of preference.
 COUNT_KEYS = ["count", "total", "matched", "dates", "sessions"]
 LIST_KEYS = ["rows", "cards", "sectors", "indices", "series", "symbols", "days",
@@ -106,6 +131,8 @@ def main():
         # state: what a reader needs to know at a glance
         if name in EXPECT_ROWS and (n == 0):
             state = "empty"
+        elif name in ARCHIVE_FILES and age is not None and age > 2:
+            state = "archive"
         elif age is not None and age > 2:
             state = "stale"
         elif n is None:
@@ -118,6 +145,7 @@ def main():
 
     empty = [r["file"] for r in rows if r["state"] == "empty"]
     stale = [r["file"] for r in rows if r["state"] == "stale"]
+    archive = [r["file"] for r in rows if r["state"] == "archive"]
     biggest = sorted(rows, key=lambda r: -r["kb"])[:8]
 
     out = {
@@ -126,17 +154,19 @@ def main():
         "total_kb": round(total_bytes / 1024, 1),
         "empty": empty,
         "stale": stale,
+        "archive": archive,
         "rows": rows,
         "biggest": [{"file": b["file"], "kb": b["kb"]} for b in biggest],
         "note": ("Every published file, with its age and row count. 'empty' means a file "
-                 "that should carry rows carries none; 'stale' means older than two days. "
-                 "If a section looks blank on the site, look here first - it names the file "
-                 "and the reason."),
+                 "that should carry rows carries none; 'stale' means a daily file older than "
+                 "two days; 'archive' means a deliberate monthly/annual/reference file (exact "
+                 "age_days is still shown)."),
     }
     json.dump(out, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
     print("files: %d | total %.0f KB" % (len(rows), total_bytes / 1024))
     print("empty: %s" % (", ".join(empty) or "none"))
     print("stale: %s" % (", ".join(stale) or "none"))
+    print("archive: %d" % len(archive))
     print("biggest: %s" % ", ".join("%s %.0fKB" % (b["file"], b["kb"]) for b in biggest[:5]))
     print("-> %s  %.1f KB" % (OUT, os.path.getsize(OUT) / 1024))
     return 0

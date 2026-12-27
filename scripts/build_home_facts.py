@@ -135,6 +135,38 @@ def main():
     print(f"asof {session} | facts {len(facts)} | stale {len(stale)}")
     for s in stale:
         print(f"  STALE {s['fact']}: has {s['has']}, session {s['session']}")
+
+    # Compact movers summary so Home skips the 183 KB screener.json.gz on first load.
+    scr = load("screener.json") or {}
+    srows = [r for r in (scr.get("rows") or []) if isinstance(r, dict) and r.get("symbol")]
+    if srows:
+        clean = [r for r in srows if not r.get("suspect_move") and isinstance(r.get("chg_1d"), (int, float))]
+        by_chg = sorted(clean, key=lambda r: r["chg_1d"], reverse=True)
+        pick_mv = lambda r: {"symbol": r.get("symbol"), "name": r.get("name") or r.get("symbol"),
+                             "close": r.get("close"), "chg_1d": r.get("chg_1d")}
+        hi = [{"symbol": r["symbol"], "close": r.get("close"), "chg_1d": r.get("chg_1d")}
+              for r in srows if r.get("from_52w_high") is not None and r["from_52w_high"] >= -0.1 and not r.get("suspect_move")]
+        lo = [{"symbol": r["symbol"], "close": r.get("close"), "chg_1d": r.get("chg_1d")}
+              for r in srows if r.get("above_52w_low") is not None and r["above_52w_low"] <= 0.1 and not r.get("suspect_move")]
+        vol = [{"symbol": r["symbol"], "close": r.get("close"), "chg_1d": r.get("chg_1d"), "vol_x": r.get("vol_x")}
+               for r in srows if r.get("vol_x") is not None and r["vol_x"] >= 3 and not r.get("suspect_move")]
+        vol.sort(key=lambda r: r["vol_x"], reverse=True)
+        mv_out = {
+            "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "asof": str(scr.get("updated") or session)[:10],
+            "count": len(srows),
+            "skipped_suspect": sum(1 for r in srows if r.get("suspect_move")),
+            "gainers": [pick_mv(r) for r in by_chg[:10]],
+            "losers": [pick_mv(r) for r in reversed(by_chg[-10:])],
+            "radar": {
+                "hi_count": len(hi), "lo_count": len(lo), "vol_count": len(vol),
+                "hi": hi[:8], "lo": lo[:8], "vol": vol[:8],
+            },
+            "note": ("Built from screener.json using chg_1d (1-session change), excluding "
+                     "suspect_move corporate-action spikes. Full list lives on Screener."),
+        }
+        (DOCS / "home_movers.json").write_text(json.dumps(mv_out, separators=(",", ":")), encoding="utf-8")
+        print(f"home_movers: gainers={len(mv_out['gainers'])}, losers={len(mv_out['losers'])}, skipped_suspect={mv_out['skipped_suspect']}")
     return 0
 
 

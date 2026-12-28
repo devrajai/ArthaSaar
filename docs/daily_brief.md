@@ -4,20 +4,20 @@ Data: 2026-12-28
 
 ## Market
 
-- **2,802** stocks scan hue
-- **1,029** 200-day average ke upar (36.7%)
-- **52** mein dono signals on
-- 20-day volatility ka average **49.1%**
+- **2,834** stocks scan hue
+- **1,136** 200-day average ke upar (40.1%)
+- **105** mein dono signals on
+- 20-day volatility ka average **52.2%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
-| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
+| LIQUIDADD | 1,162.0 | +0.0% | 100 | +2.1% | -0% |
+| LIQUIDSHRI | 1,137.71 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDCASE | 117.67 | +0.0% | 100 | +2.1% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
-| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Fine Organic Industries among 4 stocks hitting 52-week highs; stock rallies up to 33% in a month _(ET Markets)_
+- Upbeat dollar drags rupee to one-month low, forward premiums slide _(ET Markets)_
+- Housing sales rise 1% to 3.99 lakh units in 2026; value up 2% to Rs 6.13 lakh cr: Anarock _(ET Markets)_
+- European shares muted as energy gains offset tech losses _(ET Markets)_
+- Japan's Nikkei ends lower on chip industry worries _(ET Markets)_
 - RBI measures on debt to draw foreign money, lower borrowing costs for firms: Report _(ET Markets)_
 - Year-end lull, oil risks curb India bond moves _(ET Markets)_
 - IPO mobilisation hits record Rs 1.97 lakh cr in 2026; Rs 3.56 lakh cr in pipeline for 2027 _(ET Markets)_
-- South Korea shares slip on chip export curbs _(ET Markets)_
-- GMDC among 4 stocks showing RSI Trending Up. Own any? _(ET Markets)_
-- Rupee falls 9 paise to 93.10 against US dollar in early trade _(ET Markets)_
-- Tech picks: Eternal among 4 stocks to buy for healthy returns in short term _(ET Markets)_
-- Bosch among 4 stocks close crossing below VWAP. Do you own any? _(ET Markets)_
 
 ## Astrology ka record
 

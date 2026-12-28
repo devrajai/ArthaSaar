@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-27T20:08:18Z",
+  "generated_utc": "2026-12-28T11:51:21Z",
   "fno": {
     "date": "2026-12-24",
     "pcr": {
@@ -237,20 +237,20 @@
         ],
         [
           "2026-12-24",
-          "TATAELXSI",
-          "818625",
-          "-1010750",
-          "-123.47",
-          "-0.86",
-          "unwind"
-        ],
-        [
-          "2026-12-24",
           "UNITDSPR",
           "1820400",
           "-2247600",
           "-123.47",
           "-4.0",
+          "unwind"
+        ],
+        [
+          "2026-12-24",
+          "TATAELXSI",
+          "818625",
+          "-1010750",
+          "-123.47",
+          "-0.86",
           "unwind"
         ],
         [
@@ -579,9 +579,21 @@
           "Interim Dividend - Rs 3 Per Share",
           "2026-12-30",
           "Indian Oil Corporation Limited"
+        ],
+        [
+          "IRCON",
+          "Interim Dividend - Rs 2 Per Share",
+          "2026-12-31",
+          "Ircon International Limited"
+        ],
+        [
+          "RVNL",
+          "Interim Dividend - Re 1 Per Share",
+          "2026-12-31",
+          "Rail Vikas Nigam Limited"
         ]
       ],
-      "total": 2
+      "total": 4
     },
     "split": {
       "columns": [
@@ -613,9 +625,15 @@
           "Interest Payment",
           "2026-12-30",
           "GOVERNMENT OF INDIA"
+        ],
+        [
+          "VAML",
+          "Buy Back",
+          "2026-12-29",
+          "Vedanta Aluminium Metal Limited"
         ]
       ],
-      "total": 1
+      "total": 2
     }
   },
   "markets": {
@@ -628,51 +646,33 @@
     "rows": [
       [
         "^VIX",
-        14.82,
-        -5.48,
-        "2026-12-24"
+        17.17,
+        15.86,
+        "2026-12-28"
       ],
       [
         "^INDIAVIX",
-        12.66,
-        -3.14,
-        "2026-12-24"
+        13.04,
+        3.0,
+        "2026-12-28"
       ],
       [
-        "^CNXIT",
-        31582.5,
-        -2.38,
-        "2026-12-24"
+        "^KS11",
+        5139.0898,
+        -2.05,
+        "2026-12-28"
       ],
       [
-        "^GDAXI",
-        26305.6191,
-        1.41,
-        "2026-12-23"
-      ],
-      [
-        "^NSEI",
-        25280.4004,
-        -0.96,
-        "2026-12-24"
-      ],
-      [
-        "^BSESN",
-        82179.2031,
-        -0.95,
-        "2026-12-24"
+        "^HSI",
+        22383.5508,
+        -1.38,
+        "2026-12-28"
       ],
       [
         "^DJI",
         50539.1484,
         0.86,
         "2026-12-24"
-      ],
-      [
-        "^ATX",
-        6340.9502,
-        0.77,
-        "2026-12-23"
       ],
       [
         "^GSPC",
@@ -699,16 +699,16 @@
         "2026-12-23"
       ],
       [
-        "^N225",
-        60245.0391,
-        -0.61,
-        "2026-12-25"
+        "^CNXIT",
+        31737.5508,
+        0.49,
+        "2026-12-28"
       ],
       [
-        "^CNXPHARMA",
-        31476.6992,
-        -0.55,
-        "2026-12-24"
+        "^N225",
+        59947.2695,
+        -0.49,
+        "2026-12-28"
       ],
       [
         "^RUT",
@@ -717,28 +717,16 @@
         "2026-12-24"
       ],
       [
-        "^HSI",
-        22697.4102,
-        0.46,
-        "2026-12-24"
+        "^NSEBANK",
+        63258.6016,
+        0.45,
+        "2026-12-28"
       ],
       [
-        "^KS11",
-        5246.4302,
-        0.44,
-        "2026-12-24"
-      ],
-      [
-        "^STI",
-        4825.7002,
-        0.41,
-        "2026-12-24"
-      ],
-      [
-        "^FCHI",
-        8382.2002,
-        0.32,
-        "2026-12-24"
+        "^GDAXI",
+        26385.7402,
+        0.3,
+        "2026-12-28"
       ],
       [
         "^FTSE",
@@ -747,16 +735,46 @@
         "2026-12-24"
       ],
       [
-        "^STOXX50E",
-        6257.1899,
-        0.25,
-        "2026-12-24"
+        "^ATX",
+        6358.0801,
+        0.27,
+        "2026-12-28"
       ],
       [
-        "^NSEBANK",
-        62977.1016,
-        -0.02,
-        "2026-12-24"
+        "^STOXX50E",
+        6255.52,
+        0.22,
+        "2026-12-28"
+      ],
+      [
+        "^BSESN",
+        82327.6484,
+        0.18,
+        "2026-12-28"
+      ],
+      [
+        "^NSEI",
+        25323.0996,
+        0.17,
+        "2026-12-28"
+      ],
+      [
+        "^FCHI",
+        8390.5098,
+        0.1,
+        "2026-12-28"
+      ],
+      [
+        "^CNXPHARMA",
+        31460.0,
+        -0.05,
+        "2026-12-28"
+      ],
+      [
+        "^STI",
+        4827.8101,
+        0.04,
+        "2026-12-28"
       ]
     ],
     "total": 22
@@ -771,45 +789,45 @@
     "rows": [
       [
         "NG=F",
-        3.126,
-        -11.77,
-        "2026-12-24"
-      ],
-      [
-        "SI=F",
-        42.81,
-        3.25,
-        "2026-12-24"
+        2.91,
+        -15.51,
+        "2026-12-28"
       ],
       [
         "BZ=F",
-        87.94,
-        -2.99,
-        "2026-12-24"
+        88.58,
+        -2.44,
+        "2026-12-28"
       ],
       [
-        "PL=F",
-        1377.6,
-        2.51,
-        "2026-12-24"
-      ],
-      [
-        "HG=F",
-        5.5125,
-        1.88,
-        "2026-12-24"
+        "SI=F",
+        41.945,
+        -1.13,
+        "2026-12-28"
       ],
       [
         "GC=F",
-        3651.5,
-        0.91,
-        "2026-12-24"
+        3612.3999,
+        -0.94,
+        "2026-12-28"
       ],
       [
         "CL=F",
-        80.63,
-        -0.81,
-        "2026-12-24"
+        81.3,
+        0.46,
+        "2026-12-28"
+      ],
+      [
+        "HG=F",
+        5.474,
+        0.35,
+        "2026-12-28"
+      ],
+      [
+        "PL=F",
+        1376.5,
+        -0.17,
+        "2026-12-28"
       ]
     ],
     "total": 7
@@ -823,46 +841,46 @@
     ],
     "rows": [
       [
-        "GBPINR=X",
-        118.9411,
-        0.48,
-        "2026-12-27"
-      ],
-      [
         "EURINR=X",
-        99.4165,
-        0.37,
-        "2026-12-27"
+        99.7285,
+        0.68,
+        "2026-12-28"
       ],
       [
-        "USDCNY=X",
-        6.6803,
-        -0.37,
-        "2026-12-27"
-      ],
-      [
-        "EURUSD=X",
-        1.0675,
-        -0.26,
-        "2026-12-24"
-      ],
-      [
-        "USDJPY=X",
-        161.809,
-        0.12,
-        "2026-12-24"
+        "GBPINR=X",
+        119.1547,
+        0.66,
+        "2026-12-28"
       ],
       [
         "INR=X",
-        92.93,
-        0.09,
-        "2026-12-27"
+        93.4375,
+        0.63,
+        "2026-12-28"
+      ],
+      [
+        "USDJPY=X",
+        162.789,
+        0.61,
+        "2026-12-28"
+      ],
+      [
+        "USDCNY=X",
+        6.683,
+        -0.33,
+        "2026-12-28"
       ],
       [
         "JPYINR=X",
-        0.5733,
-        -0.01,
-        "2026-12-24"
+        0.5737,
+        0.07,
+        "2026-12-28"
+      ],
+      [
+        "EURUSD=X",
+        1.0677,
+        0.02,
+        "2026-12-28"
       ]
     ],
     "total": 7
@@ -876,64 +894,64 @@
     ],
     "rows": [
       [
-        "ETH-USD",
-        1606.59,
-        1.81,
-        "2026-12-27"
-      ],
-      [
-        "BTC-USD",
-        50130.9414,
-        1.69,
-        "2026-12-27"
-      ],
-      [
-        "SOL-USD",
-        60.91,
-        1.64,
-        "2026-12-27"
-      ],
-      [
-        "BNB-USD",
-        470.9,
-        0.93,
-        "2026-12-27"
-      ],
-      [
         "LINK-USD",
-        7.882,
-        0.86,
-        "2026-12-27"
+        7.477,
+        -2.88,
+        "2026-12-28"
+      ],
+      [
+        "ETH-USD",
+        1536.01,
+        -2.63,
+        "2026-12-28"
       ],
       [
         "AVAX-USD",
-        5.798,
-        0.77,
-        "2026-12-27"
-      ],
-      [
-        "TRX-USD",
-        0.2867,
-        0.32,
-        "2026-12-27"
-      ],
-      [
-        "DOGE-USD",
-        0.049,
-        0.31,
-        "2026-12-27"
+        5.556,
+        -2.57,
+        "2026-12-28"
       ],
       [
         "XRP-USD",
-        0.8052,
-        0.17,
-        "2026-12-27"
+        0.7692,
+        -2.54,
+        "2026-12-28"
+      ],
+      [
+        "DOGE-USD",
+        0.047,
+        -2.01,
+        "2026-12-28"
+      ],
+      [
+        "BTC-USD",
+        48324.9883,
+        -1.85,
+        "2026-12-28"
+      ],
+      [
+        "BNB-USD",
+        455.73,
+        -1.8,
+        "2026-12-28"
+      ],
+      [
+        "SOL-USD",
+        58.77,
+        -1.63,
+        "2026-12-28"
+      ],
+      [
+        "TRX-USD",
+        0.2844,
+        -0.66,
+        "2026-12-28"
       ],
       [
         "ADA-USD",
-        0.1268,
-        -0.16,
-        "2026-12-27"
+        0.123,
+        -0.61,
+        "2026-12-28"
       ]
     ],
     "total": 10
@@ -949,216 +967,216 @@
     "rows": [
       [
         "ET Markets",
+        "RBI measures on debt to draw foreign money, lower borrowing costs for firms: Report",
+        "https://economictimes.indiatimes.com/markets/bonds/rbi-measures-on-debt-to-draw-foreign-money-lower-borrowing-costs-for-firms-report/articleshow/137104017.cms",
+        "Mon, 28 Dec 2026 14:30:23 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Year-end lull, oil risks curb India bond moves",
+        "https://economictimes.indiatimes.com/markets/bonds/year-end-lull-oil-risks-curb-india-bond-moves/articleshow/137098667.cms",
+        "Mon, 28 Dec 2026 11:22:12 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "IPO mobilisation hits record Rs 1.97 lakh cr in 2026; Rs 3.56 lakh cr in pipeline for 2027",
+        "https://economictimes.indiatimes.com/markets/ipos/fpos/ipo-mobilisation-hits-record-rs-1-97-lakh-cr-in-2026-rs-3-56-lakh-cr-in-pipeline-for-2027/articleshow/137098601.cms",
+        "Mon, 28 Dec 2026 11:17:35 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "South Korea shares slip on chip export curbs",
+        "https://economictimes.indiatimes.com/markets/us-stocks/news/south-korea-shares-slip-on-chip-export-curbs/articleshow/137096454.cms",
+        "Mon, 28 Dec 2026 10:22:44 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "GMDC among 4 stocks showing RSI Trending Up. Own any?",
+        "https://economictimes.indiatimes.com/markets/stocks/news/gmdc-among-4-stocks-showing-rsi-trending-up-own-any/slideshow/137097206.cms",
+        "Mon, 28 Dec 2026 10:11:45 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Rupee falls 9 paise to 93.10 against US dollar in early trade",
+        "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-falls-9-paise-to-93-10-against-us-dollar-in-early-trade/articleshow/137097127.cms",
+        "Mon, 28 Dec 2026 10:10:26 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Tech picks: Eternal among 4 stocks to buy for healthy returns in short term",
+        "https://economictimes.indiatimes.com/markets/stocks/news/tech-picks-eternal-among-4-stocks-to-buy-for-healthy-returns-in-short-term/slideshow/137097054.cms",
+        "Mon, 28 Dec 2026 09:49:37 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Bosch among 4 stocks close crossing below VWAP. Do you own any?",
+        "https://economictimes.indiatimes.com/markets/stocks/news/bosch-among-4-stocks-close-crossing-below-vwap-do-you-own-any/slideshow/137096882.cms",
+        "Mon, 28 Dec 2026 09:41:06 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Negative Breakout: These 6 stocks closed below their 200-DMAs",
+        "https://economictimes.indiatimes.com/markets/stocks/news/negative-breakout-these-6-stocks-closed-below-their-200-dmas/slideshow/137095728.cms",
+        "Mon, 28 Dec 2026 08:35:47 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "D-Street's decade-long winning run at risk as AI hedge fades",
+        "https://economictimes.indiatimes.com/markets/stocks/news/d-streets-decade-long-winning-run-at-risk-as-ai-hedge-fades/articleshow/137095047.cms",
+        "Mon, 28 Dec 2026 08:05:01 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Euro set for worst year since 2015; yen on intervention watch",
+        "https://economictimes.indiatimes.com/markets/forex/euro-set-for-worst-year-since-2015-yen-on-intervention-watch/articleshow/137094842.cms",
+        "Mon, 28 Dec 2026 07:46:15 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Rupee, bonds eye quiet end to tumultuous year; oil in focus",
+        "https://economictimes.indiatimes.com/markets/forex/rupee-bonds-eye-quiet-end-to-tumultuous-year-oil-in-focus/articleshow/137094760.cms",
+        "Mon, 28 Dec 2026 07:42:39 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Gold slips as Fed rate-hike bets dampen appeal",
+        "https://economictimes.indiatimes.com/markets/commodities/news/gold-slips-as-fed-rate-hike-bets-dampen-appeal/articleshow/137094790.cms",
+        "Mon, 28 Dec 2026 07:41:51 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Stock Market Live Updates: Sensex gains over 300 pts, Nifty above 25,300; IT, bank stocks rally",
+        "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-tcs-eicher-motors-share-price-28-december-2026/liveblog/137094554.cms",
+        "Mon, 28 Dec 2026 07:18:19 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Rupee likely to navigate global storms with resilience in 2027",
+        "https://economictimes.indiatimes.com/markets/forex/rupee-likely-to-navigate-global-storms-with-resilience-in-2027/articleshow/137094292.cms",
+        "Mon, 28 Dec 2026 07:09:02 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Bullion braces for choppy holiday trade; focus on Fed rate outlook",
+        "https://economictimes.indiatimes.com/markets/commodities/bullion-braces-for-choppy-holiday-trade-focus-on-fed-rate-outlook/articleshow/137094234.cms",
+        "Mon, 28 Dec 2026 07:01:49 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "China market players seek coordinated support: Report",
+        "https://economictimes.indiatimes.com/markets/us-stocks/news/china-market-players-seek-coordinated-support-report/articleshow/137094137.cms",
+        "Mon, 28 Dec 2026 06:54:28 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Four blind spots for investors in Indian stocks in 2027",
+        "https://economictimes.indiatimes.com/markets/stocks/news/four-blind-spots-for-investors-in-indian-stocks-in-2027/articleshow/137094161.cms",
+        "Mon, 28 Dec 2026 06:50:48 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
+        "Global stocks hesitant as US bill to curb China's chip access casts shadow",
+        "https://economictimes.indiatimes.com/markets/us-stocks/news/global-stocks-hesitant-as-us-bill-to-curb-chinas-chip-access-casts-shadow/articleshow/137094114.cms",
+        "Mon, 28 Dec 2026 06:43:04 +0530",
+        "2026-12-28T09:52:12Z"
+      ],
+      [
+        "ET Markets",
         "After a forgettable 2026 for Nifty, 10 ways investors could make money in 2027",
         "https://economictimes.indiatimes.com/markets/stocks/news/after-a-forgettable-2026-for-nifty-10-ways-investors-could-make-money-in-2027/slideshow/137078531.cms",
         "Sun, 27 Dec 2026 14:16:22 +0530",
-        "2026-12-27T18:10:14Z"
+        "2026-12-28T09:52:12Z"
       ],
       [
         "ET Markets",
         "Flat market, wild year: The lesson 2026 offers for 2027",
         "https://economictimes.indiatimes.com/markets/stocks/news/flat-market-wild-year-the-lesson-2026-offers-for-2027/articleshow/137074927.cms",
         "Sun, 27 Dec 2026 10:00:00 +0530",
-        "2026-12-27T18:10:14Z"
+        "2026-12-28T09:52:12Z"
       ],
       [
         "ET Markets",
         "4 penny stocks plunge up to 71% in six months. Do you own any?",
         "https://economictimes.indiatimes.com/markets/stocks/news/4-penny-stocks-plunge-up-to-71-in-six-months-do-you-own-any/slideshow/137074900.cms",
         "Sun, 27 Dec 2026 09:50:35 +0530",
-        "2026-12-27T18:10:14Z"
+        "2026-12-28T09:52:12Z"
       ],
       [
         "ET Markets",
         "Multibaggers of 2026: 7 largecap stocks rally up to 286% in 1 year despite overall market weakness",
         "https://economictimes.indiatimes.com/markets/stocks/news/multibaggers-of-2026-7-largecap-stocks-rally-up-to-286-in-1-year-despite-overall-market-weakness/slideshow/137074829.cms",
         "Sun, 27 Dec 2026 09:42:20 +0530",
-        "2026-12-27T18:10:14Z"
+        "2026-12-28T09:52:12Z"
       ],
       [
         "ET Markets",
         "Adani Beats Tata &amp; Reliance in 2026: What Went Right?",
-        "https://economictimes.indiatimes.com/markets/stocks/adani-beats-tata-reliance-in-2026-what-went-right/videoshow/137062071.cms",
+        "https://economictimes.indiatimes.com/markets/stocks/news/adani-beats-tata-reliance-in-2026-what-went-right/videoshow/137062071.cms",
         "Sat, 26 Dec 2026 17:56:00 +0530",
-        "2026-12-27T18:10:14Z"
+        "2026-12-28T09:52:12Z"
       ],
       [
         "ET Markets",
         "Cheers to the new year! 3 alcohol stocks to buy before welcoming 2027",
         "https://economictimes.indiatimes.com/markets/stocks/news/cheers-to-the-new-year-3-alcohol-stocks-to-buy-before-welcoming-2027/slideshow/137059253.cms",
         "Sat, 26 Dec 2026 15:30:42 +0530",
-        "2026-12-27T18:10:14Z"
+        "2026-12-28T09:52:12Z"
       ],
       [
         "ET Markets",
         "Dalal Street Week Ahead: Can bulls regain control in final week of 2026?",
         "https://economictimes.indiatimes.com/markets/stocks/news/dalal-street-week-ahead-can-bulls-regain-control-in-final-week-of-2026/articleshow/137056695.cms",
         "Sat, 26 Dec 2026 15:07:44 +0530",
-        "2026-12-27T18:10:14Z"
+        "2026-12-28T09:52:12Z"
       ],
       [
         "ET Markets",
         "TCS and Infosys among 5 stocks with highest dividend yield. Check these income generators",
         "https://economictimes.indiatimes.com/markets/stocks/news/tcs-and-infosys-among-5-stocks-with-highest-dividend-yield-check-these-income-generators/slideshow/137057933.cms",
         "Sat, 26 Dec 2026 14:26:56 +0530",
-        "2026-12-27T18:10:14Z"
+        "2026-12-28T09:52:12Z"
       ],
       [
         "ET Markets",
         "D-Street's defence darlings! These 8 stocks rally up to 400% returns in 2026",
         "https://economictimes.indiatimes.com/markets/stocks/news/d-streets-defence-darlings-these-8-stocks-rally-up-to-400-returns-in-2026/slideshow/137057726.cms",
         "Sat, 26 Dec 2026 14:13:23 +0530",
-        "2026-12-27T18:10:14Z"
+        "2026-12-28T09:52:12Z"
       ],
       [
         "ET Markets",
         "Concurrent Gainers: 4 stocks gain for 5 days in a row",
         "https://economictimes.indiatimes.com/markets/stocks/news/concurrent-gainers-4-stocks-gain-for-5-days-in-a-row/slideshow/137056066.cms",
         "Sat, 26 Dec 2026 12:30:41 +0530",
-        "2026-12-27T18:10:14Z"
+        "2026-12-28T09:52:12Z"
       ],
       [
         "ET Markets",
         "Worst Nifty losers of 2026: Infosys, HDFC Bank, 8 others that dragged the benchmark lower. See full list",
         "https://economictimes.indiatimes.com/markets/stocks/news/worst-nifty-losers-of-2026-infosys-hdfc-bank-8-others-that-dragged-the-benchmark-lower-see-full-list/slideshow/137053980.cms",
         "Sat, 26 Dec 2026 10:22:06 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "Adani Group steals the Dalal Street show, leaves Tata and Reliance behind in 2026",
-        "https://economictimes.indiatimes.com/markets/stocks/news/adani-group-steals-the-dalal-street-show-leaves-tata-and-reliance-behind-in-2026/slideshow/137053682.cms",
-        "Sat, 26 Dec 2026 09:50:11 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "EM stocks, currencies gain as US-China trade truce extended",
-        "https://economictimes.indiatimes.com/markets/us-stocks/news/us-china-trade-truce-lifts-emerging-market-stocks/articleshow/137052406.cms",
-        "Sat, 26 Dec 2026 08:38:11 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "A year of market shocks leaves Wall Street split on 2027 trades",
-        "Lu Wang",
-        "Sat, 26 Dec 2026 08:29:32 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "Top Nifty stocks of 2026: Eternal, Adani Ports, 8 others defy weakness as Nifty dips almost 4%",
-        "https://economictimes.indiatimes.com/markets/stocks/news/top-nifty-stocks-of-2026-eternal-adani-ports-8-others-defy-weakness-as-nifty-dips-almost-4/slideshow/137036594.cms",
-        "Fri, 25 Dec 2026 14:13:18 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "Budget 2027: 10 expectations for the Indian economy and capital markets",
-        "https://economictimes.indiatimes.com/markets/stocks/news/budget-2027-10-expectations-for-the-indian-economy-and-capital-markets/articleshow/137036117.cms",
-        "Fri, 25 Dec 2026 14:08:23 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "Up to 72% gains in 1 month! Cyberattack wave puts these 7 cybersecurity stocks on a tear. Own any?",
-        "https://economictimes.indiatimes.com/markets/stocks/news/up-to-72-gains-in-1-month-cyberattack-wave-puts-these-7-cybersecurity-stocks-on-a-tear-own-any/slideshow/137033825.cms",
-        "Fri, 25 Dec 2026 11:22:47 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "India's retail sector is chasing 10% growth in 2027, but shoppers may have other plans",
-        "https://economictimes.indiatimes.com/markets/stocks/news/indias-retail-sector-is-chasing-10-growth-in-2027-but-shoppers-may-have-other-plans/articleshow/137052560.cms",
-        "Fri, 25 Dec 2026 10:33:53 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "Top 5 wealth destroyers of 2026 plunge up to 96% YoY: Check details",
-        "https://economictimes.indiatimes.com/markets/stocks/news/top-5-wealth-destroyers-of-2026-plunge-up-to-96-yoy-check-details/slideshow/137032677.cms",
-        "Fri, 25 Dec 2026 10:00:21 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "Japan's Nikkei falls as tech stocks mirror Wall Street losses",
-        "https://economictimes.indiatimes.com/markets/us-stocks/news/japans-nikkei-falls-as-tech-stocks-mirror-wall-street-losses/articleshow/137032212.cms",
-        "Fri, 25 Dec 2026 09:43:29 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "Rupee likely to hover near 92-94/$ as dollar stays firm: UBI",
-        "https://economictimes.indiatimes.com/markets/forex/rupee-likely-to-hover-near-92-94/-as-dollar-stays-firm-ubi/articleshow/137032227.cms",
-        "Fri, 25 Dec 2026 09:41:15 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "China's yuan weakens as US chip curbs threaten renewed trade tensions",
-        "https://economictimes.indiatimes.com/markets/forex/chinas-yuan-weakens-as-us-chip-curbs-threaten-renewed-trade-tensions/articleshow/137032164.cms",
-        "Fri, 25 Dec 2026 09:38:27 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "Big Short\u2019s Michael Burry places a bet on UK housing",
-        "https://economictimes.indiatimes.com/markets/us-stocks/news/big-shorts-michael-burry-places-a-bet-on-uk-housing/articleshow/137031581.cms",
-        "Fri, 25 Dec 2026 08:41:31 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "Carlyle-backed Quest Global files for $1.2 billion IPO",
-        "https://economictimes.indiatimes.com/markets/ipos/fpos/carlyle-backed-quest-global-files-for-1-2-billion-india-ipo/articleshow/137025838.cms",
-        "Fri, 25 Dec 2026 00:14:27 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "US stocks end higher on Christmas Eve on trade optimism, megacap gains",
-        "https://economictimes.indiatimes.com/markets/us-stocks/news/us-stocks-end-higher-on-christmas-eve-on-trade-optimism-megacap-gains/articleshow/137025192.cms",
-        "Thu, 24 Dec 2026 23:40:53 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "Sebi proposes extending automated trading restrictions to all UPSI events",
-        "https://economictimes.indiatimes.com/markets/stocks/news/sebi-proposes-wider-automatic-trading-curbs-to-prevent-insider-trading/articleshow/137020097.cms",
-        "Thu, 24 Dec 2026 20:38:14 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "US stocks rise on trade optimism, megacap gains ahead of Christmas",
-        "https://economictimes.indiatimes.com/markets/us-stocks/news/us-stocks-open-higher-as-us-china-trade-truce-brings-christmas-cheer/articleshow/137019335.cms",
-        "Thu, 24 Dec 2026 20:20:57 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "US Stock Market Highlights: US stocks end higher on Christmas Eve as trade optimism lifts Wall Street",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/stock-market-live-updates-dow-jones-nasdaq-sp-500-us-stock-market-futures-us-china-trade-truce-santa-claus-rally-nvidia-micron-intel-ai-stocks-treasury-yields-inflation-news-24th-december-2026/liveblog/137018010.cms",
-        "Thu, 24 Dec 2026 19:10:23 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "GQG's Big India U-Turn: From Rs 37,000 Crore Bet to Heavy Selling",
-        "https://economictimes.indiatimes.com/markets/stocks/gqgs-big-india-u-turn-from-rs-37000-crore-bet-to-heavy-selling/videoshow/137016560.cms",
-        "Thu, 24 Dec 2026 18:24:00 +0530",
-        "2026-12-27T18:10:14Z"
-      ],
-      [
-        "ET Markets",
-        "Oil prices, corporate flows push rupee to sharpest weekly fall in sixteen",
-        "https://economictimes.indiatimes.com/markets/forex/forex-news/oil-prices-corporate-flows-push-rupee-to-sharpest-weekly-fall-in-sixteen/articleshow/137016101.cms",
-        "Thu, 24 Dec 2026 18:13:01 +0530",
-        "2026-12-27T18:10:14Z"
+        "2026-12-28T09:52:12Z"
       ]
     ],
-    "total": 160
+    "total": 162
   },
   "archive": {
     "files": 98,
@@ -1279,13 +1297,13 @@
   },
   "brain": {
     "channels": 13,
-    "videos": 1089,
+    "videos": 1093,
     "window": [
       "2026-05-15",
-      "2026-12-27"
+      "2026-12-28"
     ],
-    "total_views": 18285237,
-    "net_sentiment": 574,
+    "total_views": 18297137,
+    "net_sentiment": 576,
     "top_symbols": [
       {
         "symbol": "NIFTY50",
@@ -1304,12 +1322,12 @@
       },
       {
         "symbol": "RELIANCE",
-        "mentions": 39,
+        "mentions": 40,
         "channels": 9
       },
       {
         "symbol": "ADANIENT",
-        "mentions": 32,
+        "mentions": 33,
         "channels": 5
       },
       {
@@ -1345,23 +1363,23 @@
       },
       {
         "theme": "MF/SIP",
-        "videos": 237
+        "videos": 238
       },
       {
         "theme": "IPO",
         "videos": 221
       },
       {
+        "theme": "Options/F&O",
+        "videos": 218
+      },
+      {
         "theme": "Earnings/Results",
         "videos": 217
       },
       {
-        "theme": "Options/F&O",
-        "videos": 216
-      },
-      {
         "theme": "Budget/Policy",
-        "videos": 203
+        "videos": 204
       }
     ]
   },
@@ -1459,31 +1477,31 @@
       ],
       [
         "Markets by Zerodha",
-        "101",
-        "2026-12-26",
+        "102",
+        "2026-12-28",
         "2026-10-05",
-        "9503",
-        "3424",
+        "9411",
+        "3188",
         "Inside Zetwerk\u2019s \u20b95,000 Crore IPO | Who pays when it\u2019s too hot to work",
         "85869"
       ],
       [
         "Markets by Zerodha Hindi",
-        "81",
-        "2026-12-27",
+        "82",
+        "2026-12-28",
         "2026-09-30",
-        "8850",
-        "4532",
+        "8838",
+        "4650",
         "Can India Become a Global Semiconductor Hub? | Markets by Zerodha Hind",
         "177939"
       ],
       [
         "Upstox",
-        "302",
-        "2026-12-27",
+        "303",
+        "2026-12-28",
         "2026-10-15",
-        "987",
-        "213",
+        "997",
+        "214",
         "What Reliance\u2019s \u20b920 Flavoured Milk Actually Changes | Markets Today #3",
         "10837"
       ],
@@ -1499,10 +1517,10 @@
       ],
       [
         "Kaustubhinvests",
-        "41",
+        "42",
         "2026-12-27",
         "2026-12-17",
-        "19",
+        "18",
         "2",
         "Covid \u092e\u0947\u0902 \u20b91 \u0932\u093e\u0916 \u0932\u0917\u093e\u090f \u0939\u094b\u0924\u0947\u2026 \u0906\u091c \u20b942 \u0932\u093e\u0916 \ud83e\udd2f \u0914\u0930 \u0928\u093e\u092e \u0924\u0915 \u0928\u0939\u0940\u0902 \u0938\u0941\u0928\u093e!",
         "240"
@@ -1721,7 +1739,7 @@
         "2026-12-12T03:55:06Z"
       ]
     ],
-    "total": 1089
+    "total": 1093
   },
   "indicators": {
     "columns": [
@@ -1741,583 +1759,583 @@
     "rows": [
       [
         "20MICRONS",
-        "2026-12-24",
-        "167.1699981689453",
-        "39.40725742356748",
-        "172.62550048828126",
-        "177.49859996337892",
-        "186.08644999084473",
-        "171.95397983872726",
-        "-3.80227708963551",
-        "-3.6532992681980345",
-        "0.22307115662615537",
-        "0.035971462428201324",
-        "17.485590054415496",
-        "30.465514419869333",
+        "2026-12-28",
+        "162.27000427246094",
+        "33.87088757171095",
+        "171.79750061035156",
+        "176.80020004882812",
+        "186.05340001220702",
+        "171.07361842361215",
+        "-4.094157148736514",
+        "-3.7414708443057307",
+        "0.04166838495207019",
+        "0.03685811846273964",
+        "17.230447043589738",
+        "4.211893677290693",
         "179.69423746620788",
         "-1.0",
-        "25565385.0",
-        "209.28149388184775"
+        "25537377.0",
+        "209.2683837405026"
       ],
       [
         "21STCENMGM",
-        "2026-12-24",
-        "50.959999084472656",
-        "55.431995049841184",
-        "49.018499755859374",
-        "50.4239998840332",
-        "39.3585499710083",
-        "49.74947585750971",
-        "0.42160247970822695",
-        "0.06384415642689205",
-        "0.8226857639059574",
-        "0.054286235253234866",
-        "12.210912093312812",
-        "70.35712826008965",
+        "2026-12-28",
+        "51.5",
+        "57.29929606878576",
+        "49.12149982452392",
+        "50.6127998840332",
+        "39.441499971008305",
+        "49.90861441591791",
+        "0.5048710976312307",
+        "0.15204954466775977",
+        "0.8723005471723235",
+        "0.05653750862901062",
+        "11.581934465622343",
+        "76.78570942002989",
         "54.158961764465644",
         "-1.0",
-        "331760.0",
-        "49.319724578321576"
+        "335962.0",
+        "49.32236510147422"
       ],
       [
         "360ONE",
-        "2026-12-24",
-        "1233.699951171875",
-        "51.71996528801965",
-        "1248.25",
-        "1160.377001220703",
-        "1108.5627503051758",
-        "1237.3356430503743",
-        "23.665020579484235",
-        "30.673223794699027",
-        "0.33742637179393614",
-        "0.028035779731823845",
-        "29.78248153153237",
-        "28.10005041127546",
+        "2026-12-28",
+        "1261.5999755859375",
+        "56.93616781954962",
+        "1249.8299987792968",
+        "1164.0590007324217",
+        "1109.5387501831055",
+        "1239.541491462698",
+        "22.72897195841847",
+        "29.08437342744292",
+        "0.6328765294493206",
+        "0.027739190564708558",
+        "27.961948051165873",
+        "53.430044737613414",
         "1177.3456516501758",
         "1.0",
-        "-5300910.0",
-        "1091.1010291663536"
+        "-4501435.0",
+        "1091.003095735695"
       ],
       [
         "3BBLACKBIO",
-        "2026-12-24",
-        "1280.5999755859375",
-        "45.8040963305327",
-        "1287.479998779297",
-        "1324.8199921875002",
+        "2026-12-28",
+        "1308.0",
+        "51.16325628781517",
+        "1288.0799987792968",
+        "1320.5879921875",
         "",
-        "1295.3256116545845",
-        "-10.874840666995397",
-        "-15.586327514297464",
-        "0.431062673332893",
-        "0.039096872852447916",
-        "15.004996938862472",
-        "52.37164574391889",
+        "1296.477828776895",
+        "-8.601117515713895",
+        "-14.189285514580751",
+        "0.6969163255251913",
+        "0.037236615741825414",
+        "15.851102249311104",
+        "70.17542746415027",
         "1368.4702019891763",
         "-1.0",
-        "31864.0",
-        "1340.3635215043278"
+        "35881.0",
+        "1340.2945725009827"
       ],
       [
         "3IINFOLTD",
-        "2026-12-24",
-        "15.770000457763672",
-        "23.92530239099669",
-        "16.972500038146972",
-        "19.49199998626709",
-        "17.245849996566772",
-        "17.026062857808675",
-        "-0.8841067000635192",
-        "-0.866283365877403",
-        "0.11941591609795281",
-        "0.042889995275721036",
-        "19.783984123850693",
-        "6.967214716598542",
-        "17.679089354754883",
+        "2026-12-28",
+        "15.760000228881836",
+        "23.847956701321465",
+        "16.861000061035156",
+        "19.304799990844728",
+        "17.23919999771118",
+        "16.910966255178963",
+        "-0.8727737113093177",
+        "-0.8675814349637859",
+        "0.15411103226453302",
+        "0.04184589210027853",
+        "19.66010668282163",
+        "13.392861324304084",
+        "17.53468024189597",
         "-1.0",
-        "16785008.0",
-        "22.303622817580358"
+        "17381676.0",
+        "22.286107809626134"
       ],
       [
         "3MINDIA",
-        "2026-12-24",
-        "27265.0",
-        "39.944053821904134",
-        "27772.0",
-        "28457.4",
-        "31956.825",
-        "27799.842578470812",
-        "-319.21404021719354",
-        "-323.7016848960021",
-        "0.09977320455013504",
-        "0.023480105404082692",
-        "27.537444080718014",
-        "32.426303854875286",
+        "2026-12-28",
+        "27405.0",
+        "42.290536160965985",
+        "27737.0",
+        "28389.6",
+        "31922.45",
+        "27763.947798609828",
+        "-311.9209047255754",
+        "-321.34552886191676",
+        "0.2378728072788105",
+        "0.022851424296791753",
+        "28.26870948821809",
+        "38.775510204081634",
         "28971.343368682894",
         "-1.0",
-        "86985.0",
-        "31814.98569595648"
+        "93539.0",
+        "31814.441821239438"
       ],
       [
         "3PLAND",
-        "2026-12-24",
-        "27.860000610351562",
-        "31.66257727992776",
-        "29.819500160217284",
-        "30.626800051879883",
-        "31.87600001296997",
-        "29.671467368266363",
-        "-0.6390496669543708",
-        "-0.43258458045015424",
-        "-0.09632972770855572",
-        "0.04126968365725529",
-        "32.241016317296115",
-        "14.124297742592992",
+        "2026-12-28",
+        "28.190000534057617",
+        "35.529293508144434",
+        "29.703000164031984",
+        "30.566200062561037",
+        "31.861600015640256",
+        "29.536788565156474",
+        "-0.6729298651952753",
+        "-0.4806536373991651",
+        "0.06880165731373815",
+        "0.04119255921487982",
+        "32.298930736031224",
+        "24.92492320487273",
         "31.125600202782437",
         "-1.0",
-        "-522383.0",
-        "48.513849125828116"
+        "-115167.0",
+        "45.44440857212527"
       ],
       [
         "5PAISA",
-        "2026-12-24",
-        "300.54998779296875",
-        "26.108783183994547",
-        "326.5174987792969",
-        "332.86199816894526",
-        "333.6023495422363",
-        "321.42612969767475",
-        "-9.735012811679042",
-        "-6.121720238615189",
-        "0.08375081761998296",
-        "0.040909885422327624",
-        "23.415352812013065",
-        "14.781814238965435",
-        "336.6664337797448",
+        "2026-12-28",
+        "297.8500061035156",
+        "24.761777455791076",
+        "324.26499938964844",
+        "331.8449982910156",
+        "333.5725995727539",
+        "319.2828457345694",
+        "-10.312376211028038",
+        "-6.959851433097759",
+        "0.09497453115209746",
+        "0.0393153445118229",
+        "24.178973292676133",
+        "10.438036795159052",
+        "332.5915687163296",
         "-1.0",
-        "5543211.0",
-        "350.1961010004706"
+        "5561919.0",
+        "350.1232937083845"
       ],
       [
         "63MOONS",
-        "2026-12-24",
-        "847.0499877929688",
-        "38.392714130586334",
-        "903.1174987792969",
-        "910.15",
-        "758.56875",
-        "901.5587314563545",
-        "-7.591357893265922",
-        "1.9321420766874513",
-        "0.1790476900593732",
-        "0.04547130280982258",
-        "24.959658229090863",
-        "2.138054559965083",
-        "965.1158682902951",
+        "2026-12-28",
+        "831.0",
+        "35.96505412224232",
+        "901.7074981689453",
+        "908.6820000000001",
+        "759.90125",
+        "895.1443013239585",
+        "-12.108218097246322",
+        "-0.8759299580993036",
+        "0.11137358294737724",
+        "0.04511467154752798",
+        "24.240243969429088",
+        "3.013193822231392",
+        "942.259271085289",
         "-1.0",
-        "51394661.0",
-        "840.9214399011328"
+        "49350859.0",
+        "840.8457840427682"
       ],
       [
         "A2ZINFRA",
-        "2026-12-24",
-        "13.930000305175781",
-        "56.6093655420152",
-        "13.523499965667725",
-        "13.235999941253663",
-        "14.408999985313415",
-        "13.366201955203799",
-        "0.04472733836187004",
-        "0.03910611478086825",
-        "0.642041620128875",
-        "0.047969532137501145",
-        "14.541045009266284",
-        "34.579447582094694",
-        "15.090986525668054",
+        "2026-12-28",
+        "13.850000381469727",
+        "55.57707028114442",
+        "13.616499996185302",
+        "13.236599948883056",
+        "14.397549987220765",
+        "13.410183630317839",
+        "0.07692950323883352",
+        "0.046670792749252454",
+        "0.5933574002840776",
+        "0.05006086642623812",
+        "15.473135423832753",
+        "52.02022367028694",
+        "15.090986525667988",
         "-1.0",
-        "-1500674.0",
-        "16.373521948204054"
+        "-336291.0",
+        "16.259481662438553"
       ],
       [
         "AAATECH",
-        "2026-12-24",
-        "83.6500015258789",
-        "35.067645526127905",
-        "87.82649955749511",
-        "96.78539966430664",
-        "95.31494991607666",
-        "88.02972175660427",
-        "-2.915039450208866",
-        "-3.00848352684795",
-        "0.16382836967377898",
-        "0.0512096071583418",
-        "28.262197560034586",
-        "23.11828839101865",
+        "2026-12-28",
+        "84.79000091552734",
+        "38.790075986449736",
+        "87.30299949645996",
+        "96.3131996826172",
+        "95.2663499206543",
+        "87.73520168014274",
+        "-2.806799195529024",
+        "-2.9681466605841607",
+        "0.2637374026829144",
+        "0.051916407002282165",
+        "27.3279699828096",
+        "35.37634232179627",
         "95.46723473757675",
         "-1.0",
-        "4435111.0",
-        "98.18355316099247"
+        "4455792.0",
+        "98.17466056061504"
       ],
       [
         "AADHARHFC",
-        "2026-12-24",
-        "402.75",
-        "39.820700718656376",
-        "413.6624984741211",
-        "425.72900024414065",
-        "467.88250006103516",
-        "411.48127341854325",
-        "-7.9460110985437495",
-        "-7.155426857189725",
-        "0.2576194320212359",
-        "0.026132775782023287",
-        "20.780926935269807",
-        "35.99457208057305",
+        "2026-12-28",
+        "401.45001220703125",
+        "38.94666450873807",
+        "412.6024993896484",
+        "424.87800048828126",
+        "467.6242501220703",
+        "410.5693405811331",
+        "-7.728666239696224",
+        "-7.270074733691025",
+        "0.25450254099352865",
+        "0.02533221790019407",
+        "20.785747388970012",
+        "32.47633544409912",
         "424.49604997795757",
         "-1.0",
-        "42049249.0",
-        "467.10485272830493"
+        "39916580.0",
+        "467.1353279163951"
       ],
       [
         "AAKASH",
-        "2026-12-24",
-        "6.96999979019165",
-        "33.31976164126445",
-        "7.141000032424927",
-        "7.548800030899048",
-        "8.438200007724761",
-        "7.157786857156596",
-        "-0.17921086806842546",
-        "-0.19271904881652846",
-        "0.27300709887287505",
-        "0.047371390588221346",
-        "8.779089233187205",
-        "32.81243829986656",
-        "7.899886045704534",
+        "2026-12-28",
+        "6.900000095367432",
+        "30.64206610423227",
+        "7.1260000467300415",
+        "7.520000032806396",
+        "8.428750008201598",
+        "7.134351696993945",
+        "-0.17748464436396016",
+        "-0.18967216792599934",
+        "0.21006196415844666",
+        "0.0465043664184255",
+        "8.899816739199505",
+        "22.22221044846024",
+        "7.837397665247545",
         "-1.0",
-        "27563991.0",
-        "10.421261150613507"
+        "28005030.0",
+        "10.419179649585198"
       ],
       [
         "AAREYDRUGS",
-        "2026-12-24",
-        "112.97000122070312",
-        "49.488430751044646",
-        "113.2544994354248",
-        "111.01480005493164",
-        "83.33595001373291",
-        "114.1561522786846",
-        "2.0202702921026656",
-        "2.0553053102984804",
-        "0.4856216927395712",
-        "0.05173537985429588",
-        "14.279635467014275",
-        "53.30168083773854",
+        "2026-12-28",
+        "112.58000183105469",
+        "48.96132239884231",
+        "113.27999954223633",
+        "111.20720009155274",
+        "83.63090002288818",
+        "114.0128658743546",
+        "1.6380274380267679",
+        "1.971849735844138",
+        "0.4645878981937198",
+        "0.049158119793325766",
+        "13.66196314436225",
+        "40.43571059379149",
         "103.44732630885096",
         "1.0",
-        "16751827.0",
-        "83.42307875956895"
+        "16731807.0",
+        "83.43524442398831"
       ],
       [
         "AARNAV",
-        "2026-12-24",
-        "34.08000183105469",
-        "47.265320416549976",
-        "35.47899990081787",
-        "34.08720001831055",
+        "2026-12-28",
+        "33.9900016784668",
+        "47.02260646129521",
+        "35.47449989318848",
+        "34.13100005187988",
         "",
-        "35.289162619234595",
-        "0.4769809800501079",
-        "0.6323143404801487",
-        "0.31301034497163427",
-        "0.09639619181268937",
-        "16.61355598101672",
-        "40.20203639336928",
+        "35.1710570791648",
+        "0.31670181774210704",
+        "0.5691918359325404",
+        "0.3019493638971924",
+        "0.09930939355843368",
+        "16.52258113110319",
+        "39.29294390795713",
         "29.712128619942956",
         "1.0",
-        "1647736.0",
-        "29.022073487833698"
+        "1634087.0",
+        "29.026610663731695"
       ],
       [
         "AARON",
-        "2026-12-24",
-        "131.10000610351562",
-        "47.96476574550557",
-        "134.42950134277345",
-        "131.97739996948243",
-        "130.2025499923706",
-        "132.6667982837376",
-        "-0.7554080650265576",
-        "0.13531470001417328",
-        "0.3176833603855744",
-        "0.0530481210611234",
-        "23.894439177926195",
-        "26.485182731580487",
+        "2026-12-28",
+        "127.9800033569336",
+        "44.41538958570617",
+        "134.38750114440919",
+        "131.9138000366211",
+        "130.13795000915528",
+        "132.2407260176645",
+        "-1.0156658613578031",
+        "-0.09488141226022201",
+        "0.1533102010432601",
+        "0.0540485760602461",
+        "24.453423064680678",
+        "11.039622246713506",
         "123.29900990699383",
         "1.0",
-        "1658480.0",
-        "258.97793459537553"
+        "1581383.0",
+        "258.7654159978785"
       ],
       [
         "AARTECH",
-        "2026-12-24",
-        "43.2400016784668",
-        "49.32817143866493",
-        "42.9170000076294",
-        "43.73799998474121",
-        "45.770449996185306",
-        "43.26544361223566",
-        "-0.16710754289341168",
-        "-0.29556460668041534",
-        "0.6184116613626739",
-        "0.05301308798329209",
-        "8.90523412533485",
-        "24.552012491420353",
+        "2026-12-28",
+        "43.52000045776367",
+        "50.62968797473287",
+        "43.01900005340576",
+        "43.69399999389648",
+        "45.72714999847412",
+        "43.288585143647296",
+        "-0.12873725401056646",
+        "-0.2621991361453478",
+        "0.7060271505393686",
+        "0.05204457341092733",
+        "9.220649128465364",
+        "29.56991011537063",
         "49.05916605232844",
         "-1.0",
-        "3325026.0",
-        "61.310185591510724"
+        "3404257.0",
+        "61.28268655436444"
       ],
       [
         "AARTIDRUGS",
-        "2026-12-24",
-        "539.5",
-        "63.06325441544192",
-        "522.3949981689453",
-        "478.76499841308595",
-        "412.6897496032715",
-        "521.0192456662634",
-        "15.232400801621338",
-        "17.18659409129153",
-        "0.712796831421006",
-        "0.037006150640303576",
-        "42.83238154792246",
-        "59.49198831845669",
+        "2026-12-28",
+        "535.0499877929688",
+        "60.2973462383175",
+        "524.7949981689453",
+        "481.26499816894534",
+        "413.56274954223636",
+        "522.294767677782",
+        "14.465359841329132",
+        "16.64234724129905",
+        "0.6383061153021998",
+        "0.0372452048657599",
+        "41.96801965285291",
+        "38.49557522123894",
         "492.16410426039164",
         "1.0",
-        "58211104.0",
-        "452.3785259232615"
+        "58133938.0",
+        "452.4529213998249"
       ],
       [
         "AARTIIND",
-        "2026-12-24",
-        "457.0",
-        "53.105117983045034",
-        "447.58499908447266",
-        "453.69899780273437",
-        "468.9682494506836",
-        "449.5903306642072",
-        "-1.2286403602000746",
-        "-2.4892356897124426",
-        "0.8118158063055669",
-        "0.03151196196049375",
-        "10.294085647953818",
-        "82.3064543967016",
+        "2026-12-28",
+        "443.54998779296875",
+        "47.002889966909095",
+        "447.85499877929686",
+        "452.81399755859377",
+        "469.12349938964843",
+        "449.04120858500374",
+        "-1.5841412324089106",
+        "-2.308216798251736",
+        "0.35254109254168897",
+        "0.03271697244723643",
+        "10.043114640013808",
+        "39.81035707983843",
         "479.5404747149699",
         "-1.0",
-        "148924560.0",
-        "440.219908536031"
+        "149692113.0",
+        "440.2353850318374"
       ],
       [
         "AARTIPHARM",
-        "2026-12-24",
-        "1215.5999755859375",
-        "64.36847461331647",
-        "1137.9549926757813",
-        "1010.2169987792969",
-        "805.9664996948242",
-        "1137.4949369535288",
-        "56.52960932926567",
-        "57.533278556151615",
-        "0.7849140341678685",
-        "0.04177191650889026",
-        "46.10416077491693",
-        "81.14908415757706",
+        "2026-12-28",
+        "1196.4000244140625",
+        "61.03312617600795",
+        "1147.0174926757813",
+        "1016.454999267578",
+        "808.5592498168946",
+        "1142.8499449044864",
+        "54.064551781786804",
+        "56.839533201278655",
+        "0.695781694910312",
+        "0.041004750328699324",
+        "45.429710510125936",
+        "68.75402402475765",
         "1066.9443188685127",
         "1.0",
-        "64804795.0",
-        "810.0141199756237"
+        "64869385.0",
+        "810.7760777903285"
       ],
       [
         "AARTISURF",
-        "2026-12-24",
-        "475.70001220703125",
-        "42.07433363589814",
-        "505.97999877929686",
-        "515.3469991455079",
-        "422.7579997863769",
-        "497.96950040263624",
-        "-10.690057322490247",
-        "-5.066729834088596",
-        "0.2032985489812002",
-        "0.050685896405912964",
-        "19.48408297308543",
-        "24.817201421549758",
+        "2026-12-28",
+        "466.75",
+        "39.743694738340736",
+        "502.25249938964845",
+        "513.8589991455078",
+        "423.0979997863769",
+        "495.1313640023966",
+        "-11.677476730593014",
+        "-6.38887921338948",
+        "0.15230687688497707",
+        "0.04949830285518747",
+        "18.795405155916484",
+        "18.30066362298997",
         "528.3711339553704",
         "-1.0",
-        "964376.0",
-        "481.8991668396323"
+        "960913.0",
+        "481.89296238950317"
       ],
       [
         "AARVI",
-        "2026-12-24",
-        "119.94999694824219",
-        "43.75338256986962",
-        "120.46999969482422",
-        "128.02179988403321",
-        "135.8801999710083",
-        "121.85940399009088",
-        "-2.1363741187968657",
-        "-2.8061655714813303",
-        "0.430047395530544",
-        "0.04283272164837501",
-        "13.331432193557513",
-        "61.742392278126175",
+        "2026-12-28",
+        "118.58000183105469",
+        "41.386043791617055",
+        "120.2439998626709",
+        "127.5849999206543",
+        "135.88679998016357",
+        "121.56127652108759",
+        "-2.1409569319210817",
+        "-2.6731238435692806",
+        "0.26872404367379016",
+        "0.04246151259682623",
+        "13.046932460593151",
+        "29.295188609013774",
         "132.7301138738065",
         "-1.0",
-        "4953598.0",
-        "131.92394697818014"
+        "4956851.0",
+        "131.91630998000053"
       ],
       [
         "AASTHA",
-        "2026-12-24",
-        "20.270000457763672",
-        "24.601057220474516",
-        "21.98050012588501",
-        "23.414000048828125",
+        "2026-12-28",
+        "19.809999465942383",
+        "22.514956743144168",
+        "21.830000114440917",
+        "23.27200003814697",
         "",
-        "22.074191678256746",
-        "-1.4438087838624334",
-        "-1.5669411857856579",
-        "0.036231516453212737",
-        "0.0496730686221347",
-        "41.49230369598031",
-        "6.647387372687201",
-        "23.274062611040534",
+        "21.868356022591804",
+        "-1.4544660664922269",
+        "-1.5444461619269718",
+        "0.001893305394759806",
+        "0.052207947990067644",
+        "42.74359550629088",
+        "6.345176804901014",
+        "23.16865685347652",
         "-1.0",
-        "-84056276.0",
-        "89.3244417375071"
+        "-84209466.0",
+        "89.26191042987551"
       ],
       [
         "AAVAS",
-        "2026-12-24",
-        "1114.800048828125",
-        "54.39548191008533",
-        "1089.2999938964845",
-        "1115.7399916992188",
-        "1277.8729979248046",
-        "1096.7722326742273",
-        "-4.719024044280786",
-        "-10.805765745286775",
-        "0.8327372074461433",
-        "0.026405224553510714",
-        "15.075621257188706",
-        "79.3850051024806",
+        "2026-12-28",
+        "1120.4000244140625",
+        "55.97013953465155",
+        "1089.5099975585938",
+        "1113.7239921875",
+        "1277.308998046875",
+        "1098.920213741485",
+        "-2.380649864766383",
+        "-9.120742569182697",
+        "0.8965660129705564",
+        "0.025595140329997806",
+        "16.053238049292965",
+        "85.76310586743561",
         "1146.8508311395021",
         "-1.0",
-        "6470898.0",
-        "1566.2767158782062"
+        "6281286.0",
+        "1566.0017183509194"
       ],
       [
         "ABAN",
-        "2026-12-24",
-        "11.020000457763672",
-        "20.340573680688323",
-        "13.875",
-        "19.280799995422363",
+        "2026-12-28",
+        "11.5600004196167",
+        "26.223885938419684",
+        "13.74550004005432",
+        "18.520600003814696",
         "",
-        "14.012583232204602",
-        "-1.8990598469196058",
-        "-2.061045651194403",
-        "-0.08775118471304212",
-        "0.07169756240445598",
-        "47.33583306112161",
-        "2.5445387711045924",
-        "13.31967186025089",
+        "13.78962106316963",
+        "-1.8692577136549051",
+        "-2.022685868028862",
+        "0.08364887457442462",
+        "0.06816196991300276",
+        "48.36904937478116",
+        "18.765436866410013",
+        "13.270704956139555",
         "-1.0",
-        "616329.0",
-        "48.84864968556838"
+        "703601.0",
+        "48.69378815333763"
       ],
       [
         "ABANSENT",
-        "2026-12-24",
-        "26.100000381469727",
-        "40.64959703003257",
-        "26.87649965286255",
-        "28.13319983062744",
+        "2026-12-28",
+        "26.959999084472656",
+        "49.527805490324575",
+        "26.897499561309814",
+        "27.942599812316892",
         "",
-        "26.867057061597738",
-        "-0.3379503812053706",
-        "-0.2487726930109707",
-        "0.15090925715445802",
-        "0.0523925483230189",
-        "19.052171617582598",
-        "21.428588110915793",
+        "26.87550633640455",
+        "-0.28763466998961107",
+        "-0.25654508840669876",
+        "0.5283630252938887",
+        "0.04942982116402099",
+        "18.04422050323343",
+        "38.97957658430556",
         "29.793202074125563",
         "-1.0",
-        "311973.0",
-        "31.729180879519824"
+        "312632.0",
+        "31.7274610182612"
       ],
       [
         "ABB",
-        "2026-12-24",
-        "7570.0",
-        "63.896863663357074",
-        "7429.0",
-        "7025.53",
-        "7006.105",
-        "7380.803189069545",
-        "142.04651922935318",
-        "144.8118401911134",
-        "0.8041699205958255",
-        "0.023187806085799057",
-        "25.54703438844859",
-        "54.23076923076923",
+        "2026-12-28",
+        "7511.5",
+        "59.917945625812486",
+        "7451.575",
+        "7036.21",
+        "7014.51",
+        "7392.684717335949",
+        "134.3786434733238",
+        "142.72520084755547",
+        "0.6864959956479113",
+        "0.02284983974005083",
+        "25.08741495035629",
+        "42.98076923076923",
         "7070.038045948627",
         "1.0",
-        "12086377.0",
-        "6101.167296608091"
+        "12226834.0",
+        "6099.491001168078"
       ],
       [
         "ABBOTINDIA",
-        "2026-12-24",
-        "26900.0",
-        "49.08927120382879",
-        "27334.75",
-        "26577.8",
-        "26603.275",
-        "27014.308137658692",
-        "27.965455383829976",
-        "143.12789821999567",
-        "0.2687859445022389",
-        "0.023833073229140498",
-        "19.284873439946594",
-        "33.333333333333336",
+        "2026-12-28",
+        "26705.0",
+        "46.742253799483024",
+        "27312.75",
+        "26598.0",
+        "26597.675",
+        "26986.189216053357",
+        "1.8194065710122231",
+        "114.86619989019898",
+        "0.18889404600103052",
+        "0.023067980068554393",
+        "18.604976916857986",
+        "21.604938271604937",
         "25773.018055579476",
         "1.0",
-        "302206.0",
-        "28665.86949676143"
+        "295092.0",
+        "28666.604395258106"
       ],
       [
         "ABCAPITAL",
-        "2026-12-24",
-        "401.8500061035156",
-        "45.38474639734219",
-        "411.4449996948242",
-        "397.4409989013672",
-        "377.1367497253418",
-        "407.6215706272881",
-        "-0.12871153424026716",
-        "2.3371156689494095",
-        "0.13379252214183485",
-        "0.024095852437936008",
-        "20.960894512447638",
-        "24.058583549871994",
+        "2026-12-28",
+        "405.3999938964844",
+        "48.75216534659568",
+        "411.2",
+        "397.85599877929684",
+        "377.55599969482427",
+        "407.4196091063059",
+        "-0.23655102120613947",
+        "1.8223823309182998",
+        "0.28289698689379833",
+        "0.02378214602438216",
+        "20.74260221227544",
+        "39.323425763552585",
         "386.8339642859226",
         "1.0",
-        "345675779.0",
-        "303.3580186895807"
+        "349034041.0",
+        "303.50477208557595"
       ],
       [
         "ABCOTS",
@@ -2340,7 +2358,7 @@
         "283.48776926563147"
       ]
     ],
-    "total": 3052
+    "total": 3033
   },
   "relative_strength": {
     "columns": [
@@ -2359,334 +2377,334 @@
         "WINSOME",
         "836.6666870117188",
         "0.0",
-        "0.09",
+        "9.1",
         "0.0",
-        "-1.87",
+        "-1.46",
         "12673.54",
-        "12688.71",
-        "4228.9766666666665"
-      ],
-      [
-        "MBECL",
-        "337.29998779296875",
-        "-0.62",
-        "-0.53",
-        "18.54",
-        "16.67",
-        "7313.19",
-        "7328.36",
-        "2448.1666666666665"
+        "12685.66",
+        "4231.099999999999"
       ],
       [
         "ROHITFERRO",
         "28.55",
         "4.39",
-        "4.48",
+        "13.49",
         "1327.5",
-        "1325.63",
+        "1326.04",
         "4292.31",
-        "4307.48",
-        "1879.1966666666667"
+        "4304.43",
+        "1881.32"
       ],
       [
         "BKMINDST",
         "45.0",
         "0.0",
-        "0.09",
+        "9.1",
         "0.0",
-        "-1.87",
+        "-1.46",
         "4900.0",
-        "4915.17",
-        "1637.7966666666669"
-      ],
-      [
-        "QUINTEGRA",
-        "6.429999828338623",
-        "9.91",
-        "10.0",
-        "45.8",
-        "43.94",
-        "3115.0",
-        "3130.17",
-        "1061.3700000000001"
-      ],
-      [
-        "SABEVENTS",
-        "132.60000610351562",
-        "0.0",
-        "0.09",
-        "0.0",
-        "-1.87",
-        "2578.79",
-        "2593.96",
-        "864.06"
+        "4912.12",
+        "1639.92"
       ],
       [
         "EASTSILK",
-        "119.12999725341797",
-        "-9.06",
-        "-8.97",
-        "47.07",
-        "45.21",
-        "2147.74",
-        "2162.91",
-        "733.0499999999998"
+        "123.0",
+        "-3.88",
+        "5.22",
+        "44.72",
+        "43.26",
+        "2156.88",
+        "2169.0",
+        "739.16"
       ],
       [
         "GFSTEELS",
         "21.99",
         "528.29",
-        "528.38",
+        "537.38",
         "556.42",
-        "554.55",
+        "554.96",
         "1057.37",
-        "1072.54",
-        "718.4899999999999"
+        "1069.49",
+        "720.61"
       ],
       [
         "ALPSINDUS",
         "34.29999923706055",
         "0.0",
-        "0.09",
+        "9.1",
         "0.0",
-        "-1.87",
+        "-1.46",
         "1826.97",
-        "1842.14",
-        "613.4533333333334"
+        "1839.09",
+        "615.5766666666667"
       ],
       [
         "ARCOTECH",
-        "7.130000114440918",
-        "-22.33",
-        "-22.24",
-        "265.64",
-        "263.77",
-        "791.25",
-        "806.42",
-        "349.3166666666666"
+        "6.78000020980835",
+        "-22.34",
+        "-13.24",
+        "247.69",
+        "246.23",
+        "697.65",
+        "709.77",
+        "314.25333333333333"
       ],
       [
         "KEERTI",
         "63.05",
         "200.24",
-        "200.33",
+        "209.34",
         "264.45",
-        "262.58",
+        "262.99",
         "267.64",
-        "282.81",
-        "248.57333333333335"
+        "279.76",
+        "250.6966666666667"
       ],
       [
         "KSERASERA",
         "0.25",
         "150.0",
-        "150.09",
+        "159.1",
         "400.0",
-        "398.13",
+        "398.54",
         "66.67",
-        "81.84",
-        "210.02"
+        "78.79",
+        "212.14333333333332"
       ],
       [
         "CCAVENUE",
-        "112.04000091552734",
-        "-3.46",
-        "-3.37",
-        "-2.6",
-        "-4.47",
-        "600.25",
-        "615.42",
-        "202.52666666666664"
+        "110.18000030517578",
+        "-8.94",
+        "0.16",
+        "-7.48",
+        "-8.94",
+        "583.92",
+        "596.05",
+        "195.75666666666666"
       ],
       [
         "HOTELRUGBY",
         "5.1",
         "34.21",
-        "34.3",
+        "43.31",
         "183.33",
-        "181.47",
+        "181.87",
         "325.0",
-        "340.17",
-        "185.31333333333336"
+        "337.12",
+        "187.4333333333333"
+      ],
+      [
+        "MODISONLTD",
+        "514.8",
+        "4.07",
+        "13.17",
+        "220.61",
+        "219.15",
+        "299.84",
+        "311.97",
+        "181.42999999999998"
       ],
       [
         "GISOLUTION",
         "9.1",
         "25.52",
-        "25.61",
+        "34.62",
         "230.91",
-        "229.04",
+        "229.45",
         "208.47",
-        "223.65",
-        "159.4333333333333"
+        "220.6",
+        "161.55666666666664"
       ],
       [
         "PAEL",
         "7.05",
         "13.71",
-        "13.8",
+        "22.81",
         "200.0",
-        "198.13",
+        "198.54",
         "235.71",
-        "250.89",
-        "154.27333333333334"
+        "247.84",
+        "156.39666666666668"
       ],
       [
         "TBZ",
         "665.35",
         "26.87",
-        "26.96",
+        "35.96",
         "132.48",
-        "130.61",
+        "131.02",
         "251.68",
-        "266.86",
-        "141.4766666666667"
+        "263.81",
+        "143.59666666666666"
       ],
       [
         "EUROMULTI",
         "1.95",
         "2.63",
-        "2.72",
+        "11.73",
         "14.71",
-        "12.84",
+        "13.25",
         "387.5",
-        "402.67",
-        "139.41"
+        "399.62",
+        "141.53333333333333"
       ],
       [
         "SUBEX",
         "16.95",
         "16.9",
-        "16.99",
+        "25.99",
         "65.37",
-        "63.5",
+        "63.91",
         "294.19",
-        "309.36",
-        "129.95000000000002"
+        "306.31",
+        "132.07"
+      ],
+      [
+        "BAFNAPH",
+        "621.75",
+        "-7.39",
+        "1.7",
+        "11.19",
+        "9.73",
+        "360.76",
+        "372.88",
+        "128.10333333333332"
       ],
       [
         "TRIL",
         "604.9",
         "-0.26",
-        "-0.17",
+        "8.84",
         "119.48",
-        "117.62",
+        "118.02",
         "244.08",
-        "259.26",
-        "125.57"
-      ],
-      [
-        "BAFNAPH",
-        "634.4000244140625",
-        "-7.4",
-        "-7.31",
-        "19.11",
-        "17.25",
-        "350.22",
-        "365.39",
-        "125.11"
+        "256.21",
+        "127.69"
       ],
       [
         "INTEGRA",
         "1.95",
         "14.71",
-        "14.8",
+        "23.8",
         "44.44",
-        "42.58",
+        "42.98",
         "290.0",
-        "305.17",
-        "120.85000000000001"
+        "302.12",
+        "122.96666666666665"
       ],
       [
         "PROSEED",
         "0.65",
         "62.5",
-        "62.59",
+        "71.6",
         "116.67",
-        "114.8",
+        "115.21",
         "160.0",
-        "175.17",
-        "117.51999999999998"
+        "172.12",
+        "119.64333333333333"
       ],
       [
         "MEGASOFT",
         "210.75",
         "3.09",
-        "3.18",
+        "12.19",
         "35.71",
-        "33.85",
+        "34.25",
         "288.12",
-        "303.29",
-        "113.44000000000001"
+        "300.24",
+        "115.56"
       ],
       [
-        "NRL",
-        "206.2100067138672",
-        "1.61",
-        "1.7",
-        "17.26",
-        "15.39",
-        "291.96",
-        "307.13",
-        "108.07333333333332"
+        "RETAIL",
+        "34.93",
+        "108.91",
+        "118.01",
+        "102.02",
+        "100.56",
+        "99.49",
+        "111.61",
+        "110.06"
       ],
       [
         "NIRAJISPAT",
         "429.65",
         "98.91",
-        "99.0",
+        "108.01",
         "109.59",
-        "107.72",
+        "108.13",
         "98.0",
-        "113.17",
-        "106.63"
+        "110.12",
+        "108.75333333333333"
       ],
       [
         "BINANIIND",
         "23.11",
         "91.47",
-        "91.56",
+        "100.56",
         "131.33",
-        "129.47",
+        "129.87",
         "83.56",
-        "98.73",
-        "106.58666666666666"
+        "95.68",
+        "108.70333333333333"
       ],
       [
         "BALLARPUR",
         "1.15",
         "0.0",
-        "0.09",
+        "9.1",
         "76.92",
-        "75.06",
+        "75.46",
         "228.57",
-        "243.74",
-        "106.29666666666667"
+        "240.69",
+        "108.41666666666667"
       ],
       [
         "PSL",
         "1.25",
         "-3.85",
-        "-3.76",
+        "5.25",
         "177.78",
-        "175.91",
+        "176.32",
         "127.27",
-        "142.44",
-        "104.86333333333334"
+        "139.4",
+        "106.99000000000001"
       ],
       [
-        "UNIVPHOTO",
-        "663.2000122070312",
-        "7.47",
-        "7.56",
-        "41.68",
-        "39.81",
-        "247.06",
-        "262.23",
-        "103.2"
+        "GET&D",
+        "442.65",
+        "10.15",
+        "19.25",
+        "33.85",
+        "32.39",
+        "244.74",
+        "256.87",
+        "102.83666666666666"
+      ],
+      [
+        "PRADIP",
+        "1.15",
+        "64.29",
+        "73.38",
+        "130.0",
+        "128.54",
+        "91.67",
+        "103.79",
+        "101.90333333333332"
+      ],
+      [
+        "QUINT",
+        "76.73",
+        "90.87",
+        "99.97",
+        "90.21",
+        "88.75",
+        "84.85",
+        "96.97",
+        "95.23"
       ]
     ],
-    "total": 3306
+    "total": 3241
   },
   "patterns": {
     "columns": [
@@ -2704,8 +2722,8 @@
     ],
     "rows": [
       [
-        "360ONE",
-        "2026-12-24 00:00:00",
+        "AARTIDRUGS",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2717,8 +2735,8 @@
         ""
       ],
       [
-        "3BBLACKBIO",
-        "2026-12-24 00:00:00",
+        "ABB",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2730,8 +2748,8 @@
         ""
       ],
       [
-        "AARNAV",
-        "2026-12-24 00:00:00",
+        "ACCELYA",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2743,8 +2761,47 @@
         ""
       ],
       [
-        "ABFRL",
-        "2026-12-24 00:00:00",
+        "ACGL",
+        "2026-12-28 00:00:00",
+        "bearish_engulfing",
+        "",
+        "",
+        "",
+        "bearish",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "ACSTECH",
+        "2026-12-28 00:00:00",
+        "bearish_engulfing",
+        "",
+        "",
+        "",
+        "bearish",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "ACUTAAS",
+        "2026-12-28 00:00:00",
+        "bearish_engulfing",
+        "",
+        "",
+        "",
+        "bearish",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "ADANIGREEN",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2769,8 +2826,8 @@
         ""
       ],
       [
-        "ADDIND",
-        "2026-12-24 00:00:00",
+        "ADVAIT",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2782,8 +2839,34 @@
         ""
       ],
       [
-        "ADSL",
-        "2026-12-24 00:00:00",
+        "ADVENZYMES",
+        "2026-12-28 00:00:00",
+        "bearish_engulfing",
+        "",
+        "",
+        "",
+        "bearish",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "AFIL",
+        "2026-12-28 00:00:00",
+        "bearish_engulfing",
+        "",
+        "",
+        "",
+        "bearish",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "AGARIND",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2808,8 +2891,8 @@
         ""
       ],
       [
-        "AKCAPIT",
-        "2026-12-24 00:00:00",
+        "AHLEAST",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2821,8 +2904,8 @@
         ""
       ],
       [
-        "AKG",
-        "2026-12-24 00:00:00",
+        "AJAXENGG",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2834,8 +2917,8 @@
         ""
       ],
       [
-        "ALPL30IETF",
-        "2026-12-24 00:00:00",
+        "ALOKINDS",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2847,8 +2930,8 @@
         ""
       ],
       [
-        "AMAGI",
-        "2026-12-24 00:00:00",
+        "ALPHAGEO",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2860,8 +2943,8 @@
         ""
       ],
       [
-        "AMANTA",
-        "2026-12-24 00:00:00",
+        "AMARJOTHI",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2873,8 +2956,8 @@
         ""
       ],
       [
-        "AMBER",
-        "2026-12-24 00:00:00",
+        "ANDREWYU",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2886,8 +2969,8 @@
         ""
       ],
       [
-        "AMNPLST",
-        "2026-12-24 00:00:00",
+        "ARDEE",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2899,8 +2982,8 @@
         ""
       ],
       [
-        "ANANDRATHI",
-        "2026-12-24 00:00:00",
+        "ARE&M",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2912,8 +2995,8 @@
         ""
       ],
       [
-        "ANGELONE",
-        "2026-12-24 00:00:00",
+        "ARIES",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2925,8 +3008,8 @@
         ""
       ],
       [
-        "ANURAS",
-        "2026-12-24 00:00:00",
+        "ARSHIYA",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2938,8 +3021,8 @@
         ""
       ],
       [
-        "ARROWGREEN",
-        "2026-12-24 00:00:00",
+        "ASHOKA",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2951,8 +3034,8 @@
         ""
       ],
       [
-        "ARTEMISMED",
-        "2026-12-24 00:00:00",
+        "AXITA",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -2964,73 +3047,8 @@
         ""
       ],
       [
-        "ASIANPAINT",
-        "2026-12-24 00:00:00",
-        "bearish_engulfing",
-        "",
-        "",
-        "",
-        "bearish",
-        "",
-        "",
-        "",
-        ""
-      ],
-      [
-        "ATGL",
-        "2026-12-24 00:00:00",
-        "bearish_engulfing",
-        "",
-        "",
-        "",
-        "bearish",
-        "",
-        "",
-        "",
-        ""
-      ],
-      [
-        "ATLANTAELE",
-        "2026-12-24 00:00:00",
-        "bearish_engulfing",
-        "",
-        "",
-        "",
-        "bearish",
-        "",
-        "",
-        "",
-        ""
-      ],
-      [
-        "AVANCE",
-        "2026-12-24 00:00:00",
-        "bearish_engulfing",
-        "",
-        "",
-        "",
-        "bearish",
-        "",
-        "",
-        "",
-        ""
-      ],
-      [
-        "AXISBANK",
-        "2026-12-24 00:00:00",
-        "bearish_engulfing",
-        "",
-        "",
-        "",
-        "bearish",
-        "",
-        "",
-        "",
-        ""
-      ],
-      [
-        "AXISCADES",
-        "2026-12-24 00:00:00",
+        "AYE",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -3055,8 +3073,8 @@
         ""
       ],
       [
-        "BAJAJINDEF",
-        "2026-12-24 00:00:00",
+        "BAJAJ-AUTO",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -3068,8 +3086,8 @@
         ""
       ],
       [
-        "BAJEL",
-        "2026-12-24 00:00:00",
+        "BAJAJHIND",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -3081,8 +3099,8 @@
         ""
       ],
       [
-        "BANK10BETF",
-        "2026-12-24 00:00:00",
+        "BALMLAWRIE",
+        "2026-12-28 00:00:00",
         "bearish_engulfing",
         "",
         "",
@@ -3094,7 +3112,7 @@
         ""
       ]
     ],
-    "total": 967
+    "total": 995
   },
   "screens": {
     "oversold": {
@@ -3113,50 +3131,50 @@
       "rows": [
         [
           "3IINFOLTD",
-          "2026-12-24",
-          "15.770000457763672",
-          "23.92530239099669",
-          "19.49199998626709",
-          "17.245849996566772",
-          "19.783984123850693",
-          "0.042889995275721036",
-          "0.18616090995689621",
+          "2026-12-28",
+          "15.760000228881836",
+          "23.847956701321465",
+          "19.304799990844728",
+          "17.23919999771118",
+          "19.66010668282163",
+          "0.04184589210027853",
+          "0.1887848818920451",
           "-1.0"
         ],
         [
           "5PAISA",
-          "2026-12-24",
-          "300.54998779296875",
-          "26.108783183994547",
-          "332.86199816894526",
-          "333.6023495422363",
-          "23.415352812013065",
-          "0.040909885422327624",
-          "0.19106030626276058",
+          "2026-12-28",
+          "297.8500061035156",
+          "24.761777455791076",
+          "331.8449982910156",
+          "333.5725995727539",
+          "24.178973292676133",
+          "0.0393153445118229",
+          "0.2011259447024432",
           "-1.0"
         ],
         [
           "AASTHA",
-          "2026-12-24",
-          "20.270000457763672",
-          "24.601057220474516",
-          "23.414000048828125",
+          "2026-12-28",
+          "19.809999465942383",
+          "22.514956743144168",
+          "23.27200003814697",
           "",
-          "41.49230369598031",
-          "0.0496730686221347",
-          "0.16779700028529393",
+          "42.74359550629088",
+          "0.052207947990067644",
+          "0.18576991917821623",
           "-1.0"
         ],
         [
           "ABAN",
-          "2026-12-24",
-          "11.020000457763672",
-          "20.340573680688323",
-          "19.280799995422363",
+          "2026-12-28",
+          "11.5600004196167",
+          "26.223885938419684",
+          "18.520600003814696",
           "",
-          "47.33583306112161",
-          "0.07169756240445598",
-          "0.3500898647686272",
+          "48.36904937478116",
+          "0.06816196991300276",
+          "0.3818831085138856",
           "-1.0"
         ],
         [
@@ -3173,126 +3191,126 @@
         ],
         [
           "ABFRL",
-          "2026-12-24",
-          "32.970001220703125",
-          "29.023962388506604",
-          "38.711799993896484",
-          "53.26444999847412",
-          "22.340333607550438",
-          "0.03808834403158219",
-          "0.24665923996279085",
-          "-1.0"
-        ],
-        [
-          "ACC",
-          "2026-12-24",
-          "1048.800048828125",
-          "27.694056554230727",
-          "1180.9139951171876",
-          "1302.340498779297",
-          "33.38846885016666",
-          "0.028636475563883115",
-          "0.23972241548121515",
+          "2026-12-28",
+          "32.400001525878906",
+          "27.223892360385108",
+          "38.464200024414055",
+          "53.106000006103514",
+          "23.299489280025803",
+          "0.037753624714201586",
+          "0.26137245098169276",
           "-1.0"
         ],
         [
           "ADANIENT",
-          "2026-12-24",
-          "2286.800048828125",
-          "22.473079451909754",
-          "2582.2999931640625",
-          "2684.8044982910155",
-          "29.115427519375498",
-          "0.030802161753268678",
-          "0.21119630861683028",
+          "2026-12-28",
+          "2266.89990234375",
+          "21.304744717794236",
+          "2573.7379912109373",
+          "2685.7564978027344",
+          "30.288241636486784",
+          "0.030356087220822777",
+          "0.21678655275691366",
           "-1.0"
         ],
         [
           "ADANIGREEN",
-          "2026-12-24",
-          "1072.199951171875",
-          "26.30467239523493",
-          "1274.8499990234375",
-          "1284.3207497558594",
-          "43.195773923097335",
-          "0.037294305318477466",
-          "0.2395200627986163",
+          "2026-12-28",
+          "1056.300048828125",
+          "24.733692662442266",
+          "1270.2359999999999",
+          "1285.2425",
+          "43.40024252706049",
+          "0.037734836275920246",
+          "0.22000643703446132",
+          "-1.0"
+        ],
+        [
+          "ADOR",
+          "2026-12-28",
+          "1286.5",
+          "28.88799298122379",
+          "1403.945943847656",
+          "1308.1644859619141",
+          "23.2939948345288",
+          "0.028885582226161752",
+          "0.14960546422787868",
           "-1.0"
         ],
         [
           "ADROITIND",
-          "2026-12-24",
-          "151.66000366210938",
-          "28.669800339732433",
+          "2026-12-28",
+          "152.13999938964844",
+          "29.404767099835524",
           "",
           "",
-          "13.983480850107805",
-          "0.053890947416170634",
-          "0.1820754970071426",
+          "13.974377310941424",
+          "0.05165839541263526",
+          "0.18548894790971754",
           "-1.0"
         ],
         [
           "ADVANCE",
-          "2026-12-24",
-          "94.2699966430664",
-          "22.4380497772609",
-          "124.94659962158204",
-          "113.75404990539552",
-          "17.72994162264336",
-          "0.06125276395332686",
-          "0.2528107621708478",
+          "2026-12-28",
+          "92.58000183105469",
+          "21.470950386997558",
+          "123.91879965820313",
+          "113.66919991455079",
+          "20.573001098800297",
+          "0.06191237755565001",
+          "0.30578869581978646",
+          "-1.0"
+        ],
+        [
+          "AFCONS",
+          "2026-12-28",
+          "183.72999572753906",
+          "29.6793466081064",
+          "216.39480010986327",
+          "274.83305002746584",
+          "17.914572247800645",
+          "0.04174872799882066",
+          "0.331630598762439",
           "-1.0"
         ],
         [
           "AGIIL",
-          "2026-12-24",
-          "220.64999389648438",
-          "27.227019446421906",
-          "296.6939998779297",
-          "318.5409999694824",
-          "49.08208348367695",
-          "0.11506088905756941",
-          "0.5250725596579678",
+          "2026-12-28",
+          "198.60000610351562",
+          "24.778187563649098",
+          "295.663",
+          "317.98975",
+          "49.02514545239975",
+          "0.1266351514385311",
+          "0.645850081566192",
           "-1.0"
         ],
         [
           "AGSTRA",
-          "2026-12-24",
-          "1.9600000381469727",
-          "10.081547391839734",
-          "11.027600001621247",
+          "2026-12-28",
+          "1.9500000476837158",
+          "10.630887092545805",
+          "9.77080000257492",
           "",
-          "80.05860855127928",
-          "0.21540106190490263",
-          "0.06128101720124768",
+          "79.5541819865562",
+          "0.22133193269308382",
+          "0.05604979857983487",
           "-1.0"
         ],
         [
           "AHL",
           "2025-01-29",
           "192.5",
-          "24.049490246871898",
+          "23.041840017828264",
           "",
           "",
-          "54.18871314871197",
-          "0.07936403244475505",
-          "0.36392975288442697",
-          "-1.0"
-        ],
-        [
-          "AIRAN",
-          "2026-12-24",
-          "12.5600004196167",
-          "28.870894076979937",
-          "14.067399964904787",
-          "15.486949991226197",
-          "18.54641533921469",
-          "0.05706532173630196",
-          "0.12968986976958508",
+          "52.07217838164738",
+          "0.07573669065227212",
+          "0.3639297528844285",
           "-1.0"
         ]
       ],
-      "total": 416
+      "total": 616
     },
     "trend_up": {
       "columns": [
@@ -3310,216 +3328,216 @@
       "rows": [
         [
           "21STCENMGM",
-          "2026-12-24",
-          "50.959999084472656",
-          "55.431995049841184",
-          "50.4239998840332",
-          "39.3585499710083",
-          "12.210912093312812",
-          "0.054286235253234866",
-          "0.12274319496041582",
+          "2026-12-28",
+          "51.5",
+          "57.29929606878576",
+          "50.6127998840332",
+          "39.441499971008305",
+          "11.581934465622343",
+          "0.05653750862901062",
+          "0.13005824658765255",
           "-1.0"
         ],
         [
           "360ONE",
-          "2026-12-24",
-          "1233.699951171875",
-          "51.71996528801965",
-          "1160.377001220703",
-          "1108.5627503051758",
-          "29.78248153153237",
-          "0.028035779731823845",
-          "0.0716989470695367",
+          "2026-12-28",
+          "1261.5999755859375",
+          "56.93616781954962",
+          "1164.0590007324217",
+          "1109.5387501831055",
+          "27.961948051165873",
+          "0.027739190564708558",
+          "0.07087227700178864",
           "1.0"
         ],
         [
           "AAREYDRUGS",
-          "2026-12-24",
-          "112.97000122070312",
-          "49.488430751044646",
-          "111.01480005493164",
-          "83.33595001373291",
-          "14.279635467014275",
-          "0.05173537985429588",
-          "0.1747094193870374",
+          "2026-12-28",
+          "112.58000183105469",
+          "48.96132239884231",
+          "111.20720009155274",
+          "83.63090002288818",
+          "13.66196314436225",
+          "0.049158119793325766",
+          "0.1744984916423106",
           "1.0"
         ],
         [
           "AARTIDRUGS",
-          "2026-12-24",
-          "539.5",
-          "63.06325441544192",
-          "478.76499841308595",
-          "412.6897496032715",
-          "42.83238154792246",
-          "0.037006150640303576",
-          "0.1538717730162522",
+          "2026-12-28",
+          "535.0499877929688",
+          "60.2973462383175",
+          "481.26499816894534",
+          "413.56274954223636",
+          "41.96801965285291",
+          "0.0372452048657599",
+          "0.14128763481181872",
           "1.0"
         ],
         [
           "AARTIPHARM",
-          "2026-12-24",
-          "1215.5999755859375",
-          "64.36847461331647",
-          "1010.2169987792969",
-          "805.9664996948242",
-          "46.10416077491693",
-          "0.04177191650889026",
-          "0.23948287932048087",
+          "2026-12-28",
+          "1196.4000244140625",
+          "61.03312617600795",
+          "1016.454999267578",
+          "808.5592498168946",
+          "45.429710510125936",
+          "0.041004750328699324",
+          "0.21990303655222077",
           "1.0"
         ],
         [
           "ABB",
-          "2026-12-24",
-          "7570.0",
-          "63.896863663357074",
-          "7025.53",
-          "7006.105",
-          "25.54703438844859",
-          "0.023187806085799057",
-          "0.062398261512460036",
+          "2026-12-28",
+          "7511.5",
+          "59.917945625812486",
+          "7036.21",
+          "7014.51",
+          "25.08741495035629",
+          "0.02284983974005083",
+          "0.04312116190395962",
+          "1.0"
+        ],
+        [
+          "ABBOTINDIA",
+          "2026-12-28",
+          "26705.0",
+          "46.742253799483024",
+          "26598.0",
+          "26597.675",
+          "18.604976916857986",
+          "0.023067980068554393",
+          "0.07152390459245603",
           "1.0"
         ],
         [
           "ABCAPITAL",
-          "2026-12-24",
-          "401.8500061035156",
-          "45.38474639734219",
-          "397.4409989013672",
-          "377.1367497253418",
-          "20.960894512447638",
-          "0.024095852437936008",
-          "0.06368038671049008",
+          "2026-12-28",
+          "405.3999938964844",
+          "48.75216534659568",
+          "397.85599877929684",
+          "377.55599969482427",
+          "20.74260221227544",
+          "0.02378214602438216",
+          "0.06496949538898791",
           "1.0"
         ],
         [
           "ABDL",
-          "2026-12-24",
-          "848.0999755859375",
-          "58.733948060178605",
-          "777.8189982910156",
-          "631.2704995727539",
-          "33.31637823970834",
-          "0.03940202622416559",
-          "0.14625067168133196",
+          "2026-12-28",
+          "843.0",
+          "57.29826254751506",
+          "780.3099982910156",
+          "633.2349995727538",
+          "32.990734429689056",
+          "0.03836800301964323",
+          "0.14627111261630749",
           "-1.0"
         ],
         [
           "ABGSEC",
-          "2026-12-24",
-          "115.05000305175781",
-          "58.36201237077172",
-          "113.53359953613281",
-          "113.07664988403322",
-          "18.72851026630271",
-          "0.007358759684833677",
-          "0.01699896761218266",
+          "2026-12-28",
+          "114.55000305175781",
+          "52.93941192684096",
+          "113.56479959716796",
+          "113.09444989929197",
+          "17.681079342255217",
+          "0.00792300668722286",
+          "0.016653934245948",
           "1.0"
         ],
         [
           "ABSLBANETF",
-          "2026-12-24",
-          "64.5",
-          "52.47566213789173",
-          "61.54960009155274",
-          "58.45140002288818",
-          "31.60310308559102",
-          "0.01945348899158098",
-          "0.03535357733435645",
+          "2026-12-28",
+          "64.81999969482422",
+          "54.70100625755931",
+          "61.71080008544922",
+          "58.46660002136231",
+          "30.481444891603932",
+          "0.018911435044695325",
+          "0.03604813351543975",
           "1.0"
         ],
         [
           "ABSLLIQUID",
-          "2026-12-24",
+          "2026-12-28",
           "1000.0",
           "51.06998256532751",
           "999.998198828125",
-          "999.9977497070313",
-          "16.000018097340444",
-          "0.0001344254928131917",
-          "2.0416036969830374e-05",
+          "999.9977997070313",
+          "15.444894700782818",
+          "0.0001255386551568923",
+          "1.9097444326054513e-05",
           "1.0"
         ],
         [
           "ABSLMSCIN",
-          "2026-12-24",
-          "30.18000030517578",
-          "46.20275996674718",
-          "29.640800004577635",
-          "29.210850001144408",
-          "40.89037525824638",
-          "0.014773016529201037",
-          "0.03127963971833786",
+          "2026-12-28",
+          "30.229999542236328",
+          "47.16842971165354",
+          "29.69179999542236",
+          "29.210449998855587",
+          "39.64228605396019",
+          "0.014403961752862808",
+          "0.034231403566815234",
           "1.0"
         ],
         [
           "ABSLNN50ET",
-          "2026-12-24",
-          "75.61000061035156",
-          "43.069103971977555",
-          "75.06160037841796",
-          "74.3034000946045",
-          "28.33960113857194",
-          "0.02136418475469265",
-          "0.03795420494970239",
+          "2026-12-28",
+          "75.5999984741211",
+          "43.003102375847526",
+          "75.13320034790038",
+          "74.3149500869751",
+          "29.953524014520127",
+          "0.020473825488245546",
+          "0.04111753473508764",
           "1.0"
         ],
         [
           "ACE",
-          "2026-12-24",
-          "1323.199951171875",
-          "56.815221633334204",
-          "1208.4159978027344",
-          "1049.0687494506835",
-          "39.66086046681219",
-          "0.03404602277444958",
-          "0.043383513330308036",
-          "1.0"
-        ],
-        [
-          "ACUTAAS",
-          "2026-12-24",
-          "4540.0",
-          "73.65539450087356",
-          "3923.2980224609373",
-          "3222.399005615234",
-          "33.84750944703263",
-          "0.03041366860592106",
-          "0.1206244213722396",
+          "2026-12-28",
+          "1326.800048828125",
+          "57.513175043806974",
+          "1211.0939987792967",
+          "1051.4397496948243",
+          "38.335538989830646",
+          "0.032852728200705505",
+          "0.04329399406526071",
           "1.0"
         ]
       ],
-      "total": 493
+      "total": 394
     }
   },
   "forecast": {
     "median_mape_by_model": [
       [
         "naive",
-        5.3
+        5.45
       ],
       [
         "arima",
-        5.33
-      ],
-      [
-        "drift",
-        5.56
+        5.5
       ],
       [
         "ets",
-        5.58
+        5.76
+      ],
+      [
+        "drift",
+        5.76
       ],
       [
         "seasonal_naive",
-        5.95
+        6.01
       ],
       [
         "mean",
-        31.82
+        31.32
       ]
     ],
-    "rows": 18690
+    "rows": 18630
   },
   "fm3": {
     "model": "TimesFM 2.5 200M (zero-shot)",
@@ -3777,11 +3795,11 @@
     "total": 1432
   },
   "quality": {
-    "rows": 3596281,
+    "rows": 3559288,
     "symbols": 3510,
     "window": [
       "2019-01-01",
-      "2026-12-24"
+      "2026-12-28"
     ],
     "errors": [],
     "warnings": [
@@ -3843,15 +3861,15 @@
     "niftysmallcap50": 50
   },
   "daily": {
-    "as_of": "2026-12-27T20:08:18Z",
+    "as_of": "2026-12-28T11:51:21Z",
     "items": [
       "Bhavcopy archive through 2026-12-24 (98 files, 51 days)",
       "Nifty PCR 0.74 \u00b7 max pain 25450.0",
       "25 OI spikes in stock futures",
       "25 volume spikes vs their own average",
-      "Corporate actions: 2 dividends, 1 split",
-      "1089 videos across 13 channels",
-      "160 news headlines"
+      "Corporate actions: 4 dividends, 1 split",
+      "1093 videos across 13 channels",
+      "162 news headlines"
     ]
   }
 }

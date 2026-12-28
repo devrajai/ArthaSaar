@@ -1,8 +1,8 @@
 # YouTube Brain - market-channel digest
 
-Generated 2026-12-27T17:16:53Z  |  13 channels, 1089 videos, window 2026-05-15 to 2026-12-27.
+Generated 2026-12-28T09:11:00Z  |  13 channels, 1093 videos, window 2026-05-15 to 2026-12-28.
 
-**Total views across the window:** 18,285,237  |  **net bull-bear keyword score:** 574
+**Total views across the window:** 18,297,137  |  **net bull-bear keyword score:** 576
 
 ## Most-talked-about symbols
 
@@ -11,8 +11,8 @@ Generated 2026-12-27T17:16:53Z  |  13 channels, 1089 videos, window 2026-05-15 t
 | NIFTY50 | 210 | 7 |
 | SENSEX | 77 | 6 |
 | BANKNIFTY | 75 | 5 |
-| RELIANCE | 39 | 9 |
-| ADANIENT | 32 | 5 |
+| RELIANCE | 40 | 9 |
+| ADANIENT | 33 | 5 |
 | TCS | 10 | 6 |
 | MARUTI | 10 | 5 |
 | INDIGO | 9 | 4 |
@@ -24,11 +24,11 @@ Generated 2026-12-27T17:16:53Z  |  13 channels, 1089 videos, window 2026-05-15 t
 | Theme | Videos |
 |---|---|
 | Beginner/Education | 285 |
-| MF/SIP | 237 |
+| MF/SIP | 238 |
 | IPO | 221 |
+| Options/F&O | 218 |
 | Earnings/Results | 217 |
-| Options/F&O | 216 |
-| Budget/Policy | 203 |
+| Budget/Policy | 204 |
 
 ## Channels by reach
 
@@ -42,10 +42,10 @@ Generated 2026-12-27T17:16:53Z  |  13 channels, 1089 videos, window 2026-05-15 t
 | Ghanshyam Tech | 53 | 22,113 | 2026-12-21 |
 | Groww Edge | 141 | 15,987 | 2026-12-27 |
 | Groww | 115 | 10,065 | 2026-12-27 |
-| Markets by Zerodha | 101 | 9,503 | 2026-12-26 |
-| Markets by Zerodha Hindi | 81 | 8,850 | 2026-12-27 |
-| Upstox | 302 | 987 | 2026-12-27 |
+| Markets by Zerodha | 102 | 9,411 | 2026-12-28 |
+| Markets by Zerodha Hindi | 82 | 8,838 | 2026-12-28 |
+| Upstox | 303 | 997 | 2026-12-28 |
 | AstroStock Insights | 40 | 460 | 2026-12-27 |
-| Kaustubhinvests | 41 | 19 | 2026-12-27 |
+| Kaustubhinvests | 42 | 18 | 2026-12-27 |
 
 _Keyword-based analysis. Not investment advice._

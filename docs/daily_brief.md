@@ -1,20 +1,20 @@
 # Aaj ka brief
 
-Data: 2026-12-27
+Data: 2026-12-28
 
 ## Market
 
-- **2,831** stocks scan hue
-- **1,113** 200-day average ke upar (39.3%)
-- **53** mein dono signals on
-- 20-day volatility ka average **46.5%**
+- **2,802** stocks scan hue
+- **1,029** 200-day average ke upar (36.7%)
+- **52** mein dono signals on
+- 20-day volatility ka average **49.1%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDBETF | 1,114.83 | +0.1% | 100 | +2.1% | -3% |
-| LIQUIDSHRI | 1,137.54 | +0.1% | 100 | +2.0% | -0% |
+| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
 | GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- After a forgettable 2026 for Nifty, 10 ways investors could make money in 2027 _(ET Markets)_
-- Flat market, wild year: The lesson 2026 offers for 2027 _(ET Markets)_
-- 4 penny stocks plunge up to 71% in six months. Do you own any? _(ET Markets)_
-- Multibaggers of 2026: 7 largecap stocks rally up to 286% in 1 year despite overall market weakness _(ET Markets)_
-- Adani Beats Tata &amp; Reliance in 2026: What Went Right? _(ET Markets)_
-- Cheers to the new year! 3 alcohol stocks to buy before welcoming 2027 _(ET Markets)_
-- Dalal Street Week Ahead: Can bulls regain control in final week of 2026? _(ET Markets)_
-- TCS and Infosys among 5 stocks with highest dividend yield. Check these income generators _(ET Markets)_
+- RBI measures on debt to draw foreign money, lower borrowing costs for firms: Report _(ET Markets)_
+- Year-end lull, oil risks curb India bond moves _(ET Markets)_
+- IPO mobilisation hits record Rs 1.97 lakh cr in 2026; Rs 3.56 lakh cr in pipeline for 2027 _(ET Markets)_
+- South Korea shares slip on chip export curbs _(ET Markets)_
+- GMDC among 4 stocks showing RSI Trending Up. Own any? _(ET Markets)_
+- Rupee falls 9 paise to 93.10 against US dollar in early trade _(ET Markets)_
+- Tech picks: Eternal among 4 stocks to buy for healthy returns in short term _(ET Markets)_
+- Bosch among 4 stocks close crossing below VWAP. Do you own any? _(ET Markets)_
 
 ## Astrology ka record
 

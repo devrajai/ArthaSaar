@@ -531,6 +531,7 @@ const SECTIONS = [
   ['OI quadrant', 'oiquad', 'Derivatives'],
   ['Theta decay', 'theta', 'Derivatives'],
   ['Gap study', 'gaptest', 'Derivatives'],
+  ['Expiry desk', 'expiry', 'Derivatives'],
 
   // CHARTS & ALGOS - the workbench: draw it, test it, paper it
   ['Chart window: algo desk, screener, GTI', 'chart', 'Charts & algos'],
@@ -563,6 +564,7 @@ const SECTIONS = [
   ['Games & quizzes', 'games', 'Tools'],
   ['Forecast', 'forecast', 'Tools'],
   ['Money basics & labs', 'basics', 'Tools'],
+  ['Govt schemes', 'schemes', 'Tools'],
 
   // LEARN & HELP - how to read all of it, and who to tell when it is wrong
   ['Learn', 'learnhub', 'Learn & help'],
@@ -3513,6 +3515,342 @@ function pfLoad(){
 function pfSave(list){
   try { localStorage.setItem(PF_KEY, JSON.stringify(list)); return true; }
   catch (_) { return false; }
+}
+
+/* =====================================================================================
+   EXPIRY DESK.
+
+   Three things a derivatives reader opens the site for on a Monday: when is the next
+   settlement, what the chain says today, and what the record says happens around expiry.
+   All three come from files the pipeline already writes - oi_by_expiry.json (per-expiry
+   call/put OI at every strike), lot_sizes.json (expiry day per index), rollover.json, and
+   the two expiry studies. The dates are worked out in the browser from the lot-size rule,
+   so they stay current without a rebuild; the studies are the measured part.
+   ===================================================================================== */
+const CWD_DOW = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
+function expiryListFor(dayRule, count, fromDate){
+  const raw = String(dayRule || '').trim();
+  const isLast = /^last\s+/i.test(raw);
+  const name = raw.replace(/^last\s+/i, '').toLowerCase();
+  const dow = CWD_DOW[name];
+  if (dow == null) return [];
+  const out = [];
+  const start = fromDate || istNow();
+  const d = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  if (isLast){
+    for (let m = 0; m < 30 && out.length < count; m++){
+      const last = new Date(d.getFullYear(), d.getMonth() + m + 1, 0);
+      const dd = new Date(last.getFullYear(), last.getMonth(), last.getDate());
+      while (dd.getDay() !== dow) dd.setDate(dd.getDate() - 1);
+      if (dd >= d) out.push(dd);
+    }
+  } else {
+    const dd = new Date(d.getTime());
+    while (dd.getDay() !== dow) dd.setDate(dd.getDate() + 1);
+    while (out.length < count){ out.push(new Date(dd.getTime())); dd.setDate(dd.getDate() + 7); }
+  }
+  return out;
+}
+function cwdIso(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+async function renderExpiryDesk(main){
+  const [obe, ls, ro, ew, mp, ws] = await Promise.all([
+    J('oi_by_expiry.json').catch(() => null),
+    J('lot_sizes.json').catch(() => null),
+    J('rollover.json').catch(() => null),
+    J('expiry_week.json').catch(() => null),
+    J('max_pain_expiry.json').catch(() => null),
+    J('fo_worthless_expiry.json').catch(() => null)
+  ]);
+  const now = istNow();
+  const todayIso = cwdIso(now);
+
+  // ---- next expiry dates, worked out from the lot-size rule in the browser ----------------
+  const rules = (ls && ls.indices) || {};
+  const nextRows = [];
+  let nextAll = null, nextAllName = '';
+  Object.keys(rules).forEach(k => {
+    const r = rules[k] || {};
+    const weekly = /weekly/i.test(r.frequency || '');
+    const list = expiryListFor(r.expiry_day, weekly ? 4 : 2, now);
+    if (!list.length) return;
+    const first = list[0];
+    if (!nextAll || first < nextAll){ nextAll = first; nextAllName = k; }
+    nextRows.push({
+      index: k, day: r.expiry_day || '-', freq: weekly ? 'weekly + monthly' : 'monthly only',
+      next: cwdIso(first), days: Math.max(0, Math.round((first - now) / 86400000)),
+      after: list.slice(1).map(cwdIso).join(', ')
+    });
+  });
+  nextRows.sort((a, b) => a.days - b.days);
+
+  const expCount30 = nextRows.reduce((n, r) => n + (r.days <= 30 ? 1 : 0), 0);
+  const tb = document.createElement('div');
+  tb.append(tiles([
+    ['Today', todayIso, 'IST'],
+    ['Next expiry', nextAll ? cwdIso(nextAll) : '-', nextAllName ? nextAllName + ' \u00b7 ' + Math.max(0, Math.round((nextAll - now) / 86400000)) + ' days' : ''],
+    ['Expiry day rule', (rules.NIFTY && rules.NIFTY.expiry_day) || '-', 'Nifty weekly; others monthly'],
+    ['Indices tracked', String(nextRows.length), 'from lot_sizes.json']
+  ]));
+  if (nextRows.length){
+    tb.append(makeTable(nextRows, [
+      { k: 'index', label: 'Index' },
+      { k: 'day', label: 'Expiry day' },
+      { k: 'freq', label: 'Expiries' },
+      { k: 'next', label: 'Next expiry' },
+      { k: 'days', label: 'Days out', r: 1 },
+      { k: 'after', label: 'Then' }
+    ], { limit: 12, noSearch: true, csvName: 'arthasaar-expiry-calendar' }));
+  }
+  const note1 = document.createElement('p');
+  note1.className = 'note';
+  note1.textContent = 'Dates computed in the browser from the expiry-day rule in lot_sizes.json (as of '
+    + (ls && ls.as_of ? ls.as_of : 'the last lot-size update') + '). A holiday can push an expiry to '
+    + 'the previous trading day, and the exchange can change the day; the exchange circular is the '
+    + 'final word.';
+  tb.append(note1);
+  main.append(card('Expiry desk', nextAll ? 'next ' + cwdIso(nextAll) : 'no dates', tb,
+    'The next settlement and the rule behind each date.'));
+
+  // ---- what the chain says, per expiry ----------------------------------------------------
+  if (obe && obe.indices){
+    Object.keys(obe.indices).forEach(k => {
+      const v = obe.indices[k] || {};
+      const rows = (v.expiries || []).map(e => ({
+        expiry: e.expiry, label: e.label || '', days: e.days_out,
+        pcr: e.pcr, max_pain: e.max_pain, ce_wall: e.call_wall, pe_wall: e.put_wall,
+        mp_gap: (e.spot && e.max_pain) ? (e.max_pain / e.spot - 1) * 100 : null,
+        ce_oi: e.total_ce_oi, pe_oi: e.total_pe_oi
+      }));
+      if (!rows.length) return;
+      const box = document.createElement('div');
+      box.append(tiles([
+        ['Spot', '\u20b9' + num(v.spot, 0), k],
+        ['Nearest expiry', rows[0].expiry, rows[0].days + ' days out'],
+        ['PCR', rows[0].pcr == null ? '-' : Number(rows[0].pcr).toFixed(2), 'put OI / call OI'],
+        ['Max pain', rows[0].max_pain == null ? '-' : '\u20b9' + num(rows[0].max_pain, 0),
+          rows[0].mp_gap == null ? '' : (rows[0].mp_gap >= 0 ? '+' : '') + rows[0].mp_gap.toFixed(1) + '% vs spot']
+      ]));
+      box.append(makeTable(rows, [
+        { k: 'expiry', label: 'Expiry' },
+        { k: 'label', label: 'Type' },
+        { k: 'days', label: 'Days out', r: 1 },
+        { k: 'pcr', label: 'PCR', r: 1, html: v2 => v2 == null ? '-' : Number(v2).toFixed(2) },
+        { k: 'max_pain', label: 'Max pain', r: 1, html: v2 => v2 == null ? '-' : num(v2, 0) },
+        { k: 'ce_wall', label: 'Call wall', r: 1, html: v2 => v2 == null ? '-' : num(v2, 0) },
+        { k: 'pe_wall', label: 'Put wall', r: 1, html: v2 => v2 == null ? '-' : num(v2, 0) },
+        { k: 'mp_gap', label: 'Max pain vs spot %', r: 1, html: v2 => v2 == null ? '-' : (v2 >= 0 ? '+' : '') + v2.toFixed(1) }
+      ], { limit: 10, noSearch: true, csvName: 'arthasaar-chain-' + k.toLowerCase() }));
+      const n = document.createElement('p');
+      n.className = 'note';
+      n.textContent = 'Chain as of ' + (obe.date || '') + '. A call wall above spot is where call '
+        + 'sellers have the most open interest; it is not a ceiling. Max pain is the strike with the '
+        + 'smallest total payout - the record below says the index does not drift to it.';
+      box.append(n);
+      main.append(card(k + ' \u00b7 chain by expiry', rows.length + ' expiries', box,
+        'PCR, max pain and the biggest call and put strikes for each expiry.'));
+    });
+  }
+
+  // ---- rollover ---------------------------------------------------------------------------
+  if (ro && (ro.items || []).length){
+    const items = ro.items.slice().sort((a, b) => (b.roll || 0) - (a.roll || 0));
+    const box = document.createElement('div');
+    const top = items.slice(0, 12), low = items.slice(-8).reverse();
+    box.append(makeTable(top.concat(low), [
+      { k: 's', label: 'Symbol' },
+      { k: 'roll', label: 'Rollover %', r: 1, html: v => num(v, 1) },
+      { k: 'near', label: 'Near OI', r: 1, html: v => ceShort(v) },
+      { k: 'next', label: 'Next OI', r: 1, html: v => ceShort(v) },
+      { k: 'exp', label: 'Expiry' }
+    ], { limit: 20, placeholder: 'Search a symbol\u2026', csvName: 'arthasaar-rollover' }));
+    const n = document.createElement('p');
+    n.className = 'note';
+    n.textContent = (ro.note || '') + ' Session ' + (ro.date || '') + '. Rollover is the share of '
+      + 'open interest already in the next expiry. High rollover is a position carried, not a direction.';
+    box.append(n);
+    main.append(card('Rollover into the next expiry', ro.count + ' stocks', box,
+      'Top and bottom of the rollover list for the session.'));
+  }
+
+  // ---- the record -------------------------------------------------------------------------
+  if (ew){
+    const box = document.createElement('div');
+    const f = ew.four_sessions_before_expiry || {}, a = ew.all_other_sessions || {};
+    box.append(tiles([
+      ['Expiry weeks', String(ew.expiry_dates || 0), 'in ' + (ew.sessions || 0) + ' sessions'],
+      ['Four sessions before', num(f.mean_pct, 3) + '%', 'mean return, n = ' + (f.n || 0)],
+      ['Every other session', num(a.mean_pct, 3) + '%', 'mean return, n = ' + (a.n || 0)],
+      ['Edge', (ew.edge_pts >= 0 ? '+' : '') + num(ew.edge_pts, 3) + ' pts', 'not enough to trade']
+    ]));
+    const n = document.createElement('p');
+    n.className = 'note';
+    n.textContent = ew.note || '';
+    box.append(n);
+    main.append(card('Does the expiry week behave differently?', 'measured', box,
+      'expiry_week.json \u00b7 the four sessions before an expiry against every other session.'));
+  }
+  if (mp){
+    const box = document.createElement('div');
+    box.append(tiles([
+      ['Pairs tested', String(mp.pairs || 0), (mp.expiries || 0) + ' expiries'],
+      ['Gap closed', num(mp.gap_closed_pct, 1) + '%', 'index moved to max pain'],
+      ['A random strike', num(mp.null_random_strike_pct, 1) + '%', 'null, ' + (mp.nulls || 0) + ' draws'],
+      ['Holds?', mp.holds ? 'yes' : 'no', 'max pain drift']
+    ]));
+    const n = document.createElement('p');
+    n.className = 'note';
+    n.textContent = mp.note || '';
+    box.append(n);
+    main.append(card('Does the index drift to max pain?', 'measured', box,
+      'max_pain_expiry.json \u00b7 the distance to max pain, against a strike drawn at random.'));
+  }
+  if (ws && (ws.rows || []).length){
+    const byYear = {};
+    ws.rows.forEach(r => {
+      const y = r.year;
+      byYear[y] = byYear[y] || { year: y, ce: null, pe: null };
+      if (r.opt_type === 'CE') byYear[y].ce = r.worthless_oi_pct;
+      if (r.opt_type === 'PE') byYear[y].pe = r.worthless_oi_pct;
+    });
+    const rows = Object.values(byYear).sort((a, b) => a.year - b.year);
+    const box = document.createElement('div');
+    box.append(makeTable(rows, [
+      { k: 'year', label: 'Year' },
+      { k: 'ce', label: 'Call options expiring worthless %', r: 1, html: v => v == null ? '-' : num(v, 1) },
+      { k: 'pe', label: 'Put options expiring worthless %', r: 1, html: v => v == null ? '-' : num(v, 1) }
+    ], { limit: 12, noSearch: true, csvName: 'arthasaar-worthless-expiry' }));
+    const n = document.createElement('p');
+    n.className = 'note';
+    n.textContent = 'Share of open contracts that settled at \u20b90.15 or less, from the F&O contract '
+      + 'archive. A buyer of options loses the premium in most cases - that is the base rate, and '
+      + 'it is why the seller side exists.';
+    box.append(n);
+    main.append(card('Options that expired worthless', 'by year', box,
+      'fo_worthless_expiry.json \u00b7 the base rate a buyer of an option faces.'));
+  }
+}
+
+/* =====================================================================================
+   GOVERNMENT SCHEMES - the small-savings rates and what the same money did elsewhere.
+
+   Rates are the Finance Ministry notification for Oct-Dec 2026 (unchanged for the tenth
+   quarter). They are reviewed every quarter and can change on 1 January, so the date is
+   printed beside them and the reader can type their own. Nothing here is advice: the
+   table just puts the same monthly amount through each option.
+   ===================================================================================== */
+const SCHEME_RATES = {
+  as_of: 'Oct\u2013Dec 2026 (Finance Ministry notification, 30 Sep 2026)',
+  next_review: '1 Jan 2027',
+  rows: [
+    { name: 'PPF', rate: 7.1, years: 15, tax: 'Interest tax-free', note: '15 years; \u20b9500\u2013\u20b91.5 lakh a year; rate resets each quarter' },
+    { name: 'Sukanya Samriddhi', rate: 8.2, years: 21, tax: 'Interest tax-free', note: 'Girl child under 10; \u20b9250\u2013\u20b91.5 lakh a year; matures 21 years after opening' },
+    { name: 'NSC', rate: 7.7, years: 5, tax: 'Interest taxable, 80C on deposit', note: '5 years; rate fixed for the term' },
+    { name: 'KVP', rate: 7.5, years: 9.6, tax: 'Interest taxable', note: 'Doubles in 115 months' },
+    { name: 'Post office TD 5y', rate: 7.5, years: 5, tax: 'Interest taxable', note: 'Rate fixed for the term' },
+    { name: 'MIS', rate: 7.4, years: 5, tax: 'Interest taxable', note: 'Pays interest monthly; no compounding' },
+    { name: 'Post office RD 5y', rate: 6.7, years: 5, tax: 'Interest taxable', note: 'Monthly deposit' },
+    { name: 'Senior Citizens SCSS', rate: 8.2, years: 5, tax: 'Interest taxable, 80C on deposit', note: 'Age 60+; pays quarterly; \u20b930 lakh cap' },
+    { name: 'Savings account', rate: 4.0, years: 1, tax: 'Interest taxable', note: 'Post office; banks pay 2.5\u20134%' }
+  ]
+};
+
+function schemeFv(monthly, years, ratePct){
+  const i = ratePct / 100 / 12, n = Math.round(years * 12);
+  if (!i) return monthly * n;
+  return monthly * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+}
+
+async function renderSchemes(main){
+  const mi = await J('monthly_invest.json').catch(() => null);
+  const niftySip = mi && mi.sip ? mi.sip.annualised_pct : null;
+  const box = document.createElement('div');
+  box.append(makeTable(SCHEME_RATES.rows.map(r => ({
+    name: r.name, rate: r.rate, years: r.years, tax: r.tax, note: r.note
+  })), [
+    { k: 'name', label: 'Scheme' },
+    { k: 'rate', label: 'Rate %', r: 1, html: v => num(v, 1) },
+    { k: 'years', label: 'Tenure (years)', r: 1, html: v => num(v, 1) },
+    { k: 'tax', label: 'Tax' },
+    { k: 'note', label: 'Terms' }
+  ], { limit: 20, noSearch: true, csvName: 'arthasaar-small-savings-rates' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = 'Rates for ' + SCHEME_RATES.as_of + '. They are reviewed every quarter and the next '
+    + 'review is due around ' + SCHEME_RATES.next_review + '; PPF and Sukanya balances earn whatever the '
+    + 'rate is in each quarter, while NSC, KVP, MIS and time deposits keep the rate they were opened at. '
+    + 'Source: Finance Ministry small-savings notification (via the DEA). Check the official '
+    + 'notification before opening anything.';
+  box.append(n);
+  main.append(card('Small savings rates', 'as notified', box,
+    'PPF, Sukanya Samriddhi, NSC, KVP, MIS, RD, SCSS and the post office deposit, with tenure and tax.'));
+
+  // ---- the same monthly amount in each ----------------------------------------------------
+  const calc = document.createElement('div');
+  const ctl = document.createElement('div');
+  ctl.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px';
+  const mkIn = (label, val, min, max, step) => {
+    const w = document.createElement('label');
+    w.style.cssText = 'display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--dim)';
+    w.textContent = label;
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.value = String(val); inp.min = String(min); inp.max = String(max); inp.step = String(step);
+    inp.className = 'cw-num';
+    inp.style.cssText = 'width:120px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);'
+      + 'background:var(--card2);color:var(--ink);font:inherit';
+    w.append(inp);
+    ctl.append(w);
+    return inp;
+  };
+  const amtIn = mkIn('Monthly amount (\u20b9)', 10000, 500, 1000000, 500);
+  const yrsIn = mkIn('Years', 15, 1, 30, 1);
+  calc.append(ctl);
+  const out = document.createElement('div');
+  calc.append(out);
+
+  const paint = () => {
+    const monthly = Math.max(0, Number(amtIn.value) || 0);
+    const years = Math.max(1, Math.min(30, Number(yrsIn.value) || 15));
+    const rows = SCHEME_RATES.rows.filter(r => r.years <= years + 0.01 || r.name === 'PPF')
+      .map(r => {
+        const y = Math.min(years, r.years === 15 ? years : r.years);
+        const fv = schemeFv(monthly, y, r.rate);
+        const invested = monthly * 12 * y;
+        return { scheme: r.name + ' (' + num(y, y < 2 ? 1 : 0) + 'y at ' + num(r.rate, 1) + '%)',
+          invested: invested, value: fv, gain: fv - invested, cagr: r.rate };
+      });
+    if (niftySip != null){
+      const fv = schemeFv(monthly, years, niftySip);
+      const invested = monthly * 12 * years;
+      rows.push({ scheme: 'Nifty SIP, last 10 years measured (' + num(niftySip, 2) + '% a year)',
+        invested: invested, value: fv, gain: fv - invested, cagr: niftySip });
+    }
+    rows.sort((a, b) => b.value - a.value);
+    out.innerHTML = '';
+    out.append(makeTable(rows, [
+      { k: 'scheme', label: 'Option' },
+      { k: 'invested', label: 'Put in', r: 1, html: v => '\u20b9' + num(v, 0) },
+      { k: 'value', label: 'Value at the end', r: 1, html: v => '\u20b9' + num(v, 0) },
+      { k: 'gain', label: 'Gain', r: 1, html: v => '\u20b9' + num(v, 0) },
+      { k: 'cagr', label: 'Rate used %', r: 1, html: v => num(v, 2) }
+    ], { limit: 20, noSearch: true }));
+    const p2 = document.createElement('p');
+    p2.className = 'note';
+    p2.textContent = 'Compounded monthly, contribution at the start of each month, no tax deducted. '
+      + 'The Nifty line uses the site\u2019s own measurement: ' + (mi && mi.window ? mi.window : 'the last ten years')
+      + ', ' + num(niftySip, 2) + '% a year for a monthly SIP after ' + num(mi && mi.cost_pct, 2)
+      + '% cost - one window, not a promise, and it fell a long way at times inside it. '
+      + 'A fixed-rate scheme returns the number above if you hold to maturity. Tax: FD and small-savings '
+      + 'interest is taxed at your slab, PPF and Sukanya interest is not, equity gains have their own '
+      + 'rule - none of it is modelled here.';
+    out.append(p2);
+  };
+  amtIn.addEventListener('input', paint);
+  yrsIn.addEventListener('input', paint);
+  paint();
+  main.append(card('The same money in each', 'a calculator, not advice', calc,
+    'Type an amount and a number of years: each scheme at its notified rate, beside the Nifty SIP the '
+    + 'site measured.'));
 }
 
 /* =====================================================================================
@@ -24076,6 +24414,60 @@ function cwVwap(bars){
   return out;
 }
 
+// Ichimoku: tenkan (9), kijun (26), the cloud shifted 26 bars forward (senkou A/B).
+function cwIchimoku(bars){
+  const n = bars.length;
+  const mid = (p) => {
+    const out = new Array(n).fill(null);
+    for (let i = p - 1; i < n; i++){
+      let hi = -Infinity, lo = Infinity;
+      for (let k = i - p + 1; k <= i; k++){
+        const b = bars[k];
+        if (b.h > hi) hi = b.h;
+        if (b.l < lo) lo = b.l;
+      }
+      out[i] = (hi + lo) / 2;
+    }
+    return out;
+  };
+  const tenkan = mid(9), kijun = mid(26), baseB = mid(52);
+  const spanA = new Array(n).fill(null), spanB = new Array(n).fill(null);
+  for (let i = 26; i < n; i++){
+    const t = i - 26;
+    if (tenkan[t] != null && kijun[t] != null) spanA[i] = (tenkan[t] + kijun[t]) / 2;
+    if (baseB[t] != null) spanB[i] = baseB[t];
+  }
+  return { tenkan: tenkan, kijun: kijun, spanA: spanA, spanB: spanB };
+}
+
+// Anchored VWAP: from the first bar of the loaded series. Needs volume; indices have none.
+function cwAvwap(bars){
+  const n = bars.length, out = new Array(n).fill(null);
+  let pv = 0, vv = 0;
+  for (let i = 0; i < n; i++){
+    const b = bars[i], v = b.v || 0;
+    if (v > 0){ pv += ((b.h + b.l + b.c) / 3) * v; vv += v; }
+    out[i] = vv > 0 ? pv / vv : null;
+  }
+  return out;
+}
+
+// Donchian channel: the highest high and lowest low of the last p bars, current bar excluded.
+function cwDonchian(bars, p){
+  const n = bars.length;
+  const up = new Array(n).fill(null), lo = new Array(n).fill(null);
+  for (let i = p; i < n; i++){
+    let hi = -Infinity, ll = Infinity;
+    for (let k = i - p; k < i; k++){
+      const b = bars[k];
+      if (b.h > hi) hi = b.h;
+      if (b.l < ll) ll = b.l;
+    }
+    up[i] = hi; lo[i] = ll;
+  }
+  return { upper: up, lower: lo };
+}
+
 function cwIndicators(bars, intra, hasVolume){
   const P = CW_PERIODS;
   const closes = bars.map(b => b.c);
@@ -24103,7 +24495,9 @@ function cwIndicators(bars, intra, hasVolume){
   const vwap = (intra && hasVolume) ? cwVwap(bars) : new Array(n).fill(null);
   return { sma20: sma20, sma50: sma50, sma200: sma200, ema9: ema9, ema21: ema21,
     vwap: vwap, st: stx.st, stDir: stx.dir,
-    bb: { upper: upper, mid: sma20, lower: lower }, rsi: rsi, macd: { line: macd, signal: signal, hist: hist } };
+    bb: { upper: upper, mid: sma20, lower: lower }, rsi: rsi, macd: { line: macd, signal: signal, hist: hist },
+    ichi: cwIchimoku(bars), avwap: hasVolume ? cwAvwap(bars) : new Array(n).fill(null),
+    dc: cwDonchian(bars, 20) };
 }
 
 // ----------------------------------------------------------------------------- on-chart strategies
@@ -24798,7 +25192,10 @@ async function renderChartWindow(main){
     ['log', 'Log', 'Logarithmic price scale'],
     ['oi', 'OI', 'Open interest pane, where the free archive carries it'],
     ['gti', 'GTI', 'Volume-profile POC / VAH / VAL lines from gti.json (daily profile, stocks only)'],
-    ['spikes', 'Vol 2.5x', 'Mark bars where volume is at least 2.5x the trailing 20-bar average (measured activity, not identity)']
+    ['spikes', 'Vol 2.5x', 'Mark bars where volume is at least 2.5x the trailing 20-bar average (measured activity, not identity)'],
+    ['ichi', 'Ichimoku', 'Ichimoku cloud: tenkan 9, kijun 26, senkou A/B shifted 26 bars forward'],
+    ['dc', 'Donchian 20', 'Donchian channel: the highest high and lowest low of the previous 20 bars'],
+    ['avwap', 'Anch. VWAP', 'Anchored VWAP from the first bar in view (needs volume; stocks only)']
   ];
   OPT_DEFS.forEach(def => {
     const btn = document.createElement('button');
@@ -25112,7 +25509,8 @@ async function renderChartWindow(main){
   // --------------------------------------------------------------------------- state
 
   const SHOW_DEFAULT = { sma20: true, sma50: true, sma200: false, ema9: false, ema21: false, vwap: false, st: false,
-    bb: false, rsi: true, macd: false, log: false, oi: true, gti: true, spikes: true };
+    bb: false, rsi: true, macd: false, log: false, oi: true, gti: true, spikes: true,
+    ichi: false, dc: false, avwap: false };
   const CW_STATE_KEY = 'arthasaar_chart_state_v1';
   let savedCw = {};
   try { savedCw = JSON.parse(localStorage.getItem(CW_STATE_KEY) || '{}') || {}; } catch (_) { savedCw = {}; }
@@ -25736,6 +26134,12 @@ async function renderChartWindow(main){
       }
       if (show.spikes && rec && rec.hasVolume){
         keys.push(cwKey('#f59e0b', 'Vol \u2265 2.5\u00d7 avg20'));
+      }
+      if (show.ichi) keys.push(cwKey('#0ea5e9', 'Ichimoku 9/26/52'));
+      if (show.dc) keys.push(cwKey('#94a3b8', 'Donchian 20'));
+      if (show.avwap){
+        if (!rec || !rec.hasVolume) keys.push(cwKey(CW_COLORS.dim, 'Anch. VWAP: volume not published for indices'));
+        else keys.push(cwKey('#e879f9', 'Anch. VWAP from the first bar in view'));
       }
       if (cmpSym && cmpMap && !isIntra && active && cmpSym !== active.id){
         keys.push(cwKey('#a855f7', 'vs ' + cmpSym + ' (rebased)'));
@@ -26453,6 +26857,31 @@ async function renderChartWindow(main){
       if (!show.sma20) strokeSeries(ind.bb.mid, CW_COLORS.bb, 1.1, [4, 3]);
     }
 
+    // Ichimoku cloud behind the candles: the two senkou lines filled between, then tenkan/kijun
+    if (show.ichi && ind && ind.ichi){
+      const ic = ind.ichi;
+      clipPane(price, () => {
+        let seg = [];
+        const flush = () => {
+          if (seg.length >= 2){
+            ctx.beginPath();
+            for (let k = 0; k < seg.length; k++){ const j = seg[k]; const y = yAt(ic.spanA[j]); if (k) ctx.lineTo(xOf(j), y); else ctx.moveTo(xOf(j), y); }
+            for (let k = seg.length - 1; k >= 0; k--){ const j = seg[k]; ctx.lineTo(xOf(j), yAt(ic.spanB[j])); }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(14,165,233,.10)';
+            ctx.fill();
+          }
+          seg = [];
+        };
+        for (let j = startJ; j <= endJ; j++){
+          if (ic.spanA[j] != null && ic.spanB[j] != null) seg.push(j); else flush();
+        }
+        flush();
+      });
+      strokeSeries(ic.tenkan, '#0ea5e9', 1.2);
+      strokeSeries(ic.kijun, '#f97316', 1.2);
+    }
+
     // candles always - packed into pixel buckets when zoomed far out, never switched to a line
     clipPane(price, () => {
       if (buckets){
@@ -26494,6 +26923,22 @@ async function renderChartWindow(main){
     if (show.ema9) strokeSeries(ind.ema9, CW_COLORS.ema9, 1.3);
     if (show.ema21) strokeSeries(ind.ema21, CW_COLORS.ema21, 1.3);
     if (show.vwap && ind.vwap && ind.vwap.some(v => v != null)) strokeSeries(ind.vwap, CW_COLORS.vwap, 1.5, [5, 3]);
+    if (show.dc && ind.dc){
+      strokeSeries(ind.dc.upper, '#94a3b8', 1.1, [4, 3]);
+      strokeSeries(ind.dc.lower, '#94a3b8', 1.1, [4, 3]);
+    }
+    // Anchored VWAP, anchored at the first bar in view (the left edge of the chart). Re-anchoring
+    // when the window moves is the point: the line answers "from here" rather than "from 2016".
+    if (show.avwap && rec && rec.hasVolume){
+      let pv = 0, vv = 0;
+      const vals = new Array(n).fill(null);
+      for (let j = i0; j < n; j++){
+        const b = barsAll[j], v = b.v || 0;
+        if (v > 0){ pv += ((b.h + b.l + b.c) / 3) * v; vv += v; }
+        if (vv > 0) vals[j] = pv / vv;
+      }
+      if (vv > 0) strokeSeries(vals, '#e879f9', 1.6);
+    }
 
     // Supertrend: one segment per trend leg, coloured up or down. A flip breaks the line so the
     // step between the bands is not drawn as a false move.
@@ -28118,6 +28563,8 @@ async function route(){
     else if (id === 'fno') await renderFno(main);
     else if (id === 'levelmap') await renderLevelMap(main);
     else if (id === 'fohistory') await renderFoHistory(main);
+    else if (id === 'expiry') await renderExpiryDesk(main);
+    else if (id === 'schemes') await renderSchemes(main);
     else if (id === 'compounder') { location.replace('#/stocks'); return; }
     else if (id === 'folab') await renderFoLab(main);
     else if (id === 'deals') { await renderMoneyFlow(main); await renderBasis(main); await renderDeals(main); }

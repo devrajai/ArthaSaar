@@ -63,8 +63,8 @@
 // a build marker read from the script version, refreshed astrology calendar and matching gates.
 // v44. Surfaces Crypto Funding & Crowding (Kraken Futures), MCX Spot Snapshot, Astro vs Random,
 // Chart V2 compare-vs-index overlay + volume-spike markers + one-tap paper ticket handoff,
-// and Stock Dossier quick jumps. Also syncs precached app.min.js?v=20261227k.
-const CACHE = 'arthasaar-v55';
+// and Stock Dossier quick jumps. Also syncs precached app.min.js?v=20261227l.
+const CACHE = 'arthasaar-v56';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {
@@ -76,7 +76,7 @@ self.addEventListener('install', (e) => {
     try {
       const c = await caches.open(CACHE);
       await c.add(new Request('./index.html', {cache: 'reload'}));
-      await c.add(new Request('./app.min.js?v=20261227k', {cache: 'reload'}));
+      await c.add(new Request('./app.min.js?v=20261227l', {cache: 'reload'}));
     } catch (_) { /* a failed precache must not stop the worker installing */ }
     await self.skipWaiting();
   })());

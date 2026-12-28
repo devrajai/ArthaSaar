@@ -1306,6 +1306,14 @@ jobs:
         continue-on-error: true
         run: python scripts/run_step.py --name "index_devai_bank" -- python scripts/index_devai_bank.py --bank docs/devai_bank --index docs/qa_index.json.gz
 
+      - name: "9z6d. Sector years"
+        continue-on-error: true
+        run: python scripts/run_step.py --name "build_sector_years" -- python scripts/build_sector_years.py --docs docs --history data/stock_history
+
+      - name: "9z6e. Engine journal"
+        continue-on-error: true
+        run: python scripts/run_step.py --name "engine_journal" -- python scripts/engine_journal.py --docs docs
+
       - name: "9z6c. Prune unanswered questions from the ask index"
         continue-on-error: true
         run: python scripts/run_step.py --name "prune_qa_index" -- python scripts/prune_qa_index.py --bank docs/devai_bank --index docs/qa_index.json.gz

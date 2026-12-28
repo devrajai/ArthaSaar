@@ -521,6 +521,7 @@ const SECTIONS = [
   ['Rel. strength', 'rs', 'Market map'],
   ['Correlation', 'correlation', 'Market map'],
   ['Seasonality', 'seasonality', 'Market map'],
+  ['Sector years', 'sectoryears', 'Market map'],
 
   // DERIVATIVES - the same market seen through volume, OI and structure
   ['Levels', 'levels', 'Derivatives'],
@@ -548,6 +549,8 @@ const SECTIONS = [
   ['Results & membership', 'corporates', 'Research'],
   ['Delisted stocks', 'delisted', 'Research'],
   ['Charts', 'charts?kind=stocks', 'Research'],
+  ['Company dossier', 'dossier', 'Research'],
+  ['Engine journal', 'engjournal', 'Research'],
 
   // FUNDS - products you can hold
   ['Funds & ETFs', 'mf', 'Funds'],
@@ -3851,6 +3854,246 @@ async function renderSchemes(main){
   main.append(card('The same money in each', 'a calculator, not advice', calc,
     'Type an amount and a number of years: each scheme at its notified rate, beside the Nifty SIP the '
     + 'site measured.'));
+}
+
+/* =====================================================================================
+   SECTOR YEARS - which sector led each year, from the repo's own daily archive.
+
+   sectors.json is one day. rs.json is 1m/3m/6m. Neither could answer "which sector led in
+   2021", so scripts/build_sector_years.py builds this from the daily parquet archive: the
+   median return of each sector's stocks for the calendar year, plus the Nifty's own year and
+   one measured question - did the year's winner repeat?
+   ===================================================================================== */
+async function renderSectorYears(main){
+  let d;
+  try { d = await J('sector_years.json'); } catch (_) { d = null; }
+  if (!d || !(d.rows || []).length){
+    const p = document.createElement('p'); p.className = 'empty';
+    p.textContent = 'sector_years.json is not in the repo yet - run scripts/build_sector_years.py.';
+    main.append(card('Sector years', 'no data', p, '')); return;
+  }
+  const years = (d.years || []).filter(y => d.rows.some(r => r.year === y));
+  const sectors = [...new Set(d.rows.map(r => r.sector))].sort();
+  const cell = {};
+  d.rows.forEach(r => { cell[r.year + '|' + r.sector] = r; });
+
+  const recs = sectors.map(sec => {
+    const o = { sector: sec };
+    years.forEach(y => { const c = cell[y + '|' + sec]; o['y' + y] = c ? c.median_pct : null; });
+    return o;
+  });
+  const cols = [{ k: 'sector', label: 'Sector' }].concat(years.map(y => ({
+    k: 'y' + y, label: String(y), r: 1,
+    html: v => v == null ? '<span style="color:var(--dimmer)">-</span>'
+      : '<span style="color:' + (v > 0 ? 'var(--up)' : 'var(--down)') + '">'
+        + (v > 0 ? '+' : '') + Number(v).toFixed(1) + '%</span>'
+  })));
+  const box = document.createElement('div');
+  box.append(makeTable(recs, cols, { limit: 20, noSearch: true, csvName: 'arthasaar-sector-years' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  main.append(card('Which sector led each year', sectors.length + ' sectors \u00b7 ' + years.length + ' years', box,
+    'Median return of each sector\'s stocks for the calendar year, from the repo\'s own daily archive.'));
+
+  // the year's winner, and what it did the next year
+  const winners = years.map(y => {
+    const rs = d.rows.filter(r => r.year === y).sort((a, b) => b.median_pct - a.median_pct);
+    return rs.length ? { year: y, sector: rs[0].sector, pct: rs[0].median_pct, n: rs[0].n,
+      last: rs[rs.length - 1].sector, lastPct: rs[rs.length - 1].median_pct } : null;
+  }).filter(Boolean);
+  const wb = document.createElement('div');
+  wb.append(makeTable(winners, [
+    { k: 'year', label: 'Year' },
+    { k: 'sector', label: 'Best sector' },
+    { k: 'pct', label: 'Median return %', r: 1, html: v => (v > 0 ? '+' : '') + Number(v).toFixed(1) },
+    { k: 'n', label: 'Stocks', r: 1 },
+    { k: 'last', label: 'Worst sector' },
+    { k: 'lastPct', label: 'Its return %', r: 1, html: v => (v > 0 ? '+' : '') + Number(v).toFixed(1) }
+  ], { limit: 14, noSearch: true, csvName: 'arthasaar-sector-winners' }));
+  if (d.nifty_by_year){
+    const nrows = Object.keys(d.nifty_by_year).sort().map(y => ({
+      year: y, nifty: d.nifty_by_year[y]
+    }));
+    wb.append(makeTable(nrows, [
+      { k: 'year', label: 'Year' },
+      { k: 'nifty', label: 'Nifty return %', r: 1, html: v => (v > 0 ? '+' : '') + Number(v).toFixed(1) }
+    ], { limit: 12, noSearch: true }));
+  }
+  main.append(card('The winner of each year', winners.length + ' years', wb,
+    'Best and worst sector by median stock return, with the Nifty\'s own year beside it.'));
+
+  // did last year's winner repeat?
+  const rep = d.winner_repeat || [];
+  if (rep.length){
+    const beat = rep.filter(r => r.beat).length;
+    const rb = document.createElement('div');
+    rb.append(tiles([
+      ['Years tested', String(rep.length), 'winner against the next year'],
+      ['Repeated', beat + ' of ' + rep.length, 'beat the all-sector median'],
+      ['Sample', String(d.symbols_used || 0), 'symbols in the archive']
+    ]));
+    rb.append(makeTable(rep.map(r => ({
+      year: r.year, sector: r.sector, thisYear: r.this_year_pct, nextYear: r.next_year_pct,
+      allMedian: r.next_year_all_median_pct, beat: r.beat ? 'yes' : 'no'
+    })), [
+      { k: 'year', label: 'Year it won' },
+      { k: 'sector', label: 'Sector' },
+      { k: 'thisYear', label: 'That year %', r: 1, html: v => (v > 0 ? '+' : '') + Number(v).toFixed(1) },
+      { k: 'nextYear', label: 'Next year %', r: 1, html: v => (v > 0 ? '+' : '') + Number(v).toFixed(1) },
+      { k: 'allMedian', label: 'All sectors %', r: 1, html: v => (v > 0 ? '+' : '') + Number(v).toFixed(1) },
+      { k: 'beat', label: 'Beat the median' }
+    ], { limit: 12, noSearch: true }));
+    const n2 = document.createElement('p');
+    n2.className = 'note';
+    n2.textContent = 'The year\'s best sector beat the median sector the next year in ' + beat
+      + ' of ' + rep.length + ' years. Rotation that worked and rotation that did not are in the '
+      + 'same table; nothing here is a sector to buy.';
+    rb.append(n2);
+    main.append(card('Does last year\'s winner repeat?', 'measured', rb,
+      'sector_years.json \u00b7 the winner of one year against the median sector the next.'));
+  }
+}
+
+/* =====================================================================================
+   COMPANY DOSSIER - the 220 companies with a full financial history, browsable.
+
+   The stock sheet shows one company; this is the list: revenue, margin, growth, debt, the
+   people who run it, and a date-seeded ten that changes daily so the page is not only the
+   famous names. "What has to be true" is a question list, not a target.
+   ===================================================================================== */
+async function renderDossier(main){
+  let cf;
+  try { cf = await J('company_financials.json'); } catch (_) { cf = null; }
+  const all = Object.values((cf && cf.companies) || {});
+  if (!all.length){
+    const p = document.createElement('p'); p.className = 'empty';
+    p.textContent = 'company_financials.json is empty this run.';
+    main.append(card('Company dossier', 'no data', p, '')); return;
+  }
+  const rows = all.map(c => {
+    const rev = c.revenue || [], prof = c.profit || [];
+    const rev0 = rev.length ? rev[0] : null, prof0 = prof.length ? prof[0] : null;
+    const margin = (rev0 && prof0 != null) ? (prof0 / rev0) * 100 : null;
+    const oldest = rev.length > 1 ? rev[rev.length - 1] : null;
+    const cagr = (rev0 && oldest && oldest > 0 && rev.length > 1)
+      ? (Math.pow(rev0 / oldest, 1 / (rev.length - 1)) - 1) * 100 : null;
+    const de = (c.debt && c.equity && c.debt[0] != null && c.equity[0])
+      ? c.debt[0] / c.equity[0] : null;
+    return {
+      sym: String(c.symbol || '').replace(/\.NS$/i, ''),
+      name: c.name || c.symbol, sector: c.sector || '', industry: c.industry || '',
+      employees: c.employees || null, city: c.city || '',
+      revenue: rev0, profit: prof0, margin: margin, cagr: cagr, de: de,
+      officers: (c.officers || []).slice(0, 3).map(o => o.n).join(', ')
+    };
+  }).filter(r => r.sym);
+
+  const box = document.createElement('div');
+  box.append(makeTable(rows, [
+    { k: 'sym', label: 'Symbol' },
+    { k: 'name', label: 'Company' },
+    { k: 'sector', label: 'Sector' },
+    { k: 'revenue', label: 'Revenue (\u20b9 cr)', r: 1, html: v => v == null ? '-' : num(v, 0) },
+    { k: 'profit', label: 'Profit (\u20b9 cr)', r: 1, html: v => v == null ? '-' : num(v, 0) },
+    { k: 'margin', label: 'Margin %', r: 1, html: v => v == null ? '-' : num(v, 1) },
+    { k: 'cagr', label: 'Revenue CAGR %', r: 1, html: v => v == null ? '-' : num(v, 1) },
+    { k: 'de', label: 'Debt / equity', r: 1, html: v => v == null ? '-' : num(v, 2) },
+    { k: 'employees', label: 'Staff', r: 1, html: v => v == null ? '-' : num(v, 0) }
+  ], { limit: 60, placeholder: 'Search a company, sector or city\u2026',
+       onRow: r => openStock(r.sym), csvName: 'arthasaar-company-dossier' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = 'Tap a row for the full sheet: summary, officers, the yearly revenue and profit '
+    + 'chart and the quarter history. Revenue, profit, EBITDA, debt and equity are the last four '
+    + 'reported years from company_financials.json; a missing figure is left as a dash, never '
+    + 'filled in.';
+  box.append(n);
+  main.append(card('Company dossier', rows.length + ' companies', box,
+    'Every company with a full financial history in the repo, sortable and searchable.'));
+
+  // a date-seeded ten - the page is not only the famous names
+  let h = 0;
+  for (const ch of new Date().toISOString().slice(0, 10)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
+  const pool = rows.slice();
+  const pick = [];
+  while (pick.length < Math.min(10, pool.length)){
+    const i = Math.floor(rnd() * pool.length);
+    pick.push(pool.splice(i, 1)[0]);
+  }
+  const tb = document.createElement('div');
+  tb.append(makeTable(pick, [
+    { k: 'sym', label: 'Symbol' }, { k: 'name', label: 'Company' },
+    { k: 'sector', label: 'Sector' },
+    { k: 'revenue', label: 'Revenue (\u20b9 cr)', r: 1, html: v => v == null ? '-' : num(v, 0) },
+    { k: 'margin', label: 'Margin %', r: 1, html: v => v == null ? '-' : num(v, 1) },
+    { k: 'cagr', label: 'Revenue CAGR %', r: 1, html: v => v == null ? '-' : num(v, 1) }
+  ], { limit: 10, noSearch: true, onRow: r => openStock(r.sym) }));
+  const n2 = document.createElement('p');
+  n2.className = 'note';
+  n2.textContent = 'Ten companies chosen at random from today\u2019s date, not from a list of '
+    + 'winners. The point is the number next to each name: revenue growth, margin and debt are '
+    + 'what a multibagger story is built on, and most of these are not one.';
+  tb.append(n2);
+  main.append(card('Ten at random today', pick.length + ' companies', tb,
+    'A date-seeded sample from the dossier - the anti-hype version of a multibagger list.'));
+
+  // what has to be true
+  const q = document.createElement('div');
+  q.innerHTML = '<ul style="margin:0;padding-left:18px;line-height:1.9">'
+    + ['Is the revenue growing every year, or was one good year mistaken for a trend?',
+       'Is the margin stable or is it moving with the commodity price?',
+       'Is the debt falling as the company grows, or growing faster than sales?',
+       'Is the promoter holding steady, or is it being sold into the rally?',
+       'Does the company make something the customer cannot buy elsewhere?',
+       'What would have to be true for the next 10 years to look like the last 10?']
+      .map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+  main.append(card('What has to be true', 'questions, not a call', q,
+    'A dossier describes a company; it cannot tell you whether the next ten years look like the '
+    + 'last ten. These are the questions the numbers above can answer.'));
+}
+
+/* =====================================================================================
+   ENGINE JOURNAL - the record of what the engine measured, with dates.
+
+   engine_journal.json is written by scripts/engine_journal.py from the study files. Each entry
+   is one claim, the file behind it, the sample, and a verdict; an entry keeps the date it was
+   first recorded and notes when a study's numbers move.
+   ===================================================================================== */
+async function renderEngineJournal(main){
+  let d;
+  try { d = await J('engine_journal.json'); } catch (_) { d = null; }
+  const entries = (d && d.entries) || [];
+  if (!entries.length){
+    const p = document.createElement('p'); p.className = 'empty';
+    p.textContent = 'engine_journal.json is empty - the nightly step writes it.';
+    main.append(card('Engine journal', 'no entries', p, '')); return;
+  }
+  const box = document.createElement('div');
+  box.append(tiles([
+    ['Entries', String(entries.length), 'one per measured finding'],
+    ['Latest', entries[0].date || '-', entries[0].claim ? entries[0].claim.slice(0, 40) : ''],
+    ['Updated', (d.updated || '').slice(0, 10), 'engine_journal.json']
+  ]));
+  box.append(makeTable(entries.map(e => ({
+    date: e.date || '', claim: e.claim, verdict: e.verdict || '', detail: e.detail || '',
+    file: e.file || '', n: e.n == null ? '' : String(e.n),
+    changed: e.changed ? 'numbers moved since ' + (e.changed.on || '') : ''
+  })), [
+    { k: 'date', label: 'Recorded' },
+    { k: 'claim', label: 'Claim tested' },
+    { k: 'verdict', label: 'Verdict' },
+    { k: 'detail', label: 'The number' },
+    { k: 'file', label: 'File' }
+  ], { limit: 40, placeholder: 'Search a claim\u2026', csvName: 'arthasaar-engine-journal' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.note || '');
+  box.append(n);
+  main.append(card('Engine journal', entries.length + ' findings', box,
+    'What the engine measured, when, and against what sample. Past measurements, not predictions.'));
 }
 
 /* =====================================================================================
@@ -28605,6 +28848,9 @@ async function route(){
     else if (id === 'levelmap') await renderLevelMap(main);
     else if (id === 'fohistory') await renderFoHistory(main);
     else if (id === 'expiry') await renderExpiryDesk(main);
+    else if (id === 'sectoryears') await renderSectorYears(main);
+    else if (id === 'dossier') await renderDossier(main);
+    else if (id === 'engjournal') await renderEngineJournal(main);
     else if (id === 'schemes') await renderSchemes(main);
     else if (id === 'compounder') { location.replace('#/stocks'); return; }
     else if (id === 'folab') await renderFoLab(main);

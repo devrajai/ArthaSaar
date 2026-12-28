@@ -992,6 +992,60 @@ html[data-theme="light"] .cw-quick button,html[data-theme="light"] .cw-bar butto
   padding:calc(3 * var(--u)) calc(7 * var(--u));white-space:nowrap;justify-self:start}
 .kbd-what{font:400 calc(12 * var(--u))/1.6 var(--sans);color:var(--dim)}
 body.cpal-lock{overflow:hidden}
+
+/* compounder lab: a study list built in the browser from reported annual lines */
+.cl-intro{margin:0}
+.cl-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:calc(6 * var(--u));margin:calc(8 * var(--u)) 0 0}
+.cl-rule{padding:calc(8 * var(--u));background:var(--card2);border:1px solid var(--line);border-radius:calc(9 * var(--u))}
+.cl-rule b{display:block;font:700 calc(10.5 * var(--u))/1.3 var(--sans);color:var(--ink)}
+.cl-rule span{display:block;margin-top:3px;font:400 calc(9.5 * var(--u))/1.55 var(--mono);color:var(--dim)}
+.cl-list{display:flex;flex-direction:column;gap:calc(3 * var(--u));margin:0}
+.cl-row{display:grid;grid-template-columns:calc(22 * var(--u)) minmax(0,1.6fr) minmax(0,1fr) calc(46 * var(--u)) calc(52 * var(--u));gap:calc(5 * var(--u));align-items:center;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:calc(8 * var(--u));padding:calc(6 * var(--u)) calc(7 * var(--u));color:var(--ink);font:500 calc(10.5 * var(--u))/1.3 var(--mono);cursor:pointer}
+.cl-row:hover,.cl-row:focus{border-color:var(--accent)}
+.cl-row.on{border-color:var(--accent);background:var(--accent-dim)}
+.cl-rank{color:var(--dimmer);font-weight:700}
+.cl-co{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-co small{display:block;color:var(--dim);font-size:calc(8.5 * var(--u));font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.cl-sec{min-width:0;color:var(--dim);font-size:calc(9 * var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-score{text-align:right;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.cl-score small{display:block;color:var(--dim);font-size:calc(8 * var(--u));font-weight:400}
+.cl-flag{color:var(--warn);font-size:calc(9 * var(--u));text-align:right;white-space:nowrap}
+.cl-flag.ok{color:var(--dim)}
+.cl-detail-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:calc(4 * var(--u)) calc(9 * var(--u));margin-bottom:calc(4 * var(--u))}
+.cl-detail-head h3{margin:0;font:700 calc(15 * var(--u))/1.25 var(--sans);color:var(--ink)}
+.cl-detail-head h3 span{font:500 calc(11 * var(--u))/1.2 var(--mono);color:var(--dim)}
+.cl-detail-head>span{font:500 calc(10 * var(--u))/1.3 var(--mono);color:var(--dim)}
+.cl-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:calc(5 * var(--u));margin:calc(6 * var(--u)) 0}
+.cl-pillar{padding:calc(6 * var(--u)) calc(7 * var(--u));background:var(--card2);border:1px solid var(--line);border-radius:calc(8 * var(--u))}
+.cl-pillar span{display:flex;justify-content:space-between;gap:calc(4 * var(--u));font:600 calc(9 * var(--u))/1.2 var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.cl-pillar span i{font-style:normal}
+.cl-pillar span b{color:var(--ink);white-space:nowrap}
+.cl-track{height:5px;margin-top:calc(4 * var(--u));border-radius:99px;background:var(--line);overflow:hidden}
+.cl-track i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.cl-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:calc(5 * var(--u));margin:calc(6 * var(--u)) 0}
+.cl-num{padding:calc(6 * var(--u));background:var(--card2);border:1px solid var(--line);border-radius:calc(8 * var(--u))}
+.cl-num span{display:block;font:500 calc(8 * var(--u))/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.cl-num b{display:block;margin-top:calc(2 * var(--u));font:700 calc(11 * var(--u))/1.3 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.cl-sub{font:700 calc(9 * var(--u))/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dimmer);margin:calc(9 * var(--u)) 0 calc(4 * var(--u))}
+.cl-text{margin:0 0 calc(5 * var(--u));font:400 calc(10.5 * var(--u))/1.65 var(--mono);color:var(--dim);overflow-wrap:anywhere}
+.cl-text b{color:var(--ink)}
+.cl-flags{margin:0;padding-left:calc(16 * var(--u));font:400 calc(10 * var(--u))/1.6 var(--mono);color:var(--dim)}
+.cl-flags li{margin-bottom:2px}
+.cl-flags li.warn{color:var(--warn)}
+.cl-warn{background:rgba(240,161,60,.08);border:1px solid rgba(240,161,60,.32);border-radius:calc(9 * var(--u));padding:calc(6 * var(--u)) calc(8 * var(--u));margin-top:calc(6 * var(--u))}
+.cl-actions{display:flex;flex-wrap:wrap;gap:calc(5 * var(--u));margin-top:calc(7 * var(--u))}
+.cl-actions button,.cl-actions a{display:inline-flex;align-items:center;justify-content:center;padding:calc(6 * var(--u)) calc(10 * var(--u));border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 calc(10 * var(--u))/1.2 var(--sans);text-decoration:none;cursor:pointer}
+.cl-actions button:hover,.cl-actions a:hover{border-color:var(--accent);color:var(--accent)}
+.cl-tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:calc(9 * var(--u))}
+.cl-tbl{width:100%;border-collapse:collapse;font:500 calc(10 * var(--u))/1.4 var(--mono);font-variant-numeric:tabular-nums}
+.cl-tbl th,.cl-tbl td{padding:calc(4 * var(--u)) calc(7 * var(--u));text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+.cl-tbl td.r,.cl-tbl th.r{text-align:right}
+.cl-tbl thead th{font:700 calc(8.5 * var(--u))/1.3 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--dim);background:var(--card2)}
+.cl-tbl tbody tr:last-child td{border-bottom:0}
+@media (max-width:520px){
+  .cl-row{grid-template-columns:calc(18 * var(--u)) minmax(0,1fr) calc(46 * var(--u));gap:calc(4 * var(--u))}
+  .cl-row .cl-sec,.cl-row .cl-flag{display:none}
+}
 </style>
 <script>
 /* Theme is applied before first paint so a stored choice never flashes the other palette. */
@@ -1032,7 +1086,7 @@ body.cpal-lock{overflow:hidden}
      inline script inside this file, which meant every visit re-downloaded the whole
      program even when only a JSON number had changed. Same origin, same no-CDN rule.
      Bump ?v= when app.js changes, or a returning visitor keeps the old copy. -->
-<script src="app.min.js?v=20261228b" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261228b';document.body.appendChild(s);"></script>
+<script src="app.min.js?v=20261228c" onerror="this.remove();var s=document.createElement('script');s.src='app.js?v=20261228c';document.body.appendChild(s);"></script>
 <script>
 /* ---------------------------------------------------------------------------------------
    ONE LINK. arthasaar.vercel.app is meant to be the only address, with github.io forwarding

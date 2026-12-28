@@ -550,6 +550,7 @@ const SECTIONS = [
   ['Delisted stocks', 'delisted', 'Research'],
   ['Charts', 'charts?kind=stocks', 'Research'],
   ['Company dossier', 'dossier', 'Research'],
+  ['Compounder lab', 'compounderlab', 'Research'],
   ['Engine journal', 'engjournal', 'Research'],
 
   // FUNDS - products you can hold
@@ -4053,6 +4054,541 @@ async function renderDossier(main){
   main.append(card('What has to be true', 'questions, not a call', q,
     'A dossier describes a company; it cannot tell you whether the next ten years look like the '
     + 'last ten. These are the questions the numbers above can answer.'));
+}
+
+/* =====================================================================================
+   COMPOUNDER LAB.
+
+   A monthly, rule-based study list built in the browser from the files the pipeline already
+   publishes. No new feed, no paid API and no forecast: the same reported annual lines a reader
+   can check for themselves, arranged into five transparent pillars so the arithmetic can be
+   argued with. The score is deliberately plain - it cannot see raw-material dependence,
+   supplier or customer concentration, related-party deals or management quality, and every
+   card says so. A study list, never a recommendation.
+   ===================================================================================== */
+function clLeadNums(arr){
+  const out = [];
+  if (!Array.isArray(arr)) return out;
+  for (let i = 0; i < arr.length; i++){
+    const v = arr[i];
+    if (v === null || v === undefined || v === '') break;
+    const n = Number(v);
+    if (!isFinite(n)) break;
+    out.push(n);
+  }
+  return out;
+}
+function clCagr(series){
+  if (!series || series.length < 2) return null;
+  const first = series[series.length - 1], last = series[0];
+  if (!(first > 0) || !(last > 0)) return null;
+  return Math.pow(last / first, 1 / (series.length - 1)) - 1;
+}
+function clBand(v, lo, hi){
+  if (v == null || !isFinite(v)) return null;
+  if (v <= lo) return 0;
+  if (v >= hi) return 1;
+  return (v - lo) / (hi - lo);
+}
+function clFinSector(sector, industry){
+  return /financ|bank|nbfc|insurance|capital markets|credit/i.test(
+    String(sector || '') + ' ' + String(industry || ''));
+}
+function clScoreCompany(c, extras){
+  extras = extras || {};
+  const rev = clLeadNums(c.revenue), pat = clLeadNums(c.profit), ebitda = clLeadNums(c.ebitda);
+  const debt = clLeadNums(c.debt), eq = clLeadNums(c.equity), cash = clLeadNums(c.cash);
+  const qpat = clLeadNums(c.q_profit);
+  const isFin = clFinSector(c.sector, c.industry);
+  const revCagr = clCagr(rev);
+  const revYoY = (rev.length >= 2 && rev[1] > 0) ? (rev[0] / rev[1] - 1) : null;
+  let patYoY = null, turnedPositive = false;
+  if (pat.length >= 2 && pat[0] > 0){
+    if (pat[1] > 0) patYoY = pat[0] / pat[1] - 1;
+    else turnedPositive = true;
+  }
+  const ebitdaMargin = (rev.length && rev[0] > 0 && ebitda.length) ? (ebitda[0] / rev[0]) : null;
+  const patMargin = (rev.length && rev[0] > 0 && pat.length) ? (pat[0] / rev[0]) : null;
+  const insidersRaw = (c.insiders !== null && c.insiders !== undefined && isFinite(Number(c.insiders)))
+    ? Number(c.insiders) : null;
+  const insiders = (insidersRaw !== null) ? insidersRaw
+    : ((extras.promoter !== null && extras.promoter !== undefined && isFinite(Number(extras.promoter)))
+        ? Number(extras.promoter) : null);
+  const institutions = (c.institutions !== null && c.institutions !== undefined && isFinite(Number(c.institutions)))
+    ? Number(c.institutions) : null;
+  const de = (!isFin && debt.length && eq.length && eq[0] > 0) ? (debt[0] / eq[0]) : null;
+  const cashEq = (!isFin && cash.length && eq.length && eq[0] > 0) ? (cash[0] / eq[0]) : null;
+
+  // Growth - 25 points
+  let gPts = 0, gMax = 0;
+  if (revCagr !== null){ gMax += 12; gPts += 12 * clBand(revCagr, 0, 0.20); }
+  if (revYoY !== null){ gMax += 5; gPts += 5 * clBand(revYoY, 0, 0.15); }
+  if (pat.length >= 2 && pat[0] > 0){
+    gMax += 8;
+    gPts += turnedPositive ? 8 : 8 * clBand(patYoY, 0, 0.30);
+  } else if (pat.length >= 2){
+    gMax += 8;
+  }
+  // Profitability - 20 points
+  let pPts = 0, pMax = 0;
+  if (ebitdaMargin !== null){
+    pMax += 10; pPts += 10 * clBand(ebitdaMargin, 0, 0.25);
+  } else if (patMargin !== null){
+    pMax += 10; pPts += 10 * clBand(patMargin, 0, 0.15);
+  }
+  if (pat.length){
+    pMax += 6; pPts += 6 * (pat.filter(x => x > 0).length / pat.length);
+    pMax += 4; pPts += pat[0] > 0 ? 4 : 0;
+  }
+  // Balance sheet - 20 points (lenders are skipped: debt is their raw material, not a warning)
+  let bPts = 0, bMax = 0;
+  if (de !== null){
+    bMax += 12;
+    bPts += de <= 0.25 ? 12 : de <= 0.75 ? 10 : de <= 1.5 ? 6 : de <= 2.5 ? 3 : 0;
+  }
+  if (cashEq !== null){
+    bMax += 5;
+    bPts += cashEq >= 0.15 ? 5 : cashEq >= 0.05 ? 3 : cashEq > 0 ? 1 : 0;
+  }
+  if (!isFin && eq.length >= 2 && eq[eq.length - 1] > 0){
+    bMax += 3; bPts += 3 * clBand(eq[0] / eq[eq.length - 1] - 1, 0, 0.5);
+  }
+  // Consistency - 20 points
+  let cPts = 0, cMax = 0;
+  if (rev.length >= 2){
+    let up = 0;
+    for (let i = 0; i < rev.length - 1; i++) if (rev[i] > rev[i + 1]) up++;
+    cMax += 8; cPts += 8 * up / (rev.length - 1);
+  }
+  if (pat.length){
+    const k = Math.min(3, pat.length);
+    const pos = pat.slice(0, k).filter(x => x > 0).length;
+    cMax += 8; cPts += 8 * pos / k;
+  }
+  if (qpat.length){ cMax += 4; cPts += qpat[0] > 0 ? 4 : 0; }
+  // Ownership - 15 points
+  let oPts = 0, oMax = 0;
+  if (insiders !== null){
+    oMax += 8;
+    oPts += (insiders >= 0.25 && insiders <= 0.75) ? 8
+      : (insiders > 0.75 && insiders <= 0.9) ? 6
+      : insiders > 0.9 ? 4 : insiders >= 0.1 ? 5 : 2;
+  }
+  if (institutions !== null){
+    oMax += 4; oPts += institutions >= 0.05 ? 4 : institutions > 0 ? 2 : 0;
+  }
+  if (extras.inIndex !== null && extras.inIndex !== undefined){
+    oMax += 3; oPts += extras.inIndex ? 3 : 0;
+  }
+
+  const raw = gPts + pPts + bPts + cPts + oPts;
+  const max = gMax + pMax + bMax + cMax + oMax;
+  const score = max > 0 ? Math.round((raw / max) * 1000) / 10 : null;
+
+  const flags = [];
+  if (rev.length && rev.length < 3) flags.push('short history: ' + rev.length + ' annual years');
+  if (pat.length && pat[0] <= 0) flags.push('latest year loss');
+  if (qpat.length && qpat[0] < 0) flags.push('latest quarter loss');
+  if (revYoY !== null && revYoY < 0) flags.push('revenue fell ' + Math.abs(revYoY * 100).toFixed(1) + '% last year');
+  if (de !== null && de > 2) flags.push('debt/equity ' + de.toFixed(2));
+  if (eq.length && eq[0] <= 0) flags.push('negative net worth');
+  const marginForFlag = ebitdaMargin !== null ? ebitdaMargin : patMargin;
+  if (marginForFlag !== null && marginForFlag < 0) flags.push('negative latest margin');
+  if (insiders !== null && insiders < 0.1) flags.push('insiders hold ' + (insiders * 100).toFixed(1) + '%');
+  const pio = extras.fscore || null;
+  if (pio && pio.out_of && pio.f_score <= Math.ceil(pio.out_of / 3)){
+    flags.push('weak Piotroski ' + pio.f_score + '/' + pio.out_of);
+  }
+  const latestYear = (c.annual_years && c.annual_years.length) ? Number(c.annual_years[0]) : null;
+  if (latestYear && latestYear < new Date().getFullYear() - 1) flags.push('latest annual year ' + latestYear);
+
+  return {
+    sym: String(c.symbol || '').replace(/\.NS$/i, '').trim(),
+    name: c.name || c.symbol || '', sector: c.sector || '', industry: c.industry || '',
+    city: c.city || '', employees: c.employees || null, summary: c.summary || '',
+    latestYear: latestYear, annualYears: (c.annual_years || []).slice(),
+    rev: rev, pat: pat, ebitda: ebitda, debt: debt, eq: eq, cash: cash, qpat: qpat,
+    qPeriods: (c.q_periods || []).slice(0, 3),
+    officers: (c.officers || []).slice(0, 6),
+    isFin: isFin, rev0: rev.length ? rev[0] : null, latestPat: pat.length ? pat[0] : null,
+    revCagr: revCagr, revYoY: revYoY, patYoY: patYoY, turnedPositive: turnedPositive,
+    ebitdaMargin: ebitdaMargin, patMargin: patMargin, de: de, cashEq: cashEq,
+    insiders: insiders, institutions: institutions, inIndex: extras.inIndex,
+    pio: pio, score: score,
+    pillars: {
+      growth: { pts: Math.round(gPts * 10) / 10, max: gMax },
+      profit: { pts: Math.round(pPts * 10) / 10, max: pMax },
+      balance: { pts: Math.round(bPts * 10) / 10, max: bMax },
+      consistency: { pts: Math.round(cPts * 10) / 10, max: cMax },
+      ownership: { pts: Math.round(oPts * 10) / 10, max: oMax }
+    },
+    flags: flags,
+    eligible: rev.length >= 3 && pat.length >= 1 && pat[0] > 0 && score !== null && !(eq.length && eq[0] <= 0)
+  };
+}
+
+async function renderCompounderLab(main){
+  const loaded = await Promise.all([
+    J('company_financials.json').catch(() => null),
+    J('company_origin.json').catch(() => null),
+    J('piotroski_scores.json').catch(() => null),
+    J('shareholding.json').catch(() => null),
+    J('compounder.json').catch(() => null)
+  ]);
+  const cf = loaded[0], org = loaded[1], pi = loaded[2], sh = loaded[3], cm = loaded[4];
+  const raw = (cf && cf.companies) ? Object.values(cf.companies) : [];
+  if (!raw.length){
+    const p = document.createElement('p'); p.className = 'empty';
+    p.textContent = 'company_financials.json has no companies this run. The lab is rebuilt from it '
+      + 'in the browser; nothing is guessed when it is missing.';
+    main.append(card('Compounder lab', 'no data', p, '')); return;
+  }
+  const norm = s => String(s || '').replace(/\.NS$/i, '').trim().toUpperCase();
+  const originMap = {};
+  Object.keys((org && org.companies) || {}).forEach(k => { originMap[norm(k)] = org.companies[k]; });
+  const pioMap = {};
+  ((pi && pi.rows) || []).forEach(r => { pioMap[norm(r.sym)] = r; });
+  const shMap = {};
+  ((sh && sh.rows) || []).forEach(r => { shMap[norm(r.symbol)] = r; });
+  const cmMap = {};
+  ((cm && cm.rows) || []).forEach(r => { cmMap[norm(r.symbol)] = r; });
+
+  const models = raw.map(c => {
+    const sym = norm(c.symbol);
+    const shareRow = shMap[sym] || null;
+    const promoter = (shareRow && shareRow.promoter_pct !== null && shareRow.promoter_pct !== undefined
+      && isFinite(Number(shareRow.promoter_pct))) ? Number(shareRow.promoter_pct) / 100 : null;
+    const extras = {
+      fscore: pioMap[sym] || null,
+      inIndex: (shareRow && Array.isArray(shareRow.in_indices)) ? shareRow.in_indices.length > 0 : null,
+      promoter: promoter
+    };
+    const m = clScoreCompany(c, extras);
+    m.origin = originMap[sym] || null;
+    m.share = shareRow;
+    m.pio = pioMap[sym] || null;
+    m.cm = cmMap[sym] || null;
+    return m;
+  }).filter(m => m.sym);
+
+  const scored = models.filter(m => m.score !== null);
+  const eligible = scored.filter(m => m.eligible)
+    .sort((a, b) => (b.score - a.score) || ((b.rev0 || 0) - (a.rev0 || 0)));
+  const study = eligible.slice(0, 50);
+  let monthLabel = '';
+  try {
+    monthLabel = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', month: 'long', year: 'numeric' })
+      .format(new Date());
+  } catch (_) { monthLabel = 'this month'; }
+  const updated = cf.updated ? ceIstStamp(cf.updated) : '';
+
+  const pctStr = v => (v === null || v === undefined || !isFinite(v)) ? '\u2014'
+    : (v < 0 ? '\u2212' : '') + Math.abs(v * 100).toFixed(1) + '%';
+  const signedPct = v => (v === null || v === undefined || !isFinite(v)) ? '\u2014'
+    : (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v * 100).toFixed(1) + '%';
+  const inrCr = v => (v === null || v === undefined || !isFinite(v)) ? '\u2014'
+    : '\u20b9' + num(v, Math.abs(v) >= 1000 ? 0 : 1) + ' cr';
+  const median = arr => {
+    const a = arr.filter(x => x !== null && x !== undefined && isFinite(x)).slice().sort((x, y) => x - y);
+    if (!a.length) return null;
+    const mid = Math.floor(a.length / 2);
+    return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
+  };
+
+  const cadence = study.map(m => m.revCagr).filter(v => v !== null && isFinite(v));
+  const medCagr = median(cadence);
+
+  /* ---------------------------------------------------------------- intro card */
+  const intro = document.createElement('div'); intro.className = 'cl-intro';
+  const rules = [
+    ['Growth', '25 pts', 'Revenue CAGR over the reported years, latest revenue growth and profit growth (a loss-to-profit swing counts as full marks here, and the loss year is flagged).'],
+    ['Profitability', '20 pts', 'Operating (EBITDA) margin, share of profitable years and whether the latest year made a profit.'],
+    ['Balance sheet', '20 pts', 'Debt/equity, cash/equity and growth in book equity. Skipped for banks, NBFCs and insurers because debt is their raw material.'],
+    ['Consistency', '20 pts', 'How many years revenue rose, whether the last three years were profitable, and the latest quarter.'],
+    ['Ownership', '15 pts', 'Insider/promoter stake, institutional stake and index membership. A high promoter stake is not proof of quality.']
+  ];
+  intro.append(tiles([
+    ['Companies scored', esc(String(scored.length)), 'of ' + raw.length + ' in the annual-lines file'],
+    ['Eligible now', esc(String(eligible.length)), '3+ years, profitable latest year, positive net worth'],
+    ['Study list', esc(String(study.length)), esc(monthLabel)],
+    ['Median revenue CAGR', medCagr !== null ? esc((medCagr * 100).toFixed(1) + '%') : '\u2014', 'study list, reported annual series']
+  ]));
+  const introBody = document.createElement('div');
+  introBody.innerHTML = '<div class="cl-rules">' + rules.map(r =>
+      '<div class="cl-rule"><b>' + esc(r[0]) + ' <span style="float:right;color:var(--accent)">' + esc(r[1]) + '</span></b>'
+      + '<span>' + esc(r[2]) + '</span></div>').join('') + '</div>'
+  + '<p class="cl-text" style="margin-top:8px"><b>How this is built.</b> In your browser, from '
+  + 'company_financials.json (reported annual lines, Yahoo Finance via yfinance \u2014 delayed and '
+  + 'restated by companies), company_origin.json (Wikidata), shareholding.json, piotroski_scores.json '
+  + 'and compounder.json. No new data is collected and nothing leaves this device. A pillar is skipped '
+  + 'when its inputs are missing, and the remaining points are rescaled to 100.</p>'
+  + '<p class="cl-text"><b>What it cannot see.</b> Raw-material dependence, supplier or customer '
+  + 'concentration, related-party deals, promoter pledge, management capital allocation, competitive '
+  + 'moat, or whether the price already reflects any of it. Those need the annual report, not a score. '
+  + 'This is a study list, never a recommendation.</p>'
+  + (updated ? '<p class="cl-text"><b>Annual data updated</b> ' + esc(updated) + ' IST. Latest reported '
+      + 'fiscal years run up to FY' + (models.reduce((mx, m) => Math.max(mx, m.latestYear || 0), 0) || '\u2014') + '.</p>' : '');
+  intro.append(introBody);
+  main.append(card('Compounder lab', esc(monthLabel) + ' \u00b7 study list, not advice', intro,
+    'A monthly rule-based study of the companies with reported annual lines. It ranks arithmetic on '
+    + 'reported numbers; it does not predict returns, does not know why a share moves and is not a '
+    + 'recommendation to buy or sell.', 'company_financials.json', 30));
+
+  /* ---------------------------------------------------------------- study list */
+  const topBox = document.createElement('div');
+  const topList = document.createElement('div'); topList.className = 'cl-list'; topList.id = 'clList';
+  topBox.append(topList);
+  const topLead = document.createElement('p'); topLead.className = 'cl-text';
+  topLead.textContent = 'Eligible means at least three reported annual years, a profit in the latest '
+    + 'year and positive net worth. Ranked by the 100-point score, then by latest revenue. '
+    + 'Tap any row to load its deep dive below. This is the raw screen, not a buy list.';
+  topBox.insertBefore(topLead, topList);
+
+  if (!study.length){
+    const p = document.createElement('p'); p.className = 'empty';
+    p.textContent = 'No company clears the eligibility rule in this update. The full lab below still '
+      + 'shows every scored company and why it did not qualify.';
+    topBox.append(p);
+  } else {
+    study.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cl-row'; b.dataset.clsym = m.sym;
+      b.setAttribute('aria-pressed', 'false');
+      if (m.flags.length) b.title = 'Flags: ' + m.flags.join('; ');
+      b.innerHTML = '<span class="cl-rank">' + (i + 1) + '</span>'
+        + '<span class="cl-co">' + esc(m.sym) + '<small>' + esc(m.name) + '</small></span>'
+        + '<span class="cl-sec">' + esc(m.sector || '\u2014') + '</span>'
+        + '<span class="cl-score">' + esc(m.score.toFixed(1)) + '<small>/ 100</small></span>'
+        + '<span class="cl-flag' + (m.flags.length ? '' : ' ok') + '">'
+        + (m.flags.length ? esc(m.flags.length + (m.flags.length > 1 ? ' flags' : ' flag')) : 'no flags') + '</span>';
+      b.addEventListener('click', () => selectCompany(m.sym));
+      topList.append(b);
+    });
+    const withCm = study.map(m => (m.cm && isFinite(Number(m.cm.cagr_5y))) ? Number(m.cm.cagr_5y) : null)
+      .filter(v => v !== null);
+    const pastP = document.createElement('p'); pastP.className = 'cl-text'; pastP.style.marginTop = '6px';
+    if (withCm.length){
+      const med5 = median(withCm);
+      pastP.textContent = 'Price-history context: ' + withCm.length + ' of ' + study.length
+        + ' have a five-year price record in compounder.json; their median five-year price CAGR is '
+        + med5.toFixed(1) + '%. That is the past for today\u2019s listed universe (survivorship applies), '
+        + 'not a forecast. Start dates differ by stock.';
+    } else {
+      pastP.textContent = 'No five-year price record in compounder.json overlapped this study list. '
+        + 'Nothing is inferred from missing price history.';
+    }
+    topBox.append(pastP);
+    const monthlyP = document.createElement('p'); monthlyP.className = 'cl-text';
+    monthlyP.textContent = 'Rebuilt from the latest reported annual results whenever those files update. '
+      + 'Past monthly snapshots are not stored yet, so there is no month-on-month change log here; '
+      + 'that needs a snapshot step in the pipeline, not a guess in the browser.';
+    topBox.append(monthlyP);
+  }
+  main.append(card('This month\u2019s study list', esc(String(study.length)) + ' of ' + eligible.length + ' eligible \u00b7 ' + esc(monthLabel),
+    topBox, 'Arithmetic on reported annual lines. A high score is not a prediction and a low score is '
+    + 'not a verdict on the business; read the deep dive and the annual report.', 'company_financials.json', 30));
+
+  /* ---------------------------------------------------------------- deep dive */
+  const detailHost = document.createElement('div'); detailHost.id = 'clDetail';
+  main.append(card('Company deep dive', 'tap a row above or below', detailHost,
+    'One company opened up: the five pillar scores, the reported annual and quarterly lines, the '
+    + 'business description and origin facts, mechanical red flags and the questions this data cannot '
+    + 'answer. Nothing here is a reason to buy or sell.', 'company_financials.json', 30));
+
+  const bar = (label, p) => {
+    if (!p || !p.max){
+      return '<div class="cl-pillar"><span><i>' + esc(label) + '</i><b>not scored</b></span>'
+        + '<div class="cl-track"><i style="width:0%"></i></div></div>';
+    }
+    const w = Math.max(0, Math.min(100, p.pts / p.max * 100));
+    return '<div class="cl-pillar"><span><i>' + esc(label) + '</i><b>' + esc(p.pts.toFixed(1) + ' / ' + p.max) + '</b></span>'
+      + '<div class="cl-track"><i style="width:' + w.toFixed(1) + '%"></i></div></div>';
+  };
+  const numCell = (label, value) => '<div class="cl-num"><span>' + esc(label) + '</span><b>' + value + '</b></div>';
+  const cut = (s, n) => { const t = String(s || ''); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '\u2026' : t; };
+
+  function detailHtml(m){
+    const latestYearTxt = m.latestYear ? ('FY' + m.latestYear) : 'latest reported year';
+    const p = m.pillars;
+    let out = '<div class="cl-detail-head"><h3>' + esc(m.name) + ' <span>(' + esc(m.sym) + ')</span></h3>'
+      + '<span>' + esc([m.sector, m.industry].filter(Boolean).join(' \u00b7 ') || 'sector not stated') + '</span>'
+      + (m.city ? '<span>' + esc(m.city) + '</span>' : '')
+      + (m.employees ? '<span>' + esc(num(m.employees, 0) + ' staff') + '</span>' : '')
+      + '<span>Score <b style="color:var(--accent)">' + esc(m.score !== null ? m.score.toFixed(1) : '\u2014') + '</b> / 100</span>'
+      + '<span>' + esc(latestYearTxt) + '</span></div>';
+
+    out += '<div class="cl-pillars">'
+      + bar('Growth', p.growth) + bar('Profitability', p.profit) + bar('Balance sheet', p.balance)
+      + bar('Consistency', p.consistency) + bar('Ownership', p.ownership) + '</div>';
+
+    const pioTxt = m.pio ? (m.pio.f_score + '/' + m.pio.out_of) : 'not in top-100 set';
+    const patGrowthTxt = m.turnedPositive ? 'loss \u2192 profit'
+      : (m.patYoY !== null ? signedPct(m.patYoY) : '\u2014');
+    out += '<div class="cl-nums">'
+      + numCell('Revenue ' + latestYearTxt, esc(inrCr(m.rev0)))
+      + numCell('Net profit ' + latestYearTxt, esc(inrCr(m.latestPat)))
+      + numCell('EBITDA margin', esc(pctStr(m.ebitdaMargin)))
+      + numCell('Net margin', esc(pctStr(m.patMargin)))
+      + numCell('Revenue CAGR (' + Math.max(0, m.rev.length - 1) + 'y)', esc(signedPct(m.revCagr)))
+      + numCell('Revenue growth, latest', esc(signedPct(m.revYoY)))
+      + numCell('Profit growth, latest', esc(patGrowthTxt))
+      + numCell('Debt / equity', esc(m.de !== null ? m.de.toFixed(2) : (m.isFin ? 'skipped (lender)' : '\u2014')))
+      + numCell('Cash / equity', esc(m.cashEq !== null ? pctStr(m.cashEq) : '\u2014'))
+      + numCell('Equity', esc(m.eq.length ? inrCr(m.eq[0]) : '\u2014'))
+      + numCell('Insiders / promoters', esc(m.insiders !== null ? pctStr(m.insiders) : '\u2014'))
+      + numCell('Institutions', esc(m.institutions !== null ? pctStr(m.institutions) : '\u2014'))
+      + numCell('Piotroski F-score', esc(pioTxt))
+      + numCell('Latest quarter PAT', esc(m.qpat.length ? inrCr(m.qpat[0]) : '\u2014'))
+      + '</div>';
+
+    if (m.flags.length){
+      out += '<div class="cl-warn"><div class="cl-sub" style="margin-top:0">Mechanical flags</div>'
+        + '<ul class="cl-flags">' + m.flags.map(f => '<li class="warn">' + esc(f) + '</li>').join('') + '</ul></div>';
+    } else {
+      out += '<p class="cl-text" style="margin-top:6px"><b>Mechanical flags:</b> none in the fields '
+        + 'checked (latest year and quarter profit, revenue direction, debt, net worth, insider stake, '
+        + 'Piotroski where available). That is not a clean bill of health.</p>';
+    }
+
+    const yrs = Math.min(m.rev.length, m.annualYears.length || m.rev.length);
+    if (yrs){
+      let rows = '';
+      for (let i = 0; i < yrs; i++){
+        const y = m.annualYears[i] || ('Y-' + i);
+        const rev = m.rev[i];
+        const pat = i < m.pat.length ? m.pat[i] : null;
+        const eb = i < m.ebitda.length ? m.ebitda[i] : null;
+        const margin = (rev > 0 && eb !== null) ? pctStr(eb / rev) : '\u2014';
+        rows += '<tr><td>FY' + esc(y) + '</td><td class="r">' + esc(inrCr(rev)) + '</td>'
+          + '<td class="r">' + esc(inrCr(pat)) + '</td><td class="r">' + esc(margin) + '</td></tr>';
+      }
+      out += '<div class="cl-sub">Reported annual lines (newest first)</div>'
+        + '<div class="cl-tblwrap"><table class="cl-tbl"><thead><tr><th>Year</th><th class="r">Revenue</th>'
+        + '<th class="r">Net profit</th><th class="r">EBITDA margin</th></tr></thead><tbody>'
+        + rows + '</tbody></table></div>';
+    }
+
+    if (m.qpat.length && m.qPeriods.length){
+      const qs = m.qpat.slice(0, Math.min(3, m.qPeriods.length));
+      out += '<div class="cl-sub">Recent quarters (net profit)</div><p class="cl-text">'
+        + qs.map((q, i) => {
+            const dt = ceDmy(m.qPeriods[i]) || m.qPeriods[i];
+            const cls = q < 0 ? 'down' : 'up';
+            return esc(dt) + ': <span class="' + cls + '">' + esc(inrCr(q)) + '</span>';
+          }).join(' \u00b7 ')
+        + '</p>';
+    }
+
+    if (m.summary){
+      out += '<div class="cl-sub">What the company does (feed description)</div>'
+        + '<p class="cl-text">' + esc(m.summary) + '</p>'
+        + '<p class="cl-text" style="color:var(--dimmer)">Provider summary, not independently '
+        + 'verified by us.</p>';
+    }
+
+    const o = m.origin;
+    out += '<div class="cl-sub">Origin facts (Wikidata)</div>';
+    if (o){
+      const parts = [];
+      const founders = Array.isArray(o.founders) ? o.founders.filter(Boolean) : [];
+      parts.push('<b>Founders:</b> ' + esc(founders.length ? founders.slice(0, 5).join(', ') : 'not listed'));
+      if (o.inception) parts.push('<b>Inception:</b> ' + esc(ceDmy(o.inception) || o.inception));
+      if (o.hq) parts.push('<b>HQ:</b> ' + esc(o.hq));
+      if (Array.isArray(o.parents) && o.parents.length) parts.push('<b>Parent:</b> ' + esc(o.parents.slice(0, 3).join(', ')));
+      if (Array.isArray(o.subsidiaries) && o.subsidiaries.length) parts.push('<b>Subsidiaries:</b> ' + esc(o.subsidiaries.slice(0, 5).join(', ')));
+      out += '<p class="cl-text">' + parts.join(' \u00b7 ') + '</p>';
+      if (o.history) out += '<p class="cl-text">' + esc(cut(o.history, 700)) + '</p>';
+    } else {
+      out += '<p class="cl-text">No Wikidata origin entry matched this symbol, so founders and '
+        + 'inception are left blank rather than guessed.</p>';
+    }
+
+    if (m.officers.length){
+      out += '<div class="cl-sub">Officers in the feed</div><p class="cl-text">'
+        + m.officers.map(x => esc(x.n || '') + (x.t ? ' \u00b7 ' + esc(x.t) : '')).join('<br>') + '</p>';
+    }
+
+    out += '<div class="cl-sub">What this page cannot tell you</div>'
+      + '<ul class="cl-flags">'
+      + ['Which raw materials matter and how their prices are passed on (or not).',
+         'How concentrated the top customers and suppliers are, and whether any related-party deals exist.',
+         'Whether the promoter has pledged shares \u2014 shareholding.json here carries the stake, not pledges.',
+         'How management allocates capital (buybacks, dividends, capex, unrelated diversification).',
+         'Whether the moat is durable and whether today\u2019s price already reflects the growth.']
+          .map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>'
+      + '<p class="cl-text">Read the annual report and ask these before forming a view. '
+      + 'The score cannot answer them.</p>';
+
+    const notes = [];
+    if (m.pio) notes.push('Piotroski F-score ' + m.pio.f_score + '/' + m.pio.out_of + ' from piotroski_scores.json.');
+    if (m.share && m.share.as_of) notes.push('Shareholding as of ' + esc(m.share.as_of) + '.');
+    if (notes.length) out += '<p class="cl-text" style="color:var(--dimmer)">' + notes.join(' ') + '</p>';
+
+    out += '<div class="cl-actions">'
+      + '<button type="button" data-clopen="' + esc(m.sym) + '">Open full company sheet</button>'
+      + '<a href="#/chart?s=' + encodeURIComponent(m.sym) + '&iv=D">Open on chart</a>'
+      + '</div>';
+    return out;
+  }
+
+  function selectCompany(sym){
+    const m = models.find(x => x.sym === sym) || study[0] || scored[0] || models[0];
+    if (!m) return;
+    [].forEach.call(main.querySelectorAll('.cl-row'), b => {
+      const on = b.dataset.clsym === m.sym;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    detailHost.innerHTML = detailHtml(m);
+    const btn = detailHost.querySelector('[data-clopen]');
+    if (btn) btn.addEventListener('click', () => openStock(m.sym));
+  }
+
+  /* ---------------------------------------------------------------- full lab table */
+  const tableRows = models.slice().sort((a, b) => (b.score === null ? -1 : b.score) - (a.score === null ? -1 : a.score))
+    .map(m => ({
+      sym: m.sym, name: m.name, sector: m.sector || '\u2014',
+      score: m.score === null ? 0 : m.score,
+      growth: m.pillars.growth.max ? Math.round(m.pillars.growth.pts / m.pillars.growth.max * 100) : 0,
+      profit: m.pillars.profit.max ? Math.round(m.pillars.profit.pts / m.pillars.profit.max * 100) : 0,
+      balance: m.pillars.balance.max ? Math.round(m.pillars.balance.pts / m.pillars.balance.max * 100) : 0,
+      consistency: m.pillars.consistency.max ? Math.round(m.pillars.consistency.pts / m.pillars.consistency.max * 100) : 0,
+      ownership: m.pillars.ownership.max ? Math.round(m.pillars.ownership.pts / m.pillars.ownership.max * 100) : 0,
+      flags: m.flags.length ? m.flags.join('; ') : '\u2014',
+      year: m.latestYear || 0
+    }));
+  const table = makeTable(tableRows, [
+    { k: 'sym', label: 'Symbol' },
+    { k: 'name', label: 'Company' },
+    { k: 'sector', label: 'Sector' },
+    { k: 'score', label: 'Score / 100', r: 1, html: v => v ? num(v, 1) : '\u2014' },
+    { k: 'growth', label: 'Growth', r: 1, html: v => v ? v + '%' : '\u2014' },
+    { k: 'profit', label: 'Profitability', r: 1, html: v => v ? v + '%' : '\u2014' },
+    { k: 'balance', label: 'Balance', r: 1, html: v => v ? v + '%' : '\u2014' },
+    { k: 'consistency', label: 'Consistency', r: 1, html: v => v ? v + '%' : '\u2014' },
+    { k: 'ownership', label: 'Ownership', r: 1, html: v => v ? v + '%' : '\u2014' },
+    { k: 'flags', label: 'Mechanical flags' },
+    { k: 'year', label: 'Latest FY', r: 1 }
+  ], {
+    limit: 60, placeholder: 'Search symbol, company, sector or flag\u2026',
+    csvName: 'arthasaar-compounder-lab',
+    onRow: r => {
+      selectCompany(r.sym);
+      try { detailHost.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (_) {}
+    }
+  });
+  const tableNote = document.createElement('p'); tableNote.className = 'cl-text';
+  tableNote.textContent = 'Every company with reported annual lines (' + raw.length + '), including those '
+    + 'that fail the study-list eligibility rule: a missing pillar shows 0% because it had no inputs, '
+    + 'and the flags column says why. Tap a row to load its deep dive above. Pillar columns are '
+    + 'percent of that pillar\u2019s available points, not a probability.';
+  table.append(tableNote);
+  main.append(card('The full lab', raw.length + ' companies \u00b7 sortable', table,
+    'The whole universe behind the study list, with the exact fields the score uses. Missing inputs '
+    + 'are skipped and shown as zero; the flag column names short history, losses, high debt and weak '
+    + 'Piotroski where present.', 'company_financials.json', 30));
+
+  selectCompany(study.length ? study[0].sym : (scored.length ? scored[0].sym : models[0].sym));
 }
 
 /* =====================================================================================
@@ -29737,6 +30273,7 @@ async function route(){
     else if (id === 'expiry') await renderExpiryDesk(main);
     else if (id === 'sectoryears') await renderSectorYears(main);
     else if (id === 'dossier') await renderDossier(main);
+    else if (id === 'compounderlab') await renderCompounderLab(main);
     else if (id === 'engjournal') await renderEngineJournal(main);
     else if (id === 'schemes') await renderSchemes(main);
     else if (id === 'compounder') { location.replace('#/stocks'); return; }
@@ -29895,6 +30432,7 @@ const SECTION_KEYS = {
   corporates: 'results membership corporate actions',
   delisted: 'delisted stocks',
   'charts?kind=stocks': 'charts history archive',
+  compounderlab: 'compounder lab study list multibagger quality growth fundamental score balance sheet business story monthly screen',
   mf: 'mutual funds etf sip nav',
   dividends: 'dividends yield',
   crypto: 'crypto bitcoin etf',

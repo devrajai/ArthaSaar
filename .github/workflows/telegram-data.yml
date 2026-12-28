@@ -35,7 +35,17 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Read the Telegram switch
+        id: sw
+        run: |
+          if [ -f .github/telegram-on ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Send what the data says
+        if: steps.sw.outputs.on == 'true'
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT }}

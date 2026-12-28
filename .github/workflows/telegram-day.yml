@@ -32,7 +32,17 @@ jobs:
       - name: Fetch ArthaSaar market data
         run: python3 scripts/fetch_arthasaar_data.py
 
+      - name: Read the Telegram switch
+        id: sw
+        run: |
+          if [ -f .github/telegram-on ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Send day analysis
+        if: steps.sw.outputs.on == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TG_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TG_CHAT_ID }}

@@ -53,7 +53,17 @@ jobs:
       # treats missing secrets as a clean skip rather than a crash - so this step has run
       # green at 08:30 every weekday and sent nothing at all. A silent no-op is the worst
       # kind of failure: the workflow is green, the schedule is right, and no message arrives.
+      - name: Read the Telegram switch
+        id: sw
+        run: |
+          if [ -f .github/telegram-on ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Send the daily brief (docs/brief.json)
+        if: steps.sw.outputs.on == 'true'
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT }}

@@ -1306,6 +1306,10 @@ jobs:
         continue-on-error: true
         run: python scripts/run_step.py --name "index_devai_bank" -- python scripts/index_devai_bank.py --bank docs/devai_bank --index docs/qa_index.json.gz
 
+      - name: "9z6c. Prune unanswered questions from the ask index"
+        continue-on-error: true
+        run: python scripts/run_step.py --name "prune_qa_index" -- python scripts/prune_qa_index.py --bank docs/devai_bank --index docs/qa_index.json.gz
+
       - name: "9z6b. Referenced files"
         continue-on-error: true
         run: python scripts/run_step.py --name "check_referenced_files" -- python scripts/check_referenced_files.py --html docs/index.html --docs docs

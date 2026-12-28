@@ -20,7 +20,18 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
-      - run: python3 scripts/telegram_alert.py
+      - name: Read the Telegram switch
+        id: sw
+        run: |
+          if [ -f .github/telegram-on ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "on=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Send the alert
+        if: steps.sw.outputs.on == 'true'
+        run: python3 scripts/telegram_alert.py
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN || secrets.TELEGRAM }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT }}

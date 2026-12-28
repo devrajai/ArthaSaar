@@ -17883,9 +17883,13 @@ const MAP = {
   const expandUnits = (s) => s.replace(
     /(\d+(?:\.\d+)?)\s*(k|thousand|hazar|lakh|lakhs|lac|lacs|l|cr|crore|crores)\b/g,
     (m, num, unit) => String(Math.round(parseFloat(num) * (UNIT_MULT[unit] || 1))));
+  // NUMBERS ARE KEPT. The length filter used to drop every token of two characters or fewer, so
+  // "SIP 500, 10 years at 12%" lost the 10 and the 12 and matched a question about 5 years at 0%,
+  // and "25,000 salary" returned the 5,000 answer. A numeric token is meaningful at any length:
+  // "10" is not the same question as "5". IDF already down-weights the common ones (2026, 50).
   const qWords = (q) => new Set(expandUnits(String(q || '').toLowerCase())
     .replace(/[^a-z0-9\s]/g, ' ').split(/\s+/)
-    .filter(w => w.length > 2 && !STOP.has(w)).map(stemW));
+    .filter(w => (w.length > 2 || /^\d+$/.test(w)) && !STOP.has(w)).map(stemW));
 
   const loadQaIndex = async () => {
     if (QA_INDEX) return QA_INDEX;
@@ -17904,7 +17908,13 @@ const MAP = {
   // cent shadowed and weighting leaves 8.0 - a 72 per cent reduction, with no content change.
   let IDF = null, IDX_WORDS = null;
 
+  // EXACT QUESTION FIRST. A reader who types a question that is in the bank word for word should
+  // get that question's answer, not the nearest scoring neighbour.
+  let EXACT_Q = null;
+  const normQ = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const buildIdf = (idx) => {
+    EXACT_Q = new Map();
+    for (const r of idx){ const k = normQ(r[0]); if (k && !EXACT_Q.has(k)) EXACT_Q.set(k, r); }
     IDX_WORDS = idx.map(([q, , extras]) => {
       const s = qWords(q);
       if (extras && extras.length) for (const w of extras) s.add(stemW(w));
@@ -17922,6 +17932,8 @@ const MAP = {
     try { idx = await loadQaIndex(); } catch (_) { return null; }
     if (!idx || !idx.length) return null;
     if (!IDF) buildIdf(idx);
+    const exact = EXACT_Q && EXACT_Q.get(normQ(q));
+    if (exact) return { question: exact[0], section: exact[1], score: 1, exact: true };
     const t = qWords(q);
     if (!t.size) return null;
     // The denominator counts only query words the corpus has ever seen. A word nobody has written
@@ -17941,12 +17953,19 @@ const MAP = {
     // threshold on its own. When a query has three or more meaningful words, a hit on one of them is
     // a coincidence - the answer should be silence, which lets the file scan and the model below run.
     const coverage = Math.min(2, Math.max(1, Math.ceil(t.size / 2)));
+    // A NUMBER IN THE QUERY MUST APPEAR IN THE QUESTION. Without this a query with 10 and 12 in it
+    // could still land on a question that carries 5 and 0, because the words around the numbers
+    // are shared. If no question in the bank has the number the reader typed, the answer is
+    // silence and the calculator below gets the question instead.
+    const qNums = [];
+    for (const w of t) if (/^\d+$/.test(w)) qNums.push(w);
     let best = null, bestScore = 0;
     for (let i = 0; i < idx.length; i++) {
       const k = IDX_WORDS[i];
       let hit = 0, num = 0;
       for (const w of t) if (k.has(w)) { hit++; num += IDF.get(w) || 0; }
       if (hit < need || hit < coverage) continue;
+      if (qNums.length && !qNums.some(w => k.has(w))) continue;
       const score = num / den;
       if (score > bestScore) { bestScore = score; best = idx[i]; }
     }
@@ -18080,6 +18099,18 @@ const MAP = {
       return { kind: 'cagr', args: { start: v[0], end: v[1], years: v[2] } };
     }
     if (/(sip|corpus|future value)/.test(t) && v.length >= 3) {
+      // READ THE NUMBERS BY WHAT THEY MEAN, NOT BY THEIR ORDER. "SIP 500, 10 years at 12%" put the
+      // 10 in the rate and the 12 in the years when the numbers were taken by position.
+      const rateM = t.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)/);
+      const yearM = t.match(/(\d+(?:\.\d+)?)\s*(?:years?|yrs?|saal|sal)\b/);
+      if (rateM && yearM){
+        const used = new Set([rateM[1], yearM[1]]);
+        let monthly = null;
+        for (const x of v){ if (!used.has(String(x))) { monthly = x; break; } }
+        if (monthly != null){
+          return { kind: 'sip', args: { monthly: monthly, annual: parseFloat(rateM[1]), years: parseFloat(yearM[1]) } };
+        }
+      }
       return { kind: 'sip', args: { monthly: v[0], annual: v[1], years: v[2] } };
     }
     if (/(delivery)/.test(t) && v.length >= 2) {
@@ -19217,12 +19248,22 @@ const MAP = {
       }
     } catch (_) {}
 
-    // The deep bank, before the file scan: five thousand answers, one shard fetched.
+    // The deep bank, before the file scan: one shard fetched.
+    // A QUESTION WITH NUMBERS IS USUALLY A SUM. When the calculator can take it (SIP, position
+    // size, CAGR, straddle ...) the bank is skipped: a word match on a numeric question is how
+    // "SIP 500, 10 years at 12%" came back with another question's numbers.
     try {
-      const hit = await deepMatch(q); 
+      const isSum = !!calcIntent(q);
+      const hit = isSum ? null : await deepMatch(q);
       const deep = hit ? await deepAnswer(hit) : null;
       if (deep) {
         w.innerHTML = '';
+        // SAY WHICH QUESTION WAS ANSWERED. The bank answers by matching words, so a reader has to
+        // see the question that was picked - a wrong match is then obvious instead of plausible.
+        const asked = document.createElement('div');
+        asked.style.cssText = 'margin-bottom:7px;font-size:11.5px;line-height:1.5;color:var(--dim)';
+        asked.textContent = 'Answering: ' + hit.question;
+        w.append(asked);
         if (deep.needs_verify){
           const badge = document.createElement('div');
           badge.style.cssText = 'display:inline-block;margin-bottom:8px;padding:3px 9px;border-radius:999px;'

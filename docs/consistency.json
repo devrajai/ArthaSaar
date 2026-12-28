@@ -12,15 +12,15 @@
   },
   "screener.json": {
    "status": "ok",
-   "symbols": 2232
+   "symbols": 2231
   }
  },
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2246,
-   "differing": 425,
-   "share_pct": 18.9,
+   "differing": 1983,
+   "share_pct": 88.3,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -31,26 +31,26 @@
     {
      "symbol": "MBECL",
      "a": 6.53,
-     "b": 337.3,
-     "pct": 5065.39
+     "b": 332.4,
+     "pct": 4990.35
     },
     {
-     "symbol": "SUPREMEENG",
-     "a": 1.05,
-     "b": 7.37,
-     "pct": 601.9
-    },
-    {
-     "symbol": "STYLAMIND",
-     "a": 621.06,
-     "b": 3248.7,
-     "pct": 423.09
+     "symbol": "MITTAL",
+     "a": 0.67,
+     "b": 8.87,
+     "pct": 1223.88
     },
     {
      "symbol": "RAJRILTD",
      "a": 4.25,
-     "b": 21.47,
-     "pct": 405.18
+     "b": 21.89,
+     "pct": 415.06
+    },
+    {
+     "symbol": "STYLAMIND",
+     "a": 644.62,
+     "b": 3248.7,
+     "pct": 403.97
     },
     {
      "symbol": "VIJIFIN",
@@ -59,48 +59,30 @@
      "pct": 244.34
     },
     {
-     "symbol": "QUINTEGRA",
-     "a": 1.94,
-     "b": 6.43,
-     "pct": 231.44
-    },
-    {
      "symbol": "ROLLT",
      "a": 2.1,
      "b": 6.05,
      "pct": 188.1
     },
     {
-     "symbol": "SETUINFRA",
-     "a": 2.2,
-     "b": 0.33,
-     "pct": 85.0
-    },
-    {
-     "symbol": "SIMBHALS",
-     "a": 34.97,
-     "b": 5.75,
-     "pct": 83.56
-    },
-    {
-     "symbol": "DSKULKARNI",
-     "a": 41.8,
-     "b": 76.02,
-     "pct": 81.87
+     "symbol": "NRL",
+     "a": 76.61,
+     "b": 207.12,
+     "pct": 170.36
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
-   "compared": 2232,
+   "compared": 2231,
    "differing": 1,
    "share_pct": 0.0,
    "worst": [
     {
      "symbol": "COUNT",
      "a": 2257.0,
-     "b": 2231.0,
-     "pct": 1.15
+     "b": 2230.0,
+     "pct": 1.2
     }
    ]
   }

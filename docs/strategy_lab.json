@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-28T21:33:13Z",
+ "updated": "2026-12-29T10:45:11Z",
  "history_from": "2016-12-28",
- "history_to": "2026-12-28",
+ "history_to": "2026-12-24",
  "tests": [
   {
    "claim": "Nifty rises in December, called the Santa Rally",
@@ -34,10 +34,10 @@
    "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
    "needs": "intraday bars at minute or five-minute resolution",
    "testable": true,
-   "result": "77 trades over 77 sessions, 58% win, +2738 points gross",
-   "comparison": "11.9 points of cost per trade takes it to +1822 points net",
+   "result": "78 trades over 78 sessions, 58% win, +2611 points gross",
+   "comparison": "11.9 points of cost per trade takes it to +1683 points net",
    "verdict": "disagrees with the video - sample too small to settle it",
-   "detail": "Only 77 sessions of intraday bars are held and this run makes 35.6 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 77 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it."
+   "detail": "Only 78 sessions of intraday bars are held and this run makes 33.5 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 78 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it."
   },
   {
    "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
@@ -61,9 +61,9 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "74,101 nights, 61.6% gapped up, median +0.266%, mean +0.457%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.096% on the median",
-   "verdict": "the costs take the edge",
+   "result": "73,186 nights, 62.2% gapped up, median +0.272%, mean +0.468%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.102% on the median",
+   "verdict": "survives costs",
    "detail": "The mean is 1.72 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },
   {

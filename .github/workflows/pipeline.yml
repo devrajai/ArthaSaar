@@ -1320,6 +1320,10 @@ jobs:
         continue-on-error: true
         run: python scripts/run_step.py --name "engine_journal" -- python scripts/engine_journal.py --docs docs
 
+      - name: "9z6f. Gold/silver ratio history"
+        continue-on-error: true
+        run: python scripts/run_step.py --name "build_gold_silver_ratio" -- python scripts/build_gold_silver_ratio.py
+
       - name: "9z6c. Prune unanswered questions from the ask index"
         continue-on-error: true
         run: python scripts/run_step.py --name "prune_qa_index" -- python scripts/prune_qa_index.py --bank docs/devai_bank --index docs/qa_index.json.gz

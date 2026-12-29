@@ -63,15 +63,16 @@
 // a build marker read from the script version, refreshed astrology calendar and matching gates.
 // v44. Surfaces Crypto Funding & Crowding (Kraken Futures), MCX Spot Snapshot, Astro vs Random,
 // Chart V2 compare-vs-index overlay + volume-spike markers + one-tap paper ticket handoff,
-// and Stock Dossier quick jumps. Also syncs precached app.min.js?v=20261228c.
+// and Stock Dossier quick jumps. Also syncs precached app.min.js?v=20261229a.
 // v59. Chart window redesign (phone-first top bar, snapshot meta row, collapsible search,
 // scrollable timeframes, in-chart options desk) and the menu entry renamed to Chart.
 // v60. Compounder Lab: monthly rule-based study list from reported annual lines, with a
 // five-pillar score, deep dive and honest data-limit notes, built in the browser.
 // v61. Nifty 50 P/E (2000-2026) & AMFI SIP (2016-2026) Home tile, gzipped shareholding.json.
 // v62. F&O inclusions/exits watch card and automatic daily fo_membership updater.
-// v63. Budget 2027 explorer, unified claims scoreboard, lab theme sync, SIP corpus calc, 12 gzipped JSONs.
-const CACHE = 'arthasaar-v63';
+// v63. Gold/silver ratio (from origin/main).
+// v64. Budget 2027 explorer, unified claims scoreboard, lab theme sync, SIP corpus calc, 12 gzipped JSONs.
+const CACHE = 'arthasaar-v64';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {
@@ -83,7 +84,7 @@ self.addEventListener('install', (e) => {
     try {
       const c = await caches.open(CACHE);
       await c.add(new Request('./index.html', {cache: 'reload'}));
-      await c.add(new Request('./app.min.js?v=20261229c', {cache: 'reload'}));
+      await c.add(new Request('./app.min.js?v=20261229d', {cache: 'reload'}));
     } catch (_) { /* a failed precache must not stop the worker installing */ }
     await self.skipWaiting();
   })());

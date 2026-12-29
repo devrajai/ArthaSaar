@@ -495,6 +495,12 @@ jobs:
       - name: "6z1. Aggregate OI history from F&O bhavcopy"
         run: python scripts/aggregate_oi_history.py
 
+      - name: "6z1b. Update F&O symbol membership archive"
+        run: python scripts/update_fo_membership.py || true
+
+      - name: "6z1c. Build F&O inclusions & exits watch"
+        run: python scripts/build_fo_changes.py || true
+
       # STOCK FUTURES OI, APPENDED DAILY. The daily F&O parquet under data/parquet/fo/ carries OHLC
       # only - no open interest column at all - which is why every OI series in this repo was frozen
       # at 28 October while the pipeline kept fetching fresh files. This pulls the UDiFF bhavcopy

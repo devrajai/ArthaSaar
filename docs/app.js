@@ -1,7 +1,7 @@
 const FILES = ["_guard_report.json", "affordable.json", "attention.json", "audit.json", "backtest.json", "behaviour.json", "breadth.json", "breakers.json", "brief.json", "calendar.json", "candle_study.json", "cases.json", "charges.json", "charts.json", "checklist.json", "circuits.json", "claim_ledger.json", "claim_vs_base.json", "claims.json", "commodities.json", "config.json", "corp_actions.json", "corrections.json", "correlation.json", "crypto.json", "crypto_history.json", "data.json", "data_asof.json", "data_errors.json", "data_gaps.json", "data_health.json", "deals.json", "deals_followup.json", "delivery.json", "earlymove.json", "etf.json", "etf_premium.json", "events.json", "feed_history.json", "fii_dii.json", "fo_ban.json", "forecast.json", "fundamentals.json", "gann_fib.json", "gaps.json", "global.json", "global_market.json", "gti.json", "health.json", "history.json", "home_facts.json", "index_history.json", "indices.json", "insider.json", "ipo.json", "ipo_doc.json", "leadlag.json", "learn.json", "levels.json", "listings.json", "macro.json", "manifest.json", "market_stats.json", "market_status.json", "metals.json", "mf.json", "money_radar.json", "muhurat.json", "news_feed.json", "oi_by_expiry.json", "oi_history.json", "oi_stats.json", "oi_strikes.json", "oi_walls.json", "option_chain.json", "patterns.json", "patterns_reference.json", "pcr_signal.json", "premium_base_rates.json", "premium_movers.json", "presentations.json", "ranges.json", "rank_momentum.json", "rebalance.json", "recap.json", "report_cards.json", "rollover.json", "rs.json", "scenarios.json", "scoreboard.json", "scorecard.json", "screener.json", "search.json", "seasonality.json", "sebi.json", "sector_fund.json", "sector_rotation.json", "sector_trend.json", "sectors.json", "series.json", "setup_history.json", "shareholding.json", "snapshot.json", "stocks.json", "story.json", "strategies.json", "telegram.json", "telegram_accuracy.json", "telegram_pcr.json", "telegram_vs_chain.json", "timemachine.json", "timesfm_score.json", "universe.json", "unusual.json", "version.json", "video_vs_chain.json", "vix.json", "volume_profile.json", "vrp.json", "watchlists.json", "weekday.json", "whatif.json",
   "money_flow.json", "index_periods.json", "sebi_fno.json", "mf_data.json", "economy.json", "devai_extra.json",
   "crypto_funding.json", "mcx_spot.json",
-  "home_movers.json", "transcript_timing.json", "stock_history.json", "quiz_and_curriculum_DRAFT.json", "amfi_flows.json", "nifty_pe_bands.json"];
+  "home_movers.json", "transcript_timing.json", "stock_history.json", "quiz_and_curriculum_DRAFT.json", "amfi_flows.json", "nifty_pe_bands.json", "fo_changes.json"];
 const $ = s => document.querySelector(s);
 const cache = {};
 
@@ -22115,6 +22115,63 @@ async function renderOptBan(host){
       + 'company. This is the average of what happened, not a reason to expect it again.</span>'
       + '</div>';
     w.append(box);
+  }
+
+  // F&O INCLUSIONS & EXITS WATCH (circular-cited additions/exits + live fo_membership status).
+  const fc = await J('fo_changes.json').catch(() => null);
+  if (fc && Array.isArray(fc.entries) && fc.entries.length){
+    const fx = document.createElement('div');
+    fx.style.cssText = 'margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#243044)';
+    const hdr = document.createElement('div');
+    hdr.style.cssText = 'font-size:12px;line-height:1.8;margin-bottom:10px';
+    const asOf = fc.membership_as_of ? (' · F&amp;O list as of <b>' + esc(fc.membership_as_of) + '</b> (' + num(fc.membership_count || 0, 0) + ' symbols)') : '';
+    hdr.innerHTML = '<b style="font-size:13.5px">F&amp;O Inclusions &amp; Exits Watch</b>'
+      + '<br><span style="color:var(--dim)">Circular-cited additions and exits' + asOf + '. '
+      + 'Status flips automatically as daily F&amp;O bhavcopy updates <code>fo_membership.json.gz</code>.</span>';
+    fx.append(hdr);
+
+    const diff = fc.recent_membership_diff || {};
+    if ((diff.added && diff.added.length) || (diff.removed && diff.removed.length)){
+      const df = document.createElement('div');
+      df.style.cssText = 'font-size:11.5px;margin:0 0 10px;padding:8px 11px;border-radius:8px;'
+        + 'background:rgba(14,165,233,.06);border:1px solid rgba(14,165,233,.20)';
+      const parts = [];
+      if (diff.added && diff.added.length) parts.push('<b>Added (' + esc(diff.latest || '') + '):</b> ' + esc(diff.added.join(', ')));
+      if (diff.removed && diff.removed.length) parts.push('<b>Removed (' + esc(diff.latest || '') + '):</b> ' + esc(diff.removed.join(', ')));
+      df.innerHTML = parts.join(' &nbsp;·&nbsp; ');
+      fx.append(df);
+    }
+
+    const STATUS_LBL = {
+      active_in_fo: '<span style="color:#4ec9a0;font-weight:700">Active in F&amp;O</span>',
+      exited_fo: '<span style="color:#f0736a;font-weight:700">Exited F&amp;O</span>',
+      scheduled_exit: '<span style="color:#f5b942;font-weight:700">Scheduled exit</span>',
+      scheduled: '<span style="color:#6ea8fe;font-weight:700">Scheduled</span>',
+    };
+    const fRows = fc.entries.map(r => ({
+      symbol: r.symbol + (r.alias ? ' (' + r.alias + ')' : ''),
+      phase: r.phase,
+      effective: r.effective,
+      status: r.status,
+      close: r.close,
+      rsi_14: r.rsi_14,
+      trend: r.trend || '\u2014',
+      pe: r.pe,
+      circular: r.circular || '',
+    }));
+    fx.append(makeTable(fRows, [
+      { k: 'symbol', label: 'NSE Symbol' },
+      { k: 'phase', label: 'Phase' },
+      { k: 'effective', label: 'Effective' },
+      { k: 'status', label: 'Status', html: v => STATUS_LBL[v] || esc(v || '') },
+      { k: 'close', label: 'Snap ₹', r: 1, html: v => v != null ? num(v, 2) : '\u2014' },
+      { k: 'rsi_14', label: 'RSI', r: 1, html: v => v != null ? num(v, 1) : '\u2014' },
+      { k: 'trend', label: 'Trend' },
+      { k: 'pe', label: 'P/E', r: 1, html: v => v != null ? num(v, 1) : '\u2014' },
+      { k: 'circular', label: 'Circular' },
+    ], { placeholder: 'Filter F&O inclusions/exits…', limit: 30 }));
+    if (fc.caveat) fx.append(_smcNote(fc.caveat));
+    w.append(fx);
   }
 
   w.append(_smcNote('The ban list is a position limit, not a verdict on the stock. Being in it does '

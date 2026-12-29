@@ -1,0 +1,51 @@
+{
+  "source": "NSE Futures & Options official circulars (verified Dec 2026)",
+  "caveat": "Entry into F&O is subject to NSE Quarter Sigma eligibility criteria and typically brings higher liquidity as well as higher short-term volatility. Initial momentum around F&O inclusion should not be confused with long-term investment potential. Educational tracking only, not SEBI-registered advice.",
+  "events": [
+    {
+      "phase": "Phase 1 — Inclusion",
+      "action": "add",
+      "effective": "2026-12-30",
+      "circular": "NSE/FAOP/77862 (Ref. 171/2026, dated 2026-12-09)",
+      "lot_size_notice": "2026-12-29",
+      "condition": "Subject to Dec 2026 Quarter Sigma eligibility criteria",
+      "symbols": [
+        {"symbol": "CUPID", "name": "Cupid Ltd"},
+        {"symbol": "GROWW", "name": "Billionbrains Garage Ventures Ltd"},
+        {"symbol": "HBLENGINE", "name": "HBL Engineering Ltd"},
+        {"symbol": "LENSKART", "name": "Lenskart Solutions Ltd"},
+        {"symbol": "LLOYDSME", "name": "Lloyds Metals and Energy Ltd"},
+        {"symbol": "TDPOWERSYS", "name": "TD Power Systems Ltd"},
+        {"symbol": "WOCKPHARMA", "name": "Wockhardt Ltd"}
+      ]
+    },
+    {
+      "phase": "Phase 2 — Inclusion",
+      "action": "add",
+      "effective": "2027-01-27",
+      "circular": "NSE Circular dated 2026-12-28",
+      "lot_size_notice": "2027-01-25",
+      "condition": "Subject to Jan 2027 Quarter Sigma eligibility criteria",
+      "symbols": [
+        {"symbol": "MEESHO", "name": "Meesho Ltd"},
+        {"symbol": "OLAELEC", "name": "Ola Electric Mobility Ltd", "alias": "OLA"},
+        {"symbol": "TMCV", "name": "Tata Motors Ltd (CV)", "alias": "TATAMOTOR CV"},
+        {"symbol": "GESHIP", "name": "The Great Eastern Shipping Co Ltd", "alias": "GESHIPPING"},
+        {"symbol": "HSCL", "name": "Himadri Speciality Chemical Ltd"},
+        {"symbol": "THERMAX", "name": "Thermax Ltd"},
+        {"symbol": "WELCORP", "name": "Welspun Corp Ltd"}
+      ]
+    },
+    {
+      "phase": "Exclusion",
+      "action": "remove",
+      "effective": "2026-12-30",
+      "circular": "NSE/SURV/76858 (dated 2026-10-13)",
+      "lot_size_notice": null,
+      "condition": "No F&O contracts available from effective date onward",
+      "symbols": [
+        {"symbol": "POLYCAB", "name": "Polycab India Ltd"}
+      ]
+    }
+  ]
+}

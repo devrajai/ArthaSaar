@@ -130,11 +130,17 @@ def ban_list():
 def main():
     os.makedirs("docs", exist_ok=True)
     v = vix()
-    json.dump(v, open("docs/vix.json", "w"), ensure_ascii=False)
-    print("vix: %d points, latest %s -> docs/vix.json" % (v["count"], v.get("latest")))
+    if v["count"] > 0 or not os.path.exists("docs/vix.json"):
+        json.dump(v, open("docs/vix.json", "w"), ensure_ascii=False)
+        print("vix: %d points, latest %s -> docs/vix.json" % (v["count"], v.get("latest")))
+    else:
+        print("vix: fetch failed (%s); keeping existing docs/vix.json" % v.get("note", ""))
     b = ban_list()
-    json.dump(b, open("docs/fo_ban.json", "w"), ensure_ascii=False)
-    print("fo ban: %d symbols for %s -> docs/fo_ban.json" % (b["count"], b["date"]))
+    if b["date"] or not os.path.exists("docs/fo_ban.json"):
+        json.dump(b, open("docs/fo_ban.json", "w"), ensure_ascii=False)
+        print("fo ban: %d symbols for %s -> docs/fo_ban.json" % (b["count"], b["date"]))
+    else:
+        print("fo ban: fetch failed (%s); keeping existing docs/fo_ban.json" % b.get("note", ""))
     return 0
 
 

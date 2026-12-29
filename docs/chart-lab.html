@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#22252a">
 <title>ArthaSaar — Chart Lab, Strategy Tester &amp; Paper-Trade Replay</title>
+<link rel="canonical" href="https://arthasaar.vercel.app/chart-lab.html">
+<meta name="description" content="Interactive historical candlestick chart lab, rule-based strategy tester, and zero-risk paper-trade replay for NSE indices and stocks using free ArthaSaar data.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
 <style>
 *,*::before,*::after{box-sizing:border-box}
@@ -66,6 +68,33 @@ th{font:600 9px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
 .err{background:var(--down-bg);color:var(--down);padding:10px;border-radius:8px;font-size:12.5px}
 input[type=range]{accent-color:var(--accent);width:100%}
 .as-labs{max-width:1120px;margin:0 auto;padding:7px 14px;display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.10);background:rgba(15,23,42,.55);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.as-labs a{flex:0 0 auto;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cbd5e1;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 9px;white-space:nowrap;text-decoration:none}.as-labs a:hover,.as-labs a.on{color:#08243d;background:#6ea8fe;border-color:#6ea8fe}
+</style>
+<script id="as-theme-boot">(function(){try{var m=localStorage.getItem("arthasaar_theme");if(m==="auto"){m=(window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light";try{localStorage.setItem("arthasaar_theme",m);}catch(_){}}document.documentElement.setAttribute("data-theme",m==="light"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+<style id="as-light-sync">
+/* as-light-sync */
+html[data-theme="light"]{
+  --bg:#f3f5f9;--card:#ffffff;--card2:#eef2f7;
+  --line:rgba(15,23,42,.11);--line2:rgba(15,23,42,.22);
+  --ink:#152033;--dim:#475569;--dimmer:#64748b;
+  --accent:#1d5fd0;--accent-bg:rgba(29,95,208,.10);
+  --up:#15803d;--down:#c02626;--warn:#b45309;
+  color-scheme:light;
+}
+html[data-theme="light"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="light"] header,html[data-theme="light"] .hdr{background:#ffffff;border-bottom-color:var(--line)}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#ffffff;color:var(--ink);border-color:var(--line2)}
+html[data-theme="light"] pre,html[data-theme="light"] code{background:#eef2f7;color:#152033}
+html[data-theme="light"] tr:hover td{background:rgba(15,23,42,.03)}
+html[data-theme="light"] .badge,html[data-theme="light"] .tag,html[data-theme="light"] .pill{border-color:var(--line2)}
+html[data-theme="light"] .card svg text{fill:#152033}
+
+.as-thbtn{margin-left:auto;flex:0 0 auto;border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.08);color:#eef1f6;border-radius:999px;padding:4px 10px;font:600 10.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;white-space:nowrap}
+.as-thbtn:hover{border-color:#6ea8fe;color:#6ea8fe}
+html[data-theme="light"] .as-labs{border-bottom-color:rgba(15,23,42,.12);background:rgba(255,255,255,.94)}
+html[data-theme="light"] .as-labs a{color:#334155;border-color:rgba(15,23,42,.16)}
+html[data-theme="light"] .as-labs a:hover,html[data-theme="light"] .as-labs a.on{color:#1d5fd0;border-color:#1d5fd0;background:rgba(29,95,208,.09)}
+html[data-theme="light"] .as-thbtn{color:#152033;border-color:rgba(15,23,42,.20);background:rgba(15,23,42,.05)}
+html[data-theme="light"] .as-thbtn:hover{color:#1d5fd0;border-color:#1d5fd0}
 </style>
 </head>
 <body>
@@ -1317,5 +1346,6 @@ input[type=range]{accent-color:var(--accent);width:100%}
   loadCategory();
 })();
 </script>
+<script id="as-theme-wire">(function(){function sync(b){var l=document.documentElement.getAttribute("data-theme")==="light";b.textContent=l?"\u2600 Light":"\u263e Dark";b.setAttribute("aria-label","Switch theme to "+(l?"dark":"light"));b.title="Switch colour theme (synced with ArthaSaar)";}function mount(){var nav=document.querySelector(".as-labs");if(!nav||nav.querySelector(".as-thbtn"))return;var b=document.createElement("button");b.type="button";b.className="as-thbtn";b.onclick=function(){var cur=document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";var nx=cur==="light"?"dark":"light";document.documentElement.setAttribute("data-theme",nx);try{localStorage.setItem("arthasaar_theme",nx);}catch(_){}sync(b);try{window.dispatchEvent(new CustomEvent("as-theme",{detail:{theme:nx,mode:nx}}));}catch(_){}};sync(b);nav.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();})();</script>
 </body>
 </html>

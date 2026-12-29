@@ -217,13 +217,20 @@ def build_rotation():
         pass
 
     rows = []
+    matched_files = 0
+    read_errors = 0
     for sec, syms in by_sector.items():
         if len(syms) < 5:
             continue
         acc = {n: [] for n in WINDOWS}
         for sym in syms[:80]:                 # per sector 80 stocks kaafi hain
+            if (ARCH / (sym + "_NS.parquet")).exists():
+                matched_files += 1
+            else:
+                continue
             r = sym_ret(sym)
             if not r:
+                read_errors += 1
                 continue
             for n in WINDOWS:
                 if n in r:
@@ -236,6 +243,11 @@ def build_rotation():
         rows.append({"s": sec, "n": len(acc[63]),
                      "r1": avg[21], "r3": avg[63], "r6": avg[126], "r12": avg[252],
                      "rs1": rs[21], "rs3": rs[63], "rs6": rs[126], "rs12": rs[252]})
+
+    out_path = DOCS / "sector_rotation.json"
+    if not rows:
+        print(f"  rotation: 0 sectors (matched_files={matched_files}, skipped_or_short={read_errors}); keeping existing {out_path}")
+        return
 
     # RRG. Asli JdK RS-Ratio normalization nahi hai - yeh seedha, samajh aane wala version hai:
     # RS-Ratio = 100 + 3m excess return, RS-Momentum = 100 + (1m excess - 3m excess).
@@ -261,7 +273,7 @@ def build_rotation():
                         "kitna zyada diya 3 mahine mein. Quadrant: Leading (behtar aur sudhar "
                         "raha), Weakening (behtar par bigad raha), Improving (kharab par sudhar "
                         "raha), Lagging (kharab aur bigad raha).")},
-              open(DOCS / "sector_rotation.json", "w"), separators=(",", ":"))
+              open(out_path, "w"), separators=(",", ":"))
     print("rotation:", len(rows), "sectors")
 
 
@@ -351,7 +363,11 @@ def main():
                 fn()
         except Exception as e:
             print("FAILED", name, e)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    _rc = main()
+    import os as _os, sys as _sys
+    _sys.stdout.flush(); _sys.stderr.flush()
+    _os._exit(_rc)

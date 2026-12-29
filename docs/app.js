@@ -1,7 +1,8 @@
 const FILES = ["_guard_report.json", "affordable.json", "attention.json", "audit.json", "backtest.json", "behaviour.json", "breadth.json", "breakers.json", "brief.json", "calendar.json", "candle_study.json", "cases.json", "charges.json", "charts.json", "checklist.json", "circuits.json", "claim_ledger.json", "claim_vs_base.json", "claims.json", "commodities.json", "config.json", "corp_actions.json", "corrections.json", "correlation.json", "crypto.json", "crypto_history.json", "data.json", "data_asof.json", "data_errors.json", "data_gaps.json", "data_health.json", "deals.json", "deals_followup.json", "delivery.json", "earlymove.json", "etf.json", "etf_premium.json", "events.json", "feed_history.json", "fii_dii.json", "fo_ban.json", "forecast.json", "fundamentals.json", "gann_fib.json", "gaps.json", "global.json", "global_market.json", "gti.json", "health.json", "history.json", "home_facts.json", "index_history.json", "indices.json", "insider.json", "ipo.json", "ipo_doc.json", "leadlag.json", "learn.json", "levels.json", "listings.json", "macro.json", "manifest.json", "market_stats.json", "market_status.json", "metals.json", "mf.json", "money_radar.json", "muhurat.json", "news_feed.json", "oi_by_expiry.json", "oi_history.json", "oi_stats.json", "oi_strikes.json", "oi_walls.json", "option_chain.json", "patterns.json", "patterns_reference.json", "pcr_signal.json", "premium_base_rates.json", "premium_movers.json", "presentations.json", "ranges.json", "rank_momentum.json", "rebalance.json", "recap.json", "report_cards.json", "rollover.json", "rs.json", "scenarios.json", "scoreboard.json", "scorecard.json", "screener.json", "search.json", "seasonality.json", "sebi.json", "sector_fund.json", "sector_rotation.json", "sector_trend.json", "sectors.json", "series.json", "setup_history.json", "shareholding.json", "snapshot.json", "stocks.json", "story.json", "strategies.json", "telegram.json", "telegram_accuracy.json", "telegram_pcr.json", "telegram_vs_chain.json", "timemachine.json", "timesfm_score.json", "universe.json", "unusual.json", "version.json", "video_vs_chain.json", "vix.json", "volume_profile.json", "vrp.json", "watchlists.json", "weekday.json", "whatif.json",
   "money_flow.json", "index_periods.json", "sebi_fno.json", "mf_data.json", "economy.json", "devai_extra.json",
   "crypto_funding.json", "mcx_spot.json",
-  "home_movers.json", "transcript_timing.json", "stock_history.json", "quiz_and_curriculum_DRAFT.json", "amfi_flows.json", "nifty_pe_bands.json", "fo_changes.json"];
+  "home_movers.json", "transcript_timing.json", "stock_history.json", "quiz_and_curriculum_DRAFT.json", "amfi_flows.json", "nifty_pe_bands.json", "fo_changes.json",
+  "budget_sectors.json", "budget_allocation_test.json", "pairs_budget.json", "ghost_trader_claims.json", "podcast_claims.json", "commodity_claims.json", "prediction_ledger.json"];
 const $ = s => document.querySelector(s);
 const cache = {};
 
@@ -107,7 +108,10 @@ const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily
   "pcr_history.json", "max_pain.json", "stock_oi.json", "delivery.json", "ban_list.json", "fo_membership.json", "oi_walls.json",
   "sectors.json", "indices.json", "history.json", "vix.json",
   "charts_mf.json", "strategy_board.json", "intraday_recent.json", "builder_series.json",
-  "devai_presets.json", "conditions_board.json", "mf_lookup.json", "ipo_history.json", "shareholding.json"]);
+  "devai_presets.json", "conditions_board.json", "mf_lookup.json", "ipo_history.json", "shareholding.json",
+  "conditions_screen.json", "pair_ledger.json", "universe.json", "long_history.json", "etf.json",
+  "company_financials.json", "index_history.json", "setup_history.json", "stock_history.json",
+  "rule_btst.json", "seasonality.json", "timemachine.json"]);
 
 async function fetchGz(path){
   const parseSafe = (txt) => {
@@ -3053,7 +3057,7 @@ async function renderEconomy(main){
       box.append(p0);
     }
     main.append(card('Macro radar', ev.length + ' events', box,
-      'Only events already on the calendar. The nearest is first.'));
+      'Only events already on the calendar. The nearest is first.', 'macro.json', 720));
   }
 
   // ---- RBI releases ----
@@ -3064,7 +3068,7 @@ async function renderEconomy(main){
     summ.append(tiles(Object.keys(cnt).slice(0, 4).map(k => [k, String(cnt[k]), 'releases'])));
     main.append(card('RBI releases', items.length + ' in the feed', summ,
       'What the Reserve Bank has published, newest first. A repo auction notice is an operational '
-      + 'announcement, not a policy signal.'));
+      + 'announcement, not a policy signal.', 'economy.json', 72));
 
     main.append(card('Latest releases', 'RBI',
       makeTable(items.map(x => ({date: x.date, topic: x.topic, title: x.title, link: x.link})), [
@@ -3072,7 +3076,7 @@ async function renderEconomy(main){
         {k:'title', label:'Release',
          html:(v, r) => safeHref(r.link) ? '<a href="' + esc(safeHref(r.link)) + '" target="_blank" rel="noopener noreferrer">' + esc(v) + '</a>' : esc(v)}
       ], {limit:80, placeholder:'Search releases - repo, inflation, rupee\u2026'}),
-      'Source: the RBI\'s own press-release feed.'));
+      'Source: the RBI\'s own press-release feed.', 'economy.json', 72));
   } else {
     const p0 = document.createElement('p'); p0.className = 'empty';
     p0.textContent = 'No RBI releases in the last pull.';
@@ -3091,6 +3095,225 @@ async function renderEconomy(main){
   main.append(card('What this does not cover', 'read this', gap, ''));
   { const ba = await budgetAllocationCard(); if (ba) main.append(ba); }
   { const bb = await budgetBehaviourCard(); if (bb) main.append(bb); }
+  await renderBudgetExplorer(main);
+}
+
+/* ---------- Budget 2027 Explorer (surfaces budget_sectors, budget_allocation_test, pairs_budget) ---------- */
+async function renderBudgetExplorer(main){
+  const [bs, ba, pb] = await Promise.all([
+    J('budget_sectors.json').catch(() => null),
+    J('budget_allocation_test.json').catch(() => null),
+    J('pairs_budget.json').catch(() => null),
+  ]);
+  if (!bs && !ba && !pb) return;
+
+  if (bs && Array.isArray(bs.ranked) && bs.ranked.length){
+    const box = document.createElement('div');
+    const ranked = bs.ranked.slice().sort((a, b) => (b.budget_day_mean_pct || 0) - (a.budget_day_mean_pct || 0));
+    box.append(tiles([
+      ['Budget sessions', String(bs.budget_sessions || ranked[0].budgets_measured || '\u2014'), 'historical Feb 1 days'],
+      ['Best avg sector', esc(bs.best || ranked[0].sector || '\u2014'), ranked[0].budget_day_mean_pct != null ? (ranked[0].budget_day_mean_pct >= 0 ? '+' : '') + num(ranked[0].budget_day_mean_pct, 2) + '%' : '\u2014'],
+      ['Worst avg sector', esc(bs.worst || ranked[ranked.length - 1].sector || '\u2014'), ranked[ranked.length - 1].budget_day_mean_pct != null ? num(ranked[ranked.length - 1].budget_day_mean_pct, 2) + '%' : '\u2014'],
+    ]));
+    const W = 700, rowH = 22, PL = 220, PR = 68, PT = 10, PB = 10;
+    const H = PT + ranked.length * rowH + PB;
+    const maxAbs = Math.max(0.5, ...ranked.map(r => Math.abs(Number(r.budget_day_mean_pct) || 0)));
+    const midX = PL + (W - PL - PR) * 0.5;
+    const half = (W - PL - PR) * 0.46;
+    const bars = ranked.map((r, i) => {
+      const y = PT + i * rowH;
+      const v = Number(r.budget_day_mean_pct) || 0;
+      const w = Math.max(2, (Math.abs(v) / maxAbs) * half);
+      const x = v >= 0 ? midX : midX - w;
+      const col = v >= 0 ? '#4fc98a' : '#ea6b62';
+      return '<text x="' + (PL - 8) + '" y="' + (y + 14) + '" fill="var(--ink)" font-size="10.5" text-anchor="end" font-family="ui-monospace,monospace">' + esc(String(r.sector || '').slice(0, 30)) + '</text>'
+        + '<rect x="' + x.toFixed(1) + '" y="' + (y + 5) + '" width="' + w.toFixed(1) + '" height="11" rx="2" fill="' + col + '" opacity="0.88"/>'
+        + '<text x="' + (v >= 0 ? (x + w + 5) : (x - 5)).toFixed(1) + '" y="' + (y + 14) + '" fill="var(--dim)" font-size="10" text-anchor="' + (v >= 0 ? 'start' : 'end') + '" font-family="ui-monospace,monospace">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</text>';
+    }).join('');
+    const ch = document.createElement('div');
+    ch.style.cssText = 'overflow-x:auto;margin:12px 0';
+    ch.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-width:700px;height:auto">'
+      + '<line x1="' + midX.toFixed(1) + '" y1="' + PT + '" x2="' + midX.toFixed(1) + '" y2="' + (H - PB) + '" stroke="var(--line2)" stroke-width="1"/>'
+      + bars + '</svg>';
+    box.append(ch);
+    box.append(makeTable(ranked.map(r => ({
+      sector: r.sector, members: r.members, n: r.budgets_measured,
+      mean: r.budget_day_mean_pct, up: r.budget_day_up_share
+    })), [
+      { k: 'sector', label: 'Sector' },
+      { k: 'members', label: 'Stocks', r: 1 },
+      { k: 'n', label: 'Budgets', r: 1 },
+      { k: 'mean', label: 'Budget-day Avg %', r: 1, html: v => pct(v, 2) },
+      { k: 'up', label: 'Up Days %', r: 1, html: v => v == null ? '\u2014' : num(v, 0) + '%' },
+    ], { limit: 30, placeholder: 'Filter sectors\u2026', csvName: 'arthasaar-budget-sectors' }));
+    if (bs.note){
+      const p = document.createElement('p'); p.className = 'sub'; p.style.cssText = 'margin:10px 0 0;line-height:1.6';
+      p.textContent = bs.note; box.append(p);
+    }
+    main.append(card('Budget 2027 explorer: sector Budget-day record', (bs.budget_sessions || ranked.length) + ' sessions', box,
+      'Historical mean return on Union Budget presentation days by sector. Descriptive history, not a forecast for 1 Feb 2027.', 'budget_sectors.json', 720));
+  }
+
+  if (ba && Array.isArray(ba.per_year) && ba.per_year.length){
+    const box = document.createElement('div');
+    box.append(tiles([
+      ['Years measured', String(ba.years_measured || ba.per_year.length), 'FY 2017-18 onward'],
+      ['Top half beat bottom', String(ba.top_half_beat_bottom_half || 0) + ' / ' + String(ba.years_measured || ba.per_year.length), 'near coin-flip'],
+      ['Median spread', ba.median_pts != null ? (ba.median_pts > 0 ? '+' : '') + num(ba.median_pts, 2) + ' pts' : '\u2014', 'mean ' + (ba.mean_top_minus_bottom_pts != null ? num(ba.mean_top_minus_bottom_pts, 2) + ' pts' : '\u2014')],
+    ]));
+    box.append(makeTable(ba.per_year.map(r => ({
+      yr: r.budget_year, top: r.top_half_return_pct, bot: r.bottom_half_return_pct,
+      diff: r.top_minus_bottom_pts, secs: Array.isArray(r.top_sectors) ? r.top_sectors.join(', ') : ''
+    })), [
+      { k: 'yr', label: 'Budget Year' },
+      { k: 'top', label: 'Top-Half 1Y %', r: 1, html: v => pct(v, 2) },
+      { k: 'bot', label: 'Bottom-Half 1Y %', r: 1, html: v => pct(v, 2) },
+      { k: 'diff', label: 'Spread (pts)', r: 1, html: v => v == null ? '\u2014' : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v > 0 ? '+' : '') + num(v, 2) + '</span>' },
+      { k: 'secs', label: 'Top Allocation Sectors' },
+    ], { limit: 20, noSearch: true, csvName: 'arthasaar-budget-allocation-test' }));
+    if (ba.note){
+      const p = document.createElement('p'); p.className = 'sub'; p.style.cssText = 'margin:10px 0 0;line-height:1.6';
+      p.textContent = ba.note; box.append(p);
+    }
+    main.append(card('Do "Budget winner" sectors actually win the next year?', (ba.top_half_beat_bottom_half || 0) + ' of ' + (ba.years_measured || 0) + ' years', box,
+      'Tests whether ministries with bigger Budget allocation jumps outperformed lower-allocation sectors over the following 12 months.', 'budget_allocation_test.json', 720));
+  }
+
+  if (pb && Array.isArray(pb.top_divergers) && pb.top_divergers.length){
+    const box = document.createElement('div');
+    box.append(tiles([
+      ['Pairs measured', String(pb.pairs_measured || 0), 'of ' + String(pb.pairs_in_file || 0) + ' pairs'],
+      ['Median |spread|', pb.median_abs_spread_pct != null ? num(pb.median_abs_spread_pct, 2) + '%' : '\u2014', (pb.budget_sessions || 0) + ' Budget days'],
+      ['Reverted in 5d', String(pb.pairs_that_reverted_5d || 0), 'of ' + String(pb.pairs_measured || 0) + ' pairs'],
+    ]));
+    box.append(makeTable(pb.top_divergers.map(r => ({
+      pair: r.pair, n: r.n, spread: r.budget_day_spread_pct, abs: r.abs_spread_pct, rev: r.reverted_5d_pct
+    })), [
+      { k: 'pair', label: 'Stock Pair' },
+      { k: 'n', label: 'Budgets', r: 1 },
+      { k: 'spread', label: 'Budget Spread %', r: 1, html: v => pct(v, 2) },
+      { k: 'abs', label: '|Spread| %', r: 1, html: v => v == null ? '\u2014' : num(v, 2) + '%' },
+      { k: 'rev', label: '5d Reversion %', r: 1, html: v => pct(v, 2) },
+    ], { limit: 25, placeholder: 'Filter pairs\u2026', csvName: 'arthasaar-pairs-budget' }));
+    if (pb.note){
+      const p = document.createElement('p'); p.className = 'sub'; p.style.cssText = 'margin:10px 0 0;line-height:1.6';
+      p.textContent = pb.note; box.append(p);
+    }
+    main.append(card('Budget-day pair divergences', (pb.pairs_measured || 0) + ' pairs', box,
+      'Which correlated stock pairs pulled apart the most on Union Budget days and whether they snapped back within five sessions.', 'pairs_budget.json', 720));
+  }
+}
+
+/* ---------- "Who Actually Beats Random?" Unified Claims Scoreboard ---------- */
+async function renderClaimsVsRandom(main){
+  const [gt, pc, cc, ar, pl] = await Promise.all([
+    J('ghost_trader_claims.json').catch(() => null),
+    J('podcast_claims.json').catch(() => null),
+    J('commodity_claims.json').catch(() => null),
+    J('astro_vs_random.json').catch(() => null),
+    J('prediction_ledger.json').catch(() => null),
+  ]);
+
+  const intro = document.createElement('p');
+  intro.style.cssText = 'margin:0;line-height:1.65';
+  intro.textContent = 'Every viral trading pattern, podcast thesis, commodity rule and dated forecast tested on the same yardstick: sample size, measured outcome, baseline and honest caveats. Most loud claims shrink once compared with random chance and transaction costs.';
+  main.append(card('Who actually beats random?', 'unified claims scoreboard', intro, ''));
+
+  const board = [];
+  if (gt && gt.base){
+    const addGt = (label, o) => {
+      if (!o) return;
+      const edge = (o.after_cost_pct != null && gt.base.after_cost_pct != null) ? (o.after_cost_pct - gt.base.after_cost_pct) : null;
+      board.push({
+        source: 'Ghost Trader', claim: label,
+        n: o.n != null ? num(o.n, 0) : '\u2014',
+        result: (o.after_cost_pct != null ? (o.after_cost_pct > 0 ? '+' : '') + num(o.after_cost_pct, 2) + '% net (10d)' : '\u2014'),
+        base: (gt.base.after_cost_pct != null ? (gt.base.after_cost_pct > 0 ? '+' : '') + num(gt.base.after_cost_pct, 2) + '% base' : '\u2014'),
+        verdict: edge == null ? 'Untested' : (edge > 0.25 ? 'Beats base (+' + num(edge, 2) + ' pts)' : (edge < -0.25 ? 'Underperforms (' + num(edge, 2) + ' pts)' : 'Near baseline'))
+      });
+    };
+    addGt('Mother candle breakout', gt.mother_candle);
+    addGt('Breakout on the day', gt.breakout_on_the_day);
+    addGt('Breakout just before', gt.breakout_just_before);
+  }
+  if (ar && ar.dated_directional_claims > 0){
+    board.push({
+      source: 'Astrology YT', claim: 'Dated Nifty direction calls',
+      n: String(ar.dated_directional_claims) + ' (tiny)',
+      result: (ar.hits || 0) + '/' + ar.dated_directional_claims + ' (' + num(ar.hit_pct, 1) + '%)',
+      base: num(ar.market_base_up_pct, 1) + '% up base · rand ' + num(ar.random_reaches_this_pct, 0) + '%',
+      verdict: 'Too small to prove edge'
+    });
+  }
+  if (pc){
+    Object.keys(pc).filter(k => k.startsWith('claim_') && pc[k] && typeof pc[k] === 'object').forEach(k => {
+      const c = pc[k];
+      let res = '\u2014', base = '\u2014', n = pc.sessions ? num(pc.sessions, 0) + 'd' : '\u2014';
+      if (c.nifty_2y_pct != null){ res = '2Y ' + num(c.nifty_2y_pct, 1) + '% · 3Y ' + num(c.nifty_3y_pct, 1) + '%'; base = '1Y ' + num(c.nifty_1y_pct, 1) + '%'; }
+      else if (c.touch_mean_fwd20_pct != null){ n = String(c.touches) + ' touches'; res = '+' + num(c.touch_mean_fwd20_pct, 2) + '% fwd20'; base = '+' + num(c.base_mean_fwd20_pct, 2) + '% base'; }
+      else if (c.full_period_correlation != null){ res = 'r=' + num(c.full_period_correlation, 2) + ' (60d: ' + num(c.last_60_sessions, 2) + ')'; base = '0 = decoupled'; }
+      board.push({
+        source: 'Podcast claims', claim: String(c.claim || k).slice(0, 64),
+        n: n, result: res, base: base, verdict: String(c.verdict || '').slice(0, 60)
+      });
+    });
+  }
+  if (cc && cc.tested){
+    const t = cc.tested;
+    if (t['46_natgas']) board.push({ source: 'Commodities', claim: 'NatGas winter vs summer seasonality', n: '26y monthly', result: 'Winter ' + num(t['46_natgas'].winter_months_mean_pct, 2) + '%', base: 'Summer ' + num(t['46_natgas'].summer_months_mean_pct, 2) + '%', verdict: 'Gap ' + num(t['46_natgas'].gap_pts, 2) + ' pts' });
+    if (t['47_copper_gold']) board.push({ source: 'Commodities', claim: 'Copper/Gold stretched fwd 60d', n: num(t['47_copper_gold'].stretched_n, 0), result: num(t['47_copper_gold'].stretched_fwd60_pct, 2) + '%', base: 'Compressed ' + num(t['47_copper_gold'].compressed_fwd60_pct, 2) + '%', verdict: 'Small spread' });
+    if (t['50_multi_commodity']) board.push({ source: 'Commodities', claim: 'Equal-weight multi-commodity basket', n: num(t['50_multi_commodity'].years, 1) + 'y', result: num(t['50_multi_commodity'].basket_cagr_pct, 1) + '% CAGR', base: 'Max DD ' + num(t['50_multi_commodity'].basket_max_dd_pct, 1) + '%', verdict: 'Measured record' });
+    if (t['58_btc_eth_70_30']) board.push({ source: 'Crypto', claim: 'BTC/ETH 70/30 blend', n: num(t['58_btc_eth_70_30'].years, 1) + 'y', result: num(t['58_btc_eth_70_30'].portfolio_cagr_pct, 1) + '% CAGR', base: 'DD ' + num(t['58_btc_eth_70_30'].portfolio_max_dd_pct, 1) + '%', verdict: 'vs BTC ' + num(t['58_btc_eth_70_30'].btc_cagr_pct, 1) + '%' });
+  }
+  if (board.length){
+    main.append(card('Unified scoreboard', board.length + ' tested claims',
+      makeTable(board, [
+        { k: 'source', label: 'Source' },
+        { k: 'claim', label: 'Claim' },
+        { k: 'n', label: 'Sample' },
+        { k: 'result', label: 'Measured' },
+        { k: 'base', label: 'Baseline / Context' },
+        { k: 'verdict', label: 'Verdict' },
+      ], { limit: 40, placeholder: 'Filter claims\u2026', csvName: 'arthasaar-claims-vs-random' }),
+      'All results after stated costs/horizons where computed. Small samples are flagged explicitly.', 'ghost_trader_claims.json', 720));
+  }
+
+  if (gt && gt.note){
+    const gb = document.createElement('div');
+    gb.innerHTML = '<p style="margin:0 0 8px;line-height:1.65">' + esc(gt.note) + '</p>'
+      + (gt.cost_note ? '<p class="sub" style="margin:0;line-height:1.6">' + esc(gt.cost_note) + '</p>' : '');
+    main.append(card('Ghost Trader pattern tests (after costs)', (gt.symbols || 0) + ' symbols · ' + (gt.forward_sessions || 10) + 'd fwd', gb, '', 'ghost_trader_claims.json', 720));
+  }
+
+  if (pl && Array.isArray(pl.entries) && pl.entries.length){
+    const rows = [];
+    pl.entries.forEach(e => {
+      (e.claims || []).forEach(c => {
+        rows.push({
+          made: e.made_on, for_date: e.for_date, src: e.source || '',
+          sector: c.sector || '', call: c.call || '', strength: c.strength || '\u2014',
+          status: e.scored ? String(e.outcome || 'scored') : 'Pending scoring'
+        });
+      });
+    });
+    main.append(card('Forward prediction ledger (logged before the fact)', rows.length + ' logged calls',
+      makeTable(rows, [
+        { k: 'made', label: 'Logged On' },
+        { k: 'for_date', label: 'For Date' },
+        { k: 'sector', label: 'Sector' },
+        { k: 'call', label: 'Call' },
+        { k: 'strength', label: 'Wording' },
+        { k: 'status', label: 'Outcome' },
+      ], { limit: 40, placeholder: 'Filter logged calls\u2026', csvName: 'arthasaar-prediction-ledger' }),
+      'Rows are recorded prior to market close and never edited after the outcome is known.', 'prediction_ledger.json', 720));
+  }
+
+  if (cc && cc.not_tested){
+    const nt = Object.entries(cc.not_tested).map(([k, v]) => ({ item: k, reason: String(v) }));
+    main.append(card('Claims NOT tested (missing free data)', nt.length + ' honest gaps',
+      makeTable(nt, [{ k: 'item', label: 'Claim' }, { k: 'reason', label: 'Why untested' }], { noSearch: true, limit: 20 }),
+      'Unverifiable claims are listed here rather than guessed.', 'commodity_claims.json', 720));
+  }
 }
 
 async function renderCorrelation(main){
@@ -8588,7 +8811,8 @@ async function renderPlanner(main){
     const out = [];
     SECTIONS.forEach(s => out.push({ kind: 'page', label: s[0], route: s[1], hint: s[2] }));
     // the pages that have a route but no menu entry - see EXTRA_PAGES
-    EXTRA_PAGES.forEach(x => out.push({ kind: 'page', label: x[0], route: x[1], hint: x[2] }));
+    EXTRA_PAGES.forEach(x => out.push({ kind: 'page', label: x[0], route: x[1], hint: x[2], kw: x[3] || '' }));
+    STANDALONE_LABS.forEach(x => out.push({ kind: 'lab', label: x[0], url: x[1], hint: x[2], kw: x[3] || '' }));
     try {
       const sc = await J('screener.json');
       (sc.rows || []).forEach(r => {
@@ -8642,10 +8866,11 @@ async function renderPlanner(main){
   function searchScore(item, q){
     const lab = item.label.toLowerCase();
     const hint = (item.hint || '').toLowerCase();
+    const kw = (item.kw || '').toLowerCase();
     if (lab === q) return 100;
     if (lab.startsWith(q)) return 80;
     if (lab.includes(q)) return 60;
-    if (hint.includes(q)) return 30;
+    if (hint.includes(q) || kw.includes(q)) return 30;
     return 0;
   }
 
@@ -8668,7 +8893,7 @@ async function renderPlanner(main){
     const input = document.createElement('input');
     input.type = 'search';
     input.className = 'hsearch-input';
-    input.placeholder = 'Search a stock, fund, ETF or page\u2026';
+    input.placeholder = 'Search a stock, fund, ETF, lab (PPF, Budget\u2026) or page\u2026';
     input.setAttribute('aria-label','Search the site');
 
     const btn = document.createElement('button');
@@ -8694,7 +8919,7 @@ async function renderPlanner(main){
       // A tie in the score is broken by kind: a page or an index is a better answer than the
       // twelfth ETF whose name starts with the same word ("nifty" used to fill all eight slots
       // with ETFs and never show Nifty 50).
-      const KRANK = { page: 0, index: 1, stock: 2, etf: 3, crypto: 4, 'fund category': 5 };
+      const KRANK = { page: 0, lab: 0, index: 1, stock: 2, etf: 3, crypto: 4, 'fund category': 5 };
       const hits = idx.map(it => ({ it, s: searchScore(it, q) }))
         .filter(x => x.s > 0)
         .sort((a, b) => (b.s - a.s) || ((KRANK[a.it.kind] ?? 9) - (KRANK[b.it.kind] ?? 9)))
@@ -8707,7 +8932,7 @@ async function renderPlanner(main){
         const none = document.createElement('div');
         none.className = 'hsearch-none';
         none.innerHTML = 'Nothing matched <b>' + esc(q) + '</b>. '
-          + 'This box finds stocks by symbol, ETFs, indices, crypto coins, fund categories and page names. '
+          + 'This box finds stocks by symbol, ETFs, indices, crypto coins, fund categories, lab calculators and page names. '
           + 'It will not guess at a question.';
         results.append(none);
         return;
@@ -8715,12 +8940,12 @@ async function renderPlanner(main){
       hits.forEach(({ it }) => {
         const row = document.createElement('a');
         row.className = 'hsearch-row';
-        row.href = '#/' + it.route;
+        row.href = it.url ? it.url : ('#/' + it.route);
         row.setAttribute('role','option');
         row.onclick = () => { showRes(false); input.value = ''; };
         row.innerHTML = '<span class="hsearch-kind">' + esc(it.kind) + '</span>'
           + '<span class="hsearch-lbl">' + esc(it.label) + '</span>'
-          + (it.hint ? '<span class="hsearch-hint">' + esc(it.hint) + '</span>' : '');
+          + (it.hint ? '<span class="hsearch-hint">' + esc(it.hint.slice(0, 68)) + '</span>' : '');
         results.append(row);
       });
     };
@@ -22148,6 +22373,7 @@ async function renderOptBan(host){
       scheduled_exit: '<span style="color:#f5b942;font-weight:700">Scheduled exit</span>',
       scheduled: '<span style="color:#6ea8fe;font-weight:700">Scheduled</span>',
     };
+    const fmtVol = v => v == null ? '\u2014' : (v >= 1e7 ? (v / 1e7).toFixed(2) + 'Cr' : (v >= 1e5 ? (v / 1e5).toFixed(1) + 'L' : num(v, 0)));
     const fRows = fc.entries.map(r => ({
       symbol: r.symbol + (r.alias ? ' (' + r.alias + ')' : ''),
       phase: r.phase,
@@ -22155,8 +22381,13 @@ async function renderOptBan(host){
       status: r.status,
       close: r.close,
       rsi_14: r.rsi_14,
-      trend: r.trend || '\u2014',
-      pe: r.pe,
+      pre_ret: r.pre20_ret_pct,
+      pre_vol: r.pre20_ann_vol_pct,
+      pre_avg_v: r.pre20_avg_vol,
+      post_info: r.post_bars > 0
+        ? (r.post_bars + 'd ' + (r.post_ret_pct != null ? (r.post_ret_pct > 0 ? '+' : '') + num(r.post_ret_pct, 1) + '%' : '\u2014')
+          + (r.post_ann_vol_pct != null ? ' \u00b7 ' + num(r.post_ann_vol_pct, 1) + '%v' : ''))
+        : '\u2014',
       circular: r.circular || '',
     }));
     fx.append(makeTable(fRows, [
@@ -22166,8 +22397,10 @@ async function renderOptBan(host){
       { k: 'status', label: 'Status', html: v => STATUS_LBL[v] || esc(v || '') },
       { k: 'close', label: 'Snap ₹', r: 1, html: v => v != null ? num(v, 2) : '\u2014' },
       { k: 'rsi_14', label: 'RSI', r: 1, html: v => v != null ? num(v, 1) : '\u2014' },
-      { k: 'trend', label: 'Trend' },
-      { k: 'pe', label: 'P/E', r: 1, html: v => v != null ? num(v, 1) : '\u2014' },
+      { k: 'pre_ret', label: 'Pre-20d %', r: 1, html: v => v != null ? pct(v, 1) : '\u2014' },
+      { k: 'pre_vol', label: 'Pre Vol%', r: 1, html: v => v != null ? num(v, 1) + '%' : '\u2014' },
+      { k: 'pre_avg_v', label: 'Pre Avg Vol', r: 1, html: fmtVol },
+      { k: 'post_info', label: 'Post-20d' },
       { k: 'circular', label: 'Circular' },
     ], { placeholder: 'Filter F&O inclusions/exits…', limit: 30 }));
     if (fc.caveat) fx.append(_smcNote(fc.caveat));
@@ -22789,6 +23022,7 @@ async function renderSub(host, id){
   switch (id){
     case 'findings': await call(renderFindings); break;
     case 'morestudies': await call(renderMoreStudies); break;
+    case 'claimsboard': await call(renderClaimsVsRandom); break;
     case 'graveyard': await call(renderGraveyard); break;
     case 'scoreboard': await call(renderScoreboard); break;
     case 'strategylab': await call(renderStrategyLab); break;
@@ -30325,8 +30559,10 @@ async function route(){
     else if (id === 'whatchanged') await renderWhatChanged(main);
     else if (id === 'experiments') await renderExperiments(main);
     else if (id === 'evidence') await tabbedSection(main,
-      [['What survived', 'findings'], ['What failed', 'graveyard'], ['Scoreboard', 'scoreboard'], ['More studies', 'morestudies']],
-      'Unified evidence log: which rules survived, which failed, the complete scoreboard, and the measured studies that never had a page.');
+      [['What survived', 'findings'], ['What failed', 'graveyard'], ['Scoreboard', 'scoreboard'], ['Claims vs random', 'claimsboard'], ['More studies', 'morestudies']],
+      'Unified evidence log: which rules survived, which failed, the complete scoreboard, claims vs random chance, and the measured studies that never had a page.');
+    else if (id === 'claimsboard') await renderClaimsVsRandom(main);
+    else if (id === 'budget') await renderBudgetExplorer(main);
     else if (id === 'strategies') await tabbedSection(main,
       [['Collab', 'strategylab'], ['Record', 'strategyrecord'], ['Ledger', 'ledger']],
       'Collaborative strategy lab, historical track record, and full audit ledger.');
@@ -30560,7 +30796,26 @@ const EXTRA_PAGES = [
   ['Bulk and block deals', 'deals', 'Deals, money flow and basis', 'deals bulk block money flow'],
   ['Fund data', 'funddata', 'SIP industry and category returns', 'fund data sip industry category'],
   ['Level map', 'levelmap', 'Pivot, Camarilla and Fibonacci levels', 'level map pivot camarilla fibonacci'],
-  ['Behaviour', 'behaviour', 'The biases that repeat', 'behaviour bias psychology']
+  ['Behaviour', 'behaviour', 'The biases that repeat', 'behaviour bias psychology'],
+  ['Budget 2027 explorer', 'budget', 'Sector Budget-day returns, allocation test & pairs', 'budget 2027 union budget feb 1 sectors allocation pairs'],
+  ['Who beats random?', 'claimsboard', 'Ghost Trader, podcast, commodity & astro claims vs baseline', 'claims scoreboard random ghost trader mother candle podcast commodity astro ledger']
+];
+const STANDALONE_LABS = [
+  ['MF Fee Drain & SIP Flows', 'mf-and-macro-lab.html?tab=mf', 'Direct vs Regular fee drain, scheme compare & AMFI SIP flows', 'mutual fund mf direct regular fee drain amfi sip flows compare'],
+  ['Nifty 50 P/E Bands (2000-2026)', 'mf-and-macro-lab.html?tab=macro', 'Historical Nifty P/E, P/B, dividend yield & RBI repo spread', 'nifty pe pb valuation bands rbi repo gsec spread macro'],
+  ['Safe Savings vs Equity & SIP Calc', 'mf-and-macro-lab.html?tab=savings', 'PPF, SSY, EPF, SCSS, NSC, MIS, FD, Endowment, NPS, APY & Goal calculator', 'ppf ssy epf scss nsc mis fd nps apy lic endowment term sip corpus goal calculator real return tax slab'],
+  ['SEBI Circulars & Orders', 'mf-and-macro-lab.html?tab=sebi', 'SEBI circulars, press releases, orders & news quality', 'sebi circulars orders press release fno loss study'],
+  ['Corporate Actions Lab', 'mf-and-macro-lab.html?tab=corp', 'Ex-date study, splits, bonuses & dividends', 'corporate actions split bonus dividend ex date'],
+  ['Insurance Learning Guide', 'insurance-guide.html', 'Health & term insurance glossary, room rent, co-pay & claim ratio', 'insurance health term room rent copay co-pay waiting period irdai claim ratio lic'],
+  ['Free Pro Tools (Tax Harvest)', 'pro-tools.html', 'Tax-loss harvesting, options payoff, portfolio health & themes', 'pro tools tax loss harvesting ltcg stcg options payoff portfolio health'],
+  ['10Y F&O Lab & Option Radar', 'fo-lab.html', '10-year NSE F&O backtest lab, STT calculator & rollover radar', 'fo lab options futures stt calculator rollover greeks'],
+  ['Chart Lab & Paper Replay', 'chart-lab.html', 'Interactive historical candlestick lab & replay', 'chart lab replay strategy tester candlestick paper trade'],
+  ['Wealth Lens & Intraday Clock', 'wealth-lens.html', 'India financial conditions & session volatility clock', 'wealth lens fci intraday clock volatility session'],
+  ['Colab Insights & 8Y F&O Truth', 'colab-insights.html', '8-year F&O truth lab, real CPI & research vault', 'colab insights fo truth real cpi research'],
+  ['Spot the Bias Chart Quiz', 'bias-quiz.html', 'Interactive chart quiz for recency & confirmation bias', 'bias quiz recency confirmation anchoring game'],
+  ['Claim Check Game', 'claim_check.html', 'Test market claims against historical base rates', 'claim check game base rate'],
+  ['Spot the Baseline Game', 'spot_the_baseline.html', 'Compare streaks & forecasts against random chance', 'spot baseline game random chance streak'],
+  ['Money Basics & Salary Math', 'money_basics.html', 'Compound interest, salary arithmetic, Q&A & insurance terms', 'money basics salary arithmetic ctc tax compound interest qa insurance terms'],
 ];
 
 
@@ -31931,6 +32186,9 @@ function initPalette(){
   })).concat(EXTRA_PAGES.map(x => ({
     kind: 'page', label: x[0], hint: x[2], route: x[1],
     hay: (x[0] + ' ' + x[2] + ' ' + x[3]).toLowerCase()
+  }))).concat(STANDALONE_LABS.map(x => ({
+    kind: 'lab', label: x[0], hint: x[2], url: x[1],
+    hay: (x[0] + ' ' + x[2] + ' ' + x[3]).toLowerCase()
   })));
   let syms = [], symsLoaded = false, symsLoading = false, activeIdx = -1, hits = [], paletteReturn = null;
 
@@ -31954,11 +32212,11 @@ function initPalette(){
 
   function score(it, q){
     const lab = it.label.toLowerCase();
-    if (it.kind === 'page'){
+    if (it.kind === 'page' || it.kind === 'lab'){
       if (lab === q) return 130;
       if (lab.startsWith(q)) return 105;
       if (lab.indexOf(q) >= 0) return 85;
-      return it.hay.indexOf(q) >= 0 ? 45 : 0;
+      return it.hay.indexOf(q) >= 0 ? 55 : 0;
     }
     if (lab === q) return 125;
     if (lab.startsWith(q)) return 100;
@@ -31974,7 +32232,7 @@ function initPalette(){
     a.className = 'cpal-row'; a.id = 'cpalRow' + i;
     a.setAttribute('role', 'option');
     a.setAttribute('aria-selected', 'false');
-    a.href = '#/' + it.route;
+    a.href = it.url ? it.url : ('#/' + it.route);
     a.innerHTML = '<span class="cpal-kind">' + esc(it.kind) + '</span>'
       + '<span class="cpal-lbl">' + esc(it.label) + '</span>'
       + (it.hint ? '<span class="cpal-hint">' + esc(it.hint) + '</span>' : '');

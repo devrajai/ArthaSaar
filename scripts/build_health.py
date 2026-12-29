@@ -51,6 +51,8 @@ ARCHIVE_FILES = {
     "rule_tests.json", "seasonality_test.json", "vix_bands.json", "vix_range.json",
     "databank.json", "company_origin.json", "dollar_links.json", "mcx_proxy.json",
     "amfi_nav_stats.json", "crypto_fundamentals.json", "experiments.json", "fo_changes.json",
+    "prediction_ledger.json", "budget_sectors.json", "budget_allocation_test.json",
+    "pairs_budget.json", "ghost_trader_claims.json", "podcast_claims.json", "commodity_claims.json",
 }
 
 # How to find the row count in each file, in order of preference.

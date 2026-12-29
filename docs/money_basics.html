@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'">
 <title>Money basics: calculators, salary arithmetic, Q&amp;A, insurance terms</title>
+<link rel="canonical" href="https://arthasaar.vercel.app/money_basics.html">
+<meta name="description" content="Interactive personal finance basics for India: compound interest, salary arithmetic, tax-regime intuition, core Q&A, and insurance terms.">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -35,6 +38,32 @@
   .filter { width: 100%; margin-bottom: 8px; }
   .fade { animation: f .2s ease-out; } @keyframes f { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .as-labs{max-width:1120px;margin:0 auto;padding:7px 14px;display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.10);background:rgba(15,23,42,.55);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.as-labs a{flex:0 0 auto;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cbd5e1;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 9px;white-space:nowrap;text-decoration:none}.as-labs a:hover,.as-labs a.on{color:#08243d;background:#6ea8fe;border-color:#6ea8fe}
+</style>
+<script id="as-theme-boot">(function(){try{var m=localStorage.getItem("arthasaar_theme");if(m==="auto"){m=(window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light";try{localStorage.setItem("arthasaar_theme",m);}catch(_){}}document.documentElement.setAttribute("data-theme",m==="light"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+<style id="as-light-sync">
+/* as-light-sync */
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="light"] body{background:#f3f5f9;background-image:none;color:#152033}
+html[data-theme="light"] .card,html[data-theme="light"] .box,html[data-theme="light"] .panel,html[data-theme="light"] .qcard,html[data-theme="light"] .calc,html[data-theme="light"] details{background:#ffffff;color:#152033;border-color:rgba(15,23,42,.14);box-shadow:0 1px 3px rgba(15,23,42,.06)}
+html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3,html[data-theme="light"] b,html[data-theme="light"] strong,html[data-theme="light"] summary{color:#0f172a}
+html[data-theme="light"] p,html[data-theme="light"] li,html[data-theme="light"] .sub,html[data-theme="light"] .muted,html[data-theme="light"] .meta,html[data-theme="light"] .hint,html[data-theme="light"] label{color:#475569}
+html[data-theme="light"] a{color:#1d5fd0}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#ffffff;color:#152033;border-color:rgba(15,23,42,.24)}
+html[data-theme="light"] button{background:#eef2f7;color:#152033;border-color:rgba(15,23,42,.18)}
+html[data-theme="light"] button:hover{border-color:#1d5fd0;color:#1d5fd0}
+html[data-theme="light"] button.primary,html[data-theme="light"] button.on,html[data-theme="light"] button.active{background:#1d5fd0;color:#ffffff;border-color:#1d5fd0}
+html[data-theme="light"] .opt,html[data-theme="light"] .choice{background:#f8fafc;color:#152033;border-color:rgba(15,23,42,.16)}
+html[data-theme="light"] .kpi,html[data-theme="light"] .stat,html[data-theme="light"] .pill,html[data-theme="light"] .badge,html[data-theme="light"] .tag,html[data-theme="light"] pre,html[data-theme="light"] code{background:#eef2f7;color:#152033;border-color:rgba(15,23,42,.14)}
+html[data-theme="light"] table th{background:#eef2f7;color:#334155}
+html[data-theme="light"] table td{border-color:rgba(15,23,42,.10);color:#152033}
+
+.as-thbtn{margin-left:auto;flex:0 0 auto;border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.08);color:#eef1f6;border-radius:999px;padding:4px 10px;font:600 10.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;white-space:nowrap}
+.as-thbtn:hover{border-color:#6ea8fe;color:#6ea8fe}
+html[data-theme="light"] .as-labs{border-bottom-color:rgba(15,23,42,.12);background:rgba(255,255,255,.94)}
+html[data-theme="light"] .as-labs a{color:#334155;border-color:rgba(15,23,42,.16)}
+html[data-theme="light"] .as-labs a:hover,html[data-theme="light"] .as-labs a.on{color:#1d5fd0;border-color:#1d5fd0;background:rgba(29,95,208,.09)}
+html[data-theme="light"] .as-thbtn{color:#152033;border-color:rgba(15,23,42,.20);background:rgba(15,23,42,.05)}
+html[data-theme="light"] .as-thbtn:hover{color:#1d5fd0;border-color:#1d5fd0}
 </style>
 </head>
 <body>
@@ -303,5 +332,6 @@
   renderCalc(); renderExp(); renderInf(); renderRule(); renderSalary(); renderQA("");
 })();
 </script>
+<script id="as-theme-wire">(function(){function sync(b){var l=document.documentElement.getAttribute("data-theme")==="light";b.textContent=l?"\u2600 Light":"\u263e Dark";b.setAttribute("aria-label","Switch theme to "+(l?"dark":"light"));b.title="Switch colour theme (synced with ArthaSaar)";}function mount(){var nav=document.querySelector(".as-labs");if(!nav||nav.querySelector(".as-thbtn"))return;var b=document.createElement("button");b.type="button";b.className="as-thbtn";b.onclick=function(){var cur=document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";var nx=cur==="light"?"dark":"light";document.documentElement.setAttribute("data-theme",nx);try{localStorage.setItem("arthasaar_theme",nx);}catch(_){}sync(b);try{window.dispatchEvent(new CustomEvent("as-theme",{detail:{theme:nx,mode:nx}}));}catch(_){}};sync(b);nav.appendChild(b);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();})();</script>
 </body>
 </html>

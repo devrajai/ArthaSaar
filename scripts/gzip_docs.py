@@ -66,6 +66,18 @@ FILES = [
     "mf_lookup.json",
     "ipo_history.json",
     "shareholding.json",
+    "conditions_screen.json",
+    "pair_ledger.json",
+    "universe.json",
+    "long_history.json",
+    "etf.json",
+    "company_financials.json",
+    "index_history.json",
+    "setup_history.json",
+    "stock_history.json",
+    "rule_btst.json",
+    "seasonality.json",
+    "timemachine.json",
 ]
 
 

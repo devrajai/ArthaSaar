@@ -21,9 +21,10 @@ DOCS = Path("docs")
 APP = DOCS / "app.js"
 OUT = DOCS / "card_meta.json"
 
-CARD_RE = re.compile(r"card\(\s*'((?:[^'\\]|\\.){3,80})'\s*,", re.S)
+CARD_RE = re.compile(r"card\(\s*(['\"])((?:(?!\1)[^\\]|\\.){3,80})\1\s*,", re.S)
 SRC_RE = re.compile(r"'([a-z0-9_]+\.json)'\s*,\s*(\d+)")
 SRC_ONLY = re.compile(r"'([a-z0-9_]+\.json)'")
+J_RE = re.compile(r"\bJ\(\s*['\"]([a-z0-9_]+\.json)['\"]\s*\)")
 
 
 def main() -> int:
@@ -34,7 +35,7 @@ def main() -> int:
 
     cards = []
     for m in CARD_RE.finditer(s):
-        title = m.group(1).replace("\\'", "'")
+        title = m.group(2).replace("\\'", "'").replace('\\"', '"')
         # is card ke call ka tail - agle card tak
         tail = s[m.end(): m.end() + 2600]
         cut = tail.find("card(")
@@ -47,6 +48,14 @@ def main() -> int:
             so = SRC_ONLY.search(tail)
             if so:
                 src = so.group(1)
+        if src is None:
+            # Safe fallback: look back within the same function for a single unambiguous J('file.json')
+            head = s[max(0, m.start() - 2400): m.start()]
+            fn_pos = max(head.rfind("function "), head.rfind("async function "))
+            scope = head[fn_pos:] if fn_pos >= 0 else head[-1200:]
+            jfiles = sorted(set(J_RE.findall(scope)))
+            if len(jfiles) == 1:
+                src = jfiles[0]
         cards.append({"title": title[:80], "src": src, "hours": hours})
 
     # duplicate title ek hi baar

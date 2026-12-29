@@ -62,6 +62,9 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
 .rowitem a:hover{color:var(--accent)}
 .note{font:400 11px/1.55 var(--mono);color:var(--dim);margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line)}
 .err{background:var(--down-bg);color:var(--down);padding:10px;border-radius:9px;font-size:12.5px}
+.as-labs{max-width:980px;margin:0 auto;padding:7px 14px;display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:rgba(34,37,42,.92)}
+.as-labs a{flex:0 0 auto;font:600 11px/1 var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.as-labs a:hover,.as-labs a.on{color:#08243d;background:var(--accent);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -72,20 +75,22 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
     <span class="badge">Free · Zero Login</span>
   </div>
 </header>
+<nav class="as-labs" aria-label="More ArthaSaar labs"><a href="index.html">Home</a><a href="chart-lab.html">Chart Lab</a><a href="pro-tools.html">Pro Tools</a><a href="fo-lab.html">F&amp;O Lab</a><a href="wealth-lens.html">Wealth Lens</a><a class="on" href="mf-and-macro-lab.html">MF &amp; Macro</a><a href="insurance-guide.html">Insurance</a><a href="colab-insights.html">Research</a><a href="bias-quiz.html">Bias Quiz</a><a href="claim_check.html">Claim Check</a><a href="money_basics.html">Money Basics</a><a href="spot_the_baseline.html">Baseline Game</a></nav>
 
 <main class="wrap">
-  <nav class="tabs">
-    <button class="on" data-tab="mf">MF Fee Drain &amp; Compare</button>
-    <button data-tab="macro">RBI Macro &amp; PE Bands</button>
-    <button data-tab="sebi">SEBI Circulars &amp; Orders</button>
-    <button data-tab="corp">Corporate Actions</button>
+  <nav class="tabs" role="tablist">
+    <button class="on" data-tab="mf" role="tab" aria-selected="true">MF Fee Drain &amp; Compare</button>
+    <button data-tab="macro" role="tab" aria-selected="false">RBI Macro &amp; PE Bands</button>
+    <button data-tab="savings" role="tab" aria-selected="false">Safe Savings vs Equity</button>
+    <button data-tab="sebi" role="tab" aria-selected="false">SEBI Circulars &amp; Orders</button>
+    <button data-tab="corp" role="tab" aria-selected="false">Corporate Actions</button>
   </nav>
 
   <!-- TAB 1: MF DIRECT VS REGULAR + SCHEME COMPARE -->
   <section class="pane on" id="pane-mf">
     <div class="card">
       <div class="ch"><h2>Direct vs Regular Plan — SIP Fee Drain Calculator</h2><span class="tag">direct_vs_regular.json</span></div>
-      <p class="sub">Commission differences look tiny (`0.7%–1.2%`/yr), yet compounding eats lakhs out of long-term family savings. Adjust your own SIP numbers below.</p>
+      <p class="sub">Commission differences look tiny (0.7%–1.2%/yr), yet compounding eats lakhs out of long-term family savings. Adjust your own SIP numbers below.</p>
       <div class="grid">
         <div class="fld"><label>Monthly SIP ₹</label><input id="mfSip" type="number" value="15000" step="1000"></div>
         <div class="fld"><label>Years</label><input id="mfYrs" type="number" value="20" min="1" max="40"></div>
@@ -110,7 +115,9 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
 
     <div class="card">
       <div class="ch"><h2>AMFI Monthly SIP Flows</h2><span class="tag">amfi_flows.json</span></div>
-      <div id="amfiBox">Loading…</div>
+      <div class="kpis" id="amfiKpis"></div>
+      <div class="chartbox" id="amfiChart" style="margin-bottom:12px;display:none"></div>
+      <div class="tw" id="amfiBox">Loading…</div>
     </div>
   </section>
 
@@ -123,8 +130,35 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
       <div class="tw" id="repoTable" style="margin-top:12px"></div>
     </div>
     <div class="card">
-      <div class="ch"><h2>Nifty 50 PE Band → Forward 3Y / 5Y / 10Y Returns</h2><span class="tag">nifty_pe_bands.json</span></div>
-      <div id="peBox">Loading…</div>
+      <div class="ch"><h2>Nifty 50 P/E History &amp; Forward 3Y / 5Y / 10Y Returns</h2><span class="tag">nifty_pe_bands.json</span></div>
+      <div class="kpis" id="peKpis"></div>
+      <div class="chartbox" id="peChart" style="margin-bottom:12px;display:none"></div>
+      <div class="tabs" id="peRegime" style="margin-bottom:10px;display:none">
+        <button class="on" data-reg="full">Full (2000–2026)</button>
+        <button data-reg="standalone">Standalone (2000–Mar 2021)</button>
+        <button data-reg="consolidated">Consolidated (Apr 2021–2026)</button>
+      </div>
+      <div class="tw" id="peBox">Loading…</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: INDIA SAFE SAVINGS VS EQUITY -->
+  <section class="pane" id="pane-savings">
+    <div class="card">
+      <div class="ch"><h2>India Govt Schemes vs FD, Endowment &amp; Equity (Post-Tax Real Returns)</h2><span class="tag">Q3 FY 2026-27 Rates</span></div>
+      <p class="sub">Educational arithmetic — zero product recommendations. Official small-savings rates as notified for <b>Oct–Dec 2026 (Q3 FY 2026-27)</b>; EPF shows the ratified <b>FY 2025-26</b> rate (FY 2026-27 pending notification). Adjust tax slab, inflation (live CPI from <code>macro_real.json</code>), FD, NPS &amp; equity assumptions.</p>
+      <div class="grid">
+        <div class="fld"><label>Income Tax Slab %</label>
+          <select id="svSlab"><option value="0">0% (Exempt)</option><option value="5">5%</option><option value="10">10%</option><option value="20">20%</option><option value="30" selected>30%</option></select>
+        </div>
+        <div class="fld"><label>Inflation (CPI YoY %)</label><input id="svCpi" type="number" value="2.95" step="0.1" min="0" max="15"></div>
+        <div class="fld"><label>Bank FD Rate %</label><input id="svFd" type="number" value="6.75" step="0.1" min="0" max="15"></div>
+        <div class="fld"><label>NPS Assumed %</label><input id="svNps" type="number" value="9.5" step="0.1" min="0" max="20"></div>
+        <div class="fld"><label>Direct Index Assumed %</label><input id="svEq" type="number" value="11.0" step="0.1" min="0" max="25"></div>
+      </div>
+      <div class="chartbox" id="svChart" style="margin:12px 0"></div>
+      <div class="tw" id="svTable"></div>
+      <p class="note"><b>Tax &amp; lock-in caveats:</b> PPF/SSY/EPF* interest is tax-exempt (EPF employee contributions above ₹2.5L/yr are taxable; FY 2026-27 EPF rate not yet notified). FD/NSC/SCSS/MIS interest is taxed at your slab. Equity index illustrates long-term 12.5% LTCG (gains above ₹1.25L/yr not modeled). Traditional LIC-style endowment IRR varies by plan/bonus (illustrative 5.5% shown) — always compare bundled endowment against <b>pure term insurance + separate index fund</b>. APY pays defined pension ₹1,000–₹5,000/mo from age 60 (entry age 18–40), so its IRR depends on entry age &amp; lifespan. Small-savings rates are reviewed quarterly by the Ministry of Finance.</p>
     </div>
   </section>
 
@@ -186,21 +220,30 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
   }
 
   const loaded = {mf:true};
-  document.querySelectorAll('.wrap > .tabs button').forEach(b => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('.wrap > .tabs button').forEach(x => x.classList.remove('on'));
-      document.querySelectorAll('.pane').forEach(x => x.classList.remove('on'));
-      b.classList.add('on');
-      const t = b.dataset.tab;
-      document.getElementById('pane-' + t).classList.add('on');
-      if (!loaded[t]) {
-        loaded[t] = true;
-        if (t === 'macro') initMacro();
-        if (t === 'sebi') initSebi();
-        if (t === 'corp') initCorp();
-      }
+  function activateTab(t){
+    const btn = document.querySelector('.wrap > .tabs button[data-tab="' + t + '"]');
+    if (!btn) return;
+    document.querySelectorAll('.wrap > .tabs button').forEach(x => {
+      const on = x === btn;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    document.querySelectorAll('.pane').forEach(x => x.classList.toggle('on', x.id === 'pane-' + t));
+    if (!loaded[t]) {
+      loaded[t] = true;
+      if (t === 'macro') initMacro();
+      if (t === 'savings') initSavings();
+      if (t === 'sebi') initSebi();
+      if (t === 'corp') initCorp();
+    }
+  }
+  document.querySelectorAll('.wrap > .tabs button').forEach(b => {
+    b.addEventListener('click', () => activateTab(b.dataset.tab));
   });
+  try {
+    const qt = new URLSearchParams(location.search).get('tab');
+    if (qt && qt !== 'mf') activateTab(qt);
+  } catch (_) {}
 
   // ---- TAB 1: MF FEE DRAIN ----
   function sipFV(monthly, annualPct, years){
@@ -305,8 +348,42 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
     try {
       const af = await load('amfi_flows.json');
       if (af.rows && af.rows.length) {
+        const sipRows = af.rows.filter(r => r.sip_cr != null && isFinite(r.sip_cr));
+        if (sipRows.length >= 2) {
+          const first = sipRows[0], last = sipRows[sipRows.length - 1];
+          const peak = sipRows.reduce((a, b) => b.sip_cr > a.sip_cr ? b : a, sipRows[0]);
+          const mult = first.sip_cr > 0 ? (last.sip_cr / first.sip_cr).toFixed(1) + '×' : '—';
+          document.getElementById('amfiKpis').innerHTML =
+            '<div class="kpi"><span>Latest SIP ('+esc(last.month)+')</span><b class="up">'+inr(last.sip_cr)+' Cr</b><i>official AMFI figure</i></div>' +
+            '<div class="kpi"><span>Growth Since '+esc(first.month)+'</span><b>'+esc(mult)+'</b><i>from '+inr(first.sip_cr)+' Cr</i></div>' +
+            '<div class="kpi"><span>Peak Month ('+esc(peak.month)+')</span><b>'+inr(peak.sip_cr)+' Cr</b><i>highest in series</i></div>' +
+            '<div class="kpi"><span>Months Tracked</span><b>'+sipRows.length+'</b><i>'+esc(first.month)+' → '+esc(last.month)+'</i></div>';
+          const W = 740, H = 190, PL = 56, PR = 14, PT = 14, PB = 26;
+          const maxV = Math.max(1, ...sipRows.map(x => x.sip_cr)) * 1.08;
+          const cw = (W - PL - PR) / sipRows.length;
+          const bw = Math.max(1.8, cw * 0.72);
+          const sy = v => PT + (1 - v / maxV) * (H - PT - PB);
+          const bars = sipRows.map((r, i) => {
+            const x = PL + i * cw + (cw - bw) / 2;
+            const y = sy(r.sip_cr);
+            const h = Math.max(0.5, (H - PB) - y);
+            return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="#4fc98a" opacity="0.88"><title>'+esc(r.month)+': ₹'+Math.round(r.sip_cr).toLocaleString('en-IN')+' Cr</title></rect>';
+          }).join('');
+          const chEl = document.getElementById('amfiChart');
+          chEl.style.display = 'block';
+          chEl.innerHTML =
+            '<div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:5px">Monthly AMFI SIP Contributions (₹ Crore · '+esc(first.month)+' to '+esc(last.month)+')</div>' +
+            '<svg viewBox="0 0 '+W+' '+H+'">' +
+            '<line x1="'+PL+'" y1="'+(H-PB)+'" x2="'+(W-PR)+'" y2="'+(H-PB)+'" stroke="rgba(255,255,255,.15)" stroke-width="1"/>' +
+            bars +
+            '<text x="'+PL+'" y="'+(H-7)+'" fill="#7f8794" font-size="10" font-family="ui-monospace,monospace">'+esc(first.month)+'</text>' +
+            '<text x="'+(W-PR)+'" y="'+(H-7)+'" fill="#7f8794" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">'+esc(last.month)+'</text>' +
+            '<text x="'+(PL-6)+'" y="'+(PT+8)+'" fill="#7f8794" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">₹'+Math.round(maxV/1000)+'k</text>' +
+            '<text x="'+(PL-6)+'" y="'+(H-PB)+'" fill="#7f8794" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">0</text></svg>';
+        }
         document.getElementById('amfiBox').innerHTML = '<table><thead><tr><th>Month</th><th>SIP ₹ Cr</th><th>Equity Net ₹ Cr</th><th>AUM ₹ Cr</th></tr></thead><tbody>' +
-          af.rows.slice(-18).reverse().map(r => '<tr><td>'+esc(r.month)+'</td><td>'+inr(r.sip_cr)+'</td><td>'+inr(r.equity_net_cr)+'</td><td>'+inr(r.aum_cr)+'</td></tr>').join('') + '</tbody></table>';
+          af.rows.slice(-24).reverse().map(r => '<tr><td>'+esc(r.month)+'</td><td>'+inr(r.sip_cr)+'</td><td>'+inr(r.equity_net_cr)+'</td><td>'+inr(r.aum_cr)+'</td></tr>').join('') +
+          '</tbody></table><p class="note">Equity Net and total Industry AUM are blank (—) until parsed from AMFI monthly Excel disclosures (never substituted with SIP AUM or guessed).</p>';
       } else if (af.live_preview && af.live_preview.length) {
         document.getElementById('amfiBox').innerHTML =
           '<div class="kpis">' + af.live_preview.map(p => '<div class="kpi"><span>'+esc(p.label)+' SIP</span><b class="up">₹'+esc(p.sip_cr.toLocaleString('en-IN'))+' Cr</b><i>AMFI live preview</i></div>').join('') + '</div>' +
@@ -318,6 +395,31 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
   })();
 
   // ---- TAB 2: MACRO & PE ----
+  let pePayload = null;
+  function renderPeBands(mode){
+    if (!pePayload) return;
+    const bands = mode === 'standalone' ? pePayload.bands_standalone
+      : mode === 'consolidated' ? pePayload.bands_consolidated
+      : pePayload.bands;
+    if (!bands || !Object.keys(bands).length) {
+      document.getElementById('peBox').innerHTML = '<p class="sub">No bands available for this regime slice.</p>';
+      return;
+    }
+    const label = mode === 'standalone' ? 'Standalone earnings (2000–Mar 2021)'
+      : mode === 'consolidated' ? 'Consolidated earnings (Apr 2021–latest)'
+      : 'Full series (2000–latest, crosses Mar 2021 switch)';
+    document.getElementById('peBox').innerHTML =
+      '<div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:6px">Showing: '+esc(label)+'</div>' +
+      '<table><thead><tr><th>PE Band</th><th>Days</th><th>3Y Median (n)</th><th>5Y Median (n)</th><th>10Y Median (n)</th></tr></thead><tbody>' +
+      Object.entries(bands).map(([k, v]) => {
+        const cell = h => {
+          const x = v.horizons && v.horizons[h];
+          return x ? '<span class="'+cls(x.median_cagr)+'">'+fmt(x.median_cagr,2)+'%</span> <span style="color:var(--dimmer)">('+x.n+')</span>' : '—';
+        };
+        return '<tr><td><b>'+esc(k)+'</b></td><td>'+v.days+'</td><td>'+cell('3y')+'</td><td>'+cell('5y')+'</td><td>'+cell('10y')+'</td></tr>';
+      }).join('') +
+      '</tbody></table><p class="note">'+esc(pePayload.caveat||'')+'</p>';
+  }
   async function initMacro(){
     try {
       const m = await load('macro_real.json');
@@ -356,17 +458,125 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
     } catch (e) { document.getElementById('macroBox').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
     try {
       const pe = await load('nifty_pe_bands.json');
+      pePayload = pe;
       if (pe.status === 'ok' && pe.bands) {
-        document.getElementById('peBox').innerHTML = '<table><thead><tr><th>PE Band</th><th>Days</th><th>3Y Median CAGR</th><th>5Y Median CAGR</th><th>10Y Median CAGR</th></tr></thead><tbody>' +
-          Object.entries(pe.bands).map(([k, v]) => '<tr><td><b>'+esc(k)+'</b></td><td>'+v.days+'</td><td>'+(v.horizons['3y']?fmt(v.horizons['3y'].median_cagr,2)+'%':'—')+'</td><td>'+(v.horizons['5y']?fmt(v.horizons['5y'].median_cagr,2)+'%':'—')+'</td><td>'+(v.horizons['10y']?fmt(v.horizons['10y'].median_cagr,2)+'%':'—')+'</td></tr>').join('') +
-          '</tbody></table><p class="note">'+esc(pe.caveat||'')+'</p>';
+        const lt = pe.latest || {};
+        document.getElementById('peKpis').innerHTML =
+          '<div class="kpi"><span>Nifty 50 P/E</span><b>'+fmt(lt.pe,2)+'</b><i>as of '+esc(lt.date||pe.last||'')+'</i></div>' +
+          '<div class="kpi"><span>Price / Book</span><b>'+fmt(lt.pb,2)+'</b><i>consolidated basis</i></div>' +
+          '<div class="kpi"><span>Dividend Yield</span><b>'+fmt(lt.div_yield,2)+'%</b><i>trailing 12m</i></div>' +
+          '<div class="kpi"><span>Nifty Close</span><b>'+inr(lt.close)+'</b><i>'+esc(pe.rows||0)+' trading days</i></div>';
+        const ser = pe.series || [];
+        if (ser.length >= 12) {
+          const W = 740, H = 220, PL = 46, PR = 14, PT = 18, PB = 28;
+          const pes = ser.map(x => x[2]);
+          const lo = Math.max(8, Math.floor(Math.min(...pes) - 1));
+          const hi = Math.ceil(Math.max(...pes) + 1);
+          const sx = i => PL + (i / (ser.length - 1)) * (W - PL - PR);
+          const sy = v => PT + (1 - (v - lo) / Math.max(1, hi - lo)) * (H - PT - PB);
+          const path = ser.map((x, i) => (i?'L':'M')+sx(i).toFixed(1)+','+sy(x[2]).toFixed(1)).join('');
+          const splitIdx = ser.findIndex(x => x[0] >= '2021-04');
+          const splitSvg = splitIdx > 0
+            ? '<line x1="'+sx(splitIdx).toFixed(1)+'" y1="'+PT+'" x2="'+sx(splitIdx).toFixed(1)+'" y2="'+(H-PB)+'" stroke="#f5b942" stroke-width="1.4" stroke-dasharray="4 3"/>' +
+              '<text x="'+(sx(splitIdx)-4).toFixed(1)+'" y="'+(PT+10)+'" fill="#f5b942" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">31 Mar 2021 switch</text>'
+            : '';
+          const g18 = '<line x1="'+PL+'" y1="'+sy(18).toFixed(1)+'" x2="'+(W-PR)+'" y2="'+sy(18).toFixed(1)+'" stroke="#4fc98a" stroke-width="1" stroke-dasharray="3 4" opacity="0.65"/>';
+          const g26 = '<line x1="'+PL+'" y1="'+sy(26).toFixed(1)+'" x2="'+(W-PR)+'" y2="'+sy(26).toFixed(1)+'" stroke="#ea6b62" stroke-width="1" stroke-dasharray="3 4" opacity="0.65"/>';
+          const peCh = document.getElementById('peChart');
+          peCh.style.display = 'block';
+          peCh.innerHTML =
+            '<div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:5px">Nifty 50 Monthly P/E ('+esc(ser[0][0])+' → '+esc(ser[ser.length-1][0])+') · green=18 · red=26 · yellow=standalone→consolidated switch</div>' +
+            '<svg viewBox="0 0 '+W+' '+H+'">'+g18+g26+splitSvg+'<path d="'+path+'" fill="none" stroke="#6ea8fe" stroke-width="2"/>' +
+            '<text x="'+PL+'" y="'+(H-7)+'" fill="#7f8794" font-size="10" font-family="ui-monospace,monospace">'+esc(ser[0][0])+'</text>' +
+            '<text x="'+(W-PR)+'" y="'+(H-7)+'" fill="#7f8794" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">'+esc(ser[ser.length-1][0])+'</text>' +
+            '<text x="'+(PL-6)+'" y="'+(sy(26)+3).toFixed(1)+'" fill="#ea6b62" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">26</text>' +
+            '<text x="'+(PL-6)+'" y="'+(sy(18)+3).toFixed(1)+'" fill="#4fc98a" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">18</text>' +
+            '<text x="'+(PL-6)+'" y="'+(PT+8)+'" fill="#7f8794" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">'+hi+'</text>' +
+            '<text x="'+(PL-6)+'" y="'+(H-PB)+'" fill="#7f8794" font-size="9.5" text-anchor="end" font-family="ui-monospace,monospace">'+lo+'</text></svg>';
+        }
+        const regBar = document.getElementById('peRegime');
+        if (pe.bands_standalone && pe.bands_consolidated) {
+          regBar.style.display = 'flex';
+          regBar.querySelectorAll('button').forEach(b => {
+            b.addEventListener('click', () => {
+              regBar.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+              b.classList.add('on');
+              renderPeBands(b.dataset.reg);
+            });
+          });
+        }
+        renderPeBands('full');
       } else {
         document.getElementById('peBox').innerHTML = '<p class="sub"><span class="pill warn">Awaiting NSE PE Archive</span> '+esc(pe.note||'')+'</p>';
       }
     } catch (e) { document.getElementById('peBox').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
   }
 
-  // ---- TAB 3: SEBI ----
+  // ---- TAB 3: INDIA SAFE SAVINGS VS EQUITY ----
+  let svWired = false;
+  function renderSavings(){
+    const slab = Number(document.getElementById('svSlab').value) || 0;
+    const cpi = Math.max(0, Number(document.getElementById('svCpi').value) || 0);
+    const fd = Math.max(0, Number(document.getElementById('svFd').value) || 0);
+    const nps = Math.max(0, Number(document.getElementById('svNps').value) || 0);
+    const eq = Math.max(0, Number(document.getElementById('svEq').value) || 0);
+    const real = r => (((1 + r / 100) / (1 + cpi / 100)) - 1) * 100;
+    const items = [
+      { name: 'PPF (Q3 FY27)', pre: 7.1, post: 7.1, tax: 'EEE (exempt)', lock: '15 yrs', risk: 'Sovereign' },
+      { name: 'SSY (Q3 FY27, girl <10)', pre: 8.2, post: 8.2, tax: 'EEE (exempt)', lock: '21 yrs maturity', risk: 'Sovereign' },
+      { name: 'EPF* (FY25-26 approved)', pre: 8.25, post: 8.25, tax: 'EEE ≤₹2.5L/yr', lock: 'Retirement', risk: 'Sovereign' },
+      { name: 'SCSS (Q3 FY27, 60+)', pre: 8.2, post: 8.2 * (1 - slab / 100), tax: 'Taxed at slab', lock: '5 yrs', risk: 'Sovereign' },
+      { name: 'NSC (Q3 FY27)', pre: 7.7, post: 7.7 * (1 - slab / 100), tax: 'Taxed at slab', lock: '5 yrs', risk: 'Sovereign' },
+      { name: 'Post Office MIS (Q3 FY27)', pre: 7.4, post: 7.4 * (1 - slab / 100), tax: 'Taxed at slab', lock: '5 yrs', risk: 'Sovereign' },
+      { name: 'Bank FD (adjustable)', pre: fd, post: fd * (1 - slab / 100), tax: 'Taxed at slab', lock: 'Flexible / 5Y tax', risk: 'Bank (DICGC ₹5L)' },
+      { name: 'Endowment / LIC-style*', pre: 5.5, post: 5.5, tax: 'Exempt (if cap met)', lock: '15–25 yrs', risk: 'Low (high surrender loss)' },
+      { name: 'NPS Tier-1 (assumed)', pre: nps, post: nps * 0.92, tax: '60% free / 40% annuity', lock: 'Till age 60', risk: 'Market-linked' },
+      { name: 'Direct Nifty Index (assumed)', pre: eq, post: eq * (1 - 0.125), tax: '12.5% LTCG*', lock: 'Open-ended', risk: 'Equity volatility' },
+    ];
+    const maxR = Math.max(2, ...items.map(x => Math.max(x.post, real(x.post))));
+    const W = 740, rowH = 26, PT = 14, PB = 16, PL = 195, PR = 72;
+    const H = PT + items.length * rowH + PB;
+    const sx = v => Math.max(0, Math.min(1, v / maxR)) * (W - PL - PR);
+    const bars = items.map((x, i) => {
+      const y = PT + i * rowH;
+      const rr = real(x.post);
+      const col = rr < 0 ? '#ea6b62' : (x.risk.includes('Equity') || x.risk.includes('Market') ? '#6ea8fe' : '#4fc98a');
+      return '<text x="'+(PL-8)+'" y="'+(y+15)+'" fill="#eef1f6" font-size="11" text-anchor="end" font-family="ui-monospace,monospace">'+esc(x.name)+'</text>' +
+        '<rect x="'+PL+'" y="'+(y+4)+'" width="'+sx(x.post).toFixed(1)+'" height="10" fill="rgba(255,255,255,.15)" rx="3"/>' +
+        '<rect x="'+PL+'" y="'+(y+6)+'" width="'+Math.max(2, sx(Math.max(0, rr))).toFixed(1)+'" height="12" fill="'+col+'" rx="3"/>' +
+        '<text x="'+(PL + sx(x.post) + 6).toFixed(1)+'" y="'+(y+15)+'" fill="'+(rr<0?'#ea6b62':'#eef1f6')+'" font-size="10.5" font-family="ui-monospace,monospace">'+fmt(rr,1)+'% real</text>';
+    }).join('');
+    document.getElementById('svChart').innerHTML =
+      '<div style="font:500 10.5px var(--mono);color:var(--dim);margin-bottom:6px">Post-tax Nominal (faint bar) vs Real Return After '+fmt(cpi,2)+'% CPI Inflation (coloured bar · '+slab+'% slab)</div>' +
+      '<svg viewBox="0 0 '+W+' '+H+'">'+bars+'</svg>';
+    document.getElementById('svTable').innerHTML =
+      '<table><thead><tr><th>Scheme / Vehicle</th><th>Pre-Tax %</th><th>Post-Tax %</th><th>Real Return %</th><th>Tax Rule</th><th>Lock-in</th><th>Risk / Type</th></tr></thead><tbody>' +
+      items.map(x => {
+        const rr = real(x.post);
+        return '<tr><td><b>'+esc(x.name)+'</b></td><td>'+fmt(x.pre,2)+'%</td><td>'+fmt(x.post,2)+'%</td><td class="'+cls(rr)+'">'+sgn(rr,2)+'%</td><td>'+esc(x.tax)+'</td><td>'+esc(x.lock)+'</td><td>'+esc(x.risk)+'</td></tr>';
+      }).join('') +
+      '<tr><td><b>APY (Atal Pension Yojana)</b></td><td>Defined</td><td>Defined</td><td>—</td><td>Age 18–40 entry</td><td>Till age 60</td><td>₹1k–₹5k/mo pension</td></tr>' +
+      '</tbody></table>';
+  }
+  async function initSavings(){
+    if (!svWired) {
+      svWired = true;
+      ['svSlab','svCpi','svFd','svNps','svEq'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', renderSavings);
+        if (el) el.addEventListener('change', renderSavings);
+      });
+      try {
+        const m = await load('macro_real.json');
+        if (m && m.latest_cpi_yoy_pct != null && isFinite(m.latest_cpi_yoy_pct)) {
+          document.getElementById('svCpi').value = Number(m.latest_cpi_yoy_pct).toFixed(2);
+        }
+      } catch (_) {}
+    }
+    renderSavings();
+  }
+
+  // ---- TAB 4: SEBI ----
   let sebiData = null, sebiTab = 'circulars';
   function renderSebi(){
     const list = (sebiData && sebiData[sebiTab]) || [];
@@ -395,15 +605,25 @@ th{font:600 9.5px/1.2 var(--mono);text-transform:uppercase;color:var(--dim)}
       renderSebi();
     } catch (e) { document.getElementById('sebiList').innerHTML = '<div class="err">'+esc(e.message)+'</div>'; }
     try {
-      const f = await load('news_sources.json').then(ns => { const el = document.getElementById('nsBox'); if (el) el.innerHTML = '<table><thead><tr><th>Source</th><th>Items</th><th>Hard Event %</th><th>Opinion %</th><th>Tip-Cue %</th><th>Factual Idx</th></tr></thead><tbody>' + (ns.sources||[]).map(s => '<tr><td><b>'+esc(s.source)+'</b></td><td>'+s.items+'</td><td class="up">'+s.hard_event_pct+'%</td><td>'+s.opinion_pct+'%</td><td class="'+(s.tip_cue_pct>10?'down':'')+'">'+s.tip_cue_pct+'%</td><td><b>'+s.factual_index+'</b></td></tr>').join('') + '</tbody></table><p class="note">'+esc(ns.caveat||'')+'</p>'; }).catch(() => {});
-      load('sebi_fno.json');
+      const ns = await load('news_sources.json');
+      const el = document.getElementById('nsBox');
+      if (el) el.innerHTML = '<table><thead><tr><th>Source</th><th>Items</th><th>Hard Event %</th><th>Opinion %</th><th>Tip-Cue %</th><th>Factual Idx</th></tr></thead><tbody>' + (ns.sources||[]).map(s => '<tr><td><b>'+esc(s.source)+'</b></td><td>'+s.items+'</td><td class="up">'+s.hard_event_pct+'%</td><td>'+s.opinion_pct+'%</td><td class="'+(s.tip_cue_pct>10?'down':'')+'">'+s.tip_cue_pct+'%</td><td><b>'+s.factual_index+'</b></td></tr>').join('') + '</tbody></table><p class="note">'+esc(ns.caveat||'')+'</p>';
+    } catch (e) {
+      const el = document.getElementById('nsBox');
+      if (el) el.innerHTML = '<div class="err">'+esc(e.message)+'</div>';
+    }
+    try {
+      const f = await load('sebi_fno.json');
       document.getElementById('sebiFno').innerHTML =
         '<div class="sub"><b>'+esc(f.title||'')+'</b> — '+esc(f.reading||f.source||'')+'</div>' +
         '<div class="kpis">' +
           '<div class="kpi"><span>Traders (FY22)</span><b>'+esc((f.traders||{}).count_2022_lakh||'—')+'L</b><i>up from '+esc((f.traders||{}).count_2019_lakh||'—')+'L in FY19</i></div>' +
           '<div class="kpi"><span>Loss Share</span><b class="down">'+esc((f.loss||{}).share_pct || (f.loss||{}).pct || '—')+'%</b><i>individual equity F&amp;O</i></div>' +
-        '</div>';
-    } catch (_) {}
+        '</div>' +
+        (f.source ? '<p class="note">'+esc(f.source)+'</p>' : '');
+    } catch (e) {
+      document.getElementById('sebiFno').innerHTML = '<div class="err">'+esc(e.message)+'</div>';
+    }
   }
 
   // ---- TAB 4: CORPORATE ACTIONS ----

@@ -13,7 +13,7 @@
   header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0 16px; }
   h1 { font-size: 20px; margin: 0; background: linear-gradient(90deg, #f472b6, #fbbf24, #34d399); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .pill { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); }
-  .card { background: rgba(15,23,42,.7); border: 1px solid rgba(148,163,184,.2); border-radius: 20px; padding: 18px; margin-bottom: 14px; backdrop-filter: blur(6px); }
+  .card { background: rgba(15,23,42,.78); border: 1px solid rgba(148,163,184,.2); border-radius: 20px; padding: 18px; margin-bottom: 14px; }
   .claim { font-size: 22px; font-weight: 800; margin: 6px 0 4px; }
   .sub { font-size: 13px; color: #cbd5e1; }
   .q { font-size: 15px; font-weight: 600; margin: 14px 0 10px; }
@@ -34,6 +34,7 @@
   .hidden { display: none; }
   .note { font-size: 12px; color: #94a3b8; margin-top: 14px; }
   .fade { animation: f .25s ease-out; } @keyframes f { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.as-labs{max-width:1120px;margin:0 auto;padding:7px 14px;display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.10);background:rgba(15,23,42,.55);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.as-labs a{flex:0 0 auto;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cbd5e1;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 9px;white-space:nowrap;text-decoration:none}.as-labs a:hover,.as-labs a.on{color:#08243d;background:#6ea8fe;border-color:#6ea8fe}
 </style>
 </head>
 <body>
@@ -45,6 +46,7 @@
       <span class="pill">Round <span id="round">1</span>/<span id="total">5</span></span>
     </div>
   </header>
+<nav class="as-labs" aria-label="More ArthaSaar labs"><a href="index.html">Home</a><a href="chart-lab.html">Chart Lab</a><a href="pro-tools.html">Pro Tools</a><a href="fo-lab.html">F&amp;O Lab</a><a href="wealth-lens.html">Wealth Lens</a><a href="mf-and-macro-lab.html">MF &amp; Macro</a><a href="insurance-guide.html">Insurance</a><a href="colab-insights.html">Research</a><a href="bias-quiz.html">Bias Quiz</a><a class="on" href="claim_check.html">Claim Check</a><a href="money_basics.html">Money Basics</a><a href="spot_the_baseline.html">Baseline Game</a></nav>
 
   <div id="game"></div>
 

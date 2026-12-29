@@ -80,6 +80,7 @@ ALLOW_EMPTY = {
 # hold and `upcoming`/`cautions` are metadata objects, so the generic rule misreads them.
 COUNT_COLLECTION = {
     "muhurat.json": "sessions",
+    "sector_rotation.json": "items",
 }
 
 

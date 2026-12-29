@@ -158,7 +158,15 @@ def main():
     # 3. files that exist but nothing references - not an error, just noise to know about
     present = {f for f in os.listdir(DOCS) if f.endswith(".json")}
     if os.path.exists(INDEX):
-        orphan = sorted(present - wanted - {"config.json"})
+        all_wanted = set(wanted)
+        for fn in os.listdir(DOCS):
+            if fn.endswith(".html") and fn != "index.html":
+                try:
+                    txt = open(os.path.join(DOCS, fn), encoding="utf-8", errors="replace").read()
+                    all_wanted.update(re.findall(r"""['"]([a-z0-9_]+\.json)['"]""", txt))
+                except Exception:
+                    pass
+        orphan = sorted(present - all_wanted - {"config.json"})
         if orphan:
             notes.append("published but not referenced: %s" % ", ".join(orphan[:8]))
 

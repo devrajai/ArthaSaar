@@ -1,7 +1,7 @@
 const FILES = ["_guard_report.json", "affordable.json", "attention.json", "audit.json", "backtest.json", "behaviour.json", "breadth.json", "breakers.json", "brief.json", "calendar.json", "candle_study.json", "cases.json", "charges.json", "charts.json", "checklist.json", "circuits.json", "claim_ledger.json", "claim_vs_base.json", "claims.json", "commodities.json", "config.json", "corp_actions.json", "corrections.json", "correlation.json", "crypto.json", "crypto_history.json", "data.json", "data_asof.json", "data_errors.json", "data_gaps.json", "data_health.json", "deals.json", "deals_followup.json", "delivery.json", "earlymove.json", "etf.json", "etf_premium.json", "events.json", "feed_history.json", "fii_dii.json", "fo_ban.json", "forecast.json", "fundamentals.json", "gann_fib.json", "gaps.json", "global.json", "global_market.json", "gti.json", "health.json", "history.json", "home_facts.json", "index_history.json", "indices.json", "insider.json", "ipo.json", "ipo_doc.json", "leadlag.json", "learn.json", "levels.json", "listings.json", "macro.json", "manifest.json", "market_stats.json", "market_status.json", "metals.json", "mf.json", "money_radar.json", "muhurat.json", "news_feed.json", "oi_by_expiry.json", "oi_history.json", "oi_stats.json", "oi_strikes.json", "oi_walls.json", "option_chain.json", "patterns.json", "patterns_reference.json", "pcr_signal.json", "premium_base_rates.json", "premium_movers.json", "presentations.json", "ranges.json", "rank_momentum.json", "rebalance.json", "recap.json", "report_cards.json", "rollover.json", "rs.json", "scenarios.json", "scoreboard.json", "scorecard.json", "screener.json", "search.json", "seasonality.json", "sebi.json", "sector_fund.json", "sector_rotation.json", "sector_trend.json", "sectors.json", "series.json", "setup_history.json", "shareholding.json", "snapshot.json", "stocks.json", "story.json", "strategies.json", "telegram.json", "telegram_accuracy.json", "telegram_pcr.json", "telegram_vs_chain.json", "timemachine.json", "timesfm_score.json", "universe.json", "unusual.json", "version.json", "video_vs_chain.json", "vix.json", "volume_profile.json", "vrp.json", "watchlists.json", "weekday.json", "whatif.json",
   "money_flow.json", "index_periods.json", "sebi_fno.json", "mf_data.json", "economy.json", "devai_extra.json",
   "crypto_funding.json", "mcx_spot.json",
-  "home_movers.json", "transcript_timing.json", "stock_history.json", "quiz_and_curriculum_DRAFT.json",];
+  "home_movers.json", "transcript_timing.json", "stock_history.json", "quiz_and_curriculum_DRAFT.json", "amfi_flows.json", "nifty_pe_bands.json"];
 const $ = s => document.querySelector(s);
 const cache = {};
 
@@ -107,7 +107,7 @@ const GZ_FILES = new Set(["charts.json", "hourly_summary.json", "indicator_daily
   "pcr_history.json", "max_pain.json", "stock_oi.json", "delivery.json", "ban_list.json", "fo_membership.json", "oi_walls.json",
   "sectors.json", "indices.json", "history.json", "vix.json",
   "charts_mf.json", "strategy_board.json", "intraday_recent.json", "builder_series.json",
-  "devai_presets.json", "conditions_board.json", "mf_lookup.json", "ipo_history.json"]);
+  "devai_presets.json", "conditions_board.json", "mf_lookup.json", "ipo_history.json", "shareholding.json"]);
 
 async function fetchGz(path){
   const parseSafe = (txt) => {
@@ -904,6 +904,40 @@ async function renderOverview(main){
   main.append(card('Breadth and risk', 'one line per measure', tilesBox,
     'A 28% reading on the 50-day means most stocks are below it, whatever the index did. That is '
     + 'the difference between a market rising and an index rising.', 'breadth.json', 36));
+
+  // ---- 2b. valuation & domestic SIP flows (non-blocking; links to mf-and-macro-lab.html) ----
+  const valSlot = document.createElement('div');
+  const valCard = card('Valuation & SIP flows', 'long-term context', valSlot,
+    'Nifty 50 P/E switched from standalone to consolidated earnings effective 31 Mar 2021. '
+    + 'Open MF & Macro Lab for the 2000\u20132026 P/E chart, 128-month SIP chart, and Safe Savings comparator.',
+    'nifty_pe_bands.json', 96);
+  valCard.style.display = 'none';
+  main.append(valCard);
+  Promise.all([L('nifty_pe_bands.json'), L('amfi_flows.json')]).then(([pe, af]) => {
+    const lt = (pe && pe.status === 'ok' && pe.latest) ? pe.latest : null;
+    const afRows = (af && Array.isArray(af.rows)) ? af.rows.filter(r => r && r.sip_cr != null) : [];
+    const lastSip = afRows.length ? afRows[afRows.length - 1] : null;
+    if (!lt && !lastSip) return;
+    const items = [];
+    if (lt) {
+      items.push(['Nifty P/E', lt.pe != null ? num(lt.pe) : '\u2014', lt.date || pe.last || '']);
+      items.push(['Nifty P/B', lt.pb != null ? num(lt.pb) : '\u2014', 'consolidated']);
+      items.push(['Div yield', lt.div_yield != null ? Number(lt.div_yield).toFixed(2) + '%' : '\u2014', 'trailing 12m']);
+    }
+    if (lastSip) {
+      items.push(['Monthly SIP', '\u20b9' + Math.round(lastSip.sip_cr).toLocaleString('en-IN') + ' Cr', lastSip.month]);
+    }
+    valSlot.append(tiles(items));
+    const links = document.createElement('p');
+    links.className = 'sub';
+    links.style.margin = '10px 0 0';
+    links.innerHTML =
+      '<a href="mf-and-macro-lab.html?tab=macro" style="color:var(--accent);font-weight:600">2000\u20132026 P/E chart \u2192</a>'
+      + ' \u00b7 <a href="mf-and-macro-lab.html?tab=mf" style="color:var(--accent);font-weight:600">128m SIP chart \u2192</a>'
+      + ' \u00b7 <a href="mf-and-macro-lab.html?tab=savings" style="color:var(--accent);font-weight:600">PPF / SSY / FD vs Equity \u2192</a>';
+    valSlot.append(links);
+    valCard.style.display = '';
+  }).catch(() => {});
 
   // ---- 3. the index move against its own constituents ----
   const ix = (idx.indices || []).find(x => x.id === 'nifty50');
@@ -6667,7 +6701,7 @@ async function renderAbout(main){
     ['Chart Lab v5 (Time-Machine)', 'chart-lab.html', 'Real 5Y OHLCV + volume charts, POC/VAH/VAL & supply/demand zones, MACD, rule-based historical tester, blind bar replay, and real 2024–2026 Nifty/Bank Nifty option chain replay.'],
     ['Pro Terminal Tools', 'pro-tools.html', 'Client-side March-31 tax-loss harvester, Black-Scholes Greeks & payoff builder, 2026 F&O charges, Piotroski 9-pt + NSE ASM monitor, and supply-chain theme trees.'],
     ['Wealth Lens & Macro Lab', 'wealth-lens.html', 'Real purchasing-power view (INR / USD / Gold / CPI), India Financial Conditions Index (FCI), yield curve, intraday 30-minute volatility clock, and earnings reactions.'],
-    ['Mutual Fund & Macro Lab', 'mf-and-macro-lab.html', 'AMFI SIP flows, RBI Real Repo Rate, 10Y G-Sec term spread, Nifty valuation band slot, corporate-action study, and news-source ranking.'],
+    ['Mutual Fund & Macro Lab', 'mf-and-macro-lab.html', '128-month AMFI SIP chart, RBI Real Repo Rate, 10Y G-Sec spread, 2000–2026 Nifty 50 P/E history & CAGR bands, Safe Savings (PPF/SSY/EPF/FD) vs Equity comparator, SEBI feeds, corporate-action study, and news-source ranking.'],
     ['F&O Research Lab & Journal', 'fo-lab.html', '10-year NSE F&O strategy evidence, robustness grids, post-April 2026 STT reality check, Paper Journal, and disciplined psychology check-ins.'],
     ['Colab Research Insights', 'colab-insights.html', 'Worthless-expiry rates, portfolio put-insurance cost study, F&O ban outcomes, index OI growth, and indexed business case studies.'],
     ['Insurance Education Guide', 'insurance-guide.html', 'Neutral Indian insurance guide (6 policy categories), self-service checklist scorer, room-rent proportionate deduction calculator (₹), and 28-term glossary.'],

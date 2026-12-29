@@ -84,7 +84,9 @@ def build(src_csv: Path, out_path: Path) -> dict:
         "bands": compute_bands(rows) if rows else {},
         "caveat": (
             "Overlapping daily windows inflate apparent sample count; independent cycles are far fewer. "
-            "Valuation bands describe past ranges, not guaranteed future returns."
+            "NSE switched Nifty 50 P/E from standalone to consolidated earnings effective 31 Mar 2021 "
+            "(P/E dropped from 40.43 to 33.20 overnight on a flat close), so pre- and post-April 2021 "
+            "P/E levels are not strictly like-for-like. Valuation bands describe past ranges, not guaranteed future returns."
         ),
     }
     out_path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")

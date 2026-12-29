@@ -29,7 +29,9 @@ data/training/
 # mfapi cache: 1,094 per-scheme NAV files + a 12 MB scheme list, re-downloaded every run.
 # It was never ignored and had grown to 169 MB - 77% of the repo - to produce a 198 KB
 # docs/mf.json. Same class of file as the caches below, so it belongs here too.
-data/mf/
+# amfi_sip_history.csv (~2 KB) is the curated monthly archive read by fetch_amfi_flows.py.
+data/mf/*
+!data/mf/amfi_sip_history.csv
 
 # F&O csv is the intermediate step; the parquet is what is read. ~3.5 MB per day adds up
 # to roughly 900 MB a year if it is all kept.

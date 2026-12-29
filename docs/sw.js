@@ -69,7 +69,8 @@
 // v60. Compounder Lab: monthly rule-based study list from reported annual lines, with a
 // five-pillar score, deep dive and honest data-limit notes, built in the browser.
 // v61. Nifty 50 P/E (2000-2026) & AMFI SIP (2016-2026) Home tile, gzipped shareholding.json.
-const CACHE = 'arthasaar-v61';
+// v62. F&O inclusions/exits watch card and automatic daily fo_membership updater.
+const CACHE = 'arthasaar-v62';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {
@@ -81,7 +82,7 @@ self.addEventListener('install', (e) => {
     try {
       const c = await caches.open(CACHE);
       await c.add(new Request('./index.html', {cache: 'reload'}));
-      await c.add(new Request('./app.min.js?v=20261229a', {cache: 'reload'}));
+      await c.add(new Request('./app.min.js?v=20261229b', {cache: 'reload'}));
     } catch (_) { /* a failed precache must not stop the worker installing */ }
     await self.skipWaiting();
   })());

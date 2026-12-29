@@ -1382,6 +1382,7 @@ async function renderMarket(main){
       ((vix.series[vix.series.length-1]||[])[2] != null ? 'Open, high, low and close from Yahoo Finance. ' : 'Close only \u2014 older rows carry no open, high or low. ') +  + vix.count + ' sessions since ' +
       vix.series[0][0] + '.'));
   })();
+  try { const _gs = await goldSilverRatioCard(true); if (_gs) main.append(_gs); } catch (_) {}
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -17611,6 +17612,85 @@ async function mcxSpotCard(){
     'mcx_spot.json \u00b7 Latest saved MCX spot prices from data/mcx/spot_recent.csv.');
 }
 
+/* =====================================================================================
+   GOLD / SILVER RATIO - ten years of it, from the repo's own futures archive.
+
+   commodities.json carried the ratio for 60 sessions only, so the card could say "86.5 today"
+   and nothing about whether that was high or low. scripts/build_gold_silver_ratio.py computes
+   it for every session the gold and silver futures files share (2,514 days) and writes
+   gold_silver_ratio.json with the percentile, the extremes and the yearly averages.
+   ===================================================================================== */
+async function goldSilverRatioCard(compact){
+  let d;
+  try { d = await J('gold_silver_ratio.json'); } catch (_) { d = null; }
+  if (!d || !Array.isArray(d.series) || d.series.length < 5) return null;
+  const st = d.stats || {};
+  const box = document.createElement('div');
+  const chg = d.change_1w;
+  const col = chg == null ? 'var(--dim)' : (chg >= 0 ? 'var(--up)' : 'var(--down)');
+  box.innerHTML = '<p class="big" style="margin:0 0 2px">' + num(d.value) +
+    (chg != null ? ' <span style="font-size:15px;color:' + col + '">' +
+      (chg >= 0 ? '\u25b2 +' : '\u25bc ') + num(chg) + '% on the week</span>' : '') + '</p>' +
+    '<p class="sub" style="margin:0 0 8px">One ounce of gold buys this many ounces of silver' +
+    (d.date ? ' \u00b7 ' + esc(d.date) : '') + '</p>';
+
+  // a long series drawn at every pixel would be 2,500 points for a 320 px line - bucket it
+  const pts = d.series.map(x => Number(x[1])).filter(isFinite);
+  let thin = pts;
+  if (pts.length > 260){
+    const step = pts.length / 260;
+    thin = [];
+    for (let i = 0; i < 260; i++) thin.push(pts[Math.floor(i * step)]);
+    thin.push(pts[pts.length - 1]);
+  }
+  const sp = sparkline(thin, {h: 70});
+  if (sp) box.append(sp);
+
+  // where today sits between the 10th and 90th percentile of ten years
+  if (st.p10 != null && st.p90 != null && st.percentile != null){
+    const lo = st.min, hi = st.max;
+    const pos = (hi > lo) ? Math.max(0, Math.min(100, (d.value - lo) / (hi - lo) * 100)) : 50;
+    const bar = document.createElement('div');
+    bar.style.cssText = 'margin-top:10px';
+    bar.innerHTML = '<div style="display:flex;justify-content:space-between;font-size:11px" class="sub">' +
+      '<span>10-year low ' + num(lo) + ' (' + esc(st.min_date || '') + ')</span>' +
+      '<span>high ' + num(hi) + ' (' + esc(st.max_date || '') + ')</span></div>' +
+      '<div style="position:relative;height:7px;border-radius:4px;margin-top:5px;' +
+      'background:linear-gradient(90deg,#2e9e5b,#c9a227,#e05252)">' +
+      '<span style="position:absolute;left:' + pos.toFixed(1) + '%;top:-3px;width:3px;height:13px;' +
+      'background:currentColor;border-radius:2px;transform:translateX(-50%)"></span></div>' +
+      '<div class="sub" style="font-size:11px;margin-top:5px">Higher than ' + num(st.percentile) +
+      '% of the last ' + num(st.n, 0) + ' sessions \u00b7 median ' + num(st.median) + '</div>';
+    box.append(bar);
+  }
+
+  if (!compact){
+    box.append(tiles([
+      ['1 month', d.change_1m == null ? '\u2014' : (d.change_1m > 0 ? '+' : '') + num(d.change_1m) + '%', 'change in the ratio'],
+      ['1 year', d.change_1y == null ? '\u2014' : (d.change_1y > 0 ? '+' : '') + num(d.change_1y) + '%', 'change in the ratio'],
+      ['10-year median', num(st.median), 'the middle reading'],
+      ['Percentile', num(st.percentile) + '%', 'of sessions below today']
+    ]));
+    if (Array.isArray(d.yearly) && d.yearly.length){
+      box.append(makeTable(d.yearly, [
+        {k: 'year', label: 'Year'},
+        {k: 'avg', label: 'Average', r: 1},
+        {k: 'low', label: 'Low', r: 1},
+        {k: 'high', label: 'High', r: 1},
+        {k: 'n', label: 'Sessions', r: 1}
+      ], {limit: 20, noSearch: true, csvName: 'arthasaar-gold-silver-ratio'}));
+    }
+  }
+  const note = document.createElement('p');
+  note.className = 'sub';
+  note.style.margin = '8px 0 0';
+  note.textContent = d.note || '';
+  box.append(note);
+  return card('Gold / silver ratio', (compact ? 'today' : (st.n ? num(st.n, 0) + ' sessions' : '')),
+    box, 'gold_silver_ratio.json \u00b7 gold close divided by silver close, same futures files, '
+    + 'one reading per session.');
+}
+
 async function renderCommodities(main){
   try { const _mc = await mcxProxyCard(); if (_mc) main.append(_mc); } catch (_) {}
   try { const _ms = await mcxSpotCard(); if (_ms) main.append(_ms); } catch (_) {}
@@ -17630,8 +17710,11 @@ async function renderCommodities(main){
       'commodities.json \u00b7 free-source closes, not MCX tick data. Tap a contract for the full picture. '
       + (cm.note || '')));
   }
-  // gold/silver ratio: how many ounces of silver one ounce of gold buys, with its own history
-  const rt = (cm && cm.ratio) || null;
+  // gold/silver ratio: the long-history card first (gold_silver_ratio.json, ten years), and the
+  // old 60-session block from commodities.json only when that file is missing.
+  const _gsr = await goldSilverRatioCard(false);
+  if (_gsr) main.append(_gsr);
+  const rt = _gsr ? null : ((cm && cm.ratio) || null);
   if (rt && Array.isArray(rt.history) && rt.history.length > 5){
     const vals = rt.history.map(x => Number(x.ratio)).filter(v => isFinite(v));
     const box = document.createElement('div');

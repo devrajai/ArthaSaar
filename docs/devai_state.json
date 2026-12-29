@@ -976,10 +976,61 @@
      ]
     }
    ]
+  },
+  {
+   "at": "2026-12-29T21:15:38Z",
+   "ok": 5,
+   "total": 5,
+   "steps": [
+    {
+     "step": "stock_history",
+     "status": "ok",
+     "seconds": 5.1,
+     "tail": [
+      "collecting 0 symbols",
+      "-> docs/stock_history.json | 3554 symbols, 730 stale, latest 2026-12-29 00:00:00",
+      "wrote 0 symbol files"
+     ]
+    },
+    {
+     "step": "sip_engine",
+     "status": "ok",
+     "seconds": 0.3,
+     "tail": [
+      "   ADANIPORTS     monthly x3.2868 worst -29.9%",
+      "   AKSHOPTFBR     monthly x0.5457 worst -79.4%",
+      "   ALMONDZ        monthly x2.4534 worst -54.2%"
+     ]
+    },
+    {
+     "step": "behaviour",
+     "status": "ok",
+     "seconds": 8.2,
+     "tail": [
+      "-> docs/behaviour.json | 2399 stocks"
+     ]
+    },
+    {
+     "step": "xsec",
+     "status": "ok",
+     "seconds": 1.7,
+     "tail": [
+      "-> docs/xsec.json | 5 tests, 277 stocks"
+     ]
+    },
+    {
+     "step": "planner",
+     "status": "ok",
+     "seconds": 1.6,
+     "tail": [
+      "-> docs/planner.json | 6 assets"
+     ]
+    }
+   ]
   }
  ],
  "last": {
-  "at": "2026-12-28T23:51:24Z",
+  "at": "2026-12-29T21:15:38Z",
   "ok": 5,
   "total": 5
  }

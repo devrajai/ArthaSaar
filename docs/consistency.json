@@ -1,26 +1,26 @@
 {
- "checked_at": "2026-12-28",
+ "checked_at": "2026-12-29",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
    "status": "ok",
-   "symbols": 2259
+   "symbols": 2260
   },
   "universe.json": {
    "status": "ok",
-   "symbols": 2667
+   "symbols": 2657
   },
   "screener.json": {
    "status": "ok",
-   "symbols": 2231
+   "symbols": 2233
   }
  },
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
-   "compared": 2246,
-   "differing": 1983,
-   "share_pct": 88.3,
+   "compared": 2239,
+   "differing": 1950,
+   "share_pct": 87.1,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,16 +29,22 @@
      "pct": 5995.29
     },
     {
-     "symbol": "MBECL",
-     "a": 6.53,
-     "b": 332.4,
-     "pct": 4990.35
-    },
-    {
      "symbol": "MITTAL",
      "a": 0.67,
      "b": 8.87,
      "pct": 1223.88
+    },
+    {
+     "symbol": "SUPREMEENG",
+     "a": 1.05,
+     "b": 7.37,
+     "pct": 601.9
+    },
+    {
+     "symbol": "STYLAMIND",
+     "a": 621.06,
+     "b": 3248.7,
+     "pct": 423.09
     },
     {
      "symbol": "RAJRILTD",
@@ -47,42 +53,36 @@
      "pct": 415.06
     },
     {
-     "symbol": "STYLAMIND",
-     "a": 644.62,
-     "b": 3248.7,
-     "pct": 403.97
-    },
-    {
      "symbol": "VIJIFIN",
      "a": 3.18,
      "b": 10.95,
      "pct": 244.34
     },
     {
+     "symbol": "QUINTEGRA",
+     "a": 1.94,
+     "b": 6.55,
+     "pct": 237.63
+    },
+    {
      "symbol": "ROLLT",
      "a": 2.1,
      "b": 6.05,
      "pct": 188.1
-    },
-    {
-     "symbol": "NRL",
-     "a": 76.61,
-     "b": 207.12,
-     "pct": 170.36
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
-   "compared": 2231,
+   "compared": 2233,
    "differing": 1,
    "share_pct": 0.0,
    "worst": [
     {
      "symbol": "COUNT",
-     "a": 2257.0,
-     "b": 2230.0,
-     "pct": 1.2
+     "a": 2258.0,
+     "b": 2232.0,
+     "pct": 1.15
     }
    ]
   }

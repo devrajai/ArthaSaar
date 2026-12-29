@@ -1,23 +1,23 @@
 # Aaj ka brief
 
-Data: 2026-12-28
+Data: 2026-12-29
 
 ## Market
 
 - **2,804** stocks scan hue
-- **1,129** 200-day average ke upar (40.3%)
-- **241** mein dono signals on
-- 20-day volatility ka average **64.0%**
+- **1,030** 200-day average ke upar (36.7%)
+- **51** mein dono signals on
+- 20-day volatility ka average **48.7%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDSHRI | 1,137.71 | +0.9% | 100 | +2.8% | -0% |
-| LIQGRWBEES | 1,071.38 | +1.0% | 100 | +2.8% | - |
-| LIQUIDPLUS | 1,120.1 | +1.0% | 100 | +3.0% | - |
+| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
+| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- US stocks drop on China bill jitters, Cuba strikes; chipmakers fall _(ET Markets)_
-- Contra funds: Smart contrarian bet or value trap? 6 things to know _(ET Markets)_
-- India bonds hemmed in by oil risks, cash crunch _(ET Markets)_
-- From Apple to Nvidia: How MagSeven companies fared in 2026 _(ET Markets)_
-- Dalal Street bets big on cybersecurity. But is the rally running ahead of reality? _(ET Markets)_
-- US Stock Market Live Updates: US stocks fall as China chip curbs hit semiconductor shares, Cuba tensions weigh _(ET Markets)_
-- Fine Organic Industries among 4 stocks hitting 52-week highs; stock rallies up to 33% in a month _(ET Markets)_
-- Upbeat dollar drags rupee to one-month low, forward premiums slide _(ET Markets)_
+- Motilal Oswal spots the next big winners for 2027! 10 stocks across 4 themes to buy _(ET Markets)_
+- NSE, Jio Platforms among 50 stocks to see lock-in expiries in January. Do you own any? _(ET Markets)_
+- Alphabet Stock: Why Google parent shares are under pressure _(ET Markets)_
+- Higher US yields, oil drag India bonds in muted trade _(ET Markets)_
+- USA Rare Earth stock jumps: What's driving the rally? _(ET Markets)_
+- Olectra Greentech among 4 stocks showing RSI Trending Up. Do you own any? _(ET Markets)_
+- Dr. Reddy's Laboratories among 3 stocks showing White Marubozu Pattern. Do you own any? _(ET Markets)_
+- Rupee falls 5 paise to 93.63 against US dollar in early trade _(ET Markets)_
 
 ## Astrology ka record
 

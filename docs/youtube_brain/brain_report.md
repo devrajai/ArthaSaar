@@ -1,33 +1,33 @@
 # YouTube Brain - market-channel digest
 
-Generated 2026-12-28T20:33:22Z  |  13 channels, 1111 videos, window 2026-05-15 to 2026-12-28.
+Generated 2026-12-29T09:55:52Z  |  13 channels, 1116 videos, window 2026-05-15 to 2026-12-29.
 
-**Total views across the window:** 18,451,199  |  **net bull-bear keyword score:** 585
+**Total views across the window:** 18,452,677  |  **net bull-bear keyword score:** 586
 
 ## Most-talked-about symbols
 
 | Symbol | Mentions | Channels |
 |---|---|---|
-| NIFTY50 | 212 | 7 |
+| NIFTY50 | 213 | 7 |
 | SENSEX | 77 | 6 |
 | BANKNIFTY | 76 | 5 |
-| RELIANCE | 40 | 9 |
+| RELIANCE | 41 | 9 |
 | ADANIENT | 33 | 5 |
 | TCS | 10 | 6 |
 | MARUTI | 10 | 5 |
 | INDIGO | 9 | 4 |
 | WIPRO | 7 | 5 |
-| BSE | 7 | 4 |
+| TATAMOTORS | 7 | 4 |
 
 ## Dominant themes
 
 | Theme | Videos |
 |---|---|
 | Beginner/Education | 289 |
-| MF/SIP | 239 |
-| IPO | 222 |
-| Earnings/Results | 218 |
-| Options/F&O | 218 |
+| MF/SIP | 241 |
+| IPO | 225 |
+| Options/F&O | 220 |
+| Earnings/Results | 219 |
 | Budget/Policy | 208 |
 
 ## Channels by reach
@@ -42,9 +42,9 @@ Generated 2026-12-28T20:33:22Z  |  13 channels, 1111 videos, window 2026-05-15 t
 | WAY2LAABH | 48 | 21,848 | 2026-12-28 |
 | Groww Edge | 143 | 16,243 | 2026-12-28 |
 | Groww | 116 | 10,143 | 2026-12-28 |
-| Markets by Zerodha | 103 | 9,322 | 2026-12-28 |
-| Markets by Zerodha Hindi | 82 | 8,838 | 2026-12-28 |
-| Upstox | 306 | 988 | 2026-12-28 |
+| Markets by Zerodha | 104 | 9,235 | 2026-12-29 |
+| Markets by Zerodha Hindi | 83 | 8,735 | 2026-12-29 |
+| Upstox | 309 | 982 | 2026-12-29 |
 | AstroStock Insights | 40 | 460 | 2026-12-27 |
 | Kaustubhinvests | 47 | 17 | 2026-12-28 |
 

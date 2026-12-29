@@ -1,20 +1,12 @@
 {
- "sessions_recorded": 15,
- "sessions_usable": 15,
+ "sessions_recorded": 0,
+ "sessions_usable": 0,
  "sessions_needed": 100,
  "ready": false,
- "base_mean_pct": -0.049,
- "base_up_pct": 53.3,
- "both_buy": {
-  "n": 5,
-  "mean_pct": 0.005,
-  "up_pct": 60.0
- },
+ "base_mean_pct": null,
+ "base_up_pct": null,
+ "both_buy": null,
  "both_sell": null,
- "split": {
-  "n": 10,
-  "mean_pct": -0.076,
-  "up_pct": 50.0
- },
- "note": "Refusing to publish a result on 15 sessions. docs/fii_dii.json began accumulating on 4 December 2026 and needs about 100 usable sessions - roughly five months - before a daily signal can be measured. A percentage printed from six rows would be noise presented as evidence, which is the failure this whole audit exists to catch. The test runs nightly and will report as soon as the history is long enough."
+ "split": null,
+ "note": "Refusing to publish a result on 0 sessions. docs/fii_dii.json began accumulating on 4 December 2026 and needs about 100 usable sessions - roughly five months - before a daily signal can be measured. A percentage printed from six rows would be noise presented as evidence, which is the failure this whole audit exists to catch. The test runs nightly and will report as soon as the history is long enough."
 }

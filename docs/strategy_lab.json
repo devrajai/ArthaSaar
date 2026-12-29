@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-29T14:05:11Z",
- "history_from": "2016-12-28",
- "history_to": "2026-12-24",
+ "updated": "2026-12-29T20:22:11Z",
+ "history_from": "2016-12-29",
+ "history_to": "2026-12-29",
  "tests": [
   {
    "claim": "Nifty rises in December, called the Santa Rally",
@@ -16,7 +16,7 @@
    "claim": "VIX divided by the square root of the periods in a year contains the close",
    "needs": "daily VIX and index closes",
    "testable": true,
-   "result": "tomorrow's band held on 1929/2441 sessions (79%), the week's on 365/488 weeks (75%)",
+   "result": "tomorrow's band held on 1928/2440 sessions (79%), the week's on 366/488 weeks (75%)",
    "comparison": "a random band of the same width held 47%",
    "verdict": "holds up",
    "detail": "VIX is the market's own forecast of the range, so the band is close to a definition rather than a pattern found in past prices. That is why it clears the comparison the other claims fail."
@@ -25,8 +25,8 @@
    "claim": "Nifty closes between the highest call OI strike and the highest put OI strike",
    "needs": "daily option chain with open interest per strike",
    "testable": true,
-   "result": "closed inside the walls on 44 of 54 expiries (81%)",
-   "comparison": "a band of the same width, centred on spot, held 89%",
+   "result": "closed inside the walls on 44 of 55 expiries (80%)",
+   "comparison": "a band of the same width, centred on spot, held 87%",
    "verdict": "no better than a wide band",
    "detail": "The walls are a median 5.8% of spot wide while the median move is 0.98%. A band that wide contains almost anything, so the percentage measures the width, not the forecast."
   },
@@ -34,10 +34,10 @@
    "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
    "needs": "intraday bars at minute or five-minute resolution",
    "testable": true,
-   "result": "78 trades over 78 sessions, 58% win, +2611 points gross",
-   "comparison": "11.9 points of cost per trade takes it to +1683 points net",
+   "result": "79 trades over 79 sessions, 57% win, +2484 points gross",
+   "comparison": "11.9 points of cost per trade takes it to +1544 points net",
    "verdict": "disagrees with the video - sample too small to settle it",
-   "detail": "Only 78 sessions of intraday bars are held and this run makes 33.5 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 78 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it."
+   "detail": "Only 79 sessions of intraday bars are held and this run makes 31.4 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 79 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it."
   },
   {
    "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
@@ -53,7 +53,7 @@
    "needs": "daily VIX and index closes",
    "testable": true,
    "result": "after implied sat well above realised, the next five sessions ran at 13.1% annualised; after it sat below, 17.6%",
-   "comparison": "a difference of -4.6 points, on 1,160 and 141 sessions",
+   "comparison": "a difference of -4.6 points, on 1,159 and 141 sessions",
    "verdict": "holds up",
    "detail": "This is the variance risk premium. If implied running high reliably preceded calmer weeks, selling volatility would carry a measurable edge before costs. The figures above are the whole test - the direction and the size of the gap."
   },
@@ -61,8 +61,8 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "74,194 nights, 62.1% gapped up, median +0.270%, mean +0.467%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.100% on the median",
+   "result": "74,151 nights, 62.1% gapped up, median +0.269%, mean +0.466%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.099% on the median",
    "verdict": "the costs take the edge",
    "detail": "The mean is 1.73 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },

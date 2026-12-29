@@ -10,7 +10,7 @@
   {
    "claim": "VIX gives a usable expected range for tomorrow",
    "verdict": "holds",
-   "measured": "held 79.0% of 2,441 sessions against 83.6% for a random band of the same width",
+   "measured": "held 79.0% of 2,440 sessions against 83.5% for a random band of the same width",
    "source": "vix_range.json"
   },
   {
@@ -34,7 +34,7 @@
   {
    "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
    "verdict": "fails",
-   "measured": "Only 78 sessions of intraday bars are held and this run makes 33.5 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 78 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it.",
+   "measured": "Only 79 sessions of intraday bars are held and this run makes 31.4 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 79 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it.",
    "source": "strategy_lab.json"
   },
   {

@@ -125,12 +125,15 @@ def main():
         lst.sort(key=lambda x: x[0], reverse=True)
         latest[sym] = lst[0]                      # newest, as before
         if len(lst) > 1:
-            latest[sym] = latest[sym] + (lst[1],)  # plus the one before it
+            # lst entries are (date_key, row_dict); store the dict itself so prev.get(...) works.
+            latest[sym] = latest[sym] + (lst[1][1],)  # plus the one before it
 
     rows = []
     for sym, tup in latest.items():
         dt_, r = tup[0], tup[1]
         prev = tup[2] if len(tup) > 2 else None
+        if isinstance(prev, tuple) and len(prev) > 1:
+            prev = prev[1]
         try:
             prom = float(r.get("pr_and_prgrp"))
         except Exception:
@@ -140,6 +143,12 @@ def main():
             pub = float(pub) if pub not in (None, "") else None
         except Exception:
             pub = None
+        prev_prom = None
+        if isinstance(prev, dict) and prev.get("pr_and_prgrp") not in (None, ""):
+            try:
+                prev_prom = round(float(prev.get("pr_and_prgrp")), 2)
+            except Exception:
+                prev_prom = None
         rows.append({
             "symbol": sym,
             "name": (r.get("name") or "")[:44],
@@ -150,9 +159,8 @@ def main():
             # close proxy, not NSE's exact factor, which also strips government stakes,
             # ADR/GDR and lock-ins.
             "free_float_proxy_pct": round(100 - prom, 2),
-            "prev_as_of": (str(prev.get("date")) if prev else None),
-            "prev_promoter_pct": (round(float(prev.get("pr_and_prgrp")), 2)
-                                  if prev and prev.get("pr_and_prgrp") not in (None, "") else None),
+            "prev_as_of": (str(prev.get("date")) if isinstance(prev, dict) and prev.get("date") else None),
+            "prev_promoter_pct": prev_prom,
             "in_indices": member.get(sym, []),
         })
 

@@ -42,7 +42,13 @@ MAX_AGE_H = {
     "history.json": 96, "delivery.json": 96, "rollover.json": 96, "circuits.json": 96,
     "fo_ban.json": 96, "sebi.json": 120, "news.json": 48, "events.json": 120,
 }
-STATIC = {"charges.json","learn.json","config.json","patterns_reference.json"}
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from build_health import ARCHIVE_FILES  # noqa: E402
+except Exception:  # noqa: BLE001
+    ARCHIVE_FILES = set()
+
+STATIC = {"charges.json","learn.json","config.json","patterns_reference.json"} | ARCHIVE_FILES
 DEFAULT_MIN_ROWS = 1
 DEFAULT_MAX_AGE_H = 96
 # Files that are allowed to be absent (optional extras).
@@ -81,7 +87,7 @@ def row_count(v):
     if isinstance(v, dict):
         if isinstance(v.get("count"), int):
             return v["count"]
-        for k in ("rows", "items", "data", "filings", "symbols", "stocks", "orders", "funds"):
+        for k in ("rows", "items", "data", "filings", "symbols", "stocks", "orders", "funds", "series"):
             if isinstance(v.get(k), (list, dict)):
                 return len(v[k])
         return 1 if v else 0
@@ -135,6 +141,8 @@ def check(name):
         if age > lim:
             rec["state"] = f"stale ({age:.0f}h > {lim}h)"
             return rec
+    elif st:
+        rec["age_h"] = round((datetime.now(timezone.utc) - st).total_seconds() / 3600, 1)
     rec["ok"] = True
     rec["state"] = "ok"
     return rec

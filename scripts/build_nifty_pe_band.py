@@ -74,6 +74,22 @@ def build(src_csv: Path, out_path: Path) -> dict:
                 continue
     rows.sort(key=lambda x: x["date"])
     latest = rows[-1] if rows else None
+    split_date = "2021-03-31"
+    pre_rows = [r for r in rows if r["date"] < split_date]
+    post_rows = [r for r in rows if r["date"] >= split_date]
+    monthly: dict[str, dict] = {}
+    for r in rows:
+        monthly[r["date"][:7]] = r
+    series = [
+        [
+            ym,
+            round(r["close"], 2),
+            round(r["pe"], 2),
+            round(r["pb"], 2) if r["pb"] is not None else None,
+            round(r["div_yield"], 2) if r["div_yield"] is not None else None,
+        ]
+        for ym, r in sorted(monthly.items())
+    ]
     payload = {
         "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "status": "ok" if rows else "empty",
@@ -81,7 +97,11 @@ def build(src_csv: Path, out_path: Path) -> dict:
         "first": rows[0]["date"] if rows else None,
         "last": latest["date"] if latest else None,
         "latest": latest,
+        "regime_split_date": split_date,
+        "series": series,
         "bands": compute_bands(rows) if rows else {},
+        "bands_standalone": compute_bands(pre_rows) if pre_rows else {},
+        "bands_consolidated": compute_bands(post_rows) if post_rows else {},
         "caveat": (
             "Overlapping daily windows inflate apparent sample count; independent cycles are far fewer. "
             "NSE switched Nifty 50 P/E from standalone to consolidated earnings effective 31 Mar 2021 "

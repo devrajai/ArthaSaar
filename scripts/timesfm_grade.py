@@ -182,8 +182,16 @@ def main() -> int:
         for g in sorted(graded, key=lambda x: -x["pinball"])[:5]:
             print(f"  {g['symbol']:<14} actual {g['actual_pct']:+.2f}%  inside={g['inside']}")
     else:
+        import datetime as _dt, math as _math
+        try:
+            d0 = _dt.date.fromisoformat(made_on)
+            due = (d0 + _dt.timedelta(days=_math.ceil(horizon * 7 / 5) + 1)).isoformat()
+            out["first_grade_due"] = due
+            due_msg = f" First grades due around {due} ({horizon} trading sessions after {made_on})."
+        except ValueError:
+            due_msg = ""
         out["note"] = ("No forecast has matured yet. The ledger now holds "
-                       f"{len(ledger):,} entries and will grade them as their horizon passes.")
+                       f"{len(ledger):,} entries and will grade them as their horizon passes.{due_msg}")
 
     if args.out:
         Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=1))

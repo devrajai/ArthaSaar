@@ -65,6 +65,7 @@ FILES = [
     "conditions_board.json",
     "mf_lookup.json",
     "ipo_history.json",
+    "shareholding.json",
 ]
 
 

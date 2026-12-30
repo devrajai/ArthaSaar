@@ -1,20 +1,20 @@
 {
- "checked_at": "2026-12-29",
+ "checked_at": "2026-12-30",
  "max_lag_days": 4,
  "archives": [
   {
    "path": "data/candles/daily.parquet",
    "newest": "2026-12-29",
    "note": null,
-   "lag_days": 0,
+   "lag_days": 1,
    "stale": false
   },
   {
    "path": "data/candles/daily_adj.parquet",
-   "newest": null,
-   "note": "file missing",
-   "lag_days": null,
-   "stale": true
+   "newest": "2026-12-29",
+   "note": null,
+   "lag_days": 1,
+   "stale": false
   },
   {
    "path": "data/candles/cm_daily.parquet",
@@ -27,7 +27,7 @@
    "path": "data/stock_history",
    "newest": "2026-12-29",
    "note": "3,554 symbol files",
-   "lag_days": 0,
+   "lag_days": 1,
    "stale": false
   }
  ],

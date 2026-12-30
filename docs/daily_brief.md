@@ -4,20 +4,20 @@ Data: 2026-12-29
 
 ## Market
 
-- **2,837** stocks scan hue
-- **1,119** 200-day average ke upar (39.4%)
-- **55** mein dono signals on
-- 20-day volatility ka average **47.3%**
+- **2,805** stocks scan hue
+- **1,104** 200-day average ke upar (39.4%)
+- **235** mein dono signals on
+- 20-day volatility ka average **64.1%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDADD | 1,162.0 | +0.0% | 100 | +2.1% | -0% |
-| LIQUIDSHRI | 1,137.71 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDBETF | 1,115.16 | +0.9% | 100 | +2.9% | -3% |
+| LIQGRWBEES | 1,071.55 | +1.0% | 100 | +2.9% | - |
+| SBILIQETF | 1,072.04 | +1.0% | 100 | +2.9% | - |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
-| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -43,7 +43,7 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 - Brokerages' choice: Kotak Neo, Motilal Oswal, ICICI Direct pick 15 stocks for 2027 _(ET Markets)_
 - Sebi tightens advertising rules for online bond platforms, mandates warning that fixed returns are not guarant _(ET Markets)_
 - India bonds slide as US debt selloff compounds supply pain _(ET Markets)_
-- US Stock Market live updates: US stocks edge lower as Cuba tensions and tech jitters dent year-end cheer _(ET Markets)_
+- US Stock Market Highlights: US stocks end lower as AI concerns and rising Treasury yields weigh _(ET Markets)_
 - NBFC stocks down up to 30% in 3 months! InCred sees up to 70% upside in these 9 stocks. Time to buy? _(ET Markets)_
 - Ashok Leyland among 4 stocks hitting 52-week low; slipped up to 11% in a month _(ET Markets)_
 

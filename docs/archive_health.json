@@ -20,20 +20,18 @@
    "path": "data/candles/cm_daily.parquet",
    "newest": "2026-12-29",
    "note": null,
-   "lag_days": 0,
+   "lag_days": 1,
    "stale": false
   },
   {
    "path": "data/stock_history",
-   "newest": "2026-12-29",
+   "newest": "2026-12-28",
    "note": "3,554 symbol files",
-   "lag_days": 1,
+   "lag_days": 2,
    "stale": false
   }
  ],
  "stale": false,
- "worst_lag_days": 0,
- "optional_absent": [
-  "data/candles/daily_adj.parquet"
- ]
+ "worst_lag_days": 2,
+ "optional_absent": []
 }

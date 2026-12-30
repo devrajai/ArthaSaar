@@ -1,21 +1,20 @@
 # Aaj ka brief
 
-Data: 2026-12-29
+Data: 2026-12-30
 
 ## Market
 
-- **2,805** stocks scan hue
-- **1,104** 200-day average ke upar (39.4%)
-- **235** mein dono signals on
-- 20-day volatility ka average **64.1%**
+- **2,804** stocks scan hue
+- **1,036** 200-day average ke upar (36.9%)
+- **52** mein dono signals on
+- 20-day volatility ka average **48.8%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDBETF | 1,115.16 | +0.9% | 100 | +2.9% | -3% |
-| LIQGRWBEES | 1,071.55 | +1.0% | 100 | +2.9% | - |
-| SBILIQETF | 1,072.04 | +1.0% | 100 | +2.9% | - |
+| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
 
@@ -38,14 +37,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Dollar perched near 22-month high ahead of Fed minutes _(ET Markets)_
+- Oil prices dip despite fresh Houthi strikes on Saudi energy facilities _(ET Markets)_
+- Gold holds steady as markets await Fed minutes for rate clues _(ET Markets)_
+- Sensex Today | Nifty 50 | Stock Market Live Updates: GIFT Nifty signals a positive start; Asian shares trade l _(ET Markets)_
+- AI trade faces tougher test as Street seeks winners beyond tech _(ET Markets)_
+- Global Market Today: Asian equities decline, Treasuries hold losses _(ET Markets)_
 - Market Trading Guide: Motilal Oswal among 4 stocks to buy on Wednesday for strong returns _(ET Markets)_
 - 8 remarkable trades in global markets in 2026 _(ET Markets)_
-- Brokerages' choice: Kotak Neo, Motilal Oswal, ICICI Direct pick 15 stocks for 2027 _(ET Markets)_
-- Sebi tightens advertising rules for online bond platforms, mandates warning that fixed returns are not guarant _(ET Markets)_
-- India bonds slide as US debt selloff compounds supply pain _(ET Markets)_
-- US Stock Market Highlights: US stocks end lower as AI concerns and rising Treasury yields weigh _(ET Markets)_
-- NBFC stocks down up to 30% in 3 months! InCred sees up to 70% upside in these 9 stocks. Time to buy? _(ET Markets)_
-- Ashok Leyland among 4 stocks hitting 52-week low; slipped up to 11% in a month _(ET Markets)_
 
 ## Astrology ka record
 

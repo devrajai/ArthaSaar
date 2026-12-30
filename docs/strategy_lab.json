@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-30T03:01:13Z",
+ "updated": "2026-12-30T09:42:11Z",
  "history_from": "2016-12-29",
- "history_to": "2026-12-28",
+ "history_to": "2026-12-29",
  "tests": [
   {
    "claim": "Nifty rises in December, called the Santa Rally",
@@ -25,8 +25,8 @@
    "claim": "Nifty closes between the highest call OI strike and the highest put OI strike",
    "needs": "daily option chain with open interest per strike",
    "testable": true,
-   "result": "closed inside the walls on 44 of 54 expiries (81%)",
-   "comparison": "a band of the same width, centred on spot, held 89%",
+   "result": "closed inside the walls on 44 of 55 expiries (80%)",
+   "comparison": "a band of the same width, centred on spot, held 87%",
    "verdict": "no better than a wide band",
    "detail": "The walls are a median 5.8% of spot wide while the median move is 0.98%. A band that wide contains almost anything, so the percentage measures the width, not the forecast."
   },
@@ -61,8 +61,8 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "73,256 nights, 62.2% gapped up, median +0.273%, mean +0.469%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.103% on the median",
+   "result": "73,336 nights, 62.2% gapped up, median +0.272%, mean +0.468%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.102% on the median",
    "verdict": "survives costs",
    "detail": "The mean is 1.72 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },

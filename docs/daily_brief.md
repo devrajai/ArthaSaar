@@ -5,9 +5,9 @@ Data: 2026-12-30
 ## Market
 
 - **2,804** stocks scan hue
-- **1,036** 200-day average ke upar (36.9%)
-- **52** mein dono signals on
-- 20-day volatility ka average **48.8%**
+- **1,019** 200-day average ke upar (36.3%)
+- **51** mein dono signals on
+- 20-day volatility ka average **155.3%**
 
 ### Sabse saaf signals
 
@@ -17,6 +17,7 @@ Data: 2026-12-30
 | LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
+| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -37,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- Dollar perched near 22-month high ahead of Fed minutes _(ET Markets)_
-- Oil prices dip despite fresh Houthi strikes on Saudi energy facilities _(ET Markets)_
-- Gold holds steady as markets await Fed minutes for rate clues _(ET Markets)_
-- Sensex Today | Nifty 50 | Stock Market Live Updates: GIFT Nifty signals a positive start; Asian shares trade l _(ET Markets)_
-- AI trade faces tougher test as Street seeks winners beyond tech _(ET Markets)_
-- Global Market Today: Asian equities decline, Treasuries hold losses _(ET Markets)_
-- Market Trading Guide: Motilal Oswal among 4 stocks to buy on Wednesday for strong returns _(ET Markets)_
-- 8 remarkable trades in global markets in 2026 _(ET Markets)_
+- Softer oil, US yields buoy India bonds ahead of New Year _(ET Markets)_
+- Rupee dips 2 paise to 93.65 against US dollar in early trade _(ET Markets)_
+- China issues $6 billion in special bonds for goods trade-in funds _(ET Markets)_
+- South Korea blocks Naver's $11 billion takeover of crypto exchange operator _(ET Markets)_
+- Tata Motors PV and TCS among 6 Tata group stocks that fell over 20% in 2026. How many do you own? _(ET Markets)_
+- Micron shares fall 4.5% for seventh straight session: What's behind the decline? _(ET Markets)_
+- Critical Metals stock jumps: Why the Greenland rare-earth developer is back in focus _(ET Markets)_
+- Want to ride the 2027 market rally? Axis Direct names 9 stocks with up to 54% upside _(ET Markets)_
 
 ## Astrology ka record
 

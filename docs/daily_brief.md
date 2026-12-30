@@ -4,20 +4,20 @@ Data: 2026-12-30
 
 ## Market
 
-- **2,804** stocks scan hue
-- **1,019** 200-day average ke upar (36.3%)
-- **51** mein dono signals on
-- 20-day volatility ka average **155.3%**
+- **2,834** stocks scan hue
+- **1,062** 200-day average ke upar (37.5%)
+- **93** mein dono signals on
+- 20-day volatility ka average **51.5%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
-| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
-| BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
-| GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
-| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
+| LIQUIDSHRI | 1,138.05 | +0.0% | 100 | +2.0% | -0% |
+| LIQGRWBEES | 1,071.72 | +0.0% | 100 | +2.0% | - |
+| LIQUIDADD | 1,162.35 | +0.0% | 100 | +2.1% | -0% |
+| LIQUIDBETF | 1,115.34 | +0.0% | 100 | +2.0% | -3% |
+| LIQUIDCASE | 117.71 | +0.0% | 100 | +2.1% | -0% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,21 +38,21 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Suzlon Energy among 9 stocks hitting 52-week low; slipped up to 17% in a month _(ET Markets)_
+- Rupee lingers near one-month low as dollar climbs, oil firms step up bids _(ET Markets)_
 - Softer oil, US yields buoy India bonds ahead of New Year _(ET Markets)_
 - Rupee dips 2 paise to 93.65 against US dollar in early trade _(ET Markets)_
 - China issues $6 billion in special bonds for goods trade-in funds _(ET Markets)_
 - South Korea blocks Naver's $11 billion takeover of crypto exchange operator _(ET Markets)_
+- Want to Rely Less on Your Monthly Salary? Take the 20% Expense Challenge in 2027 _(ET Markets)_
 - Tata Motors PV and TCS among 6 Tata group stocks that fell over 20% in 2026. How many do you own? _(ET Markets)_
-- Micron shares fall 4.5% for seventh straight session: What's behind the decline? _(ET Markets)_
-- Critical Metals stock jumps: Why the Greenland rare-earth developer is back in focus _(ET Markets)_
-- Want to ride the 2027 market rally? Axis Direct names 9 stocks with up to 54% upside _(ET Markets)_
 
 ## Astrology ka record
 
-- 42 predictions jama, 31 date ke saath
-- 2026-12-28:  → **up**
+- 43 predictions jama, 32 date ke saath
 - 2026-12-29:  → **down**
 - 2026-12-30:  → **pending**
+- 2026-12-31:  → **pending**
 
 _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 

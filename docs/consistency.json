@@ -19,14 +19,26 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2237,
-   "differing": 398,
-   "share_pct": 17.8,
+   "differing": 1014,
+   "share_pct": 45.3,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
      "b": 258.85,
      "pct": 5990.59
+    },
+    {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 331.8,
+     "pct": 4981.16
+    },
+    {
+     "symbol": "MITTAL",
+     "a": 0.67,
+     "b": 9.2,
+     "pct": 1273.13
     },
     {
      "symbol": "SUPREMEENG",
@@ -41,34 +53,22 @@
      "pct": 407.54
     },
     {
-     "symbol": "VIJIFIN",
-     "a": 3.18,
-     "b": 10.53,
-     "pct": 231.13
+     "symbol": "QUINTEGRA",
+     "a": 1.94,
+     "b": 6.81,
+     "pct": 251.03
     },
     {
-     "symbol": "VERANDA",
-     "a": 212.76,
-     "b": 14.75,
-     "pct": 93.07
+     "symbol": "ROLLT",
+     "a": 2.1,
+     "b": 5.87,
+     "pct": 179.52
     },
     {
-     "symbol": "DSKULKARNI",
-     "a": 41.8,
-     "b": 79.09,
-     "pct": 89.21
-    },
-    {
-     "symbol": "SIMBHALS",
-     "a": 34.97,
-     "b": 5.7,
-     "pct": 83.7
-    },
-    {
-     "symbol": "UNIVPHOTO",
-     "a": 376.39,
-     "b": 688.5,
-     "pct": 82.92
+     "symbol": "NRL",
+     "a": 76.61,
+     "b": 204.2,
+     "pct": 166.54
     }
    ]
   },

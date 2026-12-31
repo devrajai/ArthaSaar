@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T12:31:12Z",
+ "updated": "2026-12-31T20:05:11Z",
  "history_from": "2017-01-02",
  "history_to": "2026-12-31",
  "tests": [
@@ -34,10 +34,10 @@
    "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
    "needs": "intraday bars at minute or five-minute resolution",
    "testable": true,
-   "result": "80 trades over 80 sessions, 57% win, +2620 points gross",
-   "comparison": "11.9 points of cost per trade takes it to +1668 points net",
+   "result": "81 trades over 81 sessions, 58% win, +2735 points gross",
+   "comparison": "11.9 points of cost per trade takes it to +1771 points net",
    "verdict": "disagrees with the video - sample too small to settle it",
-   "detail": "Only 80 sessions of intraday bars are held and this run makes 32.8 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 80 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it."
+   "detail": "Only 81 sessions of intraday bars are held and this run makes 33.8 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 81 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it."
   },
   {
    "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
@@ -61,10 +61,10 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "65,401 nights, 62.2% gapped up, median +0.292%, mean +0.479%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.122% on the median",
+   "result": "64,324 nights, 62.4% gapped up, median +0.296%, mean +0.482%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.126% on the median",
    "verdict": "survives costs",
-   "detail": "The mean is 1.64 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
+   "detail": "The mean is 1.63 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },
   {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",

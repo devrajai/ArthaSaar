@@ -4,20 +4,20 @@ Data: 2026-12-31
 
 ## Market
 
-- **2,840** stocks scan hue
-- **1,074** 200-day average ke upar (37.8%)
-- **97** mein dono signals on
-- 20-day volatility ka average **50.1%**
+- **2,805** stocks scan hue
+- **1,076** 200-day average ke upar (38.4%)
+- **220** mein dono signals on
+- 20-day volatility ka average **64.7%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDSHRI | 1,138.24 | +0.0% | 100 | +2.0% | -0% |
-| LIQGRWBEES | 1,071.89 | +0.0% | 100 | +2.0% | - |
-| LIQUIDADD | 1,162.55 | +0.0% | 100 | +2.1% | -0% |
-| LIQUIDBETF | 1,115.5 | +0.0% | 100 | +2.0% | -3% |
-| LIQUIDCASE | 117.73 | +0.0% | 100 | +2.1% | -0% |
+| LIQUIDBETF | 1,115.5 | +1.0% | 100 | +2.9% | -3% |
+| LIQUIDSHRI | 1,138.24 | +1.0% | 100 | +2.8% | -0% |
+| LIQGRWBEES | 1,071.89 | +1.0% | 100 | +2.9% | - |
+| LIQUIDCASE | 117.73 | +1.0% | 100 | +3.0% | -0% |
+| LIQUIDPLUS | 1,120.62 | +1.0% | 100 | +3.0% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Up to 760% returns! Meet the top wealth-creator stocks of the US markets in 2026 _(ET Markets)_
+- Dollar may wrong-foot bears again in 2027, say investors _(ET Markets)_
+- Adani Power and Adani Enterprises among 5 Adani group stocks that surge upto 27% in 2026. Do you hold any of t _(ET Markets)_
+- Indian bonds suffer worst year since 2022 on oil shock, rate hikes _(ET Markets)_
+- US Stock Market live: US stocks fall as AI concerns, rising yields and Iran tensions weigh on Wall Street _(ET Markets)_
+- Smallcap mutual funds rule 2026 return charts. Check top 5 performers _(ET Markets)_
+- Aegis Logistics among 8 stocks hitting 52-week highs; stock rallies up to 29% in a month _(ET Markets)_
 - SEBI notifies eight-year tenure cap for depository MDs, tighter gold and silver ETF storage norms _(ET Markets)_
-- Sebi overhauls SME IPO framework; minimum application size cut to Rs 1 lakh _(ET Markets)_
-- Axis Bank extends Axis Max Life listing deadline by a year to April 2028 _(ET Markets)_
-- From Jio Platforms to NSE: How the biggest IPOs of 2026 are faring now _(ET Markets)_
-- Rupee falls for ninth year as oil, outflows test RBI defences _(ET Markets)_
-- Stock Market in 2026: Crashes, IPOs and Shockers _(ET Markets)_
-- Meta stock outlook: What should investors watch next? _(ET Markets)_
-- India bonds buckle on last day of worst year in four _(ET Markets)_
 
 ## Astrology ka record
 

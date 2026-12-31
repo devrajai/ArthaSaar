@@ -3777,85 +3777,147 @@ async function sectorLeadLagCard(){
   if (!d || !Array.isArray(d.sectors) || !d.sectors.length) return null;
   const box = document.createElement('div');
   const nf = v => Number(v || 0).toLocaleString('en-IN');
+  const HS = (d.horizons || [1]).map(String);
+  const HL = { '1': 'Next session', '2': '2 sessions', '5': '5 sessions' };
+  let h = HS[0];
 
-  // weighted across sectors: how many events, and what they averaged next session
-  let ev = 0, sumNext = 0, sumBase = 0;
-  d.sectors.forEach(x => {
-    const n = Number(x.events) || 0;
-    ev += n;
-    sumNext += (Number(x.next_day_pct) || 0) * n;
-    sumBase += (Number(x.baseline_pct) || 0) * n;
-  });
-  const nextAll = ev ? sumNext / ev : 0, baseAll = ev ? sumBase / ev : 0;
+  const dyn = document.createElement('div');
+  box.append(dyn);
 
-  const head = document.createElement('p');
-  head.className = 'big';
-  head.style.margin = '0 0 2px';
-  head.innerHTML = (nextAll >= 0 ? '+' : '') + num(nextAll, 2) + '% <span style="font-size:14px" class="sub">'
-    + 'the next session, after a 5% day</span>';
-  box.append(head);
+  function draw(){
+    dyn.innerHTML = '';
+    // weighted across sectors for this horizon
+    let ev = 0, sumF = 0, sumB = 0;
+    d.sectors.forEach(x => {
+      const hh = (x.h || {})[h] || {};
+      const n = Number(x.events) || 0;
+      ev += n;
+      sumF += (Number(hh.fwd_pct) || 0) * n;
+      sumB += (Number(hh.baseline_pct) || 0) * n;
+    });
+    const fwdAll = ev ? sumF / ev : 0, baseAll = ev ? sumB / ev : 0;
 
-  const sub = document.createElement('p');
-  sub.className = 'sub';
-  sub.style.margin = '0 0 8px';
-  sub.textContent = 'Across ' + nf(ev) + ' such events in ' + d.sectors.length + ' sectors, the rest of the '
-    + 'sector averaged ' + num(nextAll, 2) + '% the next session. An ordinary session averages '
-    + num(baseAll, 2) + '%. The gap is ' + num(nextAll - baseAll, 2) + ' pp.';
-  box.append(sub);
+    const head = document.createElement('p');
+    head.className = 'big';
+    head.style.margin = '0 0 2px';
+    head.innerHTML = (fwdAll >= 0 ? '+' : '') + num(fwdAll, 2) + '% <span style="font-size:14px" class="sub">'
+      + 'over the ' + (h === '1' ? 'next session' : h + ' sessions') + ', after a 5% day</span>';
+    dyn.append(head);
 
-  // the pair the post named
-  (d.named_pair || []).forEach(np => {
-    const t = document.createElement('p');
-    t.className = 'sub';
-    t.style.cssText = 'margin:0 0 6px;line-height:1.6';
-    t.innerHTML = '<b>' + esc(np.leader) + ' \u2192 ' + esc(np.follower) + '</b>: after ' + np.n
-      + ' sessions where ' + esc(np.leader) + ' rose 5% or more, ' + esc(np.follower)
-      + ' averaged ' + (np.next_day_pct >= 0 ? '+' : '') + num(np.next_day_pct, 2) + '% the next day '
-      + '(baseline ' + num(np.baseline_pct, 2) + '%, lift ' + num(np.lift_pp, 2) + ' pp). '
-      + 'Higher ' + num(np.hit_pct, 1) + '% of the time, against ' + num(np.baseline_hit_pct, 1)
-      + '% of ordinary days.';
-    box.append(t);
-  });
+    const sub = document.createElement('p');
+    sub.className = 'sub';
+    sub.style.margin = '0 0 8px';
+    sub.textContent = 'Across ' + nf(ev) + ' such events in ' + d.sectors.length + ' sectors, the rest of the '
+      + 'sector averaged ' + num(fwdAll, 2) + '%. An ordinary ' + (h === '1' ? 'session' : h + '-session window')
+      + ' averages ' + num(baseAll, 2) + '%. The gap is ' + num(fwdAll - baseAll, 2) + ' pp.';
+    dyn.append(sub);
 
-  box.append(makeTable(d.sectors.map(x => ({
-    sector: x.sector, stocks: x.stocks, events: x.events,
-    next: x.next_day_pct, base: x.baseline_pct, lift: x.lift_pp
-  })), [
-    { k: 'sector', label: 'Sector' },
-    { k: 'stocks', label: 'Stocks', r: 1 },
-    { k: 'events', label: 'Events', r: 1, html: v => nf(v) },
-    { k: 'next', label: 'Next day', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 2) + '%' },
-    { k: 'base', label: 'Baseline', r: 1, html: v => num(v, 2) + '%' },
-    { k: 'lift', label: 'Lift', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 2) + ' pp' }
-  ], { limit: 20, noSearch: true, csvName: 'arthasaar-sector-leadlag' }));
+    // the pair the post named, for this horizon
+    ((d.named_pair || {})[h] || []).forEach(np => {
+      const t = document.createElement('p');
+      t.className = 'sub';
+      t.style.cssText = 'margin:0 0 6px;line-height:1.6';
+      t.innerHTML = '<b>' + esc(np.leader) + ' \u2192 ' + esc(np.follower) + '</b>: after ' + np.n
+        + ' sessions where ' + esc(np.leader) + ' rose 5% or more, ' + esc(np.follower)
+        + ' averaged ' + (np.fwd_pct >= 0 ? '+' : '') + num(np.fwd_pct, 2) + '% '
+        + (h === '1' ? 'the next day' : 'over the next ' + h + ' sessions')
+        + ' (baseline ' + num(np.baseline_pct, 2) + '%, lift ' + num(np.lift_pp, 2) + ' pp). '
+        + 'Higher ' + num(np.hit_pct, 1) + '% of the time, against ' + num(np.baseline_hit_pct, 1)
+        + '% of ordinary windows.';
+      dyn.append(t);
+    });
 
-  const h2 = document.createElement('p');
-  h2.className = 'sub';
-  h2.style.cssText = 'margin:14px 0 4px;font-weight:600';
-  h2.textContent = 'Strongest leader \u2192 follower pairs by t (' + d.pairs.length + ' shown of '
-    + nf(d.pairs_tested) + ' tested)';
-  box.append(h2);
+    dyn.append(makeTable(d.sectors.map(x => {
+      const hh = (x.h || {})[h] || {};
+      return { sector: x.sector, stocks: x.stocks, events: x.events,
+               fwd: hh.fwd_pct, base: hh.baseline_pct, lift: hh.lift_pp };
+    }), [
+      { k: 'sector', label: 'Sector' },
+      { k: 'stocks', label: 'Stocks', r: 1 },
+      { k: 'events', label: 'Events', r: 1, html: v => nf(v) },
+      { k: 'fwd', label: h === '1' ? 'Next day' : h + ' sessions', r: 1,
+        html: v => v == null ? '\u2014' : (v >= 0 ? '+' : '') + num(v, 2) + '%' },
+      { k: 'base', label: 'Baseline', r: 1, html: v => v == null ? '\u2014' : num(v, 2) + '%' },
+      { k: 'lift', label: 'Lift', r: 1,
+        html: v => v == null ? '\u2014' : (v >= 0 ? '+' : '') + num(v, 2) + ' pp' }
+    ], { limit: 20, noSearch: true, csvName: 'arthasaar-sector-leadlag-' + h + 'd' }));
 
-  box.append(makeTable(d.pairs.map(p => ({
-    pair: p.leader + ' \u2192 ' + p.follower, dir: p.dir === 'up' ? 'leader up' : 'leader down',
-    n: p.n, next: p.next_day_pct, lift: p.lift_pp, t: p.t
-  })), [
-    { k: 'pair', label: 'Leader \u2192 follower' },
-    { k: 'dir', label: 'Event' },
-    { k: 'n', label: 'n', r: 1 },
-    { k: 'next', label: 'Next day', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 2) + '%' },
-    { k: 'lift', label: 'Lift', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 2) + ' pp' },
-    { k: 't', label: 't', r: 1, html: v => num(v, 2) }
-  ], { limit: 20, placeholder: 'Search a pair\u2026', csvName: 'arthasaar-leadlag-pairs' }));
+    const h2 = document.createElement('p');
+    h2.className = 'sub';
+    h2.style.cssText = 'margin:14px 0 4px;font-weight:600';
+    const pairs = (d.pairs || {})[h] || [];
+    h2.textContent = 'Strongest ' + pairs.length + ' leader \u2192 follower pairs by t (of '
+      + nf((d.pairs_tested || {})[h] || 0) + ' tested over ' + (h === '1' ? '1 session' : h + ' sessions') + ')';
+    dyn.append(h2);
+
+    dyn.append(makeTable(pairs.map(p => ({
+      pair: p.leader + ' \u2192 ' + p.follower, dir: p.dir === 'up' ? 'leader up' : 'leader down',
+      n: p.n, fwd: p.fwd_pct, lift: p.lift_pp, t: p.t
+    })), [
+      { k: 'pair', label: 'Leader \u2192 follower' },
+      { k: 'dir', label: 'Event' },
+      { k: 'n', label: 'n', r: 1 },
+      { k: 'fwd', label: h === '1' ? 'Next day' : h + ' sessions', r: 1,
+        html: v => (v >= 0 ? '+' : '') + num(v, 2) + '%' },
+      { k: 'lift', label: 'Lift', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 2) + ' pp' },
+      { k: 't', label: 't', r: 1, html: v => num(v, 2) }
+    ], { limit: 60, placeholder: 'Search a pair\u2026', csvName: 'arthasaar-leadlag-pairs-' + h + 'd' }));
+
+    const cnt = document.createElement('p');
+    cnt.className = 'sub';
+    cnt.style.margin = '8px 0 0';
+    cnt.style.lineHeight = '1.6';
+    cnt.textContent = 'Of ' + nf((d.pairs_tested || {})[h] || 0) + ' pairs tested at this horizon, '
+      + nf((d.pairs_abs_t_ge_2 || {})[h] || 0) + ' cleared |t| = 2. Chance alone would give about '
+      + nf((d.chance_expected || {})[h] || 0) + ' - the count is higher because events overlap: a '
+      + 'whole sector can have a 5% day at once, so the t-statistic treats far fewer independent '
+      + 'trials than it assumes. The list above is the top of that pile, not a shortlist.';
+    dyn.append(cnt);
+  }
+
+  // horizon buttons
+  if (HS.length > 1){
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px';
+    const btns = {};
+    HS.forEach(x => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = HL[x] || (x + ' sessions');
+      b.addEventListener('click', () => {
+        h = x;
+        HS.forEach(k => { btns[k].classList.toggle('on', k === h); });
+        draw();
+      });
+      btns[x] = b;
+      bar.append(b);
+    });
+    box.append(bar);
+    setTimeout(() => HS.forEach(k => btns[k].classList.toggle('on', k === h)), 0);
+  }
+  draw();
+
+  // the last session's biggest movers and the sector each sits in
+  if (Array.isArray(d.today) && d.today.length){
+    const h3 = document.createElement('p');
+    h3.className = 'sub';
+    h3.style.cssText = 'margin:14px 0 4px;font-weight:600';
+    h3.textContent = 'Biggest moves of the last session the archive holds'
+      + (d.today_date ? ' \u00b7 ' + esc(d.today_date) : '');
+    box.append(h3);
+    box.append(makeTable(d.today.map(x => ({ symbol: x.symbol, sector: x.sector, chg: x.chg_pct })), [
+      { k: 'symbol', label: 'Stock' },
+      { k: 'sector', label: 'Sector' },
+      { k: 'chg', label: 'Change', r: 1,
+        html: v => '<span style="color:' + (v >= 0 ? 'var(--up)' : 'var(--down)') + '">'
+          + (v >= 0 ? '+' : '') + num(v, 2) + '%</span>' }
+    ], { limit: 20, noSearch: true, csvName: 'arthasaar-leadlag-movers' }));
+  }
 
   const note = document.createElement('p');
   note.className = 'sub';
   note.style.margin = '8px 0 0';
   note.style.lineHeight = '1.6';
-  note.textContent = 'This is a test, not a signal. ' + nf(d.pairs_tested) + ' pairs were tested and '
-    + nf(d.pairs_abs_t_ge_2) + ' cleared |t| = 2, where chance alone would give about '
-    + nf(d.pairs_abs_t_ge_2_expected_by_chance) + '. Events overlap - a whole sector can have a 5% day at '
-    + 'once - so the sector average is not a set of independent trials. ' + (d.note || '');
+  note.textContent = 'This is a test, not a signal. ' + (d.note || '');
   box.append(note);
 
   const caut = document.createElement('p');

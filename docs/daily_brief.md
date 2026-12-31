@@ -4,17 +4,17 @@ Data: 2026-12-31
 
 ## Market
 
-- **2,828** stocks scan hue
-- **1,103** 200-day average ke upar (39.0%)
-- **56** mein dono signals on
-- 20-day volatility ka average **47.4%**
+- **2,806** stocks scan hue
+- **1,009** 200-day average ke upar (36.0%)
+- **47** mein dono signals on
+- 20-day volatility ka average **49.1%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDBETF | 1,115.16 | +0.0% | 100 | +2.0% | -3% |
-| LIQUIDCASE | 117.69 | +0.0% | 100 | +2.1% | -0% |
+| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 | GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
 | GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- Oil prices rise more than 2% after fresh Houthi strikes on Riyadh _(ET Markets)_
-- Gold heads for biggest annual drop since 2013 on hawkish Fed outlook _(ET Markets)_
-- Sensex Today | Nifty 50 | Stock Market Live Updates: GIFT Nifty signals a muted start; Asian shares trade lowe _(ET Markets)_
-- Global Market Today: Asian stocks dip in thin trading, dollar steadies _(ET Markets)_
-- Adani Ports hits the high notes as ITC, TCS drag in Nifty 50’s 2026 scorecard _(ET Markets)_
-- US Stock Market live: US stocks end lower as AI uncertainty weighs on sentiment _(ET Markets)_
-- India's 10-year bond posts best day in a week as oil retreats _(ET Markets)_
-- SMBC set to take the driver's seat at Yes Bank: What you need to know about the Rs 69,928 crore deal _(ET Markets)_
+- From Liquidity to Leverage: How 2026 changed the risk-return equation for Indian bonds _(ET Markets)_
+- Smallcap stocks strike back! 10 multibaggers that doubled investors’ money in 2026 _(ET Markets)_
+- Rupee falls 14 paise to 93.85 against US dollar in early trade _(ET Markets)_
+- Patanjali Foods among 4 stocks close crossing below VWAP. Do you own any? _(ET Markets)_
+- Paytm among 5 stocks flashing White Marubozu signal _(ET Markets)_
+- NTPC Green Energy plans second debt sale for FY27 in January, bankers say _(ET Markets)_
+- Lenskart among 6 stocks flashing RSI Trending Up signal _(ET Markets)_
+- Negative Breakout: These 4 stocks closed below their 200-DMAs _(ET Markets)_
 
 ## Astrology ka record
 

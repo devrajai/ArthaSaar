@@ -1,11 +1,17 @@
 {
-  "_comment": "Dates that trade OUTSIDE the normal weekday schedule. NSE announces each one separately, so this is hand-maintained rather than scraped. Times are IST.",
+  "_what": "Sessions that trade outside the normal weekday hours. build_market_status.py copies these into docs/market_status.json as special_sessions and the browser uses them instead of 09:15-15:30 on that date.",
   "sessions": [
     {
       "date": "2026-11-08",
       "open": "14:20",
       "close": "15:30",
       "label": "Muhurat trading (Diwali Laxmi Pujan)"
+    },
+    {
+      "date": "2027-10-29",
+      "label": "Muhurat trading (Diwali Laxmi Pujan)",
+      "timings_tba": true,
+      "note": "NSE's 2027 holiday circular confirms the Muhurat session on Friday 29 Oct 2027 and says the timings will be notified separately. No times are stored until that circular - a made-up 14:20 would put a wrong 'closes at' on the page."
     }
   ]
 }

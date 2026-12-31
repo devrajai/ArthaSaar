@@ -43,7 +43,26 @@ TRADING_DAYS = 252
 
 
 def nifty_closes() -> pd.Series | None:
-    """Daily Nifty closes, from the local Yahoo cache or a fresh download."""
+    """Daily Nifty closes, from the local Yahoo cache or a fresh download.
+
+    The pipeline's own file comes first: data/macro/nifty_index.parquet is written every night
+    from the same Yahoo feed and is already in the checkout, so the step needs no network and
+    no yfinance. Before this the script only looked in data/yahoo/, a folder that does not
+    exist, and fell through to yfinance - which is why it printed "could not get Nifty closes"
+    and published nothing.
+    """
+    try:
+        df = pd.read_parquet("data/macro/nifty_index.parquet")
+        cols = {c.lower(): c for c in df.columns}
+        dcol, ccol = cols.get("date"), cols.get("close")
+        if dcol and ccol:
+            s = pd.Series(df[ccol].astype(float).values,
+                          index=pd.to_datetime(df[dcol], errors="coerce")).dropna()
+            if len(s) > 60:
+                print(f"  nifty closes: {len(s)} sessions from data/macro/nifty_index.parquet")
+                return s.sort_index()
+    except Exception:
+        pass
     for p in sorted(glob.glob("data/yahoo/*NSEI*.parquet")) + sorted(glob.glob("data/yahoo/*NSEI*.csv")):
         try:
             df = pd.read_parquet(p) if p.endswith(".parquet") else pd.read_csv(p)

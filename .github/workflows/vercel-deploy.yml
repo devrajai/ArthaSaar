@@ -34,8 +34,18 @@ on:
       - ".github/workflows/vercel-deploy.yml"
   # The pipeline writes many JSON files in one run. A small fixed schedule avoids spending
   # the deployment quota on every intermediate data commit while still refreshing the site.
+  #
+  # FOUR TIMES A DAY, NOT ONCE.
+  #
+  # One 07:30 IST deploy meant the live site sat on yesterday's numbers until the next morning
+  # whenever that run was late - which is what happened on 29 December: the 07:30 job ran at
+  # 14:20 and the site showed the previous day all day. The free tier allows 100 deployments in
+  # 24 hours, so four is nothing. Each slot sits just after a job that writes data.
   schedule:
-    - cron: "0 2 * * *" # once daily (07:30 AM IST) after the nightly pipeline & quota reset
+    - cron: "0 2 * * *"      # 07:30 IST - after the nightly pipeline and the quota reset
+    - cron: "30 4 * * 1-6"   # 10:00 IST - after the 08:00 IST morning message
+    - cron: "30 11 * * 1-5"  # 17:00 IST - after the market close
+    - cron: "30 18 * * 1-5"  # 00:00 IST - after the 23:00 IST pipeline
   workflow_dispatch: {}
 
 permissions:

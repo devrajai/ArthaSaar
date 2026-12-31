@@ -37,6 +37,8 @@ SESSIONS = [
     ("2023-11-12", "Sunday", "Diwali Laxmi Pujan"),
     ("2024-11-01", "Friday", "Diwali Laxmi Pujan"),
     ("2025-10-21", "Tuesday", "Diwali Laxmi Pujan"),
+    ("2026-11-08", "Sunday", "Diwali Laxmi Pujan"),
+    ("2027-10-29", "Friday", "Diwali Laxmi Pujan"),
 ]
 FORWARD = (1, 5, 20)
 

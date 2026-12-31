@@ -46,13 +46,21 @@ jobs:
             --url https://devrajai.github.io/ArthaSaar \
             --commit "$(git rev-parse --short=7 HEAD)"
 
+      # THE STAMP IS NOT COMPARED WITH HEAD ANY MORE. Between the 07:30 deploy and this 09:30
+      # check the pipeline commits its own data, so HEAD has almost always moved and a strict
+      # compare failed on a normal day - an alarm that cries wolf is the same as no alarm.
+      # --max-age-hours 12 says what actually matters: is the live build older than half a day?
+      # A stamp that matches HEAD passes at once; one that does not is looked up on GitHub and
+      # allowed through if the commit it serves is younger than 12 hours.
       - name: Smoke test Vercel
         continue-on-error: true
         id: vercel
         run: |
           python scripts/smoke_test_site.py \
             --url https://arthasaar.vercel.app \
-            --commit "$(git rev-parse --short=7 HEAD)"
+            --commit "$(git rev-parse --short=7 HEAD)" \
+            --max-age-hours 12 \
+            --repo devrajai/ArthaSaar
 
       - name: Record which build is live
         if: steps.vercel.outcome == 'success'

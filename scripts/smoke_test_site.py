@@ -38,11 +38,42 @@ def get(url, timeout=20):
         return 0, str(e)[:100]
 
 
+def commit_age_hours(sha, repo, timeout=15):
+    """How old is this commit, in hours? None when it cannot be looked up.
+
+    The GitHub API is read-only here and unauthenticated, so it is rate-limited to 60 calls an
+    hour - one call a day is nothing. A lookup failure returns None and the caller treats the
+    build as stale, which is the safe direction.
+    """
+    if not sha:
+        return None
+    import json
+    import time as _t
+    from datetime import datetime, timezone
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/commits/{sha}",
+            headers={"User-Agent": "ArthaSaar-smoke", "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))
+        ts = (d.get("commit") or {}).get("committer", {}).get("date")
+        if not ts:
+            return None
+        then = datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        return (_t.time() - then.timestamp()) / 3600.0
+    except Exception:
+        return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Does the deployed site actually work?")
     ap.add_argument("--url", required=True)
     ap.add_argument("--commit", default=os.environ.get("GITHUB_SHA", "")[:7])
     ap.add_argument("--data-file", default="news_feed.json")
+    ap.add_argument("--max-age-hours", type=float, default=12.0,
+                    help="a live build that is not HEAD is still fine if the commit it serves is "
+                         "younger than this many hours (the pipeline commits data all day)")
+    ap.add_argument("--repo", default="devrajai/ArthaSaar")
     args = ap.parse_args()
 
     base = args.url.rstrip("/")
@@ -82,9 +113,19 @@ def main() -> int:
     if args.commit:
         expected = args.commit.strip()[:7]
         ok = live == expected
-        print(f"  {'ok  ' if ok else 'FAIL'}  build stamp            live {live or 'none'} vs {expected}")
-        if not ok:
-            failures.append(f"site serves build {live or 'none'}, expected {expected}")
+        if ok:
+            print(f"  ok    build stamp            live {live}")
+        else:
+            # HEAD moved after the deploy - the pipeline commits data many times a day. What
+            # matters is the age of the build that IS live, not whether it equals HEAD.
+            age = commit_age_hours(live, args.repo)
+            if age is not None and age <= args.max_age_hours:
+                print(f"  ok    build stamp            live {live}, {age:.1f}h old "
+                      f"(HEAD moved on; under the {args.max_age_hours:g}h limit)")
+            else:
+                why = "age unknown" if age is None else f"{age:.1f}h old"
+                print(f"  FAIL  build stamp            live {live or 'none'} vs {expected} ({why})")
+                failures.append(f"site serves build {live or 'none'}, expected {expected} ({why})")
     else:
         print(f"  info  build stamp            live {live or 'none'}")
 

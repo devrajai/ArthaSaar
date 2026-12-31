@@ -614,29 +614,34 @@ function marketState(st){
 
   const holidays = (st.holidays || []).map(x => (typeof x === 'string' ? x : x.date));
   const special = (st.special_sessions || []).find(x => x.date === today);
+  // A Muhurat date whose timings have not been notified yet arrives with no open/close. It must
+  // NOT be read as "open at 00:00": only a session that carries both times replaces the hours.
+  const spTimes = (special && special.open && special.close) ? special : null;
 
   const toMin = t => {
     const [a, b] = String(t || '0:0').split(':').map(Number);
     return a * 60 + (b || 0);
   };
-  const openM = special ? toMin(special.open) : toMin(st.open || '09:15');
-  const closeM = special ? toMin(special.close) : toMin(st.close || '15:30');
+  const openM = spTimes ? toMin(spTimes.open) : toMin(st.open || '09:15');
+  const closeM = spTimes ? toMin(spTimes.close) : toMin(st.close || '15:30');
   const preM = toMin(st.preopen || '09:00');
 
   const isHoliday = holidays.indexOf(today) >= 0;
   const wd = now.getDay();
 
-  if (isHoliday) return { state: 'Closed', why: 'holiday', detail: 'Market holiday', today };
-  if (wd === 0 || wd === 6) return { state: 'Closed', why: 'weekend', detail: 'Weekend', today };
+  // A special session (Muhurat) trades on a day the calendar calls a holiday, and often on a
+  // weekend. Without this the chip said Closed while the exchange was open for that hour.
+  if (!spTimes && isHoliday) return { state: 'Closed', why: 'holiday', detail: 'Market holiday', today };
+  if (!spTimes && (wd === 0 || wd === 6)) return { state: 'Closed', why: 'weekend', detail: 'Weekend', today };
   if (mins >= openM && mins < closeM){
-    return { state: 'Open', why: 'open', detail: 'closes at ' + (special ? special.close : st.close), today,
+    return { state: 'Open', why: 'open', detail: 'closes at ' + (spTimes ? spTimes.close : st.close), today,
              left: closeM - mins };
   }
   if (mins >= preM && mins < openM){
-    return { state: 'Pre-open', why: 'pre', detail: 'opens at ' + (special ? special.open : st.open), today,
+    return { state: 'Pre-open', why: 'pre', detail: 'opens at ' + (spTimes ? spTimes.open : st.open), today,
              left: openM - mins };
   }
-  if (mins < preM) return { state: 'Closed', why: 'before', detail: 'opens at ' + (special ? special.open : st.open), today, left: openM - mins };
+  if (mins < preM) return { state: 'Closed', why: 'before', detail: 'opens at ' + (spTimes ? spTimes.open : st.open), today, left: openM - mins };
   return { state: 'Closed', why: 'after', detail: 'closed for the day', today };
 }
 async function marketStatusCard(){
@@ -4044,6 +4049,18 @@ async function renderSchemes(main){
     + 'Source: Finance Ministry small-savings notification (via the DEA). Check the official '
     + 'notification before opening anything.';
   box.append(n);
+  // THE QUARTER TURNS AND THE PAGE DOES NOT. The rates above are the Oct-Dec 2026 notification;
+  // the next one is due before 1 January. If the page is read after the quarter ends, say so
+  // instead of letting a stale number pass as current.
+  const _qEnd = new Date('2026-12-31T23:59:59+05:30').getTime();
+  if (Date.now() > _qEnd){
+    const w = document.createElement('p');
+    w.className = 'note';
+    w.style.fontWeight = '600';
+    w.textContent = 'These are the Oct\u2013Dec 2026 rates. The Jan\u2013Mar 2027 notification had '
+      + 'not been issued when this page was last built \u2014 confirm the current rates before relying on them.';
+    box.append(w);
+  }
   main.append(card('Small savings rates', 'as notified', box,
     'PPF, Sukanya Samriddhi, NSC, KVP, MIS, RD, SCSS and the post office deposit, with tenure and tax.'));
 
@@ -27604,6 +27621,15 @@ async function renderChartWindow(main){
 
   const nSyms = (cat.stockCount + cat.indexCount) || cat.items.length;
   main.append(card('Chart window', nSyms.toLocaleString('en-IN') + ' symbols \u00b7 daily EOD + rolling 5m archive \u00b7 not live', box, '', '', null));
+  // ON A PHONE THE CHART OPENED BELOW THE FOLD. The top bar, the snapshot line and the timeframe
+  // row sat above the canvas, so the first thing on screen was chrome, not the chart. Bring the
+  // stage to the top of the viewport once, on the narrow layout only, and only if the reader is
+  // still at the top of the page (so a back-navigation keeps their place).
+  try {
+    if (window.innerWidth < 700 && (window.scrollY || 0) < 40){
+      setTimeout(() => { try { stageWrap.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (_) {} }, 30);
+    }
+  } catch (_) {}
   main.append(chartCoverageCard(cat, icat));
 
   // --------------------------------------------------------------------------- state
@@ -29938,10 +29964,18 @@ async function renderChartWindow(main){
     } else if (pointers.size === 2){
       const two = twoPointers();
       const r = cvs.getBoundingClientRect();
+      const pmx = ((two[0].x + two[1].x) / 2) - r.left;
+      const pmy = ((two[0].y + two[1].y) / 2) - r.top;
       pinching = {
         d0: Math.max(1, Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y)),
-        mid0: ((two[0].x + two[1].x) / 2) - r.left,
-        a: view.a, b: view.b
+        dy0: Math.max(1, Math.abs(two[0].y - two[1].y)),
+        mid0: pmx,
+        a: view.a, b: view.b,
+        // A pinch that starts on the right-hand price axis scales the PRICE scale; anywhere else
+        // it zooms time. Touch users had no way to stretch the price scale at all.
+        zone: axisZone(pmx, pmy),
+        bdLo: geom.bd ? geom.bd.lo : null,
+        bdHi: geom.bd ? geom.bd.hi : null
       };
       dragging = null;
     }
@@ -29961,6 +29995,15 @@ async function renderChartWindow(main){
       if (ev.cancelable) ev.preventDefault();
       const two = twoPointers();
       const r = cvs.getBoundingClientRect();
+      if (pinching.zone === 'price' && pinching.bdLo != null && pinching.bdHi != null){
+        const dy = Math.max(1, Math.abs(two[0].y - two[1].y));
+        const f = pinching.dy0 / dy;                 // spread the fingers: dy grows, f < 1, range narrows
+        const midP = (pinching.bdLo + pinching.bdHi) / 2;
+        const nlo = midP - (midP - pinching.bdLo) * f;
+        const nhi = midP + (pinching.bdHi - midP) * f;
+        if (isFinite(nlo) && isFinite(nhi) && nhi > nlo){ priceOv = { lo: nlo, hi: nhi }; schedule(); }
+        return;
+      }
       const dist = Math.max(1, Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y));
       const mid = ((two[0].x + two[1].x) / 2) - r.left;
       const span0 = pinching.b - pinching.a;

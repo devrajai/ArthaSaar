@@ -466,11 +466,41 @@ jobs:
       - name: "7i15. Ten-session market recap"
         run: python scripts/build_recap.py || true
 
+      # THREE BUILDERS THAT NOTHING RAN. vrp.json, timemachine.json and setup_history.json were
+      # built once by hand and then left alone: the scripts were in the repo, no workflow called
+      # them, and the health page flagged them stale every night. Each reads files the pipeline
+      # has just written, so they sit here, after the data and before the health page.
+      - name: "7y1. Variance risk premium (India VIX vs realised)"
+        run: python scripts/run_step.py --name vrp -- python scripts/build_vrp.py
+      - name: "7y2. Time machine (what a lakh became, and the worst fall on the way)"
+        run: python scripts/run_step.py --name timemachine -- python scripts/build_timemachine.py
+      - name: "7y3. Setup history (which setup preceded which move)"
+        run: python scripts/run_step.py --name setup_history -- python scripts/build_setup_history.py
+
       # Data health runs LAST, after every other file is written, so it describes the run
       # that just finished. This is the page that would have caught the empty Seasonality
       # card on its own: every file, its age and its row count.
       - name: "7z. Data health (every file, its age and row count)"
         run: python scripts/build_health.py || true
+
+      # THE STALE-FILE ALARM. build_health works out which published files have stopped moving;
+      # nothing read the list. On 31 December it held 33 files and no run had failed. This posts
+      # the list as one GitHub issue (commented on while it stays open) so a dead builder is
+      # something a person sees, not a line on a page nobody opens.
+      - name: "7z2. Stale-file alarm (opens or updates the Stale data files issue)"
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          COUNT=$(python scripts/stale_watch.py --count 2>/dev/null || echo 0)
+          echo "stale files: ${COUNT}"
+          if [ "${COUNT:-0}" -gt 0 ]; then
+            BODY=$(python scripts/stale_watch.py --markdown)
+            TITLE="Stale data files"
+            EXISTING=$(gh issue list --state open --search "$TITLE" --json number --jq '.[0].number')
+            if [ -n "$EXISTING" ]; then gh issue comment "$EXISTING" --body "$BODY"
+            else gh issue create --title "$TITLE" --body "$BODY"; fi
+          fi
 
       # AMFI's NAV file, kept for its ISINs. Both NSE's ETF list and AMFI carry an ISIN,
       # which is an exact key - so the ETF premium stops guessing at names (that matched

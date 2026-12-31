@@ -59,9 +59,19 @@ def special_sessions():
         data = json.load(open("config/special_sessions.json"))
         out = []
         for x in (data.get("sessions") or []):
-            if x.get("date") and x.get("open") and x.get("close"):
+            if not x.get("date"):
+                continue
+            # A date whose timings have not been notified yet (NSE announces the Muhurat hours in
+            # a separate circular) is still worth carrying: the browser shows the label and does
+            # NOT move the session times. Writing a made-up open/close here would put a wrong
+            # "closes at" on the page, so the entry goes out with no times at all.
+            if x.get("open") and x.get("close"):
                 out.append({"date": x["date"], "open": x["open"], "close": x["close"],
                             "label": x.get("label") or "Special session"})
+            else:
+                out.append({"date": x["date"], "open": None, "close": None,
+                            "label": x.get("label") or "Special session",
+                            "timings_tba": True})
         return out
     except Exception:
         return []

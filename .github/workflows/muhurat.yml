@@ -1,6 +1,11 @@
 name: Muhurat capture (one-off)
 
-# MUHURAT TRADING, SUNDAY 8 NOVEMBER 2026, 14:20-15:30 IST.
+# MUHURAT TRADING. The date moves every year and the cron below has to move with it:
+#   2026: Sunday 8 November, 14:20-15:30 IST
+#   2027: Friday 29 October (NSE circular of 22 Dec 2026; timings to be notified separately)
+# The cron is pinned to the 2027 date - a fixed "8 November" would have fired on a day the
+# exchange is shut and missed the one session that cannot be re-fetched. Update it each year
+# when NSE publishes the next calendar.
 #
 # Why a separate workflow: the nightly pipeline runs at 23:00 IST and fetches `--latest`, which
 # walks back 10 days - so it would probably pick this up. "Probably" is not good enough for a
@@ -15,7 +20,7 @@ name: Muhurat capture (one-off)
 
 on:
   schedule:
-    - cron: '15 10 8 11 *'      # 15:45 IST on 8 November, every year
+    - cron: '15 10 29 10 *'     # 15:45 IST on 29 October - the 2027 Muhurat session
   workflow_dispatch:
     inputs:
       session_date:

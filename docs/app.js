@@ -1302,7 +1302,128 @@ async function snapshotDiffCard(main){
     + 'Yeh snapshot diff hai, koi commentary nahi.'));
 }
 
+/* =====================================================================================
+   2026 IN REVIEW - the year from the site's own files.
+
+   Built by scripts/build_year_review.py from index_periods.json (daily index closes),
+   sector_years.json (the sector medians by year), stock_history (per-stock closes), the macro
+   files (gold, silver, crude, bitcoin, USD/INR) and the Nifty PE history. The stock lists
+   drop any name with a 50%+ one-day move, because the archive is not split-adjusted and a
+   bonus would otherwise read as a 90% crash.
+   ===================================================================================== */
+async function yearReviewCard(){
+  let d;
+  try { d = await J('year_review.json'); } catch (_) { return null; }
+  if (!d || !(d.indices || []).length) return null;
+  const nf = v => Number(v || 0).toLocaleString('en-IN');
+  const box = document.createElement('div');
+
+  const nifty = d.indices.find(x => x.symbol === '^NSEI');
+  const sensex = d.indices.find(x => x.symbol === '^BSESN');
+  const best = d.indices[0], worst = d.indices[d.indices.length - 1];
+  const v = d.valuation || {};
+  const upSectors = (d.sectors || []).filter(x => (x.median_pct || 0) > 0).length;
+
+  box.append(tiles([
+    ['Nifty 50', nifty ? (nifty.pct >= 0 ? '+' : '') + num(nifty.pct, 2) + '%' : '\u2014',
+      nifty ? num(nifty.start, 0) + ' \u2192 ' + num(nifty.end, 0) : ''],
+    ['Sensex', sensex ? (sensex.pct >= 0 ? '+' : '') + num(sensex.pct, 2) + '%' : '\u2014',
+      sensex ? num(sensex.start, 0) + ' \u2192 ' + num(sensex.end, 0) : ''],
+    ['Nifty PE', v.pe_end != null ? num(v.pe_end, 2) : '\u2014',
+      v.pe_start != null ? 'from ' + num(v.pe_start, 2) + ' a year ago' : ''],
+    ['Sectors up', upSectors + ' of ' + (d.sectors || []).length, 'median stock, 2026']
+  ]));
+
+  const lead = document.createElement('p');
+  lead.className = 'sub';
+  lead.style.cssText = 'margin:8px 0 0;line-height:1.6';
+  lead.innerHTML = 'Best index: <b>' + esc(best.name) + '</b> ' + (best.pct >= 0 ? '+' : '')
+    + num(best.pct, 1) + '% \u00b7 worst: <b>' + esc(worst.name) + '</b> ' + (worst.pct >= 0 ? '+' : '')
+    + num(worst.pct, 1) + '%. ' + (d.stocks && d.stocks.up_pct != null
+      ? 'Only ' + num(d.stocks.up_pct, 1) + '% of the ' + nf(d.stocks.counted) + ' stocks in the screener ended the year higher.'
+      : '');
+  box.append(lead);
+
+  box.append(makeTable(d.indices.map(x => ({
+    name: x.name, pct: x.pct, high: x.high, high_date: x.high_date, from_high: x.from_high_pct
+  })), [
+    { k: 'name', label: 'Index' },
+    { k: 'pct', label: '2026', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 2) + '%' },
+    { k: 'high', label: 'High', r: 1, html: v => num(v, 0) },
+    { k: 'from_high', label: 'From high', r: 1, html: v => num(v, 1) + '%' }
+  ], { limit: 20, noSearch: true, csvName: 'arthasaar-2026-indices' }));
+
+  if ((d.yearly || []).length){
+    const h = document.createElement('p');
+    h.className = 'sub'; h.style.cssText = 'margin:14px 0 4px;font-weight:600';
+    h.textContent = 'Year by year (price return, no dividends)';
+    box.append(h);
+    box.append(makeTable(d.yearly.slice().reverse(), [
+      { k: 'year', label: 'Year', html: v => String(v) },
+      { k: 'nifty', label: 'Nifty 50', r: 1,
+        html: v => v == null ? '\u2014' : (v >= 0 ? '+' : '') + num(v, 2) + '%' },
+      { k: 'sensex', label: 'Sensex', r: 1,
+        html: v => v == null ? '\u2014' : (v >= 0 ? '+' : '') + num(v, 2) + '%' }
+    ], { limit: 15, noSearch: true, csvName: 'arthasaar-yearly-returns' }));
+  }
+
+  if ((d.sectors || []).length){
+    const h = document.createElement('p');
+    h.className = 'sub'; h.style.cssText = 'margin:14px 0 4px;font-weight:600';
+    h.textContent = 'Sectors, 2026 - the median stock in each';
+    box.append(h);
+    box.append(makeTable(d.sectors.map(x => ({
+      sector: x.sector, median: x.median_pct, n: x.n, up: x.up_pct
+    })), [
+      { k: 'sector', label: 'Sector' },
+      { k: 'median', label: 'Median', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 1) + '%' },
+      { k: 'n', label: 'Stocks', r: 1 },
+      { k: 'up', label: 'Up', r: 1, html: v => v == null ? '\u2014' : num(v, 1) + '%' }
+    ], { limit: 15, noSearch: true, csvName: 'arthasaar-2026-sectors' }));
+  }
+
+  const st = d.stocks || {};
+  const srow = (list) => (list || []).map(x => ({ symbol: x.symbol, name: x.name, pct: x.pct }));
+  if ((st.best || []).length){
+    const h = document.createElement('p');
+    h.className = 'sub'; h.style.cssText = 'margin:14px 0 4px;font-weight:600';
+    h.textContent = 'Best and worst stocks of 2026 (price return, ' + nf(st.counted) + ' names, '
+      + nf(st.dropped_corporate_action) + ' dropped for a split or bonus)';
+    box.append(h);
+    box.append(makeTable(srow(st.best).concat(srow(st.worst)), [
+      { k: 'symbol', label: 'Stock' },
+      { k: 'name', label: 'Name' },
+      { k: 'pct', label: '2026', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 1) + '%' }
+    ], { limit: 25, placeholder: 'Search a stock\u2026', csvName: 'arthasaar-2026-stocks' }));
+  }
+
+  if ((d.assets || []).length){
+    const h = document.createElement('p');
+    h.className = 'sub'; h.style.cssText = 'margin:14px 0 4px;font-weight:600';
+    h.textContent = 'The other asset classes';
+    box.append(h);
+    box.append(makeTable(d.assets.map(x => ({
+      name: x.name, pct: x.pct, start: x.start, end: x.end, as_of: x.as_of
+    })), [
+      { k: 'name', label: 'Asset' },
+      { k: 'start', label: 'Start', r: 1, html: v => num(v, 2) },
+      { k: 'end', label: 'End', r: 1, html: v => num(v, 2) },
+      { k: 'pct', label: '2026', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 1) + '%' },
+      { k: 'as_of', label: 'As of' }
+    ], { limit: 10, noSearch: true, csvName: 'arthasaar-2026-assets' }));
+  }
+
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.note || '') + (v.pe_end_date ? ' Nifty PE is from ' + v.pe_end_date + '.' : '');
+  box.append(n);
+
+  return card(d.year + ' in review', 'Nifty ' + (nifty ? (nifty.pct >= 0 ? '+' : '') + num(nifty.pct, 2) + '%' : '\u2014'),
+    box, 'year_review.json \u00b7 built by scripts/build_year_review.py', 'year_review.json', 30);
+}
+
 async function renderMarket(main){
+  { const yr = await yearReviewCard(); if (yr) main.append(yr); }
   await snapshotDiffCard(main);
   const [ipCard, flCard] = await Promise.all([indexPeriodCard(), flowTableCard()]);
   if (ipCard) main.append(ipCard);

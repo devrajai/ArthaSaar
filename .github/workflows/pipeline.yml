@@ -466,6 +466,11 @@ jobs:
       - name: "7i15. Ten-session market recap"
         run: python scripts/build_recap.py || true
 
+      # THE YEAR IN REVIEW. Indices, sectors, best and worst stocks, the other asset classes and
+      # the Nifty PE - one file the Market page reads at the top.
+      - name: "7y-1. Year in review (indices, sectors, stocks, assets, valuation)"
+        run: python scripts/run_step.py --name year_review -- python scripts/build_year_review.py
+
       # SECTOR LEAD-LAG. Does a 5% day in one stock say anything about the rest of its sector the
       # next session? Tested on five years of daily closes, with the baseline beside it and the
       # number of pairs tested next to the winners.

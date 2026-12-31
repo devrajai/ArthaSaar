@@ -537,6 +537,7 @@ const SECTIONS = [
   ['Theta decay', 'theta', 'Derivatives'],
   ['Gap study', 'gaptest', 'Derivatives'],
   ['Expiry desk', 'expiry', 'Derivatives'],
+  ['Pairs', 'pairs', 'Derivatives'],
 
   // CHARTS & ALGOS - the workbench: draw it, test it, paper it
   ['Chart', 'chart', 'Charts & algos'],
@@ -13376,6 +13377,68 @@ async function asmSurveillanceCard(){
     '. The exchange\u2019s own list, copied as published.', 'nse_asm_list.json', 48);
 }
 
+/* =====================================================================================
+   PAIRS - its own page. The pair spread table and the pair ledger both lived inside the F&O page,
+   between the OI tables, so "pairs" had no entry in the menu and the only way to find the z-score
+   table was to scroll the F&O page past everything else. The three cards here are the whole
+   pair story: where each spread sits today, what the strategy did over ten years, and what
+   happened to the signals it has already logged.
+   ===================================================================================== */
+async function pairBacktestCard(){
+  let d;
+  try { d = await J('pair_backtest.json'); } catch (_) { return null; }
+  if (!d || !d.crossings) return null;
+  const box = document.createElement('div');
+  const nf = v => Number(v || 0).toLocaleString('en-IN');
+  box.append(tiles([
+    ['Win rate', num(d.win_pct, 1) + '%', nf(d.wins) + ' of ' + nf(d.crossings) + ' crossings'],
+    ['Median result', (d.median_pnl_pct > 0 ? '+' : '') + num(d.median_pnl_pct, 2) + '%', 'per signal, ' + d.horizon + ' sessions later'],
+    ['Mean result', (d.mean_pnl_pct > 0 ? '+' : '') + num(d.mean_pnl_pct, 2) + '%', 'the average, which the median hides'],
+    ['Pairs tested', String(d.pairs_tested), 'of ' + d.pairs_in_list + ' in the list']
+  ]));
+  const why = d.why || {};
+  const rows = Object.keys(why).map(k => ({ k: k, n: why[k].count, pct: why[k].pct }));
+  box.append(makeTable(rows, [
+    { k: 'k', label: 'How the gap closed' },
+    { k: 'n', label: 'Signals', r: 1, html: v => nf(v) },
+    { k: 'pct', label: 'Share', r: 1, html: v => num(v, 1) + '%' }
+  ], { limit: 10, noSearch: true }));
+  const h2 = document.createElement('p');
+  h2.className = 'sub'; h2.style.cssText = 'margin:12px 0 4px;font-weight:600';
+  h2.textContent = 'Best and worst pairs by win rate (' + (d.first_signal || '') + ' to ' + (d.last_signal || '') + ')';
+  box.append(h2);
+  const bw = (d.best || []).map(x => ({ pair: x.pair, win: x.win_pct, n: x.n, med: x.median, side: 'best' }))
+    .concat((d.worst || []).map(x => ({ pair: x.pair, win: x.win_pct, n: x.n, med: x.median, side: 'worst' })));
+  box.append(makeTable(bw, [
+    { k: 'pair', label: 'Pair' },
+    { k: 'side', label: 'Side' },
+    { k: 'n', label: 'Signals', r: 1 },
+    { k: 'win', label: 'Win %', r: 1, html: v => num(v, 1) + '%' },
+    { k: 'med', label: 'Median %', r: 1, html: v => (v > 0 ? '+' : '') + num(v, 2) + '%' }
+  ], { limit: 30, placeholder: 'Search a pair\u2026', csvName: 'arthasaar-pair-backtest' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.note || '') + ' ' + (why['the mean moved to the ratio']
+    ? 'In ' + why['the mean moved to the ratio'].pct + '% of crossings the average moved to the spread, '
+      + 'not the other way round - that is a loss that a z-score alone would call a win.'
+    : '');
+  box.append(n);
+  return card('Pair strategy over ten years', num(d.win_pct, 1) + '% win across ' + nf(d.crossings) + ' crossings',
+    box, 'pair_backtest.json \u00b7 |z| \u2265 ' + d.entry + ' \u00b7 ' + d.window + '-session window \u00b7 scored '
+    + d.horizon + ' sessions later', 'pair_backtest.json', 30);
+}
+
+async function renderPairs(main){
+  const pc = await pairsCard(); if (pc) main.append(pc);
+  const bt = await pairBacktestCard(); if (bt) main.append(bt);
+  const pl = await pairLedgerCard(); if (pl) main.append(pl);
+  if (!pc && !bt && !pl){
+    const p = document.createElement('p'); p.className = 'empty';
+    p.textContent = 'The pair files (pairs.json, pair_backtest.json, pair_ledger.json) could not be loaded this run.';
+    main.append(card('Pairs', 'no data', p, ''));
+  }
+}
+
 /* PAIR LEDGER. 914 scored pair signals with what happened after the z-score crossed 2: the
    ratio move, the mean move, and which of the two closed the gap. */
 async function pairLedgerCard(){
@@ -17071,10 +17134,9 @@ async function renderFno(main){
   // Awaited, not fire-and-forget: appending inside an async IIFE made the order depend on
   // which file happened to load first, so the radar and the pair spreads drifted below the
   // open-interest tables on some runs.
-  const [radarCard, pCard, heatCard, expCard] = await Promise.all([
-    circuitRadarCard(), pairsCard(), oiHeatmapCard(), expiryCountdownCard()]);
+  const [radarCard, heatCard, expCard] = await Promise.all([
+    circuitRadarCard(), oiHeatmapCard(), expiryCountdownCard()]);
   if (radarCard) main.append(radarCard);
-  if (pCard) main.append(pCard);
   if (heatCard) main.append(heatCard);
   if (expCard) main.append(expCard);
   const ocCard = await optionChainCard(); if (ocCard) main.append(ocCard);
@@ -17129,7 +17191,6 @@ async function renderFno(main){
   const st = recordsFrom(stats);
   if (st && st.length) main.append(card('OI stats', stats.count || '',
     makeTable(st, autoCols(st, 8), {limit:60}), 'oi_stats.json'));
-  const pl = await pairLedgerCard(); if (pl) main.append(pl);
   const pb = await participantBucketsCard(); if (pb) main.append(pb);
   const ua = await unusualActivityCard(); if (ua) main.append(ua);
   const tr = await trapIndicatorCard(); if (tr) main.append(tr);
@@ -30894,6 +30955,7 @@ async function route(){
       await renderOverview(main);
     }
     else if (id === 'fno') await renderFno(main);
+    else if (id === 'pairs') await renderPairs(main);
     else if (id === 'levelmap') await renderLevelMap(main);
     else if (id === 'fohistory') await renderFoHistory(main);
     else if (id === 'expiry') await renderExpiryDesk(main);
@@ -31036,6 +31098,7 @@ const SECTION_KEYS = {
   correlation: 'correlation pairs',
   seasonality: 'seasonality monthly returns',
   levels: 'support resistance levels',
+  pairs: 'pair trading pair spread z-score cointegration ratio pair trade pair ledger',
   patterns: 'candlestick patterns chart patterns',
   profile: 'gti volume profile poc vah val supply demand chaos',
   fohistory: 'f&o history futures open interest',

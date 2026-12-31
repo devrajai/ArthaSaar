@@ -72,7 +72,7 @@
 // v62. F&O inclusions/exits watch card and automatic daily fo_membership updater.
 // v63. Gold/silver ratio (from origin/main).
 // v64. Budget 2027 explorer, unified claims scoreboard, lab theme sync, SIP corpus calc, 12 gzipped JSONs.
-const CACHE = 'arthasaar-v67';
+const CACHE = 'arthasaar-v68';
 const MAX_AGE_MS = 1000 * 60 * 60 * 24 * 14;   // drop cached data older than a fortnight
 
 self.addEventListener('install', (e) => {
@@ -84,7 +84,7 @@ self.addEventListener('install', (e) => {
     try {
       const c = await caches.open(CACHE);
       await c.add(new Request('./index.html', {cache: 'reload'}));
-      await c.add(new Request('./app.min.js?v=20261231c', {cache: 'reload'}));
+      await c.add(new Request('./app.min.js?v=20261231d', {cache: 'reload'}));
     } catch (_) { /* a failed precache must not stop the worker installing */ }
     await self.skipWaiting();
   })());

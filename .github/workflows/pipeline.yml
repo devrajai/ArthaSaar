@@ -466,6 +466,12 @@ jobs:
       - name: "7i15. Ten-session market recap"
         run: python scripts/build_recap.py || true
 
+      # SECTOR LEAD-LAG. Does a 5% day in one stock say anything about the rest of its sector the
+      # next session? Tested on five years of daily closes, with the baseline beside it and the
+      # number of pairs tested next to the winners.
+      - name: "7y0. Sector lead-lag (5% day -> next session)"
+        run: python scripts/run_step.py --name sector_leadlag -- python scripts/build_sector_leadlag.py
+
       # THREE BUILDERS THAT NOTHING RAN. vrp.json, timemachine.json and setup_history.json were
       # built once by hand and then left alone: the scripts were in the repo, no workflow called
       # them, and the health page flagged them stale every night. Each reads files the pipeline

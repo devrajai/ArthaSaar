@@ -3756,8 +3756,119 @@ async function renderSectors(main){
   main.append(secCard);
   main.append(consHost);
   await renderSectorRRG(main);
+  { const ll = await sectorLeadLagCard(); if (ll) main.append(ll); }
   { const db = await databankCard(); if (db) main.append(db); }
   showSector(rows.length ? rows[0].name : (s.sectors[0] || {}).name);
+}
+
+/* =====================================================================================
+   SECTOR LEAD-LAG - does a 5% day in one stock drag its sector the next session?
+
+   The claim behind "the pair method" is that one stock's session tells you what another does
+   next. scripts/build_sector_leadlag.py tests it: every session where a stock moved 5% or
+   more, then what the OTHER names in its sector did the next session, against the same average
+   over every ordinary session. The file also carries the pair the post named, the strongest
+   pairs by t, and how many pairs were tested - because 676,139 tests will produce some |t|>=2
+   by chance alone, and that has to sit next to the winners.
+   ===================================================================================== */
+async function sectorLeadLagCard(){
+  let d;
+  try { d = await J('sector_leadlag.json'); } catch (_) { return null; }
+  if (!d || !Array.isArray(d.sectors) || !d.sectors.length) return null;
+  const box = document.createElement('div');
+  const nf = v => Number(v || 0).toLocaleString('en-IN');
+
+  // weighted across sectors: how many events, and what they averaged next session
+  let ev = 0, sumNext = 0, sumBase = 0;
+  d.sectors.forEach(x => {
+    const n = Number(x.events) || 0;
+    ev += n;
+    sumNext += (Number(x.next_day_pct) || 0) * n;
+    sumBase += (Number(x.baseline_pct) || 0) * n;
+  });
+  const nextAll = ev ? sumNext / ev : 0, baseAll = ev ? sumBase / ev : 0;
+
+  const head = document.createElement('p');
+  head.className = 'big';
+  head.style.margin = '0 0 2px';
+  head.innerHTML = (nextAll >= 0 ? '+' : '') + num(nextAll, 2) + '% <span style="font-size:14px" class="sub">'
+    + 'the next session, after a 5% day</span>';
+  box.append(head);
+
+  const sub = document.createElement('p');
+  sub.className = 'sub';
+  sub.style.margin = '0 0 8px';
+  sub.textContent = 'Across ' + nf(ev) + ' such events in ' + d.sectors.length + ' sectors, the rest of the '
+    + 'sector averaged ' + num(nextAll, 2) + '% the next session. An ordinary session averages '
+    + num(baseAll, 2) + '%. The gap is ' + num(nextAll - baseAll, 2) + ' pp.';
+  box.append(sub);
+
+  // the pair the post named
+  (d.named_pair || []).forEach(np => {
+    const t = document.createElement('p');
+    t.className = 'sub';
+    t.style.cssText = 'margin:0 0 6px;line-height:1.6';
+    t.innerHTML = '<b>' + esc(np.leader) + ' \u2192 ' + esc(np.follower) + '</b>: after ' + np.n
+      + ' sessions where ' + esc(np.leader) + ' rose 5% or more, ' + esc(np.follower)
+      + ' averaged ' + (np.next_day_pct >= 0 ? '+' : '') + num(np.next_day_pct, 2) + '% the next day '
+      + '(baseline ' + num(np.baseline_pct, 2) + '%, lift ' + num(np.lift_pp, 2) + ' pp). '
+      + 'Higher ' + num(np.hit_pct, 1) + '% of the time, against ' + num(np.baseline_hit_pct, 1)
+      + '% of ordinary days.';
+    box.append(t);
+  });
+
+  box.append(makeTable(d.sectors.map(x => ({
+    sector: x.sector, stocks: x.stocks, events: x.events,
+    next: x.next_day_pct, base: x.baseline_pct, lift: x.lift_pp
+  })), [
+    { k: 'sector', label: 'Sector' },
+    { k: 'stocks', label: 'Stocks', r: 1 },
+    { k: 'events', label: 'Events', r: 1, html: v => nf(v) },
+    { k: 'next', label: 'Next day', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 2) + '%' },
+    { k: 'base', label: 'Baseline', r: 1, html: v => num(v, 2) + '%' },
+    { k: 'lift', label: 'Lift', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 2) + ' pp' }
+  ], { limit: 20, noSearch: true, csvName: 'arthasaar-sector-leadlag' }));
+
+  const h2 = document.createElement('p');
+  h2.className = 'sub';
+  h2.style.cssText = 'margin:14px 0 4px;font-weight:600';
+  h2.textContent = 'Strongest leader \u2192 follower pairs by t (' + d.pairs.length + ' shown of '
+    + nf(d.pairs_tested) + ' tested)';
+  box.append(h2);
+
+  box.append(makeTable(d.pairs.map(p => ({
+    pair: p.leader + ' \u2192 ' + p.follower, dir: p.dir === 'up' ? 'leader up' : 'leader down',
+    n: p.n, next: p.next_day_pct, lift: p.lift_pp, t: p.t
+  })), [
+    { k: 'pair', label: 'Leader \u2192 follower' },
+    { k: 'dir', label: 'Event' },
+    { k: 'n', label: 'n', r: 1 },
+    { k: 'next', label: 'Next day', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 2) + '%' },
+    { k: 'lift', label: 'Lift', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 2) + ' pp' },
+    { k: 't', label: 't', r: 1, html: v => num(v, 2) }
+  ], { limit: 20, placeholder: 'Search a pair\u2026', csvName: 'arthasaar-leadlag-pairs' }));
+
+  const note = document.createElement('p');
+  note.className = 'sub';
+  note.style.margin = '8px 0 0';
+  note.style.lineHeight = '1.6';
+  note.textContent = 'This is a test, not a signal. ' + nf(d.pairs_tested) + ' pairs were tested and '
+    + nf(d.pairs_abs_t_ge_2) + ' cleared |t| = 2, where chance alone would give about '
+    + nf(d.pairs_abs_t_ge_2_expected_by_chance) + '. Events overlap - a whole sector can have a 5% day at '
+    + 'once - so the sector average is not a set of independent trials. ' + (d.note || '');
+  box.append(note);
+
+  const caut = document.createElement('p');
+  caut.className = 'sub';
+  caut.style.cssText = 'margin:6px 0 0;line-height:1.6';
+  caut.textContent = (d.cautions || []).join(' ');
+  box.append(caut);
+
+  const w = d.window || {};
+  return card('Sector lead-lag: after a 5% day, does the sector follow?',
+    (w.from || '') + ' \u2192 ' + (w.to || '') + ' \u00b7 ' + nf(d.symbols) + ' stocks',
+    box, 'sector_leadlag.json \u00b7 ' + nf(w.sessions) + ' sessions \u00b7 threshold '
+    + num(d.threshold_pct, 0) + '% \u00b7 built by scripts/build_sector_leadlag.py');
 }
 
 /* =====================================================================================

@@ -1,8 +1,8 @@
 # YouTube Brain - market-channel digest
 
-Generated 2026-12-30T22:41:03Z  |  13 channels, 1167 videos, window 2026-05-15 to 2026-12-30.
+Generated 2026-12-31T02:17:47Z  |  13 channels, 1168 videos, window 2026-05-15 to 2026-12-31.
 
-**Total views across the window:** 18,629,296  |  **net bull-bear keyword score:** 606
+**Total views across the window:** 18,629,346  |  **net bull-bear keyword score:** 606
 
 ## Most-talked-about symbols
 
@@ -42,7 +42,7 @@ Generated 2026-12-30T22:41:03Z  |  13 channels, 1167 videos, window 2026-05-15 t
 | WAY2LAABH | 50 | 21,022 | 2026-12-30 |
 | Groww Edge | 146 | 16,240 | 2026-12-30 |
 | Groww | 119 | 10,042 | 2026-12-30 |
-| Markets by Zerodha | 107 | 8,979 | 2026-12-30 |
+| Markets by Zerodha | 108 | 8,897 | 2026-12-31 |
 | Markets by Zerodha Hindi | 84 | 8,687 | 2026-12-30 |
 | Upstox | 325 | 948 | 2026-12-30 |
 | AstroStock Insights | 42 | 445 | 2026-12-30 |

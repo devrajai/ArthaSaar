@@ -4,10 +4,10 @@ Data: 2026-12-31
 
 ## Market
 
-- **2,835** stocks scan hue
-- **1,103** 200-day average ke upar (38.9%)
-- **55** mein dono signals on
-- 20-day volatility ka average **46.7%**
+- **2,828** stocks scan hue
+- **1,103** 200-day average ke upar (39.0%)
+- **56** mein dono signals on
+- 20-day volatility ka average **47.4%**
 
 ### Sabse saaf signals
 
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Oil prices rise more than 2% after fresh Houthi strikes on Riyadh _(ET Markets)_
+- Gold heads for biggest annual drop since 2013 on hawkish Fed outlook _(ET Markets)_
+- Sensex Today | Nifty 50 | Stock Market Live Updates: GIFT Nifty signals a muted start; Asian shares trade lowe _(ET Markets)_
+- Global Market Today: Asian stocks dip in thin trading, dollar steadies _(ET Markets)_
 - Adani Ports hits the high notes as ITC, TCS drag in Nifty 50’s 2026 scorecard _(ET Markets)_
 - US Stock Market live: US stocks end lower as AI uncertainty weighs on sentiment _(ET Markets)_
 - India's 10-year bond posts best day in a week as oil retreats _(ET Markets)_
 - SMBC set to take the driver's seat at Yes Bank: What you need to know about the Rs 69,928 crore deal _(ET Markets)_
-- Suzlon Energy among 9 stocks hitting 52-week low; slipped up to 17% in a month _(ET Markets)_
-- Rupee lingers near one-month low as dollar climbs, oil firms step up bids _(ET Markets)_
-- Softer oil, US yields buoy India bonds ahead of New Year _(ET Markets)_
-- Rupee dips 2 paise to 93.65 against US dollar in early trade _(ET Markets)_
 
 ## Astrology ka record
 

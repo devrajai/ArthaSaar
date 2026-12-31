@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-31T01:58:51Z",
+  "generated_utc": "2026-12-31T04:33:40Z",
   "fno": {
     "date": "2026-12-30",
     "pcr": {
@@ -569,12 +569,6 @@
       ],
       "rows": [
         [
-          "IOC",
-          "Interim Dividend - Rs 3 Per Share",
-          "2026-12-30",
-          "Indian Oil Corporation Limited"
-        ],
-        [
           "IRCON",
           "Interim Dividend - Rs 2 Per Share",
           "2026-12-31",
@@ -593,7 +587,7 @@
           "Rail Vikas Nigam Limited"
         ]
       ],
-      "total": 4
+      "total": 3
     },
     "split": {
       "columns": [
@@ -608,40 +602,6 @@
           "Face Value Split (Sub-Division) - From Rs 5/- Per Share To Re 1/- Per Share",
           "2027-01-08",
           "Stylam Industries Limited"
-        ]
-      ],
-      "total": 1
-    },
-    "rights": {
-      "columns": [
-        "symbol",
-        "subject",
-        "ex_date",
-        "company"
-      ],
-      "rows": [
-        [
-          "ASMS",
-          "Rights 22:63 @ Premium Rs 3.60/-",
-          "2026-12-30",
-          "Avio Smart Market Stack Limited"
-        ]
-      ],
-      "total": 1
-    },
-    "other": {
-      "columns": [
-        "symbol",
-        "subject",
-        "ex_date",
-        "company"
-      ],
-      "rows": [
-        [
-          "83GS2042",
-          "Interest Payment",
-          "2026-12-30",
-          "GOVERNMENT OF INDIA"
         ]
       ],
       "total": 1
@@ -674,16 +634,22 @@
         "2026-12-29"
       ],
       [
-        "^STI",
-        4889.5298,
-        1.28,
-        "2026-12-29"
-      ],
-      [
         "^INDIAVIX",
         13.1,
         1.16,
         "2026-12-29"
+      ],
+      [
+        "^KS11",
+        5177.7998,
+        -1.16,
+        "2026-12-30"
+      ],
+      [
+        "^AXJO",
+        8981.0,
+        -1.04,
+        "2026-12-31"
       ],
       [
         "^DJI",
@@ -710,18 +676,6 @@
         "2026-12-30"
       ],
       [
-        "^AXJO",
-        9006.7998,
-        -0.78,
-        "2026-12-31"
-      ],
-      [
-        "^ATX",
-        6422.8101,
-        0.61,
-        "2026-12-29"
-      ],
-      [
         "^CNXPHARMA",
         31700.5508,
         0.54,
@@ -729,15 +683,21 @@
       ],
       [
         "^HSI",
-        22496.0898,
-        0.5,
-        "2026-12-29"
+        22616.6504,
+        0.54,
+        "2026-12-31"
       ],
       [
         "^NSEI",
         25274.8496,
         -0.46,
         "2026-12-29"
+      ],
+      [
+        "^STI",
+        4836.8999,
+        -0.43,
+        "2026-12-31"
       ],
       [
         "^BSESN",
@@ -752,9 +712,9 @@
         "2026-12-29"
       ],
       [
-        "^GDAXI",
-        26585.0605,
-        0.35,
+        "^ATX",
+        6441.3198,
+        0.29,
         "2026-12-30"
       ],
       [
@@ -770,6 +730,12 @@
         "2026-12-30"
       ],
       [
+        "^GDAXI",
+        26493.6406,
+        0.15,
+        "2026-12-29"
+      ],
+      [
         "^FCHI",
         8396.0898,
         -0.06,
@@ -777,14 +743,14 @@
       ],
       [
         "^FTSE",
-        10948.6299,
-        0.03,
-        "2026-12-30"
+        10945.5,
+        0.07,
+        "2026-12-29"
       ],
       [
-        "^KS11",
-        NaN,
-        NaN,
+        "^BVSP",
+        168104.0,
+        -0.07,
         "2026-12-30"
       ]
     ],
@@ -800,44 +766,44 @@
     "rows": [
       [
         "NG=F",
-        2.762,
-        -10.32,
+        2.763,
+        -10.29,
         "2026-12-30"
       ],
       [
         "BZ=F",
-        85.46,
-        -4.38,
+        86.5,
+        -3.21,
         "2026-12-30"
       ],
       [
         "HG=F",
-        5.509,
-        2.44,
-        "2026-12-30"
-      ],
-      [
-        "CL=F",
-        77.43,
-        -1.9,
-        "2026-12-30"
-      ],
-      [
-        "PL=F",
-        1374.8,
-        -1.23,
+        5.527,
+        2.77,
         "2026-12-30"
       ],
       [
         "SI=F",
-        40.65,
-        -1.17,
+        40.66,
+        -1.15,
         "2026-12-30"
       ],
       [
         "GC=F",
-        3537.0,
-        -0.76,
+        3541.7,
+        -0.63,
+        "2026-12-30"
+      ],
+      [
+        "CL=F",
+        78.49,
+        -0.56,
+        "2026-12-30"
+      ],
+      [
+        "PL=F",
+        1387.6,
+        -0.31,
         "2026-12-30"
       ]
     ],
@@ -853,44 +819,44 @@
     "rows": [
       [
         "USDCNY=X",
-        6.6532,
-        -0.78,
-        "2026-12-30"
+        6.6636,
+        -0.62,
+        "2026-12-31"
       ],
       [
         "EURUSD=X",
-        1.0603,
-        -0.68,
-        "2026-12-30"
+        1.0589,
+        -0.38,
+        "2026-12-31"
       ],
       [
-        "JPYINR=X",
-        0.5766,
-        0.47,
+        "EURINR=X",
+        99.364,
+        -0.29,
         "2026-12-30"
       ],
       [
         "GBPINR=X",
-        118.9367,
-        -0.42,
-        "2026-12-30"
-      ],
-      [
-        "EURINR=X",
-        99.2813,
-        -0.37,
-        "2026-12-30"
-      ],
-      [
-        "INR=X",
-        93.675,
-        0.19,
+        119.1263,
+        -0.27,
         "2026-12-30"
       ],
       [
         "USDJPY=X",
-        162.354,
-        -0.14,
+        162.357,
+        -0.23,
+        "2026-12-31"
+      ],
+      [
+        "JPYINR=X",
+        0.5745,
+        0.11,
+        "2026-12-30"
+      ],
+      [
+        "INR=X",
+        93.5725,
+        0.08,
         "2026-12-30"
       ]
     ],
@@ -905,64 +871,64 @@
     ],
     "rows": [
       [
-        "BTC-USD",
-        49735.0586,
-        3.54,
-        "2026-12-30"
-      ],
-      [
         "ETH-USD",
-        1581.36,
-        2.94,
-        "2026-12-30"
-      ],
-      [
-        "ADA-USD",
-        0.1249,
-        1.95,
-        "2026-12-30"
-      ],
-      [
-        "AVAX-USD",
-        5.601,
-        1.93,
-        "2026-12-30"
+        1648.0601,
+        7.28,
+        "2026-12-31"
       ],
       [
         "LINK-USD",
-        7.541,
-        1.83,
-        "2026-12-30"
+        7.854,
+        6.06,
+        "2026-12-31"
+      ],
+      [
+        "BTC-USD",
+        50931.3398,
+        6.03,
+        "2026-12-31"
+      ],
+      [
+        "ADA-USD",
+        0.1293,
+        5.55,
+        "2026-12-31"
+      ],
+      [
+        "AVAX-USD",
+        5.76,
+        4.82,
+        "2026-12-31"
       ],
       [
         "BNB-USD",
-        462.12,
-        1.23,
-        "2026-12-30"
+        473.02,
+        3.62,
+        "2026-12-31"
       ],
       [
         "SOL-USD",
-        59.95,
-        1.13,
-        "2026-12-30"
+        61.39,
+        3.56,
+        "2026-12-31"
       ],
       [
         "DOGE-USD",
-        0.0467,
-        0.93,
-        "2026-12-30"
+        0.0479,
+        3.5,
+        "2026-12-31"
       ],
       [
         "XRP-USD",
-        0.7535,
-        0.54,
-        "2026-12-30"
+        0.7701,
+        2.75,
+        "2026-12-31"
       ],
       [
         "TRX-USD",
-        0.2862,
-        0.02,
-        "2026-12-30"
+        0.2868,
+        0.26,
+        "2026-12-31"
       ]
     ],
     "total": 10
@@ -978,216 +944,216 @@
     "rows": [
       [
         "ET Markets",
+        "Oil prices rise more than 2% after fresh Houthi strikes on Riyadh",
+        "https://economictimes.indiatimes.com/markets/commodities/news/oil-prices-rise-more-than-2-after-fresh-houthi-strikes-on-riyadh/articleshow/137185869.cms",
+        "Thu, 31 Dec 2026 07:31:25 +0530",
+        "2026-12-31T02:52:23Z"
+      ],
+      [
+        "ET Markets",
+        "Gold heads for biggest annual drop since 2013 on hawkish Fed outlook",
+        "https://economictimes.indiatimes.com/markets/commodities/news/gold-heads-for-biggest-annual-drop-since-2013-on-hawkish-fed-outlook/articleshow/137185837.cms",
+        "Thu, 31 Dec 2026 07:29:43 +0530",
+        "2026-12-31T02:52:23Z"
+      ],
+      [
+        "ET Markets",
+        "Sensex Today | Nifty 50 | Stock Market Live Updates: GIFT Nifty signals a muted start; Asian shares trade lower",
+        "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-bhel-irfc-share-price-31-december-2026/liveblog/137185679.cms",
+        "Thu, 31 Dec 2026 07:05:27 +0530",
+        "2026-12-31T02:52:23Z"
+      ],
+      [
+        "ET Markets",
+        "Global Market Today: Asian stocks dip in thin trading, dollar steadies",
+        "https://economictimes.indiatimes.com/markets/us-stocks/news/global-market-today-asian-stocks-dip-in-thin-trading-dollar-steadies/articleshow/137185244.cms",
+        "Thu, 31 Dec 2026 06:10:09 +0530",
+        "2026-12-31T02:52:23Z"
+      ],
+      [
+        "ET Markets",
         "Adani Ports hits the high notes as ITC, TCS drag in Nifty 50\u2019s 2026 scorecard",
         "https://economictimes.indiatimes.com/markets/stocks/news/adani-ports-hits-the-high-notes-as-itc-tcs-drag-in-nifty-50s-2026-scorecard/slideshow/137175528.cms",
         "Wed, 30 Dec 2026 20:43:20 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "US Stock Market live: US stocks end lower as AI uncertainty weighs on sentiment",
         "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/stock-market-live-updates-dow-jones-nasdaq-sp-500-alphabet-google-gemini-ai-broadcom-amd-intel-nvidia-meta-apple-semiconductor-stocks-chip-stocks-treasury-yield-fed-meeting-minutes-interest-rates-fed-rate-hike-us-stock-market-today-wall-street-futures-santa-claus-rally-us-cuba-tensions-30th-december-2026/liveblog/137172246.cms",
         "Wed, 30 Dec 2026 18:36:47 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "India's 10-year bond posts best day in a week as oil retreats",
         "https://economictimes.indiatimes.com/markets/bonds/indias-10-year-bond-posts-best-day-in-a-week-as-oil-retreats/articleshow/137170774.cms",
         "Wed, 30 Dec 2026 17:58:01 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "SMBC set to take the driver's seat at Yes Bank: What you need to know about the Rs 69,928 crore deal",
         "https://economictimes.indiatimes.com/markets/stocks/news/smbc-set-to-take-the-drivers-seat-at-yes-bank-what-you-need-to-know-about-the-rs-69928-crore-deal/slideshow/137170740.cms",
         "Wed, 30 Dec 2026 17:49:09 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Suzlon Energy among 9 stocks hitting 52-week low; slipped up to 17% in a month",
         "https://economictimes.indiatimes.com/markets/stocks/news/suzlon-energy-among-9-stocks-hitting-52-week-low-slipped-up-to-17-in-a-month/slideshow/137168734.cms",
         "Wed, 30 Dec 2026 16:48:16 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Rupee lingers near one-month low as dollar climbs, oil firms step up bids",
         "https://economictimes.indiatimes.com/markets/forex/forex-news/india-rupee-rupee-lingers-near-one-month-low-as-dollar-climbs-oil-firms-step-up-bids/articleshow/137167014.cms",
         "Wed, 30 Dec 2026 15:56:48 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Softer oil, US yields buoy India bonds ahead of New Year",
         "https://economictimes.indiatimes.com/markets/bonds/softer-oil-us-yields-buoy-india-bonds-ahead-of-new-year/articleshow/137164621.cms",
         "Wed, 30 Dec 2026 14:30:08 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Rupee dips 2 paise to 93.65 against US dollar in early trade",
         "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-dips-2-paise-to-93-65-against-us-dollar-in-early-trade/articleshow/137164467.cms",
         "Wed, 30 Dec 2026 14:26:10 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "China issues $6 billion in special bonds for goods trade-in funds",
         "https://economictimes.indiatimes.com/markets/bonds/china-issues-6-billion-in-special-bonds-for-goods-trade-in-funds/articleshow/137164410.cms",
         "Wed, 30 Dec 2026 14:25:23 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "South Korea blocks Naver's $11 billion takeover of crypto exchange operator",
         "https://economictimes.indiatimes.com/markets/cryptocurrency/crypto-news/south-korea-blocks-navers-11-billion-takeover-of-crypto-exchange-operator/articleshow/137164391.cms",
         "Wed, 30 Dec 2026 14:20:53 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Want to Rely Less on Your Monthly Salary? Take the 20% Expense Challenge in 2027",
         "https://economictimes.indiatimes.com/markets/bonds/want-to-rely-less-on-your-monthly-salary-take-the-20-expense-challenge-in-2027/articleshow/137163110.cms",
         "Wed, 30 Dec 2026 13:53:02 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Tata Motors PV and TCS among 6 Tata group stocks that fell over 20% in 2026. How many do you own?",
         "https://economictimes.indiatimes.com/markets/stocks/news/tata-motors-pv-and-tcs-among-6-tata-group-stocks-that-fell-over-20-in-2026-how-many-do-you-own/slideshow/137164791.cms",
         "Wed, 30 Dec 2026 13:25:28 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Micron shares fall 4.5% for seventh straight session: What's behind the decline?",
         "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/micron-shares-fall-4-5-for-seventh-straight-session-whats-behind-the-decline/slideshow/137161445.cms",
         "Wed, 30 Dec 2026 12:15:50 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Critical Metals stock jumps: Why the Greenland rare-earth developer is back in focus",
         "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/critical-metals-stock-jumps-why-the-greenland-rare-earth-developer-is-back-in-focus/slideshow/137161116.cms",
         "Wed, 30 Dec 2026 11:49:03 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Want to ride the 2027 market rally? Axis Direct names 9 stocks with up to 54% upside",
         "https://economictimes.indiatimes.com/markets/stocks/news/want-to-ride-the-2027-market-rally-axis-direct-names-9-stocks-with-up-to-54-upside/slideshow/137159876.cms",
         "Wed, 30 Dec 2026 10:40:26 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Investors seek new winners on D-Street as blue-chip bets unravel",
         "https://economictimes.indiatimes.com/markets/stocks/news/investors-seek-new-winners-on-d-street-as-blue-chip-bets-unravel/articleshow/137158662.cms",
         "Wed, 30 Dec 2026 10:28:44 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "HEG Advanced Materials among 5 stocks closing below VWAP. Do you own any?",
         "https://economictimes.indiatimes.com/markets/stocks/news/heg-advanced-materials-among-5-stocks-closing-below-vwap-do-you-own-any/slideshow/137157698.cms",
         "Wed, 30 Dec 2026 09:17:31 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "\u200bStocks to buy in 2027: Motilal Oswal raises earnings estimates for BSE, NSE, 2 other capital market stocks. Check target prices",
         "https://economictimes.indiatimes.com/markets/stocks/news/stocks-to-buy-in-2027-motilal-oswal-raises-earnings-estimates-for-bse-nse-2-other-capital-market-stocks-check-target-prices/slideshow/137157584.cms",
         "Wed, 30 Dec 2026 09:08:48 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "HUDCO among 6 stocks showing RSI Trending Up",
         "https://economictimes.indiatimes.com/markets/stocks/news/hudco-among-6-stocks-showing-rsi-trending-up/slideshow/137157556.cms",
         "Wed, 30 Dec 2026 09:08:39 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "ET Markets Poll: How high can Nifty go in 2027? Here's what 16 experts expect",
         "https://economictimes.indiatimes.com/markets/stocks/news/et-markets-poll-how-high-can-nifty-go-in-2027-heres-what-16-experts-expect/slideshow/137157268.cms",
         "Wed, 30 Dec 2026 08:47:05 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Negative Breakout: These 7 stocks closed below their 200-DMAs",
         "https://economictimes.indiatimes.com/markets/stocks/news/negative-breakout-these-7-stocks-closed-below-their-200-dmas/slideshow/137157033.cms",
         "Wed, 30 Dec 2026 08:37:13 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Dollar perched near 22-month high ahead of Fed minutes",
         "https://economictimes.indiatimes.com/markets/forex/forex-news/dollar-perched-near-22-month-high-ahead-of-fed-minutes/articleshow/137155878.cms",
         "Wed, 30 Dec 2026 07:39:55 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Oil prices dip despite fresh Houthi strikes on Saudi energy facilities",
         "https://economictimes.indiatimes.com/markets/commodities/news/oil-prices-dip-despite-fresh-houthi-strikes-on-saudi-energy-facilities/articleshow/137155836.cms",
         "Wed, 30 Dec 2026 07:38:06 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Gold holds steady as markets await Fed minutes for rate clues",
         "https://economictimes.indiatimes.com/markets/commodities/news/gold-holds-steady-as-markets-await-fed-minutes-for-rate-clues/articleshow/137155802.cms",
         "Wed, 30 Dec 2026 07:33:06 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "Stock Market Highlights: Sensex tumbles 636 pts; Nifty below 25,100; HDFC, ICICI Bank top drags",
         "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-indigo-rbl-bank-share-price-30-december-2026/liveblog/137155562.cms",
         "Wed, 30 Dec 2026 07:03:58 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ],
       [
         "ET Markets",
         "AI trade faces tougher test as Street seeks winners beyond tech",
         "https://economictimes.indiatimes.com/markets/stocks/news/ai-trade-faces-tougher-test-as-street-seeks-winners-beyond-tech/articleshow/137155400.cms",
         "Wed, 30 Dec 2026 06:51:35 +0530",
-        "2026-12-30T23:14:24Z"
-      ],
-      [
-        "ET Markets",
-        "Global Market Today: Asian equities decline, Treasuries hold losses",
-        "https://economictimes.indiatimes.com/markets/us-stocks/news/global-market-today-asian-equities-decline-treasuries-hold-losses/articleshow/137155261.cms",
-        "Wed, 30 Dec 2026 06:28:59 +0530",
-        "2026-12-30T23:14:24Z"
-      ],
-      [
-        "ET Markets",
-        "Market Trading Guide: Motilal Oswal among 4 stocks to buy on Wednesday for strong returns",
-        "https://economictimes.indiatimes.com/markets/stocks/news/market-trading-guide-motilal-oswal-among-4-stocks-to-buy-on-wednesday-for-strong-returns/slideshow/137145366.cms",
-        "Tue, 29 Dec 2026 21:04:34 +0530",
-        "2026-12-30T23:14:24Z"
-      ],
-      [
-        "ET Markets",
-        "8 remarkable trades in global markets in 2026",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/8-remarkable-trades-in-global-markets-in-2026/slideshow/137145147.cms",
-        "Tue, 29 Dec 2026 20:35:00 +0530",
-        "2026-12-30T23:14:24Z"
-      ],
-      [
-        "ET Markets",
-        "Brokerages' choice: Kotak Neo, Motilal Oswal, ICICI Direct pick 15 stocks for 2027",
-        "https://economictimes.indiatimes.com/markets/stocks/news/brokerages-choice-kotak-neo-motilal-oswal-icici-direct-pick-15-stocks-for-2027/slideshow/137144621.cms",
-        "Tue, 29 Dec 2026 20:03:50 +0530",
-        "2026-12-30T23:14:24Z"
+        "2026-12-31T02:52:23Z"
       ]
     ],
-    "total": 110
+    "total": 128
   },
   "archive": {
     "files": 104,
@@ -1750,7 +1716,7 @@
         "2026-12-21T18:29:10Z"
       ]
     ],
-    "total": 1167
+    "total": 1168
   },
   "indicators": {
     "columns": [
@@ -2369,7 +2335,7 @@
         "283.1519391161654"
       ]
     ],
-    "total": 3053
+    "total": 3052
   },
   "relative_strength": {
     "columns": [
@@ -2385,337 +2351,337 @@
     ],
     "rows": [
       [
+        "WINSOME",
+        "836.6666870117188",
+        "0.0",
+        "27.82",
+        "0.0",
+        "28.11",
+        "13075.85",
+        "13112.05",
+        "4389.326666666667"
+      ],
+      [
         "MBECL",
         "338.54998779296875",
         "-0.83",
-        "27.64",
+        "26.99",
         "14.37",
-        "43.28",
+        "42.48",
         "7291.92",
-        "7329.71",
-        "2466.8766666666666"
+        "7328.12",
+        "2465.8633333333332"
       ],
       [
         "ROHITFERRO",
         "28.55",
         "4.39",
-        "32.86",
+        "32.21",
         "1327.5",
-        "1356.41",
+        "1355.61",
         "4292.31",
-        "4330.09",
-        "1906.4533333333336"
+        "4328.51",
+        "1905.4433333333334"
       ],
       [
         "BKMINDST",
         "45.0",
         "0.0",
-        "28.47",
+        "27.82",
         "0.0",
-        "28.91",
+        "28.11",
         "4900.0",
-        "4937.79",
-        "1665.0566666666666"
+        "4936.2",
+        "1664.0433333333333"
       ],
       [
         "QUINTEGRA",
         "6.679999828338623",
         "10.05",
-        "38.52",
+        "37.87",
         "46.17",
-        "75.08",
+        "74.28",
         "3240.0",
-        "3277.79",
-        "1130.4633333333334"
-      ],
-      [
-        "SABEVENTS",
-        "132.60000610351562",
-        "0.0",
-        "28.47",
-        "0.0",
-        "28.91",
-        "2721.28",
-        "2759.06",
-        "938.8133333333334"
+        "3276.2",
+        "1129.45"
       ],
       [
         "MITTAL",
         "8.890000343322754",
         "-0.11",
-        "28.36",
+        "27.71",
         "1207.35",
-        "1236.26",
+        "1235.46",
         "1134.72",
-        "1172.51",
-        "812.3766666666667"
+        "1170.92",
+        "811.3633333333333"
       ],
       [
         "EASTSILK",
         "129.0",
         "6.11",
-        "34.59",
+        "33.93",
         "47.43",
-        "76.34",
+        "75.53",
         "2224.32",
-        "2262.11",
-        "791.0133333333333"
+        "2260.53",
+        "789.9966666666668"
       ],
       [
         "GFSTEELS",
         "21.99",
         "528.29",
-        "556.76",
+        "556.11",
         "556.42",
-        "585.32",
+        "584.52",
         "1057.37",
-        "1095.15",
-        "745.7433333333333"
+        "1093.57",
+        "744.7333333333332"
       ],
       [
         "ALPSINDUS",
         "34.29999923706055",
         "0.0",
-        "28.47",
+        "27.82",
         "0.0",
-        "28.91",
+        "28.11",
         "1837.85",
-        "1875.64",
-        "644.34"
+        "1874.05",
+        "643.3266666666667"
       ],
       [
         "ARCOTECH",
         "6.449999809265137",
         "-22.29",
-        "6.18",
+        "5.53",
         "222.5",
-        "251.41",
+        "250.61",
         "658.82",
-        "696.61",
-        "318.06666666666666"
+        "695.02",
+        "317.05333333333334"
       ],
       [
         "KEERTI",
         "63.05",
         "200.24",
-        "228.71",
+        "228.06",
         "264.45",
-        "293.36",
+        "292.56",
         "267.64",
-        "305.42",
-        "275.83"
+        "303.84",
+        "274.82"
       ],
       [
         "KSERASERA",
         "0.25",
         "150.0",
-        "178.47",
+        "177.82",
         "400.0",
-        "428.91",
+        "428.11",
         "66.67",
-        "104.45",
-        "237.27666666666667"
+        "102.87",
+        "236.26666666666668"
       ],
       [
         "CCAVENUE",
         "108.08999633789062",
         "-5.6",
-        "22.88",
+        "22.22",
         "-9.4",
-        "19.51",
+        "18.71",
         "571.78",
-        "609.57",
-        "217.32000000000002"
+        "607.98",
+        "216.3033333333333"
       ],
       [
         "HOTELRUGBY",
         "5.1",
         "34.21",
-        "62.68",
+        "62.03",
         "183.33",
-        "212.24",
+        "211.44",
         "325.0",
-        "362.79",
-        "212.57000000000002"
+        "361.2",
+        "211.5566666666667"
       ],
       [
         "GISOLUTION",
         "9.1",
         "25.52",
-        "53.99",
+        "53.34",
         "230.91",
-        "259.82",
+        "259.01",
         "208.47",
-        "246.26",
-        "186.68999999999997"
+        "244.68",
+        "185.67666666666665"
       ],
       [
         "PAEL",
         "7.05",
         "13.71",
-        "42.18",
+        "41.53",
         "200.0",
-        "228.91",
+        "228.11",
         "235.71",
-        "273.5",
-        "181.52999999999997"
+        "271.92",
+        "180.51999999999998"
       ],
       [
         "TBZ",
         "665.35",
         "26.87",
-        "55.34",
+        "54.69",
         "132.48",
-        "161.38",
+        "160.58",
         "251.68",
-        "289.47",
-        "168.73000000000002"
+        "287.88",
+        "167.71666666666667"
       ],
       [
         "EUROMULTI",
         "1.95",
         "2.63",
-        "31.11",
+        "30.45",
         "14.71",
-        "43.61",
+        "42.81",
         "387.5",
-        "425.29",
-        "166.67"
+        "423.7",
+        "165.65333333333334"
       ],
       [
         "BAFNAPH",
         "634.0",
         "-5.57",
-        "22.9",
+        "22.25",
         "7.98",
-        "36.89",
+        "36.08",
         "378.53",
-        "416.31",
-        "158.70000000000002"
+        "414.73",
+        "157.68666666666667"
       ],
       [
         "SUBEX",
         "16.95",
         "16.9",
-        "45.37",
+        "44.72",
         "65.37",
-        "94.27",
+        "93.47",
         "294.19",
-        "331.97",
-        "157.20333333333335"
+        "330.39",
+        "156.19333333333333"
       ],
       [
         "TRIL",
         "604.9",
         "-0.26",
-        "28.22",
+        "27.57",
         "119.48",
-        "148.39",
+        "147.59",
         "244.08",
-        "281.87",
-        "152.82666666666668"
+        "280.29",
+        "151.8166666666667"
       ],
       [
         "INTEGRA",
         "1.95",
         "14.71",
-        "43.18",
+        "42.53",
         "44.44",
-        "73.35",
+        "72.55",
         "290.0",
-        "327.79",
-        "148.10666666666668"
-      ],
-      [
-        "VIJIFIN",
-        "10.739999771118164",
-        "-9.37",
-        "19.11",
-        "-13.04",
-        "15.87",
-        "369.0",
-        "406.78",
-        "147.25333333333333"
+        "326.2",
+        "147.09333333333333"
       ],
       [
         "PROSEED",
         "0.65",
         "62.5",
-        "90.97",
+        "90.32",
         "116.67",
-        "145.57",
+        "144.77",
         "160.0",
-        "197.79",
-        "144.77666666666667"
+        "196.2",
+        "143.76333333333332"
       ],
       [
         "MEGASOFT",
         "210.75",
         "3.09",
-        "31.57",
+        "30.91",
         "35.71",
-        "64.62",
+        "63.82",
         "288.12",
-        "325.91",
-        "140.70000000000002"
+        "324.32",
+        "139.68333333333334"
+      ],
+      [
+        "RETAIL",
+        "34.93",
+        "108.91",
+        "136.73",
+        "102.02",
+        "130.13",
+        "99.49",
+        "135.69",
+        "134.18333333333334"
+      ],
+      [
+        "UNIVPHOTO",
+        "688.5",
+        "5.79",
+        "33.61",
+        "41.52",
+        "69.63",
+        "259.53",
+        "295.73",
+        "132.99"
       ],
       [
         "BINANIIND",
         "23.11",
         "91.47",
-        "119.94",
+        "119.29",
         "131.33",
-        "160.24",
+        "159.44",
         "83.56",
-        "121.34",
-        "133.84"
+        "119.76",
+        "132.83"
       ],
       [
         "BALLARPUR",
         "1.15",
         "0.0",
-        "28.47",
+        "27.82",
         "76.92",
-        "105.83",
+        "105.03",
         "228.57",
-        "266.36",
-        "133.55333333333334"
+        "264.77",
+        "132.54"
       ],
       [
         "PSL",
         "1.25",
         "-3.85",
-        "24.63",
+        "23.98",
         "177.78",
-        "206.68",
+        "205.88",
         "127.27",
-        "165.06",
-        "132.12333333333333"
+        "163.47",
+        "131.10999999999999"
       ],
       [
         "NRL",
         "203.39999389648438",
         "0.18",
-        "28.66",
+        "28.0",
         "11.01",
-        "39.92",
+        "39.11",
         "278.56",
-        "316.35",
-        "128.31"
-      ],
-      [
-        "GET&D",
-        "442.65",
-        "10.15",
-        "38.63",
-        "33.85",
-        "62.76",
-        "244.74",
-        "282.53",
-        "127.97333333333331"
+        "314.76",
+        "127.29"
       ]
     ],
-    "total": 3326
+    "total": 3311
   },
   "patterns": {
     "columns": [
@@ -3321,7 +3287,7 @@
           "-1.0"
         ]
       ],
-      "total": 444
+      "total": 464
     },
     "trend_up": {
       "columns": [
@@ -3518,37 +3484,37 @@
           "1.0"
         ]
       ],
-      "total": 507
+      "total": 490
     }
   },
   "forecast": {
     "median_mape_by_model": [
       [
         "naive",
-        5.3
-      ],
-      [
-        "arima",
         5.31
       ],
       [
-        "drift",
-        5.53
+        "arima",
+        5.34
       ],
       [
-        "ets",
+        "drift",
         5.56
       ],
       [
+        "ets",
+        5.58
+      ],
+      [
         "seasonal_naive",
-        5.91
+        5.9
       ],
       [
         "mean",
-        31.74
+        31.66
       ]
     ],
-    "rows": 18780
+    "rows": 18732
   },
   "fm3": {
     "model": "TimesFM 2.5 200M (zero-shot)",
@@ -3794,7 +3760,7 @@
     "total": 1431
   },
   "quality": {
-    "rows": 3612166,
+    "rows": 3602636,
     "symbols": 3510,
     "window": [
       "2019-01-01",
@@ -3870,5 +3836,17 @@
     "niftyrealty": 10,
     "niftysmallcap250": 250,
     "niftysmallcap50": 50
+  },
+  "daily": {
+    "as_of": "2026-12-31T04:33:40Z",
+    "items": [
+      "Bhavcopy archive through 2026-12-30 (104 files, 54 days)",
+      "Nifty PCR 0.71 \u00b7 max pain 25300.0",
+      "25 OI spikes in stock futures",
+      "25 volume spikes vs their own average",
+      "Corporate actions: 3 dividends, 1 split",
+      "1167 videos across 13 channels",
+      "128 news headlines"
+    ]
   }
 }

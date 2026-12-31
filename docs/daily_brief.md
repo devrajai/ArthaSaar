@@ -1,23 +1,23 @@
 # Aaj ka brief
 
-Data: 2026-12-30
+Data: 2026-12-31
 
 ## Market
 
-- **2,815** stocks scan hue
-- **1,057** 200-day average ke upar (37.5%)
-- **182** mein dono signals on
-- 20-day volatility ka average **61.2%**
+- **2,835** stocks scan hue
+- **1,103** 200-day average ke upar (38.9%)
+- **55** mein dono signals on
+- 20-day volatility ka average **46.7%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDSHRI | 1,138.05 | +0.9% | 100 | +2.8% | -0% |
-| LIQUIDBETF | 1,115.34 | +1.0% | 100 | +2.9% | -3% |
-| LIQGRWBEES | 1,071.72 | +1.0% | 100 | +2.9% | - |
-| LIQUIDCASE | 117.71 | +1.0% | 100 | +3.0% | -0% |
+| LIQUIDBETF | 1,115.16 | +0.0% | 100 | +2.0% | -3% |
+| LIQUIDCASE | 117.69 | +0.0% | 100 | +2.1% | -0% |
 | BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
+| GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
+| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -39,7 +39,7 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 ## Aaj ki khabrein
 
 - Adani Ports hits the high notes as ITC, TCS drag in Nifty 50’s 2026 scorecard _(ET Markets)_
-- US Stock Market live: US stocks trade flat as megacaps and chipmakers swing ahead of Fed minutes _(ET Markets)_
+- US Stock Market live: US stocks end lower as AI uncertainty weighs on sentiment _(ET Markets)_
 - India's 10-year bond posts best day in a week as oil retreats _(ET Markets)_
 - SMBC set to take the driver's seat at Yes Bank: What you need to know about the Rs 69,928 crore deal _(ET Markets)_
 - Suzlon Energy among 9 stocks hitting 52-week low; slipped up to 17% in a month _(ET Markets)_

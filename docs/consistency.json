@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-30",
+ "checked_at": "2026-12-31",
  "tolerance_pct": 0.5,
  "sources": {
   "stocks.json": {
@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2237,
-   "differing": 1014,
-   "share_pct": 45.3,
+   "differing": 1990,
+   "share_pct": 89.0,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,46 +29,46 @@
      "pct": 5990.59
     },
     {
-     "symbol": "MBECL",
-     "a": 6.53,
-     "b": 331.8,
-     "pct": 4981.16
-    },
-    {
-     "symbol": "MITTAL",
-     "a": 0.67,
-     "b": 9.2,
-     "pct": 1273.13
-    },
-    {
      "symbol": "SUPREMEENG",
      "a": 1.05,
      "b": 8.11,
      "pct": 672.38
     },
     {
-     "symbol": "STYLAMIND",
-     "a": 621.06,
-     "b": 3152.1,
-     "pct": 407.54
+     "symbol": "VERANDA",
+     "a": 212.76,
+     "b": 14.75,
+     "pct": 93.07
     },
     {
-     "symbol": "QUINTEGRA",
-     "a": 1.94,
-     "b": 6.81,
-     "pct": 251.03
+     "symbol": "DSKULKARNI",
+     "a": 41.8,
+     "b": 79.09,
+     "pct": 89.21
     },
     {
-     "symbol": "ROLLT",
-     "a": 2.1,
-     "b": 5.87,
-     "pct": 179.52
+     "symbol": "SETUINFRA",
+     "a": 2.2,
+     "b": 0.33,
+     "pct": 85.0
     },
     {
-     "symbol": "NRL",
-     "a": 76.61,
-     "b": 204.2,
-     "pct": 166.54
+     "symbol": "UNIVPHOTO",
+     "a": 376.39,
+     "b": 688.5,
+     "pct": 82.92
+    },
+    {
+     "symbol": "SPAL",
+     "a": 826.85,
+     "b": 214.9,
+     "pct": 74.01
+    },
+    {
+     "symbol": "RHFL",
+     "a": 4.15,
+     "b": 1.33,
+     "pct": 67.95
     }
    ]
   },

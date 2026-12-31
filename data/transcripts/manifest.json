@@ -1,9 +1,15 @@
 {
-  "when": "2026-12-30T02:27:37Z",
-  "asked": 42,
-  "saved": 10,
+  "when": "2026-12-31T02:11:18Z",
+  "asked": 43,
+  "saved": 11,
   "failed": 32,
   "items": [
+    {
+      "video_id": "6-OAywRs068",
+      "ok": false,
+      "how": null,
+      "reason": "no saved transcript"
+    },
     {
       "video_id": "dbCCO2VJ7bM",
       "ok": false,
@@ -180,9 +186,9 @@
     },
     {
       "video_id": "7b292qH3rj0",
-      "ok": false,
-      "how": null,
-      "reason": "no saved transcript"
+      "ok": true,
+      "how": "api",
+      "reason": ""
     },
     {
       "video_id": "btP3bgsGxQ4",

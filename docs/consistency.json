@@ -4,84 +4,84 @@
  "sources": {
   "stocks.json": {
    "status": "ok",
-   "symbols": 2261
+   "symbols": 2262
   },
   "universe.json": {
    "status": "ok",
-   "symbols": 2658
+   "symbols": 2663
   },
   "screener.json": {
    "status": "ok",
-   "symbols": 2234
+   "symbols": 2235
   }
  },
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2237,
-   "differing": 1871,
-   "share_pct": 83.6,
+   "differing": 398,
+   "share_pct": 17.8,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
-     "b": 258.85,
-     "pct": 5990.59
-    },
-    {
-     "symbol": "MBECL",
-     "a": 6.53,
-     "b": 331.8,
-     "pct": 4981.16
-    },
-    {
-     "symbol": "MITTAL",
-     "a": 0.67,
-     "b": 9.2,
-     "pct": 1273.13
-    },
-    {
-     "symbol": "SUPREMEENG",
-     "a": 1.05,
-     "b": 8.11,
-     "pct": 672.38
-    },
-    {
-     "symbol": "RAJRILTD",
-     "a": 4.25,
-     "b": 22.32,
-     "pct": 425.18
+     "b": 260.0,
+     "pct": 6017.65
     },
     {
      "symbol": "STYLAMIND",
      "a": 621.06,
-     "b": 3152.1,
-     "pct": 407.54
-    },
-    {
-     "symbol": "QUINTEGRA",
-     "a": 1.94,
-     "b": 6.81,
-     "pct": 251.03
+     "b": 3194.4,
+     "pct": 414.35
     },
     {
      "symbol": "VIJIFIN",
      "a": 3.18,
-     "b": 10.53,
-     "pct": 231.13
+     "b": 10.32,
+     "pct": 224.53
+    },
+    {
+     "symbol": "VERANDA",
+     "a": 212.76,
+     "b": 14.57,
+     "pct": 93.15
+    },
+    {
+     "symbol": "DSKULKARNI",
+     "a": 41.8,
+     "b": 80.67,
+     "pct": 92.99
+    },
+    {
+     "symbol": "SANWARIA",
+     "a": 1.95,
+     "b": 0.17,
+     "pct": 91.28
+    },
+    {
+     "symbol": "UNIVPHOTO",
+     "a": 376.39,
+     "b": 688.5,
+     "pct": 82.92
+    },
+    {
+     "symbol": "SITINET",
+     "a": 0.75,
+     "b": 0.21,
+     "pct": 72.0
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
-   "compared": 2234,
+   "compared": 2235,
    "differing": 1,
    "share_pct": 0.0,
    "worst": [
     {
      "symbol": "COUNT",
-     "a": 2259.0,
-     "b": 2233.0,
+     "a": 2260.0,
+     "b": 2234.0,
      "pct": 1.15
     }
    ]

@@ -4,20 +4,20 @@ Data: 2026-12-31
 
 ## Market
 
-- **2,806** stocks scan hue
-- **1,009** 200-day average ke upar (36.0%)
-- **47** mein dono signals on
-- 20-day volatility ka average **49.1%**
+- **2,840** stocks scan hue
+- **1,074** 200-day average ke upar (37.8%)
+- **97** mein dono signals on
+- 20-day volatility ka average **50.1%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
-| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
-| BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
-| GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
-| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
+| LIQUIDSHRI | 1,138.24 | +0.0% | 100 | +2.0% | -0% |
+| LIQGRWBEES | 1,071.89 | +0.0% | 100 | +2.0% | - |
+| LIQUIDADD | 1,162.55 | +0.0% | 100 | +2.1% | -0% |
+| LIQUIDBETF | 1,115.5 | +0.0% | 100 | +2.0% | -3% |
+| LIQUIDCASE | 117.73 | +0.0% | 100 | +2.1% | -0% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,21 +38,21 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- From Liquidity to Leverage: How 2026 changed the risk-return equation for Indian bonds _(ET Markets)_
-- Smallcap stocks strike back! 10 multibaggers that doubled investors’ money in 2026 _(ET Markets)_
-- Rupee falls 14 paise to 93.85 against US dollar in early trade _(ET Markets)_
-- Patanjali Foods among 4 stocks close crossing below VWAP. Do you own any? _(ET Markets)_
-- Paytm among 5 stocks flashing White Marubozu signal _(ET Markets)_
-- NTPC Green Energy plans second debt sale for FY27 in January, bankers say _(ET Markets)_
-- Lenskart among 6 stocks flashing RSI Trending Up signal _(ET Markets)_
-- Negative Breakout: These 4 stocks closed below their 200-DMAs _(ET Markets)_
+- SEBI notifies eight-year tenure cap for depository MDs, tighter gold and silver ETF storage norms _(ET Markets)_
+- Sebi overhauls SME IPO framework; minimum application size cut to Rs 1 lakh _(ET Markets)_
+- Axis Bank extends Axis Max Life listing deadline by a year to April 2028 _(ET Markets)_
+- From Jio Platforms to NSE: How the biggest IPOs of 2026 are faring now _(ET Markets)_
+- Rupee falls for ninth year as oil, outflows test RBI defences _(ET Markets)_
+- Stock Market in 2026: Crashes, IPOs and Shockers _(ET Markets)_
+- Meta stock outlook: What should investors watch next? _(ET Markets)_
+- India bonds buckle on last day of worst year in four _(ET Markets)_
 
 ## Astrology ka record
 
-- 43 predictions jama, 32 date ke saath
-- 2026-12-29:  → **down**
+- 44 predictions jama, 33 date ke saath
 - 2026-12-30:  → **down**
-- 2026-12-31:  → **pending**
+- 2026-12-31:  → **up**
+- 2027-01-01:  → **pending**
 
 _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 
@@ -62,7 +62,7 @@ _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 
 ### Jo tikte hain
 
-- **VIX gives a usable expected range for tomorrow** — held 79.0% of 2,439 sessions against 83.6% for a random band of the same width
+- **VIX gives a usable expected range for tomorrow** — held 79.0% of 2,438 sessions against 83.6% for a random band of the same width
 - **VIX divided by the square root of the periods in a year contains the close** — VIX is the market's own forecast of the range, so the band is close to a definition rather
 - **When implied volatility sits above realised, the next week calms down** — This is the variance risk premium. If implied running high reliably preceded calmer weeks,
 - **A close above the last four weeks' high is an advance indication of higher prices** — edge +0.20 points on 6,077 cases

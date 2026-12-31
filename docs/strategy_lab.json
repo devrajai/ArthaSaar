@@ -1,14 +1,14 @@
 {
- "updated": "2026-12-31T05:42:13Z",
- "history_from": "2016-12-30",
- "history_to": "2026-12-29",
+ "updated": "2026-12-31T12:31:12Z",
+ "history_from": "2017-01-02",
+ "history_to": "2026-12-31",
  "tests": [
   {
    "claim": "Nifty rises in December, called the Santa Rally",
    "needs": "daily index closes",
    "testable": true,
    "result": "December closed up 5 of 9 years (56%), average +1.77%",
-   "comparison": "every other month closed up 62 of 109 (57%), average +1.01%",
+   "comparison": "every other month closed up 61 of 108 (56%), average +0.99%",
    "verdict": "true but not special",
    "detail": "December is close to the base rate for any month. A pattern that applies to most months describes the market, not an edge."
   },
@@ -16,7 +16,7 @@
    "claim": "VIX divided by the square root of the periods in a year contains the close",
    "needs": "daily VIX and index closes",
    "testable": true,
-   "result": "tomorrow's band held on 1928/2439 sessions (79%), the week's on 368/487 weeks (76%)",
+   "result": "tomorrow's band held on 1927/2438 sessions (79%), the week's on 370/487 weeks (76%)",
    "comparison": "a random band of the same width held 48%",
    "verdict": "holds up",
    "detail": "VIX is the market's own forecast of the range, so the band is close to a definition rather than a pattern found in past prices. That is why it clears the comparison the other claims fail."
@@ -53,7 +53,7 @@
    "needs": "daily VIX and index closes",
    "testable": true,
    "result": "after implied sat well above realised, the next five sessions ran at 13.1% annualised; after it sat below, 17.6%",
-   "comparison": "a difference of -4.6 points, on 1,158 and 141 sessions",
+   "comparison": "a difference of -4.6 points, on 1,157 and 141 sessions",
    "verdict": "holds up",
    "detail": "This is the variance risk premium. If implied running high reliably preceded calmer weeks, selling volatility would carry a measurable edge before costs. The figures above are the whole test - the direction and the size of the gap."
   },
@@ -61,10 +61,10 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "64,326 nights, 62.4% gapped up, median +0.296%, mean +0.483%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.126% on the median",
+   "result": "65,401 nights, 62.2% gapped up, median +0.292%, mean +0.479%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.122% on the median",
    "verdict": "survives costs",
-   "detail": "The mean is 1.63 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
+   "detail": "The mean is 1.64 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },
   {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",

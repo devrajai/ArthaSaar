@@ -12,15 +12,15 @@
   },
   "screener.json": {
    "status": "ok",
-   "symbols": 2234
+   "symbols": 2235
   }
  },
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2238,
-   "differing": 1296,
-   "share_pct": 57.9,
+   "differing": 1194,
+   "share_pct": 53.4,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -65,24 +65,24 @@
      "pct": 378.44
     },
     {
-     "symbol": "VIJIFIN",
-     "a": 3.18,
-     "b": 10.12,
-     "pct": 218.24
+     "symbol": "QUINTEGRA",
+     "a": 1.94,
+     "b": 7.07,
+     "pct": 264.43
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
-   "compared": 2234,
+   "compared": 2235,
    "differing": 1,
    "share_pct": 0.0,
    "worst": [
     {
      "symbol": "COUNT",
      "a": 2261.0,
-     "b": 2233.0,
-     "pct": 1.24
+     "b": 2234.0,
+     "pct": 1.19
     }
    ]
   }

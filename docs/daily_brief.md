@@ -4,17 +4,17 @@ Data: 2027-01-01
 
 ## Market
 
-- **2,803** stocks scan hue
-- **1,086** 200-day average ke upar (38.7%)
-- **241** mein dono signals on
-- 20-day volatility ka average **65.7%**
+- **2,805** stocks scan hue
+- **1,087** 200-day average ke upar (38.8%)
+- **221** mein dono signals on
+- 20-day volatility ka average **64.1%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDBETF | 1,116.02 | +0.1% | 100 | +2.1% | -3% |
-| LIQUIDSHRI | 1,138.77 | +0.1% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,138.77 | +1.0% | 100 | +2.9% | -0% |
+| LIQUIDBETF | 1,116.02 | +1.0% | 100 | +3.0% | -3% |
 | LIQGRWBEES | 1,072.39 | +1.1% | 100 | +2.9% | - |
 | LIQUIDCASE | 117.79 | +1.1% | 100 | +3.0% | -0% |
 | LIQUIDPLUS | 1,121.16 | +1.1% | 100 | +3.1% | - |
@@ -38,20 +38,20 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Sebi clears Rs 1,500-cr IPOs of Royal Chain, Shreejikrupa Project _(ET Markets)_
+- Wall Street's 2026 report card: Fourth straight year of gains, but a rocky finish _(ET Markets)_
+- How Nifty, Sensex and 12 other major global indices performed in 2026 _(ET Markets)_
+- US Treasury selloff drags India bonds to 2-month low _(ET Markets)_
+- Eternal among 5 stocks hitting 52-week low; slipped up to 11% in a month _(ET Markets)_
 - Rupee starts 2027 on the defensive, slips on oil and dollar worries _(ET Markets)_
 - Can Nvidia regain investor confidence and reclaim its record valuation in 2027? _(ET Markets)_
 - Beyond Rate Cuts: What will shape India's fixed income markets in 2027? _(ET Markets)_
-- Why are Anthropic shares falling? 10 things investors need to know _(ET Markets)_
-- Gold wasn't the only safe haven to disappoint in 2026. These 6 defensive stocks also fell up to 24% _(ET Markets)_
-- 2027 US Markets Outlook: 10 factors Indian investors cannot afford to ignore _(ET Markets)_
-- Stocks to buy: Top recommendations by brokerages to light up your portfolio in 2027 _(ET Markets)_
-- Stocks to buy in 2027! PL Capital selects Sona BLW, KEI Industries, 3 others as its top technical picks for ne _(ET Markets)_
 
 ## Astrology ka record
 
 - 45 predictions jama, 34 date ke saath
 - 2026-12-31:  → **up**
-- 2027-01-01:  → **pending**
+- 2027-01-01:  → **down**
 - 2027-01-04:  → **pending**
 
 _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._

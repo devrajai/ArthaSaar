@@ -1,13 +1,13 @@
 {
- "updated": "2027-01-01T12:33:11Z",
+ "updated": "2027-01-01T19:01:14Z",
  "history_from": "2017-01-02",
- "history_to": "2026-12-30",
+ "history_to": "2027-01-01",
  "tests": [
   {
    "claim": "Nifty rises in December, called the Santa Rally",
    "needs": "daily index closes",
    "testable": true,
-   "result": "December closed up 5 of 9 years (56%), average +1.77%",
+   "result": "December closed up 5 of 10 years (50%), average +1.27%",
    "comparison": "every other month closed up 61 of 108 (56%), average +0.99%",
    "verdict": "true but not special",
    "detail": "December is close to the base rate for any month. A pattern that applies to most months describes the market, not an edge."
@@ -61,8 +61,8 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "64,341 nights, 62.4% gapped up, median +0.296%, mean +0.482%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.126% on the median",
+   "result": "64,525 nights, 62.4% gapped up, median +0.295%, mean +0.482%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.125% on the median",
    "verdict": "survives costs",
    "detail": "The mean is 1.63 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },

@@ -1,20 +1,24 @@
 {
- "sessions_recorded": 2,
- "sessions_usable": 2,
+ "sessions_recorded": 330,
+ "sessions_usable": 325,
  "sessions_needed": 100,
- "ready": false,
- "base_mean_pct": 0.393,
- "base_up_pct": 50.0,
+ "ready": true,
+ "base_mean_pct": -0.005,
+ "base_up_pct": 49.5,
  "both_buy": {
-  "n": 1,
-  "mean_pct": -0.136,
-  "up_pct": 0.0
+  "n": 66,
+  "mean_pct": 0.008,
+  "up_pct": 53.0
  },
- "both_sell": null,
+ "both_sell": {
+  "n": 4,
+  "mean_pct": -0.545,
+  "up_pct": 25.0
+ },
  "split": {
-  "n": 1,
-  "mean_pct": 0.922,
-  "up_pct": 100.0
+  "n": 255,
+  "mean_pct": 0.0,
+  "up_pct": 49.0
  },
- "note": "Refusing to publish a result on 2 sessions. docs/fii_dii.json began accumulating on 4 December 2026 and needs about 100 usable sessions - roughly five months - before a daily signal can be measured. A percentage printed from six rows would be noise presented as evidence, which is the failure this whole audit exists to catch. The test runs nightly and will report as soon as the history is long enough."
+ "note": "325 usable sessions. Both buying averaged +0.008 per cent on the next session and rose 53.0 per cent of the time, against a base rate of -0.005 and 49.5 per cent for any session. The comparison that matters is against that base rate, not against both-selling - a market that rises most days makes every subset look predictive. FII futures positioning is not held by this repo, so the video's central point about hedging in F&O cannot be tested here at all."
 }

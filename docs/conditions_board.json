@@ -1,8 +1,8 @@
 {
  "as_of": "2027-01-01",
- "symbols": 2803,
- "above_200dma": 1086,
- "above_200dma_pct": 38.7,
+ "symbols": 2805,
+ "above_200dma": 1087,
+ "above_200dma_pct": 38.8,
  "index_conditions": {
   "vix": {
    "value": 14.59,
@@ -73,23 +73,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "LIQUIDBETF",
-   "close": 1116.02,
+   "symbol": "SBILIQETF",
+   "close": 1072.89,
    "above_200dma": true,
    "pct_vs_200dma": 2.1,
    "vol_20d_pct": 0.3,
    "suggested_weight_pct": 5.0,
-   "stop_price": 1026.74,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "LIQUIDSHRI",
-   "close": 1138.77,
-   "above_200dma": true,
-   "pct_vs_200dma": 2.0,
-   "vol_20d_pct": 0.3,
-   "suggested_weight_pct": 5.0,
-   "stop_price": 1047.67,
+   "stop_price": 987.06,
    "stop_pct": 8.0
   },
   {
@@ -156,10 +146,20 @@
    "symbol": "EBBETF0433",
    "close": 1304.42,
    "above_200dma": true,
-   "pct_vs_200dma": 0.8,
+   "pct_vs_200dma": 0.7,
    "vol_20d_pct": 3.1,
    "suggested_weight_pct": 5.0,
    "stop_price": 1200.07,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "LIQUIDSHRI",
+   "close": 1138.77,
+   "above_200dma": true,
+   "pct_vs_200dma": 2.9,
+   "vol_20d_pct": 3.5,
+   "suggested_weight_pct": 5.0,
+   "stop_price": 1047.67,
    "stop_pct": 8.0
   },
   {
@@ -183,13 +183,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SBILIQETF",
-   "close": 1072.89,
+   "symbol": "LIQUIDBETF",
+   "close": 1116.02,
    "above_200dma": true,
    "pct_vs_200dma": 3.0,
    "vol_20d_pct": 3.6,
    "suggested_weight_pct": 5.0,
-   "stop_price": 987.06,
+   "stop_price": 1026.74,
    "stop_pct": 8.0
   },
   {
@@ -323,6 +323,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "IDFNIFTYET",
+   "close": 279.26,
+   "above_200dma": true,
+   "pct_vs_200dma": 5.3,
+   "vol_20d_pct": 6.8,
+   "suggested_weight_pct": 2.94,
+   "stop_price": 256.92,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "EQUAL200",
    "close": 13.44,
    "above_200dma": true,
@@ -360,16 +370,6 @@
    "vol_20d_pct": 7.0,
    "suggested_weight_pct": 2.85,
    "stop_price": 13.63,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "NIF100BEES",
-   "close": 277.62,
-   "above_200dma": true,
-   "pct_vs_200dma": 4.6,
-   "vol_20d_pct": 7.0,
-   "suggested_weight_pct": 2.84,
-   "stop_price": 255.41,
    "stop_pct": 8.0
   },
   {
@@ -673,6 +673,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "TOP100CASE",
+   "close": 11.01,
+   "above_200dma": true,
+   "pct_vs_200dma": 5.1,
+   "vol_20d_pct": 8.5,
+   "suggested_weight_pct": 2.37,
+   "stop_price": 10.13,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "ALPL30IETF",
    "close": 27.53,
    "above_200dma": true,
@@ -810,16 +820,6 @@
    "vol_20d_pct": 9.4,
    "suggested_weight_pct": 2.12,
    "stop_price": 120.33,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "LOWVOLIETF",
-   "close": 22.49,
-   "above_200dma": true,
-   "pct_vs_200dma": 3.4,
-   "vol_20d_pct": 9.4,
-   "suggested_weight_pct": 2.12,
-   "stop_price": 20.69,
    "stop_pct": 8.0
   },
   {
@@ -1253,6 +1253,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "HITECHCORP",
+   "close": 420.2,
+   "above_200dma": true,
+   "pct_vs_200dma": 94.7,
+   "vol_20d_pct": 12.1,
+   "suggested_weight_pct": 1.65,
+   "stop_price": 386.58,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "AXISCETF",
    "close": 121.12,
    "above_200dma": true,
@@ -1363,6 +1373,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "LT",
+   "close": 4193.5,
+   "above_200dma": true,
+   "pct_vs_200dma": 6.0,
+   "vol_20d_pct": 13.2,
+   "suggested_weight_pct": 1.51,
+   "stop_price": 3858.02,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "HDFCPVTBAN",
    "close": 31.99,
    "above_200dma": true,
@@ -1453,16 +1473,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ECAPINSURE",
-   "close": 25.0,
-   "above_200dma": true,
-   "pct_vs_200dma": 5.0,
-   "vol_20d_pct": 14.3,
-   "suggested_weight_pct": 1.4,
-   "stop_price": 23.0,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "EQ30",
    "close": 435.33,
    "above_200dma": true,
@@ -1490,26 +1500,6 @@
    "vol_20d_pct": 14.5,
    "suggested_weight_pct": 1.38,
    "stop_price": 193.57,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "APOLLOHOSP",
-   "close": 9600.0,
-   "above_200dma": true,
-   "pct_vs_200dma": 13.3,
-   "vol_20d_pct": 14.6,
-   "suggested_weight_pct": 1.37,
-   "stop_price": 8832.0,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "AUTOBEES",
-   "close": 293.65,
-   "above_200dma": true,
-   "pct_vs_200dma": 5.7,
-   "vol_20d_pct": 14.6,
-   "suggested_weight_pct": 1.37,
-   "stop_price": 270.16,
    "stop_pct": 8.0
   },
   {
@@ -1613,26 +1603,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "MOTOUR",
-   "close": 82.17,
-   "above_200dma": true,
-   "pct_vs_200dma": 6.7,
-   "vol_20d_pct": 15.1,
-   "suggested_weight_pct": 1.32,
-   "stop_price": 75.6,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "BHARTIARTL",
-   "close": 1971.5,
-   "above_200dma": true,
-   "pct_vs_200dma": 3.5,
-   "vol_20d_pct": 15.2,
-   "suggested_weight_pct": 1.32,
-   "stop_price": 1813.78,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "KOTAKLOVOL",
    "close": 18.14,
    "above_200dma": true,
@@ -1693,6 +1663,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "ICICIBANK",
+   "close": 1627.4,
+   "above_200dma": true,
+   "pct_vs_200dma": 16.1,
+   "vol_20d_pct": 15.8,
+   "suggested_weight_pct": 1.27,
+   "stop_price": 1497.21,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "ABBOTINDIA",
    "close": 27360.0,
    "above_200dma": true,
@@ -1713,6 +1693,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "ITCHOTELS",
+   "close": 203.69,
+   "above_200dma": true,
+   "pct_vs_200dma": 21.7,
+   "vol_20d_pct": 17.1,
+   "suggested_weight_pct": 1.17,
+   "stop_price": 187.39,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "ACMESOLAR",
    "close": 404.85,
    "above_200dma": true,
@@ -1720,6 +1710,16 @@
    "vol_20d_pct": 17.2,
    "suggested_weight_pct": 1.16,
    "stop_price": 372.46,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "PVTBANKADD",
+   "close": 31.88,
+   "above_200dma": true,
+   "pct_vs_200dma": 12.9,
+   "vol_20d_pct": 17.3,
+   "suggested_weight_pct": 1.16,
+   "stop_price": 29.33,
    "stop_pct": 8.0
   },
   {
@@ -1783,16 +1783,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "MANYAVAR",
-   "close": 468.05,
-   "above_200dma": true,
-   "pct_vs_200dma": 2.0,
-   "vol_20d_pct": 18.0,
-   "suggested_weight_pct": 1.11,
-   "stop_price": 430.61,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "HDFC",
    "close": 2724.3,
    "above_200dma": true,
@@ -1843,6 +1833,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "ICICIGI",
+   "close": 1726.7,
+   "above_200dma": true,
+   "pct_vs_200dma": 1.9,
+   "vol_20d_pct": 18.5,
+   "suggested_weight_pct": 1.08,
+   "stop_price": 1588.56,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "GOLDETFADD",
    "close": 128.73,
    "above_200dma": true,
@@ -1850,6 +1850,16 @@
    "vol_20d_pct": 18.6,
    "suggested_weight_pct": 1.08,
    "stop_price": 118.43,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SOLARINDS",
+   "close": 20400.0,
+   "above_200dma": true,
+   "pct_vs_200dma": 12.2,
+   "vol_20d_pct": 18.7,
+   "suggested_weight_pct": 1.07,
+   "stop_price": 18768.0,
    "stop_pct": 8.0
   },
   {
@@ -1870,6 +1880,16 @@
    "vol_20d_pct": 19.1,
    "suggested_weight_pct": 1.05,
    "stop_price": 122.01,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "HINDUNILVR",
+   "close": 2134.8,
+   "above_200dma": true,
+   "pct_vs_200dma": 2.1,
+   "vol_20d_pct": 19.2,
+   "suggested_weight_pct": 1.04,
+   "stop_price": 1964.02,
    "stop_pct": 8.0
   },
   {
@@ -1930,6 +1950,16 @@
    "vol_20d_pct": 19.7,
    "suggested_weight_pct": 1.02,
    "stop_price": 867.01,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "TIPSFILMS",
+   "close": 368.25,
+   "above_200dma": true,
+   "pct_vs_200dma": 5.9,
+   "vol_20d_pct": 19.7,
+   "suggested_weight_pct": 1.01,
+   "stop_price": 338.79,
    "stop_pct": 8.0
   },
   {
@@ -2143,16 +2173,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ETHOSLTD",
-   "close": 2642.5,
-   "above_200dma": true,
-   "pct_vs_200dma": 3.2,
-   "vol_20d_pct": 21.3,
-   "suggested_weight_pct": 0.94,
-   "stop_price": 2431.1,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "IIFLWAM",
    "close": 1922.25,
    "above_200dma": true,
@@ -2220,16 +2240,6 @@
    "vol_20d_pct": 22.0,
    "suggested_weight_pct": 0.91,
    "stop_price": 50.65,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "FORTIS",
-   "close": 916.95,
-   "above_200dma": true,
-   "pct_vs_200dma": 3.4,
-   "vol_20d_pct": 22.0,
-   "suggested_weight_pct": 0.91,
-   "stop_price": 843.59,
    "stop_pct": 8.0
   },
   {
@@ -2373,6 +2383,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "SBIN",
+   "close": 1070.0,
+   "above_200dma": true,
+   "pct_vs_200dma": 3.3,
+   "vol_20d_pct": 23.8,
+   "suggested_weight_pct": 0.84,
+   "stop_price": 984.4,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "JUSTDIAL",
+   "close": 671.1,
+   "above_200dma": true,
+   "pct_vs_200dma": 7.2,
+   "vol_20d_pct": 23.9,
+   "suggested_weight_pct": 0.84,
+   "stop_price": 617.41,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "SUNCLAYLTD",
    "close": 5390.1,
    "above_200dma": true,
@@ -2420,6 +2450,16 @@
    "vol_20d_pct": 24.1,
    "suggested_weight_pct": 0.83,
    "stop_price": 91.63,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "IDFCFIRSTB",
+   "close": 82.18,
+   "above_200dma": true,
+   "pct_vs_200dma": 6.1,
+   "vol_20d_pct": 24.2,
+   "suggested_weight_pct": 0.83,
+   "stop_price": 75.61,
    "stop_pct": 8.0
   },
   {
@@ -2483,6 +2523,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "SONACOMS",
+   "close": 1025.3,
+   "above_200dma": true,
+   "pct_vs_200dma": 39.2,
+   "vol_20d_pct": 24.7,
+   "suggested_weight_pct": 0.81,
+   "stop_price": 943.28,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "CAMPUS",
    "close": 223.52,
    "above_200dma": true,
@@ -2500,6 +2550,16 @@
    "vol_20d_pct": 24.9,
    "suggested_weight_pct": 0.8,
    "stop_price": 110.68,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "KIMS",
+   "close": 781.2,
+   "above_200dma": true,
+   "pct_vs_200dma": 4.5,
+   "vol_20d_pct": 25.0,
+   "suggested_weight_pct": 0.8,
+   "stop_price": 718.7,
    "stop_pct": 8.0
   },
   {
@@ -2540,26 +2600,6 @@
    "vol_20d_pct": 25.3,
    "suggested_weight_pct": 0.79,
    "stop_price": 284.05,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "TVSMOTOR",
-   "close": 4417.9,
-   "above_200dma": true,
-   "pct_vs_200dma": 12.4,
-   "vol_20d_pct": 25.3,
-   "suggested_weight_pct": 0.79,
-   "stop_price": 4064.47,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "AGARWALEYE",
-   "close": 588.4,
-   "above_200dma": true,
-   "pct_vs_200dma": 19.8,
-   "vol_20d_pct": 25.4,
-   "suggested_weight_pct": 0.79,
-   "stop_price": 541.33,
    "stop_pct": 8.0
   },
   {
@@ -2703,6 +2743,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "SAMBHV",
+   "close": 186.06,
+   "above_200dma": true,
+   "pct_vs_200dma": 38.9,
+   "vol_20d_pct": 26.2,
+   "suggested_weight_pct": 0.76,
+   "stop_price": 171.18,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "DOLAT",
    "close": 85.0,
    "above_200dma": true,
@@ -2733,16 +2783,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ITIETF",
-   "close": 35.61,
-   "above_200dma": true,
-   "pct_vs_200dma": 6.3,
-   "vol_20d_pct": 26.5,
-   "suggested_weight_pct": 0.76,
-   "stop_price": 32.76,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "DIAMONDYD",
    "close": 1149.4,
    "above_200dma": true,
@@ -2750,6 +2790,16 @@
    "vol_20d_pct": 26.6,
    "suggested_weight_pct": 0.75,
    "stop_price": 1057.45,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "UNIVPHOTO",
+   "close": 702.25,
+   "above_200dma": true,
+   "pct_vs_200dma": 130.3,
+   "vol_20d_pct": 26.7,
+   "suggested_weight_pct": 0.75,
+   "stop_price": 646.07,
    "stop_pct": 8.0
   },
   {
@@ -2783,6 +2833,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RBLBANK",
+   "close": 410.4,
+   "above_200dma": true,
+   "pct_vs_200dma": 11.5,
+   "vol_20d_pct": 27.3,
+   "suggested_weight_pct": 0.73,
+   "stop_price": 377.57,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "HDFCNIFIT",
    "close": 34.24,
    "above_200dma": true,
@@ -2800,6 +2860,26 @@
    "vol_20d_pct": 27.4,
    "suggested_weight_pct": 0.73,
    "stop_price": 4839.2,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SUNTECK",
+   "close": 365.0,
+   "above_200dma": true,
+   "pct_vs_200dma": 18.3,
+   "vol_20d_pct": 27.4,
+   "suggested_weight_pct": 0.73,
+   "stop_price": 335.8,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "KFINTECH",
+   "close": 999.0,
+   "above_200dma": true,
+   "pct_vs_200dma": 9.8,
+   "vol_20d_pct": 27.5,
+   "suggested_weight_pct": 0.73,
+   "stop_price": 919.08,
    "stop_pct": 8.0
   },
   {
@@ -2883,6 +2963,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "ITETF",
+   "close": 33.95,
+   "above_200dma": true,
+   "pct_vs_200dma": 6.3,
+   "vol_20d_pct": 28.2,
+   "suggested_weight_pct": 0.71,
+   "stop_price": 31.23,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SAKHTISUG",
+   "close": 19.01,
+   "above_200dma": true,
+   "pct_vs_200dma": 5.4,
+   "vol_20d_pct": 28.2,
+   "suggested_weight_pct": 0.71,
+   "stop_price": 17.49,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "GATI",
    "close": 137.05,
    "above_200dma": true,
@@ -2940,16 +3040,6 @@
    "vol_20d_pct": 28.5,
    "suggested_weight_pct": 0.7,
    "stop_price": 254.24,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "PANAMAPET",
-   "close": 414.7,
-   "above_200dma": true,
-   "pct_vs_200dma": 1.9,
-   "vol_20d_pct": 28.5,
-   "suggested_weight_pct": 0.7,
-   "stop_price": 381.52,
    "stop_pct": 8.0
   },
   {
@@ -3103,6 +3193,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RANEHOLDIN",
+   "close": 1501.8,
+   "above_200dma": true,
+   "pct_vs_200dma": 1.6,
+   "vol_20d_pct": 29.5,
+   "suggested_weight_pct": 0.68,
+   "stop_price": 1381.66,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "ALICON",
    "close": 1093.6,
    "above_200dma": true,
@@ -3133,13 +3233,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "LTTS",
-   "close": 4415.8,
+   "symbol": "LMW",
+   "close": 18525.0,
    "above_200dma": true,
-   "pct_vs_200dma": 21.3,
+   "pct_vs_200dma": 13.2,
    "vol_20d_pct": 29.6,
    "suggested_weight_pct": 0.68,
-   "stop_price": 4062.54,
+   "stop_price": 17043.0,
    "stop_pct": 8.0
   },
   {
@@ -3163,16 +3263,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ITETF",
-   "close": 33.95,
-   "above_200dma": true,
-   "pct_vs_200dma": 4.5,
-   "vol_20d_pct": 29.9,
-   "suggested_weight_pct": 0.67,
-   "stop_price": 31.23,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "ARIHANT",
    "close": 817.6,
    "above_200dma": true,
@@ -3190,6 +3280,16 @@
    "vol_20d_pct": 30.1,
    "suggested_weight_pct": 0.66,
    "stop_price": 154.49,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "JSWCEMENT",
+   "close": 124.75,
+   "above_200dma": true,
+   "pct_vs_200dma": 0.6,
+   "vol_20d_pct": 30.1,
+   "suggested_weight_pct": 0.66,
+   "stop_price": 114.77,
    "stop_pct": 8.0
   },
   {
@@ -3240,6 +3340,16 @@
    "vol_20d_pct": 30.5,
    "suggested_weight_pct": 0.66,
    "stop_price": 32.72,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ITIETF",
+   "close": 35.61,
+   "above_200dma": true,
+   "pct_vs_200dma": 4.6,
+   "vol_20d_pct": 30.5,
+   "suggested_weight_pct": 0.66,
+   "stop_price": 32.76,
    "stop_pct": 8.0
   },
   {
@@ -3363,23 +3473,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RGL",
-   "close": 131.94,
+   "symbol": "SICAGEN",
+   "close": 51.33,
    "above_200dma": true,
-   "pct_vs_200dma": 3.9,
-   "vol_20d_pct": 31.2,
+   "pct_vs_200dma": 3.5,
+   "vol_20d_pct": 31.1,
    "suggested_weight_pct": 0.64,
-   "stop_price": 121.38,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RANEHOLDIN",
-   "close": 1501.8,
-   "above_200dma": true,
-   "pct_vs_200dma": 4.9,
-   "vol_20d_pct": 31.3,
-   "suggested_weight_pct": 0.64,
-   "stop_price": 1381.66,
+   "stop_price": 47.22,
    "stop_pct": 8.0
   },
   {
@@ -3410,6 +3510,16 @@
    "vol_20d_pct": 31.5,
    "suggested_weight_pct": 0.63,
    "stop_price": 32.26,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "TOKYOPLAST",
+   "close": 104.88,
+   "above_200dma": true,
+   "pct_vs_200dma": 17.9,
+   "vol_20d_pct": 31.5,
+   "suggested_weight_pct": 0.64,
+   "stop_price": 96.49,
    "stop_pct": 8.0
   },
   {
@@ -3533,16 +3643,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "KAMDHENU",
-   "close": 35.9,
-   "above_200dma": true,
-   "pct_vs_200dma": 27.3,
-   "vol_20d_pct": 32.3,
-   "suggested_weight_pct": 0.62,
-   "stop_price": 33.03,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "OBEROIRLTY",
    "close": 1702.0,
    "above_200dma": true,
@@ -3563,16 +3663,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RBA",
-   "close": 88.56,
-   "above_200dma": true,
-   "pct_vs_200dma": 18.7,
-   "vol_20d_pct": 32.4,
-   "suggested_weight_pct": 0.62,
-   "stop_price": 81.48,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "EBANK",
    "close": 4531.74,
    "above_200dma": true,
@@ -3590,6 +3680,16 @@
    "vol_20d_pct": 32.5,
    "suggested_weight_pct": 0.62,
    "stop_price": 164.68,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "HMVL",
+   "close": 103.19,
+   "above_200dma": true,
+   "pct_vs_200dma": 31.7,
+   "vol_20d_pct": 32.5,
+   "suggested_weight_pct": 0.62,
+   "stop_price": 94.93,
    "stop_pct": 8.0
   },
   {
@@ -3693,6 +3793,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "INDORAMA",
+   "close": 77.36,
+   "above_200dma": true,
+   "pct_vs_200dma": 28.5,
+   "vol_20d_pct": 33.3,
+   "suggested_weight_pct": 0.6,
+   "stop_price": 71.17,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "EMCURE",
    "close": 2218.1,
    "above_200dma": true,
@@ -3723,6 +3833,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RUSTOMJEE",
+   "close": 411.0,
+   "above_200dma": true,
+   "pct_vs_200dma": 6.8,
+   "vol_20d_pct": 33.6,
+   "suggested_weight_pct": 0.59,
+   "stop_price": 378.12,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "WELENT",
    "close": 624.7,
    "above_200dma": true,
@@ -3750,16 +3870,6 @@
    "vol_20d_pct": 33.7,
    "suggested_weight_pct": 0.59,
    "stop_price": 1502.82,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "NPST",
-   "close": 1747.8,
-   "above_200dma": true,
-   "pct_vs_200dma": 14.5,
-   "vol_20d_pct": 33.7,
-   "suggested_weight_pct": 0.59,
-   "stop_price": 1607.98,
    "stop_pct": 8.0
   },
   {
@@ -4003,6 +4113,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "HONASA",
+   "close": 604.8,
+   "above_200dma": true,
+   "pct_vs_200dma": 37.8,
+   "vol_20d_pct": 35.2,
+   "suggested_weight_pct": 0.57,
+   "stop_price": 556.42,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "DEEDEV",
    "close": 495.1,
    "above_200dma": true,
@@ -4080,16 +4200,6 @@
    "vol_20d_pct": 35.5,
    "suggested_weight_pct": 0.56,
    "stop_price": 20.99,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SICAGEN",
-   "close": 51.33,
-   "above_200dma": true,
-   "pct_vs_200dma": 26.0,
-   "vol_20d_pct": 35.5,
-   "suggested_weight_pct": 0.56,
-   "stop_price": 47.22,
    "stop_pct": 8.0
   },
   {
@@ -4180,6 +4290,16 @@
    "vol_20d_pct": 35.9,
    "suggested_weight_pct": 0.56,
    "stop_price": 1262.47,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ICIL",
+   "close": 724.7,
+   "above_200dma": true,
+   "pct_vs_200dma": 72.0,
+   "vol_20d_pct": 36.1,
+   "suggested_weight_pct": 0.55,
+   "stop_price": 666.72,
    "stop_pct": 8.0
   },
   {
@@ -4343,6 +4463,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "LUMAXIND",
+   "close": 6015.0,
+   "above_200dma": true,
+   "pct_vs_200dma": 10.2,
+   "vol_20d_pct": 36.7,
+   "suggested_weight_pct": 0.55,
+   "stop_price": 5533.8,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "CNL",
    "close": 1164.5,
    "above_200dma": true,
@@ -4360,6 +4490,16 @@
    "vol_20d_pct": 36.8,
    "suggested_weight_pct": 0.54,
    "stop_price": 150.6,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "PARADEEP",
+   "close": 141.98,
+   "above_200dma": true,
+   "pct_vs_200dma": 4.8,
+   "vol_20d_pct": 36.8,
+   "suggested_weight_pct": 0.54,
+   "stop_price": 130.62,
    "stop_pct": 8.0
   },
   {
@@ -4423,16 +4563,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "LICHSGFIN",
-   "close": 551.35,
-   "above_200dma": true,
-   "pct_vs_200dma": 1.5,
-   "vol_20d_pct": 37.2,
-   "suggested_weight_pct": 0.54,
-   "stop_price": 507.24,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SKIPPER",
    "close": 485.15,
    "above_200dma": true,
@@ -4450,6 +4580,16 @@
    "vol_20d_pct": 37.3,
    "suggested_weight_pct": 0.54,
    "stop_price": 1714.14,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RBA",
+   "close": 88.56,
+   "above_200dma": true,
+   "pct_vs_200dma": 9.8,
+   "vol_20d_pct": 37.3,
+   "suggested_weight_pct": 0.54,
+   "stop_price": 81.48,
    "stop_pct": 8.0
   },
   {
@@ -4513,16 +4653,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SMARTWORKS",
-   "close": 468.05,
-   "above_200dma": true,
-   "pct_vs_200dma": 1.3,
-   "vol_20d_pct": 37.7,
-   "suggested_weight_pct": 0.53,
-   "stop_price": 430.61,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "BURNPUR",
    "close": 8.5,
    "above_200dma": true,
@@ -4530,16 +4660,6 @@
    "vol_20d_pct": 37.8,
    "suggested_weight_pct": 0.53,
    "stop_price": 7.82,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "IDFNIFTYET",
-   "close": 279.26,
-   "above_200dma": true,
-   "pct_vs_200dma": 5.0,
-   "vol_20d_pct": 37.8,
-   "suggested_weight_pct": 0.53,
-   "stop_price": 256.92,
    "stop_pct": 8.0
   },
   {
@@ -4570,16 +4690,6 @@
    "vol_20d_pct": 38.1,
    "suggested_weight_pct": 0.52,
    "stop_price": 1145.4,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "OPTIEMUS",
-   "close": 722.25,
-   "above_200dma": true,
-   "pct_vs_200dma": 25.3,
-   "vol_20d_pct": 38.1,
-   "suggested_weight_pct": 0.52,
-   "stop_price": 664.47,
    "stop_pct": 8.0
   },
   {
@@ -4620,6 +4730,26 @@
    "vol_20d_pct": 38.3,
    "suggested_weight_pct": 0.52,
    "stop_price": 209.47,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SAILIFE",
+   "close": 2116.8,
+   "above_200dma": true,
+   "pct_vs_200dma": 50.0,
+   "vol_20d_pct": 38.3,
+   "suggested_weight_pct": 0.52,
+   "stop_price": 1947.46,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "NINSYS",
+   "close": 1418.1,
+   "above_200dma": true,
+   "pct_vs_200dma": 118.5,
+   "vol_20d_pct": 38.4,
+   "suggested_weight_pct": 0.52,
+   "stop_price": 1304.65,
    "stop_pct": 8.0
   },
   {
@@ -4763,6 +4893,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "KDDL",
+   "close": 4578.6,
+   "above_200dma": true,
+   "pct_vs_200dma": 33.9,
+   "vol_20d_pct": 38.9,
+   "suggested_weight_pct": 0.51,
+   "stop_price": 4212.31,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "ADANIGAS",
    "close": 365.9,
    "above_200dma": true,
@@ -4830,16 +4970,6 @@
    "vol_20d_pct": 39.3,
    "suggested_weight_pct": 0.51,
    "stop_price": 95.38,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "PANACHE",
-   "close": 909.6,
-   "above_200dma": true,
-   "pct_vs_200dma": 144.4,
-   "vol_20d_pct": 39.3,
-   "suggested_weight_pct": 0.51,
-   "stop_price": 836.83,
    "stop_pct": 8.0
   },
   {
@@ -4993,26 +5123,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "PNBGILTS",
-   "close": 80.61,
-   "above_200dma": true,
-   "pct_vs_200dma": 2.0,
-   "vol_20d_pct": 40.4,
-   "suggested_weight_pct": 0.5,
-   "stop_price": 74.16,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "REDINGTON",
-   "close": 307.05,
-   "above_200dma": true,
-   "pct_vs_200dma": 2.5,
-   "vol_20d_pct": 40.4,
-   "suggested_weight_pct": 0.5,
-   "stop_price": 282.49,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SONAMCLOCK",
    "close": 78.15,
    "above_200dma": true,
@@ -5103,16 +5213,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "PARADEEP",
-   "close": 141.98,
-   "above_200dma": true,
-   "pct_vs_200dma": 2.9,
-   "vol_20d_pct": 41.0,
-   "suggested_weight_pct": 0.49,
-   "stop_price": 130.62,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SGMART",
    "close": 793.9,
    "above_200dma": true,
@@ -5140,6 +5240,16 @@
    "vol_20d_pct": 41.3,
    "suggested_weight_pct": 0.48,
    "stop_price": 1658.02,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SPECTRUM",
+   "close": 3914.0,
+   "above_200dma": true,
+   "pct_vs_200dma": 87.3,
+   "vol_20d_pct": 41.3,
+   "suggested_weight_pct": 0.48,
+   "stop_price": 3600.88,
    "stop_pct": 8.0
   },
   {
@@ -5183,16 +5293,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ORIENTLTD",
-   "close": 74.89,
-   "above_200dma": true,
-   "pct_vs_200dma": 9.5,
-   "vol_20d_pct": 41.5,
-   "suggested_weight_pct": 0.48,
-   "stop_price": 68.9,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "UNICHEMLAB",
    "close": 497.35,
    "above_200dma": true,
@@ -5220,6 +5320,16 @@
    "vol_20d_pct": 41.7,
    "suggested_weight_pct": 0.48,
    "stop_price": 2899.2,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "LOWVOLIETF",
+   "close": 22.49,
+   "above_200dma": true,
+   "pct_vs_200dma": 3.0,
+   "vol_20d_pct": 41.7,
+   "suggested_weight_pct": 0.48,
+   "stop_price": 20.69,
    "stop_pct": 8.0
   },
   {
@@ -5323,6 +5433,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "JUNIPER",
+   "close": 212.5,
+   "above_200dma": true,
+   "pct_vs_200dma": 3.9,
+   "vol_20d_pct": 42.1,
+   "suggested_weight_pct": 0.47,
+   "stop_price": 195.5,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "CYIENT",
    "close": 1432.0,
    "above_200dma": true,
@@ -5370,6 +5490,16 @@
    "vol_20d_pct": 42.3,
    "suggested_weight_pct": 0.47,
    "stop_price": 150.24,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ZENTEC",
+   "close": 1827.6,
+   "above_200dma": true,
+   "pct_vs_200dma": 7.1,
+   "vol_20d_pct": 42.3,
+   "suggested_weight_pct": 0.47,
+   "stop_price": 1681.39,
    "stop_pct": 8.0
   },
   {
@@ -5460,16 +5590,6 @@
    "vol_20d_pct": 42.9,
    "suggested_weight_pct": 0.47,
    "stop_price": 119.95,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "JUNIPER",
-   "close": 212.5,
-   "above_200dma": true,
-   "pct_vs_200dma": 0.6,
-   "vol_20d_pct": 43.2,
-   "suggested_weight_pct": 0.46,
-   "stop_price": 195.5,
    "stop_pct": 8.0
   },
   {
@@ -5583,16 +5703,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "HUHTAMAKI",
-   "close": 214.39,
-   "above_200dma": true,
-   "pct_vs_200dma": 2.9,
-   "vol_20d_pct": 43.9,
-   "suggested_weight_pct": 0.46,
-   "stop_price": 197.24,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "ARHAM",
    "close": 217.71,
    "above_200dma": true,
@@ -5640,6 +5750,16 @@
    "vol_20d_pct": 44.2,
    "suggested_weight_pct": 0.45,
    "stop_price": 31.26,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "NIF100BEES",
+   "close": 277.62,
+   "above_200dma": true,
+   "pct_vs_200dma": 4.7,
+   "vol_20d_pct": 44.2,
+   "suggested_weight_pct": 0.45,
+   "stop_price": 255.41,
    "stop_pct": 8.0
   },
   {
@@ -5773,16 +5893,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SBIN",
-   "close": 1070.0,
-   "above_200dma": true,
-   "pct_vs_200dma": 2.8,
-   "vol_20d_pct": 45.2,
-   "suggested_weight_pct": 0.44,
-   "stop_price": 984.4,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "TITAN",
    "close": 4750.0,
    "above_200dma": true,
@@ -5800,16 +5910,6 @@
    "vol_20d_pct": 45.3,
    "suggested_weight_pct": 0.44,
    "stop_price": 60.77,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "HMVL",
-   "close": 103.19,
-   "above_200dma": true,
-   "pct_vs_200dma": 40.3,
-   "vol_20d_pct": 45.3,
-   "suggested_weight_pct": 0.44,
-   "stop_price": 94.93,
    "stop_pct": 8.0
   },
   {
@@ -5893,26 +5993,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "TOP100CASE",
-   "close": 11.01,
-   "above_200dma": true,
-   "pct_vs_200dma": 5.1,
-   "vol_20d_pct": 45.7,
-   "suggested_weight_pct": 0.44,
-   "stop_price": 10.13,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "MANALIPETC",
-   "close": 67.41,
-   "above_200dma": true,
-   "pct_vs_200dma": 0.6,
-   "vol_20d_pct": 45.8,
-   "suggested_weight_pct": 0.44,
-   "stop_price": 62.02,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "PERSISTENT",
    "close": 6240.0,
    "above_200dma": true,
@@ -5920,6 +6000,16 @@
    "vol_20d_pct": 45.8,
    "suggested_weight_pct": 0.44,
    "stop_price": 5740.8,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "QPOWER",
+   "close": 1742.9,
+   "above_200dma": true,
+   "pct_vs_200dma": 45.9,
+   "vol_20d_pct": 45.8,
+   "suggested_weight_pct": 0.44,
+   "stop_price": 1603.47,
    "stop_pct": 8.0
   },
   {
@@ -6233,16 +6323,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "JUSTDIAL",
-   "close": 671.1,
-   "above_200dma": true,
-   "pct_vs_200dma": 8.3,
-   "vol_20d_pct": 47.9,
-   "suggested_weight_pct": 0.42,
-   "stop_price": 617.41,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "PSUBNKIETF",
    "close": 91.66,
    "above_200dma": true,
@@ -6330,6 +6410,16 @@
    "vol_20d_pct": 48.7,
    "suggested_weight_pct": 0.41,
    "stop_price": 391.09,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "UNIMECH",
+   "close": 1956.5,
+   "above_200dma": true,
+   "pct_vs_200dma": 42.3,
+   "vol_20d_pct": 48.7,
+   "suggested_weight_pct": 0.41,
+   "stop_price": 1799.98,
    "stop_pct": 8.0
   },
   {
@@ -6573,6 +6663,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "KAMDHENU",
+   "close": 35.9,
+   "above_200dma": true,
+   "pct_vs_200dma": 38.2,
+   "vol_20d_pct": 50.7,
+   "suggested_weight_pct": 0.39,
+   "stop_price": 33.03,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "MROTEK",
    "close": 95.07,
    "above_200dma": true,
@@ -6703,16 +6803,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "KROSS",
-   "close": 253.14,
-   "above_200dma": true,
-   "pct_vs_200dma": 14.5,
-   "vol_20d_pct": 51.8,
-   "suggested_weight_pct": 0.39,
-   "stop_price": 232.89,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "GFLLIMITED",
    "close": 62.49,
    "above_200dma": true,
@@ -6810,16 +6900,6 @@
    "vol_20d_pct": 52.9,
    "suggested_weight_pct": 0.38,
    "stop_price": 142.51,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SOLARINDS",
-   "close": 20400.0,
-   "above_200dma": true,
-   "pct_vs_200dma": 21.6,
-   "vol_20d_pct": 52.9,
-   "suggested_weight_pct": 0.38,
-   "stop_price": 18768.0,
    "stop_pct": 8.0
   },
   {
@@ -6923,16 +7003,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "LUMAXIND",
-   "close": 6015.0,
-   "above_200dma": true,
-   "pct_vs_200dma": 10.0,
-   "vol_20d_pct": 53.8,
-   "suggested_weight_pct": 0.37,
-   "stop_price": 5533.8,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "NORBTEAEXP",
    "close": 54.96,
    "above_200dma": true,
@@ -6973,16 +7043,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "IGPL",
-   "close": 456.7,
-   "above_200dma": true,
-   "pct_vs_200dma": 3.3,
-   "vol_20d_pct": 54.0,
-   "suggested_weight_pct": 0.37,
-   "stop_price": 420.16,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "BHAGERIA",
    "close": 333.85,
    "above_200dma": true,
@@ -6990,6 +7050,16 @@
    "vol_20d_pct": 54.1,
    "suggested_weight_pct": 0.37,
    "stop_price": 307.14,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "KOPRAN",
+   "close": 257.5,
+   "above_200dma": true,
+   "pct_vs_200dma": 32.2,
+   "vol_20d_pct": 54.1,
+   "suggested_weight_pct": 0.37,
+   "stop_price": 236.9,
    "stop_pct": 8.0
   },
   {
@@ -7003,13 +7073,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "KSHITIJPOL",
-   "close": 3.1,
+   "symbol": "KHADIM",
+   "close": 139.75,
    "above_200dma": true,
-   "pct_vs_200dma": 3.9,
+   "pct_vs_200dma": 0.6,
    "vol_20d_pct": 54.2,
    "suggested_weight_pct": 0.37,
-   "stop_price": 2.85,
+   "stop_price": 128.57,
    "stop_pct": 8.0
   },
   {
@@ -7243,6 +7313,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "PANAMAPET",
+   "close": 414.7,
+   "above_200dma": true,
+   "pct_vs_200dma": 11.5,
+   "vol_20d_pct": 56.1,
+   "suggested_weight_pct": 0.36,
+   "stop_price": 381.52,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "PBAINFRA",
    "close": 13.65,
    "above_200dma": true,
@@ -7263,6 +7343,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "IDEAFORGE",
+   "close": 802.55,
+   "above_200dma": true,
+   "pct_vs_200dma": 29.3,
+   "vol_20d_pct": 56.6,
+   "suggested_weight_pct": 0.35,
+   "stop_price": 738.35,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "KINGFA",
    "close": 5610.5,
    "above_200dma": true,
@@ -7270,6 +7360,16 @@
    "vol_20d_pct": 56.6,
    "suggested_weight_pct": 0.35,
    "stop_price": 5161.66,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "NPST",
+   "close": 1747.8,
+   "above_200dma": true,
+   "pct_vs_200dma": 23.2,
+   "vol_20d_pct": 56.7,
+   "suggested_weight_pct": 0.35,
+   "stop_price": 1607.98,
    "stop_pct": 8.0
   },
   {
@@ -7333,16 +7433,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "IDFCFIRSTB",
-   "close": 82.18,
-   "above_200dma": true,
-   "pct_vs_200dma": 6.3,
-   "vol_20d_pct": 57.5,
-   "suggested_weight_pct": 0.35,
-   "stop_price": 75.61,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "ZENSARTECH",
    "close": 562.55,
    "above_200dma": true,
@@ -7383,16 +7473,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "KOLTEPATIL",
-   "close": 398.7,
-   "above_200dma": true,
-   "pct_vs_200dma": 3.3,
-   "vol_20d_pct": 57.8,
-   "suggested_weight_pct": 0.35,
-   "stop_price": 366.8,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "MANGTIMBER",
    "close": 17.35,
    "above_200dma": true,
@@ -7423,26 +7503,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "LT",
-   "close": 4193.5,
-   "above_200dma": true,
-   "pct_vs_200dma": 6.4,
-   "vol_20d_pct": 58.1,
-   "suggested_weight_pct": 0.34,
-   "stop_price": 3858.02,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "PVP",
-   "close": 37.74,
-   "above_200dma": true,
-   "pct_vs_200dma": 8.2,
-   "vol_20d_pct": 58.2,
-   "suggested_weight_pct": 0.34,
-   "stop_price": 34.72,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "AFFLE",
    "close": 1681.1,
    "above_200dma": true,
@@ -7470,6 +7530,16 @@
    "vol_20d_pct": 58.5,
    "suggested_weight_pct": 0.34,
    "stop_price": 44.69,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ORIENTELEC",
+   "close": 177.43,
+   "above_200dma": true,
+   "pct_vs_200dma": 0.7,
+   "vol_20d_pct": 58.8,
+   "suggested_weight_pct": 0.34,
+   "stop_price": 163.24,
    "stop_pct": 8.0
   },
   {
@@ -7563,6 +7633,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "REDINGTON",
+   "close": 307.05,
+   "above_200dma": true,
+   "pct_vs_200dma": 7.9,
+   "vol_20d_pct": 59.9,
+   "suggested_weight_pct": 0.33,
+   "stop_price": 282.49,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "SUNDARMHLD",
    "close": 684.25,
    "above_200dma": true,
@@ -7603,16 +7683,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SOUTHBANK",
-   "close": 46.12,
-   "above_200dma": true,
-   "pct_vs_200dma": 6.3,
-   "vol_20d_pct": 60.3,
-   "suggested_weight_pct": 0.33,
-   "stop_price": 42.43,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SUNFLAG",
    "close": 371.45,
    "above_200dma": true,
@@ -7640,6 +7710,16 @@
    "vol_20d_pct": 60.6,
    "suggested_weight_pct": 0.33,
    "stop_price": 2134.77,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "LICHSGFIN",
+   "close": 551.35,
+   "above_200dma": true,
+   "pct_vs_200dma": 3.4,
+   "vol_20d_pct": 60.7,
+   "suggested_weight_pct": 0.33,
+   "stop_price": 507.24,
    "stop_pct": 8.0
   },
   {
@@ -7693,13 +7773,33 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RACLGEAR",
-   "close": 1736.7,
+   "symbol": "NECCLTD",
+   "close": 23.46,
    "above_200dma": true,
-   "pct_vs_200dma": 20.1,
-   "vol_20d_pct": 61.7,
+   "pct_vs_200dma": 32.5,
+   "vol_20d_pct": 61.3,
+   "suggested_weight_pct": 0.33,
+   "stop_price": 21.58,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "PNBGILTS",
+   "close": 80.61,
+   "above_200dma": true,
+   "pct_vs_200dma": 2.4,
+   "vol_20d_pct": 61.6,
    "suggested_weight_pct": 0.32,
-   "stop_price": 1597.76,
+   "stop_price": 74.16,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RGL",
+   "close": 131.94,
+   "above_200dma": true,
+   "pct_vs_200dma": 9.2,
+   "vol_20d_pct": 61.8,
+   "suggested_weight_pct": 0.32,
+   "stop_price": 121.38,
    "stop_pct": 8.0
   },
   {
@@ -7720,16 +7820,6 @@
    "vol_20d_pct": 61.9,
    "suggested_weight_pct": 0.32,
    "stop_price": 5303.34,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SUBEXLTD",
-   "close": 18.41,
-   "above_200dma": true,
-   "pct_vs_200dma": 45.4,
-   "vol_20d_pct": 61.9,
-   "suggested_weight_pct": 0.32,
-   "stop_price": 16.94,
    "stop_pct": 8.0
   },
   {
@@ -7783,26 +7873,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ICICIBANK",
-   "close": 1627.4,
-   "above_200dma": true,
-   "pct_vs_200dma": 20.0,
-   "vol_20d_pct": 62.6,
-   "suggested_weight_pct": 0.32,
-   "stop_price": 1497.21,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "LMW",
-   "close": 18525.0,
-   "above_200dma": true,
-   "pct_vs_200dma": 17.7,
-   "vol_20d_pct": 62.6,
-   "suggested_weight_pct": 0.32,
-   "stop_price": 17043.0,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "DIFFNKG",
    "close": 419.3,
    "above_200dma": true,
@@ -7810,6 +7880,16 @@
    "vol_20d_pct": 63.3,
    "suggested_weight_pct": 0.32,
    "stop_price": 385.76,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "HMAAGRO",
+   "close": 35.48,
+   "above_200dma": true,
+   "pct_vs_200dma": 38.5,
+   "vol_20d_pct": 63.3,
+   "suggested_weight_pct": 0.32,
+   "stop_price": 32.64,
    "stop_pct": 8.0
   },
   {
@@ -7910,6 +7990,16 @@
    "vol_20d_pct": 64.7,
    "suggested_weight_pct": 0.31,
    "stop_price": 502.69,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "KRSNAA",
+   "close": 566.95,
+   "above_200dma": true,
+   "pct_vs_200dma": 3.1,
+   "vol_20d_pct": 64.7,
+   "suggested_weight_pct": 0.31,
+   "stop_price": 521.59,
    "stop_pct": 8.0
   },
   {
@@ -8053,16 +8143,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SAKHTISUG",
-   "close": 19.01,
-   "above_200dma": true,
-   "pct_vs_200dma": 7.8,
-   "vol_20d_pct": 66.3,
-   "suggested_weight_pct": 0.3,
-   "stop_price": 17.49,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "UCALFUEL",
    "close": 157.65,
    "above_200dma": true,
@@ -8070,16 +8150,6 @@
    "vol_20d_pct": 66.3,
    "suggested_weight_pct": 0.3,
    "stop_price": 145.04,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "PVTBANKADD",
-   "close": 31.88,
-   "above_200dma": true,
-   "pct_vs_200dma": 14.7,
-   "vol_20d_pct": 66.4,
-   "suggested_weight_pct": 0.3,
-   "stop_price": 29.33,
    "stop_pct": 8.0
   },
   {
@@ -8113,6 +8183,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "SUBEXLTD",
+   "close": 18.41,
+   "above_200dma": true,
+   "pct_vs_200dma": 31.5,
+   "vol_20d_pct": 66.9,
+   "suggested_weight_pct": 0.3,
+   "stop_price": 16.94,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "SYRMA",
    "close": 1615.2,
    "above_200dma": true,
@@ -8133,6 +8213,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "LTTS",
+   "close": 4415.8,
+   "above_200dma": true,
+   "pct_vs_200dma": 25.9,
+   "vol_20d_pct": 67.1,
+   "suggested_weight_pct": 0.3,
+   "stop_price": 4062.54,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "MAFANG",
    "close": 229.85,
    "above_200dma": true,
@@ -8140,16 +8230,6 @@
    "vol_20d_pct": 67.3,
    "suggested_weight_pct": 0.3,
    "stop_price": 211.46,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "KOPRAN",
-   "close": 257.5,
-   "above_200dma": true,
-   "pct_vs_200dma": 53.4,
-   "vol_20d_pct": 67.5,
-   "suggested_weight_pct": 0.3,
-   "stop_price": 236.9,
    "stop_pct": 8.0
   },
   {
@@ -8203,6 +8283,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "REGAAL",
+   "close": 99.04,
+   "above_200dma": true,
+   "pct_vs_200dma": 21.9,
+   "vol_20d_pct": 68.4,
+   "suggested_weight_pct": 0.29,
+   "stop_price": 91.12,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "MANALIPETC",
+   "close": 67.41,
+   "above_200dma": true,
+   "pct_vs_200dma": 5.9,
+   "vol_20d_pct": 68.7,
+   "suggested_weight_pct": 0.29,
+   "stop_price": 62.02,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "CARRARO",
    "close": 621.75,
    "above_200dma": true,
@@ -8220,16 +8320,6 @@
    "vol_20d_pct": 68.8,
    "suggested_weight_pct": 0.29,
    "stop_price": 129.9,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "CARRARO",
-   "close": 625.3,
-   "above_200dma": true,
-   "pct_vs_200dma": 17.0,
-   "vol_20d_pct": 68.7,
-   "suggested_weight_pct": 0.29,
-   "stop_price": 575.28,
    "stop_pct": 8.0
   },
   {
@@ -8280,26 +8370,6 @@
    "vol_20d_pct": 69.2,
    "suggested_weight_pct": 0.29,
    "stop_price": 375.27,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "KIMS",
-   "close": 781.2,
-   "above_200dma": true,
-   "pct_vs_200dma": 7.8,
-   "vol_20d_pct": 69.4,
-   "suggested_weight_pct": 0.29,
-   "stop_price": 718.7,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "INDORAMA",
-   "close": 77.36,
-   "above_200dma": true,
-   "pct_vs_200dma": 49.3,
-   "vol_20d_pct": 69.5,
-   "suggested_weight_pct": 0.29,
-   "stop_price": 71.17,
    "stop_pct": 8.0
   },
   {
@@ -8583,6 +8653,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "KANORICHEM",
+   "close": 183.11,
+   "above_200dma": true,
+   "pct_vs_200dma": 92.1,
+   "vol_20d_pct": 75.4,
+   "suggested_weight_pct": 0.27,
+   "stop_price": 168.46,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "KOTAKBANK",
    "close": 519.1,
    "above_200dma": true,
@@ -8610,16 +8690,6 @@
    "vol_20d_pct": 75.8,
    "suggested_weight_pct": 0.26,
    "stop_price": 1464.27,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "QUADFUTURE",
-   "close": 464.9,
-   "above_200dma": true,
-   "pct_vs_200dma": 18.8,
-   "vol_20d_pct": 75.8,
-   "suggested_weight_pct": 0.26,
-   "stop_price": 427.71,
    "stop_pct": 8.0
   },
   {
@@ -8660,16 +8730,6 @@
    "vol_20d_pct": 76.8,
    "suggested_weight_pct": 0.26,
    "stop_price": 209.61,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SAMBHV",
-   "close": 186.06,
-   "above_200dma": true,
-   "pct_vs_200dma": 60.9,
-   "vol_20d_pct": 77.5,
-   "suggested_weight_pct": 0.26,
-   "stop_price": 171.18,
    "stop_pct": 8.0
   },
   {
@@ -8793,16 +8853,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RBLBANK",
-   "close": 410.4,
-   "above_200dma": true,
-   "pct_vs_200dma": 17.5,
-   "vol_20d_pct": 80.6,
-   "suggested_weight_pct": 0.25,
-   "stop_price": 377.57,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "GALAPREC",
    "close": 1361.0,
    "above_200dma": true,
@@ -8830,6 +8880,16 @@
    "vol_20d_pct": 81.5,
    "suggested_weight_pct": 0.25,
    "stop_price": 115.25,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "OPTIEMUS",
+   "close": 722.25,
+   "above_200dma": true,
+   "pct_vs_200dma": 44.3,
+   "vol_20d_pct": 81.5,
+   "suggested_weight_pct": 0.25,
+   "stop_price": 664.47,
    "stop_pct": 8.0
   },
   {
@@ -8933,13 +8993,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RUSTOMJEE",
-   "close": 411.0,
+   "symbol": "NURECA",
+   "close": 276.05,
    "above_200dma": true,
-   "pct_vs_200dma": 0.9,
-   "vol_20d_pct": 84.6,
+   "pct_vs_200dma": 2.0,
+   "vol_20d_pct": 84.5,
    "suggested_weight_pct": 0.24,
-   "stop_price": 378.12,
+   "stop_price": 253.97,
    "stop_pct": 8.0
   },
   {
@@ -8970,6 +9030,16 @@
    "vol_20d_pct": 84.8,
    "suggested_weight_pct": 0.24,
    "stop_price": 638.11,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "MANINDS",
+   "close": 612.9,
+   "above_200dma": true,
+   "pct_vs_200dma": 9.9,
+   "vol_20d_pct": 85.0,
+   "suggested_weight_pct": 0.24,
+   "stop_price": 563.87,
    "stop_pct": 8.0
   },
   {
@@ -9093,16 +9163,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "TIPSFILMS",
-   "close": 368.25,
-   "above_200dma": true,
-   "pct_vs_200dma": 4.2,
-   "vol_20d_pct": 88.0,
-   "suggested_weight_pct": 0.23,
-   "stop_price": 338.79,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "KABRAEXTRU",
    "close": 747.15,
    "above_200dma": true,
@@ -9183,16 +9243,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "JGCHEM",
-   "close": 477.05,
-   "above_200dma": true,
-   "pct_vs_200dma": 5.6,
-   "vol_20d_pct": 89.6,
-   "suggested_weight_pct": 0.22,
-   "stop_price": 438.89,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "EMAMIREAL",
    "close": 71.17,
    "above_200dma": true,
@@ -9200,16 +9250,6 @@
    "vol_20d_pct": 89.9,
    "suggested_weight_pct": 0.22,
    "stop_price": 65.48,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "ZENTEC",
-   "close": 1827.6,
-   "above_200dma": true,
-   "pct_vs_200dma": 14.2,
-   "vol_20d_pct": 90.3,
-   "suggested_weight_pct": 0.22,
-   "stop_price": 1681.39,
    "stop_pct": 8.0
   },
   {
@@ -9463,16 +9503,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "KFINTECH",
-   "close": 999.0,
-   "above_200dma": true,
-   "pct_vs_200dma": 8.1,
-   "vol_20d_pct": 98.3,
-   "suggested_weight_pct": 0.2,
-   "stop_price": 919.08,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "UTTAMSUGAR",
    "close": 331.7,
    "above_200dma": true,
@@ -9480,16 +9510,6 @@
    "vol_20d_pct": 98.3,
    "suggested_weight_pct": 0.2,
    "stop_price": 305.16,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "KDDL",
-   "close": 4578.6,
-   "above_200dma": true,
-   "pct_vs_200dma": 54.5,
-   "vol_20d_pct": 98.9,
-   "suggested_weight_pct": 0.2,
-   "stop_price": 4212.31,
    "stop_pct": 8.0
   },
   {
@@ -9530,6 +9550,16 @@
    "vol_20d_pct": 99.1,
    "suggested_weight_pct": 0.2,
    "stop_price": 6514.52,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "KROSS",
+   "close": 253.14,
+   "above_200dma": true,
+   "pct_vs_200dma": 23.6,
+   "vol_20d_pct": 99.3,
+   "suggested_weight_pct": 0.2,
+   "stop_price": 232.89,
    "stop_pct": 8.0
   },
   {
@@ -9603,16 +9633,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "IDEAFORGE",
-   "close": 802.55,
-   "above_200dma": true,
-   "pct_vs_200dma": 46.1,
-   "vol_20d_pct": 103.5,
-   "suggested_weight_pct": 0.19,
-   "stop_price": 738.35,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "MAWANASUG",
    "close": 147.0,
    "above_200dma": true,
@@ -9633,6 +9653,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "ORIENTLTD",
+   "close": 74.89,
+   "above_200dma": true,
+   "pct_vs_200dma": 5.8,
+   "vol_20d_pct": 103.7,
+   "suggested_weight_pct": 0.19,
+   "stop_price": 68.9,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "WELSPUNLIV",
    "close": 266.3,
    "above_200dma": true,
@@ -9640,26 +9670,6 @@
    "vol_20d_pct": 104.6,
    "suggested_weight_pct": 0.19,
    "stop_price": 245.0,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "UNIMECH",
-   "close": 1956.5,
-   "above_200dma": true,
-   "pct_vs_200dma": 68.9,
-   "vol_20d_pct": 104.9,
-   "suggested_weight_pct": 0.19,
-   "stop_price": 1799.98,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "IVALUE",
-   "close": 352.2,
-   "above_200dma": true,
-   "pct_vs_200dma": 39.4,
-   "vol_20d_pct": 105.2,
-   "suggested_weight_pct": 0.19,
-   "stop_price": 324.02,
    "stop_pct": 8.0
   },
   {
@@ -9863,26 +9873,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "HITECHCORP",
-   "close": 266.39,
-   "above_200dma": true,
-   "pct_vs_200dma": 57.2,
-   "vol_20d_pct": 112.6,
-   "suggested_weight_pct": 0.18,
-   "stop_price": 245.08,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "ITCHOTELS",
-   "close": 203.69,
-   "above_200dma": true,
-   "pct_vs_200dma": 22.5,
-   "vol_20d_pct": 113.1,
-   "suggested_weight_pct": 0.18,
-   "stop_price": 187.39,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SEPOWER",
    "close": 21.55,
    "above_200dma": true,
@@ -9970,6 +9960,16 @@
    "vol_20d_pct": 122.7,
    "suggested_weight_pct": 0.16,
    "stop_price": 27.09,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RACLGEAR",
+   "close": 1736.7,
+   "above_200dma": true,
+   "pct_vs_200dma": 29.4,
+   "vol_20d_pct": 123.0,
+   "suggested_weight_pct": 0.16,
+   "stop_price": 1597.76,
    "stop_pct": 8.0
   },
   {
@@ -10093,16 +10093,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SUNTECK",
-   "close": 365.0,
-   "above_200dma": true,
-   "pct_vs_200dma": 11.5,
-   "vol_20d_pct": 128.3,
-   "suggested_weight_pct": 0.16,
-   "stop_price": 335.8,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "VALIANTLAB",
    "close": 76.89,
    "above_200dma": true,
@@ -10120,16 +10110,6 @@
    "vol_20d_pct": 129.4,
    "suggested_weight_pct": 0.15,
    "stop_price": 154.34,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "QPOWER",
-   "close": 1742.9,
-   "above_200dma": true,
-   "pct_vs_200dma": 69.0,
-   "vol_20d_pct": 129.5,
-   "suggested_weight_pct": 0.15,
-   "stop_price": 1603.47,
    "stop_pct": 8.0
   },
   {
@@ -10210,16 +10190,6 @@
    "vol_20d_pct": 132.4,
    "suggested_weight_pct": 0.15,
    "stop_price": 834.3,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SONACOMS",
-   "close": 1025.3,
-   "above_200dma": true,
-   "pct_vs_200dma": 61.0,
-   "vol_20d_pct": 132.5,
-   "suggested_weight_pct": 0.15,
-   "stop_price": 943.28,
    "stop_pct": 8.0
   },
   {
@@ -10323,6 +10293,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "KSHITIJPOL",
+   "close": 3.1,
+   "above_200dma": true,
+   "pct_vs_200dma": 5.5,
+   "vol_20d_pct": 137.4,
+   "suggested_weight_pct": 0.15,
+   "stop_price": 2.85,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "SHALPAINTS",
    "close": 103.75,
    "above_200dma": true,
@@ -10350,26 +10330,6 @@
    "vol_20d_pct": 139.7,
    "suggested_weight_pct": 0.14,
    "stop_price": 110.3,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "NECCLTD",
-   "close": 23.46,
-   "above_200dma": true,
-   "pct_vs_200dma": 36.6,
-   "vol_20d_pct": 139.8,
-   "suggested_weight_pct": 0.14,
-   "stop_price": 21.58,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RATNAVEER",
-   "close": 205.96,
-   "above_200dma": true,
-   "pct_vs_200dma": 3.7,
-   "vol_20d_pct": 141.0,
-   "suggested_weight_pct": 0.14,
-   "stop_price": 189.48,
    "stop_pct": 8.0
   },
   {
@@ -10423,16 +10383,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "TOKYOPLAST",
-   "close": 104.88,
-   "above_200dma": true,
-   "pct_vs_200dma": 7.4,
-   "vol_20d_pct": 145.2,
-   "suggested_weight_pct": 0.14,
-   "stop_price": 96.49,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "ROTO",
    "close": 79.36,
    "above_200dma": true,
@@ -10480,16 +10430,6 @@
    "vol_20d_pct": 149.7,
    "suggested_weight_pct": 0.13,
    "stop_price": 50.21,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "HONASA",
-   "close": 604.8,
-   "above_200dma": true,
-   "pct_vs_200dma": 56.7,
-   "vol_20d_pct": 150.0,
-   "suggested_weight_pct": 0.13,
-   "stop_price": 556.42,
    "stop_pct": 8.0
   },
   {
@@ -10613,16 +10553,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SAILIFE",
-   "close": 2116.8,
-   "above_200dma": true,
-   "pct_vs_200dma": 78.1,
-   "vol_20d_pct": 187.4,
-   "suggested_weight_pct": 0.11,
-   "stop_price": 1947.46,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SCPL",
    "close": 1031.2,
    "above_200dma": true,
@@ -10640,16 +10570,6 @@
    "vol_20d_pct": 188.5,
    "suggested_weight_pct": 0.11,
    "stop_price": 28.62,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "HMAAGRO",
-   "close": 35.48,
-   "above_200dma": true,
-   "pct_vs_200dma": 48.3,
-   "vol_20d_pct": 188.8,
-   "suggested_weight_pct": 0.11,
-   "stop_price": 32.64,
    "stop_pct": 8.0
   },
   {
@@ -10673,16 +10593,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SPECTRUM",
-   "close": 3914.0,
-   "above_200dma": true,
-   "pct_vs_200dma": 165.0,
-   "vol_20d_pct": 201.7,
-   "suggested_weight_pct": 0.1,
-   "stop_price": 3600.88,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "RKFORGE",
    "close": 939.15,
    "above_200dma": true,
@@ -10700,16 +10610,6 @@
    "vol_20d_pct": 217.2,
    "suggested_weight_pct": 0.09,
    "stop_price": 2648.31,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "NINSYS",
-   "close": 1418.1,
-   "above_200dma": true,
-   "pct_vs_200dma": 190.2,
-   "vol_20d_pct": 219.2,
-   "suggested_weight_pct": 0.09,
-   "stop_price": 1304.65,
    "stop_pct": 8.0
   },
   {
@@ -10740,6 +10640,16 @@
    "vol_20d_pct": 229.3,
    "suggested_weight_pct": 0.09,
    "stop_price": 184.33,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "IVALUE",
+   "close": 352.2,
+   "above_200dma": true,
+   "pct_vs_200dma": 40.9,
+   "vol_20d_pct": 232.9,
+   "suggested_weight_pct": 0.09,
+   "stop_price": 324.02,
    "stop_pct": 8.0
   },
   {
@@ -10783,26 +10693,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ICIL",
-   "close": 724.7,
-   "above_200dma": true,
-   "pct_vs_200dma": 109.8,
-   "vol_20d_pct": 304.7,
-   "suggested_weight_pct": 0.07,
-   "stop_price": 666.72,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "UNIVPHOTO",
-   "close": 702.25,
-   "above_200dma": true,
-   "pct_vs_200dma": 165.5,
-   "vol_20d_pct": 310.4,
-   "suggested_weight_pct": 0.06,
-   "stop_price": 646.07,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "OCCLLTD",
    "close": 147.04,
    "above_200dma": true,
@@ -10823,13 +10713,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "KANORICHEM",
-   "close": 183.11,
+   "symbol": "PANACHE",
+   "close": 909.6,
    "above_200dma": true,
-   "pct_vs_200dma": 134.0,
-   "vol_20d_pct": 351.9,
-   "suggested_weight_pct": 0.06,
-   "stop_price": 168.46,
+   "pct_vs_200dma": 348.1,
+   "vol_20d_pct": 381.0,
+   "suggested_weight_pct": 0.05,
+   "stop_price": 836.83,
    "stop_pct": 8.0
   },
   {
@@ -10934,12 +10824,12 @@
   },
   {
    "symbol": "LIQUIDBEES",
-   "close": 1000.01,
+   "close": 1000.0,
    "above_200dma": true,
    "pct_vs_200dma": 0.0,
    "vol_20d_pct": 0.0,
    "suggested_weight_pct": 5.0,
-   "stop_price": 920.01,
+   "stop_price": 920.0,
    "stop_pct": 8.0
   },
   {
@@ -10954,6 +10844,16 @@
   },
   {
    "symbol": "LIQUIDIETF",
+   "close": 999.99,
+   "above_200dma": true,
+   "pct_vs_200dma": 0.0,
+   "vol_20d_pct": 0.0,
+   "suggested_weight_pct": 5.0,
+   "stop_price": 919.99,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "LIQUIDSBI",
    "close": 1000.0,
    "above_200dma": true,
    "pct_vs_200dma": 0.0,
@@ -10990,16 +10890,6 @@
    "vol_20d_pct": 28581.2,
    "suggested_weight_pct": 0.0,
    "stop_price": 387.73,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "NV20",
-   "close": 12285.3,
-   "above_200dma": true,
-   "pct_vs_200dma": 16180.6,
-   "vol_20d_pct": 302903.9,
-   "suggested_weight_pct": 0.0,
-   "stop_price": 11302.48,
    "stop_pct": 8.0
   },
   {
@@ -11070,6 +10960,16 @@
    "vol_20d_pct": 8.0,
    "suggested_weight_pct": 2.49,
    "stop_price": 20.07,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ICICIB22",
+   "close": 116.36,
+   "above_200dma": false,
+   "pct_vs_200dma": -0.3,
+   "vol_20d_pct": 8.5,
+   "suggested_weight_pct": 2.35,
+   "stop_price": 107.05,
    "stop_pct": 8.0
   },
   {
@@ -11173,6 +11073,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "HNGSNGBEES",
+   "close": 428.39,
+   "above_200dma": false,
+   "pct_vs_200dma": -10.3,
+   "vol_20d_pct": 10.5,
+   "suggested_weight_pct": 1.9,
+   "stop_price": 394.12,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "PTC",
+   "close": 130.41,
+   "above_200dma": false,
+   "pct_vs_200dma": -20.7,
+   "vol_20d_pct": 10.7,
+   "suggested_weight_pct": 1.87,
+   "stop_price": 119.98,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "HEALTHADD",
    "close": 19.23,
    "above_200dma": false,
@@ -11190,16 +11110,6 @@
    "vol_20d_pct": 11.3,
    "suggested_weight_pct": 1.77,
    "stop_price": 9.61,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "NIFTYQLITY",
-   "close": 20.75,
-   "above_200dma": false,
-   "pct_vs_200dma": -0.3,
-   "vol_20d_pct": 11.3,
-   "suggested_weight_pct": 1.77,
-   "stop_price": 19.09,
    "stop_pct": 8.0
   },
   {
@@ -11243,6 +11153,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "QUAL30IETF",
+   "close": 20.48,
+   "above_200dma": false,
+   "pct_vs_200dma": -0.5,
+   "vol_20d_pct": 11.8,
+   "suggested_weight_pct": 1.69,
+   "stop_price": 18.84,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "COCHINSHIP",
    "close": 1044.5,
    "above_200dma": false,
@@ -11270,16 +11190,6 @@
    "vol_20d_pct": 12.1,
    "suggested_weight_pct": 1.66,
    "stop_price": 110.05,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RACE",
-   "close": 95.21,
-   "above_200dma": false,
-   "pct_vs_200dma": -14.2,
-   "vol_20d_pct": 12.3,
-   "suggested_weight_pct": 1.63,
-   "stop_price": 87.59,
    "stop_pct": 8.0
   },
   {
@@ -11373,6 +11283,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "MAITHANALL",
+   "close": 794.1,
+   "above_200dma": false,
+   "pct_vs_200dma": -15.5,
+   "vol_20d_pct": 13.4,
+   "suggested_weight_pct": 1.49,
+   "stop_price": 730.57,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "BFINVEST",
    "close": 406.75,
    "above_200dma": false,
@@ -11383,8 +11303,18 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "QUALITY30",
-   "close": 20.15,
+   "symbol": "UTIAMC",
+   "close": 796.6,
+   "above_200dma": false,
+   "pct_vs_200dma": -12.1,
+   "vol_20d_pct": 13.6,
+   "suggested_weight_pct": 1.47,
+   "stop_price": 732.87,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "AAKASH",
+   "close": 6.76,
    "above_200dma": false,
    "pct_vs_200dma": -19.4,
    "vol_20d_pct": 13.7,
@@ -11420,16 +11350,6 @@
    "vol_20d_pct": 13.9,
    "suggested_weight_pct": 1.44,
    "stop_price": 285.06,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "NTPCGREEN",
-   "close": 78.02,
-   "above_200dma": false,
-   "pct_vs_200dma": -16.1,
-   "vol_20d_pct": 14.0,
-   "suggested_weight_pct": 1.43,
-   "stop_price": 71.78,
    "stop_pct": 8.0
   },
   {
@@ -11513,16 +11433,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "JMFINANCIL",
-   "close": 113.57,
-   "above_200dma": false,
-   "pct_vs_200dma": -7.5,
-   "vol_20d_pct": 14.6,
-   "suggested_weight_pct": 1.37,
-   "stop_price": 104.48,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "ACCELYA",
    "close": 932.15,
    "above_200dma": false,
@@ -11540,16 +11450,6 @@
    "vol_20d_pct": 14.9,
    "suggested_weight_pct": 1.35,
    "stop_price": 47.52,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "PRITIKAUTO",
-   "close": 13.01,
-   "above_200dma": false,
-   "pct_vs_200dma": -6.4,
-   "vol_20d_pct": 14.9,
-   "suggested_weight_pct": 1.34,
-   "stop_price": 11.97,
    "stop_pct": 8.0
   },
   {
@@ -11610,6 +11510,16 @@
    "vol_20d_pct": 15.3,
    "suggested_weight_pct": 1.31,
    "stop_price": 129.57,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ZUARIIND",
+   "close": 212.37,
+   "above_200dma": false,
+   "pct_vs_200dma": -16.3,
+   "vol_20d_pct": 15.3,
+   "suggested_weight_pct": 1.31,
+   "stop_price": 195.38,
    "stop_pct": 8.0
   },
   {
@@ -11730,6 +11640,26 @@
    "vol_20d_pct": 16.3,
    "suggested_weight_pct": 1.23,
    "stop_price": 1.55,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "MANBA",
+   "close": 124.97,
+   "above_200dma": false,
+   "pct_vs_200dma": -2.2,
+   "vol_20d_pct": 16.3,
+   "suggested_weight_pct": 1.22,
+   "stop_price": 114.97,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RECLTD",
+   "close": 279.3,
+   "above_200dma": false,
+   "pct_vs_200dma": -14.7,
+   "vol_20d_pct": 16.4,
+   "suggested_weight_pct": 1.22,
+   "stop_price": 256.96,
    "stop_pct": 8.0
   },
   {
@@ -11973,16 +11903,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "NHPC",
-   "close": 76.73,
-   "above_200dma": false,
-   "pct_vs_200dma": -0.6,
-   "vol_20d_pct": 17.3,
-   "suggested_weight_pct": 1.16,
-   "stop_price": 70.59,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "AMBIKCO",
    "close": 1385.6,
    "above_200dma": false,
@@ -12020,6 +11940,16 @@
    "vol_20d_pct": 17.4,
    "suggested_weight_pct": 1.15,
    "stop_price": 774.55,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ICICIPRULI",
+   "close": 435.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -11.9,
+   "vol_20d_pct": 17.4,
+   "suggested_weight_pct": 1.15,
+   "stop_price": 400.2,
    "stop_pct": 8.0
   },
   {
@@ -12113,16 +12043,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "HNGSNGBEES",
-   "close": 428.39,
-   "above_200dma": false,
-   "pct_vs_200dma": -14.2,
-   "vol_20d_pct": 17.6,
-   "suggested_weight_pct": 1.13,
-   "stop_price": 394.12,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "PITTIENG",
    "close": 906.75,
    "above_200dma": false,
@@ -12140,6 +12060,16 @@
    "vol_20d_pct": 17.7,
    "suggested_weight_pct": 1.13,
    "stop_price": 5.46,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "HUHTAMAKI",
+   "close": 214.39,
+   "above_200dma": false,
+   "pct_vs_200dma": -0.9,
+   "vol_20d_pct": 17.7,
+   "suggested_weight_pct": 1.13,
+   "stop_price": 197.24,
    "stop_pct": 8.0
   },
   {
@@ -12230,6 +12160,16 @@
    "vol_20d_pct": 18.1,
    "suggested_weight_pct": 1.1,
    "stop_price": 93.54,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "HPAL",
+   "close": 27.83,
+   "above_200dma": false,
+   "pct_vs_200dma": -18.3,
+   "vol_20d_pct": 18.1,
+   "suggested_weight_pct": 1.11,
+   "stop_price": 25.6,
    "stop_pct": 8.0
   },
   {
@@ -12336,7 +12276,7 @@
    "symbol": "HATHWAY",
    "close": 8.67,
    "above_200dma": false,
-   "pct_vs_200dma": -2.3,
+   "pct_vs_200dma": -15.1,
    "vol_20d_pct": 18.5,
    "suggested_weight_pct": 1.08,
    "stop_price": 7.98,
@@ -12370,6 +12310,16 @@
    "vol_20d_pct": 18.6,
    "suggested_weight_pct": 1.07,
    "stop_price": 157.48,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "VIPULLTD",
+   "close": 7.09,
+   "above_200dma": false,
+   "pct_vs_200dma": -30.1,
+   "vol_20d_pct": 18.6,
+   "suggested_weight_pct": 1.07,
+   "stop_price": 6.52,
    "stop_pct": 8.0
   },
   {
@@ -12443,13 +12393,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SILGO",
-   "close": 69.96,
+   "symbol": "TNPL",
+   "close": 132.87,
    "above_200dma": false,
-   "pct_vs_200dma": -5.0,
+   "pct_vs_200dma": -6.6,
    "vol_20d_pct": 18.9,
    "suggested_weight_pct": 1.06,
-   "stop_price": 64.36,
+   "stop_price": 122.24,
    "stop_pct": 8.0
   },
   {
@@ -12613,6 +12563,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RAMCOCEM",
+   "close": 694.3,
+   "above_200dma": false,
+   "pct_vs_200dma": -20.7,
+   "vol_20d_pct": 19.4,
+   "suggested_weight_pct": 1.03,
+   "stop_price": 638.76,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "CERA",
    "close": 4563.0,
    "above_200dma": false,
@@ -12630,6 +12590,16 @@
    "vol_20d_pct": 19.5,
    "suggested_weight_pct": 1.02,
    "stop_price": 3.39,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "STCINDIA",
+   "close": 101.3,
+   "above_200dma": false,
+   "pct_vs_200dma": -10.5,
+   "vol_20d_pct": 19.5,
+   "suggested_weight_pct": 1.02,
+   "stop_price": 93.2,
    "stop_pct": 8.0
   },
   {
@@ -12713,6 +12683,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "TVSHLTD",
+   "close": 11628.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -12.6,
+   "vol_20d_pct": 19.7,
+   "suggested_weight_pct": 1.02,
+   "stop_price": 10697.76,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RAMAPHO",
+   "close": 113.78,
+   "above_200dma": false,
+   "pct_vs_200dma": -6.5,
+   "vol_20d_pct": 19.8,
+   "suggested_weight_pct": 1.01,
+   "stop_price": 104.68,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "BEPL",
    "close": 100.09,
    "above_200dma": false,
@@ -12743,6 +12733,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "MAHKTECH",
+   "close": 18.99,
+   "above_200dma": false,
+   "pct_vs_200dma": -15.2,
+   "vol_20d_pct": 20.0,
+   "suggested_weight_pct": 1.0,
+   "stop_price": 17.47,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "CANHLIFE",
    "close": 118.42,
    "above_200dma": false,
@@ -12760,16 +12760,6 @@
    "vol_20d_pct": 20.1,
    "suggested_weight_pct": 1.0,
    "stop_price": 196.58,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "UTIAMC",
-   "close": 796.6,
-   "above_200dma": false,
-   "pct_vs_200dma": -16.8,
-   "vol_20d_pct": 20.1,
-   "suggested_weight_pct": 0.99,
-   "stop_price": 732.87,
    "stop_pct": 8.0
   },
   {
@@ -12833,13 +12823,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "HISARMETAL",
-   "close": 132.7,
+   "symbol": "HITECHGEAR",
+   "close": 436.95,
    "above_200dma": false,
-   "pct_vs_200dma": -13.5,
+   "pct_vs_200dma": -23.6,
    "vol_20d_pct": 20.4,
    "suggested_weight_pct": 0.98,
-   "stop_price": 122.08,
+   "stop_price": 401.99,
    "stop_pct": 8.0
   },
   {
@@ -12853,6 +12843,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "HONDAPOWER",
+   "close": 1769.9,
+   "above_200dma": false,
+   "pct_vs_200dma": -13.2,
+   "vol_20d_pct": 20.5,
+   "suggested_weight_pct": 0.98,
+   "stop_price": 1628.31,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "KOKUYOCMLN",
    "close": 70.91,
    "above_200dma": false,
@@ -12860,6 +12860,16 @@
    "vol_20d_pct": 20.7,
    "suggested_weight_pct": 0.97,
    "stop_price": 65.24,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "MEDPLUS",
+   "close": 618.25,
+   "above_200dma": false,
+   "pct_vs_200dma": -21.4,
+   "vol_20d_pct": 20.7,
+   "suggested_weight_pct": 0.96,
+   "stop_price": 568.79,
    "stop_pct": 8.0
   },
   {
@@ -12913,13 +12923,23 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "KICL",
+   "close": 4069.1,
+   "above_200dma": false,
+   "pct_vs_200dma": -16.4,
+   "vol_20d_pct": 20.9,
+   "suggested_weight_pct": 0.95,
+   "stop_price": 3743.57,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "TAJGVK",
    "close": 302.45,
    "above_200dma": false,
-   "pct_vs_200dma": -18.0,
-   "vol_20d_pct": 21.0,
+   "pct_vs_200dma": -11.5,
+   "vol_20d_pct": 20.9,
    "suggested_weight_pct": 0.95,
-   "stop_price": 102.63,
+   "stop_price": 278.25,
    "stop_pct": 8.0
   },
   {
@@ -13023,16 +13043,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "JTEKTINDIA",
-   "close": 109.7,
-   "above_200dma": false,
-   "pct_vs_200dma": -12.9,
-   "vol_20d_pct": 21.3,
-   "suggested_weight_pct": 0.94,
-   "stop_price": 100.92,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "RHIM",
    "close": 339.5,
    "above_200dma": false,
@@ -13053,28 +13063,8 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ORIENTPPR",
-   "close": 12.73,
-   "above_200dma": false,
-   "pct_vs_200dma": -23.1,
-   "vol_20d_pct": 21.5,
-   "suggested_weight_pct": 0.93,
-   "stop_price": 11.71,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "PATINTLOG",
-   "close": 10.34,
-   "above_200dma": false,
-   "pct_vs_200dma": -14.5,
-   "vol_20d_pct": 21.5,
-   "suggested_weight_pct": 0.93,
-   "stop_price": 9.51,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SHARDACROP",
-   "close": 626.6,
+   "symbol": "AGSTRA",
+   "close": 1.88,
    "above_200dma": false,
    "pct_vs_200dma": -97.1,
    "vol_20d_pct": 21.6,
@@ -13143,6 +13133,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "MURUDCERA",
+   "close": 23.79,
+   "above_200dma": false,
+   "pct_vs_200dma": -19.8,
+   "vol_20d_pct": 21.7,
+   "suggested_weight_pct": 0.92,
+   "stop_price": 21.89,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "BSHSL",
    "close": 75.9,
    "above_200dma": false,
@@ -13153,6 +13153,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "IEX",
+   "close": 105.03,
+   "above_200dma": false,
+   "pct_vs_200dma": -11.4,
+   "vol_20d_pct": 21.8,
+   "suggested_weight_pct": 0.92,
+   "stop_price": 96.63,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "NIPPOBATRY",
    "close": 294.15,
    "above_200dma": false,
@@ -13160,16 +13170,6 @@
    "vol_20d_pct": 21.8,
    "suggested_weight_pct": 0.92,
    "stop_price": 270.62,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RVHL",
-   "close": 37.25,
-   "above_200dma": false,
-   "pct_vs_200dma": -11.2,
-   "vol_20d_pct": 21.8,
-   "suggested_weight_pct": 0.92,
-   "stop_price": 34.27,
    "stop_pct": 8.0
   },
   {
@@ -13193,13 +13193,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "JINDALSTEL",
-   "close": 1084.0,
+   "symbol": "VIRINCHI",
+   "close": 11.43,
    "above_200dma": false,
-   "pct_vs_200dma": -4.2,
+   "pct_vs_200dma": -25.0,
    "vol_20d_pct": 22.0,
    "suggested_weight_pct": 0.91,
-   "stop_price": 997.28,
+   "stop_price": 10.52,
    "stop_pct": 8.0
   },
   {
@@ -13363,16 +13363,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "MAITHANALL",
-   "close": 794.1,
-   "above_200dma": false,
-   "pct_vs_200dma": -19.6,
-   "vol_20d_pct": 22.4,
-   "suggested_weight_pct": 0.89,
-   "stop_price": 730.57,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "DOLATALGO",
    "close": 62.33,
    "above_200dma": false,
@@ -13513,16 +13503,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "INDRAMEDCO",
-   "close": 321.1,
-   "above_200dma": false,
-   "pct_vs_200dma": -12.6,
-   "vol_20d_pct": 22.9,
-   "suggested_weight_pct": 0.87,
-   "stop_price": 295.41,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "POLYPLEX",
    "close": 899.95,
    "above_200dma": false,
@@ -13633,26 +13613,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "JSWCEMENT",
-   "close": 124.75,
-   "above_200dma": false,
-   "pct_vs_200dma": -0.0,
-   "vol_20d_pct": 23.2,
-   "suggested_weight_pct": 0.86,
-   "stop_price": 114.77,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "ORIENTCER",
-   "close": 33.92,
-   "above_200dma": false,
-   "pct_vs_200dma": -16.1,
-   "vol_20d_pct": 23.2,
-   "suggested_weight_pct": 0.86,
-   "stop_price": 31.21,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "PILANIINVS",
    "close": 3871.4,
    "above_200dma": false,
@@ -13693,6 +13653,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "HINDZINC",
+   "close": 527.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -6.3,
+   "vol_20d_pct": 23.3,
+   "suggested_weight_pct": 0.86,
+   "stop_price": 484.84,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "ALOKINDS",
    "close": 7.18,
    "above_200dma": false,
@@ -13710,6 +13680,16 @@
    "vol_20d_pct": 23.4,
    "suggested_weight_pct": 0.85,
    "stop_price": 98.44,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "JLHL",
+   "close": 309.95,
+   "above_200dma": false,
+   "pct_vs_200dma": -59.2,
+   "vol_20d_pct": 23.4,
+   "suggested_weight_pct": 0.86,
+   "stop_price": 285.15,
    "stop_pct": 8.0
   },
   {
@@ -13753,16 +13733,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "HONDAPOWER",
-   "close": 1769.9,
-   "above_200dma": false,
-   "pct_vs_200dma": -16.1,
-   "vol_20d_pct": 23.6,
-   "suggested_weight_pct": 0.85,
-   "stop_price": 1628.31,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "RAJOOENG",
    "close": 49.79,
    "above_200dma": false,
@@ -13770,6 +13740,16 @@
    "vol_20d_pct": 23.6,
    "suggested_weight_pct": 0.85,
    "stop_price": 45.81,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "VENTIVE",
+   "close": 540.4,
+   "above_200dma": false,
+   "pct_vs_200dma": -8.6,
+   "vol_20d_pct": 23.6,
+   "suggested_weight_pct": 0.85,
+   "stop_price": 497.17,
    "stop_pct": 8.0
   },
   {
@@ -13793,13 +13773,23 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "NORTHARC",
-   "close": 226.85,
+   "symbol": "SMARTWORKS",
+   "close": 468.05,
    "above_200dma": false,
-   "pct_vs_200dma": -17.4,
+   "pct_vs_200dma": -1.0,
+   "vol_20d_pct": 23.7,
+   "suggested_weight_pct": 0.84,
+   "stop_price": 430.61,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ROSSELLIND",
+   "close": 45.78,
+   "above_200dma": false,
+   "pct_vs_200dma": -13.0,
    "vol_20d_pct": 23.8,
    "suggested_weight_pct": 0.84,
-   "stop_price": 208.7,
+   "stop_price": 42.12,
    "stop_pct": 8.0
   },
   {
@@ -13883,6 +13873,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RPSGVENT",
+   "close": 819.35,
+   "above_200dma": false,
+   "pct_vs_200dma": -5.5,
+   "vol_20d_pct": 24.1,
+   "suggested_weight_pct": 0.83,
+   "stop_price": 753.8,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "DABUR",
    "close": 372.2,
    "above_200dma": false,
@@ -13953,6 +13953,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "KNRCON",
+   "close": 93.4,
+   "above_200dma": false,
+   "pct_vs_200dma": -21.4,
+   "vol_20d_pct": 24.3,
+   "suggested_weight_pct": 0.82,
+   "stop_price": 85.93,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "NETFIT",
    "close": 31.58,
    "above_200dma": false,
@@ -13993,16 +14003,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "INDIASHLTR",
-   "close": 528.9,
-   "above_200dma": false,
-   "pct_vs_200dma": -24.7,
-   "vol_20d_pct": 24.4,
-   "suggested_weight_pct": 0.82,
-   "stop_price": 486.59,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "CHAMBLFERT",
    "close": 318.75,
    "above_200dma": false,
@@ -14010,26 +14010,6 @@
    "vol_20d_pct": 24.5,
    "suggested_weight_pct": 0.82,
    "stop_price": 293.25,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "ICICIPRULI",
-   "close": 431.0,
-   "above_200dma": false,
-   "pct_vs_200dma": -20.3,
-   "vol_20d_pct": 24.5,
-   "suggested_weight_pct": 0.82,
-   "stop_price": 396.52,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "KHAICHEM",
-   "close": 43.59,
-   "above_200dma": false,
-   "pct_vs_200dma": -36.9,
-   "vol_20d_pct": 24.5,
-   "suggested_weight_pct": 0.81,
-   "stop_price": 40.1,
    "stop_pct": 8.0
   },
   {
@@ -14123,13 +14103,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "QUAL30IETF",
-   "close": 20.48,
+   "symbol": "JTEKTINDIA",
+   "close": 109.7,
    "above_200dma": false,
-   "pct_vs_200dma": -1.4,
+   "pct_vs_200dma": -16.8,
    "vol_20d_pct": 24.8,
    "suggested_weight_pct": 0.81,
-   "stop_price": 18.84,
+   "stop_price": 100.92,
    "stop_pct": 8.0
   },
   {
@@ -14263,6 +14243,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "VSTL",
+   "close": 95.18,
+   "above_200dma": false,
+   "pct_vs_200dma": -14.3,
+   "vol_20d_pct": 25.0,
+   "suggested_weight_pct": 0.8,
+   "stop_price": 87.57,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "BHARATSE",
    "close": 193.36,
    "above_200dma": false,
@@ -14296,7 +14286,7 @@
    "symbol": "SNOWMAN",
    "close": 31.73,
    "above_200dma": false,
-   "pct_vs_200dma": -15.9,
+   "pct_vs_200dma": -12.7,
    "vol_20d_pct": 25.1,
    "suggested_weight_pct": 0.8,
    "stop_price": 29.19,
@@ -14330,6 +14320,16 @@
    "vol_20d_pct": 25.2,
    "suggested_weight_pct": 0.79,
    "stop_price": 58.87,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ROML",
+   "close": 36.83,
+   "above_200dma": false,
+   "pct_vs_200dma": -14.2,
+   "vol_20d_pct": 25.2,
+   "suggested_weight_pct": 0.79,
+   "stop_price": 33.88,
    "stop_pct": 8.0
   },
   {
@@ -14443,26 +14443,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "NURECA",
-   "close": 276.05,
-   "above_200dma": false,
-   "pct_vs_200dma": -0.4,
-   "vol_20d_pct": 25.6,
-   "suggested_weight_pct": 0.78,
-   "stop_price": 253.97,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "POWERMECH",
-   "close": 2205.5,
-   "above_200dma": false,
-   "pct_vs_200dma": -8.9,
-   "vol_20d_pct": 25.6,
-   "suggested_weight_pct": 0.78,
-   "stop_price": 2029.06,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "CLEAN",
    "close": 612.4,
    "above_200dma": false,
@@ -14480,6 +14460,26 @@
    "vol_20d_pct": 25.7,
    "suggested_weight_pct": 0.78,
    "stop_price": 7.03,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "IFBAGRO",
+   "close": 828.7,
+   "above_200dma": false,
+   "pct_vs_200dma": -15.2,
+   "vol_20d_pct": 25.7,
+   "suggested_weight_pct": 0.78,
+   "stop_price": 762.4,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "IGPL",
+   "close": 456.7,
+   "above_200dma": false,
+   "pct_vs_200dma": -4.4,
+   "vol_20d_pct": 25.7,
+   "suggested_weight_pct": 0.78,
+   "stop_price": 420.16,
    "stop_pct": 8.0
   },
   {
@@ -14510,16 +14510,6 @@
    "vol_20d_pct": 25.8,
    "suggested_weight_pct": 0.77,
    "stop_price": 529.37,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "JTLIND",
-   "close": 64.4,
-   "above_200dma": false,
-   "pct_vs_200dma": -13.3,
-   "vol_20d_pct": 25.8,
-   "suggested_weight_pct": 0.77,
-   "stop_price": 59.25,
    "stop_pct": 8.0
   },
   {
@@ -14593,6 +14583,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "HITECH",
+   "close": 71.06,
+   "above_200dma": false,
+   "pct_vs_200dma": -12.2,
+   "vol_20d_pct": 26.0,
+   "suggested_weight_pct": 0.77,
+   "stop_price": 65.38,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ROUTE",
+   "close": 397.25,
+   "above_200dma": false,
+   "pct_vs_200dma": -18.5,
+   "vol_20d_pct": 26.0,
+   "suggested_weight_pct": 0.77,
+   "stop_price": 365.47,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "AMBER",
    "close": 6058.0,
    "above_200dma": false,
@@ -14610,16 +14620,6 @@
    "vol_20d_pct": 26.1,
    "suggested_weight_pct": 0.77,
    "stop_price": 156.46,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "LINDEINDIA",
-   "close": 5952.5,
-   "above_200dma": false,
-   "pct_vs_200dma": -11.8,
-   "vol_20d_pct": 26.1,
-   "suggested_weight_pct": 0.77,
-   "stop_price": 5476.3,
    "stop_pct": 8.0
   },
   {
@@ -14673,6 +14673,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RELIGARE",
+   "close": 233.94,
+   "above_200dma": false,
+   "pct_vs_200dma": -0.2,
+   "vol_20d_pct": 26.2,
+   "suggested_weight_pct": 0.76,
+   "stop_price": 215.22,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RUPA",
+   "close": 107.05,
+   "above_200dma": false,
+   "pct_vs_200dma": -23.4,
+   "vol_20d_pct": 26.2,
+   "suggested_weight_pct": 0.76,
+   "stop_price": 98.49,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "BVCL",
    "close": 34.31,
    "above_200dma": false,
@@ -14690,6 +14710,16 @@
    "vol_20d_pct": 26.3,
    "suggested_weight_pct": 0.76,
    "stop_price": 683.56,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "INDOAMIN",
+   "close": 108.69,
+   "above_200dma": false,
+   "pct_vs_200dma": -8.7,
+   "vol_20d_pct": 26.3,
+   "suggested_weight_pct": 0.76,
+   "stop_price": 99.99,
    "stop_pct": 8.0
   },
   {
@@ -14723,8 +14753,18 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "AAATECH",
-   "close": 81.04,
+   "symbol": "IDEA",
+   "close": 10.03,
+   "above_200dma": false,
+   "pct_vs_200dma": -19.7,
+   "vol_20d_pct": 26.4,
+   "suggested_weight_pct": 0.76,
+   "stop_price": 9.23,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ANTGRAPHIC",
+   "close": 0.61,
    "above_200dma": false,
    "pct_vs_200dma": -18.3,
    "vol_20d_pct": 26.5,
@@ -14766,20 +14806,20 @@
    "symbol": "UMIYA-MRO",
    "close": 87.8,
    "above_200dma": false,
-   "pct_vs_200dma": -10.3,
-   "vol_20d_pct": 26.4,
-   "suggested_weight_pct": 0.76,
-   "stop_price": 362.02,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "EFCIL",
-   "close": 170.88,
-   "above_200dma": false,
-   "pct_vs_200dma": -7.1,
+   "pct_vs_200dma": -0.1,
    "vol_20d_pct": 26.5,
    "suggested_weight_pct": 0.76,
    "stop_price": 80.78,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ICEMAKE",
+   "close": 652.45,
+   "above_200dma": false,
+   "pct_vs_200dma": -11.5,
+   "vol_20d_pct": 26.6,
+   "suggested_weight_pct": 0.75,
+   "stop_price": 600.25,
    "stop_pct": 8.0
   },
   {
@@ -14840,6 +14880,16 @@
    "vol_20d_pct": 26.7,
    "suggested_weight_pct": 0.75,
    "stop_price": 140.27,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "VINNY",
+   "close": 1.01,
+   "above_200dma": false,
+   "pct_vs_200dma": -2.9,
+   "vol_20d_pct": 26.7,
+   "suggested_weight_pct": 0.75,
+   "stop_price": 0.93,
    "stop_pct": 8.0
   },
   {
@@ -14930,6 +14980,16 @@
    "vol_20d_pct": 26.9,
    "suggested_weight_pct": 0.74,
    "stop_price": 291.46,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "NIFTYQLITY",
+   "close": 20.75,
+   "above_200dma": false,
+   "pct_vs_200dma": -1.2,
+   "vol_20d_pct": 26.9,
+   "suggested_weight_pct": 0.74,
+   "stop_price": 19.09,
    "stop_pct": 8.0
   },
   {
@@ -15033,6 +15093,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "MAHEPC",
+   "close": 92.17,
+   "above_200dma": false,
+   "pct_vs_200dma": -13.9,
+   "vol_20d_pct": 27.1,
+   "suggested_weight_pct": 0.74,
+   "stop_price": 84.8,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "NMDC",
    "close": 63.23,
    "above_200dma": false,
@@ -15083,13 +15153,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "TVSHLTD",
-   "close": 11628.0,
+   "symbol": "NDGL",
+   "close": 2444.4,
    "above_200dma": false,
-   "pct_vs_200dma": -15.8,
+   "pct_vs_200dma": -5.7,
    "vol_20d_pct": 27.2,
-   "suggested_weight_pct": 0.73,
-   "stop_price": 10697.76,
+   "suggested_weight_pct": 0.74,
+   "stop_price": 2248.85,
    "stop_pct": 8.0
   },
   {
@@ -15173,6 +15243,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RESPONIND",
+   "close": 128.95,
+   "above_200dma": false,
+   "pct_vs_200dma": -19.0,
+   "vol_20d_pct": 27.4,
+   "suggested_weight_pct": 0.73,
+   "stop_price": 118.63,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "ECOSMOBLTY",
    "close": 108.36,
    "above_200dma": false,
@@ -15180,6 +15260,16 @@
    "vol_20d_pct": 27.5,
    "suggested_weight_pct": 0.73,
    "stop_price": 99.69,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "IFBIND",
+   "close": 1151.2,
+   "above_200dma": false,
+   "pct_vs_200dma": -3.8,
+   "vol_20d_pct": 27.5,
+   "suggested_weight_pct": 0.73,
+   "stop_price": 1059.1,
    "stop_pct": 8.0
   },
   {
@@ -15233,6 +15323,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "MUFIN",
+   "close": 119.13,
+   "above_200dma": false,
+   "pct_vs_200dma": -5.7,
+   "vol_20d_pct": 27.7,
+   "suggested_weight_pct": 0.72,
+   "stop_price": 109.6,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "PFIZER",
    "close": 3569.7,
    "above_200dma": false,
@@ -15260,16 +15360,6 @@
    "vol_20d_pct": 27.7,
    "suggested_weight_pct": 0.72,
    "stop_price": 318.37,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "VSTL",
-   "close": 95.18,
-   "above_200dma": false,
-   "pct_vs_200dma": -17.7,
-   "vol_20d_pct": 27.7,
-   "suggested_weight_pct": 0.72,
-   "stop_price": 87.57,
    "stop_pct": 8.0
   },
   {
@@ -15483,16 +15573,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "PTC",
-   "close": 130.41,
-   "above_200dma": false,
-   "pct_vs_200dma": -24.0,
-   "vol_20d_pct": 28.2,
-   "suggested_weight_pct": 0.71,
-   "stop_price": 119.98,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "BCLIND",
    "close": 26.77,
    "above_200dma": false,
@@ -15573,6 +15653,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "UGARSUGAR",
+   "close": 34.9,
+   "above_200dma": false,
+   "pct_vs_200dma": -17.8,
+   "vol_20d_pct": 28.4,
+   "suggested_weight_pct": 0.71,
+   "stop_price": 32.11,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "VGUARD",
    "close": 274.95,
    "above_200dma": false,
@@ -15613,16 +15703,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "TNPL",
-   "close": 132.87,
-   "above_200dma": false,
-   "pct_vs_200dma": -7.3,
-   "vol_20d_pct": 28.5,
-   "suggested_weight_pct": 0.7,
-   "stop_price": 122.24,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "AAVAS",
    "close": 1142.1,
    "above_200dma": false,
@@ -15640,16 +15720,6 @@
    "vol_20d_pct": 28.6,
    "suggested_weight_pct": 0.7,
    "stop_price": 69.31,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "JAMNAAUTO",
-   "close": 116.21,
-   "above_200dma": false,
-   "pct_vs_200dma": -8.7,
-   "vol_20d_pct": 28.6,
-   "suggested_weight_pct": 0.7,
-   "stop_price": 106.91,
    "stop_pct": 8.0
   },
   {
@@ -15693,6 +15763,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RAMCOIND",
+   "close": 293.35,
+   "above_200dma": false,
+   "pct_vs_200dma": -4.0,
+   "vol_20d_pct": 28.7,
+   "suggested_weight_pct": 0.7,
+   "stop_price": 269.88,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "CAPLIPOINT",
    "close": 1987.8,
    "above_200dma": false,
@@ -15703,6 +15783,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "KAKATCEM",
+   "close": 89.53,
+   "above_200dma": false,
+   "pct_vs_200dma": -18.6,
+   "vol_20d_pct": 28.8,
+   "suggested_weight_pct": 0.69,
+   "stop_price": 82.37,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "OIL",
    "close": 417.6,
    "above_200dma": false,
@@ -15710,6 +15800,16 @@
    "vol_20d_pct": 28.8,
    "suggested_weight_pct": 0.7,
    "stop_price": 384.19,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RADIANTCMS",
+   "close": 28.94,
+   "above_200dma": false,
+   "pct_vs_200dma": -21.2,
+   "vol_20d_pct": 28.8,
+   "suggested_weight_pct": 0.69,
+   "stop_price": 26.62,
    "stop_pct": 8.0
   },
   {
@@ -15740,6 +15840,16 @@
    "vol_20d_pct": 28.9,
    "suggested_weight_pct": 0.69,
    "stop_price": 450.29,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RCOM",
+   "close": 0.68,
+   "above_200dma": false,
+   "pct_vs_200dma": -73.0,
+   "vol_20d_pct": 28.9,
+   "suggested_weight_pct": 0.69,
+   "stop_price": 0.63,
    "stop_pct": 8.0
   },
   {
@@ -15810,16 +15920,6 @@
    "vol_20d_pct": 29.0,
    "suggested_weight_pct": 0.69,
    "stop_price": 67.85,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "HUDCO",
-   "close": 148.61,
-   "above_200dma": false,
-   "pct_vs_200dma": -23.0,
-   "vol_20d_pct": 29.0,
-   "suggested_weight_pct": 0.69,
-   "stop_price": 136.72,
    "stop_pct": 8.0
   },
   {
@@ -15913,6 +16013,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "SANDESH",
+   "close": 986.3,
+   "above_200dma": false,
+   "pct_vs_200dma": -1.8,
+   "vol_20d_pct": 29.2,
+   "suggested_weight_pct": 0.68,
+   "stop_price": 907.4,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "EUROPRATIK",
    "close": 192.23,
    "above_200dma": false,
@@ -15930,16 +16040,6 @@
    "vol_20d_pct": 29.3,
    "suggested_weight_pct": 0.68,
    "stop_price": 9.15,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "ONESOURCE",
-   "close": 1382.2,
-   "above_200dma": false,
-   "pct_vs_200dma": -12.2,
-   "vol_20d_pct": 29.3,
-   "suggested_weight_pct": 0.68,
-   "stop_price": 1271.62,
    "stop_pct": 8.0
   },
   {
@@ -15970,16 +16070,6 @@
    "vol_20d_pct": 29.4,
    "suggested_weight_pct": 0.68,
    "stop_price": 663.92,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "INFY",
-   "close": 1074.0,
-   "above_200dma": false,
-   "pct_vs_200dma": -5.9,
-   "vol_20d_pct": 29.4,
-   "suggested_weight_pct": 0.68,
-   "stop_price": 988.08,
    "stop_pct": 8.0
   },
   {
@@ -16023,13 +16113,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RAMCOCEM",
-   "close": 694.3,
+   "symbol": "RELCHEMQ",
+   "close": 119.54,
    "above_200dma": false,
-   "pct_vs_200dma": -27.0,
+   "pct_vs_200dma": -1.3,
    "vol_20d_pct": 29.5,
    "suggested_weight_pct": 0.68,
-   "stop_price": 638.76,
+   "stop_price": 109.98,
    "stop_pct": 8.0
   },
   {
@@ -16233,16 +16323,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "IEX",
-   "close": 105.03,
-   "above_200dma": false,
-   "pct_vs_200dma": -14.7,
-   "vol_20d_pct": 30.2,
-   "suggested_weight_pct": 0.66,
-   "stop_price": 96.63,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "INDIANB",
    "close": 834.5,
    "above_200dma": false,
@@ -16260,6 +16340,26 @@
    "vol_20d_pct": 30.2,
    "suggested_weight_pct": 0.66,
    "stop_price": 576.75,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SAURASHCEM",
+   "close": 43.73,
+   "above_200dma": false,
+   "pct_vs_200dma": -20.6,
+   "vol_20d_pct": 30.2,
+   "suggested_weight_pct": 0.66,
+   "stop_price": 40.23,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "TTML",
+   "close": 28.06,
+   "above_200dma": false,
+   "pct_vs_200dma": -26.6,
+   "vol_20d_pct": 30.2,
+   "suggested_weight_pct": 0.66,
+   "stop_price": 25.82,
    "stop_pct": 8.0
   },
   {
@@ -16363,16 +16463,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "IVP",
-   "close": 152.52,
-   "above_200dma": false,
-   "pct_vs_200dma": -1.6,
-   "vol_20d_pct": 30.5,
-   "suggested_weight_pct": 0.66,
-   "stop_price": 140.32,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "QUALITY30",
    "close": 20.15,
    "above_200dma": false,
@@ -16380,6 +16470,26 @@
    "vol_20d_pct": 30.5,
    "suggested_weight_pct": 0.66,
    "stop_price": 18.54,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RAJSREESUG",
+   "close": 26.84,
+   "above_200dma": false,
+   "pct_vs_200dma": -14.1,
+   "vol_20d_pct": 30.5,
+   "suggested_weight_pct": 0.66,
+   "stop_price": 24.69,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RVHL",
+   "close": 37.25,
+   "above_200dma": false,
+   "pct_vs_200dma": -7.9,
+   "vol_20d_pct": 30.5,
+   "suggested_weight_pct": 0.66,
+   "stop_price": 34.27,
    "stop_pct": 8.0
   },
   {
@@ -16413,6 +16523,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "LINDEINDIA",
+   "close": 5952.5,
+   "above_200dma": false,
+   "pct_vs_200dma": -11.5,
+   "vol_20d_pct": 30.6,
+   "suggested_weight_pct": 0.65,
+   "stop_price": 5476.3,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "NBCC",
    "close": 69.66,
    "above_200dma": false,
@@ -16420,6 +16540,16 @@
    "vol_20d_pct": 30.6,
    "suggested_weight_pct": 0.65,
    "stop_price": 64.09,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SPARC",
+   "close": 155.37,
+   "above_200dma": false,
+   "pct_vs_200dma": -17.4,
+   "vol_20d_pct": 30.6,
+   "suggested_weight_pct": 0.65,
+   "stop_price": 142.94,
    "stop_pct": 8.0
   },
   {
@@ -16450,16 +16580,6 @@
    "vol_20d_pct": 30.7,
    "suggested_weight_pct": 0.65,
    "stop_price": 3.68,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SANDESH",
-   "close": 986.3,
-   "above_200dma": false,
-   "pct_vs_200dma": -0.4,
-   "vol_20d_pct": 30.7,
-   "suggested_weight_pct": 0.65,
-   "stop_price": 907.4,
    "stop_pct": 8.0
   },
   {
@@ -16500,6 +16620,16 @@
    "vol_20d_pct": 30.8,
    "suggested_weight_pct": 0.65,
    "stop_price": 157.74,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "LOVABLE",
+   "close": 62.46,
+   "above_200dma": false,
+   "pct_vs_200dma": -10.8,
+   "vol_20d_pct": 30.8,
+   "suggested_weight_pct": 0.65,
+   "stop_price": 57.46,
    "stop_pct": 8.0
   },
   {
@@ -16610,6 +16740,16 @@
    "vol_20d_pct": 31.2,
    "suggested_weight_pct": 0.64,
    "stop_price": 1.06,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "JGCHEM",
+   "close": 477.05,
+   "above_200dma": false,
+   "pct_vs_200dma": -3.3,
+   "vol_20d_pct": 31.2,
+   "suggested_weight_pct": 0.64,
+   "stop_price": 438.89,
    "stop_pct": 8.0
   },
   {
@@ -16743,16 +16883,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ROSSELLIND",
-   "close": 45.78,
-   "above_200dma": false,
-   "pct_vs_200dma": -12.3,
-   "vol_20d_pct": 31.5,
-   "suggested_weight_pct": 0.64,
-   "stop_price": 42.12,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SBICARD",
    "close": 519.0,
    "above_200dma": false,
@@ -16793,6 +16923,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "HUDCO",
+   "close": 148.61,
+   "above_200dma": false,
+   "pct_vs_200dma": -18.5,
+   "vol_20d_pct": 31.7,
+   "suggested_weight_pct": 0.63,
+   "stop_price": 136.72,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "IGCL",
    "close": 53.95,
    "above_200dma": false,
@@ -16800,6 +16940,16 @@
    "vol_20d_pct": 31.7,
    "suggested_weight_pct": 0.63,
    "stop_price": 49.63,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "MANGALAM",
+   "close": 23.64,
+   "above_200dma": false,
+   "pct_vs_200dma": -25.0,
+   "vol_20d_pct": 31.8,
+   "suggested_weight_pct": 0.63,
+   "stop_price": 21.75,
    "stop_pct": 8.0
   },
   {
@@ -16823,13 +16973,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "JKIL",
-   "close": 405.5,
+   "symbol": "KHAICHEM",
+   "close": 43.59,
    "above_200dma": false,
-   "pct_vs_200dma": -14.0,
+   "pct_vs_200dma": -21.5,
    "vol_20d_pct": 31.9,
    "suggested_weight_pct": 0.63,
-   "stop_price": 373.06,
+   "stop_price": 40.1,
    "stop_pct": 8.0
   },
   {
@@ -16873,13 +17023,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "NDL",
-   "close": 2.4,
+   "symbol": "HLVLTD",
+   "close": 5.14,
    "above_200dma": false,
-   "pct_vs_200dma": -8.7,
+   "pct_vs_200dma": -25.9,
    "vol_20d_pct": 32.0,
    "suggested_weight_pct": 0.62,
-   "stop_price": 2.21,
+   "stop_price": 4.73,
    "stop_pct": 8.0
   },
   {
@@ -16923,6 +17073,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "ONESOURCE",
+   "close": 1382.2,
+   "above_200dma": false,
+   "pct_vs_200dma": -11.4,
+   "vol_20d_pct": 32.1,
+   "suggested_weight_pct": 0.62,
+   "stop_price": 1271.62,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "ORISSAMINE",
    "close": 3070.5,
    "above_200dma": false,
@@ -16933,13 +17093,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "PILITA",
-   "close": 6.78,
+   "symbol": "RELIABLE",
+   "close": 114.74,
    "above_200dma": false,
-   "pct_vs_200dma": -14.9,
+   "pct_vs_200dma": -13.9,
    "vol_20d_pct": 32.1,
    "suggested_weight_pct": 0.62,
-   "stop_price": 6.24,
+   "stop_price": 105.56,
    "stop_pct": 8.0
   },
   {
@@ -17023,13 +17183,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "MURUDCERA",
-   "close": 23.79,
+   "symbol": "STYL",
+   "close": 265.15,
    "above_200dma": false,
-   "pct_vs_200dma": -23.9,
+   "pct_vs_200dma": -14.3,
    "vol_20d_pct": 32.3,
    "suggested_weight_pct": 0.62,
-   "stop_price": 21.89,
+   "stop_price": 243.94,
    "stop_pct": 8.0
   },
   {
@@ -17050,6 +17210,16 @@
    "vol_20d_pct": 32.4,
    "suggested_weight_pct": 0.62,
    "stop_price": 331.29,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "JUBLCPL",
+   "close": 1708.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -9.7,
+   "vol_20d_pct": 32.4,
+   "suggested_weight_pct": 0.62,
+   "stop_price": 1571.36,
    "stop_pct": 8.0
   },
   {
@@ -17100,16 +17270,6 @@
    "vol_20d_pct": 32.5,
    "suggested_weight_pct": 0.61,
    "stop_price": 2299.08,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "ROUTE",
-   "close": 397.25,
-   "above_200dma": false,
-   "pct_vs_200dma": -23.8,
-   "vol_20d_pct": 32.5,
-   "suggested_weight_pct": 0.62,
-   "stop_price": 365.47,
    "stop_pct": 8.0
   },
   {
@@ -17313,6 +17473,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "JKIL",
+   "close": 405.5,
+   "above_200dma": false,
+   "pct_vs_200dma": -19.1,
+   "vol_20d_pct": 32.9,
+   "suggested_weight_pct": 0.61,
+   "stop_price": 373.06,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "LAOPALA",
    "close": 144.62,
    "above_200dma": false,
@@ -17443,16 +17613,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "LOVABLE",
-   "close": 62.46,
-   "above_200dma": false,
-   "pct_vs_200dma": -13.6,
-   "vol_20d_pct": 33.2,
-   "suggested_weight_pct": 0.6,
-   "stop_price": 57.46,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SRIPIPES",
    "close": 200.8,
    "above_200dma": false,
@@ -17513,26 +17673,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "KAKATCEM",
-   "close": 89.53,
-   "above_200dma": false,
-   "pct_vs_200dma": -26.1,
-   "vol_20d_pct": 33.3,
-   "suggested_weight_pct": 0.6,
-   "stop_price": 82.37,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "MANINDS",
-   "close": 612.9,
-   "above_200dma": false,
-   "pct_vs_200dma": -3.5,
-   "vol_20d_pct": 33.3,
-   "suggested_weight_pct": 0.6,
-   "stop_price": 563.87,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SHK",
    "close": 124.69,
    "above_200dma": false,
@@ -17540,16 +17680,6 @@
    "vol_20d_pct": 33.3,
    "suggested_weight_pct": 0.6,
    "stop_price": 114.71,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "VENTIVE",
-   "close": 540.4,
-   "above_200dma": false,
-   "pct_vs_200dma": -15.3,
-   "vol_20d_pct": 33.3,
-   "suggested_weight_pct": 0.6,
-   "stop_price": 497.17,
    "stop_pct": 8.0
   },
   {
@@ -17590,16 +17720,6 @@
    "vol_20d_pct": 33.4,
    "suggested_weight_pct": 0.6,
    "stop_price": 1710.37,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RELTD",
-   "close": 134.95,
-   "above_200dma": false,
-   "pct_vs_200dma": -9.0,
-   "vol_20d_pct": 33.4,
-   "suggested_weight_pct": 0.6,
-   "stop_price": 124.15,
    "stop_pct": 8.0
   },
   {
@@ -17673,16 +17793,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "JPPOWER",
-   "close": 10.6,
-   "above_200dma": false,
-   "pct_vs_200dma": -34.1,
-   "vol_20d_pct": 33.6,
-   "suggested_weight_pct": 0.59,
-   "stop_price": 9.75,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "MMTC",
    "close": 49.61,
    "above_200dma": false,
@@ -17743,26 +17853,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "INDIQUBE",
-   "close": 168.38,
-   "above_200dma": false,
-   "pct_vs_200dma": -3.0,
-   "vol_20d_pct": 33.8,
-   "suggested_weight_pct": 0.59,
-   "stop_price": 154.91,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "KELLTONTEC",
-   "close": 11.36,
-   "above_200dma": false,
-   "pct_vs_200dma": -25.5,
-   "vol_20d_pct": 33.8,
-   "suggested_weight_pct": 0.59,
-   "stop_price": 10.45,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "METROBRAND",
    "close": 807.35,
    "above_200dma": false,
@@ -17793,6 +17883,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "URAVIDEF",
+   "close": 86.89,
+   "above_200dma": false,
+   "pct_vs_200dma": -42.3,
+   "vol_20d_pct": 33.8,
+   "suggested_weight_pct": 0.59,
+   "stop_price": 79.94,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "GSLSU",
    "close": 19.51,
    "above_200dma": false,
@@ -17803,16 +17903,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "NITIRAJ",
-   "close": 180.0,
-   "above_200dma": false,
-   "pct_vs_200dma": -10.6,
-   "vol_20d_pct": 33.9,
-   "suggested_weight_pct": 0.59,
-   "stop_price": 165.6,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "FMGOETZE",
    "close": 396.15,
    "above_200dma": false,
@@ -17820,6 +17910,16 @@
    "vol_20d_pct": 34.0,
    "suggested_weight_pct": 0.59,
    "stop_price": 364.46,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "REFEX",
+   "close": 182.78,
+   "above_200dma": false,
+   "pct_vs_200dma": -30.5,
+   "vol_20d_pct": 34.0,
+   "suggested_weight_pct": 0.59,
+   "stop_price": 168.16,
    "stop_pct": 8.0
   },
   {
@@ -17850,26 +17950,6 @@
    "vol_20d_pct": 34.1,
    "suggested_weight_pct": 0.59,
    "stop_price": 14.81,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "MUKKA",
-   "close": 23.65,
-   "above_200dma": false,
-   "pct_vs_200dma": -2.4,
-   "vol_20d_pct": 34.1,
-   "suggested_weight_pct": 0.59,
-   "stop_price": 21.76,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RAMCOIND",
-   "close": 293.35,
-   "above_200dma": false,
-   "pct_vs_200dma": -4.1,
-   "vol_20d_pct": 34.1,
-   "suggested_weight_pct": 0.59,
-   "stop_price": 269.88,
    "stop_pct": 8.0
   },
   {
@@ -17913,6 +17993,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "NTPCGREEN",
+   "close": 78.02,
+   "above_200dma": false,
+   "pct_vs_200dma": -17.8,
+   "vol_20d_pct": 34.2,
+   "suggested_weight_pct": 0.58,
+   "stop_price": 71.78,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "PRSMJOHNSN",
    "close": 94.79,
    "above_200dma": false,
@@ -17920,6 +18010,16 @@
    "vol_20d_pct": 34.2,
    "suggested_weight_pct": 0.58,
    "stop_price": 87.21,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SANWARIA",
+   "close": 0.17,
+   "above_200dma": false,
+   "pct_vs_200dma": -87.4,
+   "vol_20d_pct": 34.2,
+   "suggested_weight_pct": 0.59,
+   "stop_price": 0.16,
    "stop_pct": 8.0
   },
   {
@@ -18023,16 +18123,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ROML",
-   "close": 39.27,
-   "above_200dma": false,
-   "pct_vs_200dma": -11.4,
-   "vol_20d_pct": 34.6,
-   "suggested_weight_pct": 0.58,
-   "stop_price": 36.13,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SPICEJET",
    "close": 31.7,
    "above_200dma": false,
@@ -18080,6 +18170,26 @@
    "vol_20d_pct": 34.8,
    "suggested_weight_pct": 0.57,
    "stop_price": 318.27,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "OSWALPUMPS",
+   "close": 198.33,
+   "above_200dma": false,
+   "pct_vs_200dma": -36.7,
+   "vol_20d_pct": 34.8,
+   "suggested_weight_pct": 0.57,
+   "stop_price": 182.46,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "POWERMECH",
+   "close": 2205.5,
+   "above_200dma": false,
+   "pct_vs_200dma": -7.0,
+   "vol_20d_pct": 34.8,
+   "suggested_weight_pct": 0.57,
+   "stop_price": 2029.06,
    "stop_pct": 8.0
   },
   {
@@ -18150,16 +18260,6 @@
    "vol_20d_pct": 34.9,
    "suggested_weight_pct": 0.57,
    "stop_price": 63.91,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "PRUDMOULI",
-   "close": 12.47,
-   "above_200dma": false,
-   "pct_vs_200dma": -23.1,
-   "vol_20d_pct": 34.9,
-   "suggested_weight_pct": 0.57,
-   "stop_price": 11.47,
    "stop_pct": 8.0
   },
   {
@@ -18253,6 +18353,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "SGL",
+   "close": 8.38,
+   "above_200dma": false,
+   "pct_vs_200dma": -17.2,
+   "vol_20d_pct": 35.2,
+   "suggested_weight_pct": 0.57,
+   "stop_price": 7.71,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "VERTOZ",
    "close": 30.93,
    "above_200dma": false,
@@ -18323,13 +18433,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RECLTD",
-   "close": 279.3,
+   "symbol": "REMSONSIND",
+   "close": 77.42,
    "above_200dma": false,
-   "pct_vs_200dma": -18.7,
+   "pct_vs_200dma": -14.9,
    "vol_20d_pct": 35.5,
    "suggested_weight_pct": 0.56,
-   "stop_price": 256.96,
+   "stop_price": 71.23,
    "stop_pct": 8.0
   },
   {
@@ -18360,6 +18470,16 @@
    "vol_20d_pct": 35.6,
    "suggested_weight_pct": 0.56,
    "stop_price": 3.43,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "INDRAMEDCO",
+   "close": 321.1,
+   "above_200dma": false,
+   "pct_vs_200dma": -16.0,
+   "vol_20d_pct": 35.6,
+   "suggested_weight_pct": 0.56,
+   "stop_price": 295.41,
    "stop_pct": 8.0
   },
   {
@@ -18403,6 +18523,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "HISARMETAL",
+   "close": 132.7,
+   "above_200dma": false,
+   "pct_vs_200dma": -10.8,
+   "vol_20d_pct": 35.7,
+   "suggested_weight_pct": 0.56,
+   "stop_price": 122.08,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "NCLIND",
    "close": 152.06,
    "above_200dma": false,
@@ -18413,13 +18543,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ORTINGLOBE",
-   "close": 13.91,
+   "symbol": "RAYMONDREL",
+   "close": 525.1,
    "above_200dma": false,
-   "pct_vs_200dma": -1.0,
+   "pct_vs_200dma": -9.1,
    "vol_20d_pct": 35.8,
    "suggested_weight_pct": 0.56,
-   "stop_price": 12.8,
+   "stop_price": 483.09,
    "stop_pct": 8.0
   },
   {
@@ -18510,6 +18640,16 @@
    "vol_20d_pct": 36.0,
    "suggested_weight_pct": 0.56,
    "stop_price": 128.71,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "KIOCL",
+   "close": 310.25,
+   "above_200dma": false,
+   "pct_vs_200dma": -14.0,
+   "vol_20d_pct": 36.0,
+   "suggested_weight_pct": 0.56,
+   "stop_price": 285.43,
    "stop_pct": 8.0
   },
   {
@@ -18633,16 +18773,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "PALASHSECU",
-   "close": 81.72,
-   "above_200dma": false,
-   "pct_vs_200dma": -7.6,
-   "vol_20d_pct": 36.3,
-   "suggested_weight_pct": 0.55,
-   "stop_price": 75.18,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "BANSWRAS",
    "close": 104.76,
    "above_200dma": false,
@@ -18650,16 +18780,6 @@
    "vol_20d_pct": 36.4,
    "suggested_weight_pct": 0.55,
    "stop_price": 96.38,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "INNOVANA",
-   "close": 235.04,
-   "above_200dma": false,
-   "pct_vs_200dma": -26.2,
-   "vol_20d_pct": 36.4,
-   "suggested_weight_pct": 0.55,
-   "stop_price": 216.24,
    "stop_pct": 8.0
   },
   {
@@ -18733,6 +18853,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "JINDALSTEL",
+   "close": 1084.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -4.8,
+   "vol_20d_pct": 36.6,
+   "suggested_weight_pct": 0.55,
+   "stop_price": 997.28,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "AVANTEL",
    "close": 132.56,
    "above_200dma": false,
@@ -18753,16 +18883,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RAILTEL",
-   "close": 213.33,
-   "above_200dma": false,
-   "pct_vs_200dma": -29.0,
-   "vol_20d_pct": 36.7,
-   "suggested_weight_pct": 0.54,
-   "stop_price": 196.26,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "CENTRALBK",
    "close": 31.58,
    "above_200dma": false,
@@ -18773,13 +18893,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "JUBLINGREA",
-   "close": 629.15,
+   "symbol": "KESORAMIND",
+   "close": 11.38,
    "above_200dma": false,
-   "pct_vs_200dma": -5.2,
+   "pct_vs_200dma": -70.5,
    "vol_20d_pct": 36.8,
    "suggested_weight_pct": 0.54,
-   "stop_price": 578.82,
+   "stop_price": 10.47,
    "stop_pct": 8.0
   },
   {
@@ -18873,16 +18993,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "HINDZINC",
-   "close": 527.0,
-   "above_200dma": false,
-   "pct_vs_200dma": -9.3,
-   "vol_20d_pct": 37.0,
-   "suggested_weight_pct": 0.54,
-   "stop_price": 484.84,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "MOMENTUM",
    "close": 29.93,
    "above_200dma": false,
@@ -18963,16 +19073,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "MAHKTECH",
-   "close": 18.99,
-   "above_200dma": false,
-   "pct_vs_200dma": -19.4,
-   "vol_20d_pct": 37.1,
-   "suggested_weight_pct": 0.54,
-   "stop_price": 17.47,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "PIGL",
    "close": 89.42,
    "above_200dma": false,
@@ -19000,16 +19100,6 @@
    "vol_20d_pct": 37.2,
    "suggested_weight_pct": 0.54,
    "stop_price": 1317.62,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "MALUPAPER",
-   "close": 30.14,
-   "above_200dma": false,
-   "pct_vs_200dma": -6.5,
-   "vol_20d_pct": 37.2,
-   "suggested_weight_pct": 0.54,
-   "stop_price": 27.73,
    "stop_pct": 8.0
   },
   {
@@ -19053,16 +19143,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RPPINFRA",
-   "close": 45.25,
-   "above_200dma": false,
-   "pct_vs_200dma": -33.8,
-   "vol_20d_pct": 37.3,
-   "suggested_weight_pct": 0.54,
-   "stop_price": 41.63,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "BELLACASA",
    "close": 159.37,
    "above_200dma": false,
@@ -19090,16 +19170,6 @@
    "vol_20d_pct": 37.5,
    "suggested_weight_pct": 0.53,
    "stop_price": 66.49,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "MAHEPC",
-   "close": 92.17,
-   "above_200dma": false,
-   "pct_vs_200dma": -18.4,
-   "vol_20d_pct": 37.5,
-   "suggested_weight_pct": 0.53,
-   "stop_price": 84.8,
    "stop_pct": 8.0
   },
   {
@@ -19203,13 +19273,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SAURASHCEM",
-   "close": 43.73,
+   "symbol": "SILGO",
+   "close": 69.96,
    "above_200dma": false,
-   "pct_vs_200dma": -28.1,
+   "pct_vs_200dma": -3.6,
    "vol_20d_pct": 37.6,
    "suggested_weight_pct": 0.53,
-   "stop_price": 40.23,
+   "stop_price": 64.36,
    "stop_pct": 8.0
   },
   {
@@ -19243,16 +19313,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "OMAXE",
-   "close": 81.36,
-   "above_200dma": false,
-   "pct_vs_200dma": -10.8,
-   "vol_20d_pct": 37.7,
-   "suggested_weight_pct": 0.53,
-   "stop_price": 74.85,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "ALANKIT",
    "close": 7.42,
    "above_200dma": false,
@@ -19283,16 +19343,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RELIABLE",
-   "close": 114.74,
-   "above_200dma": false,
-   "pct_vs_200dma": -8.9,
-   "vol_20d_pct": 37.9,
-   "suggested_weight_pct": 0.53,
-   "stop_price": 105.56,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "TEJASNET",
    "close": 398.35,
    "above_200dma": false,
@@ -19300,6 +19350,16 @@
    "vol_20d_pct": 37.9,
    "suggested_weight_pct": 0.53,
    "stop_price": 366.48,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "LLOYDSENT",
+   "close": 51.07,
+   "above_200dma": false,
+   "pct_vs_200dma": -24.1,
+   "vol_20d_pct": 38.0,
+   "suggested_weight_pct": 0.53,
+   "stop_price": 46.98,
    "stop_pct": 8.0
   },
   {
@@ -19473,16 +19533,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "NDGL",
-   "close": 2444.4,
-   "above_200dma": false,
-   "pct_vs_200dma": -6.6,
-   "vol_20d_pct": 38.5,
-   "suggested_weight_pct": 0.52,
-   "stop_price": 2248.85,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "NILAINFRA",
    "close": 6.27,
    "above_200dma": false,
@@ -19523,16 +19573,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "JUBLCPL",
-   "close": 1708.0,
-   "above_200dma": false,
-   "pct_vs_200dma": -11.7,
-   "vol_20d_pct": 38.7,
-   "suggested_weight_pct": 0.52,
-   "stop_price": 1571.36,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "MOMOMENTUM",
    "close": 59.86,
    "above_200dma": false,
@@ -19550,16 +19590,6 @@
    "vol_20d_pct": 38.8,
    "suggested_weight_pct": 0.52,
    "stop_price": 10.06,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "HPAL",
-   "close": 27.83,
-   "above_200dma": false,
-   "pct_vs_200dma": -22.4,
-   "vol_20d_pct": 38.8,
-   "suggested_weight_pct": 0.52,
-   "stop_price": 25.6,
    "stop_pct": 8.0
   },
   {
@@ -19603,6 +19633,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "IFCI",
+   "close": 49.02,
+   "above_200dma": false,
+   "pct_vs_200dma": -27.1,
+   "vol_20d_pct": 39.0,
+   "suggested_weight_pct": 0.51,
+   "stop_price": 45.1,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "HDFCSILVER",
    "close": 141.17,
    "above_200dma": false,
@@ -19623,13 +19663,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "STCINDIA",
-   "close": 101.3,
+   "symbol": "ROSSARI",
+   "close": 434.95,
    "above_200dma": false,
-   "pct_vs_200dma": -13.2,
-   "vol_20d_pct": 39.1,
+   "pct_vs_200dma": -7.5,
+   "vol_20d_pct": 39.2,
    "suggested_weight_pct": 0.51,
-   "stop_price": 93.2,
+   "stop_price": 400.15,
    "stop_pct": 8.0
   },
   {
@@ -19640,6 +19680,16 @@
    "vol_20d_pct": 39.3,
    "suggested_weight_pct": 0.51,
    "stop_price": 202.4,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SMLMAH",
+   "close": 4265.2,
+   "above_200dma": false,
+   "pct_vs_200dma": -8.2,
+   "vol_20d_pct": 39.3,
+   "suggested_weight_pct": 0.51,
+   "stop_price": 3923.98,
    "stop_pct": 8.0
   },
   {
@@ -19693,16 +19743,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ICEMAKE",
-   "close": 652.45,
-   "above_200dma": false,
-   "pct_vs_200dma": -14.1,
-   "vol_20d_pct": 39.4,
-   "suggested_weight_pct": 0.51,
-   "stop_price": 600.25,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "KEC",
    "close": 303.65,
    "above_200dma": false,
@@ -19740,6 +19780,16 @@
    "vol_20d_pct": 39.6,
    "suggested_weight_pct": 0.51,
    "stop_price": 524.86,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SOUTHBANK",
+   "close": 46.12,
+   "above_200dma": false,
+   "pct_vs_200dma": -1.2,
+   "vol_20d_pct": 39.6,
+   "suggested_weight_pct": 0.5,
+   "stop_price": 42.43,
    "stop_pct": 8.0
   },
   {
@@ -19793,16 +19843,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "OSWALAGRO",
-   "close": 28.65,
-   "above_200dma": false,
-   "pct_vs_200dma": -31.4,
-   "vol_20d_pct": 39.7,
-   "suggested_weight_pct": 0.5,
-   "stop_price": 26.36,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "RSSOFTWARE",
    "close": 29.79,
    "above_200dma": false,
@@ -19843,13 +19883,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "KNRCON",
-   "close": 93.4,
+   "symbol": "XTGLOBAL",
+   "close": 26.19,
    "above_200dma": false,
-   "pct_vs_200dma": -27.2,
-   "vol_20d_pct": 39.9,
+   "pct_vs_200dma": -10.8,
+   "vol_20d_pct": 39.8,
    "suggested_weight_pct": 0.5,
-   "stop_price": 85.93,
+   "stop_price": 24.09,
    "stop_pct": 8.0
   },
   {
@@ -20073,6 +20113,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "HYBRIDFIN",
+   "close": 15.69,
+   "above_200dma": false,
+   "pct_vs_200dma": -11.0,
+   "vol_20d_pct": 40.6,
+   "suggested_weight_pct": 0.49,
+   "stop_price": 14.43,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "JISLJALEQS",
    "close": 22.03,
    "above_200dma": false,
@@ -20100,16 +20150,6 @@
    "vol_20d_pct": 40.6,
    "suggested_weight_pct": 0.49,
    "stop_price": 404.34,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "ICICIB22",
-   "close": 116.36,
-   "above_200dma": false,
-   "pct_vs_200dma": -1.4,
-   "vol_20d_pct": 40.7,
-   "suggested_weight_pct": 0.49,
-   "stop_price": 107.05,
    "stop_pct": 8.0
   },
   {
@@ -20150,6 +20190,26 @@
    "vol_20d_pct": 40.8,
    "suggested_weight_pct": 0.49,
    "stop_price": 1287.82,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "PVP",
+   "close": 37.74,
+   "above_200dma": false,
+   "pct_vs_200dma": -1.8,
+   "vol_20d_pct": 40.8,
+   "suggested_weight_pct": 0.49,
+   "stop_price": 34.72,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RELINFRA",
+   "close": 50.46,
+   "above_200dma": false,
+   "pct_vs_200dma": -75.9,
+   "vol_20d_pct": 40.8,
+   "suggested_weight_pct": 0.49,
+   "stop_price": 46.42,
    "stop_pct": 8.0
   },
   {
@@ -20203,6 +20263,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "NORTHARC",
+   "close": 226.85,
+   "above_200dma": false,
+   "pct_vs_200dma": -17.3,
+   "vol_20d_pct": 40.9,
+   "suggested_weight_pct": 0.49,
+   "stop_price": 208.7,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RELTD",
+   "close": 134.95,
+   "above_200dma": false,
+   "pct_vs_200dma": -7.4,
+   "vol_20d_pct": 40.9,
+   "suggested_weight_pct": 0.49,
+   "stop_price": 124.15,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "DELPHIFX",
    "close": 5.82,
    "above_200dma": false,
@@ -20223,6 +20303,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "MALUPAPER",
+   "close": 30.14,
+   "above_200dma": false,
+   "pct_vs_200dma": -4.9,
+   "vol_20d_pct": 41.0,
+   "suggested_weight_pct": 0.49,
+   "stop_price": 27.73,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "COFFEEDAY",
    "close": 25.3,
    "above_200dma": false,
@@ -20230,16 +20320,6 @@
    "vol_20d_pct": 41.1,
    "suggested_weight_pct": 0.49,
    "stop_price": 23.28,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "OSWALPUMPS",
-   "close": 198.33,
-   "above_200dma": false,
-   "pct_vs_200dma": -43.8,
-   "vol_20d_pct": 41.1,
-   "suggested_weight_pct": 0.49,
-   "stop_price": 182.46,
    "stop_pct": 8.0
   },
   {
@@ -20350,6 +20430,16 @@
    "vol_20d_pct": 41.3,
    "suggested_weight_pct": 0.48,
    "stop_price": 70.09,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SADBHAV",
+   "close": 5.63,
+   "above_200dma": false,
+   "pct_vs_200dma": -33.1,
+   "vol_20d_pct": 41.3,
+   "suggested_weight_pct": 0.48,
+   "stop_price": 5.18,
    "stop_pct": 8.0
   },
   {
@@ -20483,36 +20573,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "GAYAHWS",
-   "close": 1.54,
-   "above_200dma": false,
-   "pct_vs_200dma": -22.3,
-   "vol_20d_pct": 41.7,
-   "suggested_weight_pct": 0.48,
-   "stop_price": 1.42,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "GOLDIAM",
-   "close": 267.0,
-   "above_200dma": false,
-   "pct_vs_200dma": -23.5,
-   "vol_20d_pct": 41.7,
-   "suggested_weight_pct": 0.48,
-   "stop_price": 245.64,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "GUJAPOLLO",
-   "close": 345.75,
-   "above_200dma": false,
-   "pct_vs_200dma": -5.0,
-   "vol_20d_pct": 41.7,
-   "suggested_weight_pct": 0.48,
-   "stop_price": 318.09,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "RBL",
    "close": 745.05,
    "above_200dma": false,
@@ -20520,16 +20580,6 @@
    "vol_20d_pct": 41.7,
    "suggested_weight_pct": 0.48,
    "stop_price": 685.45,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RESPONIND",
-   "close": 128.95,
-   "above_200dma": false,
-   "pct_vs_200dma": -24.0,
-   "vol_20d_pct": 41.7,
-   "suggested_weight_pct": 0.48,
-   "stop_price": 118.63,
    "stop_pct": 8.0
   },
   {
@@ -20703,16 +20753,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RPSGVENT",
-   "close": 819.35,
-   "above_200dma": false,
-   "pct_vs_200dma": -1.8,
-   "vol_20d_pct": 42.2,
-   "suggested_weight_pct": 0.47,
-   "stop_price": 753.8,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "WANBURY",
    "close": 174.6,
    "above_200dma": false,
@@ -20823,16 +20863,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "INFOBEAN",
-   "close": 133.33,
-   "above_200dma": false,
-   "pct_vs_200dma": -15.3,
-   "vol_20d_pct": 42.6,
-   "suggested_weight_pct": 0.47,
-   "stop_price": 122.66,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "POWERGRID",
    "close": 272.25,
    "above_200dma": false,
@@ -20900,6 +20930,16 @@
    "vol_20d_pct": 42.8,
    "suggested_weight_pct": 0.47,
    "stop_price": 128.62,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SPENCERS",
+   "close": 17.04,
+   "above_200dma": false,
+   "pct_vs_200dma": -41.6,
+   "vol_20d_pct": 42.8,
+   "suggested_weight_pct": 0.47,
+   "stop_price": 15.68,
    "stop_pct": 8.0
   },
   {
@@ -20973,6 +21013,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "NHPC",
+   "close": 76.73,
+   "above_200dma": false,
+   "pct_vs_200dma": -0.8,
+   "vol_20d_pct": 43.2,
+   "suggested_weight_pct": 0.46,
+   "stop_price": 70.59,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "BOROSCI",
    "close": 110.47,
    "above_200dma": false,
@@ -20990,16 +21040,6 @@
    "vol_20d_pct": 43.3,
    "suggested_weight_pct": 0.46,
    "stop_price": 193.03,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "ROSSARI",
-   "close": 434.95,
-   "above_200dma": false,
-   "pct_vs_200dma": -11.8,
-   "vol_20d_pct": 43.3,
-   "suggested_weight_pct": 0.46,
-   "stop_price": 400.15,
    "stop_pct": 8.0
   },
   {
@@ -21073,16 +21113,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ICICIGI",
-   "close": 1726.7,
-   "above_200dma": false,
-   "pct_vs_200dma": -1.2,
-   "vol_20d_pct": 43.5,
-   "suggested_weight_pct": 0.46,
-   "stop_price": 1588.56,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "KSB",
    "close": 641.3,
    "above_200dma": false,
@@ -21110,16 +21140,6 @@
    "vol_20d_pct": 43.6,
    "suggested_weight_pct": 0.46,
    "stop_price": 2.35,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "MUFIN",
-   "close": 119.13,
-   "above_200dma": false,
-   "pct_vs_200dma": -2.7,
-   "vol_20d_pct": 43.6,
-   "suggested_weight_pct": 0.46,
-   "stop_price": 109.6,
    "stop_pct": 8.0
   },
   {
@@ -21153,13 +21173,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SPMLINFRA",
-   "close": 137.45,
+   "symbol": "JMFINANCIL",
+   "close": 113.57,
    "above_200dma": false,
-   "pct_vs_200dma": -25.5,
+   "pct_vs_200dma": -11.4,
    "vol_20d_pct": 43.7,
    "suggested_weight_pct": 0.46,
-   "stop_price": 126.45,
+   "stop_price": 104.48,
    "stop_pct": 8.0
   },
   {
@@ -21233,6 +21253,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RAILTEL",
+   "close": 213.33,
+   "above_200dma": false,
+   "pct_vs_200dma": -23.5,
+   "vol_20d_pct": 43.9,
+   "suggested_weight_pct": 0.46,
+   "stop_price": 196.26,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "SURAJEST",
    "close": 165.02,
    "above_200dma": false,
@@ -21273,6 +21303,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "HPIL",
+   "close": 109.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -11.1,
+   "vol_20d_pct": 44.0,
+   "suggested_weight_pct": 0.45,
+   "stop_price": 100.28,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "MWL",
    "close": 39.47,
    "above_200dma": false,
@@ -21300,26 +21340,6 @@
    "vol_20d_pct": 44.1,
    "suggested_weight_pct": 0.45,
    "stop_price": 112.24,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "VIRINCHI",
-   "close": 11.43,
-   "above_200dma": false,
-   "pct_vs_200dma": -36.7,
-   "vol_20d_pct": 44.1,
-   "suggested_weight_pct": 0.45,
-   "stop_price": 10.52,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "KICL",
-   "close": 4069.1,
-   "above_200dma": false,
-   "pct_vs_200dma": -18.1,
-   "vol_20d_pct": 44.2,
-   "suggested_weight_pct": 0.45,
-   "stop_price": 3743.57,
    "stop_pct": 8.0
   },
   {
@@ -21383,16 +21403,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "MEDPLUS",
-   "close": 618.25,
-   "above_200dma": false,
-   "pct_vs_200dma": -16.0,
-   "vol_20d_pct": 44.4,
-   "suggested_weight_pct": 0.45,
-   "stop_price": 568.79,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "ASALCBR",
    "close": 449.8,
    "above_200dma": false,
@@ -21410,6 +21420,16 @@
    "vol_20d_pct": 44.5,
    "suggested_weight_pct": 0.45,
    "stop_price": 102.52,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "PILITA",
+   "close": 6.78,
+   "above_200dma": false,
+   "pct_vs_200dma": -25.2,
+   "vol_20d_pct": 44.5,
+   "suggested_weight_pct": 0.45,
+   "stop_price": 6.24,
    "stop_pct": 8.0
   },
   {
@@ -21463,16 +21483,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RANASUG",
-   "close": 12.29,
-   "above_200dma": false,
-   "pct_vs_200dma": -3.1,
-   "vol_20d_pct": 44.6,
-   "suggested_weight_pct": 0.45,
-   "stop_price": 11.31,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "INDIANHUME",
    "close": 291.8,
    "above_200dma": false,
@@ -21480,6 +21490,16 @@
    "vol_20d_pct": 44.7,
    "suggested_weight_pct": 0.45,
    "stop_price": 268.46,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "KIRLPNU",
+   "close": 729.7,
+   "above_200dma": false,
+   "pct_vs_200dma": -34.7,
+   "vol_20d_pct": 44.7,
+   "suggested_weight_pct": 0.45,
+   "stop_price": 671.32,
    "stop_pct": 8.0
   },
   {
@@ -21500,6 +21520,36 @@
    "vol_20d_pct": 44.9,
    "suggested_weight_pct": 0.45,
    "stop_price": 93.74,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SAMMAANCAP",
+   "close": 120.86,
+   "above_200dma": false,
+   "pct_vs_200dma": -17.5,
+   "vol_20d_pct": 44.9,
+   "suggested_weight_pct": 0.45,
+   "stop_price": 111.19,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "UMESLTD",
+   "close": 4.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -17.6,
+   "vol_20d_pct": 44.9,
+   "suggested_weight_pct": 0.45,
+   "stop_price": 3.68,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "INFY",
+   "close": 1074.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -12.3,
+   "vol_20d_pct": 45.0,
+   "suggested_weight_pct": 0.44,
+   "stop_price": 988.08,
    "stop_pct": 8.0
   },
   {
@@ -21623,16 +21673,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SAMMAANCAP",
-   "close": 120.86,
-   "above_200dma": false,
-   "pct_vs_200dma": -20.2,
-   "vol_20d_pct": 45.5,
-   "suggested_weight_pct": 0.44,
-   "stop_price": 111.19,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "IFGLEXPOR",
    "close": 155.74,
    "above_200dma": false,
@@ -21650,16 +21690,6 @@
    "vol_20d_pct": 45.7,
    "suggested_weight_pct": 0.44,
    "stop_price": 14.71,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "PNC",
-   "close": 15.44,
-   "above_200dma": false,
-   "pct_vs_200dma": -19.5,
-   "vol_20d_pct": 45.7,
-   "suggested_weight_pct": 0.44,
-   "stop_price": 14.2,
    "stop_pct": 8.0
   },
   {
@@ -21703,16 +21733,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "KIOCL",
-   "close": 310.25,
-   "above_200dma": false,
-   "pct_vs_200dma": -15.8,
-   "vol_20d_pct": 46.0,
-   "suggested_weight_pct": 0.43,
-   "stop_price": 285.43,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "MPHASIS",
    "close": 2276.0,
    "above_200dma": false,
@@ -21743,13 +21763,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "MANBA",
-   "close": 124.97,
+   "symbol": "INDIQUBE",
+   "close": 168.38,
    "above_200dma": false,
-   "pct_vs_200dma": -1.0,
+   "pct_vs_200dma": -3.9,
    "vol_20d_pct": 46.2,
    "suggested_weight_pct": 0.43,
-   "stop_price": 114.97,
+   "stop_price": 154.91,
    "stop_pct": 8.0
   },
   {
@@ -21833,6 +21853,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RENUKA",
+   "close": 17.27,
+   "above_200dma": false,
+   "pct_vs_200dma": -23.8,
+   "vol_20d_pct": 46.4,
+   "suggested_weight_pct": 0.43,
+   "stop_price": 15.89,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "ITI",
    "close": 234.55,
    "above_200dma": false,
@@ -21850,16 +21880,6 @@
    "vol_20d_pct": 46.5,
    "suggested_weight_pct": 0.43,
    "stop_price": 472.6,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RADIANTCMS",
-   "close": 28.94,
-   "above_200dma": false,
-   "pct_vs_200dma": -26.8,
-   "vol_20d_pct": 46.6,
-   "suggested_weight_pct": 0.43,
-   "stop_price": 26.62,
    "stop_pct": 8.0
   },
   {
@@ -21933,16 +21953,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "MAANALU",
-   "close": 85.29,
-   "above_200dma": false,
-   "pct_vs_200dma": -33.3,
-   "vol_20d_pct": 47.0,
-   "suggested_weight_pct": 0.43,
-   "stop_price": 78.47,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SAMPANN",
    "close": 19.28,
    "above_200dma": false,
@@ -22010,6 +22020,16 @@
    "vol_20d_pct": 47.2,
    "suggested_weight_pct": 0.42,
    "stop_price": 421.73,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "NITIRAJ",
+   "close": 180.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -11.0,
+   "vol_20d_pct": 47.2,
+   "suggested_weight_pct": 0.42,
+   "stop_price": 165.6,
    "stop_pct": 8.0
   },
   {
@@ -22093,6 +22113,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RANASUG",
+   "close": 12.29,
+   "above_200dma": false,
+   "pct_vs_200dma": -5.3,
+   "vol_20d_pct": 47.7,
+   "suggested_weight_pct": 0.42,
+   "stop_price": 11.31,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "HSCL",
+   "close": 563.95,
+   "above_200dma": false,
+   "pct_vs_200dma": -8.2,
+   "vol_20d_pct": 47.9,
+   "suggested_weight_pct": 0.42,
+   "stop_price": 518.83,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "SANGHIIND",
    "close": 49.88,
    "above_200dma": false,
@@ -22103,13 +22143,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "EMIL",
-   "close": 133.17,
+   "symbol": "TCIEXP",
+   "close": 458.7,
    "above_200dma": false,
-   "pct_vs_200dma": -4.6,
-   "vol_20d_pct": 48.0,
+   "pct_vs_200dma": -13.1,
+   "vol_20d_pct": 47.9,
    "suggested_weight_pct": 0.42,
-   "stop_price": 122.52,
+   "stop_price": 422.0,
    "stop_pct": 8.0
   },
   {
@@ -22153,16 +22193,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "HLVLTD",
-   "close": 5.14,
-   "above_200dma": false,
-   "pct_vs_200dma": -32.2,
-   "vol_20d_pct": 48.1,
-   "suggested_weight_pct": 0.42,
-   "stop_price": 4.73,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "TRIVENI",
    "close": 243.48,
    "above_200dma": false,
@@ -22173,6 +22203,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RAJTV",
+   "close": 9.29,
+   "above_200dma": false,
+   "pct_vs_200dma": -43.8,
+   "vol_20d_pct": 48.3,
+   "suggested_weight_pct": 0.41,
+   "stop_price": 8.55,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "THEMISMED",
    "close": 81.71,
    "above_200dma": false,
@@ -22180,16 +22220,6 @@
    "vol_20d_pct": 48.3,
    "suggested_weight_pct": 0.41,
    "stop_price": 75.17,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "IFBAGRO",
-   "close": 828.7,
-   "above_200dma": false,
-   "pct_vs_200dma": -21.9,
-   "vol_20d_pct": 48.4,
-   "suggested_weight_pct": 0.41,
-   "stop_price": 762.4,
    "stop_pct": 8.0
   },
   {
@@ -22273,23 +22303,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RELIGARE",
-   "close": 233.94,
+   "symbol": "MTEDUCARE",
+   "close": 1.36,
    "above_200dma": false,
-   "pct_vs_200dma": -1.1,
-   "vol_20d_pct": 48.7,
+   "pct_vs_200dma": -80.3,
+   "vol_20d_pct": 48.8,
    "suggested_weight_pct": 0.41,
-   "stop_price": 215.22,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SADBHIN",
-   "close": 2.55,
-   "above_200dma": false,
-   "pct_vs_200dma": -24.8,
-   "vol_20d_pct": 48.7,
-   "suggested_weight_pct": 0.41,
-   "stop_price": 2.35,
+   "stop_price": 1.25,
    "stop_pct": 8.0
   },
   {
@@ -22320,16 +22340,6 @@
    "vol_20d_pct": 48.8,
    "suggested_weight_pct": 0.41,
    "stop_price": 2.71,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "AFFORDABLE",
-   "close": 182.8,
-   "above_200dma": false,
-   "pct_vs_200dma": -4.5,
-   "vol_20d_pct": 48.9,
-   "suggested_weight_pct": 0.41,
-   "stop_price": 168.18,
    "stop_pct": 8.0
   },
   {
@@ -22473,16 +22483,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SPARC",
-   "close": 155.37,
-   "above_200dma": false,
-   "pct_vs_200dma": -12.0,
-   "vol_20d_pct": 49.5,
-   "suggested_weight_pct": 0.4,
-   "stop_price": 142.94,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "FCL",
    "close": 40.36,
    "above_200dma": false,
@@ -22493,6 +22493,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "PATINTLOG",
+   "close": 10.34,
+   "above_200dma": false,
+   "pct_vs_200dma": -18.1,
+   "vol_20d_pct": 49.6,
+   "suggested_weight_pct": 0.4,
+   "stop_price": 9.51,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "PUNJABCHEM",
+   "close": 714.4,
+   "above_200dma": false,
+   "pct_vs_200dma": -29.3,
+   "vol_20d_pct": 49.6,
+   "suggested_weight_pct": 0.4,
+   "stop_price": 657.25,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "EBGNG",
    "close": 460.8,
    "above_200dma": false,
@@ -22500,16 +22520,6 @@
    "vol_20d_pct": 49.7,
    "suggested_weight_pct": 0.4,
    "stop_price": 423.94,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "ZUARIIND",
-   "close": 212.37,
-   "above_200dma": false,
-   "pct_vs_200dma": -19.3,
-   "vol_20d_pct": 49.7,
-   "suggested_weight_pct": 0.4,
-   "stop_price": 195.38,
    "stop_pct": 8.0
   },
   {
@@ -22550,6 +22560,16 @@
    "vol_20d_pct": 49.8,
    "suggested_weight_pct": 0.4,
    "stop_price": 8.96,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "INDIASHLTR",
+   "close": 528.9,
+   "above_200dma": false,
+   "pct_vs_200dma": -28.2,
+   "vol_20d_pct": 49.9,
+   "suggested_weight_pct": 0.4,
+   "stop_price": 486.59,
    "stop_pct": 8.0
   },
   {
@@ -22620,16 +22640,6 @@
    "vol_20d_pct": 50.2,
    "suggested_weight_pct": 0.4,
    "stop_price": 23.12,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "ORICONENT",
-   "close": 57.66,
-   "above_200dma": false,
-   "pct_vs_200dma": -0.3,
-   "vol_20d_pct": 50.2,
-   "suggested_weight_pct": 0.4,
-   "stop_price": 53.05,
    "stop_pct": 8.0
   },
   {
@@ -22733,26 +22743,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RENUKA",
-   "close": 17.27,
-   "above_200dma": false,
-   "pct_vs_200dma": -28.2,
-   "vol_20d_pct": 50.6,
-   "suggested_weight_pct": 0.4,
-   "stop_price": 15.89,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RUPA",
-   "close": 107.05,
-   "above_200dma": false,
-   "pct_vs_200dma": -27.2,
-   "vol_20d_pct": 50.6,
-   "suggested_weight_pct": 0.4,
-   "stop_price": 98.49,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "CCHHL",
    "close": 11.18,
    "above_200dma": false,
@@ -22760,6 +22750,16 @@
    "vol_20d_pct": 50.7,
    "suggested_weight_pct": 0.39,
    "stop_price": 10.29,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RAMKY",
+   "close": 296.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -24.4,
+   "vol_20d_pct": 50.7,
+   "suggested_weight_pct": 0.39,
+   "stop_price": 272.32,
    "stop_pct": 8.0
   },
   {
@@ -22810,16 +22810,6 @@
    "vol_20d_pct": 50.9,
    "suggested_weight_pct": 0.39,
    "stop_price": 2.24,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RELCHEMQ",
-   "close": 119.54,
-   "above_200dma": false,
-   "pct_vs_200dma": -2.2,
-   "vol_20d_pct": 50.9,
-   "suggested_weight_pct": 0.39,
-   "stop_price": 109.98,
    "stop_pct": 8.0
   },
   {
@@ -22963,16 +22953,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "VIPCLOTHNG",
-   "close": 14.92,
-   "above_200dma": false,
-   "pct_vs_200dma": -42.0,
-   "vol_20d_pct": 51.6,
-   "suggested_weight_pct": 0.39,
-   "stop_price": 13.73,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "GOLDENTOBC",
    "close": 16.56,
    "above_200dma": false,
@@ -23060,6 +23040,16 @@
    "vol_20d_pct": 52.2,
    "suggested_weight_pct": 0.38,
    "stop_price": 145.56,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SPMLINFRA",
+   "close": 137.45,
+   "above_200dma": false,
+   "pct_vs_200dma": -21.7,
+   "vol_20d_pct": 52.3,
+   "suggested_weight_pct": 0.38,
+   "stop_price": 126.45,
    "stop_pct": 8.0
   },
   {
@@ -23163,6 +23153,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RSYSTEMS",
+   "close": 240.26,
+   "above_200dma": false,
+   "pct_vs_200dma": -6.3,
+   "vol_20d_pct": 52.7,
+   "suggested_weight_pct": 0.38,
+   "stop_price": 221.04,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "TATACHEM",
    "close": 626.35,
    "above_200dma": false,
@@ -23180,6 +23180,16 @@
    "vol_20d_pct": 52.8,
    "suggested_weight_pct": 0.38,
    "stop_price": 15.11,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "KOLTEPATIL",
+   "close": 398.7,
+   "above_200dma": false,
+   "pct_vs_200dma": -1.9,
+   "vol_20d_pct": 52.8,
+   "suggested_weight_pct": 0.38,
+   "stop_price": 366.8,
    "stop_pct": 8.0
   },
   {
@@ -23213,6 +23223,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RADAAN",
+   "close": 2.23,
+   "above_200dma": false,
+   "pct_vs_200dma": -22.6,
+   "vol_20d_pct": 52.9,
+   "suggested_weight_pct": 0.38,
+   "stop_price": 2.05,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "MAXINDIA",
    "close": 68.7,
    "above_200dma": false,
@@ -23230,16 +23250,6 @@
    "vol_20d_pct": 53.1,
    "suggested_weight_pct": 0.38,
    "stop_price": 449.88,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "IDEA",
-   "close": 10.03,
-   "above_200dma": false,
-   "pct_vs_200dma": -18.4,
-   "vol_20d_pct": 53.1,
-   "suggested_weight_pct": 0.38,
-   "stop_price": 9.23,
    "stop_pct": 8.0
   },
   {
@@ -23263,6 +23273,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "VIPCLOTHNG",
+   "close": 14.92,
+   "above_200dma": false,
+   "pct_vs_200dma": -32.0,
+   "vol_20d_pct": 53.1,
+   "suggested_weight_pct": 0.38,
+   "stop_price": 13.73,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "CAMLINFINE",
    "close": 75.07,
    "above_200dma": false,
@@ -23283,6 +23303,36 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RPPINFRA",
+   "close": 45.25,
+   "above_200dma": false,
+   "pct_vs_200dma": -23.7,
+   "vol_20d_pct": 53.3,
+   "suggested_weight_pct": 0.37,
+   "stop_price": 41.63,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ORIENTCER",
+   "close": 33.92,
+   "above_200dma": false,
+   "pct_vs_200dma": -18.8,
+   "vol_20d_pct": 53.4,
+   "suggested_weight_pct": 0.37,
+   "stop_price": 31.21,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "PALASHSECU",
+   "close": 81.72,
+   "above_200dma": false,
+   "pct_vs_200dma": -11.8,
+   "vol_20d_pct": 53.4,
+   "suggested_weight_pct": 0.37,
+   "stop_price": 75.18,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "RITES",
    "close": 176.61,
    "above_200dma": false,
@@ -23290,16 +23340,6 @@
    "vol_20d_pct": 53.5,
    "suggested_weight_pct": 0.37,
    "stop_price": 162.48,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "XTGLOBAL",
-   "close": 26.19,
-   "above_200dma": false,
-   "pct_vs_200dma": -13.2,
-   "vol_20d_pct": 53.5,
-   "suggested_weight_pct": 0.37,
-   "stop_price": 24.09,
    "stop_pct": 8.0
   },
   {
@@ -23343,13 +23383,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "IFBIND",
-   "close": 1151.2,
+   "symbol": "IXIGO",
+   "close": 153.71,
    "above_200dma": false,
-   "pct_vs_200dma": -5.8,
+   "pct_vs_200dma": -14.8,
    "vol_20d_pct": 53.8,
    "suggested_weight_pct": 0.37,
-   "stop_price": 1059.1,
+   "stop_price": 141.41,
    "stop_pct": 8.0
   },
   {
@@ -23463,13 +23503,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "IITL",
-   "close": 95.58,
+   "symbol": "PRITIKAUTO",
+   "close": 13.01,
    "above_200dma": false,
-   "pct_vs_200dma": -28.1,
+   "pct_vs_200dma": -8.7,
    "vol_20d_pct": 54.3,
    "suggested_weight_pct": 0.37,
-   "stop_price": 87.93,
+   "stop_price": 11.97,
    "stop_pct": 8.0
   },
   {
@@ -23540,6 +23580,16 @@
    "vol_20d_pct": 54.7,
    "suggested_weight_pct": 0.37,
    "stop_price": 52.83,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "JAMNAAUTO",
+   "close": 116.21,
+   "above_200dma": false,
+   "pct_vs_200dma": -9.5,
+   "vol_20d_pct": 54.8,
+   "suggested_weight_pct": 0.36,
+   "stop_price": 106.91,
    "stop_pct": 8.0
   },
   {
@@ -23643,13 +23693,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RAYMONDREL",
-   "close": 525.1,
+   "symbol": "SADBHIN",
+   "close": 2.55,
    "above_200dma": false,
-   "pct_vs_200dma": -4.0,
+   "pct_vs_200dma": -15.0,
    "vol_20d_pct": 55.7,
    "suggested_weight_pct": 0.36,
-   "stop_price": 483.09,
+   "stop_price": 2.35,
    "stop_pct": 8.0
   },
   {
@@ -23703,13 +23753,23 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "STYL",
-   "close": 265.15,
+   "symbol": "RICOAUTO",
+   "close": 87.19,
    "above_200dma": false,
-   "pct_vs_200dma": -12.3,
+   "pct_vs_200dma": -26.2,
+   "vol_20d_pct": 56.1,
+   "suggested_weight_pct": 0.36,
+   "stop_price": 80.21,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "MAANALU",
+   "close": 85.29,
+   "above_200dma": false,
+   "pct_vs_200dma": -27.9,
    "vol_20d_pct": 56.4,
    "suggested_weight_pct": 0.35,
-   "stop_price": 243.94,
+   "stop_price": 78.47,
    "stop_pct": 8.0
   },
   {
@@ -23803,16 +23863,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "PLAZACABLE",
-   "close": 42.34,
-   "above_200dma": false,
-   "pct_vs_200dma": -7.8,
-   "vol_20d_pct": 57.1,
-   "suggested_weight_pct": 0.35,
-   "stop_price": 38.95,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "NESTLEIND",
    "close": 1310.0,
    "above_200dma": false,
@@ -23830,6 +23880,16 @@
    "vol_20d_pct": 57.2,
    "suggested_weight_pct": 0.35,
    "stop_price": 254.61,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ORIENTPPR",
+   "close": 12.73,
+   "above_200dma": false,
+   "pct_vs_200dma": -28.9,
+   "vol_20d_pct": 57.3,
+   "suggested_weight_pct": 0.35,
+   "stop_price": 11.71,
    "stop_pct": 8.0
   },
   {
@@ -23863,23 +23923,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RICOAUTO",
-   "close": 87.19,
+   "symbol": "JAIBALAJI",
+   "close": 62.08,
    "above_200dma": false,
-   "pct_vs_200dma": -30.1,
+   "pct_vs_200dma": -13.0,
    "vol_20d_pct": 57.6,
    "suggested_weight_pct": 0.35,
-   "stop_price": 80.21,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "HITECH",
-   "close": 71.06,
-   "above_200dma": false,
-   "pct_vs_200dma": -14.1,
-   "vol_20d_pct": 57.8,
-   "suggested_weight_pct": 0.35,
-   "stop_price": 65.38,
+   "stop_price": 57.11,
    "stop_pct": 8.0
   },
   {
@@ -23953,16 +24003,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "KRSNAA",
-   "close": 566.95,
-   "above_200dma": false,
-   "pct_vs_200dma": -3.7,
-   "vol_20d_pct": 57.9,
-   "suggested_weight_pct": 0.35,
-   "stop_price": 521.59,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SIGNATURE",
    "close": 812.2,
    "above_200dma": false,
@@ -23983,6 +24023,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "INFOBEAN",
+   "close": 133.33,
+   "above_200dma": false,
+   "pct_vs_200dma": -55.0,
+   "vol_20d_pct": 58.0,
+   "suggested_weight_pct": 0.34,
+   "stop_price": 122.66,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "OSWALGREEN",
    "close": 15.23,
    "above_200dma": false,
@@ -23990,16 +24040,6 @@
    "vol_20d_pct": 58.0,
    "suggested_weight_pct": 0.34,
    "stop_price": 14.01,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "IXIGO",
-   "close": 153.71,
-   "above_200dma": false,
-   "pct_vs_200dma": -9.5,
-   "vol_20d_pct": 58.2,
-   "suggested_weight_pct": 0.34,
-   "stop_price": 141.41,
    "stop_pct": 8.0
   },
   {
@@ -24013,16 +24053,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SOMATEX",
-   "close": 61.11,
-   "above_200dma": false,
-   "pct_vs_200dma": -20.8,
-   "vol_20d_pct": 58.3,
-   "suggested_weight_pct": 0.34,
-   "stop_price": 56.22,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "LAXMIDENTL",
    "close": 192.86,
    "above_200dma": false,
@@ -24030,16 +24060,6 @@
    "vol_20d_pct": 58.4,
    "suggested_weight_pct": 0.34,
    "stop_price": 177.43,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "UMESLTD",
-   "close": 4.0,
-   "above_200dma": false,
-   "pct_vs_200dma": -21.6,
-   "vol_20d_pct": 58.4,
-   "suggested_weight_pct": 0.34,
-   "stop_price": 3.68,
    "stop_pct": 8.0
   },
   {
@@ -24100,16 +24120,6 @@
    "vol_20d_pct": 59.1,
    "suggested_weight_pct": 0.34,
    "stop_price": 164.64,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SCI",
-   "close": 213.02,
-   "above_200dma": false,
-   "pct_vs_200dma": -22.3,
-   "vol_20d_pct": 59.1,
-   "suggested_weight_pct": 0.34,
-   "stop_price": 195.98,
    "stop_pct": 8.0
   },
   {
@@ -24233,13 +24243,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SGL",
-   "close": 8.38,
+   "symbol": "MICEL",
+   "close": 27.29,
    "above_200dma": false,
-   "pct_vs_200dma": -22.1,
-   "vol_20d_pct": 60.7,
+   "pct_vs_200dma": -31.3,
+   "vol_20d_pct": 60.9,
    "suggested_weight_pct": 0.33,
-   "stop_price": 7.71,
+   "stop_price": 25.11,
    "stop_pct": 8.0
   },
   {
@@ -24323,16 +24333,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "ORIENTELEC",
-   "close": 177.43,
-   "above_200dma": false,
-   "pct_vs_200dma": -0.9,
-   "vol_20d_pct": 61.6,
-   "suggested_weight_pct": 0.32,
-   "stop_price": 163.24,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "ESFL",
    "close": 120.74,
    "above_200dma": false,
@@ -24390,6 +24390,16 @@
    "vol_20d_pct": 62.2,
    "suggested_weight_pct": 0.32,
    "stop_price": 132.58,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "SCI",
+   "close": 213.02,
+   "above_200dma": false,
+   "pct_vs_200dma": -22.8,
+   "vol_20d_pct": 62.3,
+   "suggested_weight_pct": 0.32,
+   "stop_price": 195.98,
    "stop_pct": 8.0
   },
   {
@@ -24493,6 +24503,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "JUBLINGREA",
+   "close": 629.15,
+   "above_200dma": false,
+   "pct_vs_200dma": -3.3,
+   "vol_20d_pct": 63.2,
+   "suggested_weight_pct": 0.32,
+   "stop_price": 578.82,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "SPECTSTM",
    "close": 56.5,
    "above_200dma": false,
@@ -24500,16 +24520,6 @@
    "vol_20d_pct": 63.2,
    "suggested_weight_pct": 0.32,
    "stop_price": 51.98,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "VINNY",
-   "close": 1.01,
-   "above_200dma": false,
-   "pct_vs_200dma": -7.0,
-   "vol_20d_pct": 63.2,
-   "suggested_weight_pct": 0.32,
-   "stop_price": 0.93,
    "stop_pct": 8.0
   },
   {
@@ -24523,13 +24533,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "REMSONSIND",
-   "close": 77.42,
+   "symbol": "JTLIND",
+   "close": 64.4,
    "above_200dma": false,
-   "pct_vs_200dma": -20.6,
-   "vol_20d_pct": 63.8,
+   "pct_vs_200dma": -11.2,
+   "vol_20d_pct": 63.9,
    "suggested_weight_pct": 0.31,
-   "stop_price": 71.23,
+   "stop_price": 59.25,
    "stop_pct": 8.0
   },
   {
@@ -24643,16 +24653,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "IIFL",
-   "close": 452.55,
-   "above_200dma": false,
-   "pct_vs_200dma": -16.4,
-   "vol_20d_pct": 64.9,
-   "suggested_weight_pct": 0.31,
-   "stop_price": 416.35,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "DJML",
    "close": 66.69,
    "above_200dma": false,
@@ -24660,6 +24660,16 @@
    "vol_20d_pct": 65.1,
    "suggested_weight_pct": 0.31,
    "stop_price": 61.35,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "IIFL",
+   "close": 452.55,
+   "above_200dma": false,
+   "pct_vs_200dma": -16.7,
+   "vol_20d_pct": 65.2,
+   "suggested_weight_pct": 0.31,
+   "stop_price": 416.35,
    "stop_pct": 8.0
   },
   {
@@ -24710,16 +24720,6 @@
    "vol_20d_pct": 65.3,
    "suggested_weight_pct": 0.31,
    "stop_price": 30.73,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SADBHAV",
-   "close": 5.63,
-   "above_200dma": false,
-   "pct_vs_200dma": -43.1,
-   "vol_20d_pct": 65.4,
-   "suggested_weight_pct": 0.31,
-   "stop_price": 5.18,
    "stop_pct": 8.0
   },
   {
@@ -24813,13 +24813,23 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SRPL",
-   "close": 1.86,
+   "symbol": "ORICONENT",
+   "close": 57.66,
    "above_200dma": false,
-   "pct_vs_200dma": -95.2,
+   "pct_vs_200dma": -1.0,
    "vol_20d_pct": 66.2,
    "suggested_weight_pct": 0.3,
-   "stop_price": 1.71,
+   "stop_price": 53.05,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "PNC",
+   "close": 15.44,
+   "above_200dma": false,
+   "pct_vs_200dma": -27.4,
+   "vol_20d_pct": 66.3,
+   "suggested_weight_pct": 0.3,
+   "stop_price": 14.2,
    "stop_pct": 8.0
   },
   {
@@ -24913,6 +24923,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "INNOVANA",
+   "close": 235.04,
+   "above_200dma": false,
+   "pct_vs_200dma": -32.2,
+   "vol_20d_pct": 66.8,
+   "suggested_weight_pct": 0.3,
+   "stop_price": 216.24,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "SUMEETINDS",
    "close": 8.54,
    "above_200dma": false,
@@ -24943,16 +24963,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RAJSREESUG",
-   "close": 26.84,
-   "above_200dma": false,
-   "pct_vs_200dma": -15.0,
-   "vol_20d_pct": 67.2,
-   "suggested_weight_pct": 0.3,
-   "stop_price": 24.69,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "NOCIL",
    "close": 122.34,
    "above_200dma": false,
@@ -24960,16 +24970,6 @@
    "vol_20d_pct": 67.4,
    "suggested_weight_pct": 0.3,
    "stop_price": 112.55,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RAMAPHO",
-   "close": 113.78,
-   "above_200dma": false,
-   "pct_vs_200dma": -12.3,
-   "vol_20d_pct": 67.6,
-   "suggested_weight_pct": 0.3,
-   "stop_price": 104.68,
    "stop_pct": 8.0
   },
   {
@@ -24993,6 +24993,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "JPPOWER",
+   "close": 10.6,
+   "above_200dma": false,
+   "pct_vs_200dma": -36.5,
+   "vol_20d_pct": 67.9,
+   "suggested_weight_pct": 0.29,
+   "stop_price": 9.75,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "NIBE",
    "close": 1057.8,
    "above_200dma": false,
@@ -25013,6 +25023,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "SADHNANIQ",
+   "close": 1.83,
+   "above_200dma": false,
+   "pct_vs_200dma": -85.4,
+   "vol_20d_pct": 68.0,
+   "suggested_weight_pct": 0.29,
+   "stop_price": 1.68,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "PRAXIS",
    "close": 3.7,
    "above_200dma": false,
@@ -25030,16 +25050,6 @@
    "vol_20d_pct": 68.4,
    "suggested_weight_pct": 0.29,
    "stop_price": 9.78,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "HINDUNILVR",
-   "close": 2134.8,
-   "above_200dma": false,
-   "pct_vs_200dma": -0.9,
-   "vol_20d_pct": 68.5,
-   "suggested_weight_pct": 0.29,
-   "stop_price": 1964.02,
    "stop_pct": 8.0
   },
   {
@@ -25193,6 +25203,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "PLAZACABLE",
+   "close": 42.34,
+   "above_200dma": false,
+   "pct_vs_200dma": -6.7,
+   "vol_20d_pct": 70.6,
+   "suggested_weight_pct": 0.28,
+   "stop_price": 38.95,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "ANDHRABANK",
    "close": 9.1,
    "above_200dma": false,
@@ -25220,16 +25240,6 @@
    "vol_20d_pct": 70.8,
    "suggested_weight_pct": 0.28,
    "stop_price": 46.0,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "IFCI",
-   "close": 49.02,
-   "above_200dma": false,
-   "pct_vs_200dma": -27.4,
-   "vol_20d_pct": 70.8,
-   "suggested_weight_pct": 0.28,
-   "stop_price": 45.1,
    "stop_pct": 8.0
   },
   {
@@ -25273,16 +25283,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RADAAN",
-   "close": 2.23,
-   "above_200dma": false,
-   "pct_vs_200dma": -26.5,
-   "vol_20d_pct": 71.1,
-   "suggested_weight_pct": 0.28,
-   "stop_price": 2.05,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "LIBERTSHOE",
    "close": 214.09,
    "above_200dma": false,
@@ -25290,6 +25290,16 @@
    "vol_20d_pct": 71.3,
    "suggested_weight_pct": 0.28,
    "stop_price": 196.96,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "IITL",
+   "close": 95.58,
+   "above_200dma": false,
+   "pct_vs_200dma": -32.6,
+   "vol_20d_pct": 71.5,
+   "suggested_weight_pct": 0.28,
+   "stop_price": 87.93,
    "stop_pct": 8.0
   },
   {
@@ -25333,6 +25343,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "SOMATEX",
+   "close": 61.11,
+   "above_200dma": false,
+   "pct_vs_200dma": -26.5,
+   "vol_20d_pct": 73.0,
+   "suggested_weight_pct": 0.27,
+   "stop_price": 56.22,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "FSC",
    "close": 29.4,
    "above_200dma": false,
@@ -25360,6 +25380,16 @@
    "vol_20d_pct": 73.3,
    "suggested_weight_pct": 0.27,
    "stop_price": 1336.85,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "KELLTONTEC",
+   "close": 11.36,
+   "above_200dma": false,
+   "pct_vs_200dma": -19.0,
+   "vol_20d_pct": 73.5,
+   "suggested_weight_pct": 0.27,
+   "stop_price": 10.45,
    "stop_pct": 8.0
   },
   {
@@ -25403,16 +25433,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "REFEX",
-   "close": 182.78,
-   "above_200dma": false,
-   "pct_vs_200dma": -32.0,
-   "vol_20d_pct": 74.1,
-   "suggested_weight_pct": 0.27,
-   "stop_price": 168.16,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SAHYADRI",
    "close": 268.5,
    "above_200dma": false,
@@ -25430,16 +25450,6 @@
    "vol_20d_pct": 74.4,
    "suggested_weight_pct": 0.27,
    "stop_price": 8.57,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "LLOYDSENT",
-   "close": 51.07,
-   "above_200dma": false,
-   "pct_vs_200dma": -23.4,
-   "vol_20d_pct": 74.4,
-   "suggested_weight_pct": 0.27,
-   "stop_price": 46.98,
    "stop_pct": 8.0
   },
   {
@@ -25480,16 +25490,6 @@
    "vol_20d_pct": 74.8,
    "suggested_weight_pct": 0.27,
    "stop_price": 275.95,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "KESORAMIND",
-   "close": 11.38,
-   "above_200dma": false,
-   "pct_vs_200dma": -86.8,
-   "vol_20d_pct": 74.9,
-   "suggested_weight_pct": 0.27,
-   "stop_price": 10.47,
    "stop_pct": 8.0
   },
   {
@@ -25613,16 +25613,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "HSCL",
-   "close": 563.95,
-   "above_200dma": false,
-   "pct_vs_200dma": -4.9,
-   "vol_20d_pct": 77.3,
-   "suggested_weight_pct": 0.26,
-   "stop_price": 518.83,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SPTL",
    "close": 2.1,
    "above_200dma": false,
@@ -25633,16 +25623,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "INDOAMIN",
-   "close": 108.69,
-   "above_200dma": false,
-   "pct_vs_200dma": -11.5,
-   "vol_20d_pct": 78.4,
-   "suggested_weight_pct": 0.25,
-   "stop_price": 99.99,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "MBLINFRA",
    "close": 21.22,
    "above_200dma": false,
@@ -25650,6 +25630,16 @@
    "vol_20d_pct": 78.4,
    "suggested_weight_pct": 0.26,
    "stop_price": 19.52,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "OSWALAGRO",
+   "close": 28.65,
+   "above_200dma": false,
+   "pct_vs_200dma": -42.8,
+   "vol_20d_pct": 78.5,
+   "suggested_weight_pct": 0.25,
+   "stop_price": 26.36,
    "stop_pct": 8.0
   },
   {
@@ -25673,13 +25663,13 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "SADHNANIQ",
-   "close": 1.83,
+   "symbol": "UMAEXPORTS",
+   "close": 22.26,
    "above_200dma": false,
-   "pct_vs_200dma": -92.3,
+   "pct_vs_200dma": -30.8,
    "vol_20d_pct": 78.7,
    "suggested_weight_pct": 0.25,
-   "stop_price": 1.68,
+   "stop_price": 20.48,
    "stop_pct": 8.0
   },
   {
@@ -25690,16 +25680,6 @@
    "vol_20d_pct": 78.7,
    "suggested_weight_pct": 0.25,
    "stop_price": 138.92,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "HPL",
-   "close": 272.0,
-   "above_200dma": false,
-   "pct_vs_200dma": -17.4,
-   "vol_20d_pct": 79.0,
-   "suggested_weight_pct": 0.25,
-   "stop_price": 250.24,
    "stop_pct": 8.0
   },
   {
@@ -25730,16 +25710,6 @@
    "vol_20d_pct": 79.3,
    "suggested_weight_pct": 0.25,
    "stop_price": 25.65,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "MANGALAM",
-   "close": 23.64,
-   "above_200dma": false,
-   "pct_vs_200dma": -44.0,
-   "vol_20d_pct": 79.4,
-   "suggested_weight_pct": 0.25,
-   "stop_price": 21.75,
    "stop_pct": 8.0
   },
   {
@@ -25804,22 +25774,12 @@
   },
   {
    "symbol": "GATECH",
-   "close": 0.48,
+   "close": 0.47,
    "above_200dma": false,
    "pct_vs_200dma": -6.9,
    "vol_20d_pct": 80.1,
    "suggested_weight_pct": 0.25,
-   "stop_price": 0.44,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SUVIDHAA",
-   "close": 1.02,
-   "above_200dma": false,
-   "pct_vs_200dma": -56.2,
-   "vol_20d_pct": 80.6,
-   "suggested_weight_pct": 0.25,
-   "stop_price": 0.94,
+   "stop_price": 0.43,
    "stop_pct": 8.0
   },
   {
@@ -25900,16 +25860,6 @@
    "vol_20d_pct": 81.7,
    "suggested_weight_pct": 0.24,
    "stop_price": 4.55,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "PATANJALI",
-   "close": 271.0,
-   "above_200dma": false,
-   "pct_vs_200dma": -37.4,
-   "vol_20d_pct": 81.9,
-   "suggested_weight_pct": 0.24,
-   "stop_price": 249.32,
    "stop_pct": 8.0
   },
   {
@@ -26113,16 +26063,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "JAIBALAJI",
-   "close": 62.08,
-   "above_200dma": false,
-   "pct_vs_200dma": -7.3,
-   "vol_20d_pct": 84.3,
-   "suggested_weight_pct": 0.24,
-   "stop_price": 57.11,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "SILVER360",
    "close": 144.72,
    "above_200dma": false,
@@ -26143,6 +26083,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "OMAXE",
+   "close": 81.36,
+   "above_200dma": false,
+   "pct_vs_200dma": -7.0,
+   "vol_20d_pct": 84.4,
+   "suggested_weight_pct": 0.24,
+   "stop_price": 74.85,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "ISHANCH",
    "close": 34.29,
    "above_200dma": false,
@@ -26150,16 +26100,6 @@
    "vol_20d_pct": 84.5,
    "suggested_weight_pct": 0.24,
    "stop_price": 31.55,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RAJTV",
-   "close": 9.29,
-   "above_200dma": false,
-   "pct_vs_200dma": -61.5,
-   "vol_20d_pct": 84.5,
-   "suggested_weight_pct": 0.24,
-   "stop_price": 8.55,
    "stop_pct": 8.0
   },
   {
@@ -26220,16 +26160,6 @@
    "vol_20d_pct": 85.2,
    "suggested_weight_pct": 0.23,
    "stop_price": 124.09,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RAMKY",
-   "close": 296.0,
-   "above_200dma": false,
-   "pct_vs_200dma": -29.7,
-   "vol_20d_pct": 85.2,
-   "suggested_weight_pct": 0.23,
-   "stop_price": 272.32,
    "stop_pct": 8.0
   },
   {
@@ -26393,6 +26323,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "NDL",
+   "close": 2.4,
+   "above_200dma": false,
+   "pct_vs_200dma": -5.2,
+   "vol_20d_pct": 88.3,
+   "suggested_weight_pct": 0.23,
+   "stop_price": 2.21,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "VARDMNPOLY",
    "close": 3.85,
    "above_200dma": false,
@@ -26430,16 +26370,6 @@
    "vol_20d_pct": 88.5,
    "suggested_weight_pct": 0.23,
    "stop_price": 1.75,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "HYBRIDFIN",
-   "close": 15.69,
-   "above_200dma": false,
-   "pct_vs_200dma": -6.7,
-   "vol_20d_pct": 88.9,
-   "suggested_weight_pct": 0.23,
-   "stop_price": 14.43,
    "stop_pct": 8.0
   },
   {
@@ -26573,16 +26503,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "HPIL",
-   "close": 109.0,
-   "above_200dma": false,
-   "pct_vs_200dma": -13.8,
-   "vol_20d_pct": 92.5,
-   "suggested_weight_pct": 0.22,
-   "stop_price": 100.28,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "IONEXCHANG",
    "close": 248.93,
    "above_200dma": false,
@@ -26620,16 +26540,6 @@
    "vol_20d_pct": 92.9,
    "suggested_weight_pct": 0.22,
    "stop_price": 49.94,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "PUNJABCHEM",
-   "close": 714.4,
-   "above_200dma": false,
-   "pct_vs_200dma": -33.1,
-   "vol_20d_pct": 93.5,
-   "suggested_weight_pct": 0.21,
-   "stop_price": 657.25,
    "stop_pct": 8.0
   },
   {
@@ -26693,26 +26603,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "KIRLPNU",
-   "close": 729.7,
-   "above_200dma": false,
-   "pct_vs_200dma": -40.5,
-   "vol_20d_pct": 96.7,
-   "suggested_weight_pct": 0.21,
-   "stop_price": 671.32,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "RSYSTEMS",
-   "close": 240.26,
-   "above_200dma": false,
-   "pct_vs_200dma": -13.6,
-   "vol_20d_pct": 96.8,
-   "suggested_weight_pct": 0.21,
-   "stop_price": 221.04,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "KAYNES",
    "close": 2363.0,
    "above_200dma": false,
@@ -26720,6 +26610,16 @@
    "vol_20d_pct": 96.9,
    "suggested_weight_pct": 0.21,
    "stop_price": 2173.96,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "MUKKA",
+   "close": 23.65,
+   "above_200dma": false,
+   "pct_vs_200dma": -0.8,
+   "vol_20d_pct": 96.9,
+   "suggested_weight_pct": 0.21,
+   "stop_price": 21.76,
    "stop_pct": 8.0
   },
   {
@@ -26753,6 +26653,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "RACE",
+   "close": 95.21,
+   "above_200dma": false,
+   "pct_vs_200dma": -27.8,
+   "vol_20d_pct": 97.5,
+   "suggested_weight_pct": 0.21,
+   "stop_price": 87.59,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "RAMRAT",
    "close": 401.75,
    "above_200dma": false,
@@ -26760,16 +26670,6 @@
    "vol_20d_pct": 97.5,
    "suggested_weight_pct": 0.21,
    "stop_price": 369.61,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "UMAEXPORTS",
-   "close": 22.26,
-   "above_200dma": false,
-   "pct_vs_200dma": -48.8,
-   "vol_20d_pct": 97.8,
-   "suggested_weight_pct": 0.2,
-   "stop_price": 20.48,
    "stop_pct": 8.0
   },
   {
@@ -26873,6 +26773,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "SECURKLOUD",
+   "close": 10.56,
+   "above_200dma": false,
+   "pct_vs_200dma": -39.6,
+   "vol_20d_pct": 100.7,
+   "suggested_weight_pct": 0.2,
+   "stop_price": 9.72,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "PRUDMOULI",
+   "close": 12.47,
+   "above_200dma": false,
+   "pct_vs_200dma": -36.0,
+   "vol_20d_pct": 100.9,
+   "suggested_weight_pct": 0.2,
+   "stop_price": 11.47,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "NILASPACES",
    "close": 7.22,
    "above_200dma": false,
@@ -26900,16 +26820,6 @@
    "vol_20d_pct": 102.3,
    "suggested_weight_pct": 0.2,
    "stop_price": 166.46,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "JLHL",
-   "close": 309.95,
-   "above_200dma": false,
-   "pct_vs_200dma": -68.6,
-   "vol_20d_pct": 102.6,
-   "suggested_weight_pct": 0.19,
-   "stop_price": 285.15,
    "stop_pct": 8.0
   },
   {
@@ -27043,16 +26953,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "MICEL",
-   "close": 27.29,
-   "above_200dma": false,
-   "pct_vs_200dma": -39.5,
-   "vol_20d_pct": 108.0,
-   "suggested_weight_pct": 0.19,
-   "stop_price": 25.11,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "POLICYBZR",
    "close": 1276.0,
    "above_200dma": false,
@@ -27080,26 +26980,6 @@
    "vol_20d_pct": 109.2,
    "suggested_weight_pct": 0.18,
    "stop_price": 6.99,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SECURKLOUD",
-   "close": 10.56,
-   "above_200dma": false,
-   "pct_vs_200dma": -46.9,
-   "vol_20d_pct": 109.4,
-   "suggested_weight_pct": 0.18,
-   "stop_price": 9.72,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "KHADIM",
-   "close": 139.75,
-   "above_200dma": false,
-   "pct_vs_200dma": -17.0,
-   "vol_20d_pct": 109.8,
-   "suggested_weight_pct": 0.18,
-   "stop_price": 128.57,
    "stop_pct": 8.0
   },
   {
@@ -27153,6 +27033,16 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "HPL",
+   "close": 272.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -12.2,
+   "vol_20d_pct": 114.0,
+   "suggested_weight_pct": 0.18,
+   "stop_price": 250.24,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "XELPMOC",
    "close": 72.48,
    "above_200dma": false,
@@ -27193,6 +27083,26 @@
    "stop_pct": 8.0
   },
   {
+   "symbol": "PATANJALI",
+   "close": 271.0,
+   "above_200dma": false,
+   "pct_vs_200dma": -31.7,
+   "vol_20d_pct": 115.7,
+   "suggested_weight_pct": 0.17,
+   "stop_price": 249.32,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "ORCHASP",
+   "close": 1.47,
+   "above_200dma": false,
+   "pct_vs_200dma": -24.4,
+   "vol_20d_pct": 115.8,
+   "suggested_weight_pct": 0.17,
+   "stop_price": 1.35,
+   "stop_pct": 8.0
+  },
+  {
    "symbol": "LAKSHVILAS",
    "close": 7.65,
    "above_200dma": false,
@@ -27200,6 +27110,16 @@
    "vol_20d_pct": 115.9,
    "suggested_weight_pct": 0.17,
    "stop_price": 7.04,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "RATNAVEER",
+   "close": 205.96,
+   "above_200dma": false,
+   "pct_vs_200dma": -19.3,
+   "vol_20d_pct": 116.1,
+   "suggested_weight_pct": 0.17,
+   "stop_price": 189.48,
    "stop_pct": 8.0
   },
   {
@@ -27243,16 +27163,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "TTML",
-   "close": 28.06,
-   "above_200dma": false,
-   "pct_vs_200dma": -30.8,
-   "vol_20d_pct": 118.5,
-   "suggested_weight_pct": 0.17,
-   "stop_price": 25.82,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "HIRECT",
    "close": 656.65,
    "above_200dma": false,
@@ -27290,16 +27200,6 @@
    "vol_20d_pct": 120.4,
    "suggested_weight_pct": 0.17,
    "stop_price": 1.09,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SPENCERS",
-   "close": 17.04,
-   "above_200dma": false,
-   "pct_vs_200dma": -48.2,
-   "vol_20d_pct": 120.6,
-   "suggested_weight_pct": 0.17,
-   "stop_price": 15.68,
    "stop_pct": 8.0
   },
   {
@@ -27420,16 +27320,6 @@
    "vol_20d_pct": 131.6,
    "suggested_weight_pct": 0.15,
    "stop_price": 52.04,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "ORCHASP",
-   "close": 1.47,
-   "above_200dma": false,
-   "pct_vs_200dma": -10.8,
-   "vol_20d_pct": 131.8,
-   "suggested_weight_pct": 0.15,
-   "stop_price": 1.35,
    "stop_pct": 8.0
   },
   {
@@ -27623,16 +27513,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "VIPULLTD",
-   "close": 7.09,
-   "above_200dma": false,
-   "pct_vs_200dma": -58.8,
-   "vol_20d_pct": 149.4,
-   "suggested_weight_pct": 0.13,
-   "stop_price": 6.52,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "OMKARCHEM",
    "close": 25.2,
    "above_200dma": false,
@@ -27730,16 +27610,6 @@
    "vol_20d_pct": 163.8,
    "suggested_weight_pct": 0.12,
    "stop_price": 6.53,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "UGARSUGAR",
-   "close": 34.9,
-   "above_200dma": false,
-   "pct_vs_200dma": -17.9,
-   "vol_20d_pct": 167.6,
-   "suggested_weight_pct": 0.12,
-   "stop_price": 32.11,
    "stop_pct": 8.0
   },
   {
@@ -27863,16 +27733,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "HITECHGEAR",
-   "close": 436.95,
-   "above_200dma": false,
-   "pct_vs_200dma": -20.8,
-   "vol_20d_pct": 192.7,
-   "suggested_weight_pct": 0.1,
-   "stop_price": 401.99,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "REPL",
    "close": 40.43,
    "above_200dma": false,
@@ -27910,6 +27770,16 @@
    "vol_20d_pct": 209.1,
    "suggested_weight_pct": 0.1,
    "stop_price": 346.52,
+   "stop_pct": 8.0
+  },
+  {
+   "symbol": "IVP",
+   "close": 152.52,
+   "above_200dma": false,
+   "pct_vs_200dma": -1.2,
+   "vol_20d_pct": 214.6,
+   "suggested_weight_pct": 0.09,
+   "stop_price": 140.32,
    "stop_pct": 8.0
   },
   {
@@ -27973,16 +27843,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RCOM",
-   "close": 0.68,
-   "above_200dma": false,
-   "pct_vs_200dma": -77.8,
-   "vol_20d_pct": 266.5,
-   "suggested_weight_pct": 0.08,
-   "stop_price": 0.63,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "KAPSTON",
    "close": 119.1,
    "above_200dma": false,
@@ -28010,16 +27870,6 @@
    "vol_20d_pct": 285.9,
    "suggested_weight_pct": 0.07,
    "stop_price": 261.74,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "MTEDUCARE",
-   "close": 1.36,
-   "above_200dma": false,
-   "pct_vs_200dma": -84.1,
-   "vol_20d_pct": 288.1,
-   "suggested_weight_pct": 0.07,
-   "stop_price": 1.25,
    "stop_pct": 8.0
   },
   {
@@ -28073,16 +27923,6 @@
    "stop_pct": 8.0
   },
   {
-   "symbol": "RELINFRA",
-   "close": 50.46,
-   "above_200dma": false,
-   "pct_vs_200dma": -79.0,
-   "vol_20d_pct": 324.0,
-   "suggested_weight_pct": 0.06,
-   "stop_price": 46.42,
-   "stop_pct": 8.0
-  },
-  {
    "symbol": "VERANDA",
    "close": 15.29,
    "above_200dma": false,
@@ -28120,16 +27960,6 @@
    "vol_20d_pct": 340.5,
    "suggested_weight_pct": 0.06,
    "stop_price": 11.19,
-   "stop_pct": 8.0
-  },
-  {
-   "symbol": "SANWARIA",
-   "close": 0.17,
-   "above_200dma": false,
-   "pct_vs_200dma": -91.9,
-   "vol_20d_pct": 350.2,
-   "suggested_weight_pct": 0.06,
-   "stop_price": 0.16,
    "stop_pct": 8.0
   },
   {
@@ -28231,6 +28061,16 @@
    "suggested_weight_pct": null,
    "stop_price": 4.54,
    "stop_pct": 8.0
+  },
+  {
+   "symbol": "SRPL",
+   "close": 0.34,
+   "above_200dma": false,
+   "pct_vs_200dma": -98.5,
+   "vol_20d_pct": 0.0,
+   "suggested_weight_pct": null,
+   "stop_price": 0.31,
+   "stop_pct": 8.0
   }
  ],
  "rules": {
@@ -28241,5 +28081,5 @@
   "target": "none, deliberately - a 6 per cent target turned the same breakout from +2.83 to -0.58"
  },
  "disclaimer": "Conditions, not calls. This board does not say buy, sell or hold, and it does not forecast. Every number here comes from a test in this repo, and 9 of 45 tested claims survived - none of which predicts direction.",
- "note": "INDEX: conditions off. VIX 14.59 against a one-year median of 13.98 (above); DII net 10,751 contracts against a median of 13,169 (short). Conditions are not both on. When neither was on, the next five sessions averaged -0.698 per cent in the same test. STOCKS: 1,086 of 2,803 (38.7 per cent) are above their 200-day average, as of 2027-01-01. That is the one stock-level condition whose edge survived costs here - and it is a condition, not a direction. NO STOCK IS FULLY ALIGNED, because the index conditions are not both on. The board still shows the 200-day state, because that is measured independently."
+ "note": "INDEX: conditions off. VIX 14.59 against a one-year median of 13.98 (above); DII net 10,751 contracts against a median of 13,169 (short). Conditions are not both on. When neither was on, the next five sessions averaged -0.698 per cent in the same test. STOCKS: 1,087 of 2,805 (38.8 per cent) are above their 200-day average, as of 2027-01-01. That is the one stock-level condition whose edge survived costs here - and it is a condition, not a direction. NO STOCK IS FULLY ALIGNED, because the index conditions are not both on. The board still shows the 200-day state, because that is measured independently."
 }

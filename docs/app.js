@@ -1367,11 +1367,55 @@ async function yearReviewCard(){
     ], { limit: 15, noSearch: true, csvName: 'arthasaar-yearly-returns' }));
   }
 
+  // 2025 against 2026 - the same rows, two years apart, so a change of direction is visible.
+  {
+    const c = d.compare || {};
+    const rows = []
+      .concat((c.indices || []).map(x => ({ group: 'Index', name: x.name, y25: x.y2025, y26: x.y2026 })))
+      .concat((c.sectors || []).map(x => ({ group: 'Sector', name: x.sector, y25: x.y2025, y26: x.y2026 })))
+      .concat((c.assets || []).map(x => ({ group: 'Asset', name: x.name, y25: x.y2025, y26: x.y2026 })));
+    if (rows.length){
+      const h = document.createElement('p');
+      h.className = 'sub'; h.style.cssText = 'margin:14px 0 4px;font-weight:600';
+      h.textContent = '2025 against 2026';
+      box.append(h);
+      box.append(makeTable(rows, [
+        { k: 'group', label: 'Group' },
+        { k: 'name', label: 'Name' },
+        { k: 'y25', label: '2025', r: 1, html: v => v == null ? '\u2014' : (v >= 0 ? '+' : '') + num(v, 2) + '%' },
+        { k: 'y26', label: '2026', r: 1, html: v => v == null ? '\u2014' : (v >= 0 ? '+' : '') + num(v, 2) + '%' }
+      ], { limit: 40, placeholder: 'Search\u2026', csvName: 'arthasaar-2025-vs-2026' }));
+    }
+  }
+
   if ((d.sectors || []).length){
     const h = document.createElement('p');
     h.className = 'sub'; h.style.cssText = 'margin:14px 0 4px;font-weight:600';
     h.textContent = 'Sectors, 2026 - the median stock in each';
     box.append(h);
+    // ONE CHART: every sector's median on the same zero line, green above it and red below.
+    // A table alone hides the shape - which side of zero most of the market sat on.
+    {
+      const rows = d.sectors.slice().sort((a, b) => (b.median_pct || 0) - (a.median_pct || 0));
+      const maxAbs = Math.max(1e-9, ...rows.map(r => Math.abs(Number(r.median_pct) || 0)));
+      const chart = document.createElement('div');
+      chart.style.cssText = 'margin:2px 0 10px';
+      rows.forEach(r => {
+        const v = Number(r.median_pct) || 0;
+        const w = Math.max(1.5, Math.abs(v) / maxAbs * 100);
+        const line = document.createElement('div');
+        line.style.cssText = 'display:grid;grid-template-columns:minmax(96px,36%) 1fr 58px;' +
+          'gap:6px;align-items:center;margin:3px 0;font-size:12px';
+        line.innerHTML =
+          '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r.sector) + '</span>' +
+          '<span style="display:block;height:10px;border-radius:3px;background:' +
+            (v >= 0 ? 'var(--up)' : 'var(--down)') + ';opacity:.85;width:' + w.toFixed(1) + '%"></span>' +
+          '<span style="text-align:right;font-variant-numeric:tabular-nums">' +
+            (v >= 0 ? '+' : '') + num(v, 1) + '%</span>';
+        chart.append(line);
+      });
+      box.append(chart);
+    }
     box.append(makeTable(d.sectors.map(x => ({
       sector: x.sector, median: x.median_pct, n: x.n, up: x.up_pct
     })), [

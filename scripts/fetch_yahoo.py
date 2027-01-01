@@ -68,6 +68,16 @@ def _download(sym: str, period: str, interval: str) -> pd.DataFrame | None:
             df = df.reset_index()
             df.columns = [str(c).lower().replace(" ", "_") for c in df.columns]
             df["symbol"] = sym
+            # a today-dated bar fetched before the 15:30 IST close is the live price, not a close
+            try:
+                from market_clock import keep_mask
+                dcol = "date" if "date" in df.columns else ("datetime" if "datetime" in df.columns else None)
+                if dcol:
+                    m = keep_mask(pd.to_datetime(df[dcol]).dt.strftime("%Y-%m-%d").tolist())
+                    if not all(m):
+                        df = df[m].reset_index(drop=True)
+            except Exception:
+                pass
             return df
         except Exception as e:  # noqa: BLE001
             if attempt < 2:

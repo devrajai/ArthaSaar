@@ -62,6 +62,14 @@ def bars(sym):
             continue
         day = datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d")
         out.append([day, round(row[0], 2), round(row[1], 2), round(row[2], 2), round(row[3], 2)])
+    # a today-dated bar fetched before the 15:30 IST close is the live price, not a close
+    try:
+        from market_clock import keep_mask
+        m = keep_mask([r[0] for r in out])
+        if not all(m):
+            out = [r for r, k in zip(out, m) if k]
+    except Exception:
+        pass
     return out
 
 

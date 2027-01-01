@@ -84,6 +84,15 @@ def main() -> int:
             "date": pd.to_datetime(ts, unit="s", utc=True).tz_localize(None).normalize(),
             "close": close,
         }).dropna()
+        # a today-dated bar fetched before the 15:30 IST close is a live price, not a close
+        try:
+            from market_clock import keep_mask
+            m = keep_mask(d["date"].dt.strftime("%Y-%m-%d").tolist())
+            if not all(m):
+                print(f"  {sym:<12} dropped today's partial bar ({m.count(False)})")
+                d = d[m]
+        except Exception:
+            pass
         if d.empty:
             print(f"  {sym:<12} empty")
             continue

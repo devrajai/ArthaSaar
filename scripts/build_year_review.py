@@ -54,6 +54,15 @@ def value_at(dates, closes, iso):
     return (dates[i], closes[i]) if i >= 0 else (None, None)
 
 
+def year_return(dates, closes, y):
+    """Return for calendar year y: the last close of y against the last close of y-1."""
+    d_end, c_end = value_at(dates, closes, f"{y}-12-31")
+    d_prev, c_prev = value_at(dates, closes, f"{y - 1}-12-31")
+    if c_end and c_prev and d_end and d_prev and d_end[:4] == str(y) and d_prev[:4] == str(y - 1):
+        return round((float(c_end) / float(c_prev) - 1) * 100, 2)
+    return None
+
+
 def main() -> int:
     year = YEAR
     start_iso = f"{year - 1}-12-31"
@@ -61,10 +70,25 @@ def main() -> int:
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "year": year, "from": start_iso, "indices": [], "yearly": [],
         "sectors": [], "stocks": {"best": [], "worst": [], "dropped_corporate_action": 0},
-        "assets": [], "valuation": {}, "note": "",
+        "assets": [], "valuation": {}, "compare": {"indices": [], "sectors": [], "assets": []},
+        "note": "",
     }
 
     # ---------------- indices ----------------
+    # The 2025 return needs a 2024 close. index_periods.json keeps two years, so it starts in
+    # January 2025; index_history.json carries the long daily series for Nifty, Bank Nifty and
+    # Sensex (2017 on) and is used for those three.
+    hist25 = {}
+    try:
+        ih = json.loads(Path("docs/index_history.json").read_text(encoding="utf-8"))
+        for ix in ih.get("indices") or []:
+            dd = [r[0] for r in (ix.get("daily") or [])]
+            cc = [r[4] for r in (ix.get("daily") or [])]
+            if dd:
+                hist25[ix.get("symbol")] = year_return(dd, cc, year - 1)
+    except Exception as e:
+        print("index_history not read:", type(e).__name__)
+
     try:
         ip = json.loads(Path(INDEX_FILE).read_text(encoding="utf-8"))
         for sym, rec in (ip.get("indices") or {}).items():
@@ -81,15 +105,23 @@ def main() -> int:
             hi = max(in_year, key=lambda x: x[1])
             lo = min(in_year, key=lambda x: x[1])
             e_d, e_c = in_year[-1]
+            y_prev = hist25.get(sym)
+            if y_prev is None:
+                y_prev = year_return(d, c, year - 1)
             out["indices"].append({
                 "symbol": sym, "name": rec.get("name") or sym, "kind": rec.get("kind") or "",
                 "start": round(float(s_c), 2), "end": round(float(e_c), 2), "as_of": e_d,
                 "pct": round((float(e_c) / float(s_c) - 1) * 100, 2),
+                "prev_pct": y_prev,
                 "high": round(float(hi[1]), 2), "high_date": hi[0],
                 "low": round(float(lo[1]), 2), "low_date": lo[0],
                 "from_high_pct": round((float(e_c) / float(hi[1]) - 1) * 100, 2),
             })
         out["indices"].sort(key=lambda x: -x["pct"])
+        out["compare"]["indices"] = [
+            {"name": x["name"], "y2025": x.get("prev_pct"), "y2026": x["pct"],
+             "diff": (round(x["pct"] - x["prev_pct"], 2) if x.get("prev_pct") is not None else None)}
+            for x in out["indices"]]
 
         # ---------------- yearly closes ----------------
         by_year = {}
@@ -109,8 +141,8 @@ def main() -> int:
             ny = {}
         years = sorted(set(ny) | set(by_year.get("^NSEI", {})) | set(by_year.get("^BSESN", {})))
         for y in years:
-            if y < str(year - 11):
-                continue
+            if y < str(year - 11) or int(y) > year:
+                continue          # the review is for this year - a 1 January bar is next year
             prev = str(int(y) - 1)
             row = {"year": int(y)}
             row["nifty"] = round(float(ny[y]), 2) if y in ny else None
@@ -131,6 +163,14 @@ def main() -> int:
         rows.sort(key=lambda r: -(r.get("median_pct") or 0))
         out["sectors"] = [{"sector": r["sector"], "median_pct": r.get("median_pct"),
                            "n": r.get("n"), "up_pct": r.get("up_pct")} for r in rows]
+        prev_rows = {r["sector"]: r.get("median_pct") for r in (sy.get("rows") or [])
+                     if r.get("year") == year - 1}
+        out["compare"]["sectors"] = [
+            {"sector": r["sector"], "y2025": prev_rows.get(r["sector"]),
+             "y2026": r.get("median_pct"),
+             "diff": (round((r.get("median_pct") or 0) - prev_rows[r["sector"]], 1)
+                      if prev_rows.get(r["sector"]) is not None and r.get("median_pct") is not None else None)}
+            for r in rows]
     except Exception as e:
         print("sector step failed:", type(e).__name__, e)
 
@@ -195,9 +235,16 @@ def main() -> int:
             s_d, s_c = value_at(dd, cc, start_iso)
             if s_c is None or not s_c:
                 continue
+            y25 = year_return(dd, cc, year - 1)
             out["assets"].append({"name": label, "start": round(float(s_c), 2),
                                   "end": round(float(cc[-1]), 2), "as_of": dd[-1],
-                                  "pct": round((float(cc[-1]) / float(s_c) - 1) * 100, 1)})
+                                  "pct": round((float(cc[-1]) / float(s_c) - 1) * 100, 1),
+                                  "prev_pct": y25})
+            out["compare"]["assets"].append({
+                "name": label, "y2025": y25,
+                "y2026": round((float(cc[-1]) / float(s_c) - 1) * 100, 1),
+                "diff": (round((float(cc[-1]) / float(s_c) - 1) * 100 - y25, 1)
+                         if y25 is not None else None)})
         except Exception:
             continue
     out["assets"].sort(key=lambda x: -x["pct"])

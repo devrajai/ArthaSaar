@@ -47,7 +47,9 @@ INDICES = [
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=OUT)
-    ap.add_argument("--period", default="2y")
+    # 3y, not 2y: the year-review comparison needs the previous year's close as well as this
+    # year's, and a 2y window starts in January of last year - no December close to compare with.
+    ap.add_argument("--period", default="3y")
     ap.add_argument("--sleep", type=float, default=0.2)
     args = ap.parse_args()
 
@@ -65,6 +67,14 @@ def main() -> int:
                 failed.append(sym)
                 continue
             closes = df["Close"].dropna()
+            # a today-dated bar fetched before the 15:30 IST close is the live price, not a close
+            try:
+                from market_clock import keep_mask
+                m = keep_mask([d.strftime("%Y-%m-%d") for d in closes.index])
+                if not all(m):
+                    closes = closes[m]
+            except Exception:
+                pass
             out[sym] = {
                 "name": name,
                 "kind": kind,

@@ -36,8 +36,19 @@ import csv, io, json, os, sys, urllib.request
 from datetime import datetime, timezone
 
 OUT = "docs/shareholding.json"
-SH_URL = ("https://www.nseindia.com/api/corporate-share-holdings-master"
-          "?index=equities&from_date=01-01-2026&to_date=31-12-2026")
+# THE DATES USED TO BE HARD-CODED TO 2026. On 1 January 2027 the query asked for a window that
+# had just closed, so the file would have stayed empty for the rest of the year. The window is
+# the last twelve months, computed on the day the fetch runs.
+def _sh_url():
+    from datetime import date, timedelta
+    to = date.today()
+    frm = to - timedelta(days=365)
+    return ("https://www.nseindia.com/api/corporate-share-holdings-master"
+            "?index=equities&from_date=%s&to_date=%s"
+            % (frm.strftime("%d-%m-%Y"), to.strftime("%d-%m-%Y")))
+
+
+SH_URL = _sh_url()
 INDEX_FILES = [
     ("NIFTY50", "https://nsearchives.nseindia.com/content/indices/ind_nifty50list.csv"),
     ("NIFTYBANK", "https://nsearchives.nseindia.com/content/indices/ind_niftybanklist.csv"),

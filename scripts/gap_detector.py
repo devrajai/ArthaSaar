@@ -64,6 +64,26 @@ def held_sessions():
     return set()
 
 
+def bhavcopy_dates():
+    """Session dates the site holds a bhavcopy CSV for.
+
+    THE MUHURAT SESSION WAS FLAGGED AS A GAP FOREVER. history.json is built from Yahoo's
+    Nifty series, and Yahoo has no bar for 8 November 2026 - the Muhurat session on a Sunday.
+    The day was fetched and sits in data/csv/cm/cm_2026-11-08.csv, but held_sessions() only
+    read history.json, so the detector kept calling the day missing and the smoke test kept
+    warning about it. A bhavcopy on disk IS the session: it is the exchange's own record.
+    """
+    out = set()
+    try:
+        for f in (ROOT / "data" / "csv" / "cm").glob("cm_*.csv"):
+            d = f.stem.replace("cm_", "")
+            if len(d) == 10 and d[4] == "-":
+                out.add(d)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def bhavcopy_exists(day):
     url = f"https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_{day}_F_0000.csv.zip"
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
@@ -82,7 +102,7 @@ def main():
     ap.add_argument("--backfill", action="store_true")
     args = ap.parse_args()
 
-    held = held_sessions()
+    held = held_sessions() | bhavcopy_dates()
     if not held:
         print("no session list found (docs/history.json) - cannot detect gaps")
         return 1

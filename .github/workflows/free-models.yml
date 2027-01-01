@@ -58,6 +58,22 @@ jobs:
             echo "only=regime,news" >> "$GITHUB_OUTPUT"
           fi
 
+      # THE REPO DOES NOT CARRY data/ - it is gitignored, so a fresh checkout has no candle file
+      # and this workflow died on FileNotFoundError: data/candles/daily.parquet (twice on 1 Jan).
+      # The pipeline restores the archive from Drive (or the public release asset) at step 5a;
+      # this is the same restore, before the models read it.
+      - name: "Restore the candle archive (data/ is not in the repo)"
+        env:
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          ARTHASAAR_DRIVE_FOLDER: ${{ secrets.ARTHASAAR_DRIVE_FOLDER }}
+        run: |
+          if [ -z "$ARTHASAAR_DRIVE_FOLDER" ]; then
+            python scripts/candles_from_drive.py --kind daily || true
+          else
+            python scripts/candles_from_drive.py --folder-id "$ARTHASAAR_DRIVE_FOLDER" --kind daily || true
+          fi
+          ls -la data/candles/ 2>/dev/null || echo "no candle output"
+
       - name: "Run Free Zero-Cost Models Suite"
         run: |
           python scripts/free_finance_models.py \

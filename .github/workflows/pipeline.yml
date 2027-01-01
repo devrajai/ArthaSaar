@@ -736,6 +736,13 @@ jobs:
       # The searchable daily history. Runs after the scorecard so it sees today's session.
       - name: "7m2zk. Daily history index"
         run: python scripts/build_history.py || true
+
+      # RUN IT AGAIN HERE, AFTER THE HISTORY EXISTS. It used to run only at step 1b, before
+      # today's session was in history.json, so docs/data_gaps.json always listed the last one
+      # or two sessions as missing - and the smoke test, which reads that file, failed on them
+      # every single run. The gap file now describes the state the run actually finished in.
+      - name: "7x. Gap check again, on the finished history"
+        run: python scripts/gap_detector.py --backfill || true
       # Runs last among the builders: it reads the session date out of every published file
       # and states the single date the whole page describes.
       # Runs BEFORE the data-as-of step and BEFORE the commit. If a builder produced an
@@ -1069,7 +1076,7 @@ jobs:
       - name: "7ab8a8b. Result dates and membership"
         continue-on-error: true
         run: |
-          python scripts/result_dates_nse.py --from 2019 --to 2026             --out docs/result_dates.json || true
+          python scripts/result_dates_nse.py --from 2019 --to "$(date -u +%Y)"             --out docs/result_dates.json || true
           python scripts/membership_wiki_full.py             --out docs/membership_full.json             --csv docs/membership_changes_full.csv || true
 
       # THE CONDITIONS SCREEN. The existing screener shows every stock and every column, which says

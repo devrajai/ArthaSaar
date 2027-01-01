@@ -4,20 +4,20 @@ Data: 2027-01-01
 
 ## Market
 
-- **2,835** stocks scan hue
-- **1,052** 200-day average ke upar (37.1%)
-- **56** mein dono signals on
-- 20-day volatility ka average **46.4%**
+- **2,846** stocks scan hue
+- **1,082** 200-day average ke upar (38.0%)
+- **59** mein dono signals on
+- 20-day volatility ka average **153.3%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDSHRI | 1,138.05 | +0.0% | 100 | +2.0% | -0% |
-| LIQGRWBEES | 1,071.72 | +0.0% | 100 | +2.0% | - |
-| LIQUIDADD | 1,162.35 | +0.0% | 100 | +2.1% | -0% |
-| LIQUIDBETF | 1,115.34 | +0.0% | 100 | +2.0% | -3% |
-| LIQUIDCASE | 117.71 | +0.0% | 100 | +2.1% | -0% |
+| LIQGRWBEES | 1,072.4 | +0.1% | 100 | +2.1% | - |
+| LIQUIDADD | 1,163.09 | +0.1% | 100 | +2.1% | -0% |
+| LIQUIDBETF | 1,116.01 | +0.1% | 100 | +2.1% | -3% |
+| LIQUIDCASE | 117.8 | +0.1% | 100 | +2.1% | -0% |
+| BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,14 +38,14 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- SpiceJet delays overdue June-quarter results amid funding crisis _(ET Markets)_
-- Up to 760% returns! Meet the top wealth-creator stocks of the US markets in 2026 _(ET Markets)_
-- Dollar may wrong-foot bears again in 2027, say investors _(ET Markets)_
-- Adani Power and Adani Enterprises among 5 Adani group stocks that surge upto 27% in 2026. Do you hold any of t _(ET Markets)_
-- Indian bonds suffer worst year since 2022 on oil shock, rate hikes _(ET Markets)_
-- US Stock Market Highlights: US stocks end 2026 lower as oil surge and AI worries weigh on Wall Street _(ET Markets)_
-- Smallcap mutual funds rule 2026 return charts. Check top 5 performers _(ET Markets)_
-- Aegis Logistics among 8 stocks hitting 52-week highs; stock rallies up to 29% in a month _(ET Markets)_
+- Can Nvidia regain investor confidence and reclaim its record valuation in 2027? _(ET Markets)_
+- Beyond Rate Cuts: What will shape India's fixed income markets in 2027? _(ET Markets)_
+- Why are Anthropic shares falling? 10 things investors need to know _(ET Markets)_
+- Gold wasn't the only safe haven to disappoint in 2026. These 6 defensive stocks also fell up to 24% _(ET Markets)_
+- 2027 US Markets Outlook: 10 factors Indian investors cannot afford to ignore _(ET Markets)_
+- Stocks to buy: Top recommendations by brokerages to light up your portfolio in 2027 _(ET Markets)_
+- Stocks to buy in 2027! PL Capital selects Sona BLW, KEI Industries, 3 others as its top technical picks for ne _(ET Markets)_
+- Rupee starts 2027 in the red, falls 44 paise to 93.90 as oil surges on Iran tensions _(ET Markets)_
 
 ## Astrology ka record
 

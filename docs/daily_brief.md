@@ -4,20 +4,20 @@ Data: 2027-01-01
 
 ## Market
 
-- **2,846** stocks scan hue
-- **1,082** 200-day average ke upar (38.0%)
-- **59** mein dono signals on
-- 20-day volatility ka average **153.3%**
+- **2,803** stocks scan hue
+- **1,086** 200-day average ke upar (38.7%)
+- **241** mein dono signals on
+- 20-day volatility ka average **65.7%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQGRWBEES | 1,072.4 | +0.1% | 100 | +2.1% | - |
-| LIQUIDADD | 1,163.09 | +0.1% | 100 | +2.1% | -0% |
-| LIQUIDBETF | 1,116.01 | +0.1% | 100 | +2.1% | -3% |
-| LIQUIDCASE | 117.8 | +0.1% | 100 | +2.1% | -0% |
-| BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
+| LIQUIDBETF | 1,116.02 | +0.1% | 100 | +2.1% | -3% |
+| LIQUIDSHRI | 1,138.77 | +0.1% | 100 | +2.0% | -0% |
+| LIQGRWBEES | 1,072.39 | +1.1% | 100 | +2.9% | - |
+| LIQUIDCASE | 117.79 | +1.1% | 100 | +3.0% | -0% |
+| LIQUIDPLUS | 1,121.16 | +1.1% | 100 | +3.1% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,6 +38,7 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- Rupee starts 2027 on the defensive, slips on oil and dollar worries _(ET Markets)_
 - Can Nvidia regain investor confidence and reclaim its record valuation in 2027? _(ET Markets)_
 - Beyond Rate Cuts: What will shape India's fixed income markets in 2027? _(ET Markets)_
 - Why are Anthropic shares falling? 10 things investors need to know _(ET Markets)_
@@ -45,14 +46,13 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 - 2027 US Markets Outlook: 10 factors Indian investors cannot afford to ignore _(ET Markets)_
 - Stocks to buy: Top recommendations by brokerages to light up your portfolio in 2027 _(ET Markets)_
 - Stocks to buy in 2027! PL Capital selects Sona BLW, KEI Industries, 3 others as its top technical picks for ne _(ET Markets)_
-- Rupee starts 2027 in the red, falls 44 paise to 93.90 as oil surges on Iran tensions _(ET Markets)_
 
 ## Astrology ka record
 
-- 44 predictions jama, 33 date ke saath
-- 2026-12-30:  → **down**
+- 45 predictions jama, 34 date ke saath
 - 2026-12-31:  → **up**
 - 2027-01-01:  → **pending**
+- 2027-01-04:  → **pending**
 
 _Yeh record hai, rate nahi. 6 calls se koi hit rate nahi banta._
 

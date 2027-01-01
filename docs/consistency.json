@@ -8,81 +8,81 @@
   },
   "universe.json": {
    "status": "ok",
-   "symbols": 2662
+   "symbols": 2657
   },
   "screener.json": {
    "status": "ok",
-   "symbols": 2235
+   "symbols": 2234
   }
  },
  "conflicts": [
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2238,
-   "differing": 1714,
-   "share_pct": 76.6,
+   "differing": 1296,
+   "share_pct": 57.9,
    "worst": [
     {
      "symbol": "MELSTAR",
      "a": 4.25,
-     "b": 260.0,
-     "pct": 6017.65
+     "b": 250.0,
+     "pct": 5782.35
+    },
+    {
+     "symbol": "MBECL",
+     "a": 6.53,
+     "b": 339.0,
+     "pct": 5091.42
+    },
+    {
+     "symbol": "MITTAL",
+     "a": 0.67,
+     "b": 8.8,
+     "pct": 1213.43
+    },
+    {
+     "symbol": "SUPREMEENG",
+     "a": 1.05,
+     "b": 8.93,
+     "pct": 750.48
+    },
+    {
+     "symbol": "RAJRILTD",
+     "a": 4.25,
+     "b": 22.31,
+     "pct": 424.94
     },
     {
      "symbol": "STYLAMIND",
-     "a": 649.58,
-     "b": 3194.4,
-     "pct": 391.76
+     "a": 621.06,
+     "b": 3242.8,
+     "pct": 422.14
     },
     {
      "symbol": "MONARCH",
-     "a": 62.82,
-     "b": 305.2,
-     "pct": 385.83
+     "a": 65.86,
+     "b": 315.1,
+     "pct": 378.44
     },
     {
      "symbol": "VIJIFIN",
      "a": 3.18,
-     "b": 10.32,
-     "pct": 224.53
-    },
-    {
-     "symbol": "SCPL",
-     "a": 341.38,
-     "b": 1029.9,
-     "pct": 201.69
-    },
-    {
-     "symbol": "ROLLT",
-     "a": 2.1,
-     "b": 5.69,
-     "pct": 170.95
-    },
-    {
-     "symbol": "VERANDA",
-     "a": 212.76,
-     "b": 14.57,
-     "pct": 93.15
-    },
-    {
-     "symbol": "DSKULKARNI",
-     "a": 41.8,
-     "b": 80.67,
-     "pct": 92.99
+     "b": 10.12,
+     "pct": 218.24
     }
    ]
   },
   {
    "pair": "stocks.json vs screener.json",
-   "compared": 2235,
+   "compared": 2234,
    "differing": 1,
    "share_pct": 0.0,
    "worst": [
     {
      "symbol": "COUNT",
      "a": 2261.0,
-     "b": 2234.0,
-     "pct": 1.19
+     "b": 2233.0,
+     "pct": 1.24
     }
    ]
   }

@@ -69,8 +69,8 @@ def main() -> int:
             closes = df["Close"].dropna()
             # a today-dated bar fetched before the 15:30 IST close is the live price, not a close
             try:
-                from market_clock import keep_mask
-                m = keep_mask([d.strftime("%Y-%m-%d") for d in closes.index])
+                from market_clock import guard
+                m = guard([d.strftime("%Y-%m-%d") for d in closes.index], script="build_index_periods", symbol=sym)
                 if not all(m):
                     closes = closes[m]
             except Exception:

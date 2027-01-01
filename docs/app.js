@@ -1379,6 +1379,48 @@ async function yearReviewCard(){
       h.className = 'sub'; h.style.cssText = 'margin:14px 0 4px;font-weight:600';
       h.textContent = '2025 against 2026';
       box.append(h);
+
+      // SECTOR MEDIANS, SIDE BY SIDE. Two bars per sector on one scale: 2025 in grey, 2026 in
+      // green or red. A table says the numbers; this shows which way each sector turned.
+      {
+        const secs = (c.sectors || []).filter(x => x.y2026 != null)
+          .slice().sort((a, b) => (b.y2026 || 0) - (a.y2026 || 0));
+        const vals = [];
+        secs.forEach(x => { if (x.y2025 != null) vals.push(Math.abs(x.y2025)); vals.push(Math.abs(x.y2026)); });
+        const maxAbs = Math.max(1e-9, ...vals);
+        if (secs.length){
+          const ch = document.createElement('div');
+          ch.style.cssText = 'margin:2px 0 10px';
+          const bar = (v, muted) => {
+            if (v == null) return '<span style="display:block;height:5px"></span>';
+            const w = Math.max(1.5, Math.abs(v) / maxAbs * 100);
+            return '<span style="display:block;height:5px;border-radius:3px;width:' + w.toFixed(1) + '%;' +
+              (muted ? 'background:var(--dim);opacity:.55' : 'background:' + (v >= 0 ? 'var(--up)' : 'var(--down)') + ';opacity:.9') +
+              '"></span>';
+          };
+          secs.forEach(x => {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:grid;grid-template-columns:minmax(96px,34%) 1fr 96px;' +
+              'gap:6px;align-items:center;margin:4px 0;font-size:12px';
+            row.innerHTML =
+              '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.sector) + '</span>' +
+              '<span>' + bar(x.y2025, true) + bar(x.y2026, false) + '</span>' +
+              '<span style="text-align:right;font-variant-numeric:tabular-nums;line-height:1.2">' +
+                '<span style="display:block;opacity:.6">' +
+                  (x.y2025 == null ? '\u2014' : (x.y2025 >= 0 ? '+' : '') + num(x.y2025, 1) + '%') + '</span>' +
+                '<span style="display:block">' + (x.y2026 >= 0 ? '+' : '') + num(x.y2026, 1) + '%</span>' +
+              '</span>';
+            ch.append(row);
+          });
+          box.append(ch);
+          const lg = document.createElement('p');
+          lg.className = 'sub';
+          lg.style.cssText = 'margin:0 0 8px;font-size:11px';
+          lg.textContent = 'Top bar of each pair: 2025 (grey). Bottom bar: 2026.';
+          box.append(lg);
+        }
+      }
+
       box.append(makeTable(rows, [
         { k: 'group', label: 'Group' },
         { k: 'name', label: 'Name' },
@@ -1466,8 +1508,66 @@ async function yearReviewCard(){
     box, 'year_review.json \u00b7 built by scripts/build_year_review.py', 'year_review.json', 30);
 }
 
+/* =====================================================================================
+   WHAT THE MARKET CLOCK DROPPED. A today-dated index bar fetched before the 15:30 IST close is
+   a live price, not a close - on 31 December four files carried four different "closes". The
+   fetchers now drop that bar (scripts/market_clock.py) and record each drop in
+   docs/market_clock.json; this card is that record.
+   ===================================================================================== */
+async function marketClockCard(){
+  let d;
+  try { d = await J('market_clock.json'); } catch (_) { return null; }
+  if (!d) return null;
+  const drops = (d && d.drops) || [];
+  const lc = d.last_check || null;
+  if (!drops.length && !lc) return null;
+  const box = document.createElement('div');
+  const last = drops.length ? drops[drops.length - 1] : null;
+  const head = document.createElement('p');
+  head.className = 'big';
+  head.style.margin = '0 0 2px';
+  head.textContent = drops.length
+    ? drops.length + (drops.length === 1 ? ' bar' : ' bars') + ' dropped'
+    : 'Nothing dropped';
+  box.append(head);
+  const sub = document.createElement('p');
+  sub.className = 'sub';
+  sub.style.margin = '0 0 8px';
+  sub.textContent = 'A bar dated today and fetched before the 15:30 IST close is a live price, not a '
+    + 'close. The fetcher drops it and the next run writes the real one. '
+    + (last ? 'Last drop: ' + esc(last.symbol) + ' on ' + esc(last.date) + ' (' + esc(last.script) + '). '
+            : '')
+    + (lc ? 'Last check ' + esc(String(lc.at || '').slice(0, 16).replace('T', ' ')) + ' on '
+            + esc(lc.symbol || '') + ' (' + esc(lc.script || '') + ') - '
+            + (d.session_closed ? 'after the close, nothing to drop.' : 'before the close.') : '');
+  box.append(sub);
+  if (!drops.length){
+    const n0 = document.createElement('p');
+    n0.className = 'note';
+    n0.textContent = d.note || '';
+    box.append(n0);
+    return card('Bars the clock refused', 'last check ' + (lc ? String(lc.at || '').slice(0, 16).replace('T', ' ') : ''),
+      box, 'market_clock.json \u00b7 scripts/market_clock.py');
+  }
+  box.append(makeTable(drops.slice().reverse().map(x => ({
+    at: String(x.at || '').slice(0, 16).replace('T', ' '), script: x.script, symbol: x.symbol, date: x.date
+  })), [
+    { k: 'at', label: 'Dropped at' },
+    { k: 'symbol', label: 'Series' },
+    { k: 'date', label: 'Bar date' },
+    { k: 'script', label: 'Fetcher' }
+  ], { limit: 20, noSearch: true, csvName: 'arthasaar-market-clock-drops' }));
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+  return card('Bars the clock refused', 'before the 15:30 IST close', box,
+    'market_clock.json \u00b7 scripts/market_clock.py');
+}
+
 async function renderMarket(main){
   { const yr = await yearReviewCard(); if (yr) main.append(yr); }
+  { const mc = await marketClockCard(); if (mc) main.append(mc); }
   await snapshotDiffCard(main);
   const [ipCard, flCard] = await Promise.all([indexPeriodCard(), flowTableCard()]);
   if (ipCard) main.append(ipCard);
@@ -16584,7 +16684,94 @@ async function renderSeasonality(main){
     + '<p style="margin:0;line-height:1.65">Past seasonality describes what happened. It is not a '
     + 'forecast, and nothing here is advice to buy, sell or time anything.</p>';
   main.append(card('What could make this wrong', 'read this', cav, ''));
+/* =====================================================================================
+   GANN'S SEASONAL DATES, TESTED. The letter "Seasonal Changes on Stocks" names dates on which
+   stocks make important tops and bottoms. scripts/build_gann_dates.py takes each date, every
+   year the Nifty history covers, and asks whether that session was a swing high or low - the
+   highest or lowest close of the five sessions either side - then compares that with every
+   session, which is what chance alone gives.
+   ===================================================================================== */
+async function gannDatesCard(){
+  let d;
+  try { d = await J('gann_dates.json'); } catch (_) { return null; }
+  if (!d || !(d.seasonal || []).length) return null;
+  const box = document.createElement('div');
+  const p = d.pooled || {};
+  const base = (d.baseline || {}).pct;
+
+  const head = document.createElement('p');
+  head.className = 'big';
+  head.style.margin = '0 0 2px';
+  head.innerHTML = (p.hit_pct != null ? num(p.hit_pct, 1) + '%' : '\u2014') +
+    ' <span style="font-size:14px" class="sub">of Gann-date sessions were a swing high or low</span>';
+  box.append(head);
+
+  const sub = document.createElement('p');
+  sub.className = 'sub';
+  sub.style.margin = '0 0 8px';
+  sub.textContent = 'Any session does it ' + num(base, 1) + '% of the time (' + d.swing_window +
+    '-session window). ' + (p.hits != null ? p.hits + ' of ' + p.tries + ' tries' : '') +
+    ', z = ' + num(p.z, 2) + '. ' + (p.z != null && Math.abs(p.z) >= 2
+      ? 'That clears the bar - but on ten years it is still one or two years.'
+      : 'That is inside what chance gives: the dates did not beat a calendar here.');
+  box.append(sub);
+
+  const cols = [
+    { k: 'label', label: 'Date' },
+    { k: 'note', label: 'What Gann says' },
+    { k: 'hits', label: 'Turns', r: 1, html: (v, r) => v + '/' + r.years },
+    { k: 'hit_pct', label: 'Hit %', r: 1, html: v => v == null ? '\u2014' : num(v, 1) + '%' },
+    { k: 'z', label: 'z', r: 1, html: v => v == null ? '\u2014' : num(v, 2) }
+  ];
+  box.append(makeTable(d.seasonal, cols, { limit: 20, noSearch: true, csvName: 'arthasaar-gann-dates' }));
+
+  if ((d.monthly || []).length){
+    const h2 = document.createElement('p');
+    h2.className = 'sub'; h2.style.cssText = 'margin:14px 0 4px;font-weight:600';
+    h2.textContent = 'The 30-degree dates from the same letter';
+    box.append(h2);
+    box.append(makeTable(d.monthly, cols, { limit: 20, noSearch: true, csvName: 'arthasaar-gann-monthly' }));
+  }
+
+  if ((d.year_extremes || []).length){
+    const h3 = document.createElement('p');
+    h3.className = 'sub'; h3.style.cssText = 'margin:14px 0 4px;font-weight:600';
+    h3.textContent = 'Was the year\u2019s high or low near a date?';
+    box.append(h3);
+    const ne = document.createElement('p');
+    ne.className = 'sub';
+    ne.style.margin = '0 0 6px';
+    ne.textContent = d.years_near_a_date + ' of ' + d.years_measured + ' years (' + num(d.near_pct, 0)
+      + '%) had the year\u2019s high or low within ' + d.swing_window + ' sessions of a Gann date. '
+      + 'The dates cover ' + num(d.coverage_pct_of_sessions, 0) + '% of all sessions, so chance alone '
+      + 'gives ' + num(d.expected_near_pct_by_chance, 0) + '%.';
+    box.append(ne);
+    box.append(makeTable(d.year_extremes.map(x => ({
+      year: x.year, high_date: x.high_date, high: x.high, low_date: x.low_date, low: x.low,
+      near: x.near_a_gann_date ? 'yes' : 'no'
+    })), [
+      { k: 'year', label: 'Year', html: v => String(v) },
+      { k: 'high_date', label: 'Year high' },
+      { k: 'high', label: 'High', r: 1, html: v => num(v, 0) },
+      { k: 'low_date', label: 'Year low' },
+      { k: 'low', label: 'Low', r: 1, html: v => num(v, 0) },
+      { k: 'near', label: 'Near a date' }
+    ], { limit: 15, noSearch: true, csvName: 'arthasaar-gann-year-extremes' }));
+  }
+
+  const note = document.createElement('p');
+  note.className = 'sub';
+  note.style.margin = '8px 0 0';
+  note.style.lineHeight = '1.6';
+  note.textContent = (d.note || '') + ' ' + (d.cautions || []).join(' ');
+  box.append(note);
+
+  return card('Gann\u2019s seasonal dates, tested', d.symbol + ' \u00b7 ' + d.from.slice(0, 4) + ' to '
+    + d.to.slice(0, 4), box, 'gann_dates.json \u00b7 built by scripts/build_gann_dates.py');
+}
+
   { const dc = await decemberCard(); if (dc) main.append(dc); }
+  { const gd = await gannDatesCard(); if (gd) main.append(gd); }
 }
 
 async function renderAstro(main){

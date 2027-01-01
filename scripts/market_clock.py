@@ -51,3 +51,85 @@ def keep_mask(iso_dates, now: datetime | None = None):
         return [True] * len(dates)
     today = (now or now_ist()).date().isoformat()
     return [d != today for d in dates]
+
+
+# ---------------------------------------------------------------------------------------------
+# WHAT THE GUARD DROPPED
+# ---------------------------------------------------------------------------------------------
+DROPS = "docs/market_clock.json"
+
+
+def note_drop(script, symbol, date, now=None):
+    """Remember that a today-dated bar was dropped, so the site can show it."""
+    import json
+    from pathlib import Path
+    now = now or now_ist()
+    try:
+        cur = json.loads(Path(DROPS).read_text(encoding="utf-8"))
+    except Exception:
+        cur = {}
+    drops = [d for d in (cur.get("drops") or []) if isinstance(d, dict)]
+    drops.append({"at": now.strftime("%Y-%m-%dT%H:%M:%S%z"), "script": script,
+                  "symbol": symbol, "date": date})
+    cur = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "drops": drops[-60:],
+           "count": len(drops[-60:]),
+           "note": ("Bars the market clock refused: a today-dated bar fetched before the 15:30 IST "
+                    "close is a live price, not a close, so the fetcher drops it and the next run "
+                    "writes the real one.")}
+    try:
+        Path(DROPS).parent.mkdir(parents=True, exist_ok=True)
+        Path(DROPS).write_text(json.dumps(cur, separators=(",", ":")), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _read():
+    import json
+    from pathlib import Path
+    try:
+        return json.loads(Path(DROPS).read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _write(cur):
+    import json
+    from pathlib import Path
+    try:
+        Path(DROPS).parent.mkdir(parents=True, exist_ok=True)
+        Path(DROPS).write_text(json.dumps(cur, separators=(",", ":")), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def guard(iso_dates, script="", symbol="", now=None):
+    """keep_mask(), and record what was checked and what was dropped.
+
+    The file is written on every call - not only when a bar is dropped - so the site can say
+    "checked, nothing dropped" as well as list the drops. Without that the page would be blank
+    on every day the guard had nothing to do, which reads the same as the guard not running.
+    """
+    now = now or now_ist()
+    dates = [str(d)[:10] for d in iso_dates]
+    mask = keep_mask(dates, now)
+    dropped = not all(mask)
+    cur = _read()
+    drops = [d for d in (cur.get("drops") or []) if isinstance(d, dict)]
+    if dropped:
+        today = now.date().isoformat()
+        drops.append({"at": now.strftime("%Y-%m-%dT%H:%M:%S%z"), "script": script,
+                      "symbol": symbol, "date": today})
+    cur = {
+        "updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "session_closed": session_closed(now),
+        "drops": drops[-60:],
+        "count": len(drops[-60:]),
+        "last_check": {"at": now.strftime("%Y-%m-%dT%H:%M:%S%z"), "script": script, "symbol": symbol,
+                       "dropped": bool(dropped)},
+        "note": ("Bars the market clock refused: a today-dated bar fetched before the 15:30 IST "
+                 "close is a live price, not a close, so the fetcher drops it and the next run "
+                 "writes the real one."),
+    }
+    _write(cur)
+    return mask

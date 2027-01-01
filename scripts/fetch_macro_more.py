@@ -86,8 +86,8 @@ def main() -> int:
         }).dropna()
         # a today-dated bar fetched before the 15:30 IST close is a live price, not a close
         try:
-            from market_clock import keep_mask
-            m = keep_mask(d["date"].dt.strftime("%Y-%m-%d").tolist())
+            from market_clock import guard
+            m = guard(d["date"].dt.strftime("%Y-%m-%d").tolist(), script="fetch_macro_more", symbol=sym)
             if not all(m):
                 print(f"  {sym:<12} dropped today's partial bar ({m.count(False)})")
                 d = d[m]

@@ -466,6 +466,12 @@ jobs:
       - name: "7i15. Ten-session market recap"
         run: python scripts/build_recap.py || true
 
+      # GANN'S SEASONAL DATES, TESTED. Each date from the letter, every year the Nifty history
+      # covers, and whether that session was a swing high or low against the same count over
+      # every session.
+      - name: "7y-2. Gann seasonal dates, tested"
+        run: python scripts/run_step.py --name gann_dates -- python scripts/build_gann_dates.py
+
       # THE YEAR IN REVIEW. Indices, sectors, best and worst stocks, the other asset classes and
       # the Nifty PE - one file the Market page reads at the top.
       - name: "7y-1. Year in review (indices, sectors, stocks, assets, valuation)"

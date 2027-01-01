@@ -70,10 +70,10 @@ def _download(sym: str, period: str, interval: str) -> pd.DataFrame | None:
             df["symbol"] = sym
             # a today-dated bar fetched before the 15:30 IST close is the live price, not a close
             try:
-                from market_clock import keep_mask
+                from market_clock import guard
                 dcol = "date" if "date" in df.columns else ("datetime" if "datetime" in df.columns else None)
                 if dcol:
-                    m = keep_mask(pd.to_datetime(df[dcol]).dt.strftime("%Y-%m-%d").tolist())
+                    m = guard(pd.to_datetime(df[dcol]).dt.strftime("%Y-%m-%d").tolist(), script="fetch_yahoo", symbol=sym)
                     if not all(m):
                         df = df[m].reset_index(drop=True)
             except Exception:

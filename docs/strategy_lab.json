@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-31T20:05:11Z",
+ "updated": "2026-12-31T23:30:13Z",
  "history_from": "2017-01-02",
- "history_to": "2026-12-31",
+ "history_to": "2026-12-30",
  "tests": [
   {
    "claim": "Nifty rises in December, called the Santa Rally",
@@ -43,7 +43,7 @@
    "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
    "needs": "live bid and ask on four legs of one strike pair, captured at one instant",
    "testable": true,
-   "result": "12 strike pairs priced; median return 220% for the holding period, best 16,567%",
+   "result": "14 strike pairs priced; median return 44% for the holding period, best 1,861%",
    "comparison": "the repo rate is about 6.5% a year; a real box sits near it",
    "verdict": "the data cannot price it",
    "detail": "These figures are impossible, and that is the finding. A box needs four prices from the same moment; this repo stores one last-traded price per contract per day, and deep strikes trade under a rupee. The video's own first step is 'take the bid and ask', which is exactly what is missing."
@@ -61,10 +61,10 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "64,324 nights, 62.4% gapped up, median +0.296%, mean +0.482%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.126% on the median",
+   "result": "65,311 nights, 62.2% gapped up, median +0.293%, mean +0.479%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.123% on the median",
    "verdict": "survives costs",
-   "detail": "The mean is 1.63 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
+   "detail": "The mean is 1.64 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },
   {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",

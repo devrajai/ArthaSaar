@@ -4,20 +4,20 @@ Data: 2026-12-31
 
 ## Market
 
-- **2,805** stocks scan hue
-- **1,076** 200-day average ke upar (38.4%)
-- **220** mein dono signals on
-- 20-day volatility ka average **64.7%**
+- **2,838** stocks scan hue
+- **1,073** 200-day average ke upar (37.8%)
+- **104** mein dono signals on
+- 20-day volatility ka average **50.8%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDBETF | 1,115.5 | +1.0% | 100 | +2.9% | -3% |
-| LIQUIDSHRI | 1,138.24 | +1.0% | 100 | +2.8% | -0% |
-| LIQGRWBEES | 1,071.89 | +1.0% | 100 | +2.9% | - |
-| LIQUIDCASE | 117.73 | +1.0% | 100 | +3.0% | -0% |
-| LIQUIDPLUS | 1,120.62 | +1.0% | 100 | +3.0% | - |
+| LIQUIDSHRI | 1,138.24 | +0.0% | 100 | +2.0% | -0% |
+| LIQGRWBEES | 1,071.89 | +0.0% | 100 | +2.0% | - |
+| LIQUIDADD | 1,162.55 | +0.0% | 100 | +2.1% | -0% |
+| LIQUIDBETF | 1,115.5 | +0.0% | 100 | +2.0% | -3% |
+| LIQUIDCASE | 117.73 | +0.0% | 100 | +2.1% | -0% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -42,7 +42,7 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 - Dollar may wrong-foot bears again in 2027, say investors _(ET Markets)_
 - Adani Power and Adani Enterprises among 5 Adani group stocks that surge upto 27% in 2026. Do you hold any of t _(ET Markets)_
 - Indian bonds suffer worst year since 2022 on oil shock, rate hikes _(ET Markets)_
-- US Stock Market live: US stocks fall as AI concerns, rising yields and Iran tensions weigh on Wall Street _(ET Markets)_
+- US Stock Market Highlights: US stocks end 2026 lower as oil surge and AI worries weigh on Wall Street _(ET Markets)_
 - Smallcap mutual funds rule 2026 return charts. Check top 5 performers _(ET Markets)_
 - Aegis Logistics among 8 stocks hitting 52-week highs; stock rallies up to 29% in a month _(ET Markets)_
 - SEBI notifies eight-year tenure cap for depository MDs, tighter gold and silver ETF storage norms _(ET Markets)_

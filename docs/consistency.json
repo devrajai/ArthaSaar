@@ -19,8 +19,8 @@
   {
    "pair": "stocks.json vs universe.json",
    "compared": 2238,
-   "differing": 1863,
-   "share_pct": 83.2,
+   "differing": 1857,
+   "share_pct": 83.0,
    "worst": [
     {
      "symbol": "MELSTAR",
@@ -29,10 +29,28 @@
      "pct": 6017.65
     },
     {
+     "symbol": "SUPREMEENG",
+     "a": 1.05,
+     "b": 8.51,
+     "pct": 710.48
+    },
+    {
+     "symbol": "RAJRILTD",
+     "a": 4.25,
+     "b": 22.76,
+     "pct": 435.53
+    },
+    {
      "symbol": "STYLAMIND",
      "a": 630.42,
      "b": 3194.4,
      "pct": 406.71
+    },
+    {
+     "symbol": "QUINTEGRA",
+     "a": 1.94,
+     "b": 6.94,
+     "pct": 257.73
     },
     {
      "symbol": "VIJIFIN",
@@ -41,34 +59,16 @@
      "pct": 224.53
     },
     {
+     "symbol": "ROLLT",
+     "a": 2.1,
+     "b": 5.69,
+     "pct": 170.95
+    },
+    {
      "symbol": "VERANDA",
      "a": 212.76,
      "b": 14.57,
      "pct": 93.15
-    },
-    {
-     "symbol": "DSKULKARNI",
-     "a": 41.8,
-     "b": 80.67,
-     "pct": 92.99
-    },
-    {
-     "symbol": "SETUINFRA",
-     "a": 2.2,
-     "b": 0.33,
-     "pct": 85.0
-    },
-    {
-     "symbol": "SIMBHALS",
-     "a": 34.97,
-     "b": 5.5,
-     "pct": 84.27
-    },
-    {
-     "symbol": "UNIVPHOTO",
-     "a": 376.39,
-     "b": 688.5,
-     "pct": 82.92
     }
    ]
   },

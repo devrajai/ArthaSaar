@@ -1,23 +1,23 @@
 # Aaj ka brief
 
-Data: 2026-12-31
+Data: 2027-01-01
 
 ## Market
 
-- **2,838** stocks scan hue
-- **1,073** 200-day average ke upar (37.8%)
-- **104** mein dono signals on
-- 20-day volatility ka average **50.8%**
+- **2,835** stocks scan hue
+- **1,052** 200-day average ke upar (37.1%)
+- **56** mein dono signals on
+- 20-day volatility ka average **46.4%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDSHRI | 1,138.24 | +0.0% | 100 | +2.0% | -0% |
-| LIQGRWBEES | 1,071.89 | +0.0% | 100 | +2.0% | - |
-| LIQUIDADD | 1,162.55 | +0.0% | 100 | +2.1% | -0% |
-| LIQUIDBETF | 1,115.5 | +0.0% | 100 | +2.0% | -3% |
-| LIQUIDCASE | 117.73 | +0.0% | 100 | +2.1% | -0% |
+| LIQUIDSHRI | 1,138.05 | +0.0% | 100 | +2.0% | -0% |
+| LIQGRWBEES | 1,071.72 | +0.0% | 100 | +2.0% | - |
+| LIQUIDADD | 1,162.35 | +0.0% | 100 | +2.1% | -0% |
+| LIQUIDBETF | 1,115.34 | +0.0% | 100 | +2.0% | -3% |
+| LIQUIDCASE | 117.71 | +0.0% | 100 | +2.1% | -0% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,6 +38,7 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
+- SpiceJet delays overdue June-quarter results amid funding crisis _(ET Markets)_
 - Up to 760% returns! Meet the top wealth-creator stocks of the US markets in 2026 _(ET Markets)_
 - Dollar may wrong-foot bears again in 2027, say investors _(ET Markets)_
 - Adani Power and Adani Enterprises among 5 Adani group stocks that surge upto 27% in 2026. Do you hold any of t _(ET Markets)_
@@ -45,7 +46,6 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 - US Stock Market Highlights: US stocks end 2026 lower as oil surge and AI worries weigh on Wall Street _(ET Markets)_
 - Smallcap mutual funds rule 2026 return charts. Check top 5 performers _(ET Markets)_
 - Aegis Logistics among 8 stocks hitting 52-week highs; stock rallies up to 29% in a month _(ET Markets)_
-- SEBI notifies eight-year tenure cap for depository MDs, tighter gold and silver ETF storage norms _(ET Markets)_
 
 ## Astrology ka record
 

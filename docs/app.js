@@ -1119,6 +1119,49 @@ async function flowTableCard(){
     ['FII, ' + twenty.length + ' sessions', (sum(twenty,'fii') > 0 ? '+' : sum(twenty,'fii') < 0 ? '-' : '') + '\u20b9' + num(Math.abs(sum(twenty,'fii'))) + ' cr', 'reported'],
     ['DII, ' + twenty.length + ' sessions', (sum(twenty,'dii') > 0 ? '+' : sum(twenty,'dii') < 0 ? '-' : '') + '\u20b9' + num(Math.abs(sum(twenty,'dii'))) + ' cr', 'reported']
   ]));
+  // BY MONTH. The daily rows are noisy; a month's total is the unit the flow is usually read in.
+  // Two bars per month on one scale - FII above, DII below - so a month where they moved opposite
+  // ways is visible at a glance.
+  {
+    const byMonth = {};
+    hist.forEach(h => {
+      const m = String(h.date).slice(0, 7);
+      const b = byMonth[m] || (byMonth[m] = { month: m, fii: 0, dii: 0, days: 0 });
+      b.fii += (h.fii || 0); b.dii += (h.dii || 0); b.days += 1;
+    });
+    const ms = Object.keys(byMonth).sort().slice(-24).map(k => byMonth[k]);
+    if (ms.length >= 2){
+      const hh = document.createElement('p');
+      hh.className = 'sub'; hh.style.cssText = 'margin:12px 0 4px;font-weight:600';
+      hh.textContent = 'By month, \u20b9 crore (last ' + ms.length + ' months held)';
+      box.append(hh);
+      const maxAbs = Math.max(1e-9, ...ms.map(m => Math.max(Math.abs(m.fii), Math.abs(m.dii))));
+      const ch = document.createElement('div');
+      ch.style.cssText = 'margin:2px 0 8px';
+      const bar = (v) => '<span style="display:block;height:5px;border-radius:3px;width:'
+        + Math.max(1.5, Math.abs(v) / maxAbs * 100).toFixed(1) + '%;background:'
+        + (v >= 0 ? 'var(--up)' : 'var(--down)') + ';opacity:.85"></span>';
+      ms.slice().reverse().forEach(m => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:grid;grid-template-columns:64px 1fr 84px;gap:6px;'
+          + 'align-items:center;margin:4px 0;font-size:12px';
+        row.innerHTML =
+          '<span>' + esc(m.month) + '</span>' +
+          '<span>' + bar(m.fii) + bar(m.dii) + '</span>' +
+          '<span style="text-align:right;font-variant-numeric:tabular-nums;line-height:1.2">' +
+            '<span style="display:block">' + (m.fii >= 0 ? '+' : '') + num(m.fii, 0) + '</span>' +
+            '<span style="display:block;opacity:.65">' + (m.dii >= 0 ? '+' : '') + num(m.dii, 0) + '</span>' +
+          '</span>';
+        ch.append(row);
+      });
+      box.append(ch);
+      const lg = document.createElement('p');
+      lg.className = 'sub'; lg.style.cssText = 'margin:0 0 8px;font-size:11px';
+      lg.textContent = 'Top bar: FII. Bottom bar: DII. Values in \u20b9 crore, sum of the sessions held in that month.';
+      box.append(lg);
+    }
+  }
+
   // THE MULTI-DAY VIEW. A single session says little; the running total over the last 60
   // sessions is what shows whether the institutions were buying or selling through the month.
   {
@@ -16734,6 +16777,75 @@ async function renderSeasonality(main){
    highest or lowest close of the five sessions either side - then compares that with every
    session, which is what chance alone gives.
    ===================================================================================== */
+/* =====================================================================================
+   HOW OFTEN DOES THE NIFTY MOVE 5% IN TWO WEEKS? Ten-session windows over the whole daily
+   history, the share that cleared 3/5/7%, the same by year, and the biggest window of each
+   month - so "which months" has an answer. Built by scripts/build_move_stats.py.
+   ===================================================================================== */
+async function twoWeekMovesCard(){
+  let d;
+  try { d = await J('nifty_moves.json'); } catch (_) { return null; }
+  if (!d || !d.base) return null;
+  const b = d.base;
+  const box = document.createElement('div');
+
+  const head = document.createElement('p');
+  head.className = 'big';
+  head.style.margin = '0 0 2px';
+  head.textContent = num(b.ge_5, 1) + '% of two-week windows moved 5% or more';
+  box.append(head);
+  const sub = document.createElement('p');
+  sub.className = 'sub';
+  sub.style.margin = '0 0 8px';
+  sub.textContent = b.n + ' ten-session windows from ' + b.from.slice(0, 4) + ' to '
+    + b.to.slice(0, 4) + ' \u00b7 ' + num(b.up_5, 1) + '% up 5%, ' + num(b.down_5, 1)
+    + '% down 5% \u00b7 median move ' + num(b.median_abs, 2) + '% \u00b7 90th percentile '
+    + num(b.p90_abs, 2) + '%' + (d.vix ? ' \u00b7 VIX ' + num(d.vix.value, 1) + ' implies '
+    + num(d.vix.sigma_pct, 2) + '% for ten sessions, so 5% is ' + num(d.vix.five_pct_in_sigma, 1)
+    + ' sigma (VIX of ' + d.vix.date + ')' : '');
+  box.append(sub);
+
+  const th = document.createElement('div');
+  th.append(tiles([
+    ['3% or more', num(b.ge_3, 1) + '%', 'of all windows'],
+    ['5% or more', num(b.ge_5, 1) + '%', 'about 1 in ' + Math.round(100 / (b.ge_5 || 1))],
+    ['7% or more', num(b.ge_7, 1) + '%', 'of all windows']
+  ]));
+  box.append(th);
+
+  const h2 = document.createElement('p');
+  h2.className = 'sub'; h2.style.cssText = 'margin:14px 0 4px;font-weight:600';
+  h2.textContent = 'The biggest two-week move in each month, ranked';
+  box.append(h2);
+  box.append(makeTable(d.top_months, [
+    { k: 'month', label: 'Month' },
+    { k: 'pct', label: 'Move', r: 1, html: v => '<span class="' + (v > 0 ? 'up' : 'dn') + '">'
+      + (v > 0 ? '+' : '') + num(v, 1) + '%</span>' },
+    { k: 'date', label: 'Window ended' },
+    { k: 'n', label: 'Windows', r: 1 },
+    { k: 'ge_5', label: '5%+', r: 1 }
+  ], { limit: 20, noSearch: true, csvName: 'arthasaar-two-week-moves' }));
+
+  const h3 = document.createElement('p');
+  h3.className = 'sub'; h3.style.cssText = 'margin:14px 0 4px;font-weight:600';
+  h3.textContent = 'By year';
+  box.append(h3);
+  box.append(makeTable(d.years, [
+    { k: 'year', label: 'Year', html: v => String(v) },
+    { k: 'n', label: 'Windows', r: 1 },
+    { k: 'ge_5', label: '5%+', r: 1 },
+    { k: 'share', label: 'Share', r: 1, html: v => num(v, 1) + '%' }
+  ], { limit: 15, noSearch: true }));
+
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.note || '') + ' ' + (d.cautions || []).join(' ');
+  box.append(n);
+
+  return card('Two-week moves', b.n + ' windows \u00b7 ' + b.from.slice(0, 4) + ' to '
+    + b.to.slice(0, 4), box, 'nifty_moves.json \u00b7 built by scripts/build_move_stats.py');
+}
+
 async function gannDatesCard(){
   let d;
   try { d = await J('gann_dates.json'); } catch (_) { return null; }
@@ -16814,6 +16926,7 @@ async function gannDatesCard(){
 }
 
   { const dc = await decemberCard(); if (dc) main.append(dc); }
+  { const tw = await twoWeekMovesCard(); if (tw) main.append(tw); }
   { const gd = await gannDatesCard(); if (gd) main.append(gd); }
 }
 

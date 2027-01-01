@@ -473,6 +473,11 @@ jobs:
       - name: "7i15. Ten-session market recap"
         run: python scripts/build_recap.py || true
 
+      # TWO-WEEK MOVES. How often the Nifty moves 3/5/7% over ten sessions, by year, and the
+      # biggest window in each month.
+      - name: "7y-3. Two-week move base rates"
+        run: python scripts/run_step.py --name move_stats -- python scripts/build_move_stats.py
+
       # GANN'S SEASONAL DATES, TESTED. Each date from the letter, every year the Nifty history
       # covers, and whether that session was a swing high or low against the same count over
       # every session.

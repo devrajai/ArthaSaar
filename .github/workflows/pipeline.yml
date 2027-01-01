@@ -311,6 +311,13 @@ jobs:
       - name: "7i2. Publish FII/DII cash flows"
         run: python scripts/build_fii_dii.py || true
 
+      # NSE's endpoint returns only the latest session, so the history was one row a day. This
+      # fills any date the published history does not hold from the public daily archive
+      # (Hugging Face tietiy/nse-fii-dii-daily, CC BY 4.0) - usually nothing to fetch, a couple
+      # of sessions after a gap.
+      - name: "7i3. Backfill the FII/DII history"
+        run: python scripts/backfill_fii_dii.py || true
+
       - name: "7j. Mutual fund NAVs (AMFI)"
         run: python scripts/fetch_amfi.py || true
 

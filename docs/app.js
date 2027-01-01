@@ -1100,8 +1100,11 @@ async function flowTableCard(){
   if (!hist.length) return null;
   hist.sort((a, b) => (a.date < b.date ? 1 : -1));   // newest first
 
-  const rows = hist.map(h => ({ date: h.date, fii: h.fii, dii: h.dii,
-    net: (h.fii || 0) + (h.dii || 0) }));
+  // rolling 5-session sums, so one big day does not read as a trend
+  const roll5 = (k) => hist.map((_, i) => hist.slice(i, i + 5).reduce((a, h) => a + (h[k] || 0), 0));
+  const fii5 = roll5('fii'), dii5 = roll5('dii');
+  const rows = hist.map((h, i) => ({ date: h.date, fii: h.fii, dii: h.dii,
+    net: (h.fii || 0) + (h.dii || 0), fii5: fii5[i], dii5: dii5[i] }));
   const sum = (arr, k) => arr.reduce((s, h) => s + (h[k] || 0), 0);
   const five = hist.slice(0, 5), twenty = hist.slice(0, 20);
   const tf = sum(hist, 'fii'), td = sum(hist, 'dii');
@@ -1109,26 +1112,66 @@ async function flowTableCard(){
   const box = document.createElement('div');
   // 5 and 20 session totals, because a single day of flows says very little on its own
   box.append(tiles([
-    ['FII, latest', (rows[0].fii > 0 ? '+' : '') + '\u20b9' + num(rows[0].fii) + ' cr', rows[0].date],
-    ['DII, latest', (rows[0].dii > 0 ? '+' : '') + '\u20b9' + num(rows[0].dii) + ' cr', rows[0].date],
-    ['FII, ' + five.length + ' sessions', (sum(five,'fii') > 0 ? '+' : '') + '\u20b9' + num(sum(five,'fii')) + ' cr', 'reported'],
-    ['DII, ' + five.length + ' sessions', (sum(five,'dii') > 0 ? '+' : '') + '\u20b9' + num(sum(five,'dii')) + ' cr', 'reported'],
-    ['FII, ' + twenty.length + ' sessions', (sum(twenty,'fii') > 0 ? '+' : '') + '\u20b9' + num(sum(twenty,'fii')) + ' cr', 'reported'],
-    ['DII, ' + twenty.length + ' sessions', (sum(twenty,'dii') > 0 ? '+' : '') + '\u20b9' + num(sum(twenty,'dii')) + ' cr', 'reported']
+    ['FII, latest', (rows[0].fii > 0 ? '+' : rows[0].fii < 0 ? '-' : '') + '\u20b9' + num(Math.abs(rows[0].fii)) + ' cr', rows[0].date],
+    ['DII, latest', (rows[0].dii > 0 ? '+' : rows[0].dii < 0 ? '-' : '') + '\u20b9' + num(Math.abs(rows[0].dii)) + ' cr', rows[0].date],
+    ['FII, ' + five.length + ' sessions', (sum(five,'fii') > 0 ? '+' : sum(five,'fii') < 0 ? '-' : '') + '\u20b9' + num(Math.abs(sum(five,'fii'))) + ' cr', 'reported'],
+    ['DII, ' + five.length + ' sessions', (sum(five,'dii') > 0 ? '+' : sum(five,'dii') < 0 ? '-' : '') + '\u20b9' + num(Math.abs(sum(five,'dii'))) + ' cr', 'reported'],
+    ['FII, ' + twenty.length + ' sessions', (sum(twenty,'fii') > 0 ? '+' : sum(twenty,'fii') < 0 ? '-' : '') + '\u20b9' + num(Math.abs(sum(twenty,'fii'))) + ' cr', 'reported'],
+    ['DII, ' + twenty.length + ' sessions', (sum(twenty,'dii') > 0 ? '+' : sum(twenty,'dii') < 0 ? '-' : '') + '\u20b9' + num(Math.abs(sum(twenty,'dii'))) + ' cr', 'reported']
   ]));
+  // THE MULTI-DAY VIEW. A single session says little; the running total over the last 60
+  // sessions is what shows whether the institutions were buying or selling through the month.
+  {
+    const asc = hist.slice().reverse();
+    const win = asc.slice(-60);
+    if (win.length >= 5){
+      let cf = 0, cd = 0;
+      const cumF = [], cumD = [];
+      win.forEach(h => { cf += (h.fii || 0); cd += (h.dii || 0); cumF.push(cf); cumD.push(cd); });
+      const hh = document.createElement('p');
+      hh.className = 'sub'; hh.style.cssText = 'margin:12px 0 4px;font-weight:600';
+      hh.textContent = 'Running total, last ' + win.length + ' sessions';
+      box.append(hh);
+      const mk = (label, arr, last) => {
+        const d = document.createElement('div');
+        const t = document.createElement('p');
+        t.className = 'sub'; t.style.margin = '0 0 2px';
+        t.innerHTML = label + ' <b>' + (last > 0 ? '+' : '') + '\u20b9' + num(last) + ' cr</b>';
+        d.append(t);
+        const sp = sparkline(arr, { unit: 'sessions', h: 60 });
+        if (sp){
+          // sparkline prints "x% over the window" - meaningless on a running total that starts
+          // negative and ends positive, so the range goes there instead
+          const rng = sp.lastChild;
+          if (rng) rng.textContent = win.length + ' sessions \u00b7 low ' + num(Math.min.apply(null, arr), 0)
+            + ' \u00b7 high ' + num(Math.max.apply(null, arr), 0) + ' \u20b9 cr';
+          d.append(sp);
+        }
+        return d;
+      };
+      box.append(mk('FII, cumulative', cumF, cf));
+      box.append(mk('DII, cumulative', cumD, cd));
+    }
+  }
+
   box.append(makeTable(rows, [
     {k:'date', label:'Date'},
     {k:'fii', label:'FII', r:1, html:v => v == null ? '\u2014'
       : '<span class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + (v > 0 ? '+' : '') + num(v) + '</span>'},
     {k:'dii', label:'DII', r:1, html:v => v == null ? '\u2014'
       : '<span class="' + (v > 0 ? 'up' : v < 0 ? 'dn' : '') + '">' + (v > 0 ? '+' : '') + num(v) + '</span>'},
-    {k:'net', label:'Net', r:1, html:v => (v > 0 ? '+' : '') + num(v)}
+    {k:'net', label:'Net', r:1, html:v => (v > 0 ? '+' : '') + num(v)},
+    {k:'fii5', label:'FII, 5 sessions', r:1, html:v => (v > 0 ? '+' : '') + num(v)},
+    {k:'dii5', label:'DII, 5 sessions', r:1, html:v => (v > 0 ? '+' : '') + num(v)}
   ], {limit:60, noSearch:true}));
 
   const p3 = document.createElement('p');
   p3.className = 'sub'; p3.style.margin = '10px 0 0';
-  p3.textContent = 'Rupees crore, cash market. NSE\'s endpoint returns only the latest session, so '
-    + 'this table grows one row a day - ' + hist.length + ' so far. It is not backfilled history.';
+  p3.textContent = 'Rupees crore, cash market. ' + hist.length + ' sessions held. '
+    + (f.backfilled && f.backfilled.credit ? f.backfilled.credit : '')
+    + ' NSE\'s own endpoint returns only the latest session, so the newest rows come from the '
+    + 'daily fetch and the older ones from that archive. The archive is not complete - a few '
+    + 'sessions are missing, and a rolling sum skips them rather than counting a zero.';
   box.append(p3);
 
   return card('FII and DII flows', hist.length + ' sessions', box,

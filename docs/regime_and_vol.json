@@ -1,0 +1,175 @@
+{
+  "generated_at": "2027-01-02T01:45Z",
+  "license": "BSD / MIT (Pure Open-Source Quant)",
+  "series": [
+    {
+      "symbol": "20MICRONS",
+      "as_of": "2026-10-23",
+      "spot": 174.94,
+      "regime": {
+        "regime": "CALM_UPTREND",
+        "confidence_pct": 99.8,
+        "stay_probability_pct": 95.7,
+        "engine": "hmmlearn_3state_gaussian"
+      },
+      "volatility": {
+        "trailing_22d_rv_pct": 30.93,
+        "har_5d_vol_pct": 41.27,
+        "har_21d_vol_pct": 48.15,
+        "gjr_garch_5d_vol_pct": 52.93,
+        "garch_engine": "gjr_garch_t",
+        "blended_5d_vol_pct": 47.1,
+        "implied_1d_move_pts": 5.2,
+        "implied_5d_move_pts": 11.6
+      }
+    },
+    {
+      "symbol": "21STCENMGM",
+      "as_of": "2026-10-23",
+      "spot": 48.05,
+      "regime": {
+        "regime": "CALM_UPTREND",
+        "confidence_pct": 100.0,
+        "stay_probability_pct": 91.8,
+        "engine": "hmmlearn_3state_gaussian"
+      },
+      "volatility": {
+        "trailing_22d_rv_pct": 44.87,
+        "har_5d_vol_pct": 19.07,
+        "har_21d_vol_pct": 34.96,
+        "gjr_garch_5d_vol_pct": 29.68,
+        "garch_engine": "gjr_garch_t",
+        "blended_5d_vol_pct": 24.38,
+        "implied_1d_move_pts": 0.7,
+        "implied_5d_move_pts": 1.7
+      }
+    },
+    {
+      "symbol": "360ONE",
+      "as_of": "2026-10-23",
+      "spot": 997.1,
+      "regime": {
+        "regime": "SIDEWAYS_CHOP",
+        "confidence_pct": 96.8,
+        "stay_probability_pct": 0.0,
+        "engine": "hmmlearn_3state_gaussian"
+      },
+      "volatility": {
+        "trailing_22d_rv_pct": 29.39,
+        "har_5d_vol_pct": 37.28,
+        "har_21d_vol_pct": 46.03,
+        "gjr_garch_5d_vol_pct": 33.49,
+        "garch_engine": "gjr_garch_t",
+        "blended_5d_vol_pct": 35.39,
+        "implied_1d_move_pts": 22.2,
+        "implied_5d_move_pts": 49.7
+      }
+    },
+    {
+      "symbol": "3BBLACKBIO",
+      "as_of": "2026-10-23",
+      "spot": 1334.4,
+      "regime": {
+        "regime": "HIGH_VOL_STRESS",
+        "confidence_pct": 92.2,
+        "stay_probability_pct": 0.0,
+        "engine": "hmmlearn_3state_gaussian"
+      },
+      "volatility": {
+        "trailing_22d_rv_pct": 64.45,
+        "har_5d_vol_pct": 50.98,
+        "har_21d_vol_pct": 44.35,
+        "gjr_garch_5d_vol_pct": 51.35,
+        "garch_engine": "gjr_garch_t",
+        "blended_5d_vol_pct": 51.16,
+        "implied_1d_move_pts": 43.0,
+        "implied_5d_move_pts": 96.2
+      }
+    },
+    {
+      "symbol": "3IINFOLTD",
+      "as_of": "2026-08-13",
+      "spot": 26.93,
+      "regime": {
+        "regime": "CALM_UPTREND",
+        "confidence_pct": 53.9,
+        "stay_probability_pct": 93.2,
+        "engine": "hmmlearn_3state_gaussian"
+      },
+      "volatility": {
+        "trailing_22d_rv_pct": 37.54,
+        "har_5d_vol_pct": 36.08,
+        "har_21d_vol_pct": 41.59,
+        "gjr_garch_5d_vol_pct": 45.49,
+        "garch_engine": "gjr_garch_t",
+        "blended_5d_vol_pct": 40.78,
+        "implied_1d_move_pts": 0.7,
+        "implied_5d_move_pts": 1.5
+      }
+    },
+    {
+      "symbol": "3IINFOTECH",
+      "as_of": "2021-06-08",
+      "spot": 8.8,
+      "regime": {
+        "regime": "CALM_UPTREND",
+        "confidence_pct": 100.0,
+        "stay_probability_pct": 98.5,
+        "engine": "hmmlearn_3state_gaussian"
+      },
+      "volatility": {
+        "trailing_22d_rv_pct": 50.74,
+        "har_5d_vol_pct": 48.76,
+        "har_21d_vol_pct": 58.07,
+        "gjr_garch_5d_vol_pct": 59.36,
+        "garch_engine": "gjr_garch_t",
+        "blended_5d_vol_pct": 54.06,
+        "implied_1d_move_pts": 0.3,
+        "implied_5d_move_pts": 0.7
+      }
+    },
+    {
+      "symbol": "3MINDIA",
+      "as_of": "2026-10-23",
+      "spot": 28815.0,
+      "regime": {
+        "regime": "SIDEWAYS_CHOP",
+        "confidence_pct": 58.7,
+        "stay_probability_pct": 0.1,
+        "engine": "hmmlearn_3state_gaussian"
+      },
+      "volatility": {
+        "trailing_22d_rv_pct": 27.61,
+        "har_5d_vol_pct": 27.5,
+        "har_21d_vol_pct": 31.0,
+        "gjr_garch_5d_vol_pct": 39.4,
+        "garch_engine": "gjr_garch_t",
+        "blended_5d_vol_pct": 33.45,
+        "implied_1d_move_pts": 607.2,
+        "implied_5d_move_pts": 1357.7
+      }
+    },
+    {
+      "symbol": "3PLAND",
+      "as_of": "2026-10-23",
+      "spot": 31.3,
+      "regime": {
+        "regime": "CALM_UPTREND",
+        "confidence_pct": 99.9,
+        "stay_probability_pct": 97.2,
+        "engine": "hmmlearn_3state_gaussian"
+      },
+      "volatility": {
+        "trailing_22d_rv_pct": 26.36,
+        "har_5d_vol_pct": 40.86,
+        "har_21d_vol_pct": 45.13,
+        "gjr_garch_5d_vol_pct": 33.13,
+        "garch_engine": "gjr_garch_t",
+        "blended_5d_vol_pct": 37.0,
+        "implied_1d_move_pts": 0.7,
+        "implied_5d_move_pts": 1.6
+      }
+    }
+  ],
+  "disclaimer": "Educational quantitative research only. Not investment advice or a price target."
+}

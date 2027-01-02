@@ -1,0 +1,193 @@
+{
+  "generated_at": "2027-01-02T01:45Z",
+  "model": "amazon/chronos-3-mini",
+  "license": "Apache-2.0",
+  "engine_mode": "chronos3_live",
+  "forecasts": [
+    {
+      "symbol": "20MICRONS",
+      "as_of": "2026-10-23",
+      "spot": 174.94,
+      "5d": {
+        "p10_floor": 160.2,
+        "p50_median": 173.26,
+        "p90_ceiling": 186.87,
+        "cone_width_pct": 15.25
+      },
+      "21d": {
+        "p10_floor": 146.78,
+        "p50_median": 178.4,
+        "p90_ceiling": 213.63,
+        "cone_width_pct": 38.21
+      },
+      "21d_window_range_agg": {
+        "expected_low_p50": 160.52,
+        "stress_low_p10": 138.24,
+        "expected_high_p50": 186.61,
+        "stretch_high_p90": 217.56
+      }
+    },
+    {
+      "symbol": "21STCENMGM",
+      "as_of": "2026-10-23",
+      "spot": 48.05,
+      "5d": {
+        "p10_floor": 40.39,
+        "p50_median": 45.34,
+        "p90_ceiling": 51.22,
+        "cone_width_pct": 22.55
+      },
+      "21d": {
+        "p10_floor": 35.32,
+        "p50_median": 45.38,
+        "p90_ceiling": 59.42,
+        "cone_width_pct": 50.15
+      },
+      "21d_window_range_agg": {
+        "expected_low_p50": 40.91,
+        "stress_low_p10": 32.89,
+        "expected_high_p50": 49.63,
+        "stretch_high_p90": 59.14
+      }
+    },
+    {
+      "symbol": "360ONE",
+      "as_of": "2026-10-23",
+      "spot": 997.1,
+      "5d": {
+        "p10_floor": 938.4,
+        "p50_median": 1002.58,
+        "p90_ceiling": 1061.21,
+        "cone_width_pct": 12.32
+      },
+      "21d": {
+        "p10_floor": 888.91,
+        "p50_median": 1014.9,
+        "p90_ceiling": 1130.81,
+        "cone_width_pct": 24.26
+      },
+      "21d_window_range_agg": {
+        "expected_low_p50": 951.81,
+        "stress_low_p10": 843.7,
+        "expected_high_p50": 1048.92,
+        "stretch_high_p90": 1164.02
+      }
+    },
+    {
+      "symbol": "3BBLACKBIO",
+      "as_of": "2026-10-23",
+      "spot": 1334.4,
+      "5d": {
+        "p10_floor": 1196.25,
+        "p50_median": 1338.15,
+        "p90_ceiling": 1503.46,
+        "cone_width_pct": 23.02
+      },
+      "21d": {
+        "p10_floor": 1064.84,
+        "p50_median": 1364.74,
+        "p90_ceiling": 1752.21,
+        "cone_width_pct": 51.51
+      },
+      "21d_window_range_agg": {
+        "expected_low_p50": 1192.61,
+        "stress_low_p10": 959.11,
+        "expected_high_p50": 1482.49,
+        "stretch_high_p90": 1836.87
+      }
+    },
+    {
+      "symbol": "3IINFOLTD",
+      "as_of": "2026-08-13",
+      "spot": 26.93,
+      "5d": {
+        "p10_floor": 24.62,
+        "p50_median": 26.75,
+        "p90_ceiling": 29.17,
+        "cone_width_pct": 16.92
+      },
+      "21d": {
+        "p10_floor": 21.19,
+        "p50_median": 26.09,
+        "p90_ceiling": 32.8,
+        "cone_width_pct": 43.13
+      },
+      "21d_window_range_agg": {
+        "expected_low_p50": 24.81,
+        "stress_low_p10": 20.75,
+        "expected_high_p50": 28.03,
+        "stretch_high_p90": 34.2
+      }
+    },
+    {
+      "symbol": "3IINFOTECH",
+      "as_of": "2021-06-08",
+      "spot": 8.8,
+      "5d": {
+        "p10_floor": 7.79,
+        "p50_median": 8.77,
+        "p90_ceiling": 9.82,
+        "cone_width_pct": 23.17
+      },
+      "21d": {
+        "p10_floor": 7.22,
+        "p50_median": 9.64,
+        "p90_ceiling": 12.46,
+        "cone_width_pct": 59.52
+      },
+      "21d_window_range_agg": {
+        "expected_low_p50": 7.79,
+        "stress_low_p10": 5.91,
+        "expected_high_p50": 9.53,
+        "stretch_high_p90": 12.61
+      }
+    },
+    {
+      "symbol": "3MINDIA",
+      "as_of": "2026-10-23",
+      "spot": 28815.0,
+      "5d": {
+        "p10_floor": 27005.26,
+        "p50_median": 28844.82,
+        "p90_ceiling": 30613.84,
+        "cone_width_pct": 12.52
+      },
+      "21d": {
+        "p10_floor": 25352.5,
+        "p50_median": 29242.7,
+        "p90_ceiling": 32945.5,
+        "cone_width_pct": 26.35
+      },
+      "21d_window_range_agg": {
+        "expected_low_p50": 27488.59,
+        "stress_low_p10": 23490.67,
+        "expected_high_p50": 29914.23,
+        "stretch_high_p90": 34063.57
+      }
+    },
+    {
+      "symbol": "3PLAND",
+      "as_of": "2026-10-23",
+      "spot": 31.3,
+      "5d": {
+        "p10_floor": 29.9,
+        "p50_median": 31.21,
+        "p90_ceiling": 32.56,
+        "cone_width_pct": 8.5
+      },
+      "21d": {
+        "p10_floor": 28.21,
+        "p50_median": 30.95,
+        "p90_ceiling": 34.15,
+        "cone_width_pct": 19.0
+      },
+      "21d_window_range_agg": {
+        "expected_low_p50": 30.07,
+        "stress_low_p10": 27.75,
+        "expected_high_p50": 32.25,
+        "stretch_high_p90": 34.97
+      }
+    }
+  ],
+  "disclaimer": "Educational quantitative research only. Not investment advice or a price target."
+}

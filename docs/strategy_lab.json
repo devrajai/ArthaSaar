@@ -1,13 +1,13 @@
 {
- "updated": "2027-01-01T19:01:14Z",
+ "updated": "2027-01-01T23:37:13Z",
  "history_from": "2017-01-02",
- "history_to": "2027-01-01",
+ "history_to": "2026-12-31",
  "tests": [
   {
    "claim": "Nifty rises in December, called the Santa Rally",
    "needs": "daily index closes",
    "testable": true,
-   "result": "December closed up 5 of 10 years (50%), average +1.27%",
+   "result": "December closed up 5 of 9 years (56%), average +1.77%",
    "comparison": "every other month closed up 61 of 108 (56%), average +0.99%",
    "verdict": "true but not special",
    "detail": "December is close to the base rate for any month. A pattern that applies to most months describes the market, not an edge."
@@ -34,16 +34,16 @@
    "claim": "Buy the break of the first 9:15-9:45 candle, stop the other side, exit at 15:15",
    "needs": "intraday bars at minute or five-minute resolution",
    "testable": true,
-   "result": "81 trades over 81 sessions, 58% win, +2735 points gross",
-   "comparison": "11.9 points of cost per trade takes it to +1771 points net",
+   "result": "82 trades over 82 sessions, 59% win, +2787 points gross",
+   "comparison": "11.9 points of cost per trade takes it to +1812 points net",
    "verdict": "disagrees with the video - sample too small to settle it",
-   "detail": "Only 81 sessions of intraday bars are held and this run makes 33.8 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 81 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it."
+   "detail": "Only 82 sessions of intraday bars are held and this run makes 34.0 points a trade against the video's 5.1 over 245 trades - a seven-fold gap. One of the two implementations differs materially and 82 sessions cannot say which. Published so a reader can see the disagreement rather than a confident number that hides it."
   },
   {
    "claim": "A box spread locks in the gap between two strikes and yields the market's rate",
    "needs": "live bid and ask on four legs of one strike pair, captured at one instant",
    "testable": true,
-   "result": "14 strike pairs priced; median return 44% for the holding period, best 1,861%",
+   "result": "6 strike pairs priced; median return 221% for the holding period, best 1,438%",
    "comparison": "the repo rate is about 6.5% a year; a real box sits near it",
    "verdict": "the data cannot price it",
    "detail": "These figures are impossible, and that is the finding. A box needs four prices from the same moment; this repo stores one last-traded price per contract per day, and deep strikes trade under a rupee. The video's own first step is 'take the bid and ask', which is exactly what is missing."
@@ -61,10 +61,10 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "64,525 nights, 62.4% gapped up, median +0.295%, mean +0.482%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.125% on the median",
+   "result": "65,758 nights, 62.0% gapped up, median +0.290%, mean +0.476%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.120% on the median",
    "verdict": "survives costs",
-   "detail": "The mean is 1.63 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
+   "detail": "The mean is 1.64 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },
   {
    "claim": "A footprint shows the exact price where buyers committed, so the stop can be tight",

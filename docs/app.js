@@ -20545,6 +20545,50 @@ const MAP = {
       return;
     }
 
+    // DIVIDEND-PAYING STOCKS. "Dividend stocks list" fell through to the knowledge bank and came
+    // back with a utility-valuation essay, because the bank matches on the word "dividend". The
+    // screener carries a dividend yield for 1,235 of the 2,261 stocks, so the list is one sort.
+    if (/\bdividend/i.test(q) && (/\b(stock|stocks|share|shares|list|which|top|best|highest|paying|pays|pay|yield|yields)\b/i.test(q) || q.length < 32)) {
+      try {
+        const st = await J('stocks.json');
+        const all = (st && st.screener) || [];
+        const rows = all.filter(r => r && r.div_yield != null && Number(r.div_yield) > 0);
+        if (rows.length){
+          rows.sort((a, b) => Number(b.div_yield) - Number(a.div_yield));
+          const top = rows.slice(0, 12);
+          w.innerHTML = '';
+          const body = document.createElement('div');
+          body.style.cssText = 'white-space:pre-wrap;line-height:1.68';
+          const lines = [
+            'Dividend-paying stocks — the highest yields in the screener (stocks.json).',
+            rows.length + ' of ' + all.length + ' stocks carry a dividend yield above zero.',
+            ''
+          ];
+          top.forEach((r, i) => {
+            lines.push((i + 1) + '. ' + r.symbol + ' — ' + Number(r.div_yield).toFixed(2) + '%'
+              + (r.close != null ? '  (₹' + Number(r.close).toFixed(2) + ')' : '')
+              + (r.name ? '  ' + r.name : '')
+              + (Number(r.div_yield) > 25 ? '  ← check: a yield this high is usually a special dividend or a stale price' : ''));
+          });
+          lines.push('');
+          lines.push('Yield = the dividend Yahoo carries divided by the last price. Anything above about 15% is usually a one-off special dividend or a price that has just fallen — read the filing before treating it as income.');
+          lines.push('The ex-date record of every dividend declared is in corp_actions.json (the Dividends page). This is a list from the data, not a recommendation.');
+          body.textContent = lines.join('\n');
+          w.appendChild(body);
+          const meta = document.createElement('div');
+          meta.className = 'askSrc';
+          meta.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:8px';
+          const lbl = document.createElement('span');
+          lbl.textContent = 'stocks.json (screener · div_yield) · ' + istNow();
+          meta.appendChild(lbl);
+          meta.appendChild(makeCopyBtn(() => body.textContent));
+          w.appendChild(meta);
+          logAsk(rawQ, 'dividend_list');
+          return;
+        }
+      } catch (_) {}
+    }
+
     // Multi-asset comparison runs BEFORE single-stock / single-MF handlers
     try {
       const cmp = await multiAssetComparison(q);
@@ -20749,13 +20793,16 @@ const MAP = {
       return { total: log.length, bySource: by };
     } catch (e) { return String(e); }
   };
-  const logAsk = (q, how) => {
+  // A function declaration, not a const arrow: ask() is defined above this line and several
+  // of its branches call logAsk. A const would be in its temporal dead zone until the IIFE
+  // reached this line, and a click that landed in between got a ReferenceError and no answer.
+  function logAsk(q, how){
     try {
       const log = JSON.parse(localStorage.getItem(QLOG_KEY) || '[]');
       log.push({ q: String(q).slice(0, 300), how, t: new Date().toISOString() });
       localStorage.setItem(QLOG_KEY, JSON.stringify(log.slice(-200)));
     } catch (_) {}
-  };
+  }
 
   // A report link rather than a form. It opens a GitHub issue with the question and the answer
   // already in it, so a wrong answer costs one click and the record lands somewhere readable.

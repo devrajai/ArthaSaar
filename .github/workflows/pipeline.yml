@@ -229,6 +229,19 @@ jobs:
       - name: "5d. Refuse to continue on a stale price archive"
         run: python scripts/check_freshness.py --max-lag 4
 
+      # THE RELEASE ASSET IS THE ONLY COPY OF THE DEEP ARCHIVE THIS WORKFLOW CAN READ.
+      # Step 5a restores data/candles/daily.parquet from the candles-2019-2026 release when the
+      # Drive path is not configured - and that asset was uploaded by hand on 26 October 2026 and
+      # never refreshed, so every run started from a snapshot ending 23 October and leaned on the
+      # Yahoo self-heal (rate-limited) to catch up. This republishes it from the archive that is
+      # current right now. It skips when the asset is already at the archive's newest session, so
+      # a run that added nothing uploads nothing.
+      - name: "5e. Refresh the candle release asset"
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/refresh_candle_release.py --parquet data/candles/daily.parquet || true
+
       - name: "6. Analytics (futures, breadth)"
         run: python scripts/build_analytics.py
 

@@ -4,20 +4,20 @@ Data: 2027-01-02
 
 ## Market
 
-- **2,834** stocks scan hue
-- **1,078** 200-day average ke upar (38.0%)
-- **65** mein dono signals on
-- 20-day volatility ka average **46.7%**
+- **2,807** stocks scan hue
+- **1,030** 200-day average ke upar (36.7%)
+- **54** mein dono signals on
+- 20-day volatility ka average **49.2%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQGRWBEES | 1,072.39 | +0.1% | 100 | +2.1% | - |
-| LIQUIDADD | 1,163.08 | +0.1% | 100 | +2.1% | -0% |
-| LIQUIDBETF | 1,116.02 | +0.1% | 100 | +2.1% | -3% |
-| LIQUIDCASE | 117.79 | +0.1% | 100 | +2.1% | -0% |
-| LIQUIDSHRI | 1,138.77 | +0.1% | 100 | +2.0% | -0% |
+| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
+| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
+| BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
+| GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
+| GOLDETFADD | 128.73 | +2.6% | 100 | +26.9% | - |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 

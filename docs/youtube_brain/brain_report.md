@@ -1,8 +1,8 @@
 # YouTube Brain - market-channel digest
 
-Generated 2027-01-02T10:46:33Z  |  13 channels, 1208 videos, window 2026-05-15 to 2027-01-02.
+Generated 2027-01-02T13:11:13Z  |  13 channels, 1213 videos, window 2026-05-15 to 2027-01-02.
 
-**Total views across the window:** 18,736,500  |  **net bull-bear keyword score:** 625
+**Total views across the window:** 18,762,577  |  **net bull-bear keyword score:** 618
 
 ## Most-talked-about symbols
 
@@ -23,28 +23,28 @@ Generated 2027-01-02T10:46:33Z  |  13 channels, 1208 videos, window 2026-05-15 t
 
 | Theme | Videos |
 |---|---|
-| Beginner/Education | 306 |
-| MF/SIP | 258 |
+| Beginner/Education | 307 |
+| MF/SIP | 259 |
 | Options/F&O | 241 |
-| IPO | 240 |
-| Earnings/Results | 240 |
-| Budget/Policy | 227 |
+| IPO | 241 |
+| Earnings/Results | 241 |
+| Budget/Policy | 228 |
 
 ## Channels by reach
 
 | Channel | Videos | Avg views | Newest |
 |---|---|---|---|
 | POWER OF STOCKS | 31 | 124,057 | 2026-12-20 |
-| Abhishek Kar | 80 | 56,027 | 2027-01-02 |
-| Anant Ladha | 34 | 35,425 | 2027-01-02 |
-| Moneytalks by Groww | 46 | 28,867 | 2026-12-30 |
+| Abhishek Kar | 80 | 56,104 | 2027-01-02 |
+| Anant Ladha | 36 | 33,868 | 2027-01-02 |
+| Moneytalks by Groww | 47 | 28,254 | 2027-01-02 |
 | Ghanshyam Tech | 55 | 21,358 | 2027-01-02 |
-| WAY2LAABH | 55 | 19,251 | 2027-01-01 |
-| Groww Edge | 148 | 16,039 | 2027-01-01 |
+| WAY2LAABH | 56 | 18,916 | 2027-01-02 |
+| Groww Edge | 149 | 15,934 | 2027-01-02 |
 | Groww | 122 | 9,938 | 2027-01-01 |
-| Markets by Zerodha | 112 | 8,688 | 2027-01-02 |
-| Markets by Zerodha Hindi | 87 | 8,591 | 2027-01-02 |
-| Upstox | 331 | 952 | 2027-01-02 |
+| Markets by Zerodha | 112 | 8,699 | 2027-01-02 |
+| Markets by Zerodha Hindi | 87 | 8,624 | 2027-01-02 |
+| Upstox | 331 | 953 | 2027-01-02 |
 | AstroStock Insights | 45 | 418 | 2027-01-02 |
 | Kaustubhinvests | 62 | 23 | 2027-01-01 |
 

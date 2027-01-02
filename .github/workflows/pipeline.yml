@@ -862,6 +862,19 @@ jobs:
           pip install --quiet gspread google-auth || true
           python scripts/export_to_sheets.py || true
 
+      # DRIVE BACKUP OF THE DAILY RECORD. Only the four indicator files were ever copied to
+      # Drive, so a new F&O stock's OI and volume lived in the repository alone. This copies
+      # the membership, the stock and index open interest, the flow files and the newest
+      # bhavcopy CSV (into a bhavcopy/ subfolder) - the files a rebuild would need.
+      - name: "9c. Drive backup of the daily record (optional)"
+        if: env.HAS_DRIVE == 'true'
+        env:
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          ARTHASAAR_DRIVE_FOLDER: ${{ secrets.ARTHASAAR_DRIVE_FOLDER }}
+        run: |
+          pip install --quiet google-api-python-client google-auth || true
+          python scripts/drive_backup.py --daily || echo "::warning title=Drive backup skipped::the repository copy is still current"
+
       - name: "10. Notion source (optional)"
         if: env.HAS_NOTION == 'true'
         env:

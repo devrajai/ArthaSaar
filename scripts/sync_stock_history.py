@@ -109,6 +109,7 @@ def main() -> int:
     written = 0
     skipped = 0
     newest = None
+    behind = []          # written files whose last bar is older than the newest session
     for sym, g in d.groupby("symbol", sort=False):
         if len(g) < args.min_rows:
             skipped += 1
@@ -123,9 +124,19 @@ def main() -> int:
         m = g["date"].max()
         if newest is None or m > newest:
             newest = m
+        behind.append((name, m))
 
     print(f"  {written} symbols likhe, {skipped} chhode (under {args.min_rows} rows)")
     print(f"  newest date: {newest.date() if newest is not None else 'n/a'}")
+    if newest is not None:
+        late = [n for n, m in behind if m < newest]
+        if late:
+            print(f"  {len(late)} symbol(s) still end before {newest.date()} "
+                  f"(e.g. {', '.join(late[:8])})")
+            print("  ::warning title=Some per-symbol files are behind::"
+                  f"{len(late)} of {written} end before {newest.date()}")
+        else:
+            print("  every symbol reaches the newest session")
     print(f"  folder: {out}")
 
     if newest is not None:

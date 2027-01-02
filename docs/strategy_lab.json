@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T23:37:13Z",
+ "updated": "2027-01-02T05:02:12Z",
  "history_from": "2017-01-02",
  "history_to": "2026-12-31",
  "tests": [
@@ -61,8 +61,8 @@
    "claim": "Buy at the close, sell at the next open",
    "needs": "daily open and close",
    "testable": true,
-   "result": "65,758 nights, 62.0% gapped up, median +0.290%, mean +0.476%",
-   "comparison": "round-trip costs about 0.17%, leaving +0.120% on the median",
+   "result": "64,613 nights, 62.2% gapped up, median +0.294%, mean +0.481%",
+   "comparison": "round-trip costs about 0.17%, leaving +0.124% on the median",
    "verdict": "survives costs",
    "detail": "The mean is 1.64 times the median, so a handful of large opens carry the average and nobody collects the average. The sample is current symbols only, which excludes every company that did not survive - and delisted names gap down. Whatever remains is close to the market's own drift, not an edge."
   },

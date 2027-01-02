@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2027-01-02T01:54:38Z",
+  "generated_utc": "2027-01-02T07:00:27Z",
   "fno": {
     "date": "2027-01-01",
     "pcr": {
@@ -590,6 +590,548 @@
       "total": 3
     }
   },
+  "markets": {
+    "columns": [
+      "symbol",
+      "close",
+      "chg_pct",
+      "date"
+    ],
+    "rows": [
+      [
+        "^VIX",
+        17.69,
+        5.17,
+        "2026-12-31"
+      ],
+      [
+        "^KS11",
+        5177.7998,
+        -1.16,
+        "2026-12-30"
+      ],
+      [
+        "^CNXIT",
+        32097.0508,
+        1.09,
+        "2026-12-31"
+      ],
+      [
+        "^CNXPHARMA",
+        31290.4004,
+        -1.05,
+        "2026-12-31"
+      ],
+      [
+        "^IXIC",
+        24493.1699,
+        -0.96,
+        "2026-12-31"
+      ],
+      [
+        "^GSPC",
+        7265.6099,
+        -0.9,
+        "2026-12-31"
+      ],
+      [
+        "^RUT",
+        2621.4399,
+        -0.9,
+        "2026-12-31"
+      ],
+      [
+        "^AXJO",
+        8994.5,
+        -0.9,
+        "2026-12-31"
+      ],
+      [
+        "^DJI",
+        49520.7812,
+        -0.88,
+        "2026-12-31"
+      ],
+      [
+        "^N225",
+        61060.4609,
+        0.5,
+        "2026-12-30"
+      ],
+      [
+        "^NSEBANK",
+        62959.5508,
+        0.49,
+        "2026-12-31"
+      ],
+      [
+        "^GDAXI",
+        26585.0605,
+        0.35,
+        "2026-12-30"
+      ],
+      [
+        "^FCHI",
+        8377.9199,
+        -0.32,
+        "2026-12-31"
+      ],
+      [
+        "^ATX",
+        6441.3198,
+        0.29,
+        "2026-12-30"
+      ],
+      [
+        "^STI",
+        4846.5601,
+        -0.24,
+        "2026-12-31"
+      ],
+      [
+        "^HSI",
+        22773.4805,
+        0.22,
+        "2026-12-31"
+      ],
+      [
+        "^STOXX50E",
+        6300.8101,
+        -0.17,
+        "2026-12-31"
+      ],
+      [
+        "^INDIAVIX",
+        13.37,
+        -0.15,
+        "2026-12-31"
+      ],
+      [
+        "^NSEI",
+        25275.5,
+        -0.14,
+        "2027-01-01"
+      ],
+      [
+        "^BSESN",
+        82154.5469,
+        -0.12,
+        "2027-01-01"
+      ],
+      [
+        "^FTSE",
+        10960.2998,
+        0.11,
+        "2026-12-31"
+      ],
+      [
+        "^BVSP",
+        168104.0,
+        -0.07,
+        "2026-12-30"
+      ]
+    ],
+    "total": 22
+  },
+  "commodities": {
+    "columns": [
+      "symbol",
+      "close",
+      "chg_pct",
+      "date"
+    ],
+    "rows": [
+      [
+        "HG=F",
+        5.9815,
+        10.11,
+        "2026-12-31"
+      ],
+      [
+        "PL=F",
+        1465.4,
+        6.25,
+        "2026-12-31"
+      ],
+      [
+        "CL=F",
+        80.87,
+        5.91,
+        "2026-12-31"
+      ],
+      [
+        "SI=F",
+        42.442,
+        5.38,
+        "2026-12-31"
+      ],
+      [
+        "BZ=F",
+        90.33,
+        3.79,
+        "2026-12-31"
+      ],
+      [
+        "NG=F",
+        2.689,
+        -2.15,
+        "2026-12-31"
+      ],
+      [
+        "GC=F",
+        3596.7,
+        1.79,
+        "2026-12-31"
+      ]
+    ],
+    "total": 7
+  },
+  "fx": {
+    "columns": [
+      "symbol",
+      "close",
+      "chg_pct",
+      "date"
+    ],
+    "rows": [
+      [
+        "EURINR=X",
+        98.6017,
+        -0.6,
+        "2027-01-02"
+      ],
+      [
+        "USDCNY=X",
+        6.665,
+        -0.6,
+        "2027-01-02"
+      ],
+      [
+        "GBPINR=X",
+        118.5746,
+        -0.34,
+        "2027-01-02"
+      ],
+      [
+        "EURUSD=X",
+        1.0597,
+        -0.3,
+        "2026-12-31"
+      ],
+      [
+        "JPYINR=X",
+        0.5762,
+        0.29,
+        "2026-12-31"
+      ],
+      [
+        "USDJPY=X",
+        162.427,
+        -0.19,
+        "2026-12-31"
+      ],
+      [
+        "INR=X",
+        93.55,
+        -0.14,
+        "2027-01-02"
+      ]
+    ],
+    "total": 7
+  },
+  "crypto": {
+    "columns": [
+      "symbol",
+      "close",
+      "chg_pct",
+      "date"
+    ],
+    "rows": [
+      [
+        "DOGE-USD",
+        0.0437,
+        -5.31,
+        "2027-01-02"
+      ],
+      [
+        "BTC-USD",
+        46966.5312,
+        -4.78,
+        "2027-01-02"
+      ],
+      [
+        "ETH-USD",
+        1533.71,
+        -4.0,
+        "2027-01-02"
+      ],
+      [
+        "ADA-USD",
+        0.1198,
+        -3.93,
+        "2027-01-02"
+      ],
+      [
+        "LINK-USD",
+        7.119,
+        -3.8,
+        "2027-01-02"
+      ],
+      [
+        "AVAX-USD",
+        5.311,
+        -3.56,
+        "2027-01-02"
+      ],
+      [
+        "BNB-USD",
+        446.84,
+        -3.49,
+        "2027-01-02"
+      ],
+      [
+        "SOL-USD",
+        57.69,
+        -3.47,
+        "2027-01-02"
+      ],
+      [
+        "XRP-USD",
+        0.7206,
+        -2.5,
+        "2027-01-02"
+      ],
+      [
+        "TRX-USD",
+        0.2829,
+        -1.08,
+        "2027-01-02"
+      ]
+    ],
+    "total": 10
+  },
+  "news": {
+    "columns": [
+      "source",
+      "title",
+      "link",
+      "published",
+      "fetched_utc"
+    ],
+    "rows": [
+      [
+        "ET Markets",
+        "Sebi clears Rs 1,500-cr IPOs of Royal Chain, Shreejikrupa Project",
+        "https://economictimes.indiatimes.com/markets/ipos/fpos/sebi-clears-rs-1500-cr-ipos-of-royal-chain-shreejikrupa-project/articleshow/137228060.cms",
+        "Fri, 01 Jan 2027 20:44:25 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Wall Street's 2026 report card: Fourth straight year of gains, but a rocky finish",
+        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/wall-streets-2026-report-card-fourth-straight-year-of-gains-but-a-rocky-finish/slideshow/137226460.cms",
+        "Fri, 01 Jan 2027 19:14:33 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "How Nifty, Sensex and 12 other major global indices performed in 2026",
+        "https://economictimes.indiatimes.com/markets/stocks/news/how-nifty-sensex-and-12-other-indices-performed-in-2026/slideshow/137226273.cms",
+        "Fri, 01 Jan 2027 18:59:12 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "US Treasury selloff drags India bonds to 2-month low",
+        "https://economictimes.indiatimes.com/markets/bonds/us-treasury-selloff-drags-india-bonds-to-2-month-low/articleshow/137224571.cms",
+        "Fri, 01 Jan 2027 17:57:41 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Eternal among 5 stocks hitting 52-week low; slipped up to 11% in a month",
+        "https://economictimes.indiatimes.com/markets/stocks/news/eternal-among-5-stocks-hitting-52-week-low-slipped-up-to-11-in-a-month/slideshow/137224171.cms",
+        "Fri, 01 Jan 2027 17:33:17 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Rupee starts 2027 on the defensive, slips on oil and dollar worries",
+        "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-starts-2027-on-the-defensive-slips-on-oil-and-dollar-worries/articleshow/137222567.cms",
+        "Fri, 01 Jan 2027 16:35:46 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Can Nvidia regain investor confidence and reclaim its record valuation in 2027?",
+        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/can-nvidia-regain-investor-confidence-and-reclaim-its-record-valuation-in-2027/slideshow/137218824.cms",
+        "Fri, 01 Jan 2027 11:58:37 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Beyond Rate Cuts: What will shape India's fixed income markets in 2027?",
+        "https://economictimes.indiatimes.com/markets/stocks/news/beyond-rate-cuts-what-will-shape-indias-fixed-income-markets-in-2027/articleshow/137217277.cms",
+        "Fri, 01 Jan 2027 11:43:51 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Why are Anthropic shares falling? 10 things investors need to know",
+        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/why-are-anthropic-shares-falling-10-things-investors-need-to-know/slideshow/137217659.cms",
+        "Fri, 01 Jan 2027 11:26:56 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Gold wasn't the only safe haven to disappoint in 2026. These 6 defensive stocks also fell up to 24%",
+        "https://economictimes.indiatimes.com/markets/stocks/news/gold-wasnt-the-only-safe-haven-to-disappoint-in-2026-these-6-defensive-stocks-also-fell-up-to-24/slideshow/137216990.cms",
+        "Fri, 01 Jan 2027 11:20:00 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "2027 US Markets Outlook: 10 factors Indian investors cannot afford to ignore",
+        "https://economictimes.indiatimes.com/markets/stocks/news/2027-us-markets-outlook-10-factors-indian-investors-cannot-afford-to-ignore/articleshow/137216468.cms",
+        "Fri, 01 Jan 2027 11:05:39 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Stocks to buy: Top recommendations by brokerages to light up your portfolio in 2027",
+        "https://economictimes.indiatimes.com/markets/stocks/news/stocks-to-buy-top-recommendations-by-brokerages-to-light-up-your-portfolio-in-2027/slideshow/137216394.cms",
+        "Fri, 01 Jan 2027 10:38:56 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Stocks to buy in 2027! PL Capital selects Sona BLW, KEI Industries, 3 others as its top technical picks for new year",
+        "https://economictimes.indiatimes.com/markets/stocks/news/stocks-to-buy-in-2027-pl-capital-selects-sona-blw-kei-industries-3-others-as-its-top-technical-picks-for-new-year/slideshow/137216183.cms",
+        "Fri, 01 Jan 2027 10:25:51 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Rupee starts 2027 in the red, falls 44 paise to 93.90 as oil surges on Iran tensions",
+        "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-starts-2027-in-the-red-falls-44-paise-to-93-90-as-oil-surges-on-iran-tensions/articleshow/137215765.cms",
+        "Fri, 01 Jan 2027 10:10:38 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "India bonds extend losses into 2027, track US Treasury yields, debt auction",
+        "https://economictimes.indiatimes.com/markets/bonds/india-bonds-extend-losses-into-2027-track-us-treasury-yields-debt-auction/articleshow/137215750.cms",
+        "Fri, 01 Jan 2027 10:09:46 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Bajaj Auto among 9 stocks showing White Marubozu Pattern. Do you own any?",
+        "https://economictimes.indiatimes.com/markets/stocks/news/bajaj-auto-among-9-stocks-showing-white-marubozu-pattern-do-you-own-any/slideshow/137215732.cms",
+        "Fri, 01 Jan 2027 09:59:36 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Black Box among 3 stocks showing RSI Trending Up. Do you own any?",
+        "https://economictimes.indiatimes.com/markets/stocks/news/black-box-among-3-stocks-showing-rsi-trending-up-do-you-own-any/slideshow/137215503.cms",
+        "Fri, 01 Jan 2027 09:41:42 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Up to 480% returns: 10 SME IPOs that delivered bumper wealth to investors in 2026",
+        "https://economictimes.indiatimes.com/markets/stocks/news/up-to-480-returns-10-sme-ipos-that-delivered-bumper-wealth-to-investors-in-2026/slideshow/137215412.cms",
+        "Fri, 01 Jan 2027 09:30:32 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Markets are closed in Asia, set to reopen next week for new year",
+        "https://economictimes.indiatimes.com/markets/stocks/news/markets-are-closed-in-asia-set-to-reopen-next-week-for-new-year/articleshow/137214959.cms",
+        "Fri, 01 Jan 2027 09:03:31 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Rupee poised for muted kickoff to 2027, 94 support tipped to draw RBI defence",
+        "https://economictimes.indiatimes.com/markets/forex/rupee-poised-for-muted-kickoff-to-2027-94-support-tipped-to-draw-rbi-defence/articleshow/137214900.cms",
+        "Fri, 01 Jan 2027 09:02:38 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Oil, US yield surge to weigh on India bonds at 2027 start",
+        "https://economictimes.indiatimes.com/markets/bonds/oil-us-yield-surge-to-weigh-on-india-bonds-at-2027-start/articleshow/137214913.cms",
+        "Fri, 01 Jan 2027 09:01:59 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Patanjali Foods among 3 stocks that closed above VWAP",
+        "https://economictimes.indiatimes.com/markets/stocks/news/patanjali-foods-among-3-stocks-that-closed-above-vwap/slideshow/137214810.cms",
+        "Fri, 01 Jan 2027 08:46:57 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Positive Breakout: These 4 stocks closed above their 200-DMAs",
+        "https://economictimes.indiatimes.com/markets/stocks/news/positive-breakout-these-4-stocks-closed-above-their-200-dmas/slideshow/137214576.cms",
+        "Fri, 01 Jan 2027 08:23:35 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Stock Market Highlights: Sensex falls 95 points, Nifty ends below 25,300 on 2027's 1st day; Adani Ports, SBI Life drop up to 3%",
+        "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-hdfc-bank-cupid-share-price-01-january-2027/liveblog/137213925.cms",
+        "Fri, 01 Jan 2027 07:27:46 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "SpiceJet delays overdue June-quarter results amid funding crisis",
+        "https://economictimes.indiatimes.com/markets/stocks/earnings/spicejet-delays-overdue-june-quarter-results-amid-funding-crisis/articleshow/137213754.cms",
+        "Fri, 01 Jan 2027 07:22:32 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Up to 760% returns! Meet the top wealth-creator stocks of the US markets in 2026",
+        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/up-to-760-returns-meet-the-top-wealth-creator-stocks-of-the-us-markets-in-2026/slideshow/137206819.cms",
+        "Thu, 31 Dec 2026 22:13:31 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Dollar may wrong-foot bears again in 2027, say investors",
+        "https://economictimes.indiatimes.com/markets/us-stocks/news/dollar-may-wrong-foot-bears-again-in-2027-say-investors/articleshow/137204266.cms",
+        "Thu, 31 Dec 2026 20:37:10 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Adani Power and Adani Enterprises among 5 Adani group stocks that surge upto 27% in 2026. Do you hold any of these shares?",
+        "https://economictimes.indiatimes.com/markets/stocks/news/adani-power-and-adani-enterprises-among-5-adani-group-stocks-that-surge-upto-27-in-2026-do-you-hold-any-of-these-shares/slideshow/137202640.cms",
+        "Thu, 31 Dec 2026 18:52:16 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "Indian bonds suffer worst year since 2022 on oil shock, rate hikes",
+        "https://economictimes.indiatimes.com/markets/bonds/indian-bonds-suffer-worst-year-since-2022-on-oil-shock-rate-hikes/articleshow/137201377.cms",
+        "Thu, 31 Dec 2026 18:38:02 +0530",
+        "2027-01-02T04:55:48Z"
+      ],
+      [
+        "ET Markets",
+        "US Stock Market Highlights: US stocks end 2026 lower as oil surge and AI worries weigh on Wall Street",
+        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/stock-market-live-updates-dow-jones-nasdaq-sp-500-wall-street-nvidia-ai-stocks-semiconductor-stocks-copper-stocks-oil-prices-brent-crude-fed-rate-hikes-interest-rates-treasury-yields-us-iran-tensions-stock-market-today-31st-december-2026/liveblog/137201510.cms",
+        "Thu, 31 Dec 2026 18:33:46 +0530",
+        "2027-01-02T04:55:48Z"
+      ]
+    ],
+    "total": 122
+  },
   "archive": {
     "files": 108,
     "dates": 56,
@@ -709,17 +1251,17 @@
   },
   "brain": {
     "channels": 13,
-    "videos": 1199,
+    "videos": 1200,
     "window": [
       "2026-05-15",
-      "2027-01-01"
+      "2027-01-02"
     ],
-    "total_views": 18690510,
+    "total_views": 18691716,
     "net_sentiment": 619,
     "top_symbols": [
       {
         "symbol": "NIFTY50",
-        "mentions": 229,
+        "mentions": 230,
         "channels": 7
       },
       {
@@ -778,12 +1320,12 @@
         "videos": 258
       },
       {
-        "theme": "IPO",
+        "theme": "Options/F&O",
         "videos": 240
       },
       {
-        "theme": "Options/F&O",
-        "videos": 239
+        "theme": "IPO",
+        "videos": 240
       },
       {
         "theme": "Earnings/Results",
@@ -849,11 +1391,11 @@
       ],
       [
         "Ghanshyam Tech",
-        "54",
-        "2026-12-30",
+        "55",
+        "2027-01-02",
         "2026-09-29",
-        "21731",
-        "16333",
+        "21358",
+        "15861",
         "NIFTY \u0928\u0947 \u092f\u0947 \u0915\u094d\u092f\u093e \u092c\u0928\u093e \u0926\u093f\u092f\u093e? | NIFTY \u0928\u0947 \u092c\u0928\u093e\u092f\u093e \u0916\u0924\u0930\u0928\u093e\u0915 Bearish Pattern! \u0915\u094d",
         "68689"
       ],
@@ -1151,803 +1693,7 @@
         "2026-12-22T16:24:06Z"
       ]
     ],
-    "total": 1199
-  },
-  "fm3": {
-    "model": "TimesFM 2.5 200M (zero-shot)",
-    "updated": "2027-01-02T01:53:54Z",
-    "horizon_days": 21,
-    "nifty": null,
-    "columns": [
-      "symbol",
-      "last",
-      "median_chg_pct",
-      "low10_chg_pct",
-      "high90_chg_pct",
-      "direction",
-      "confidence"
-    ],
-    "rows": [
-      [
-        "20MICRONS",
-        174.94,
-        -9.72,
-        -46.47,
-        92.99,
-        null,
-        null
-      ],
-      [
-        "360ONE",
-        997.1,
-        -1.93,
-        -39.99,
-        54.48,
-        null,
-        null
-      ],
-      [
-        "3IINFOLTD",
-        26.93,
-        8.36,
-        -32.95,
-        122.55,
-        null,
-        null
-      ],
-      [
-        "5PAISA",
-        321.35,
-        -7.4,
-        -42.75,
-        73.51,
-        null,
-        null
-      ],
-      [
-        "63MOONS",
-        859.95,
-        -4.15,
-        -51.74,
-        122.83,
-        null,
-        null
-      ],
-      [
-        "A2ZINFRA",
-        12.52,
-        -9.9,
-        -52.93,
-        119.24,
-        null,
-        null
-      ],
-      [
-        "AAATECH",
-        102.24,
-        -2.45,
-        -55.94,
-        130.86,
-        null,
-        null
-      ],
-      [
-        "AAKASH",
-        7.79,
-        -10.92,
-        -40.32,
-        56.55,
-        null,
-        null
-      ],
-      [
-        "AAREYDRUGS",
-        106.73,
-        3.0,
-        -52.59,
-        152.37,
-        null,
-        null
-      ],
-      [
-        "AARTIDRUGS",
-        374.9,
-        -7.17,
-        -39.84,
-        62.08,
-        null,
-        null
-      ],
-      [
-        "AARTIIND",
-        427.55,
-        -1.52,
-        -51.19,
-        71.04,
-        null,
-        null
-      ],
-      [
-        "AARTIPHARM",
-        820.85,
-        -0.78,
-        -48.31,
-        98.62,
-        null,
-        null
-      ],
-      [
-        "AARTISURF",
-        658.55,
-        10.96,
-        -46.93,
-        244.0,
-        null,
-        null
-      ],
-      [
-        "AARVEEDEN",
-        38.05,
-        1.07,
-        -51.85,
-        171.24,
-        null,
-        null
-      ],
-      [
-        "AAVAS",
-        1114.1,
-        -6.67,
-        -42.03,
-        63.68,
-        null,
-        null
-      ],
-      [
-        "ABAN",
-        44.96,
-        -9.44,
-        -48.33,
-        103.45,
-        null,
-        null
-      ],
-      [
-        "ABB",
-        6140.0,
-        -1.14,
-        -42.48,
-        50.85,
-        null,
-        null
-      ],
-      [
-        "ABCAPITAL",
-        347.25,
-        -2.97,
-        -42.78,
-        70.22,
-        null,
-        null
-      ],
-      [
-        "ABFRL",
-        39.77,
-        -14.98,
-        -51.57,
-        70.58,
-        null,
-        null
-      ],
-      [
-        "ABSLAMC",
-        889.05,
-        -2.35,
-        -44.51,
-        80.96,
-        null,
-        null
-      ],
-      [
-        "ABSLBANETF",
-        55.53,
-        -1.4,
-        -20.1,
-        20.92,
-        null,
-        null
-      ],
-      [
-        "ACC",
-        1159.4,
-        -2.87,
-        -31.99,
-        37.87,
-        null,
-        null
-      ],
-      [
-        "ACCURACY",
-        3.92,
-        -9.17,
-        -51.42,
-        65.53,
-        null,
-        null
-      ],
-      [
-        "ACE",
-        1000.1,
-        -7.41,
-        -47.9,
-        78.0,
-        null,
-        null
-      ],
-      [
-        "ACI",
-        478.45,
-        -2.04,
-        -42.76,
-        69.19,
-        null,
-        null
-      ]
-    ],
-    "total": 1431
-  },
-  "daily": {
-    "as_of": "2027-01-02T01:54:38Z",
-    "items": [
-      "Bhavcopy archive through 2027-01-01 (108 files, 56 days)",
-      "Nifty PCR 0.88 \u00b7 max pain 25300.0",
-      "25 OI spikes in stock futures",
-      "25 volume spikes vs their own average",
-      "Corporate actions: 3 splits",
-      "1199 videos across 13 channels"
-    ]
-  },
-  "markets": {
-    "columns": [
-      "symbol",
-      "close",
-      "chg_pct",
-      "date"
-    ],
-    "rows": [
-      [
-        "^VIX",
-        17.69,
-        5.17,
-        "2026-12-31"
-      ],
-      [
-        "^KS11",
-        5177.7998,
-        -1.16,
-        "2026-12-30"
-      ],
-      [
-        "^CNXIT",
-        32097.0508,
-        1.09,
-        "2026-12-31"
-      ],
-      [
-        "^CNXPHARMA",
-        31290.4004,
-        -1.05,
-        "2026-12-31"
-      ],
-      [
-        "^IXIC",
-        24493.1699,
-        -0.96,
-        "2026-12-31"
-      ],
-      [
-        "^NSEI",
-        25309.9004,
-        0.92,
-        "2026-12-31"
-      ],
-      [
-        "^GSPC",
-        7265.6099,
-        -0.9,
-        "2026-12-31"
-      ],
-      [
-        "^RUT",
-        2621.4399,
-        -0.9,
-        "2026-12-31"
-      ],
-      [
-        "^AXJO",
-        8994.5,
-        -0.9,
-        "2026-12-31"
-      ],
-      [
-        "^DJI",
-        49520.7812,
-        -0.88,
-        "2026-12-31"
-      ],
-      [
-        "^BSESN",
-        82249.1875,
-        0.86,
-        "2026-12-31"
-      ],
-      [
-        "^N225",
-        61060.4609,
-        0.5,
-        "2026-12-30"
-      ],
-      [
-        "^NSEBANK",
-        62959.5508,
-        0.49,
-        "2026-12-31"
-      ],
-      [
-        "^GDAXI",
-        26585.0605,
-        0.35,
-        "2026-12-30"
-      ],
-      [
-        "^FCHI",
-        8377.9199,
-        -0.32,
-        "2026-12-31"
-      ],
-      [
-        "^ATX",
-        6441.3198,
-        0.29,
-        "2026-12-30"
-      ],
-      [
-        "^STI",
-        4846.5601,
-        -0.24,
-        "2026-12-31"
-      ],
-      [
-        "^HSI",
-        22773.4805,
-        0.22,
-        "2026-12-31"
-      ],
-      [
-        "^STOXX50E",
-        6300.8101,
-        -0.17,
-        "2026-12-31"
-      ],
-      [
-        "^INDIAVIX",
-        13.37,
-        -0.15,
-        "2026-12-31"
-      ],
-      [
-        "^FTSE",
-        10960.2998,
-        0.11,
-        "2026-12-31"
-      ],
-      [
-        "^BVSP",
-        168104.0,
-        -0.07,
-        "2026-12-30"
-      ]
-    ],
-    "total": 22
-  },
-  "commodities": {
-    "columns": [
-      "symbol",
-      "close",
-      "chg_pct",
-      "date"
-    ],
-    "rows": [
-      [
-        "HG=F",
-        5.9815,
-        10.11,
-        "2026-12-31"
-      ],
-      [
-        "PL=F",
-        1465.4,
-        6.25,
-        "2026-12-31"
-      ],
-      [
-        "CL=F",
-        80.87,
-        5.91,
-        "2026-12-31"
-      ],
-      [
-        "SI=F",
-        42.442,
-        5.38,
-        "2026-12-31"
-      ],
-      [
-        "BZ=F",
-        90.33,
-        3.79,
-        "2026-12-31"
-      ],
-      [
-        "NG=F",
-        2.689,
-        -2.15,
-        "2026-12-31"
-      ],
-      [
-        "GC=F",
-        3596.7,
-        1.79,
-        "2026-12-31"
-      ]
-    ],
-    "total": 7
-  },
-  "fx": {
-    "columns": [
-      "symbol",
-      "close",
-      "chg_pct",
-      "date"
-    ],
-    "rows": [
-      [
-        "USDCNY=X",
-        6.6543,
-        -0.76,
-        "2027-01-01"
-      ],
-      [
-        "EURINR=X",
-        98.6444,
-        -0.56,
-        "2027-01-01"
-      ],
-      [
-        "EURUSD=X",
-        1.0544,
-        -0.5,
-        "2027-01-01"
-      ],
-      [
-        "GBPINR=X",
-        118.5513,
-        -0.36,
-        "2027-01-01"
-      ],
-      [
-        "JPYINR=X",
-        0.5746,
-        -0.28,
-        "2027-01-01"
-      ],
-      [
-        "INR=X",
-        93.555,
-        -0.13,
-        "2027-01-01"
-      ],
-      [
-        "USDJPY=X",
-        162.55,
-        0.08,
-        "2027-01-01"
-      ]
-    ],
-    "total": 7
-  },
-  "crypto": {
-    "columns": [
-      "symbol",
-      "close",
-      "chg_pct",
-      "date"
-    ],
-    "rows": [
-      [
-        "DOGE-USD",
-        0.0437,
-        -5.24,
-        "2027-01-01"
-      ],
-      [
-        "BTC-USD",
-        47130.1211,
-        -4.45,
-        "2027-01-01"
-      ],
-      [
-        "ETH-USD",
-        1544.5699,
-        -3.32,
-        "2027-01-01"
-      ],
-      [
-        "BNB-USD",
-        447.75,
-        -3.3,
-        "2027-01-01"
-      ],
-      [
-        "LINK-USD",
-        7.163,
-        -3.2,
-        "2027-01-01"
-      ],
-      [
-        "AVAX-USD",
-        5.38,
-        -2.31,
-        "2027-01-01"
-      ],
-      [
-        "SOL-USD",
-        58.4,
-        -2.28,
-        "2027-01-01"
-      ],
-      [
-        "ADA-USD",
-        0.122,
-        -2.15,
-        "2027-01-01"
-      ],
-      [
-        "XRP-USD",
-        0.7273,
-        -1.6,
-        "2027-01-01"
-      ],
-      [
-        "TRX-USD",
-        0.2852,
-        -0.27,
-        "2027-01-01"
-      ]
-    ],
-    "total": 10
-  },
-  "news": {
-    "columns": [
-      "source",
-      "title",
-      "link",
-      "published",
-      "fetched_utc"
-    ],
-    "rows": [
-      [
-        "ET Markets",
-        "Sebi clears Rs 1,500-cr IPOs of Royal Chain, Shreejikrupa Project",
-        "https://economictimes.indiatimes.com/markets/ipos/fpos/sebi-clears-rs-1500-cr-ipos-of-royal-chain-shreejikrupa-project/articleshow/137228060.cms",
-        "Fri, 01 Jan 2027 20:44:25 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Wall Street's 2026 report card: Fourth straight year of gains, but a rocky finish",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/wall-streets-2026-report-card-fourth-straight-year-of-gains-but-a-rocky-finish/slideshow/137226460.cms",
-        "Fri, 01 Jan 2027 19:14:33 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "How Nifty, Sensex and 12 other major global indices performed in 2026",
-        "https://economictimes.indiatimes.com/markets/stocks/news/how-nifty-sensex-and-12-other-indices-performed-in-2026/slideshow/137226273.cms",
-        "Fri, 01 Jan 2027 18:59:12 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "US Treasury selloff drags India bonds to 2-month low",
-        "https://economictimes.indiatimes.com/markets/bonds/us-treasury-selloff-drags-india-bonds-to-2-month-low/articleshow/137224571.cms",
-        "Fri, 01 Jan 2027 17:57:41 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Eternal among 5 stocks hitting 52-week low; slipped up to 11% in a month",
-        "https://economictimes.indiatimes.com/markets/stocks/news/eternal-among-5-stocks-hitting-52-week-low-slipped-up-to-11-in-a-month/slideshow/137224171.cms",
-        "Fri, 01 Jan 2027 17:33:17 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Rupee starts 2027 on the defensive, slips on oil and dollar worries",
-        "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-starts-2027-on-the-defensive-slips-on-oil-and-dollar-worries/articleshow/137222567.cms",
-        "Fri, 01 Jan 2027 16:35:46 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Can Nvidia regain investor confidence and reclaim its record valuation in 2027?",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/can-nvidia-regain-investor-confidence-and-reclaim-its-record-valuation-in-2027/slideshow/137218824.cms",
-        "Fri, 01 Jan 2027 11:58:37 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Beyond Rate Cuts: What will shape India's fixed income markets in 2027?",
-        "https://economictimes.indiatimes.com/markets/stocks/news/beyond-rate-cuts-what-will-shape-indias-fixed-income-markets-in-2027/articleshow/137217277.cms",
-        "Fri, 01 Jan 2027 11:43:51 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Why are Anthropic shares falling? 10 things investors need to know",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/why-are-anthropic-shares-falling-10-things-investors-need-to-know/slideshow/137217659.cms",
-        "Fri, 01 Jan 2027 11:26:56 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Gold wasn't the only safe haven to disappoint in 2026. These 6 defensive stocks also fell up to 24%",
-        "https://economictimes.indiatimes.com/markets/stocks/news/gold-wasnt-the-only-safe-haven-to-disappoint-in-2026-these-6-defensive-stocks-also-fell-up-to-24/slideshow/137216990.cms",
-        "Fri, 01 Jan 2027 11:20:00 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "2027 US Markets Outlook: 10 factors Indian investors cannot afford to ignore",
-        "https://economictimes.indiatimes.com/markets/stocks/news/2027-us-markets-outlook-10-factors-indian-investors-cannot-afford-to-ignore/articleshow/137216468.cms",
-        "Fri, 01 Jan 2027 11:05:39 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Stocks to buy: Top recommendations by brokerages to light up your portfolio in 2027",
-        "https://economictimes.indiatimes.com/markets/stocks/news/stocks-to-buy-top-recommendations-by-brokerages-to-light-up-your-portfolio-in-2027/slideshow/137216394.cms",
-        "Fri, 01 Jan 2027 10:38:56 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Stocks to buy in 2027! PL Capital selects Sona BLW, KEI Industries, 3 others as its top technical picks for new year",
-        "https://economictimes.indiatimes.com/markets/stocks/news/stocks-to-buy-in-2027-pl-capital-selects-sona-blw-kei-industries-3-others-as-its-top-technical-picks-for-new-year/slideshow/137216183.cms",
-        "Fri, 01 Jan 2027 10:25:51 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Rupee starts 2027 in the red, falls 44 paise to 93.90 as oil surges on Iran tensions",
-        "https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-starts-2027-in-the-red-falls-44-paise-to-93-90-as-oil-surges-on-iran-tensions/articleshow/137215765.cms",
-        "Fri, 01 Jan 2027 10:10:38 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "India bonds extend losses into 2027, track US Treasury yields, debt auction",
-        "https://economictimes.indiatimes.com/markets/bonds/india-bonds-extend-losses-into-2027-track-us-treasury-yields-debt-auction/articleshow/137215750.cms",
-        "Fri, 01 Jan 2027 10:09:46 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Bajaj Auto among 9 stocks showing White Marubozu Pattern. Do you own any?",
-        "https://economictimes.indiatimes.com/markets/stocks/news/bajaj-auto-among-9-stocks-showing-white-marubozu-pattern-do-you-own-any/slideshow/137215732.cms",
-        "Fri, 01 Jan 2027 09:59:36 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Black Box among 3 stocks showing RSI Trending Up. Do you own any?",
-        "https://economictimes.indiatimes.com/markets/stocks/news/black-box-among-3-stocks-showing-rsi-trending-up-do-you-own-any/slideshow/137215503.cms",
-        "Fri, 01 Jan 2027 09:41:42 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Up to 480% returns: 10 SME IPOs that delivered bumper wealth to investors in 2026",
-        "https://economictimes.indiatimes.com/markets/stocks/news/up-to-480-returns-10-sme-ipos-that-delivered-bumper-wealth-to-investors-in-2026/slideshow/137215412.cms",
-        "Fri, 01 Jan 2027 09:30:32 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Markets are closed in Asia, set to reopen next week for new year",
-        "https://economictimes.indiatimes.com/markets/stocks/news/markets-are-closed-in-asia-set-to-reopen-next-week-for-new-year/articleshow/137214959.cms",
-        "Fri, 01 Jan 2027 09:03:31 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Rupee poised for muted kickoff to 2027, 94 support tipped to draw RBI defence",
-        "https://economictimes.indiatimes.com/markets/forex/rupee-poised-for-muted-kickoff-to-2027-94-support-tipped-to-draw-rbi-defence/articleshow/137214900.cms",
-        "Fri, 01 Jan 2027 09:02:38 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Oil, US yield surge to weigh on India bonds at 2027 start",
-        "https://economictimes.indiatimes.com/markets/bonds/oil-us-yield-surge-to-weigh-on-india-bonds-at-2027-start/articleshow/137214913.cms",
-        "Fri, 01 Jan 2027 09:01:59 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Patanjali Foods among 3 stocks that closed above VWAP",
-        "https://economictimes.indiatimes.com/markets/stocks/news/patanjali-foods-among-3-stocks-that-closed-above-vwap/slideshow/137214810.cms",
-        "Fri, 01 Jan 2027 08:46:57 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Positive Breakout: These 4 stocks closed above their 200-DMAs",
-        "https://economictimes.indiatimes.com/markets/stocks/news/positive-breakout-these-4-stocks-closed-above-their-200-dmas/slideshow/137214576.cms",
-        "Fri, 01 Jan 2027 08:23:35 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Stock Market Highlights: Sensex falls 95 points, Nifty ends below 25,300 on 2027's 1st day; Adani Ports, SBI Life drop up to 3%",
-        "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-hdfc-bank-cupid-share-price-01-january-2027/liveblog/137213925.cms",
-        "Fri, 01 Jan 2027 07:27:46 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "SpiceJet delays overdue June-quarter results amid funding crisis",
-        "https://economictimes.indiatimes.com/markets/stocks/earnings/spicejet-delays-overdue-june-quarter-results-amid-funding-crisis/articleshow/137213754.cms",
-        "Fri, 01 Jan 2027 07:22:32 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Up to 760% returns! Meet the top wealth-creator stocks of the US markets in 2026",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/up-to-760-returns-meet-the-top-wealth-creator-stocks-of-the-us-markets-in-2026/slideshow/137206819.cms",
-        "Thu, 31 Dec 2026 22:13:31 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Dollar may wrong-foot bears again in 2027, say investors",
-        "https://economictimes.indiatimes.com/markets/us-stocks/news/dollar-may-wrong-foot-bears-again-in-2027-say-investors/articleshow/137204266.cms",
-        "Thu, 31 Dec 2026 20:37:10 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Adani Power and Adani Enterprises among 5 Adani group stocks that surge upto 27% in 2026. Do you hold any of these shares?",
-        "https://economictimes.indiatimes.com/markets/stocks/news/adani-power-and-adani-enterprises-among-5-adani-group-stocks-that-surge-upto-27-in-2026-do-you-hold-any-of-these-shares/slideshow/137202640.cms",
-        "Thu, 31 Dec 2026 18:52:16 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "Indian bonds suffer worst year since 2022 on oil shock, rate hikes",
-        "https://economictimes.indiatimes.com/markets/bonds/indian-bonds-suffer-worst-year-since-2022-on-oil-shock-rate-hikes/articleshow/137201377.cms",
-        "Thu, 31 Dec 2026 18:38:02 +0530",
-        "2027-01-01T23:30:50Z"
-      ],
-      [
-        "ET Markets",
-        "US Stock Market Highlights: US stocks end 2026 lower as oil surge and AI worries weigh on Wall Street",
-        "https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/stock-market-live-updates-dow-jones-nasdaq-sp-500-wall-street-nvidia-ai-stocks-semiconductor-stocks-copper-stocks-oil-prices-brent-crude-fed-rate-hikes-interest-rates-treasury-yields-us-iran-tensions-stock-market-today-31st-december-2026/liveblog/137201510.cms",
-        "Thu, 31 Dec 2026 18:33:46 +0530",
-        "2027-01-01T23:30:50Z"
-      ]
-    ],
-    "total": 105
+    "total": 1200
   },
   "indicators": {
     "columns": [
@@ -2547,26 +2293,26 @@
       ],
       [
         "ABCOTS",
-        "2026-12-31",
-        "122.80000305175781",
-        "15.155003553732385",
-        "146.11400184631347",
-        "158.38500040893553",
-        "225.84830010223388",
-        "143.8435772241561",
-        "-9.573262971022189",
-        "-7.7893312279722045",
-        "0.006892408164115011",
-        "0.07173466923243696",
-        "42.498558966412844",
-        "18.977795942221274",
-        "147.72269271747436",
+        "2026-10-23",
+        "169.19",
+        "20.672795728193734",
+        "191.54500000000002",
+        "200.91640000000004",
+        "285.40425",
+        "190.60135539184006",
+        "-6.5728168730169045",
+        "-4.576174233152881",
+        "-0.18981578159832907",
+        "0.05840449175529667",
+        "38.40424292874103",
+        "24.164253750987115",
+        "201.30662141232736",
         "-1.0",
-        "-2559468.0",
-        "283.01057734596594"
+        "-2441441.0",
+        "285.6960261822562"
       ]
     ],
-    "total": 3050
+    "total": 3034
   },
   "relative_strength": {
     "columns": [
@@ -2582,337 +2328,337 @@
     ],
     "rows": [
       [
-        "MBECL",
-        "333.6000061035156",
-        "0.79",
-        "31.39",
-        "8.35",
-        "39.4",
-        "7396.63",
-        "7435.37",
-        "2502.0533333333333"
-      ],
-      [
         "ROHITFERRO",
         "28.55",
         "4.39",
-        "34.99",
+        "30.08",
         "1327.5",
-        "1358.56",
+        "1353.64",
         "4292.31",
-        "4331.05",
-        "1908.2"
+        "4330.66",
+        "1904.7933333333333"
       ],
       [
         "BKMINDST",
         "45.0",
         "0.0",
-        "30.6",
+        "25.7",
         "0.0",
-        "31.06",
+        "26.14",
         "4636.84",
-        "4675.58",
-        "1579.08"
-      ],
-      [
-        "QUINTEGRA",
-        "6.940000057220459",
-        "9.98",
-        "40.58",
-        "46.11",
-        "77.16",
-        "3370.0",
-        "3408.74",
-        "1175.493333333333"
+        "4675.19",
+        "1575.6766666666665"
       ],
       [
         "EASTSILK",
         "137.17999267578125",
         "20.91",
-        "51.51",
+        "46.6",
         "43.64",
-        "74.7",
+        "69.78",
         "2464.11",
-        "2502.85",
-        "876.3533333333334"
+        "2502.46",
+        "872.9466666666667"
       ],
       [
         "GFSTEELS",
         "21.99",
         "528.29",
-        "558.89",
+        "553.98",
         "556.42",
-        "587.48",
+        "582.56",
         "1057.37",
-        "1096.11",
-        "747.4933333333332"
+        "1095.72",
+        "744.0866666666667"
       ],
       [
         "ALPSINDUS",
         "34.29999923706055",
         "0.0",
-        "30.6",
+        "25.7",
         "0.0",
-        "31.06",
+        "26.14",
         "1724.47",
-        "1763.21",
-        "608.2900000000001"
-      ],
-      [
-        "SABEVENTS",
-        "132.60000610351562",
-        "0.0",
-        "30.6",
-        "0.0",
-        "31.06",
-        "1578.48",
-        "1617.22",
-        "559.6266666666667"
-      ],
-      [
-        "MITTAL",
-        "8.949999809265137",
-        "0.56",
-        "31.16",
-        "31.62",
-        "62.68",
-        "1178.57",
-        "1217.31",
-        "437.04999999999995"
+        "1762.82",
+        "604.8866666666667"
       ],
       [
         "KEERTI",
         "63.05",
         "200.24",
-        "230.84",
+        "225.93",
         "264.45",
-        "295.51",
+        "290.59",
         "267.64",
-        "306.38",
-        "277.57666666666665"
+        "305.99",
+        "274.17"
       ],
       [
         "ARCOTECH",
         "5.519999980926514",
         "-26.4",
-        "4.2",
+        "-0.7",
         "176.0",
-        "207.06",
+        "202.14",
         "513.33",
-        "552.07",
-        "254.44333333333336"
+        "551.69",
+        "251.04333333333338"
       ],
       [
         "KSERASERA",
         "0.25",
         "150.0",
-        "180.6",
+        "175.7",
         "400.0",
-        "431.06",
+        "426.14",
         "66.67",
-        "105.41",
-        "239.0233333333333"
+        "105.02",
+        "235.61999999999998"
       ],
       [
         "CCAVENUE",
         "108.72000122070312",
         "-4.52",
-        "26.08",
+        "21.17",
         "-11.61",
-        "19.45",
+        "14.53",
         "584.2",
-        "622.94",
-        "222.82333333333335"
+        "622.56",
+        "219.42"
       ],
       [
         "HOTELRUGBY",
         "5.1",
         "34.21",
-        "64.81",
+        "59.91",
         "183.33",
-        "214.39",
+        "209.47",
         "325.0",
-        "363.74",
-        "214.31333333333336"
+        "363.35",
+        "210.91"
+      ],
+      [
+        "MODISONLTD",
+        "514.8",
+        "4.07",
+        "29.77",
+        "220.61",
+        "246.75",
+        "299.84",
+        "338.2",
+        "204.90666666666667"
       ],
       [
         "GISOLUTION",
         "9.1",
         "25.52",
-        "56.12",
+        "51.21",
         "230.91",
-        "261.97",
+        "257.05",
         "208.47",
-        "247.21",
-        "188.43333333333337"
+        "246.83",
+        "185.03"
       ],
       [
         "PAEL",
         "7.05",
         "13.71",
-        "44.31",
+        "39.41",
         "200.0",
-        "231.06",
+        "226.14",
         "235.71",
-        "274.45",
-        "183.2733333333333"
+        "274.07",
+        "179.8733333333333"
       ],
       [
         "TBZ",
         "665.35",
         "26.87",
-        "57.47",
+        "52.56",
         "132.48",
-        "163.54",
+        "158.62",
         "251.68",
-        "290.42",
-        "170.47666666666666"
+        "290.04",
+        "167.07333333333335"
       ],
       [
         "EUROMULTI",
         "1.95",
         "2.63",
-        "33.23",
+        "28.33",
         "14.71",
-        "45.76",
+        "40.85",
         "387.5",
-        "426.24",
-        "168.41"
+        "425.85",
+        "165.01000000000002"
       ],
       [
         "BAFNAPH",
         "659.5499877929688",
         "2.28",
-        "32.88",
+        "27.98",
         "1.89",
-        "32.95",
+        "28.03",
         "389.68",
-        "428.42",
-        "164.75"
+        "428.03",
+        "161.34666666666666"
       ],
       [
         "SUBEX",
         "16.95",
         "16.9",
-        "47.5",
+        "42.59",
         "65.37",
-        "96.42",
+        "91.51",
         "294.19",
-        "332.92",
-        "158.9466666666667"
+        "332.54",
+        "155.54666666666668"
       ],
       [
         "TRIL",
         "604.9",
         "-0.26",
-        "30.34",
+        "25.44",
         "119.48",
-        "150.54",
+        "145.62",
         "244.08",
-        "282.82",
-        "154.56666666666666"
+        "282.44",
+        "151.16666666666666"
       ],
       [
         "INTEGRA",
         "1.95",
         "14.71",
-        "45.31",
+        "40.4",
         "44.44",
-        "75.5",
+        "70.58",
         "290.0",
-        "328.74",
-        "149.85"
+        "328.35",
+        "146.44333333333336"
       ],
       [
         "PROSEED",
         "0.65",
         "62.5",
-        "93.1",
+        "88.2",
         "116.67",
-        "147.72",
+        "142.81",
         "160.0",
-        "198.74",
-        "146.52"
+        "198.35",
+        "143.12"
       ],
       [
         "MEGASOFT",
         "210.75",
         "3.09",
-        "33.69",
+        "28.79",
         "35.71",
-        "66.77",
+        "61.85",
         "288.12",
-        "326.86",
-        "142.44"
+        "326.47",
+        "139.03666666666666"
+      ],
+      [
+        "RETAIL",
+        "34.93",
+        "108.91",
+        "134.61",
+        "102.02",
+        "128.16",
+        "99.49",
+        "137.84",
+        "133.53666666666666"
+      ],
+      [
+        "NIRAJISPAT",
+        "429.65",
+        "98.91",
+        "124.61",
+        "109.59",
+        "135.73",
+        "98.0",
+        "136.35",
+        "132.23"
       ],
       [
         "BINANIIND",
         "23.11",
         "91.47",
-        "122.07",
+        "117.16",
         "131.33",
-        "162.39",
+        "157.47",
         "83.56",
-        "122.3",
-        "135.58666666666667"
+        "121.91",
+        "132.17999999999998"
       ],
       [
         "BALLARPUR",
         "1.15",
         "0.0",
-        "30.6",
+        "25.7",
         "76.92",
-        "107.98",
+        "103.06",
         "228.57",
-        "267.31",
-        "135.29666666666665"
+        "266.92",
+        "131.89333333333335"
       ],
       [
         "PSL",
         "1.25",
         "-3.85",
-        "26.75",
+        "21.85",
         "177.78",
-        "208.84",
+        "203.92",
         "127.27",
-        "166.01",
-        "133.86666666666667"
+        "165.63",
+        "130.46666666666667"
       ],
       [
         "GET&D",
         "442.65",
         "10.15",
-        "40.75",
+        "35.85",
         "33.85",
-        "64.91",
+        "59.99",
         "244.74",
-        "283.48",
-        "129.71333333333334"
+        "283.1",
+        "126.31333333333335"
       ],
       [
         "PRADIP",
         "1.15",
         "64.29",
-        "94.89",
+        "89.98",
         "130.0",
-        "161.06",
+        "156.14",
         "91.67",
-        "130.41",
-        "128.78666666666666"
+        "130.02",
+        "125.38"
       ],
       [
-        "NRL",
-        "211.1300048828125",
-        "4.62",
-        "35.22",
-        "18.87",
-        "49.93",
-        "234.28",
-        "273.02",
-        "119.38999999999999"
+        "QUINT",
+        "76.73",
+        "90.87",
+        "116.57",
+        "90.21",
+        "116.35",
+        "84.85",
+        "123.2",
+        "118.70666666666666"
+      ],
+      [
+        "TIJARIA",
+        "9.09",
+        "53.55",
+        "79.24",
+        "91.77",
+        "117.91",
+        "105.19",
+        "143.54",
+        "113.56333333333332"
       ]
     ],
-    "total": 3326
+    "total": 3254
   },
   "patterns": {
     "columns": [
@@ -3320,7 +3066,7 @@
         ""
       ]
     ],
-    "total": 954
+    "total": 953
   },
   "screens": {
     "oversold": {
@@ -3375,14 +3121,14 @@
         ],
         [
           "ABCOTS",
-          "2026-12-31",
-          "122.80000305175781",
-          "15.155003553732385",
-          "158.38500040893553",
-          "225.84830010223388",
-          "42.498558966412844",
-          "0.07173466923243696",
-          "0.32358117309304774",
+          "2026-10-23",
+          "169.19",
+          "20.672795728193734",
+          "200.91640000000004",
+          "285.40425",
+          "38.40424292874103",
+          "0.05840449175529667",
+          "0.16918845651452433",
           "-1.0"
         ],
         [
@@ -3518,7 +3264,7 @@
           "-1.0"
         ]
       ],
-      "total": 494
+      "total": 641
     },
     "trend_up": {
       "columns": [
@@ -3715,40 +3461,283 @@
           "1.0"
         ]
       ],
-      "total": 477
+      "total": 385
     }
   },
   "forecast": {
     "median_mape_by_model": [
       [
-        "arima",
-        5.39
+        "naive",
+        5.5
       ],
       [
-        "naive",
-        5.4
+        "arima",
+        5.51
       ],
       [
         "drift",
-        5.64
+        5.76
       ],
       [
         "ets",
-        5.65
+        5.79
       ],
       [
         "seasonal_naive",
-        5.99
+        6.06
       ],
       [
         "mean",
-        31.98
+        31.37
       ]
     ],
-    "rows": 18762
+    "rows": 18672
+  },
+  "fm3": {
+    "model": "TimesFM 2.5 200M (zero-shot)",
+    "updated": "2027-01-02T01:53:54Z",
+    "horizon_days": 21,
+    "nifty": null,
+    "columns": [
+      "symbol",
+      "last",
+      "median_chg_pct",
+      "low10_chg_pct",
+      "high90_chg_pct",
+      "direction",
+      "confidence"
+    ],
+    "rows": [
+      [
+        "20MICRONS",
+        174.94,
+        -9.72,
+        -46.47,
+        92.99,
+        null,
+        null
+      ],
+      [
+        "360ONE",
+        997.1,
+        -1.93,
+        -39.99,
+        54.48,
+        null,
+        null
+      ],
+      [
+        "3IINFOLTD",
+        26.93,
+        8.36,
+        -32.95,
+        122.55,
+        null,
+        null
+      ],
+      [
+        "5PAISA",
+        321.35,
+        -7.4,
+        -42.75,
+        73.51,
+        null,
+        null
+      ],
+      [
+        "63MOONS",
+        859.95,
+        -4.15,
+        -51.74,
+        122.83,
+        null,
+        null
+      ],
+      [
+        "A2ZINFRA",
+        12.52,
+        -9.9,
+        -52.93,
+        119.24,
+        null,
+        null
+      ],
+      [
+        "AAATECH",
+        102.24,
+        -2.45,
+        -55.94,
+        130.86,
+        null,
+        null
+      ],
+      [
+        "AAKASH",
+        7.79,
+        -10.92,
+        -40.32,
+        56.55,
+        null,
+        null
+      ],
+      [
+        "AAREYDRUGS",
+        106.73,
+        3.0,
+        -52.59,
+        152.37,
+        null,
+        null
+      ],
+      [
+        "AARTIDRUGS",
+        374.9,
+        -7.17,
+        -39.84,
+        62.08,
+        null,
+        null
+      ],
+      [
+        "AARTIIND",
+        427.55,
+        -1.52,
+        -51.19,
+        71.04,
+        null,
+        null
+      ],
+      [
+        "AARTIPHARM",
+        820.85,
+        -0.78,
+        -48.31,
+        98.62,
+        null,
+        null
+      ],
+      [
+        "AARTISURF",
+        658.55,
+        10.96,
+        -46.93,
+        244.0,
+        null,
+        null
+      ],
+      [
+        "AARVEEDEN",
+        38.05,
+        1.07,
+        -51.85,
+        171.24,
+        null,
+        null
+      ],
+      [
+        "AAVAS",
+        1114.1,
+        -6.67,
+        -42.03,
+        63.68,
+        null,
+        null
+      ],
+      [
+        "ABAN",
+        44.96,
+        -9.44,
+        -48.33,
+        103.45,
+        null,
+        null
+      ],
+      [
+        "ABB",
+        6140.0,
+        -1.14,
+        -42.48,
+        50.85,
+        null,
+        null
+      ],
+      [
+        "ABCAPITAL",
+        347.25,
+        -2.97,
+        -42.78,
+        70.22,
+        null,
+        null
+      ],
+      [
+        "ABFRL",
+        39.77,
+        -14.98,
+        -51.57,
+        70.58,
+        null,
+        null
+      ],
+      [
+        "ABSLAMC",
+        889.05,
+        -2.35,
+        -44.51,
+        80.96,
+        null,
+        null
+      ],
+      [
+        "ABSLBANETF",
+        55.53,
+        -1.4,
+        -20.1,
+        20.92,
+        null,
+        null
+      ],
+      [
+        "ACC",
+        1159.4,
+        -2.87,
+        -31.99,
+        37.87,
+        null,
+        null
+      ],
+      [
+        "ACCURACY",
+        3.92,
+        -9.17,
+        -51.42,
+        65.53,
+        null,
+        null
+      ],
+      [
+        "ACE",
+        1000.1,
+        -7.41,
+        -47.9,
+        78.0,
+        null,
+        null
+      ],
+      [
+        "ACI",
+        478.45,
+        -2.04,
+        -42.76,
+        69.19,
+        null,
+        null
+      ]
+    ],
+    "total": 1431
   },
   "quality": {
-    "rows": 3615665,
+    "rows": 3569645,
     "symbols": 3510,
     "window": [
       "2019-01-01",
@@ -3812,5 +3801,17 @@
     "niftyrealty": 10,
     "niftysmallcap250": 250,
     "niftysmallcap50": 50
+  },
+  "daily": {
+    "as_of": "2027-01-02T07:00:27Z",
+    "items": [
+      "Bhavcopy archive through 2027-01-01 (108 files, 56 days)",
+      "Nifty PCR 0.88 \u00b7 max pain 25300.0",
+      "25 OI spikes in stock futures",
+      "25 volume spikes vs their own average",
+      "Corporate actions: 3 splits",
+      "1200 videos across 13 channels",
+      "122 news headlines"
+    ]
   }
 }

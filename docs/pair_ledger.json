@@ -27463,6 +27463,46 @@
    "mean_move_pct": -0.0,
    "pnl_pct": 10.334,
    "why": "spread reverted"
+  },
+  {
+   "date": "2027-01-02",
+   "pair": "MAHABANK/MCX",
+   "a": "MAHABANK",
+   "b": "MCX",
+   "z": -2.465,
+   "side": "BUY A / SELL B",
+   "ratio0": 0.021228,
+   "mean0": 0.024633,
+   "sd0": 0.001436,
+   "scored": true,
+   "outcome": "win",
+   "scored_on": 20,
+   "ratio_later": 0.023998,
+   "mean_later": 0.024633,
+   "ratio_move_pct": 13.047,
+   "mean_move_pct": -0.002,
+   "pnl_pct": 13.047,
+   "why": "spread reverted"
+  },
+  {
+   "date": "2027-01-02",
+   "pair": "ICICIGI/SBILIFE",
+   "a": "ICICIGI",
+   "b": "SBILIFE",
+   "z": 2.357,
+   "side": "SELL A / BUY B",
+   "ratio0": 1.029207,
+   "mean0": 0.952194,
+   "sd0": 0.031816,
+   "scored": true,
+   "outcome": "win",
+   "scored_on": 20,
+   "ratio_later": 0.923311,
+   "mean_later": 0.952194,
+   "ratio_move_pct": -10.289,
+   "mean_move_pct": 0.0,
+   "pnl_pct": 10.289,
+   "why": "spread reverted"
   }
  ]
 }

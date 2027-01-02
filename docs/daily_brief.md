@@ -4,20 +4,20 @@ Data: 2027-01-02
 
 ## Market
 
-- **2,803** stocks scan hue
-- **1,021** 200-day average ke upar (36.4%)
-- **56** mein dono signals on
-- 20-day volatility ka average **49.2%**
+- **2,834** stocks scan hue
+- **1,078** 200-day average ke upar (38.0%)
+- **65** mein dono signals on
+- 20-day volatility ka average **46.7%**
 
 ### Sabse saaf signals
 
 | Symbol | Close | Day | Score | vs 200-DMA | Worst fall |
 |---|---|---|---|---|---|
-| LIQUIDCASE | 116.55 | +0.0% | 100 | +2.0% | -0% |
-| LIQUIDSHRI | 1,127.35 | +0.0% | 100 | +1.9% | -0% |
-| LIQGRWBEES | 1,071.89 | +0.0% | 100 | +2.0% | - |
-| BHAGYAPROP | 42.15 | +0.2% | 100 | +8.1% | -44% |
-| GOLDSHARE | 114.9 | +1.4% | 100 | +29.0% | -99% |
+| LIQGRWBEES | 1,072.39 | +0.1% | 100 | +2.1% | - |
+| LIQUIDADD | 1,163.08 | +0.1% | 100 | +2.1% | -0% |
+| LIQUIDBETF | 1,116.02 | +0.1% | 100 | +2.1% | -3% |
+| LIQUIDCASE | 117.79 | +0.1% | 100 | +2.1% | -0% |
+| LIQUIDSHRI | 1,138.77 | +0.1% | 100 | +2.0% | -0% |
 
 _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json se._
 
@@ -38,18 +38,18 @@ _Worst fall us stock ka apna sabse bada historical girawat hai, behaviour.json s
 
 ## Aaj ki khabrein
 
-- Sebi clears Rs 1,500-cr IPOs of Royal Chain, Shreejikrupa Project _(ET Markets)_
-- Wall Street's 2026 report card: Fourth straight year of gains, but a rocky finish _(ET Markets)_
-- How Nifty, Sensex and 12 other major global indices performed in 2026 _(ET Markets)_
-- US Treasury selloff drags India bonds to 2-month low _(ET Markets)_
-- Eternal among 5 stocks hitting 52-week low; slipped up to 11% in a month _(ET Markets)_
-- Rupee starts 2027 on the defensive, slips on oil and dollar worries _(ET Markets)_
-- Can Nvidia regain investor confidence and reclaim its record valuation in 2027? _(ET Markets)_
-- Beyond Rate Cuts: What will shape India's fixed income markets in 2027? _(ET Markets)_
+- Concurrent Gainers: 9 stocks that gain for 5 days in a row _(ET Markets)_
+- Binance Wallet suspends crypto relay services after security incident _(ET Markets)_
+- Beyond the Nifty: 10 numbers that tell India's stock market story _(ET Markets)_
+- Groww, MCX and Lenskart among 7 midcap stocks to gain over 60% in 2026. Check details _(ET Markets)_
+- BSE, Groww poised to benefit from stronger volumes, MTF expansion and retail participation: Siddhartha Khemka _(ET Markets)_
+- Renewed attacks on Iran put fresh upward pressure on oil prices _(ET Markets)_
+- 7 biggest IT stock losers of 2026: Are Infosys, LTM and others ripe for a turnaround? Check target prices _(ET Markets)_
+- Weekly Winners! These 6 Nifty 500 stocks deliver double-digit gains; do you own any? _(ET Markets)_
 
 ## Astrology ka record
 
-- 45 predictions jama, 34 date ke saath
+- 46 predictions jama, 34 date ke saath
 - 2026-12-31:  → **up**
 - 2027-01-01:  → **down**
 - 2027-01-04:  → **pending**

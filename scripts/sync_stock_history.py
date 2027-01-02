@@ -32,6 +32,9 @@ def main() -> int:
     ap.add_argument("--suffix", default="_NS")
     ap.add_argument("--min-rows", type=int, default=60,
                     help="skip symbols with fewer rows than this")
+    ap.add_argument("--extra", action="append", default=[],
+                    help="another candle archive to fill gaps from (repeatable). Rows the main "
+                         "source does not have for a symbol+date are appended.")
     args = ap.parse_args()
 
     try:
@@ -63,6 +66,41 @@ def main() -> int:
     d["date"] = pd.to_datetime(d["date"], errors="coerce")
     d = d.dropna(subset=["date", "symbol"])
     d["symbol"] = d["symbol"].astype(str).str.strip()
+
+    # GAP FILL FROM A SECOND ARCHIVE.
+    #
+    # data/candles/daily.parquet (the Drive / release archive) carries about 3,400 symbols.
+    # data/candles/cm_daily.parquet, built from the exchange's own bhavcopy, carries about
+    # 5,300. The 476 files that stopped on 23 October 2026 were simply symbols that exist in
+    # the bhavcopy archive and not in the other one, so the sync never wrote another bar for
+    # them. Rows the main source already has win; the extra archive only fills what is missing.
+    for ep in (args.extra or []):
+        p2 = Path(ep)
+        if not p2.exists():
+            print(f"  extra archive missing, skipped: {p2}")
+            continue
+        try:
+            e = pd.read_parquet(p2)
+        except Exception as ex:  # noqa: BLE001
+            print(f"  extra archive unreadable, skipped: {p2} ({type(ex).__name__})")
+            continue
+        ec = {c.lower(): c for c in e.columns}
+        esym = ec.get("symbol") or ec.get("ticker") or ec.get("sym")
+        edate = ec.get("date") or ec.get("dt")
+        if not esym or not edate:
+            print(f"  extra archive has no symbol/date column, skipped: {p2.name}")
+            continue
+        e = e.rename(columns={esym: "symbol", edate: "date"})
+        e["date"] = pd.to_datetime(e["date"], errors="coerce")
+        e = e.dropna(subset=["date", "symbol"])
+        e["symbol"] = e["symbol"].astype(str).str.strip()
+        keep = [c for c in d.columns if c in e.columns]
+        e = e[keep]
+        before = len(d)
+        d = pd.concat([d, e], ignore_index=True)
+        d = d.drop_duplicates(subset=["symbol", "date"], keep="first")
+        print(f"  extra {p2.name}: {len(e):,} rows, {len(d) - before:+,} added after dedupe")
+
     d = d.sort_values(["symbol", "date"])
 
     out = Path(args.out)

@@ -219,7 +219,12 @@ jobs:
 
       - name: "5c. Sync the per-symbol archive from the fresh candles"
         continue-on-error: true
-        run: python scripts/sync_stock_history.py --source data/candles/daily.parquet --out data/stock_history
+        # THE SECOND SOURCE IS THE FIX FOR THE 476 FILES THAT STOPPED ON 23 OCTOBER 2026.
+        # daily.parquet carries about 3,400 symbols; cm_daily.parquet, built from the exchange's
+        # own bhavcopy, about 5,300. The stale files were symbols that only exist in the second
+        # one, so the sync had nothing new to write for them. Rows the main archive already has
+        # win - the extra source only fills symbol+date pairs it lacks.
+        run: python scripts/sync_stock_history.py --source data/candles/daily.parquet --extra data/candles/cm_daily.parquet --out data/stock_history
 
       - name: "5d. Refuse to continue on a stale price archive"
         run: python scripts/check_freshness.py --max-lag 4

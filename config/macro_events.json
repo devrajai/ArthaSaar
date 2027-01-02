@@ -1,15 +1,124 @@
 {
-  "_comment": "Scheduled macro events that move Indian markets. Hand-maintained from official calendars (Federal Reserve FOMC, US BLS, Election Commission, RBI). Times are IST unless marked. Only add a date once you have seen it on the primary source.",
-  "events": [
-    {"date": "2026-11-03", "time": "from 04:30 next day", "region": "US", "label": "US midterm elections", "note": "Senate 35 seats and all 435 House seats. First polls close 6 PM ET."},
-    {"date": "2026-11-06", "time": "18:00", "region": "US", "label": "US October jobs report", "note": "BLS non-farm payrolls. A strong number reinforces the December hike case."},
-    {"date": "2026-12-08", "time": "tbd", "region": "US", "label": "FOMC meeting begins", "note": "Decision 9 December. Markets have priced a possible hike."},
-    {"date": "2026-12-09", "time": "00:30 next day", "region": "US", "label": "FOMC rate decision", "note": "Fed funds target currently 3.75-4.00%."},
-    {"date": "2026-12-30", "time": "09:15", "region": "IN", "label": "NSE F&O Phase 1 inclusion & POLYCAB exit", "note": "7 stocks enter F&O (CUPID, GROWW, HBLENGINE, LENSKART, LLOYDSME, TDPOWERSYS, WOCKPHARMA; NSE/FAOP/77862, Ref 171/2026); POLYCAB exits (NSE/SURV/76858)."},
-    {"date": "2027-01-27", "time": "09:15", "region": "IN", "label": "NSE F&O Phase 2 inclusion", "note": "7 stocks enter F&O (MEESHO, OLAELEC, TMCV, GESHIP, HSCL, THERMAX, WELCORP). NSE circular dated 28 Dec 2026; lot sizes due 25 Jan 2027."},
-    {"date": "2027-02-01", "time": "11:00 (expected)", "region": "IN", "label": "Union Budget 2027-28 (expected)", "note": "Follows the 1 February convention in place since 2017 (not yet formally notified by Parliament as of late Dec 2026). Full budget, Monday trading day."},
-    {"date": "2027-02-03", "time": "all day", "region": "IN", "label": "RBI MPC meeting begins (FY 2026-27)", "note": "Official RBI Press Release 2026-2027/1638 (4 Dec 2026). Policy repo rate stands at 6.00% after the Dec 2026 50 bps hike."},
-    {"date": "2027-02-05", "time": "10:00", "region": "IN", "label": "RBI MPC rate decision", "note": "Official final FY 2026-27 MPC statement (RBI Press Release 2026-2027/1638)."},
-    {"date": "2027-10-29", "time": "tbd", "region": "IN", "label": "Diwali Laxmi Pujan (Muhurat trading)", "note": "Official NSE trading holiday circular NSE/CMTR/78111 (Ref 173/2026, 22 Dec 2026). Special Muhurat session hours announced separately."}
-  ]
+ "_comment": "Scheduled macro events that move Indian markets. Hand-maintained from official calendars (Federal Reserve FOMC, US BLS, Election Commission, RBI). Times are IST unless marked. Only add a date once you have seen it on the primary source.",
+ "events": [
+  {
+   "date": "2026-11-03",
+   "time": "from 04:30 next day",
+   "region": "US",
+   "label": "US midterm elections",
+   "note": "Senate 35 seats and all 435 House seats. First polls close 6 PM ET."
+  },
+  {
+   "date": "2026-11-06",
+   "time": "18:00",
+   "region": "US",
+   "label": "US October jobs report",
+   "note": "BLS non-farm payrolls. A strong number reinforces the December hike case."
+  },
+  {
+   "date": "2026-12-08",
+   "time": "tbd",
+   "region": "US",
+   "label": "FOMC meeting begins",
+   "note": "Decision 9 December. Markets have priced a possible hike."
+  },
+  {
+   "date": "2026-12-09",
+   "time": "00:30 next day",
+   "region": "US",
+   "label": "FOMC rate decision",
+   "note": "Fed funds target currently 3.75-4.00%."
+  },
+  {
+   "date": "2026-12-30",
+   "time": "09:15",
+   "region": "IN",
+   "label": "NSE F&O Phase 1 inclusion & POLYCAB exit",
+   "note": "7 stocks enter F&O (CUPID, GROWW, HBLENGINE, LENSKART, LLOYDSME, TDPOWERSYS, WOCKPHARMA; NSE/FAOP/77862, Ref 171/2026); POLYCAB exits (NSE/SURV/76858)."
+  },
+  {
+   "date": "2027-01-07",
+   "time": "16:00",
+   "region": "IN",
+   "label": "India GDP first advance estimate (FY 2026-27)",
+   "note": "MoSPI Advance Release Calendar 2026-27: First Advance Estimates of GDP, 7 January."
+  },
+  {
+   "date": "2027-01-08",
+   "time": "19:00",
+   "region": "US",
+   "label": "US jobs report (December 2026)",
+   "note": "BLS Employment Situation, 8:30 am ET = 7:00 pm IST."
+  },
+  {
+   "date": "2027-01-12",
+   "time": "16:00",
+   "region": "IN",
+   "label": "India CPI inflation (December 2026)",
+   "note": "MoSPI Advance Release Calendar 2026-27: All India CPI, 12 January."
+  },
+  {
+   "date": "2027-01-13",
+   "time": "19:00",
+   "region": "US",
+   "label": "US CPI inflation (December 2026)",
+   "note": "BLS schedule 2027: Consumer Price Index, 8:30 am ET = 7:00 pm IST."
+  },
+  {
+   "date": "2027-01-14",
+   "time": "19:00",
+   "region": "US",
+   "label": "US PPI (December 2026)",
+   "note": "BLS schedule 2027: Producer Price Index, 8:30 am ET."
+  },
+  {
+   "date": "2027-01-27",
+   "time": "09:15",
+   "region": "IN",
+   "label": "NSE F&O Phase 2 inclusion",
+   "note": "7 stocks enter F&O (MEESHO, OLAELEC, TMCV, GESHIP, HSCL, THERMAX, WELCORP). NSE circular dated 28 Dec 2026; lot sizes due 25 Jan 2027."
+  },
+  {
+   "date": "2027-01-27",
+   "time": "00:30 next day",
+   "region": "US",
+   "label": "FOMC rate decision",
+   "note": "FOMC meets 26-27 January; statement 2 pm ET on the 27th = 00:30 IST on 28 January. No projections at this meeting."
+  },
+  {
+   "date": "2027-01-28",
+   "time": "16:00",
+   "region": "IN",
+   "label": "India IIP (December 2026)",
+   "note": "MoSPI Advance Release Calendar 2026-27: Index of Industrial Production, 28 January."
+  },
+  {
+   "date": "2027-02-01",
+   "time": "11:00 (expected)",
+   "region": "IN",
+   "label": "Union Budget 2027-28 (expected)",
+   "note": "Follows the 1 February convention in place since 2017 (not yet formally notified by Parliament as of late Dec 2026). Full budget, Monday trading day."
+  },
+  {
+   "date": "2027-02-03",
+   "time": "all day",
+   "region": "IN",
+   "label": "RBI MPC meeting begins (FY 2026-27)",
+   "note": "Official RBI Press Release 2026-2027/1638 (4 Dec 2026). Policy repo rate stands at 6.00% after the Dec 2026 50 bps hike."
+  },
+  {
+   "date": "2027-02-05",
+   "time": "10:00",
+   "region": "IN",
+   "label": "RBI MPC rate decision",
+   "note": "Official final FY 2026-27 MPC statement (RBI Press Release 2026-2027/1638)."
+  },
+  {
+   "date": "2027-10-29",
+   "time": "tbd",
+   "region": "IN",
+   "label": "Diwali Laxmi Pujan (Muhurat trading)",
+   "note": "Official NSE trading holiday circular NSE/CMTR/78111 (Ref 173/2026, 22 Dec 2026). Special Muhurat session hours announced separately."
+  }
+ ]
 }

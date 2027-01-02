@@ -3392,8 +3392,59 @@ async function moversRadarCard(hm){
     'A volume spike or a fresh extreme is a description of the session, not a reason to act.', srcFile, 36);
 }
 
+/* =====================================================================================
+   THIS MONTH. One page for the month's calendar: macro releases (hand-entered from the
+   official calendars), the NSE holiday list, the expiries the exchange has open, and the
+   board meetings the results calendar carries. Built by scripts/build_month_events.py from
+   files the pipeline already publishes.
+   ===================================================================================== */
+async function monthEventsCard(){
+  let d;
+  try { d = await J('month_events.json'); } catch (_) { return null; }
+  if (!d || !(d.days || []).length) return null;
+  const box = document.createElement('div');
+  const c = d.counts || {};
+
+  box.append(tiles([
+    ['Days marked', String((d.days || []).length), d.label],
+    ['Macro dates', String(c.macro || 0), 'Fed, BLS, MoSPI'],
+    ['Expiries', String(c.expiry || 0), 'from the open contracts'],
+    ['Holidays', String(c.holiday || 0), 'NSE list'],
+    ['Results days', String(c.results || 0), 'board meetings']
+  ]));
+
+  const rows = [];
+  (d.days || []).forEach(day => {
+    (day.items || []).forEach(it => rows.push({
+      date: day.date, weekday: day.weekday, kind: it.kind, text: it.text, note: it.note || ''
+    }));
+  });
+
+  const tag = k => k === 'holiday' ? '<b class="dn">closed</b>'
+    : k === 'expiry' ? '<b>expiry</b>'
+    : k === 'results' ? 'results'
+    : k === 'exchange' ? 'exchange' : 'macro';
+
+  box.append(makeTable(rows, [
+    { k: 'date', label: 'Date' },
+    { k: 'weekday', label: 'Day' },
+    { k: 'kind', label: 'Kind', html: v => tag(v) },
+    { k: 'text', label: 'What' },
+    { k: 'note', label: 'Detail' }
+  ], { limit: 80, placeholder: 'Search this month\u2026', csvName: 'arthasaar-month-events' }));
+
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = d.note || '';
+  box.append(n);
+
+  return card(d.label, (d.days || []).length + ' days', box,
+    'month_events.json \u00b7 built by scripts/build_month_events.py');
+}
+
 async function renderEconomy(main){
   try { const _bc = await bondProxyCard(); if (_bc) main.append(_bc); } catch (_) {}
+  { const me = await monthEventsCard(); if (me) main.append(me); }
   const [ec, mac] = await Promise.all([
     J('economy.json').catch(() => ({items:[]})),
     J('macro.json').catch(() => ({events:[]}))

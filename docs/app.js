@@ -3398,6 +3398,76 @@ async function moversRadarCard(hm){
    board meetings the results calendar carries. Built by scripts/build_month_events.py from
    files the pipeline already publishes.
    ===================================================================================== */
+/* =====================================================================================
+   THE SESSION AFTER A FED DECISION. The FOMC statement lands at 2 pm ET = 00:30 IST the next
+   morning, after the Indian close, so the session that reacts is the one after the date. The
+   Economy page carried the dates and the day's move; this is the next-day move, charted
+   against the median move of any session. Built by scripts/build_fed_study.py.
+   ===================================================================================== */
+async function fedStudyCard(){
+  let d;
+  try { d = await J('fed_study.json'); } catch (_) { return null; }
+  if (!d || !(d.rows || []).length) return null;
+  const box = document.createElement('div');
+  const nd = d.next_day || {}, sd = d.same_day || {}, bs = d.base || {};
+
+  const head = document.createElement('p');
+  head.className = 'big';
+  head.style.margin = '0 0 2px';
+  head.textContent = 'The session after a Fed decision moved ' + num(nd.median_abs_pct, 2) + '% (median)';
+  box.append(head);
+  const sub = document.createElement('p');
+  sub.className = 'sub';
+  sub.style.margin = '0 0 8px';
+  sub.textContent = 'An ordinary session moves ' + num(bs.median_abs_pct, 2) + '%. Up '
+    + num(nd.up_pct, 1) + '% of the time against ' + num(bs.up_pct, 1) + '% for any session \u00b7 '
+    + d.n + ' decisions \u00b7 the decision day itself moved ' + num(sd.median_abs_pct, 2)
+    + '% and rose ' + num(sd.up_pct, 0) + '% of the time, because the statement comes after '
+    + 'the Indian close.';
+  box.append(sub);
+
+  // one bar per decision, the day after - green up, red down, scaled to the biggest move
+  {
+    const rows = d.rows.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+    const maxAbs = Math.max(1e-9, ...rows.map(x => Math.abs(x.next_pct || 0)));
+    const ch = document.createElement('div');
+    ch.style.cssText = 'margin:2px 0 8px';
+    rows.forEach(x => {
+      const v = Number(x.next_pct) || 0;
+      const w = Math.max(1.5, Math.abs(v) / maxAbs * 100);
+      const line = document.createElement('div');
+      line.style.cssText = 'display:grid;grid-template-columns:92px 1fr 56px;gap:6px;' +
+        'align-items:center;margin:3px 0;font-size:12px';
+      line.innerHTML =
+        '<span>' + esc(x.date) + '</span>' +
+        '<span style="display:block;height:10px;border-radius:3px;background:'
+          + (v >= 0 ? 'var(--up)' : 'var(--down)') + ';opacity:.85;width:' + w.toFixed(1) + '%"></span>' +
+        '<span style="text-align:right;font-variant-numeric:tabular-nums">'
+          + (v >= 0 ? '+' : '') + num(v, 2) + '%</span>';
+      ch.append(line);
+    });
+    box.append(ch);
+  }
+
+  box.append(makeTable(d.rows.slice().reverse().map(x => ({
+    date: x.date, same: x.same_pct, next_date: x.next_date, next: x.next_pct
+  })), [
+    { k: 'date', label: 'Decision date' },
+    { k: 'same', label: 'That day', r: 1, html: v => (v >= 0 ? '+' : '') + num(v, 2) + '%' },
+    { k: 'next_date', label: 'Next session' },
+    { k: 'next', label: 'Day after', r: 1, html: v => v == null ? '\u2014'
+      : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + num(v, 2) + '%</span>' }
+  ], { limit: 20, noSearch: true, csvName: 'arthasaar-fed-study' }));
+
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.note || '') + ' ' + (d.cautions || []).join(' ');
+  box.append(n);
+
+  return card('After the Fed decision', d.n + ' decisions', box,
+    'fed_study.json \u00b7 built by scripts/build_fed_study.py');
+}
+
 async function monthEventsCard(){
   let d;
   try { d = await J('month_events.json'); } catch (_) { return null; }
@@ -3445,6 +3515,7 @@ async function monthEventsCard(){
 async function renderEconomy(main){
   try { const _bc = await bondProxyCard(); if (_bc) main.append(_bc); } catch (_) {}
   { const me = await monthEventsCard(); if (me) main.append(me); }
+  { const fs = await fedStudyCard(); if (fs) main.append(fs); }
   const [ec, mac] = await Promise.all([
     J('economy.json').catch(() => ({items:[]})),
     J('macro.json').catch(() => ({events:[]}))

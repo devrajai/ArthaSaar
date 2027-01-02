@@ -87,6 +87,28 @@ def _next_expiry():
     return best
 
 
+def _month_events(limit=5):
+    """The next few dated things this month, from docs/month_events.json.
+
+    Results are left out on purpose - there are 80 of them a month and the brief is not a
+    board-meeting list. Macro dates, expiries and holidays are what a reader plans around.
+    """
+    d = jload("docs/month_events.json") or {}
+    today = dt.datetime.now(IST).date().isoformat()
+    out = []
+    for day in (d.get("days") or []):
+        if str(day.get("date") or "") < today:
+            continue
+        for it in (day.get("items") or []):
+            if it.get("kind") == "results":
+                continue
+            # only the monthly expiry - a weekly every Tuesday would fill the list
+            if it.get("kind") == "expiry" and (it.get("note") or "") != "monthly":
+                continue
+            out.append((day["date"], it.get("text") or ""))
+    return out[:limit]
+
+
 def _plain_words(brief):
     """One sentence a beginner can read. No jargon, no direction call."""
     try:
@@ -176,6 +198,21 @@ def build():
     if nx:
         lines.append("")
         lines.append("Next Nifty expiry: <b>%s</b> · %d day(s) away" % (esc(str(nx[1])), nx[0]))
+
+    # what is coming this month - the same dates the Economy page card carries
+    try:
+        mev = _month_events()
+        if mev:
+            lines.append("")
+            lines.append("<b>Coming up this month</b>")
+            for d_, txt in mev:
+                try:
+                    lab = dt.date.fromisoformat(d_).strftime("%-d %b")
+                except Exception:
+                    lab = d_
+                lines.append("• %s — %s" % (esc(lab), esc(txt)))
+    except Exception as _e:
+        pass
 
     # gold and silver, per gram and per 10/12 grams, in rupees
     try:

@@ -112,6 +112,13 @@ def main():
             continue
         exps = sorted({r["exp"] for r in sub if r["exp"]})[:KEEP_EXPIRIES]
         spot = next((r["spot"] for r in sub if r["spot"]), None)
+        # WHICH EXPIRY IS THE MONTHLY ONE. The label used to be "weekly if days_out <= 7 else
+        # monthly", which called the 12 and 19 January 2027 Nifty weeklies "monthly" simply
+        # because they were more than a week away. A monthly expiry is the LAST expiry in its
+        # calendar month; everything before it is a weekly.
+        monthly = set()
+        for e in exps:
+            monthly.add(max(x for x in exps if x[:7] == e[:7]))
         blocks = []
         for exp in exps:
             e = [r for r in sub if r["exp"] == exp]
@@ -141,7 +148,7 @@ def main():
             blocks.append({
                 "expiry": exp,
                 "days_out": dte,
-                "label": ("weekly" if dte is not None and dte <= 7 else "monthly"),
+                "label": ("monthly" if exp in monthly else "weekly"),
                 "spot": round(spot, 2) if spot else None,
                 "pcr": round(tpe / tce, 2) if tce else None,
                 "max_pain": max_pain(allk),

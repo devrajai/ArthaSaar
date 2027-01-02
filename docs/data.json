@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2027-01-02T12:53:22Z",
+  "generated_utc": "2027-01-02T13:19:49Z",
   "fno": {
     "date": "2027-01-01",
     "pcr": {
@@ -590,6 +590,823 @@
       "total": 3
     }
   },
+  "archive": {
+    "files": 108,
+    "dates": 56,
+    "symbols_max": 3796,
+    "first": "2019-06-14",
+    "last": "2027-01-01",
+    "recent": [
+      {
+        "date": "2026-12-24",
+        "segment": "cm",
+        "rows": "3747",
+        "symbols": "3741",
+        "era": "udiff",
+        "file_parquet": "data/parquet/cm/cm_2026-12-24.parquet",
+        "file_csv": "data/csv/cm/cm_2026-12-24.csv"
+      },
+      {
+        "date": "2026-12-24",
+        "segment": "fo",
+        "rows": "43279",
+        "symbols": "224",
+        "era": "udiff",
+        "file_parquet": "data/parquet/fo/fo_2026-12-24.parquet",
+        "file_csv": "data/csv/fo/fo_2026-12-24.csv"
+      },
+      {
+        "date": "2026-12-28",
+        "segment": "cm",
+        "rows": "3784",
+        "symbols": "3784",
+        "era": "udiff",
+        "file_parquet": "data/parquet/cm/cm_2026-12-28.parquet",
+        "file_csv": "data/csv/cm/cm_2026-12-28.csv"
+      },
+      {
+        "date": "2026-12-28",
+        "segment": "fo",
+        "rows": "43524",
+        "symbols": "224",
+        "era": "udiff",
+        "file_parquet": "data/parquet/fo/fo_2026-12-28.parquet",
+        "file_csv": "data/csv/fo/fo_2026-12-28.csv"
+      },
+      {
+        "date": "2026-12-29",
+        "segment": "cm",
+        "rows": "3785",
+        "symbols": "3785",
+        "era": "udiff",
+        "file_parquet": "data/parquet/cm/cm_2026-12-29.parquet",
+        "file_csv": "data/csv/cm/cm_2026-12-29.csv"
+      },
+      {
+        "date": "2026-12-29",
+        "segment": "fo",
+        "rows": "43633",
+        "symbols": "224",
+        "era": "udiff",
+        "file_parquet": "data/parquet/fo/fo_2026-12-29.parquet",
+        "file_csv": "data/csv/fo/fo_2026-12-29.csv"
+      },
+      {
+        "date": "2026-12-30",
+        "segment": "cm",
+        "rows": "3801",
+        "symbols": "3796",
+        "era": "udiff",
+        "file_parquet": "data/parquet/cm/cm_2026-12-30.parquet",
+        "file_csv": "data/csv/cm/cm_2026-12-30.csv"
+      },
+      {
+        "date": "2026-12-30",
+        "segment": "fo",
+        "rows": "38193",
+        "symbols": "230",
+        "era": "udiff",
+        "file_parquet": "data/parquet/fo/fo_2026-12-30.parquet",
+        "file_csv": "data/csv/fo/fo_2026-12-30.csv"
+      },
+      {
+        "date": "2026-12-31",
+        "segment": "cm",
+        "rows": "3766",
+        "symbols": "3764",
+        "era": "udiff",
+        "file_parquet": "data/parquet/cm/cm_2026-12-31.parquet",
+        "file_csv": "data/csv/cm/cm_2026-12-31.csv"
+      },
+      {
+        "date": "2026-12-31",
+        "segment": "fo",
+        "rows": "35758",
+        "symbols": "230",
+        "era": "udiff",
+        "file_parquet": "data/parquet/fo/fo_2026-12-31.parquet",
+        "file_csv": "data/csv/fo/fo_2026-12-31.csv"
+      },
+      {
+        "date": "2027-01-01",
+        "segment": "cm",
+        "rows": "3726",
+        "symbols": "3725",
+        "era": "udiff",
+        "file_parquet": "data/parquet/cm/cm_2027-01-01.parquet",
+        "file_csv": "data/csv/cm/cm_2027-01-01.csv"
+      },
+      {
+        "date": "2027-01-01",
+        "segment": "fo",
+        "rows": "36653",
+        "symbols": "230",
+        "era": "udiff",
+        "file_parquet": "data/parquet/fo/fo_2027-01-01.parquet",
+        "file_csv": "data/csv/fo/fo_2027-01-01.csv"
+      }
+    ]
+  },
+  "brain": {
+    "channels": 13,
+    "videos": 1210,
+    "window": [
+      "2026-05-15",
+      "2027-01-02"
+    ],
+    "total_views": 18757536,
+    "net_sentiment": 618,
+    "top_symbols": [
+      {
+        "symbol": "NIFTY50",
+        "mentions": 231,
+        "channels": 7
+      },
+      {
+        "symbol": "SENSEX",
+        "mentions": 81,
+        "channels": 6
+      },
+      {
+        "symbol": "BANKNIFTY",
+        "mentions": 80,
+        "channels": 6
+      },
+      {
+        "symbol": "RELIANCE",
+        "mentions": 42,
+        "channels": 9
+      },
+      {
+        "symbol": "ADANIENT",
+        "mentions": 33,
+        "channels": 5
+      },
+      {
+        "symbol": "INDIGO",
+        "mentions": 12,
+        "channels": 5
+      },
+      {
+        "symbol": "TCS",
+        "mentions": 10,
+        "channels": 6
+      },
+      {
+        "symbol": "MARUTI",
+        "mentions": 10,
+        "channels": 5
+      },
+      {
+        "symbol": "SUZLON",
+        "mentions": 9,
+        "channels": 4
+      },
+      {
+        "symbol": "WIPRO",
+        "mentions": 8,
+        "channels": 5
+      }
+    ],
+    "top_themes": [
+      {
+        "theme": "Beginner/Education",
+        "videos": 307
+      },
+      {
+        "theme": "MF/SIP",
+        "videos": 259
+      },
+      {
+        "theme": "Options/F&O",
+        "videos": 241
+      },
+      {
+        "theme": "Earnings/Results",
+        "videos": 241
+      },
+      {
+        "theme": "IPO",
+        "videos": 240
+      },
+      {
+        "theme": "Budget/Policy",
+        "videos": 227
+      }
+    ]
+  },
+  "channels": {
+    "columns": [
+      "channel_name",
+      "videos_in_feed",
+      "newest",
+      "oldest",
+      "avg_views",
+      "median_views",
+      "top_video",
+      "top_views"
+    ],
+    "rows": [
+      [
+        "POWER OF STOCKS",
+        "31",
+        "2026-12-20",
+        "2026-05-15",
+        "124057",
+        "141384",
+        "Market Analysis |  Price Action 27 - Sep",
+        "227337"
+      ],
+      [
+        "Abhishek Kar",
+        "80",
+        "2027-01-02",
+        "2026-09-29",
+        "56104",
+        "17077",
+        "Stock Market CRASH nifty sensex me kya kare?",
+        "474041"
+      ],
+      [
+        "Anant Ladha",
+        "34",
+        "2027-01-02",
+        "2026-12-14",
+        "35721",
+        "20418",
+        "UPI setting karwao warna scam ho jaega \ud83d\ude31",
+        "254002"
+      ],
+      [
+        "Moneytalks by Groww",
+        "47",
+        "2027-01-02",
+        "2026-08-22",
+        "28254",
+        "2111",
+        "How I Built a \u20b935 Crore Portfolio & Retired at 29 | Small Cap Mastercl",
+        "483139"
+      ],
+      [
+        "Ghanshyam Tech",
+        "55",
+        "2027-01-02",
+        "2026-09-29",
+        "21358",
+        "15861",
+        "NIFTY \u0928\u0947 \u092f\u0947 \u0915\u094d\u092f\u093e \u092c\u0928\u093e \u0926\u093f\u092f\u093e? | NIFTY \u0928\u0947 \u092c\u0928\u093e\u092f\u093e \u0916\u0924\u0930\u0928\u093e\u0915 Bearish Pattern! \u0915\u094d",
+        "68689"
+      ],
+      [
+        "WAY2LAABH",
+        "56",
+        "2027-01-02",
+        "2026-09-27",
+        "18916",
+        "7390",
+        "Volume Trading Strategy \ud83d\udd25 | \u092f\u0947 Secret \u0938\u092e\u091d \u0932\u093f\u092f\u093e \u0924\u094b Trading \u0906\u0938\u093e\u0928! #short",
+        "131929"
+      ],
+      [
+        "Groww Edge",
+        "148",
+        "2027-01-01",
+        "2026-10-09",
+        "16039",
+        "2768",
+        "Is the Oil in Your Samosa the Same Oil Planes Want?",
+        "255474"
+      ],
+      [
+        "Groww",
+        "122",
+        "2027-01-01",
+        "2026-10-06",
+        "9938",
+        "4506",
+        "How to Buy US Stocks from India? Complete Guide",
+        "165710"
+      ],
+      [
+        "Markets by Zerodha",
+        "112",
+        "2027-01-02",
+        "2026-10-05",
+        "8699",
+        "2868",
+        "Inside Zetwerk\u2019s \u20b95,000 Crore IPO | Who pays when it\u2019s too hot to work",
+        "85869"
+      ],
+      [
+        "Markets by Zerodha Hindi",
+        "87",
+        "2027-01-02",
+        "2026-09-30",
+        "8624",
+        "4532",
+        "Can India Become a Global Semiconductor Hub? | Markets by Zerodha Hind",
+        "177939"
+      ],
+      [
+        "Upstox",
+        "331",
+        "2027-01-02",
+        "2026-10-15",
+        "953",
+        "213",
+        "What Reliance\u2019s \u20b920 Flavoured Milk Actually Changes | Markets Today #3",
+        "10837"
+      ],
+      [
+        "AstroStock Insights",
+        "45",
+        "2027-01-02",
+        "2026-11-12",
+        "418",
+        "154",
+        "16 November Share Market Prediction #stockmarket #stocks #drvinaybajrn",
+        "1874"
+      ],
+      [
+        "Kaustubhinvests",
+        "62",
+        "2027-01-01",
+        "2026-12-17",
+        "23",
+        "2",
+        "\u0907\u0938 \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0940 Power \u0915\u0947 \u092c\u093f\u0928\u093e \u091a\u0902\u0926\u094d\u0930\u092f\u093e\u0928-3 Fail \u0939\u094b \u091c\u093e\u0924\u093e? \ud83c\udf19\ud83c\uddee\ud83c\uddf3 | Kaynes Techn",
+        "335"
+      ]
+    ],
+    "total": 13
+  },
+  "videos": {
+    "columns": [
+      "video_id",
+      "channel_name",
+      "channel_id",
+      "title",
+      "published",
+      "updated",
+      "url",
+      "thumbnail",
+      "views",
+      "description",
+      "first_seen"
+    ],
+    "rows": [
+      [
+        "r67oZzZDits",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "Dubai US IRAN war",
+        "2027-01-02T07:55:02+00:00",
+        "2027-01-02T07:55:54+00:00",
+        "https://www.youtube.com/shorts/r67oZzZDits",
+        "https://i3.ytimg.com/vi/r67oZzZDits/hqdefault.jpg",
+        "12092",
+        "",
+        "2027-01-02T10:46:27Z"
+      ],
+      [
+        "cfMaprH3sAw",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "Stock Market 2026 Crash Ya Reset? 2027 Mein Kya Karein?",
+        "2026-12-31T11:44:55+00:00",
+        "2026-12-31T11:46:18+00:00",
+        "https://www.youtube.com/watch?v=cfMaprH3sAw",
+        "https://i4.ytimg.com/vi/cfMaprH3sAw/hqdefault.jpg",
+        "137",
+        "Stock Market 2026 Crash Ya Reset? 2027 Mein Kya Karein?\nGet discount plus best FIU registered crypto exchange access\nDelta exchange FIU registered for crypto : Link : https://www.delta.exchange/?code=abhi26\n\nWe dont give any paid tips or services like PMS. Several fake accounts do that on our name on telegram,instagrammfacebook etc. Kindly dont pay scammers a single ruppee and prefer to see our announcements via official channels.\n\nPichhle 10 saal mein Nifty ne \u20b91 lakh ko \u20b93.3 lakh banaya, lekin",
+        "2026-12-31T11:49:10Z"
+      ],
+      [
+        "PASv3812Dtc",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "\u0928\u093f\u092b\u094d\u091f\u0940 25,000 \u0915\u0947 \u0915\u0930\u0940\u092c: \u0915\u094d\u092f\u093e \u0915\u0932 \u092c\u0921\u093c\u093e \u0915\u094d\u0930\u0948\u0936 \u0939\u094b\u0928\u0947 \u0935\u093e\u0932\u093e \u0939\u0948?",
+        "2026-12-30T12:59:52+00:00",
+        "2026-12-30T14:08:57+00:00",
+        "https://www.youtube.com/watch?v=PASv3812Dtc",
+        "https://i1.ytimg.com/vi/PASv3812Dtc/hqdefault.jpg",
+        "26566",
+        "Sensex 1,300-Point U-Turn! Bull Trap Exposed on Dalal Street\n\nGet discount plus best FIU registered crypto exchange access\nDelta exchange FIU registered for crypto : Link : https://www.delta.exchange/?code=abhi26\n\nWe dont give any paid tips or services like PMS. Several fake accounts do that on our name on telegram,instagrammfacebook etc. Kindly dont pay scammers a single ruppee and prefer to see our announcements via official channels.\n\nSubah 10 baje Sensex +671 points upar tha, aur shaam ko -6",
+        "2026-12-30T16:44:13Z"
+      ],
+      [
+        "-0jJyatVyL4",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "Why Nifty and Sensex are down today?",
+        "2026-12-30T07:05:28+00:00",
+        "2026-12-30T07:11:08+00:00",
+        "https://www.youtube.com/shorts/-0jJyatVyL4",
+        "https://i2.ytimg.com/vi/-0jJyatVyL4/hqdefault.jpg",
+        "4591",
+        "",
+        "2026-12-30T08:53:14Z"
+      ],
+      [
+        "A1EVP1tHekA",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "Stock Market Manipulation Se Capital Kaise Bachaye? F&O Trap Trading Guide",
+        "2026-12-29T11:04:08+00:00",
+        "2026-12-29T11:44:29+00:00",
+        "https://www.youtube.com/watch?v=A1EVP1tHekA",
+        "https://i2.ytimg.com/vi/A1EVP1tHekA/hqdefault.jpg",
+        "910",
+        "Is the Indian stock market about to change forever in 2027? In this explosive podcast episode, Abhishek Kar sits down with Manish from Traders Villa to uncover shocking data behind the 5th hidden market player, the rumored end of weekly expiry, and why option traders must adapt right now.\n\nWe break down the real math behind Gold vs Silver\u2014including why Gold could surge toward \u20b92.5 lakh\u2014and reveal why MCX traps retail traders compared to global liquidity. Manish also explains how he predicted Bit",
+        "2026-12-29T11:54:38Z"
+      ],
+      [
+        "s34NeGOsMyc",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "10 things every Indian must know about bank deposit safety",
+        "2026-12-28T15:09:54+00:00",
+        "2026-12-28T15:11:26+00:00",
+        "https://www.youtube.com/shorts/s34NeGOsMyc",
+        "https://i4.ytimg.com/vi/s34NeGOsMyc/hqdefault.jpg",
+        "13319",
+        "",
+        "2026-12-28T20:30:37Z"
+      ],
+      [
+        "m70iJPbDa2U",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "Are Indian Bank Deposits Safe? \u20b95L Rule Truth",
+        "2026-12-28T14:48:32+00:00",
+        "2026-12-28T14:48:33+00:00",
+        "https://www.youtube.com/watch?v=m70iJPbDa2U",
+        "https://i2.ytimg.com/vi/m70iJPbDa2U/hqdefault.jpg",
+        "25522",
+        "Cyber Hacks vs Bank Deposits: 2026 Reality Check\nAre Indian bank deposits actually safe against bank failures and digital cyber frauds? After the December 2026 banking cyber incidents and evolving RBI rules, every saver in India needs a clear reality check before trusting FDs, savings accounts, or payments banks.\n\nIn this breakdown for newcomers in finance, we unpack the two real safety nets behind your money: DICGC deposit insurance up to \u20b95 lakh per depositor per bank (including interest) and ",
+        "2026-12-28T20:30:37Z"
+      ],
+      [
+        "JaNZp3rsMrU",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "Law Of Attraction Blueprint 2027: How To Manifest 1 Crore & Reset Your Life",
+        "2026-12-27T08:30:15+00:00",
+        "2026-12-27T08:30:16+00:00",
+        "https://www.youtube.com/watch?v=JaNZp3rsMrU",
+        "https://i3.ytimg.com/vi/JaNZp3rsMrU/hqdefault.jpg",
+        "1983",
+        "Welcome to our latest deep-dive podcast episode! In this power-packed session, we break down the ultimate 2027 preparation and mindset blueprint using the profound principles of the law of attraction, breath science, and action-oriented execution.\n\nIf you are feeling stuck in your career, facing financial pressure, or wondering how to transform your life by 2027, this conversation provides the exact roadmap you need. We explore real-world success cases, the power of inner alignment, handling roc",
+        "2026-12-27T10:53:01Z"
+      ],
+      [
+        "ZIO0bT68XUw",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "Coinbase 800 Crore Hack: Customer Funds Safe? Truth Revealed",
+        "2026-12-26T12:45:40+00:00",
+        "2026-12-26T12:45:42+00:00",
+        "https://www.youtube.com/watch?v=ZIO0bT68XUw",
+        "https://i3.ytimg.com/vi/ZIO0bT68XUw/hqdefault.jpg",
+        "2741",
+        "800 Crore Gayab! Coinbase Exploit Ka Sach Kya Hai?\n\nGet discount plus best FIU registered crypto exchange access\nDelta exchange FIU registered for crypto : Link : https://www.delta.exchange/?code=abhi26\n\nWe dont give any paid tips or services like PMS. Several fake accounts do that on our name on telegram,instagrammfacebook etc. Kindly dont pay scammers a single ruppee and prefer to see our announcements via official channels.\n\nChristmas Day ke din Coinbase se lagbhag $80 million se $86 million ",
+        "2026-12-26T15:27:02Z"
+      ],
+      [
+        "BxfXFdoliJE",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "Nifty 95% Premium Trap? Indian Stock Market Truth Revealed!",
+        "2026-12-26T08:01:03+00:00",
+        "2026-12-26T08:01:04+00:00",
+        "https://www.youtube.com/watch?v=BxfXFdoliJE",
+        "https://i3.ytimg.com/vi/BxfXFdoliJE/hqdefault.jpg",
+        "319",
+        "Sensex & Nifty 3% Down, Still 95% Costlier? Secret Decoded!\nNifty aur Sensex is saal lagbhag 3% neeche hain, phir bhi emerging markets ke muqable India ka valuation premium 54% se kood kar 95% kaise pahunch gaya? Is video mein Abhishek Kar decode kar rahe hain Indian stock market ka sabse bada paradox: India apni history se sasta hua hai, par duniya se mehenga!\n\nHum detail mein samjhenge MSCI India P/E (23.1) vs MSCI Emerging Markets P/E (11.9), NSE Market Pulse ka 158% forward premium data, aur",
+        "2026-12-26T08:13:31Z"
+      ],
+      [
+        "6UXdCHoEKUk",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "7 banks hacked! Is your money safe?",
+        "2026-12-26T07:31:20+00:00",
+        "2026-12-26T07:32:02+00:00",
+        "https://www.youtube.com/shorts/6UXdCHoEKUk",
+        "https://i3.ytimg.com/vi/6UXdCHoEKUk/hqdefault.jpg",
+        "1270",
+        "",
+        "2026-12-26T08:10:51Z"
+      ],
+      [
+        "TKJ4TvhDe-4",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "Transline Technologies IPO review",
+        "2026-12-25T10:43:01+00:00",
+        "2026-12-25T10:43:47+00:00",
+        "https://www.youtube.com/shorts/TKJ4TvhDe-4",
+        "https://i1.ytimg.com/vi/TKJ4TvhDe-4/hqdefault.jpg",
+        "4802",
+        "",
+        "2026-12-25T16:58:15Z"
+      ],
+      [
+        "x1HpWO0iQhw",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "\u20b9429 Crore Ka AI CCTV IPO! Paisa Lagayein Ya Nahi?",
+        "2026-12-25T10:16:58+00:00",
+        "2026-12-25T10:18:23+00:00",
+        "https://www.youtube.com/watch?v=x1HpWO0iQhw",
+        "https://i1.ytimg.com/vi/x1HpWO0iQhw/hqdefault.jpg",
+        "23971",
+        "AI cameras ab sirf video record nahi kar rahe\u2014woh crime aur crowd behaviour bhi track kar rahe hain! Lekin kya is AI surveillance boom ka fayda uthane wali Transline Technologies IPO mein aapko paisa lagana chahiye?\n\nIs video mein humne Transline Technologies ke \u20b9429.07 crore ke IPO ka complete educational breakdown kiya hai. Jaaniye kaise company ne FY24 ke \u20b9225.89 crore revenue se FY26 mein \u20b9488.46 crore tak ka safar tay kiya aur \u20b970.28 crore ka profit kamaya. Sath hi, humne un 5 bade red flag",
+        "2026-12-25T16:58:15Z"
+      ],
+      [
+        "xvp-4YzpG_s",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "Bank of India Transfers Suspended! Is Your Money Safe?",
+        "2026-12-25T04:12:20+00:00",
+        "2026-12-25T08:03:30+00:00",
+        "https://www.youtube.com/watch?v=xvp-4YzpG_s",
+        "https://i1.ytimg.com/vi/xvp-4YzpG_s/hqdefault.jpg",
+        "104761",
+        "5 Indian Banks Hit by Cyber Attacks! Truth Revealed\nIs your money safe in Indian banks right now? In December 2026, a wave of cybersecurity incidents has shaken the Indian banking sector\u2014starting with Bank of India temporarily suspending fund transfers, QR payments, and beneficiary additions after detecting a suspected cyber security incident.\n\nIn this video, we break down the complete facts behind the Bank of India digital suspension, the \u20b992.54 crore cyber fraud at Bank of Maharashtra, and rec",
+        "2026-12-25T09:44:46Z"
+      ],
+      [
+        "Wx23wrnUiI0",
+        "Abhishek Kar",
+        "UCcanCrgSWVYW7ZFNKQZso0g",
+        "Nifty 25,280 \u092a\u0930 \u092b\u093f\u0938\u0932\u093e! Santa Rally \u0915\u093e \u0938\u091a \u0915\u094d\u092f\u093e \u0939\u0948?",
+        "2026-12-24T11:45:46+00:00",
+        "2026-12-24T11:45:48+00:00",
+        "https://www.youtube.com/watch?v=Wx23wrnUiI0",
+        "https://i4.ytimg.com/vi/Wx23wrnUiI0/hqdefault.jpg",
+        "32934",
+        "Why Sensex Crashed 786 Points Today? Truth Revealed!\nGet discount plus best FIU registered crypto exchange access\nDelta exchange FIU registered for crypto : Link : https://www.delta.exchange/?code=abhi26\n\nWe dont give any paid tips or services like PMS. Several fake accounts do that on our name on telegram,instagrammfacebook etc. Kindly dont pay scammers a single ruppee and prefer to see our announcements via official channels.\n\nSensex plunged 786 points to 82,179 and Nifty50 slipped to 25,280 o",
+        "2026-12-24T16:58:10Z"
+      ]
+    ],
+    "total": 1210
+  },
+  "fm3": {
+    "model": "TimesFM 2.5 200M (zero-shot)",
+    "updated": "2027-01-02T13:19:11Z",
+    "horizon_days": 21,
+    "nifty": null,
+    "columns": [
+      "symbol",
+      "last",
+      "median_chg_pct",
+      "low10_chg_pct",
+      "high90_chg_pct",
+      "direction",
+      "confidence"
+    ],
+    "rows": [
+      [
+        "20MICRONS",
+        174.94,
+        -9.72,
+        -46.47,
+        92.99,
+        null,
+        null
+      ],
+      [
+        "360ONE",
+        997.1,
+        -1.93,
+        -39.99,
+        54.48,
+        null,
+        null
+      ],
+      [
+        "3IINFOLTD",
+        26.93,
+        8.36,
+        -32.95,
+        122.55,
+        null,
+        null
+      ],
+      [
+        "5PAISA",
+        321.35,
+        -7.4,
+        -42.75,
+        73.51,
+        null,
+        null
+      ],
+      [
+        "63MOONS",
+        859.95,
+        -4.15,
+        -51.74,
+        122.83,
+        null,
+        null
+      ],
+      [
+        "A2ZINFRA",
+        12.52,
+        -9.9,
+        -52.93,
+        119.24,
+        null,
+        null
+      ],
+      [
+        "AAATECH",
+        102.24,
+        -2.45,
+        -55.94,
+        130.86,
+        null,
+        null
+      ],
+      [
+        "AAKASH",
+        7.79,
+        -10.92,
+        -40.32,
+        56.55,
+        null,
+        null
+      ],
+      [
+        "AAREYDRUGS",
+        106.73,
+        3.0,
+        -52.59,
+        152.37,
+        null,
+        null
+      ],
+      [
+        "AARTIDRUGS",
+        374.9,
+        -7.17,
+        -39.84,
+        62.08,
+        null,
+        null
+      ],
+      [
+        "AARTIIND",
+        427.55,
+        -1.52,
+        -51.19,
+        71.04,
+        null,
+        null
+      ],
+      [
+        "AARTIPHARM",
+        820.85,
+        -0.78,
+        -48.31,
+        98.62,
+        null,
+        null
+      ],
+      [
+        "AARTISURF",
+        658.55,
+        10.96,
+        -46.93,
+        244.0,
+        null,
+        null
+      ],
+      [
+        "AARVEEDEN",
+        38.05,
+        1.07,
+        -51.85,
+        171.24,
+        null,
+        null
+      ],
+      [
+        "AAVAS",
+        1114.1,
+        -6.67,
+        -42.03,
+        63.68,
+        null,
+        null
+      ],
+      [
+        "ABAN",
+        44.96,
+        -9.44,
+        -48.33,
+        103.45,
+        null,
+        null
+      ],
+      [
+        "ABB",
+        6140.0,
+        -1.14,
+        -42.48,
+        50.85,
+        null,
+        null
+      ],
+      [
+        "ABCAPITAL",
+        347.25,
+        -2.97,
+        -42.78,
+        70.22,
+        null,
+        null
+      ],
+      [
+        "ABFRL",
+        39.77,
+        -14.98,
+        -51.57,
+        70.58,
+        null,
+        null
+      ],
+      [
+        "ABSLAMC",
+        889.05,
+        -2.35,
+        -44.51,
+        80.96,
+        null,
+        null
+      ],
+      [
+        "ABSLBANETF",
+        55.53,
+        -1.4,
+        -20.1,
+        20.92,
+        null,
+        null
+      ],
+      [
+        "ACC",
+        1159.4,
+        -2.87,
+        -31.99,
+        37.87,
+        null,
+        null
+      ],
+      [
+        "ACCURACY",
+        3.92,
+        -9.17,
+        -51.42,
+        65.53,
+        null,
+        null
+      ],
+      [
+        "ACE",
+        1000.1,
+        -7.41,
+        -47.9,
+        78.0,
+        null,
+        null
+      ],
+      [
+        "ACI",
+        478.45,
+        -2.04,
+        -42.76,
+        69.19,
+        null,
+        null
+      ]
+    ],
+    "total": 1431
+  },
+  "daily": {
+    "as_of": "2027-01-02T13:19:49Z",
+    "items": [
+      "Bhavcopy archive through 2027-01-01 (108 files, 56 days)",
+      "Nifty PCR 0.88 \u00b7 max pain 25300.0",
+      "25 OI spikes in stock futures",
+      "25 volume spikes vs their own average",
+      "Corporate actions: 3 splits",
+      "1210 videos across 13 channels"
+    ]
+  },
   "markets": {
     "columns": [
       "symbol",
@@ -1131,569 +1948,6 @@
       ]
     ],
     "total": 122
-  },
-  "archive": {
-    "files": 108,
-    "dates": 56,
-    "symbols_max": 3796,
-    "first": "2019-06-14",
-    "last": "2027-01-01",
-    "recent": [
-      {
-        "date": "2026-12-24",
-        "segment": "cm",
-        "rows": "3747",
-        "symbols": "3741",
-        "era": "udiff",
-        "file_parquet": "data/parquet/cm/cm_2026-12-24.parquet",
-        "file_csv": "data/csv/cm/cm_2026-12-24.csv"
-      },
-      {
-        "date": "2026-12-24",
-        "segment": "fo",
-        "rows": "43279",
-        "symbols": "224",
-        "era": "udiff",
-        "file_parquet": "data/parquet/fo/fo_2026-12-24.parquet",
-        "file_csv": "data/csv/fo/fo_2026-12-24.csv"
-      },
-      {
-        "date": "2026-12-28",
-        "segment": "cm",
-        "rows": "3784",
-        "symbols": "3784",
-        "era": "udiff",
-        "file_parquet": "data/parquet/cm/cm_2026-12-28.parquet",
-        "file_csv": "data/csv/cm/cm_2026-12-28.csv"
-      },
-      {
-        "date": "2026-12-28",
-        "segment": "fo",
-        "rows": "43524",
-        "symbols": "224",
-        "era": "udiff",
-        "file_parquet": "data/parquet/fo/fo_2026-12-28.parquet",
-        "file_csv": "data/csv/fo/fo_2026-12-28.csv"
-      },
-      {
-        "date": "2026-12-29",
-        "segment": "cm",
-        "rows": "3785",
-        "symbols": "3785",
-        "era": "udiff",
-        "file_parquet": "data/parquet/cm/cm_2026-12-29.parquet",
-        "file_csv": "data/csv/cm/cm_2026-12-29.csv"
-      },
-      {
-        "date": "2026-12-29",
-        "segment": "fo",
-        "rows": "43633",
-        "symbols": "224",
-        "era": "udiff",
-        "file_parquet": "data/parquet/fo/fo_2026-12-29.parquet",
-        "file_csv": "data/csv/fo/fo_2026-12-29.csv"
-      },
-      {
-        "date": "2026-12-30",
-        "segment": "cm",
-        "rows": "3801",
-        "symbols": "3796",
-        "era": "udiff",
-        "file_parquet": "data/parquet/cm/cm_2026-12-30.parquet",
-        "file_csv": "data/csv/cm/cm_2026-12-30.csv"
-      },
-      {
-        "date": "2026-12-30",
-        "segment": "fo",
-        "rows": "38193",
-        "symbols": "230",
-        "era": "udiff",
-        "file_parquet": "data/parquet/fo/fo_2026-12-30.parquet",
-        "file_csv": "data/csv/fo/fo_2026-12-30.csv"
-      },
-      {
-        "date": "2026-12-31",
-        "segment": "cm",
-        "rows": "3766",
-        "symbols": "3764",
-        "era": "udiff",
-        "file_parquet": "data/parquet/cm/cm_2026-12-31.parquet",
-        "file_csv": "data/csv/cm/cm_2026-12-31.csv"
-      },
-      {
-        "date": "2026-12-31",
-        "segment": "fo",
-        "rows": "35758",
-        "symbols": "230",
-        "era": "udiff",
-        "file_parquet": "data/parquet/fo/fo_2026-12-31.parquet",
-        "file_csv": "data/csv/fo/fo_2026-12-31.csv"
-      },
-      {
-        "date": "2027-01-01",
-        "segment": "cm",
-        "rows": "3726",
-        "symbols": "3725",
-        "era": "udiff",
-        "file_parquet": "data/parquet/cm/cm_2027-01-01.parquet",
-        "file_csv": "data/csv/cm/cm_2027-01-01.csv"
-      },
-      {
-        "date": "2027-01-01",
-        "segment": "fo",
-        "rows": "36653",
-        "symbols": "230",
-        "era": "udiff",
-        "file_parquet": "data/parquet/fo/fo_2027-01-01.parquet",
-        "file_csv": "data/csv/fo/fo_2027-01-01.csv"
-      }
-    ]
-  },
-  "brain": {
-    "channels": 13,
-    "videos": 1200,
-    "window": [
-      "2026-05-15",
-      "2027-01-02"
-    ],
-    "total_views": 18691716,
-    "net_sentiment": 619,
-    "top_symbols": [
-      {
-        "symbol": "NIFTY50",
-        "mentions": 230,
-        "channels": 7
-      },
-      {
-        "symbol": "SENSEX",
-        "mentions": 81,
-        "channels": 6
-      },
-      {
-        "symbol": "BANKNIFTY",
-        "mentions": 79,
-        "channels": 6
-      },
-      {
-        "symbol": "RELIANCE",
-        "mentions": 42,
-        "channels": 9
-      },
-      {
-        "symbol": "ADANIENT",
-        "mentions": 33,
-        "channels": 5
-      },
-      {
-        "symbol": "INDIGO",
-        "mentions": 12,
-        "channels": 5
-      },
-      {
-        "symbol": "TCS",
-        "mentions": 10,
-        "channels": 6
-      },
-      {
-        "symbol": "MARUTI",
-        "mentions": 10,
-        "channels": 5
-      },
-      {
-        "symbol": "SUZLON",
-        "mentions": 9,
-        "channels": 4
-      },
-      {
-        "symbol": "WIPRO",
-        "mentions": 8,
-        "channels": 5
-      }
-    ],
-    "top_themes": [
-      {
-        "theme": "Beginner/Education",
-        "videos": 304
-      },
-      {
-        "theme": "MF/SIP",
-        "videos": 258
-      },
-      {
-        "theme": "Options/F&O",
-        "videos": 240
-      },
-      {
-        "theme": "IPO",
-        "videos": 240
-      },
-      {
-        "theme": "Earnings/Results",
-        "videos": 238
-      },
-      {
-        "theme": "Budget/Policy",
-        "videos": 225
-      }
-    ]
-  },
-  "channels": {
-    "columns": [
-      "channel_name",
-      "videos_in_feed",
-      "newest",
-      "oldest",
-      "avg_views",
-      "median_views",
-      "top_video",
-      "top_views"
-    ],
-    "rows": [
-      [
-        "POWER OF STOCKS",
-        "31",
-        "2026-12-20",
-        "2026-05-15",
-        "124057",
-        "141384",
-        "Market Analysis |  Price Action 27 - Sep",
-        "227337"
-      ],
-      [
-        "Abhishek Kar",
-        "79",
-        "2026-12-31",
-        "2026-09-29",
-        "56583",
-        "16879",
-        "Stock Market CRASH nifty sensex me kya kare?",
-        "474041"
-      ],
-      [
-        "Anant Ladha",
-        "32",
-        "2027-01-01",
-        "2026-12-14",
-        "37258",
-        "24005",
-        "UPI setting karwao warna scam ho jaega \ud83d\ude31",
-        "254002"
-      ],
-      [
-        "Moneytalks by Groww",
-        "46",
-        "2026-12-30",
-        "2026-08-22",
-        "28867",
-        "2178",
-        "How I Built a \u20b935 Crore Portfolio & Retired at 29 | Small Cap Mastercl",
-        "483139"
-      ],
-      [
-        "Ghanshyam Tech",
-        "55",
-        "2027-01-02",
-        "2026-09-29",
-        "21358",
-        "15861",
-        "NIFTY \u0928\u0947 \u092f\u0947 \u0915\u094d\u092f\u093e \u092c\u0928\u093e \u0926\u093f\u092f\u093e? | NIFTY \u0928\u0947 \u092c\u0928\u093e\u092f\u093e \u0916\u0924\u0930\u0928\u093e\u0915 Bearish Pattern! \u0915\u094d",
-        "68689"
-      ],
-      [
-        "WAY2LAABH",
-        "54",
-        "2027-01-01",
-        "2026-09-27",
-        "19607",
-        "8549",
-        "Volume Trading Strategy \ud83d\udd25 | \u092f\u0947 Secret \u0938\u092e\u091d \u0932\u093f\u092f\u093e \u0924\u094b Trading \u0906\u0938\u093e\u0928! #short",
-        "131929"
-      ],
-      [
-        "Groww Edge",
-        "148",
-        "2027-01-01",
-        "2026-10-09",
-        "16039",
-        "2768",
-        "Is the Oil in Your Samosa the Same Oil Planes Want?",
-        "255474"
-      ],
-      [
-        "Groww",
-        "122",
-        "2027-01-01",
-        "2026-10-06",
-        "9938",
-        "4506",
-        "How to Buy US Stocks from India? Complete Guide",
-        "165710"
-      ],
-      [
-        "Markets by Zerodha",
-        "111",
-        "2027-01-01",
-        "2026-10-05",
-        "8704",
-        "2845",
-        "Inside Zetwerk\u2019s \u20b95,000 Crore IPO | Who pays when it\u2019s too hot to work",
-        "85869"
-      ],
-      [
-        "Markets by Zerodha Hindi",
-        "86",
-        "2027-01-01",
-        "2026-09-30",
-        "8551",
-        "4502",
-        "Can India Become a Global Semiconductor Hub? | Markets by Zerodha Hind",
-        "177939"
-      ],
-      [
-        "Upstox",
-        "330",
-        "2027-01-01",
-        "2026-10-15",
-        "950",
-        "212",
-        "What Reliance\u2019s \u20b920 Flavoured Milk Actually Changes | Markets Today #3",
-        "10837"
-      ],
-      [
-        "AstroStock Insights",
-        "44",
-        "2027-01-01",
-        "2026-11-12",
-        "428",
-        "156",
-        "16 November Share Market Prediction #stockmarket #stocks #drvinaybajrn",
-        "1874"
-      ],
-      [
-        "Kaustubhinvests",
-        "62",
-        "2027-01-01",
-        "2026-12-17",
-        "23",
-        "2",
-        "\u0907\u0938 \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0940 Power \u0915\u0947 \u092c\u093f\u0928\u093e \u091a\u0902\u0926\u094d\u0930\u092f\u093e\u0928-3 Fail \u0939\u094b \u091c\u093e\u0924\u093e? \ud83c\udf19\ud83c\uddee\ud83c\uddf3 | Kaynes Techn",
-        "335"
-      ]
-    ],
-    "total": 13
-  },
-  "videos": {
-    "columns": [
-      "video_id",
-      "channel_name",
-      "channel_id",
-      "title",
-      "published",
-      "updated",
-      "url",
-      "thumbnail",
-      "views",
-      "description",
-      "first_seen"
-    ],
-    "rows": [
-      [
-        "r67oZzZDits",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "Dubai US IRAN war",
-        "2027-01-02T07:55:02+00:00",
-        "2027-01-02T07:55:54+00:00",
-        "https://www.youtube.com/shorts/r67oZzZDits",
-        "https://i3.ytimg.com/vi/r67oZzZDits/hqdefault.jpg",
-        "12092",
-        "",
-        "2027-01-02T10:46:27Z"
-      ],
-      [
-        "cfMaprH3sAw",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "Stock Market 2026 Crash Ya Reset? 2027 Mein Kya Karein?",
-        "2026-12-31T11:44:55+00:00",
-        "2026-12-31T11:46:18+00:00",
-        "https://www.youtube.com/watch?v=cfMaprH3sAw",
-        "https://i4.ytimg.com/vi/cfMaprH3sAw/hqdefault.jpg",
-        "137",
-        "Stock Market 2026 Crash Ya Reset? 2027 Mein Kya Karein?\nGet discount plus best FIU registered crypto exchange access\nDelta exchange FIU registered for crypto : Link : https://www.delta.exchange/?code=abhi26\n\nWe dont give any paid tips or services like PMS. Several fake accounts do that on our name on telegram,instagrammfacebook etc. Kindly dont pay scammers a single ruppee and prefer to see our announcements via official channels.\n\nPichhle 10 saal mein Nifty ne \u20b91 lakh ko \u20b93.3 lakh banaya, lekin",
-        "2026-12-31T11:49:10Z"
-      ],
-      [
-        "PASv3812Dtc",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "\u0928\u093f\u092b\u094d\u091f\u0940 25,000 \u0915\u0947 \u0915\u0930\u0940\u092c: \u0915\u094d\u092f\u093e \u0915\u0932 \u092c\u0921\u093c\u093e \u0915\u094d\u0930\u0948\u0936 \u0939\u094b\u0928\u0947 \u0935\u093e\u0932\u093e \u0939\u0948?",
-        "2026-12-30T12:59:52+00:00",
-        "2026-12-30T14:08:57+00:00",
-        "https://www.youtube.com/watch?v=PASv3812Dtc",
-        "https://i1.ytimg.com/vi/PASv3812Dtc/hqdefault.jpg",
-        "26566",
-        "Sensex 1,300-Point U-Turn! Bull Trap Exposed on Dalal Street\n\nGet discount plus best FIU registered crypto exchange access\nDelta exchange FIU registered for crypto : Link : https://www.delta.exchange/?code=abhi26\n\nWe dont give any paid tips or services like PMS. Several fake accounts do that on our name on telegram,instagrammfacebook etc. Kindly dont pay scammers a single ruppee and prefer to see our announcements via official channels.\n\nSubah 10 baje Sensex +671 points upar tha, aur shaam ko -6",
-        "2026-12-30T16:44:13Z"
-      ],
-      [
-        "-0jJyatVyL4",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "Why Nifty and Sensex are down today?",
-        "2026-12-30T07:05:28+00:00",
-        "2026-12-30T07:11:08+00:00",
-        "https://www.youtube.com/shorts/-0jJyatVyL4",
-        "https://i2.ytimg.com/vi/-0jJyatVyL4/hqdefault.jpg",
-        "4591",
-        "",
-        "2026-12-30T08:53:14Z"
-      ],
-      [
-        "A1EVP1tHekA",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "Stock Market Manipulation Se Capital Kaise Bachaye? F&O Trap Trading Guide",
-        "2026-12-29T11:04:08+00:00",
-        "2026-12-29T11:44:29+00:00",
-        "https://www.youtube.com/watch?v=A1EVP1tHekA",
-        "https://i2.ytimg.com/vi/A1EVP1tHekA/hqdefault.jpg",
-        "910",
-        "Is the Indian stock market about to change forever in 2027? In this explosive podcast episode, Abhishek Kar sits down with Manish from Traders Villa to uncover shocking data behind the 5th hidden market player, the rumored end of weekly expiry, and why option traders must adapt right now.\n\nWe break down the real math behind Gold vs Silver\u2014including why Gold could surge toward \u20b92.5 lakh\u2014and reveal why MCX traps retail traders compared to global liquidity. Manish also explains how he predicted Bit",
-        "2026-12-29T11:54:38Z"
-      ],
-      [
-        "s34NeGOsMyc",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "10 things every Indian must know about bank deposit safety",
-        "2026-12-28T15:09:54+00:00",
-        "2026-12-28T15:11:26+00:00",
-        "https://www.youtube.com/shorts/s34NeGOsMyc",
-        "https://i4.ytimg.com/vi/s34NeGOsMyc/hqdefault.jpg",
-        "13319",
-        "",
-        "2026-12-28T20:30:37Z"
-      ],
-      [
-        "m70iJPbDa2U",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "Are Indian Bank Deposits Safe? \u20b95L Rule Truth",
-        "2026-12-28T14:48:32+00:00",
-        "2026-12-28T14:48:33+00:00",
-        "https://www.youtube.com/watch?v=m70iJPbDa2U",
-        "https://i2.ytimg.com/vi/m70iJPbDa2U/hqdefault.jpg",
-        "25522",
-        "Cyber Hacks vs Bank Deposits: 2026 Reality Check\nAre Indian bank deposits actually safe against bank failures and digital cyber frauds? After the December 2026 banking cyber incidents and evolving RBI rules, every saver in India needs a clear reality check before trusting FDs, savings accounts, or payments banks.\n\nIn this breakdown for newcomers in finance, we unpack the two real safety nets behind your money: DICGC deposit insurance up to \u20b95 lakh per depositor per bank (including interest) and ",
-        "2026-12-28T20:30:37Z"
-      ],
-      [
-        "JaNZp3rsMrU",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "Law Of Attraction Blueprint 2027: How To Manifest 1 Crore & Reset Your Life",
-        "2026-12-27T08:30:15+00:00",
-        "2026-12-27T08:30:16+00:00",
-        "https://www.youtube.com/watch?v=JaNZp3rsMrU",
-        "https://i3.ytimg.com/vi/JaNZp3rsMrU/hqdefault.jpg",
-        "1983",
-        "Welcome to our latest deep-dive podcast episode! In this power-packed session, we break down the ultimate 2027 preparation and mindset blueprint using the profound principles of the law of attraction, breath science, and action-oriented execution.\n\nIf you are feeling stuck in your career, facing financial pressure, or wondering how to transform your life by 2027, this conversation provides the exact roadmap you need. We explore real-world success cases, the power of inner alignment, handling roc",
-        "2026-12-27T10:53:01Z"
-      ],
-      [
-        "ZIO0bT68XUw",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "Coinbase 800 Crore Hack: Customer Funds Safe? Truth Revealed",
-        "2026-12-26T12:45:40+00:00",
-        "2026-12-26T12:45:42+00:00",
-        "https://www.youtube.com/watch?v=ZIO0bT68XUw",
-        "https://i3.ytimg.com/vi/ZIO0bT68XUw/hqdefault.jpg",
-        "2741",
-        "800 Crore Gayab! Coinbase Exploit Ka Sach Kya Hai?\n\nGet discount plus best FIU registered crypto exchange access\nDelta exchange FIU registered for crypto : Link : https://www.delta.exchange/?code=abhi26\n\nWe dont give any paid tips or services like PMS. Several fake accounts do that on our name on telegram,instagrammfacebook etc. Kindly dont pay scammers a single ruppee and prefer to see our announcements via official channels.\n\nChristmas Day ke din Coinbase se lagbhag $80 million se $86 million ",
-        "2026-12-26T15:27:02Z"
-      ],
-      [
-        "BxfXFdoliJE",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "Nifty 95% Premium Trap? Indian Stock Market Truth Revealed!",
-        "2026-12-26T08:01:03+00:00",
-        "2026-12-26T08:01:04+00:00",
-        "https://www.youtube.com/watch?v=BxfXFdoliJE",
-        "https://i3.ytimg.com/vi/BxfXFdoliJE/hqdefault.jpg",
-        "319",
-        "Sensex & Nifty 3% Down, Still 95% Costlier? Secret Decoded!\nNifty aur Sensex is saal lagbhag 3% neeche hain, phir bhi emerging markets ke muqable India ka valuation premium 54% se kood kar 95% kaise pahunch gaya? Is video mein Abhishek Kar decode kar rahe hain Indian stock market ka sabse bada paradox: India apni history se sasta hua hai, par duniya se mehenga!\n\nHum detail mein samjhenge MSCI India P/E (23.1) vs MSCI Emerging Markets P/E (11.9), NSE Market Pulse ka 158% forward premium data, aur",
-        "2026-12-26T08:13:31Z"
-      ],
-      [
-        "6UXdCHoEKUk",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "7 banks hacked! Is your money safe?",
-        "2026-12-26T07:31:20+00:00",
-        "2026-12-26T07:32:02+00:00",
-        "https://www.youtube.com/shorts/6UXdCHoEKUk",
-        "https://i3.ytimg.com/vi/6UXdCHoEKUk/hqdefault.jpg",
-        "1270",
-        "",
-        "2026-12-26T08:10:51Z"
-      ],
-      [
-        "TKJ4TvhDe-4",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "Transline Technologies IPO review",
-        "2026-12-25T10:43:01+00:00",
-        "2026-12-25T10:43:47+00:00",
-        "https://www.youtube.com/shorts/TKJ4TvhDe-4",
-        "https://i1.ytimg.com/vi/TKJ4TvhDe-4/hqdefault.jpg",
-        "4802",
-        "",
-        "2026-12-25T16:58:15Z"
-      ],
-      [
-        "x1HpWO0iQhw",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "\u20b9429 Crore Ka AI CCTV IPO! Paisa Lagayein Ya Nahi?",
-        "2026-12-25T10:16:58+00:00",
-        "2026-12-25T10:18:23+00:00",
-        "https://www.youtube.com/watch?v=x1HpWO0iQhw",
-        "https://i1.ytimg.com/vi/x1HpWO0iQhw/hqdefault.jpg",
-        "23971",
-        "AI cameras ab sirf video record nahi kar rahe\u2014woh crime aur crowd behaviour bhi track kar rahe hain! Lekin kya is AI surveillance boom ka fayda uthane wali Transline Technologies IPO mein aapko paisa lagana chahiye?\n\nIs video mein humne Transline Technologies ke \u20b9429.07 crore ke IPO ka complete educational breakdown kiya hai. Jaaniye kaise company ne FY24 ke \u20b9225.89 crore revenue se FY26 mein \u20b9488.46 crore tak ka safar tay kiya aur \u20b970.28 crore ka profit kamaya. Sath hi, humne un 5 bade red flag",
-        "2026-12-25T16:58:15Z"
-      ],
-      [
-        "xvp-4YzpG_s",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "Bank of India Transfers Suspended! Is Your Money Safe?",
-        "2026-12-25T04:12:20+00:00",
-        "2026-12-25T08:03:30+00:00",
-        "https://www.youtube.com/watch?v=xvp-4YzpG_s",
-        "https://i1.ytimg.com/vi/xvp-4YzpG_s/hqdefault.jpg",
-        "104761",
-        "5 Indian Banks Hit by Cyber Attacks! Truth Revealed\nIs your money safe in Indian banks right now? In December 2026, a wave of cybersecurity incidents has shaken the Indian banking sector\u2014starting with Bank of India temporarily suspending fund transfers, QR payments, and beneficiary additions after detecting a suspected cyber security incident.\n\nIn this video, we break down the complete facts behind the Bank of India digital suspension, the \u20b992.54 crore cyber fraud at Bank of Maharashtra, and rec",
-        "2026-12-25T09:44:46Z"
-      ],
-      [
-        "Wx23wrnUiI0",
-        "Abhishek Kar",
-        "UCcanCrgSWVYW7ZFNKQZso0g",
-        "Nifty 25,280 \u092a\u0930 \u092b\u093f\u0938\u0932\u093e! Santa Rally \u0915\u093e \u0938\u091a \u0915\u094d\u092f\u093e \u0939\u0948?",
-        "2026-12-24T11:45:46+00:00",
-        "2026-12-24T11:45:48+00:00",
-        "https://www.youtube.com/watch?v=Wx23wrnUiI0",
-        "https://i4.ytimg.com/vi/Wx23wrnUiI0/hqdefault.jpg",
-        "32934",
-        "Why Sensex Crashed 786 Points Today? Truth Revealed!\nGet discount plus best FIU registered crypto exchange access\nDelta exchange FIU registered for crypto : Link : https://www.delta.exchange/?code=abhi26\n\nWe dont give any paid tips or services like PMS. Several fake accounts do that on our name on telegram,instagrammfacebook etc. Kindly dont pay scammers a single ruppee and prefer to see our announcements via official channels.\n\nSensex plunged 786 points to 82,179 and Nifty50 slipped to 25,280 o",
-        "2026-12-24T16:58:10Z"
-      ]
-    ],
-    "total": 1208
   },
   "indicators": {
     "columns": [
@@ -3493,249 +3747,6 @@
     ],
     "rows": 18750
   },
-  "fm3": {
-    "model": "TimesFM 2.5 200M (zero-shot)",
-    "updated": "2027-01-02T01:53:54Z",
-    "horizon_days": 21,
-    "nifty": null,
-    "columns": [
-      "symbol",
-      "last",
-      "median_chg_pct",
-      "low10_chg_pct",
-      "high90_chg_pct",
-      "direction",
-      "confidence"
-    ],
-    "rows": [
-      [
-        "20MICRONS",
-        174.94,
-        -9.72,
-        -46.47,
-        92.99,
-        null,
-        null
-      ],
-      [
-        "360ONE",
-        997.1,
-        -1.93,
-        -39.99,
-        54.48,
-        null,
-        null
-      ],
-      [
-        "3IINFOLTD",
-        26.93,
-        8.36,
-        -32.95,
-        122.55,
-        null,
-        null
-      ],
-      [
-        "5PAISA",
-        321.35,
-        -7.4,
-        -42.75,
-        73.51,
-        null,
-        null
-      ],
-      [
-        "63MOONS",
-        859.95,
-        -4.15,
-        -51.74,
-        122.83,
-        null,
-        null
-      ],
-      [
-        "A2ZINFRA",
-        12.52,
-        -9.9,
-        -52.93,
-        119.24,
-        null,
-        null
-      ],
-      [
-        "AAATECH",
-        102.24,
-        -2.45,
-        -55.94,
-        130.86,
-        null,
-        null
-      ],
-      [
-        "AAKASH",
-        7.79,
-        -10.92,
-        -40.32,
-        56.55,
-        null,
-        null
-      ],
-      [
-        "AAREYDRUGS",
-        106.73,
-        3.0,
-        -52.59,
-        152.37,
-        null,
-        null
-      ],
-      [
-        "AARTIDRUGS",
-        374.9,
-        -7.17,
-        -39.84,
-        62.08,
-        null,
-        null
-      ],
-      [
-        "AARTIIND",
-        427.55,
-        -1.52,
-        -51.19,
-        71.04,
-        null,
-        null
-      ],
-      [
-        "AARTIPHARM",
-        820.85,
-        -0.78,
-        -48.31,
-        98.62,
-        null,
-        null
-      ],
-      [
-        "AARTISURF",
-        658.55,
-        10.96,
-        -46.93,
-        244.0,
-        null,
-        null
-      ],
-      [
-        "AARVEEDEN",
-        38.05,
-        1.07,
-        -51.85,
-        171.24,
-        null,
-        null
-      ],
-      [
-        "AAVAS",
-        1114.1,
-        -6.67,
-        -42.03,
-        63.68,
-        null,
-        null
-      ],
-      [
-        "ABAN",
-        44.96,
-        -9.44,
-        -48.33,
-        103.45,
-        null,
-        null
-      ],
-      [
-        "ABB",
-        6140.0,
-        -1.14,
-        -42.48,
-        50.85,
-        null,
-        null
-      ],
-      [
-        "ABCAPITAL",
-        347.25,
-        -2.97,
-        -42.78,
-        70.22,
-        null,
-        null
-      ],
-      [
-        "ABFRL",
-        39.77,
-        -14.98,
-        -51.57,
-        70.58,
-        null,
-        null
-      ],
-      [
-        "ABSLAMC",
-        889.05,
-        -2.35,
-        -44.51,
-        80.96,
-        null,
-        null
-      ],
-      [
-        "ABSLBANETF",
-        55.53,
-        -1.4,
-        -20.1,
-        20.92,
-        null,
-        null
-      ],
-      [
-        "ACC",
-        1159.4,
-        -2.87,
-        -31.99,
-        37.87,
-        null,
-        null
-      ],
-      [
-        "ACCURACY",
-        3.92,
-        -9.17,
-        -51.42,
-        65.53,
-        null,
-        null
-      ],
-      [
-        "ACE",
-        1000.1,
-        -7.41,
-        -47.9,
-        78.0,
-        null,
-        null
-      ],
-      [
-        "ACI",
-        478.45,
-        -2.04,
-        -42.76,
-        69.19,
-        null,
-        null
-      ]
-    ],
-    "total": 1431
-  },
   "quality": {
     "rows": 3615009,
     "symbols": 3510,
@@ -3801,17 +3812,5 @@
     "niftyrealty": 10,
     "niftysmallcap250": 250,
     "niftysmallcap50": 50
-  },
-  "daily": {
-    "as_of": "2027-01-02T12:53:22Z",
-    "items": [
-      "Bhavcopy archive through 2027-01-01 (108 files, 56 days)",
-      "Nifty PCR 0.88 \u00b7 max pain 25300.0",
-      "25 OI spikes in stock futures",
-      "25 volume spikes vs their own average",
-      "Corporate actions: 3 splits",
-      "1200 videos across 13 channels",
-      "122 news headlines"
-    ]
   }
 }

@@ -3404,6 +3404,78 @@ async function moversRadarCard(hm){
    Economy page carried the dates and the day's move; this is the next-day move, charted
    against the median move of any session. Built by scripts/build_fed_study.py.
    ===================================================================================== */
+/* =====================================================================================
+   THE BUDGET DAY, EPISODE BY EPISODE. Same shape as the Fed card: one bar per budget on the
+   day's own move, because a median hides a distribution that runs from -2.13% to +4.74%.
+   Built by scripts/build_budget_study.py from docs/budget_behaviour.json.
+   ===================================================================================== */
+async function budgetStudyCard(){
+  let d;
+  try { d = await J('budget_study.json'); } catch (_) { return null; }
+  if (!d || !(d.rows || []).length) return null;
+  const box = document.createElement('div');
+  const dy = d.day || {}, af = d.after_1d || {}, pr = d.pre_10 || {}, bs = d.base || {};
+
+  const head = document.createElement('p');
+  head.className = 'big';
+  head.style.margin = '0 0 2px';
+  head.textContent = 'Budget day moved ' + num(dy.median_abs_pct, 2) + '% (median)';
+  box.append(head);
+  const sub = document.createElement('p');
+  sub.className = 'sub';
+  sub.style.margin = '0 0 8px';
+  sub.textContent = 'An ordinary session moves ' + num(bs.median_abs_pct, 2) + '%. Up '
+    + num(dy.up_pct, 0) + '% of the time (median ' + (dy.median_pct >= 0 ? '+' : '')
+    + num(dy.median_pct, 2) + '%, mean ' + (dy.mean_pct >= 0 ? '+' : '') + num(dy.mean_pct, 2)
+    + '%) \u00b7 ' + d.n + ' budgets \u00b7 the ten sessions before were a median '
+    + (pr.median_pct >= 0 ? '+' : '') + num(pr.median_pct, 2) + '% and up ' + num(pr.up_pct, 0)
+    + '% of the time \u00b7 the session after moved ' + num(af.median_abs_pct, 2) + '% and rose '
+    + num(af.up_pct, 0) + '% of the time.';
+  box.append(sub);
+
+  // one bar per budget: the day's own move, green up, red down
+  {
+    const rows = d.rows.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+    const maxAbs = Math.max(1e-9, ...rows.map(x => Math.abs(x.day_pct || 0)));
+    const ch = document.createElement('div');
+    ch.style.cssText = 'margin:2px 0 8px';
+    rows.forEach(x => {
+      const v = Number(x.day_pct) || 0;
+      const w = Math.max(1.5, Math.abs(v) / maxAbs * 100);
+      const line = document.createElement('div');
+      line.style.cssText = 'display:grid;grid-template-columns:92px 1fr 56px;gap:6px;' +
+        'align-items:center;margin:3px 0;font-size:12px';
+      line.innerHTML =
+        '<span>' + esc(x.date) + '</span>' +
+        '<span style="display:block;height:10px;border-radius:3px;background:'
+          + (v >= 0 ? 'var(--up)' : 'var(--down)') + ';opacity:.85;width:' + w.toFixed(1) + '%"></span>' +
+        '<span style="text-align:right;font-variant-numeric:tabular-nums">'
+          + (v >= 0 ? '+' : '') + num(v, 2) + '%</span>';
+      ch.append(line);
+    });
+    box.append(ch);
+  }
+
+  box.append(makeTable(d.rows.slice().reverse().map(x => ({
+    date: x.date, pre: x.pre_10_pct, day: x.day_pct, next: x.after_1d_pct, d3: x.after_3d_pct
+  })), [
+    { k: 'date', label: 'Budget date' },
+    { k: 'pre', label: '10 sessions before', r: 1, html: v => v == null ? '\u2014' : (v >= 0 ? '+' : '') + num(v, 2) + '%' },
+    { k: 'day', label: 'Budget day', r: 1, html: v => v == null ? '\u2014'
+      : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + num(v, 2) + '%</span>' },
+    { k: 'next', label: 'Next session', r: 1, html: v => v == null ? '\u2014' : (v >= 0 ? '+' : '') + num(v, 2) + '%' },
+    { k: 'd3', label: '3 sessions', r: 1, html: v => v == null ? '\u2014' : (v >= 0 ? '+' : '') + num(v, 2) + '%' }
+  ], { limit: 20, noSearch: true, csvName: 'arthasaar-budget-study' }));
+
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = (d.note || '') + ' ' + (d.cautions || []).join(' ');
+  box.append(n);
+
+  return card('Budget days, one by one', d.n + ' budgets', box,
+    'budget_study.json \u00b7 built by scripts/build_budget_study.py');
+}
+
 async function fedStudyCard(){
   let d;
   try { d = await J('fed_study.json'); } catch (_) { return null; }
@@ -3516,6 +3588,7 @@ async function renderEconomy(main){
   try { const _bc = await bondProxyCard(); if (_bc) main.append(_bc); } catch (_) {}
   { const me = await monthEventsCard(); if (me) main.append(me); }
   { const fs = await fedStudyCard(); if (fs) main.append(fs); }
+  { const bsg = await budgetStudyCard(); if (bsg) main.append(bsg); }
   const [ec, mac] = await Promise.all([
     J('economy.json').catch(() => ({items:[]})),
     J('macro.json').catch(() => ({events:[]}))

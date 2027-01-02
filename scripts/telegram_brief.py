@@ -214,6 +214,36 @@ def build():
     except Exception as _e:
         pass
 
+    # AFTER A FED DECISION - the same numbers as the Economy page card. The statement lands at
+    # 2 pm ET = 00:30 IST, after the Indian close, so the session that reacts is the next one.
+    try:
+        fs = jload("docs/fed_study.json") or {}
+        nd = fs.get("next_day") or {}
+        bs = fs.get("base") or {}
+        if nd.get("median_abs_pct") is not None:
+            lines.append("")
+            lines.append("<b>After a Fed decision</b> (%s decisions)" % fs.get("n", "?"))
+            lines.append("Next session: median %.2f%% move, up %.0f%% of the time · any session "
+                         "%.2f%% and %.0f%%."
+                         % (nd["median_abs_pct"], nd.get("up_pct") or 0,
+                            bs.get("median_abs_pct") or 0, bs.get("up_pct") or 0))
+            # when the next decision is close, say so in the same block
+            try:
+                mac = jload("docs/macro.json") or {}
+                today2 = dt.datetime.now(IST).date()
+                for e in (mac.get("events") or []):
+                    if "fomc" not in (e.get("label") or "").lower():
+                        continue
+                    d2 = dt.date.fromisoformat(str(e.get("date"))[:10])
+                    away = (d2 - today2).days
+                    if 0 <= away <= 14:
+                        lines.append("Next FOMC: %s · %d day(s) away" % (d2.strftime("%-d %b"), away))
+                        break
+            except Exception:
+                pass
+    except Exception as _e:
+        pass
+
     # gold and silver, per gram and per 10/12 grams, in rupees
     try:
         mt = jload("docs/metals.json") or {}
